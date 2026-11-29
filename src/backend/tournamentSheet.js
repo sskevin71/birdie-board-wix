@@ -1,0 +1,255 @@
+// Birdie Board Solutions — the tournament sheet (pure functions, no Wix imports, so Node can test them).
+// Every line of a club's tournament sheet is a setting on the event (ev + ev.details); buildSheet() writes the sheet
+// from those settings, and parseSheetText() reads a sheet a client sends (pasted text) back into settings.
+
+const money = n => `$${Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+const ordinal = n => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')}`;
+const placesText = n => (n <= 1 ? '1st' : n === 2 ? '1st and 2nd' : `1st through ${ordinal(n)}`);
+const lc = s => String(s || '').toLowerCase();
+
+/** Local rules the admin can tick. value: true/false, or text for rules that take a detail. */
+export const LOCAL_RULES = [
+  { key: 'clubLimit', label: '14-club limit', text: () => 'The 14-club limit rule is in effect.' },
+  { key: 'embeddedBall', label: 'Embedded ball', detail: 'Where', def: 'through the green', text: v => `Embedded ball rule is in effect ${v}.` },
+  { key: 'oneBall', label: 'One ball rule', choices: ['in effect', 'NOT in effect'], def: 'NOT in effect', text: v => `The one ball rule is ${v}.` },
+  { key: 'lateralHazards', label: 'All hazards lateral', text: () => 'All hazards will be played as Lateral Hazards marked with Red Stakes or Lines.' },
+  { key: 'outOfBounds', label: 'Out of bounds', detail: 'Defined by', def: "White Stakes, Homeowner's Fence Lines or inside edge of road curbs", text: v => `Out of Bounds is defined by ${v}.` },
+  { key: 'twoBalls', label: 'Play two balls when in doubt', text: () => 'When in doubt to a rules procedure, play two balls and get a ruling upon completion of play from the rules committee.' },
+  { key: 'paceOfPlay', label: 'Pace of play', detail: 'Guidelines', def: 'MGA Pace of Play Guidelines', text: v => `Players are expected to play within the time allowed under the ${v}.` },
+  { key: 'liftCleanPlace', label: 'Lift, clean & place', detail: 'Where', def: 'in closely mown areas through the green', text: v => `Lift, clean and place is in effect ${v}.` },
+  { key: 'strokeAndDistanceAlt', label: 'Stroke-and-distance alternative (E-5)', text: () => 'Model Local Rule E-5 (alternative to stroke and distance for a lost ball or ball out of bounds) is in effect.' },
+  { key: 'distanceDevices', label: 'Distance-measuring devices', text: () => 'Distance-measuring devices are permitted.' },
+  { key: 'holeOut', label: 'Hole out every putt', text: () => 'All putts must be holed out.' },
+  { key: 'cartPathOnly', label: 'Cart path only', detail: 'Where', def: 'on all holes', text: v => `Carts are cart path only ${v}.` },
+  { key: 'maxScore', label: 'Pick up at net double bogey', text: () => 'Players may pick up at net double bogey; that score is recorded for the hole.' },
+];
+
+export const DEFAULT_DETAILS = {
+  formatNotes: [],
+  flighted: true, grossPrizes: true, netPrizes: true, moneyPlaces: 2, poyPlaces: 4, tieRule: 'playoff',
+  teeBase: 'White', teeOptions: [{ tee: 'Gold', age: 65 }, { tee: 'Red', age: 80 }],
+  governingBody: 'U.S.G.A.', localRules: {}, customRules: [], rulesCommittee: '', closing: 'Good Luck, Play Well & Have Fun',
+};
+
+/** Format + prize lines generated from the competition settings. */
+export function competitionLines(ev, d) {
+  const lines = [];
+  const kinds = [d.grossPrizes && 'Gross', d.netPrizes && 'Net'].filter(Boolean).join(' and ');
+  if (kinds) lines.push(d.flighted ? `Players will compete within their assigned flight for ${kinds} prizes.` : `Players will compete for ${kinds} prizes.`);
+  if (kinds && d.moneyPlaces) lines.push(`Prize money for ${placesText(d.moneyPlaces)} ${kinds} will be awarded${d.flighted ? ' in each flight' : ''}.`);
+  if (ev.countsForPOY && d.poyPlaces) lines.push(`Player of the Year Points will be awarded for ${placesText(d.poyPlaces)} place${d.flighted ? ' in each flight' : ''}.`);
+  if (d.tieRule === 'split') lines.push('Ties for a prize place will split the prize money and points.');
+  else if (d.tieRule === 'playoff') lines.push('Ties will be broken by scorecard playoff.');
+  if (d.maxHandicap != null && d.maxHandicap !== '') lines.push(`Maximum handicap: ${d.maxHandicap}.`);
+  if (ev.handicapAllowance && Number(ev.handicapAllowance) !== 100) lines.push(`Handicap allowance: ${ev.handicapAllowance}%.`);
+  return lines;
+}
+
+/** Tee lines: by age (base tee, then older players may elect forward tees), one tee for everyone, or composite. */
+export function teeLines(ev, d) {
+  if (ev.teeRule === 'fixed') return [`All players will play from the ${d.teeBase || 'White'} Tees.`];
+  if (ev.teeRule === 'composite') return ['All players will play from the composite tees.'];
+  const opts = (d.teeOptions || []).filter(o => o.tee && o.age).sort((a, b) => a.age - b.age);
+  if (!opts.length) return [`All players will play from the ${d.teeBase || 'White'} Tees.`];
+  return [`Players age ${opts[0].age - 1} and under will play from the ${d.teeBase || 'White'} Tees.`,
+    ...opts.map(o => `Players age ${o.age} and older may elect to play from the ${o.tee} Tees.`)];
+}
+
+export function ruleLines(d) {
+  const lr = d.localRules || {};
+  const out = [];
+  for (const r of LOCAL_RULES) {
+    const v = lr[r.key];
+    if (v === undefined || v === false || v === null || v === '') continue;
+    out.push(r.text(v === true ? (r.def || '') : v));
+  }
+  return out.concat((d.customRules || []).filter(Boolean));
+}
+
+/** Time line, e.g. "9:00 AM Shotgun Start" or "Tee times from 8:00 AM". */
+export function timeLine(ev) {
+  if (!ev.startTime) return '';
+  return lc(ev.startType) === 'shotgun' ? `${ev.startTime} Shotgun Start` : `Tee times from ${ev.startTime}`;
+}
+
+/**
+ * The tournament sheet as sections (rendered as a two-column sheet on the Board and Members pages).
+ * @returns {{title:string, rows:{label:string, lines:string[]}[], rulesHeading:string, rules:string[], committee:string, closing:string}}
+ */
+export function buildSheet(ev, course) {
+  const d = { ...DEFAULT_DETAILS, ...(ev.details || {}) };
+  const rows = [];
+  const add = (label, lines) => { lines = [].concat(lines).filter(Boolean); if (lines.length) rows.push({ label, lines }); };
+  add('Course', ev.courseName || (course && course.title) || '');
+  add('Entry Fee', ev.entryFee != null && ev.entryFee !== '' ? money(ev.entryFee) + (d.feeNote ? ` (${d.feeNote})` : '') : '');
+  if (ev.fieldLimit) add('Field Size', (ev.teamSize || 1) > 1 ? `${ev.fieldLimit} teams (${ev.fieldLimit * ev.teamSize} players)` : `${ev.fieldLimit} players`);
+  add('Time', timeLine(ev));
+  add('Check-In', d.checkIn);
+  add('Range', d.rangeOpens ? `Range opens at ${d.rangeOpens}` : '');
+  add('Format', [ev.format ? `The format is ${ev.format}` : '', ...(d.formatNotes || []), ...competitionLines(ev, d)]);
+  add('Tees', teeLines(ev, d));
+  add('Carts', d.carts);
+  add('Side Games', d.sideGames);
+  add('Food & Awards', d.foodAndAwards);
+  add('Dress Code', d.dressCode);
+  add('Rain Date', d.rainDate);
+  add('Sign Up', ev.deadline ? `Sign up closes ${new Date(ev.deadline).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })}` : '');
+  add('Questions', d.contact);
+  const rules = ruleLines(d);
+  return {
+    title: ev.title || '',
+    rows,
+    rulesHeading: rules.length ? `${(d.governingBody || 'U.S.G.A.').toUpperCase()} RULES WILL GOVERN PLAY EXCEPT WHERE MODIFIED BY LOCAL RULES:` : '',
+    rules, committee: d.rulesCommittee ? `Rules Committee: ${d.rulesCommittee}` : '', closing: d.closing || '',
+  };
+}
+
+/** Plain-text version of the sheet (email, CSV export, copy/paste). */
+export function sheetText(ev, course) {
+  const s = buildSheet(ev, course);
+  return [s.title, '', ...s.rows.flatMap(r => [`${r.label}:`, ...r.lines.map(l => `  ${l}`), '']),
+    s.rulesHeading, ...s.rules.map(l => `  ${l}`), '', s.committee, '', s.closing].join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* ------------------------------------------------------------------------------------------------------------- */
+/**
+ * Read a tournament sheet a client sends (pasted text, any layout like "Course:  Sterling Course") into event
+ * settings. Returns {event, details, unmatched} — unmatched lines are kept as custom rules or format notes so
+ * nothing the client wrote is lost; the admin reviews before saving.
+ */
+export function parseSheetText(text, courses = []) {
+  const raw = String(text || '').replace(/\r/g, '').split('\n').map(l => l.replace(/[\t ]+/g, ' ').replace(/\s{2,}/g, ' ').trim());
+  const LABELS = ['course', 'entry fee', 'field size', 'time', 'format', 'tees', 'check-in', 'check in', 'range', 'carts', 'side games', 'food & awards', 'dress code', 'rain date', 'questions', 'contact'];
+  const blocks = {}; let cur = null; const rulesLines = []; let inRules = false;
+  const ev = {}; const d = { localRules: {}, customRules: [], formatNotes: [] };
+  for (const line of raw) {
+    if (!line) continue;
+    const m = line.match(/^([A-Za-z &-]+):\s*(.*)$/);
+    const label = m && lc(m[1]).trim();
+    if (/rules will govern play/i.test(line)) { inRules = true; cur = null; const g = line.match(/^([A-Z.\s]+?)\s+RULES/i); if (g) d.governingBody = g[1].trim(); continue; }
+    if (m && LABELS.includes(label)) { cur = label; inRules = false; blocks[cur] = []; if (m[2]) blocks[cur].push(m[2]); continue; }
+    if (/^rules committee:/i.test(line)) { d.rulesCommittee = line.replace(/^rules committee:\s*/i, '').trim(); inRules = false; cur = null; continue; }
+    if (/good luck|play well|have fun/i.test(line)) { d.closing = line; continue; }
+    if (inRules) rulesLines.push(line); else if (cur) blocks[cur].push(line);
+  }
+  const first = k => (blocks[k] || [])[0] || '';
+  // Course
+  if (blocks.course) {
+    const name = first('course').replace(/\s*course$/i, '').trim();
+    const c = courses.find(x => lc(x.title) === lc(name) || lc(x._id) === lc(name)) || courses.find(x => lc(name).includes(lc(x.title)));
+    ev.courseName = c ? c.title : name; if (c) ev.courseId = c._id;
+  }
+  if (blocks['entry fee']) { const n = first('entry fee').match(/[\d,.]+/); if (n) ev.entryFee = Number(n[0].replace(/,/g, '')); }
+  if (blocks['field size']) {
+    const t = blocks['field size'].join(' ');
+    const teams = t.match(/(\d+)\s*teams?/i), players = t.match(/(\d+)\s*players?/i);
+    if (teams) ev.fieldLimit = Number(teams[1]); else if (players) ev.fieldLimit = Number(players[1]);
+  }
+  if (blocks.time) {
+    const t = blocks.time.join(' ');
+    const tm = t.match(/\d{1,2}:\d{2}\s*[AP]\.?M\.?/i); if (tm) ev.startTime = tm[0].toUpperCase().replace(/\./g, '');
+    ev.startType = /shotgun/i.test(t) ? 'shotgun' : 'tee times';
+  }
+  if (blocks.format) {
+    for (const l of blocks.format) {
+      const f = l.match(/^the format is\s+(.+?)\.?$/i);
+      if (f) { ev.format = f[1]; continue; }
+      if (/compete within (their|his|the) assigned flight/i.test(l)) { d.flighted = true; d.grossPrizes = /gross/i.test(l); d.netPrizes = /net/i.test(l); continue; }
+      if (/compete for/i.test(l) && /prize/i.test(l)) { d.flighted = false; d.grossPrizes = /gross/i.test(l); d.netPrizes = /net/i.test(l); continue; }
+      const pm = l.match(/prize money for (.+?) (gross|net)/i);
+      if (pm) { d.moneyPlaces = placesCount(pm[1]); continue; }
+      const poy = l.match(/player of the year points.*?for (.+?) place/i);
+      if (poy) { d.poyPlaces = placesCount(poy[1]); ev.countsForPOY = true; continue; }
+      if (/scorecard playoff/i.test(l)) { d.tieRule = 'playoff'; continue; }
+      if (/ties?.*split/i.test(l)) { d.tieRule = 'split'; continue; }
+      d.formatNotes.push(l);
+    }
+    if (/team|scramble|shamble|best ball|alternate shot|pinehurst/i.test(ev.format || '')) {
+      const n = (ev.format || '').match(/(\d)[ -]?(person|man|player)/i); if (n) ev.teamSize = Number(n[1]);
+    } else if (ev.format) ev.teamSize = 1;
+  }
+  if (blocks.tees) {
+    const opts = [];
+    for (const l of blocks.tees) {
+      const under = l.match(/age (\d+) and under will play from the (\w+) tees/i);
+      if (under) { d.teeBase = cap(under[2]); continue; }
+      const over = l.match(/age (\d+) and older may (?:elect to )?play from the (\w+) tees/i);
+      if (over) { opts.push({ tee: cap(over[2]), age: Number(over[1]) }); continue; }
+      const all = l.match(/all players will play from the (\w+) tees/i);
+      if (all) { d.teeBase = cap(all[1]); ev.teeRule = 'fixed'; }
+    }
+    if (opts.length) { d.teeOptions = opts; ev.teeRule = 'by age'; }
+  }
+  const unmatched = [];
+  for (const l of rulesLines) {
+    const hit = matchRule(l);
+    if (hit) d.localRules[hit.key] = hit.value; else { d.customRules.push(l); unmatched.push(l); }
+  }
+  for (const [k, key] of [['check-in', 'checkIn'], ['check in', 'checkIn'], ['carts', 'carts'], ['side games', 'sideGames'], ['food & awards', 'foodAndAwards'], ['dress code', 'dressCode'], ['rain date', 'rainDate'], ['questions', 'contact'], ['contact', 'contact']]) if (blocks[k]) d[key] = blocks[k].join(' ');
+  if (blocks.range) d.rangeOpens = (first('range').match(/\d{1,2}:\d{2}\s*[AP]M/i) || [first('range')])[0];
+  return { event: ev, details: d, unmatched };
+}
+
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+function placesCount(s) {
+  const nums = (String(s).match(/\d+/g) || []).map(Number);
+  return nums.length ? Math.max(...nums) : 1;
+}
+function matchRule(l) {
+  const t = lc(l);
+  if (/14[- ]club/.test(t)) return { key: 'clubLimit', value: true };
+  if (/embedded ball/.test(t)) { const w = l.match(/in effect\s+(.+?)\.?$/i); return { key: 'embeddedBall', value: w ? w[1] : true }; }
+  if (/one ball rule/.test(t)) return { key: 'oneBall', value: /not in effect/.test(t) ? 'NOT in effect' : 'in effect' };
+  if (/hazards.*lateral/.test(t)) return { key: 'lateralHazards', value: true };
+  if (/out of bounds is defined by/.test(t)) return { key: 'outOfBounds', value: l.replace(/^.*defined by\s*/i, '').replace(/\.$/, '') };
+  if (/play two balls/.test(t)) return { key: 'twoBalls', value: true };
+  if (/pace of play/.test(t)) { const g = l.match(/under the\s+(.+?)\.?$/i); return { key: 'paceOfPlay', value: g ? g[1] : true }; }
+  if (/lift,? clean,? (and|&) place/.test(t)) { const w = l.match(/in effect\s+(.+?)\.?$/i); return { key: 'liftCleanPlace', value: w ? w[1] : true }; }
+  if (/e-5|alternative to stroke and distance/.test(t)) return { key: 'strokeAndDistanceAlt', value: true };
+  if (/distance[- ]measuring/.test(t)) return { key: 'distanceDevices', value: true };
+  if (/holed out|hole out/.test(t)) return { key: 'holeOut', value: true };
+  if (/cart path only/.test(t)) { const w = l.match(/cart path only\s+(.+?)\.?$/i); return { key: 'cartPathOnly', value: w ? w[1] : true }; }
+  return null;
+}
+
+/* ------------------------------------------------------------------------------------------------------------- */
+const longDay = d => new Date(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
+const longWhen = d => `${longDay(d)} at ${new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })}`;
+
+/**
+ * The sign-up reminder email for an event (modeled on the Sterling MGA's own reminder).
+ * opts: {orgTitle, siteUrl, kind: 'reminder'|'announce'|'last-call', newsLink: {title, url}, questionsEmail, supportEmail}
+ * @returns {{subject:string, text:string}}
+ */
+export function reminderEmail(ev, opts = {}) {
+  const org = opts.orgTitle || 'Sterling Country Club Men’s Golf Association';
+  const short = opts.orgShort || 'MGA';
+  const kind = opts.kind || 'reminder';
+  const title = ev.title || 'our next event';
+  const when = ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' }) : '';
+  const dayName = ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/Chicago' }) : '';
+  const subject = kind === 'announce' ? `Sign Up Now Open: ${title} — ${when}`
+    : kind === 'last-call' ? `Last Call: ${title} Sign Up Closes ${ev.deadline ? longWhen(ev.deadline) : 'Soon'}`
+    : `Still Time to Sign Up for ${dayName}’s ${title}!`;
+  const lines = [`${short} Members,`, ''];
+  if (kind === 'announce') lines.push(`Sign up is now open for the ${opts.clubName || 'Sterling Country Club'} ${short} ${title} on ${when}.${opts.tagline ? ' ' + opts.tagline : ''}`);
+  else if (kind === 'last-call') lines.push(`Last call for the ${opts.clubName || 'Sterling Country Club'} ${short} ${title} this ${when}. Sign up closes ${ev.deadline ? `today at ${new Date(ev.deadline).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })}` : 'soon'}.${opts.tagline ? ' ' + opts.tagline : ''}`);
+  else lines.push(`There's still time to get in on the ${opts.clubName || 'Sterling Country Club'} ${short} ${title} this ${when}. If you've been meaning to sign up, now's the time.${opts.tagline ? ' ' + opts.tagline : ''}`);
+  lines.push('');
+  const facts = [];
+  if (ev.startTime) facts.push(timeLine(ev));
+  if (ev.format) facts.push(ev.format);
+  if (ev.entryFee != null && ev.entryFee !== '') facts.push(`${money(ev.entryFee)} entry fee`);
+  if (facts.length && kind === 'announce') lines.push(facts.join(' · '), '');
+  if (ev.deadline) lines.push(`Signups close ${longWhen(ev.deadline)}. All players must register through the ${short} website. Email, text, and verbal signup requests cannot be accepted.`, '');
+  lines.push(`The current ${short} Competition Handicaps are posted under ${short} News on the website. Your tournament handicap will be the lower of your GHIN handicap and your ${short} Competition Handicap.`, '');
+  if (opts.teeNote !== false) lines.push('When you sign up, pick the tee you will play — your course handicap is figured from that tee.', '');
+  lines.push(`See you ${dayName || 'there'}!`, '');
+  if (opts.newsLink && opts.newsLink.url) lines.push(`${opts.newsLink.title || 'Click here'}: ${opts.newsLink.url}`, '');
+  lines.push(org, '', '**************************************************', 'DO NOT REPLY TO THIS EMAIL. THIS IS PART OF AN AUTOMATED SYSTEM AND IS NOT MONITORED.', '',
+    `If you wish to sign up for an event, sign up through the website${opts.siteUrl ? `: ${opts.siteUrl}` : ''}.`, '');
+  if (opts.questionsEmail) lines.push(`If you have a question about the Association, email ${opts.questionsEmail}.`);
+  if (opts.supportEmail) lines.push(`If you have problems or questions about the website, email ${opts.supportEmail}.`);
+  lines.push('**************************************************');
+  return { subject, text: lines.join('\n') };
+}

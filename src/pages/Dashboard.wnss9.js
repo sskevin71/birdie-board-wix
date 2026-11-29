@@ -1,0 +1,99 @@
+// Organizer Dashboard page (My Event Center) — one tile per event or group. Bridges the #board embed (the dashboard UI)
+// to backend/board.web.js organizerHome (board admins only). Owner tools (All sites, View as, owner log) build OWN-1:
+// every owner call is checked on the server against Kevin's Wix member ID; this page only passes messages along.
+import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupCopyEvent,
+  ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner } from 'backend/board.web';
+import { authentication } from 'wix-members-frontend';
+import wixLocation from 'wix-location';
+import wixData from 'wix-data';
+import wixWindowFrontend from 'wix-window-frontend';
+import { session } from 'wix-storage-frontend';
+
+// Where each tile goes on this site
+const ROUTES = { board: '/board', members: '/members' };
+// Client pages the owner's All sites list can open
+const CLIENT_PATHS = ['/board', '/members', '/cox-classic', '/willett-2man', '/le-triomphe-club', '/ryder-cup', '/santas-revenge', '/member-guest', '/golf-trip', '/group-game-day', '/bill-henrys-rack', '/bill-henry', '/hfd-golf-classic'];
+// bbs-grouphome (Nov 25 2026, Kevin's order): a group whose real home is its own client page opens that page instead of the bare group screen.
+// Add a group here as  'group id': '/its-page'.  Only the group screen itself (no event picked) is sent on.
+const GROUP_HOMES = { 'le-triomphe': '/le-triomphe-club', 'willett-2man': '/willett-2man', 'bill-henry-ryder-cup': '/bill-henry', 'hfd-golf-classic': '/hfd-golf-classic' }; // Nov 28 2026: Willett and the Bill Henry Ryder Cup open their full event pages
+function bbsGroupHome(view) {
+  let v = String(view || '');
+  try { v = decodeURIComponent(v); } catch (e) { }
+  const p = v.split('~');
+  return (p[0] === 'g' && p[1] && !p[2] && GROUP_HOMES[p[1]]) || '';
+}
+const VA_KEY = 'bbsViewAs';
+// While viewing as an admin, saves still go through as Kevin; this is where each save takes the "viewing as" note for the owner log
+const VA_ARG = { groupSaveEvent: 3, groupAddEvent: 2, groupPickRoommate: 4, groupUnpairRoom: 3, groupSaveContests: 3, groupSavePairings: 3, groupAddGuest: 4, groupSetGuestHcp: 4, groupRemoveGuest: 3, groupSetGuestContact: 4, groupCopyEvent: 3 };
+
+function viewAs() { try { const v = session.getItem(VA_KEY); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+$w.onReady(function () {
+  const ui = $w('#board');
+  const send = (msg) => ui.postMessage(Object.assign({ bb: 1 }, msg));
+  const load = async () => {
+    if (!authentication.loggedIn()) return send({ type: 'data', ok: false, needLogin: true });
+    const va = viewAs();
+    if (va) {
+      try { const data = await ownerViewAs(va); return send({ type: 'data', ok: true, data }); }
+      catch (e) { session.removeItem(VA_KEY); } // not the owner (or the admin is gone): back to his own page
+    }
+    // Trip pages for players: everyone signed in gets their own trips; organizers also get their tiles.
+    const [trips, own] = await Promise.all([myTrips().catch(() => ({ trips: [] })), ownerStatus().catch(() => ({ owner: false }))]);
+    const ownerInfo = own && own.owner ? { build: own.build } : null;
+    try {
+      const data = await organizerHome();
+      data.myTrips = trips.trips || [];
+      data.mga = (trips.me && trips.me.mga) || null;
+      data.ownerInfo = ownerInfo;
+      send({ type: 'data', ok: true, data });
+    } catch (e) {
+      return send({ type: 'data', ok: true, data: { me: trips.me, limited: true, traveler: true, myOrgs: [], capture: [], groupAdmins: {}, myTrips: trips.trips, mga: (trips.me && trips.me.mga) || null, ownerInfo } });
+    }
+  };
+  const gfn = (fn, args) => {
+    const va = viewAs();
+    if (va) {
+      if (fn === 'myGroups') return ownerAsMyGroups(va);
+      if (fn === 'groupPage') return ownerAsGroupPage(va, ...args);
+      if (fn === 'tripRooms') return ownerAsTripRooms(va, ...args);
+      if (VA_ARG[fn] !== undefined) { args = args.slice(0, VA_ARG[fn]); while (args.length < VA_ARG[fn]) args.push(undefined); args.push(va.name || va.email); }
+    }
+    const F = { myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner }[fn];
+    return F ? F(...args) : Promise.reject(new Error('Unknown action'));
+  };
+  ui.onMessage((event) => {
+    const m = event.data || {};
+    if (!m.bb) return;
+    // Navigation rule (same as /members): land at the top of the screen; keep the open screen in the address so a refresh reopens it.
+    if (m.type === 'top') { try { ui.scrollTo(); } catch (e) { } return; }
+    // bbs-grouphome: tile tap (view message) or arrival by link / QR / refresh (navq) for such a group goes to its client page.
+    if (m.type === 'view' && bbsGroupHome(m.view)) { wixLocation.to(bbsGroupHome(m.view)); return; }
+    if (m.type === 'navq' && bbsGroupHome(wixLocation.query && wixLocation.query.view)) { const to = bbsGroupHome(wixLocation.query.view); try { wixLocation.queryParams.remove(['view']); } catch (e) { } wixLocation.to(to); return; }
+    if (m.type === 'view') { try { if (m.view) wixLocation.queryParams.add({ view: String(m.view) }); else wixLocation.queryParams.remove(['view']); } catch (e) { } return; }
+    if (m.type === 'navq') { send({ type: 'nav', view: String((wixLocation.query && wixLocation.query.view) || '') }); return; }
+    // QR code per group: the embed asks for this site's address so the code it draws opens this same page.
+    if (m.type === 'siteq') { send({ type: 'site', base: String(wixLocation.baseUrl || '') }); return; }
+    if (m.type === 'ready') load();
+    else if (m.type === 'go' && ROUTES[m.to]) wixLocation.to(ROUTES[m.to]);
+    else if (m.type === 'goPath' && CLIENT_PATHS.includes(m.path)) wixLocation.to(m.path);
+    else if (m.type === 'viewAs' && m.admin) { session.setItem(VA_KEY, JSON.stringify({ name: String(m.admin.name || ''), email: String(m.admin.email || '') })); load(); }
+    else if (m.type === 'exitViewAs') { session.removeItem(VA_KEY); load(); }
+    else if (m.type === 'playRound') wixLocation.to('/scorecards'); // Nov 27 2026: play a round now (no event): the Scorecards page with no event picked
+else if (m.type === 'openCapture') { const id = String(m.event || ''); const live = m.view === 'live'; wixData.get('Events', id).then((ev) => !(ev && ev.organizationId === 'sterling-mga')).catch(() => true).then((neutral) => wixLocation.to(neutral || m.view === 'holes' ? '/scorecards?event=' + encodeURIComponent(id) + (live ? '&view=live' : m.view === 'holes' ? '&view=holes' : '') : '/members?view=' + (live ? 'live' : 'capture') + '&event=' + encodeURIComponent(id))); } // non-MGA events open the neutral Scorecards page (capture + live board)
+    else if (m.type === 'gcall') gfn(m.fn, m.args || []).then((d) => send({ type: 'gresult', id: m.id, ok: true, data: d })).catch((e) => send({ type: 'gresult', id: m.id, ok: false, error: String((e && e.message) || e) }));
+    else if (m.type === 'geo') wixWindowFrontend.getCurrentGeolocation().then((p) => send({ type: 'geo', ok: true, lat: p.coords.latitude, lng: p.coords.longitude })).catch(() => send({ type: 'geo', ok: false }))
+    else if (m.type === 'publicEvents') publicEvents().then((d) => send({ type: 'publicEvents', ok: true, data: d })).catch((e) => send({ type: 'publicEvents', ok: false, error: String((e && e.message) || e) }))
+    else if (m.type === 'login') authentication.promptLogin({ mode: 'login' }) /* Kevin, Nov 24 2026: open the log-in form first, not sign-up */.then(load).catch(() => null);
+    else if (m.type === 'printSheet') organizerPrintSheet(m.eventId)
+      .then((r) => send({ type: 'printData', ok: true, kind: m.kind, sheet: r }))
+      .catch((e) => send({ type: 'printData', ok: false, error: String((e && e.message) || e) }));
+    else if (m.type === 'uploadScorecard') organizerUploadScorecard(m.eventId, m.name, m.mime, m.data)
+      .then((r) => send({ type: 'scorecardResult', ok: true, eventId: m.eventId, cards: r.cards, ref: m.ref }))
+      .catch((e) => send({ type: 'scorecardResult', ok: false, eventId: m.eventId, ref: m.ref, error: String((e && e.message) || e) }));
+    else if (m.type === 'saveAdmins') { const va = viewAs(); organizerSaveGroupAdmins(m.orgId, m.admins, va ? (va.name || va.email) : undefined)
+      .then(() => { send({ type: 'adminsResult', ok: true }); return load(); })
+      .catch((e) => send({ type: 'adminsResult', ok: false, error: String((e && e.message) || e) })); }
+  });
+  load();
+});

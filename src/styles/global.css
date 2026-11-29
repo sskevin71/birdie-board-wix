@@ -1,0 +1,22 @@
+/* CSS reference: https://www.wix.com/velo/reference/$w/styling-elements-with-css */
+ 
+/* These CSS styles will be applied globally to every page of this site. Write your CSS here, e.g.: */
+
+/*  Change button background color to red: */
+/* .button {
+    background-color: red;
+} */
+
+/* bbs-footroom: on a phone the fixed My tiles bar and the Tell Kevin button sit over the last 100 px of the screen. Give the footer that much room so its last line can be scrolled clear of them. */
+@media (max-width: 750px) {
+    .footer {
+        padding-bottom: 96px !important;
+    }
+}
+
+/* bbs-footroom-wide: on a laptop the My tiles bar sits bottom centre, over the middle of the footer line at the very end of a page. Give the footer room so the line ends above the bar. */
+@media (min-width: 751px) {
+    .footer {
+        padding-bottom: 64px !important;
+    }
+}

@@ -1,0 +1,66 @@
+// Members page — bridges the #portal embed to the MGA backend (backend/mga.web.js).
+import * as mga from 'backend/mga.web';
+// Kevin, Nov 22: any course + tee -> what you play to (from your GHIN index)
+import { courseHandicapAt, groupCourseList, memberEventContests } from 'backend/board.web';
+const EXTRA = { courseHandicapAt, groupCourseList, memberEventContests };
+import { authentication } from 'wix-members-frontend';
+import wixLocation from 'wix-location';
+
+const ALLOWED = ['electionInfo', 'electionNominateMembers', 'electionRespondNomination', 'electionCastVote', 'myTeeTimes', 'myLinks', 'getDashboard', 'listSignups', 'partnerOptions', 'signUp', 'cancelSignup', 'changeMyTee', 'setMySkins', 'chatSend', 'chatMine', 'chatUnread', 'resultSeasons', 'whosPlaying', 'seasonResults', 'eventResults',
+  'poy', 'playerSeason', 'moneyListHistory', 'moneyListPlayers', 'handicapList', 'directory', 'myAccount', 'updateMyAccount', 'newsList', 'calendar', 'contacts', 'submitHelp',
+  'joinInfo', 'joinSubmit', 'membershipReview', 'membershipDecide', 'proPairingsReview', 'proPairingsDecide', 'captureAccess', 'captureInfo', 'captureUpload', 'captureRead', 'captureIdentify', 'captureSave', 'liveLeaderboard', 'eventDayEvents', 'setEntryHandicap', 'winningsSheet', 'subList', 'setMySub', 'removeSub', 'eventRecap', 'saveEventRecap', 'addEventPhoto', 'removeEventPhoto', 'handicapExplain', 'rulesHelp', 'clubMoneyQuote', 'clubMoneyUpdate', 'clubMoneyMine'];
+
+// Personal sign-in links: /members?ln=Smith&gh=1234567 fills in the login form (the member still taps Log In).
+const prefill = () => ({ ln: String(wixLocation.query.ln || '').slice(0, 40), gh: String(wixLocation.query.gh || '').replace(/\D/g, '').slice(0, 10),
+  join: !!wixLocation.query.join, mr: String(wixLocation.query.mr || '').slice(0, 64),
+  pr: String(wixLocation.query.pr || '').slice(0, 64) });
+
+$w.onReady(function () {
+  const portal = $w('#portal');
+  const reply = (msg) => portal.postMessage(Object.assign({ bb: 1 }, msg));
+
+  reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });
+  portal.onMessage(async (event) => {
+    const m = event.data || {};
+    if (!m.bb) return;
+    if (m.type === 'ready') {
+      reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });
+    } else if (m.type === 'nav') {
+      // Event Center button: only known pages on this site
+      if (['/dashboard', '/board'].includes(m.to)) wixLocation.to(m.to);
+    } else if (m.type === 'holes') {
+// Kevin, Nov 27 2026: hole-by-hole scoring for every event lives on the Scorecards page
+wixLocation.to(m.event ? '/scorecards?event=' + encodeURIComponent(String(m.event).slice(0, 100)) + '&view=holes' : '/scorecards'); // no event = play a round now
+} else if (m.type === 'top') {
+      // After a scorecard is posted: bring the page back up to the group list
+      portal.scrollTo().catch(() => {});
+    } else if (m.type === 'view') {
+// Kevin, Nov 21: keep the member's screen in the address bar so a refresh stays on it
+try {
+if (m.view) { wixLocation.queryParams.add({ view: String(m.view).slice(0, 32) }); if (m.arg) wixLocation.queryParams.add({ event: String(m.arg).slice(0, 64) }); else wixLocation.queryParams.remove(['event']); }
+else wixLocation.queryParams.remove(['view', 'event']);
+} catch (e) {}
+} else if (m.type === 'call') {
+      if (!ALLOWED.includes(m.fn) && !EXTRA[m.fn]) return reply({ type: 'result', id: m.id, ok: false, error: 'Unknown action' });
+      try {
+        const data = await (EXTRA[m.fn] || mga[m.fn])(...(m.args || []));
+        reply({ type: 'result', id: m.id, ok: true, data });
+      } catch (e) {
+        const msg = String((e && e.message) || e);
+        reply({ type: 'result', id: m.id, ok: false, error: /permission|forbidden|not logged/i.test(msg) ? 'Please log in again.' : msg });
+      }
+    } else if (m.type === 'login') {
+      try {
+        const r = await mga.rosterLogin(m.lastName, m.ghin, undefined, m.email);
+        if (!r.ok) return reply({ type: 'loginResult', ok: false, needEmail: !!r.needEmail, message: r.message });
+        await authentication.applySessionToken(r.sessionToken);
+        reply({ type: 'loginResult', ok: true });
+      } catch (e) {
+        reply({ type: 'loginResult', ok: false, message: 'Log in failed. Please try again or use "Having trouble logging in?"' });
+      }
+    } else if (m.type === 'logout') {
+      authentication.logout();
+      wixLocation.to('/members');
+    }
+  });
+});

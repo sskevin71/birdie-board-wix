@@ -1,0 +1,448 @@
+// Birdie Board Solutions — client pages (Cox Classic, Willett 2-Man, Le Triomphe).
+// Read everything a client page needs in one call; admin-only saves go through clientSave.
+import { Permissions, webMethod } from 'wix-web-module';
+import wixData from 'wix-data';
+import { currentMember } from 'wix-members-backend';
+import { PLATFORM_OWNER_ID, ownerAudit } from 'backend/owner';
+
+const OPTS = { suppressAuth: true };
+const OWNER_EMAILS = ['sskevin71@yahoo.com', 'sskevin71@gmail.com'];
+
+async function all(collection, field, value) {
+  let q = wixData.query(collection);
+  if (field) q = q.eq(field, value);
+  let res = await q.limit(1000).find(OPTS);
+  const items = res.items.slice();
+  while (res.hasNext()) { res = await res.next(); items.push(...res.items); }
+  return items;
+}
+
+async function viewer() {
+  try {
+    const m = await currentMember.getMember({ fieldsets: ['FULL'] });
+    if (!m) return { loggedIn: false, email: '', name: '', siteAdmin: false, owner: false };
+    let roles = [];
+    try { roles = await currentMember.getRoles(); } catch (e) { roles = []; }
+    const siteAdmin = (roles || []).some(r => /admin|owner/i.test(String(r.title || r.name || r._id || '')));
+    const email = String((m.loginEmail || (m.contactDetails && m.contactDetails.emails && m.contactDetails.emails[0]) || '')).toLowerCase();
+    const name = m.contactDetails ? [m.contactDetails.firstName, m.contactDetails.lastName].filter(Boolean).join(' ') : '';
+    return { loggedIn: true, email, name, siteAdmin, owner: m._id === PLATFORM_OWNER_ID };
+  } catch (e) {
+    return { loggedIn: false, email: '', name: '', siteAdmin: false };
+  }
+}
+
+function isOrgAdmin(org, v) {
+  if (!v.loggedIn) return false;
+  if (v.owner || v.siteAdmin) return true; // platform owner keyed on his Wix member ID (build OWN-1)
+  const list = (org && org.settings && org.settings.adminList) || [];
+  return list.some(a => String(a.email || '').toLowerCase() === v.email);
+}
+
+function strip(items, fields) {
+  return items.map(i => { const o = { ...i }; fields.forEach(f => delete o[f]); delete o._owner; return o; });
+}
+
+export const clientData = webMethod(Permissions.Anyone, async (orgId) => {
+  const org = await wixData.get('Organizations', orgId, OPTS);
+  if (!org) return { ok: false, error: 'No client called ' + orgId };
+  const v = await viewer();
+  if (!v.loggedIn) return { ok: false, error: 'Please sign in to Birdie Board Solutions to see this page.' };
+  const admin = isOrgAdmin(org, v);
+  const events = await all('Events', 'organizationId', orgId);
+  const out = {
+    ok: true,
+    org: { _id: org._id, title: org.title, type: org.type, homeCourse: org.homeCourse, logoUrl: org.logoUrl || '', primaryColor: org.primaryColor || '', organizer: (org.settings && org.settings.organizer) || '', destination: (org.settings && org.settings.destination) || '', format: (org.settings && org.settings.format) || '' },
+    viewer: { loggedIn: v.loggedIn, name: v.name, admin },
+    events: events.sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || ''))),
+    kind: 'group'
+  };
+
+  if (orgId === 'willett-2man') {
+    out.kind = 'willett';
+    const [teams, matches, entries, ledger] = await Promise.all([
+      all('WillettTeams', 'organizationId', orgId),
+      all('WillettMatches', 'organizationId', orgId),
+      all('Entries', 'organizationId', orgId),
+      all('WillettLedger', 'organizationId', orgId)
+    ]);
+    out.teams = teams.sort((a, b) => (a.teamNo || 0) - (b.teamNo || 0));
+    out.matches = matches.sort((a, b) => (a.round || 0) - (b.round || 0) || (a.matchNo || 0) - (b.matchNo || 0));
+    out.entries = strip(entries, ['suggestedMemberId', 'suggestedName', 'nameMatchStatus', 'importNote']);
+    out.ledger = admin ? ledger : [];
+  } else if (orgId === 'le-triomphe') {
+    out.kind = 'letriomphe';
+    const [ltEvents, results, questions] = await Promise.all([
+      all('LeTriompheEvents'), all('LeTriompheResults'), all('LeTriompheQuestions')
+    ]);
+    out.calendar = ltEvents.sort((a, b) => (a.sortKey || 0) - (b.sortKey || 0));
+    out.results = results.sort((a, b) => (b.year || 0) - (a.year || 0) || (a.sortKey || 0) - (b.sortKey || 0));
+    out.questions = admin ? questions.sort((a, b) => (a.order || 0) - (b.order || 0)) : [];
+  } else if (org.type && /trip/i.test(org.type)) {
+    out.kind = 'trip';
+    const [members, houses, places] = await Promise.all([
+      all('TripMembers', 'organizationId', orgId),
+      all('TripHouses'),
+      all('TripPlaces', 'organizationId', orgId)
+    ]);
+    const tripIds = new Set(events.map(e => e._id));
+    /* bbs-pubbal: trips whose organizer ticked "show who owes what to everyone" */
+    const pub = new Set(events.filter(e => e.publicBalances === true).map(e => e._id));
+    out.members = members
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+      .map(m => admin ? m : { _id: m._id, tripId: m.tripId, name: m.name, house: m.house, room: m.room, golfer: m.golfer, golfDays: m.golfDays, /* bbs-rooms: yes/no only, never an amount */ paidUp: pub.has(m.tripId) && Number(m.owes) > 0 && Number(m.paid) >= Number(m.owes), /* bbs-who: contact and balance due for everyone on the trip (Kevin, Nov 26 2026) */ email: m.email, phone: m.phone, due: !pub.has(m.tripId) ? null : Number(m.owes) > 0 ? Math.max(0, Math.round((Number(m.owes) - (Number(m.paid) || 0)) * 100) / 100) : null });
+    out.houses = houses.filter(h => tripIds.has(h.tripId)).map(h => admin ? h : { ...h, totalCost: undefined, rooms: (h.rooms || []).map(r => ({ room: r.room, bed: r.bed, floor: r.floor, guests: r.guests, paidUp: pub.has(h.tripId) && Number(r.owes) > 0 && Number(r.paid) >= Number(r.owes), due: !pub.has(h.tripId) ? null : Number(r.owes) > 0 ? Math.max(0, Math.round((Number(r.owes) - (Number(r.paid) || 0)) * 100) / 100) : null })) });
+    out.places = places.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+    if (!admin) out.events = out.events.map(e => { const gs = { ...(e.gameSettings || {}) }; delete gs.openItems; return { ...e, gameSettings: gs }; });
+  }
+  return out;
+});
+
+// Admin-only saves. Each collection lists the only fields a page may change.
+const EDITABLE = {
+  WillettMatches: ['status', 'winnerTeamId', 'result', 'notes'],
+  WillettLedger: ['paid', 'method', 'note'],
+  TripMembers: ['paid', 'notes', 'room', 'house'],
+  Events: ['publicBalances'], // bbs-pubbal: the organizer's tick box - show who owes what to everyone on the trip
+  LeTriompheQuestions: ['answer', 'status']
+};
+
+export const clientSave = webMethod(Permissions.Anyone, async (orgId, collection, itemId, patch) => {
+  const org = await wixData.get('Organizations', orgId, OPTS);
+  const v = await viewer();
+  if (!org || !isOrgAdmin(org, v)) return { ok: false, error: 'Admins only' };
+  const allowed = EDITABLE[collection];
+  if (!allowed) return { ok: false, error: 'Not editable here' };
+  const item = await wixData.get(collection, itemId, OPTS);
+  if (!item) return { ok: false, error: 'Not found' };
+  if (item.organizationId && item.organizationId !== orgId) return { ok: false, error: 'Wrong client' };
+  const clean = {};
+  Object.keys(patch || {}).forEach(k => { if (allowed.includes(k)) clean[k] = patch[k]; });
+  if (collection === 'TripMembers' && 'paid' in clean) clean.paid = Number(clean.paid) || 0;
+  if (collection === 'Events') { if (!('publicBalances' in clean)) return { ok: false, error: 'Nothing to save' }; clean.publicBalances = clean.publicBalances === true; }
+  const updated = await wixData.update(collection, { ...item, ...clean, lastEditedBy: v.email, lastEditedAt: new Date() }, OPTS);
+  if (v.owner) await ownerAudit('Edited ' + collection, orgId, itemId + ': ' + Object.keys(clean).join(', '), '');
+  return { ok: true, item: updated };
+});
+
+// ---------- Client home page (build B6): logo, colours, headline, tagline, about, cover photo, contact and a card per event ----------
+// Read with clientHome(orgId). Org admins (isOrgAdmin) change their own page with clientHomeSave(orgId, patch).
+const HOME_TEXT = { headline: 120, tagline: 200, about: 4000, contactLine: 300 };
+const HOME_LABEL = { headline: 'headline', tagline: 'tagline', about: 'About text', contactLine: 'contact line' };
+const HOME_EVENT_FIELDS = ['_id', 'title', 'startDate', 'endDate', 'courseName', 'location', 'format', 'status', 'startType', 'startTime', 'description', 'organizationId', 'logoUrl'];
+
+function _homeColor(v) { const s = String(v || '').trim(); return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : null; }
+function _homeUrl(v) { const s = String(v || '').trim(); if (!s) return ''; return (/^https:\/\/[^\s"'<>()]+$/i.test(s) && s.length <= 600) ? s : null; }
+function _homeDate(v) { return v instanceof Date ? v.toISOString() : v; }
+
+function _homeView(org) {
+  const s = org.settings || {}; const h = s.home || {};
+  return {
+    org: { _id: org._id, title: org.title, logoUrl: org.logoUrl || '', primaryColor: org.primaryColor || '', accentColor: org.accentColor || '' },
+    home: {
+      headline: h.headline || org.title || '',
+      tagline: (h.tagline !== undefined && h.tagline !== null) ? h.tagline : (s.tagline || ''),
+      about: h.about || '', coverPhoto: h.coverPhoto || '', contactLine: h.contactLine || ''
+    }
+  };
+}
+
+export const clientHome = webMethod(Permissions.Anyone, async (orgId) => {
+  const org = await wixData.get('Organizations', orgId, OPTS);
+  if (!org) return { ok: false, error: 'No client called ' + orgId };
+  const v = await viewer();
+  if (!v.loggedIn) return { ok: false, error: 'Please sign in to Birdie Board Solutions to see this page.' };
+  const admin = isOrgAdmin(org, v);
+  const ids = ((org.settings && org.settings.events) || []).map(String);
+  const rows = await Promise.all(ids.map(id => wixData.get('Events', id, OPTS).catch(() => null)));
+  const events = rows.filter(e => e && (admin || !e.visibility || e.visibility === 'public')).map(e => {
+    const o = {};
+    HOME_EVENT_FIELDS.forEach(f => { if (e[f] !== undefined && e[f] !== null && e[f] !== '') o[f] = _homeDate(e[f]); });
+    const gs = e.gameSettings || {};
+    o.host = gs.host || '';
+    o.beneficiary = gs.beneficiary || (gs.charity && gs.charity.beneficiary) || '';
+    o.titleSponsor = gs.titleSponsor || '';
+    return o;
+  });
+  return { ok: true, ..._homeView(org), viewer: { loggedIn: true, name: v.name, admin }, events };
+});
+
+export const clientHomeSave = webMethod(Permissions.Anyone, async (orgId, patch) => {
+  const org = await wixData.get('Organizations', orgId, OPTS);
+  const v = await viewer();
+  if (!org || !isOrgAdmin(org, v)) return { ok: false, error: 'Admins only' };
+  const p = patch || {};
+  const settings = { ...(org.settings || {}) };
+  const home = { ...(settings.home || {}) };
+  const next = { ...org };
+  const changed = [];
+  for (const k of Object.keys(HOME_TEXT)) {
+    if (!(k in p)) continue;
+    const t = String(p[k] === undefined || p[k] === null ? '' : p[k]).replace(/\r\n/g, '\n').trim();
+    if (t.length > HOME_TEXT[k]) return { ok: false, error: 'The ' + HOME_LABEL[k] + ' is too long. Keep it under ' + HOME_TEXT[k] + ' characters.' };
+    if (k === 'headline' && !t) return { ok: false, error: 'Your page needs a headline.' };
+    if (t !== (home[k] || '')) { home[k] = t; changed.push(k); }
+  }
+  if ('coverPhoto' in p) {
+    const u = _homeUrl(p.coverPhoto);
+    if (u === null) return { ok: false, error: 'The cover photo needs a web address that starts with https://' };
+    if (u !== (home.coverPhoto || '')) { home.coverPhoto = u; changed.push('coverPhoto'); }
+  }
+  if ('logoUrl' in p) {
+    const u = _homeUrl(p.logoUrl);
+    if (u === null) return { ok: false, error: 'The logo needs a web address that starts with https://' };
+    if (u !== (org.logoUrl || '')) { next.logoUrl = u; next.logo = u; changed.push('logoUrl'); }
+  }
+  for (const k of ['primaryColor', 'accentColor']) {
+    if (!(k in p)) continue;
+    const c = _homeColor(p[k]);
+    if (!c) return { ok: false, error: 'Pick a colour like #0b2e1c.' };
+    if (c !== String(org[k] || '').toLowerCase()) { next[k] = c; changed.push(k); }
+  }
+  if (!changed.length) return { ok: true, ..._homeView(org), changed };
+  home.editedBy = v.email; home.editedAt = new Date().toISOString();
+  settings.home = home; next.settings = settings;
+  const saved = await wixData.update('Organizations', next, OPTS);
+  if (v.owner) await ownerAudit('Edited client home', orgId, changed.join(', '), '');
+  return { ok: true, ..._homeView(saved), changed };
+});
+
+
+// ===== Event pages store (Nov 28 2026) =====
+// The full event pages (Willett 2-Man, Ryder Cup, Santa's Revenge, Member-Guest, Golf Trip) and the bars every event
+// page carries (sponsors, donations, contests, photos & recap, Clubhouse TV) keep their data in BBSStore as small
+// documents addressed by a path:
+//   bbsEvents/<eventId>[/...]   an event and its teams etc.: everyone signed in reads; only that event's admins write
+//   bbsSetup/<eventId>-...      sealed things such as the draw order: only that event's admins
+//   bbsEvents/bbs-<bar>[/...]   a bar's public settings (sponsors, donate, contests, tv, recap, payments, chat):
+//                               everyone signed in reads; event admins write
+//   bbsSetup/<bar>              a bar's private book (who paid, received marks): event admins only
+//   bbsSponsorReqs|bbsGifts|bbsPhotoReqs/<member id>   a person's own request: he and event admins
+//   bbsContests/<member id>     a person's own contest claims: everyone signed in reads; he writes his own
+// Members' rows, results, scores and money in the other collections are never touched here.
+const ST_COLL = 'BBSStore';
+const ST_EVENT_ORG = { 'willett-2man-2027': 'willett-2man', 'bill-henry-ryder-cup-2027': 'bill-henry-ryder-cup', 'sterling-mga-ryder-cup-2027': 'sterling-mga', 'sterling-santas-revenge-2026': 'sterling-mga', 'sterling-member-guest-2027': 'sterling-mga', 'cox-classic-13-2027': 'cox-classic', 'barnett-classic-2027': 'barnett-classic', 'bbs-indiv-template': '', 'bbs-fga-template': '', 'bill-henry-rack': 'bill-henry-ryder-cup', 'bill-henry-rack-numbers': 'bill-henry-ryder-cup' };
+// Organizers Kevin named who are not on the organization's admin list yet (Willett: Michael Willett, Nov 10 2026).
+const ST_EXTRA_ADMINS = { 'willett-2man': ['willett2man@outlook.com'] };
+const ST_BARS = ['bbs-sponsors', 'bbs-donate', 'bbs-contests', 'bbs-tv', 'bbs-recap', 'bbs-payments', 'bbs-chat', 'bbs-local-rules', 'bbs-extras', 'bbs-checkin'];
+const ST_BAR_BOOKS = ['sponsors', 'donations', 'contests', 'payments', 'extras', 'owes', 'auto', 'helperLog'];
+const ST_OWN = ['bbsSponsorReqs', 'bbsGifts', 'bbsPhotoReqs', 'bbsContests', 'bbsSubReqs', 'bbsPayClaims', 'bbsExtrasReqs', 'bbsChat', 'bbsRackReplies'];
+// Collections everyone signed in can read in full (each person still writes only his own doc).
+const ST_OPEN_READ = ['bbsContests', 'bbsChat'];
+// Side-game sheets (bbsBets/<sheet id>): everyone signed in reads; whoever made a sheet (or an event admin) changes it.
+const ST_SHEETS = ['bbsBets'];
+function _stPath(p) {
+  const s = String(p || '');
+  if (!/^(bbsEvents|bbsSetup|bbsSponsorReqs|bbsGifts|bbsPhotoReqs|bbsContests|bbsSubReqs|bbsPayClaims|bbsExtrasReqs|bbsChat|bbsBets|bbsRackReplies)(\/[A-Za-z0-9_-]{1,80}){1,4}$/.test(s)) throw new Error('Not a store path');
+  return s;
+}
+function _stEvent(p) {
+  const seg = p.split('/');
+  let ev = seg[1] || '';
+  if (seg[0] === 'bbsSetup') ev = ev.replace(/-(r\d+|sealed|draw.*|tv.*)$/, '');
+  return ev;
+}
+function _stId(p) { return p.replace(/\//g, '~'); }
+async function _stAdmin(ev, v) {
+  if (!v.loggedIn) return false;
+  if (v.owner || v.siteAdmin) return true;
+  const orgId = ST_EVENT_ORG[ev];
+  if (!orgId) return false;
+  if ((ST_EXTRA_ADMINS[orgId] || []).includes(v.email)) return true;
+  if (orgId === 'sterling-mga') {
+    // MGA board: a Members row on the Sterling roster with role admin, board or owner and the same email.
+    const rows = await wixData.query('Members').eq('organizationId', 'sterling-mga').hasSome('role', ['admin', 'board', 'owner']).limit(100).find(OPTS).then(r => r.items).catch(() => []);
+    if (rows.some(r => String(r.email || '').toLowerCase() === v.email)) return true;
+  }
+  const org = await wixData.get('Organizations', orgId, OPTS).catch(() => null);
+  return isOrgAdmin(org, v);
+}
+async function _stAnyAdmin(v) {
+  if (!v.loggedIn) return false;
+  if (v.owner || v.siteAdmin) return true;
+  for (const ev of Object.keys(ST_EVENT_ORG)) { if (await _stAdmin(ev, v)) return true; }
+  return false;
+}
+async function _stMemberId() {
+  try { const m = await currentMember.getMember(); return m ? m._id : ''; } catch (e) { return ''; }
+}
+// Who may read / write one path (write = true for set, merge, delete).
+async function _stCan(path, write) {
+  const p = _stPath(path);
+  const v = await viewer();
+  if (!v.loggedIn) throw new Error('Please sign in to Birdie Board Solutions.');
+  const seg = p.split('/');
+  const deny = () => { throw new Error('Only this event’s admins can do that.'); };
+  if (ST_OWN.includes(seg[0])) {
+    const me = await _stMemberId();
+    const mine = !!me && seg[1] === me;
+    if (ST_OPEN_READ.includes(seg[0]) && !write) return { p, v };
+    if (mine) return { p, v };
+    if (await _stAnyAdmin(v)) return { p, v };
+    deny();
+  }
+  if (ST_SHEETS.includes(seg[0])) {
+    if (!write) return { p, v };
+    const me = await _stMemberId();
+    const cur = await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null);
+    if (!cur || (me && cur.ownerId === me) || await _stAnyAdmin(v)) return { p, v, me };
+    deny();
+  }
+  if (seg[0] === 'bbsEvents' && ST_BARS.includes(seg[1])) {
+    if (write && !(await _stAnyAdmin(v))) deny();
+    return { p, v };
+  }
+  if (seg[0] === 'bbsSetup' && ST_BAR_BOOKS.includes(seg[1])) {
+    if (!(await _stAnyAdmin(v))) deny();
+    return { p, v };
+  }
+  const admin = await _stAdmin(_stEvent(p), v);
+  if ((write || seg[0] === 'bbsSetup') && !admin) deny();
+  return { p, v, admin };
+}
+export const storeCanEdit = webMethod(Permissions.Anyone, async (scope) => {
+  const v = await viewer();
+  if (!v.loggedIn) return false;
+  try { return await _stAdmin(_stEvent(_stPath(scope)), v); } catch (e) { return false; }
+});
+export const storeIsOwner = webMethod(Permissions.Anyone, async () => { const v = await viewer(); return !!v.owner; });
+export const storeMe = webMethod(Permissions.Anyone, async () => {
+  const v = await viewer();
+  return { loggedIn: v.loggedIn, name: v.name, id: v.loggedIn ? await _stMemberId() : '' };
+});
+export const storeGet = webMethod(Permissions.Anyone, async (path) => {
+  const { p } = await _stCan(path, false);
+  const it = await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null);
+  return it ? (it.data == null ? null : it.data) : null;
+});
+export const storeList = webMethod(Permissions.Anyone, async (path, limit) => {
+  if (path === 'bbsOrgs') return [];
+  if (path === 'portalMembers') {
+    // Names only (first, last) for the "Did you mean...?" check; only for someone who runs one of these events.
+    const v = await viewer();
+    if (!(await _stAnyAdmin(v))) return [];
+    const res = await wixData.query('Members').eq('organizationId', 'sterling-mga').limit(1000).find(OPTS).catch(() => ({ items: [] }));
+    return res.items.filter(m => m.firstName && m.lastName).map(m => ({ id: m._id, data: { first: m.firstName, last: m.lastName } }));
+  }
+  const n = Math.max(1, Math.min(1000, Number(limit) || 200));
+  const top = String(path || '').split('/')[0];
+  if ((ST_OWN.includes(top) || ST_SHEETS.includes(top)) && !String(path).includes('/')) {
+    // A whole "own requests" collection: event admins see everyone's; anyone else sees only his own (contest claims: everyone).
+    const v = await viewer();
+    if (!v.loggedIn) throw new Error('Please sign in to Birdie Board Solutions.');
+    const all = ST_OPEN_READ.includes(top) || ST_SHEETS.includes(top) || await _stAnyAdmin(v);
+    let q = wixData.query(ST_COLL).eq('parent', top);
+    if (!all) q = q.eq('docId', (await _stMemberId()) || '-');
+    const res = await q.limit(n).find(OPTS);
+    return res.items.map(i => ({ id: i.docId, data: i.data }));
+  }
+  const { p } = await _stCan(path + '/x', false);
+  const parent = p.slice(0, -2);
+  const res = await wixData.query(ST_COLL).eq('parent', parent).limit(n).find(OPTS);
+  return res.items.map(i => ({ id: i.docId, data: i.data }));
+});
+function _stItem(p, data, v) {
+  const seg = p.split('/');
+  return { _id: _stId(p), title: p, path: p, parent: seg.slice(0, -1).join('/'), docId: seg[seg.length - 1], scope: _stEvent(p), data, updatedBy: v.name || v.email };
+}
+export const storeSet = webMethod(Permissions.Anyone, async (path, data) => {
+  const { p, v } = await _stCan(path, true);
+  const s = JSON.stringify(data == null ? null : data);
+  if (s.length > 400000) throw new Error('That is too big to save.');
+  const item = _stItem(p, JSON.parse(s), v);
+  if (ST_SHEETS.includes(p.split('/')[0])) { const cur = await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null); item.ownerId = (cur && cur.ownerId) || (await _stMemberId()); }
+  await wixData.save(ST_COLL, item, OPTS);
+  if (v.owner) { try { await ownerAudit('Saved event page data', ST_EVENT_ORG[_stEvent(p)] || '', p, ''); } catch (e) {} }
+  return true;
+});
+export const storeMerge = webMethod(Permissions.Anyone, async (path, patch) => {
+  const { p, v } = await _stCan(path, true);
+  const cur = await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null);
+  const data = Object.assign({}, (cur && cur.data) || {}, patch || {});
+  if (JSON.stringify(data).length > 400000) throw new Error('That is too big to save.');
+  const item = _stItem(p, data, v);
+  if (ST_SHEETS.includes(p.split('/')[0])) item.ownerId = (cur && cur.ownerId) || (await _stMemberId());
+  await wixData.save(ST_COLL, item, OPTS);
+  return true;
+});
+export const storeDelete = webMethod(Permissions.Anyone, async (path) => {
+  const { p } = await _stCan(path, true);
+  // Only the event pages' own store documents can be removed here (never members' rows elsewhere).
+  await wixData.remove(ST_COLL, _stId(p), OPTS).catch(() => null);
+  return true;
+});
+
+// Sterling member look-up (Nov 28 2026, Kevin): type part of a name, get Sterling members with their latest
+// Handicap Index, so any event or round can add a Sterling golfer without retyping him. For Bill Henry's Rack
+// admins it also returns Bill's number for golfers already on his list. Signed-in Sterling members and event admins only.
+export const storeSterlingLookup = webMethod(Permissions.Anyone, async (q) => {
+  const v = await viewer();
+  if (!v.loggedIn) return [];
+  const term = String(q || '').trim().toLowerCase().slice(0, 40);
+  if (term.length < 2) return [];
+  const roster = await wixData.query('Members').eq('organizationId', 'sterling-mga').limit(1000).find(OPTS).then(r => r.items).catch(() => []);
+  const isMember = roster.some(m => String(m.email || '').toLowerCase() === v.email);
+  if (!isMember && !(await _stAnyAdmin(v))) return [];
+  const hits = roster.filter(m => m.firstName && m.lastName && (`${m.firstName} ${m.lastName}`.toLowerCase().includes(term) || String(m.lastName).toLowerCase().startsWith(term))).slice(0, 15);
+  const idx = {};
+  if (hits.length) {
+    const rows = await wixData.query('Handicaps').eq('organizationId', 'sterling-mga').hasSome('memberId', hits.map(m => m._id)).descending('asOf').limit(1000).find(OPTS).then(r => r.items).catch(() => []);
+    for (const h of rows) if (!(h.memberId in idx) && h.index != null) idx[h.memberId] = h.index;
+  }
+  let nums = {}, golf = {};
+  if (await _stAdmin('bill-henry-rack', v)) {
+    const ev = await wixData.get(ST_COLL, _stId('bbsEvents/bill-henry-rack'), OPTS).catch(() => null);
+    const nd = await wixData.get(ST_COLL, _stId('bbsSetup/bill-henry-rack-numbers'), OPTS).catch(() => null);
+    golf = (ev && ev.data && ev.data.golfers) || {}; nums = (nd && nd.data && nd.data.nums) || {};
+  }
+  return hits.map(m => {
+    const gid = Object.keys(golf).find(k => golf[k].memberId === m._id);
+    return { memberId: m._id, wixMemberId: m.wixMemberId || null, first: m.firstName, last: m.lastName, index: idx[m._id] ?? null, number: gid && nums[gid] != null ? nums[gid] : null };
+  });
+});
+
+
+// ===== Charity tournament organizer page (Nov 28 2026) =====
+// The organizer page for a charity scramble (first: Sheldra's 2027 Houston Firefighters Charity Golf Classic).
+// Reads and writes only Events.gameSettings.charity on that one event. Organizers (the event's org admins and the
+// site owner) see and change everything; anyone else sees the event and the sponsor names only.
+const CH_KEYS = ['sponsors', 'tiers', 'teams', 'extras', 'extraSales', 'contests', 'donations', 'teamFee', 'playerFee', 'goal', 'fieldTeams', 'checkIn', 'beneficiary', 'notes'];
+async function _chLoad(eventId) {
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(String(eventId || ''))) throw new Error('Not an event');
+  const ev = await wixData.get('Events', eventId, OPTS).catch(() => null);
+  if (!ev || !ev.gameSettings || !ev.gameSettings.charity) throw new Error('That event has no charity setup.');
+  return ev;
+}
+async function _chAdmin(ev, v) {
+  if (!v.loggedIn) return false;
+  if (v.owner || v.siteAdmin) return true;
+  const org = await wixData.get('Organizations', ev.organizationId, OPTS).catch(() => null);
+  return isOrgAdmin(org, v);
+}
+function _chDate(d) { try { const x = new Date(d && d.$date ? d.$date : d); return isNaN(x) ? '' : x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }); } catch (e) { return ''; } }
+export const charityGet = webMethod(Permissions.Anyone, async (eventId) => {
+  const ev = await _chLoad(eventId);
+  const v = await viewer();
+  const admin = await _chAdmin(ev, v);
+  if (!admin && ev.visibility !== 'public') return { ok: false, error: 'This event is private.' };
+  const c = ev.gameSettings.charity || {};
+  const event = { id: ev._id, title: ev.title, dateText: _chDate(ev.startDate), startTime: ev.startTime || '', courseName: ev.courseName || '', format: ev.format || '', fieldLimit: ev.fieldLimit || null, startType: ev.startType || '' };
+  if (admin) return { ok: true, admin: true, event, charity: c };
+  return { ok: true, admin: false, event, charity: { beneficiary: c.beneficiary || '', goal: c.goal || null, sponsors: (c.sponsors || []).filter(s => s && s.company).map(s => ({ company: s.company, level: s.level || '' })) } };
+});
+export const charitySave = webMethod(Permissions.Anyone, async (eventId, key, value) => {
+  const ev = await _chLoad(eventId);
+  const v = await viewer();
+  if (!(await _chAdmin(ev, v))) throw new Error('Only the event organizers can change this.');
+  const patch = {};
+  if (key === '__many') { for (const k of Object.keys(value || {})) { if (CH_KEYS.includes(k)) patch[k] = value[k]; } }
+  else if (CH_KEYS.includes(key)) patch[key] = value;
+  else throw new Error('Not a setup item');
+  const s = JSON.stringify(patch);
+  if (s.length > 300000) throw new Error('That is too big to save.');
+  const fresh = await wixData.get('Events', eventId, OPTS);
+  fresh.gameSettings = { ...(fresh.gameSettings || {}), charity: { ...((fresh.gameSettings || {}).charity || {}), ...JSON.parse(s) } };
+  await wixData.update('Events', fresh, OPTS);
+  if (v.owner) { try { await ownerAudit('Charity event setup: ' + Object.keys(patch).join(', '), ev.organizationId || '', eventId, ''); } catch (e) {} }
+  return true;
+});

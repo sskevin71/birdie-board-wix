@@ -1,0 +1,23 @@
+import wixLocation from 'wix-location';
+// Board page — bridges the #board embed to backend/board.web.js (board admins only; checked on the server).
+import * as board from 'backend/board.web';
+import { authentication } from 'wix-members-frontend';
+
+$w.onReady(function () {
+  const el = $w('#board');
+  const reply = (m) => el.postMessage(Object.assign({ bb: 1 }, m));
+  reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
+  el.onMessage(async (event) => {
+    const m = event.data || {};
+    if (!m.bb) return;
+    // Navigation rule (same as /members): land at the top of the screen; keep the open screen in the address so a refresh reopens it.
+    if (m.type === 'top') { try { el.scrollTo(); } catch (e) { } return; }
+    if (m.type === 'view') { try { const add = {}, rem = []; [['view', m.view], ['arg', m.arg], ['ev', m.ev]].forEach(([k, v]) => { if (v === undefined || v === null || v === '') rem.push(k); else add[k] = String(v); }); if (Object.keys(add).length) wixLocation.queryParams.add(add); if (rem.length) wixLocation.queryParams.remove(rem); } catch (e) { } return; }
+    if (m.type === 'navq') { const q = wixLocation.query || {}; reply({ type: 'navr', view: String(q.view || ''), arg: String(q.arg || ''), ev: String(q.ev || '') }); return; }
+    if (m.type === 'ready') return reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
+    if (m.type === 'nav' && ['/dashboard','/members'].includes(m.to)) { wixLocation.to(m.to); return; }
+    if (m.type !== 'call' || !/^board[A-Z]/.test(m.fn) || typeof board[m.fn] !== 'function') return;
+    try { reply({ type: 'result', id: m.id, ok: true, data: await board[m.fn](...(m.args || [])) }); }
+    catch (e) { reply({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); }
+  });
+});

@@ -1,0 +1,149 @@
+/* global globalThis */
+// Birdie Board Solutions — MGA admin web methods (site admins only).
+// importWorkbook: reads the season workbook (.xlsx uploaded to the Media Manager), parses it with
+// backend/workbookImport.js and upserts every collection. Re-importing replaces rows by _id.
+import { Permissions, webMethod } from 'wix-web-module';
+import wixData from 'wix-data';
+import * as XLSX from 'xlsx';
+import { parseWorkbook } from 'backend/workbookImport';
+import { poyStandings } from 'backend/results';
+import { competitionHandicap } from 'backend/handicaps';
+import { mediaManager } from 'wix-media-backend';
+
+const SA = { suppressAuth: true };
+const ORDER = ['Members', 'NameAliases', 'Handicaps', 'Events', 'Flights', 'PrizeTables', 'Entries', 'Scores', 'Results'];
+
+/** Spreadsheets in the Media Manager, newest first (so the board can pick the uploaded workbook by name). */
+export const findWorkbookFiles = webMethod(Permissions.Admin, async (nameContains = '') => {
+  const files = await mediaManager.listFiles({}, { order: 'desc', field: '_createdDate' }, { limit: 100 });
+  return files.filter(f => /\.xlsx?$/i.test(f.originalFileName || '') && (f.originalFileName || '').toLowerCase().includes(String(nameContains).toLowerCase()))
+    .map(f => ({ name: f.originalFileName, url: f.fileUrl, size: f.sizeInBytes, created: f._createdDate }));
+});
+
+async function resolveUrl(urlOrName) {
+  if (/^https?:/i.test(urlOrName)) return urlOrName;
+  const files = await mediaManager.listFiles({}, { order: 'desc', field: '_createdDate' }, { limit: 100 });
+  const f = files.find(x => (x.originalFileName || '').toLowerCase().includes(String(urlOrName || '').toLowerCase()) && /\.xlsx?$/i.test(x.originalFileName || ''));
+  if (!f) throw new Error(`No workbook named like "${urlOrName}" in the Media Manager`);
+  return f.fileUrl.startsWith('wix:') ? await mediaManager.getDownloadUrl(f.fileUrl) : f.fileUrl;
+}
+
+async function load(urlOrName) {
+  const url = await resolveUrl(urlOrName);
+  const res = await globalThis.fetch(url); // runtime fetch: gives the binary body
+  if (!res.ok) throw new Error(`Could not download the workbook (${res.status})`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  return XLSX.read(buf, { type: 'buffer' });
+}
+
+/**
+ * @param {string} url   https URL of the .xlsx (Media Manager file URL)
+ * @param {{dryRun?: boolean, only?: string[], fileName?: string}} opts
+ */
+/** Preview: parse the workbook and report counts and differences without saving anything. */
+export const previewWorkbookImport = webMethod(Permissions.Admin, async (url) => JSON.stringify(await runImport(url, { dryRun: true })));
+
+/** Import one collection (e.g. "Results"), or all of them when collection is empty. */
+export const importWorkbook = webMethod(Permissions.Admin, async (url, collection) => JSON.stringify(await runImport(url, collection ? { only: [collection] } : {})));
+
+async function runImport(url, opts) {
+  opts = opts || {};
+  const started = Date.now();
+  const wb = await load(url);
+  const out = parseWorkbook(XLSX, wb, {});
+  const counts = Object.fromEntries(Object.entries(out.collections).map(([k, v]) => [k, v.length]));
+  const saved = {};
+  if (!opts.dryRun) {
+    for (const coll of ORDER.filter(c => !opts.only || opts.only.includes(c))) {
+      const rows = out.collections[coll] || [];
+      let inserted = 0, updated = 0, errors = [];
+      for (let i = 0; i < rows.length; i += 500) {
+        const r = await wixData.bulkSave(coll, rows.slice(i, i + 500), SA);
+        inserted += r.inserted; updated += r.updated; errors = errors.concat((r.errors || []).slice(0, 3).map(e => String(e.message || e)));
+      }
+      saved[coll] = { inserted, updated, errors: errors.length, sampleErrors: errors.slice(0, 3) };
+    }
+    await wixData.save('Imports', {
+      _id: 'import-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-'), organizationId: 'sterling-mga', title: opts.fileName || url.split('/').pop(),
+      date: new Date(), sheetsFound: Object.keys(out.report.sheets), rowsImported: Object.values(counts).reduce((a, b) => a + b, 0),
+      differences: out.report.differences.concat(out.report.nameReview.map(n => ({ kind: 'name review', member: n.name, source: n.source, note: n.action }))),
+      status: opts.only ? 'partial' : 'complete', report: { sheets: out.report.sheets, notes: out.report.notes, counts, saved },
+    }, SA);
+  }
+  return { dryRun: !!opts.dryRun, seconds: Math.round((Date.now() - started) / 100) / 10, counts, saved, notes: out.report.notes, differences: out.report.differences.length, nameReview: out.report.nameReview.length };
+}
+
+/** Row counts per collection (check an import). */
+export const importStatus = webMethod(Permissions.Admin, async () => {
+  const out = {};
+  for (const c of ORDER.concat(['Imports'])) out[c] = await wixData.query(c).count(SA);
+  return JSON.stringify(out);
+});
+
+/** Set a roster member's login email and board role (board admins: Kevin, Kurt, Pete). */
+export const setBoardMember = webMethod(Permissions.Admin, async (lastName, firstName, email, role) => {
+  const r = await wixData.query('Members').eq('organizationId', 'sterling-mga').eq('lastName', lastName).find(SA);
+  const m = r.items.find(x => !firstName || String(x.firstName).toLowerCase().startsWith(String(firstName).toLowerCase()));
+  if (!m) return `No member ${lastName}, ${firstName}`;
+  if (email) m.email = String(email).toLowerCase();
+  if (role) m.role = role;
+  await wixData.update('Members', m, SA);
+  return `${m.lastName}, ${m.firstName} (${m._id}) email=${m.email || ''} role=${m.role}`;
+});
+
+/** Read-only: 2026 POY top 10 from the live Results collection, plus one player's line. */
+export const poyCheck = webMethod(Permissions.Admin, async (lastName) => {
+  let rows = [], r = await wixData.query('Results').eq('season', 2026).ne('isGuest', true).limit(1000).find(SA);
+  rows = rows.concat(r.items); while (r.hasNext()) { r = await r.next(); rows = rows.concat(r.items); }
+  const list = poyStandings(rows.map(x => ({ memberId: x.memberId, name: x.playerName, eventId: x.eventId, date: x.eventDate, points: x.points, money: x.prize })));
+  const line = m => `${m.rankText} ${m.name} ${m.points}pts $${m.money} (${m.events} ev)`;
+  return [list.length + ' players', ...list.slice(0, 10).map(line), '...', ...list.filter(m => m.name.startsWith(lastName || 'Squyres')).map(line)].join(' | ');
+});
+
+/**
+ * Bylaws: recompute every member's MGA Competition Handicap from the stored eligible scores as of a date
+ * (Tuesday of the tournament week). Last 5 eligible scores in 12 months, best 2 averaged minus 72; fewer than 5: lowest.
+ * Returns how many changed versus the stored value.
+ */
+export const recalcHandicapsBylaws = webMethod(Permissions.Admin, async (asOfDate) => {
+  const asOf = asOfDate ? new Date(asOfDate) : new Date();
+  const all = async (q) => { let r = await q.limit(1000).find(SA), items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
+  const [scores, events, hcps] = await Promise.all([all(wixData.query('Scores').isNotEmpty('adjustedGross')), all(wixData.query('Events')), all(wixData.query('Handicaps'))]);
+  const evById = new Map(events.map(e => [e._id, e]));
+  const dayDate = (ev, day) => { const d = new Date(ev.startDate); d.setDate(d.getDate() + (day || 1) - 1); return d; };
+  const byMember = new Map();
+  for (const s of scores) {
+    const ev = evById.get(s.eventId); if (!ev || ev.countsForHandicap === false || /birdie\s*-?\s*mania/i.test(ev.title || '')) continue;
+    if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
+    byMember.get(s.memberId).push({ date: dayDate(ev, s.day), adjustedGross: s.adjustedGross, format: s.format || ev.format });
+  }
+  let changed = 0; const sample = [];
+  for (const h of hcps) {
+    const res = competitionHandicap(byMember.get(h.memberId) || [], { asOf });
+    if (res.handicap !== (h.competitionHandicap ?? null)) {
+      changed++; if (sample.length < 15) sample.push(`${h.memberId}: ${h.competitionHandicap ?? '—'} → ${res.handicap ?? '—'}`);
+      h.workbookCompetitionHandicap = h.workbookCompetitionHandicap ?? h.competitionHandicap ?? null;
+    }
+    h.competitionHandicap = res.handicap; h.competitionScoresUsed = res.used.map(u => u.adjustedGross);
+    h.competitionAsOf = asOf; h.competitionRule = 'bylaws: last 5 in 12 months, best 2; fewer than 5 = lowest';
+  }
+  for (let i = 0; i < hcps.length; i += 500) await wixData.bulkUpdate('Handicaps', hcps.slice(i, i + 500), SA);
+  return JSON.stringify({ asOf, members: hcps.length, changed, sample });
+});
+
+/** Bylaws: a W/D or DQ (showed up, did not finish) still gets the participation points; a no-show gets none. */
+export const applyWdParticipation = webMethod(Permissions.Admin, async () => {
+  const r = await wixData.query('Results').hasSome('status', ['WD', 'DQ']).limit(1000).find(SA);
+  const evs = new Map((await wixData.query('Events').limit(1000).find(SA)).items.map(e => [e._id, e]));
+  const fixed = [];
+  for (const x of r.items) {
+    const ev = evs.get(x.eventId);
+    if (!ev || !ev.countsForPOY || x.isGuest) continue;
+    const part = ev.participationPoints || 2;
+    if ((x.participationPoints || 0) >= part) continue;
+    x.participationPoints = part; x.points = Math.round(((x.finishPoints || 0) + part) * 100) / 100;
+    x.overrideNote = 'bylaws: W/D still gets participation points (workbook gave 0)';
+    await wixData.update('Results', x, SA); fixed.push(`${x.playerName} (${ev.title} ${ev.season})`);
+  }
+  return JSON.stringify({ fixed });
+});

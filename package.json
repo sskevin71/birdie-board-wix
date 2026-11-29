@@ -1,0 +1,19 @@
+{
+  "devDependencies": {
+    "@wix/cli": "^1.0.0",
+    "@wix/eslint-plugin-cli": "^1.0.0",
+    "eslint": "^8.25.0",
+    "react": "16.14.0"
+  },
+  "dependencies": {
+    "@wix/data": "1.0.544",
+    "@wix/essentials": "1.0.15",
+    "xlsx": "0.18.5",
+    "@wix/email-transmissions": "1.0.19"
+  },
+  "scripts": {
+    "postinstall": "wix sync-types",
+    "dev": "wix dev",
+    "lint": "eslint ."
+  }
+}
