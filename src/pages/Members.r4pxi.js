@@ -18,6 +18,9 @@ const prefill = () => ({ ln: String(wixLocation.query.ln || '').slice(0, 40), gh
 
 $w.onReady(function () {
   const portal = $w('#portal');
+  // App HTML lives in GitHub (public/*App.js), served by backend http-functions get_bbsApp.
+  // Switch the embed to it only if it answers, so the page never goes blank.
+  (async () => { try { const u = String(wixLocation.baseUrl || '') + '/_functions/bbsApp/members'; const r = await fetch(u); if (r.ok) portal.src = u; } catch (e) { } })();
   const reply = (msg) => portal.postMessage(Object.assign({ bb: 1 }, msg));
 
   reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });

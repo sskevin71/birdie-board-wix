@@ -31,6 +31,9 @@ function viewAs() { try { const v = session.getItem(VA_KEY); return v ? JSON.par
 
 $w.onReady(function () {
   const ui = $w('#board');
+  // App HTML lives in GitHub (public/*App.js), served by backend http-functions get_bbsApp.
+  // Switch the embed to it only if it answers, so the page never goes blank.
+  (async () => { try { const u = String(wixLocation.baseUrl || '') + '/_functions/bbsApp/eventcenter'; const r = await fetch(u); if (r.ok) ui.src = u; } catch (e) { } })();
   const send = (msg) => ui.postMessage(Object.assign({ bb: 1 }, msg));
   const load = async () => {
     if (!authentication.loggedIn()) return send({ type: 'data', ok: false, needLogin: true });
