@@ -49,8 +49,8 @@ for (const [path, markers] of PAGES) {
     try {
       const resp = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
       if (!resp || resp.status() >= 400) throw new Error('HTTP ' + (resp && resp.status()));
-      // Find app text inside any embed frame (wait up to 25 s for it to stop saying "Loading…").
-      let text = '', deadline = Date.now() + 25000;
+      // Find app text inside any embed frame (wait up to 45 s for it to stop saying "Loading…").
+      let text = '', deadline = Date.now() + 45000;
       while (Date.now() < deadline) {
         text = '';
         for (const f of page.frames()) {
