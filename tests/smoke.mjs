@@ -60,6 +60,7 @@ let origin, query = '';
 
 const rows = [];
 let failed = 0;
+const links = new Map(); // site path -> first page that links to it
 for (const [path, markers, noApp] of PAGES) {
   for (const width of WIDTHS) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 } });
@@ -124,6 +125,16 @@ for (const [path, markers, noApp] of PAGES) {
     } catch (e) { status = 'FAIL'; note = String(e.message || e).slice(0, 200); }
     const own = errors.filter(e => !/usercentrics|google|facebook|analytics|thunderbolt|wix-?bi/i.test(e));
     if (own.length && status !== 'FAIL') { status = 'WARN'; note += (note ? '; ' : '') + 'page errors: ' + own.slice(0, 3).join(' | '); }
+    if (width >= 500) {
+      for (const f of page.frames()) {
+        try {
+          const hrefs = await f.evaluate(() => Array.from(document.querySelectorAll('a[href]')).map(a => a.href));
+          for (const h of hrefs) {
+            try { const u = new URL(h); if (u.origin === origin && !/^\/_/.test(u.pathname)) { const k = u.pathname.replace(/\/$/, '') || '/'; if (!links.has(k)) links.set(k, path); } } catch {}
+          }
+        } catch {}
+      }
+    }
     const shot = `screenshots/${(path.replace(/\W+/g, '_') || 'home')}_${width}.png`;
     try { await page.screenshot({ path: shot }); } catch {}
     if (status === 'FAIL' && rateLimited) status = 'WARN';
@@ -133,6 +144,27 @@ for (const [path, markers, noApp] of PAGES) {
     await ctx.close();
     await new Promise(r => setTimeout(r, 3000)); // pace page loads so Wix does not rate-limit the check
   }
+}
+// Every site link found on any page must open (no 404). Paced so Wix does not rate-limit the check.
+{
+  const ctx = await browser.newContext();
+  const checked = new Set(PAGES.map(p => p[0]));
+  for (const [link, from] of links) {
+    if (checked.has(link)) continue;
+    let code = 0, tries = 0;
+    while (true) {
+      try { code = (await ctx.request.get(origin + link + query, { timeout: 60000, maxRedirects: 5 })).status(); } catch (e) { code = -1; }
+      if (code !== 429 || tries >= 3) break;
+      tries++; await new Promise(r => setTimeout(r, 45000));
+    }
+    const status = code === 404 || code === 410 ? 'FAIL' : (code >= 200 && code < 400) ? 'ok' : 'WARN';
+    if (status === 'FAIL') failed++;
+    const note = `link from ${from}: HTTP ${code}`;
+    rows.push(`| ${link} (link) | – | ${status} | ${note} |`);
+    console.log(status, link, 'link', note);
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  await ctx.close();
 }
 await browser.close();
 
