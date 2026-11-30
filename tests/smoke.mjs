@@ -239,6 +239,9 @@ if (process.env.TAPS === '1') {
         let list = [];
         try {
           list = await fs_[fi].evaluate(() => {
+            // Clear old tags first: a control hidden since the last scan would keep its number and be found
+            // before the visible control that now has it (the click then fails as "could not be tapped").
+            document.querySelectorAll('[data-bbs-tap]').forEach(el => el.removeAttribute('data-bbs-tap'));
             const els = Array.from(document.querySelectorAll('button, [role=button], a[href^="#"], a:not([href]), [onclick], .tile, .card[data-go], [data-go], [data-page]'));
             const seen = new Set(); const res = [];
             els.forEach((el) => {
@@ -259,9 +262,41 @@ if (process.env.TAPS === '1') {
     };
     let taps = 0, warns = 0;
     const note = (msg) => { warns++; rows.push(`| ${path} (tap) | 390 | WARN | ${msg.replace(/\|/g, '/')} |`); console.log('WARN', path, 'tap', msg); };
+    // Print views: tap a Print control with window.print stubbed (no print box ever opens), and the moment
+    // the app asks to print, read what the print stylesheet shows (print media emulated). Checks it is not
+    // blank and holds no undefined/NaN/[object Object]. printFound = [screen label or '', print label].
+    const printFound = [];
+    let printsRead = 0;
+    const readPrint = async (screenLabel, printLabel) => {
+      const where = (screenLabel ? `"${screenLabel}" → ` : '') + `"${printLabel}"`;
+      const c = (await controls()).find(x => x[2] === printLabel);
+      if (!c) { note(`print ${where}: control not found again`); return; }
+      const f = appFrames()[c[0]];
+      for (const fr of appFrames()) { try { await fr.evaluate(() => { window.__bbsPrinted = 0; window.__bbsOpened = 0; window.print = () => { window.__bbsPrinted++; }; window.open = () => { window.__bbsOpened++; return null; }; }); } catch {} }
+      try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) { note(`print ${where} could not be tapped`); return; }
+      let printed = false, opened = false;
+      for (let i = 0; i < 40 && !printed; i++) {
+        await page.waitForTimeout(100);
+        for (const fr of appFrames()) { try { const s = await fr.evaluate(() => [window.__bbsPrinted || 0, window.__bbsOpened || 0]); if (s[0]) printed = true; if (s[1]) opened = true; } catch {} }
+      }
+      if (!printed) { note(`print ${where}: nothing printed${opened ? ' (tried to open a new window)' : ''} – may need sign-in or a choice first`); return; }
+      await page.emulateMedia({ media: 'print' });
+      let txt = '';
+      try { txt = (await f.evaluate(() => document.body ? document.body.innerText : '')).replace(/\s+/g, ' ').trim(); } catch {}
+      await page.emulateMedia({ media: 'screen' });
+      printsRead++;
+      const bad = txt.match(/\bundefined\b|\bNaN\b|\[object Object\]|\bnull\b/);
+      if (txt.replace(/Loading…/g, '').length < 30) note(`print ${where}: print view is blank (${txt.length} chars)`);
+      else if (bad) note(`print ${where}: print view shows "${bad[0]}": …${txt.slice(Math.max(0, bad.index - 40), bad.index + 20)}…`);
+      else console.log('ok', path, 'print', `${where}: ${txt.length} chars – ${txt.slice(0, 70)}`);
+      await page.waitForTimeout(1800);
+    };
+    const isPrint = (l) => /print/i.test(l) && !/send|e-?mail|\btext\b|share|upload|pay|delete|post|submit/i.test(l);
     try {
       await open();
-      const all = (await controls()).filter(c => !SKIP.test(c[2]) && !BACK.test(c[2]) && !/menu/i.test(c[2]));
+      const home = await controls();
+      for (const c of home) if (isPrint(c[2]) && !printFound.some(p => p[1] === c[2])) printFound.push(['', c[2]]);
+      const all = home.filter(c => !SKIP.test(c[2]) && !BACK.test(c[2]) && !/menu/i.test(c[2]));
       const labels = [...new Set(all.map(c => c[2]))].slice(0, MAXTAPS);
       let dirty = false;
       for (const label of labels) {
@@ -297,8 +332,11 @@ if (process.env.TAPS === '1') {
         if (errors.length > errN) note(`"${label}" app error: ${errors.slice(errN, errN + 2).join(' / ')}`);
         if (after === before) { console.log('ok', path, 'tap', `"${label}" (same screen)`); continue; }
         dirty = true;
+        // Note Print controls on the new screen; they are read after the tap loop.
+        const nowCtl = await controls();
+        for (const pc of nowCtl) if (isPrint(pc[2]) && !printFound.some(p => p[1] === pc[2])) printFound.push([label, pc[2]]);
         // The app's Back should return exactly one screen (to what was shown before the tap).
-        const back = (await controls()).find(x => BACK.test(x[2]));
+        const back = nowCtl.find(x => BACK.test(x[2]));
         // A new screen (one that shows Back) should start at the top of the page: the embed's top edge in view.
         // Tabs and toggles that switch content in place (no Back) may stay where they are.
         if (back) {
@@ -317,8 +355,19 @@ if (process.env.TAPS === '1') {
           else { dirty = false; console.log('ok', path, 'tap', `"${label}" and Back`); }
         } else console.log('ok', path, 'tap', `"${label}" (switches in place, no Back shown)`);
       }
-      console.log(`tap pass ${path}: ${labels.length} controls, ${taps} tapped, ${warns} warnings`);
-      if (!warns) rows.push(`| ${path} (tap) | 390 | ok | ${taps} of ${labels.length} controls tapped |`);
+      // Read each Print view found (up to 4 per page): fresh page, open its screen, tap Print.
+      for (const [screenLabel, printLabel] of printFound.slice(0, 4)) {
+        await open(); await page.waitForTimeout(1500);
+        if (screenLabel) {
+          const sc = (await controls()).find(x => x[2] === screenLabel);
+          if (!sc) { note(`print "${printLabel}": screen "${screenLabel}" not found again`); continue; }
+          try { await appFrames()[sc[0]].click(`[data-bbs-tap="${sc[1]}"]`, { timeout: 5000 }); } catch { note(`print "${printLabel}": could not open "${screenLabel}"`); continue; }
+          await page.waitForTimeout(2000);
+        }
+        await readPrint(screenLabel, printLabel);
+      }
+      console.log(`tap pass ${path}: ${labels.length} controls, ${taps} tapped, ${printFound.length} print views found, ${printsRead} read, ${warns} warnings`);
+      if (!warns) rows.push(`| ${path} (tap) | 390 | ok | ${taps} of ${labels.length} controls tapped; ${printsRead} print views read |`);
     } catch (e) { note('tap pass stopped: ' + String(e.message || e).slice(0, 120)); }
     await ctx.close();
     await new Promise(r => setTimeout(r, 3000));
