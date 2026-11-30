@@ -11,6 +11,11 @@ on:
         description: Site or preview URL to check
         required: false
         default: https://www.birdieboardsolutions.com
+      taps:
+        description: Also tap every safe button/tile at phone width (QA sweep, slower)
+        type: boolean
+        required: false
+        default: false
   workflow_call:
     inputs:
       url:
@@ -20,7 +25,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,6 +38,7 @@ jobs:
       - name: Check pages
         env:
           NODE_PATH: /tmp/pw/node_modules
+          TAPS: ${{ inputs.taps && '1' || '0' }}
         run: |
           cp tests/smoke.mjs /tmp/pw/smoke.mjs
           cd /tmp/pw && node smoke.mjs "${{ inputs.url || 'https://www.birdieboardsolutions.com' }}"

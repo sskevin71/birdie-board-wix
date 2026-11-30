@@ -191,6 +191,121 @@ for (const [path, markers, noApp] of PAGES) {
   await ctx.close();
   console.log('links found on pages:', links.size, '(beyond the page list:', [...links.keys()].filter(k => !checked.has(k)).length + ')');
 }
+// QA sweep (signed out): at phone width, tap every safe button/tile inside each page's app and check that
+// the screen is not left blank, the app shows no new errors, the new screen starts at the top of the page,
+// and the app's own Back returns exactly one screen. Runs only when TAPS=1 (site-check input "taps").
+// Findings are WARN (QA list), not FAIL, so a publish is never blocked by them.
+// Never taps anything that could send, save, pay, sign in/up, print, upload or contact anyone.
+const SKIP = /send|submit|save|delete|remove|pay|checkout|subscribe|buy|sign ?up|join|register|log ?(in|out)|sign ?(in|out)|e-?mail|\btext\b|sms|call|print|tell kevin|upload|request|approve|reset|clear|post|share|download|copy|install|confirm|yes|ok\b/i;
+const BACK = /^\s*(‹|←|<)?\s*back\s*$/i;
+if (process.env.TAPS === '1') {
+  const MAXTAPS = 14;
+  for (const [path, markers, noApp] of PAGES) {
+    if (noApp) continue;
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 160)));
+    page.on('dialog', d => d.dismiss().catch(() => {}));
+    page.on('popup', p => p.close().catch(() => {}));
+    const url = origin + path + query;
+    const appFrames = () => page.frames().filter(f => f !== page.mainFrame());
+    const frameText = async () => {
+      let t = '';
+      for (const f of appFrames()) { try { t += '\n' + (await f.evaluate(() => document.body ? document.body.innerText : '')); } catch {} }
+      return t.replace(/\s+/g, ' ').trim();
+    };
+    const open = async () => {
+      for (let i = 0; i < 4; i++) {
+        const r = await page.goto(url, { waitUntil: 'load', timeout: 60000 }).catch(() => null);
+        if (r && r.status() === 429) { await page.waitForTimeout(45000); continue; }
+        break;
+      }
+      const deadline = Date.now() + 45000;
+      while (Date.now() < deadline) {
+        const t = await frameText();
+        if (markers.length ? markers.some(m => t.includes(m)) : t.length > 40 && !STUCK.test(t)) break;
+        await page.waitForTimeout(1500);
+      }
+      await page.waitForTimeout(1000);
+      // Never let a tap print, open a window or leave a dialog open.
+      for (const f of appFrames()) { try { await f.evaluate(() => { window.print = () => {}; window.open = () => null; window.alert = () => {}; window.confirm = () => false; window.prompt = () => null; }); } catch {} }
+    };
+    // Visible tappable controls in the app frames, in page order: [frameIndex, index, label].
+    const controls = async () => {
+      const out = [];
+      const fs_ = appFrames();
+      for (let fi = 0; fi < fs_.length; fi++) {
+        let list = [];
+        try {
+          list = await fs_[fi].evaluate(() => {
+            const els = Array.from(document.querySelectorAll('button, [role=button], a[href^="#"], a:not([href]), [onclick], .tile, .card[data-go], [data-go], [data-page]'));
+            const seen = new Set(); const res = [];
+            els.forEach((el) => {
+              if (seen.has(el)) return; seen.add(el);
+              const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+              if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none' || el.disabled) return;
+              const label = (el.innerText || el.getAttribute('aria-label') || el.title || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+              if (!label) return;
+              el.setAttribute('data-bbs-tap', String(res.length));
+              res.push(label);
+            });
+            return res;
+          });
+        } catch {}
+        list.forEach((label, i) => out.push([fi, i, label]));
+      }
+      return out;
+    };
+    let taps = 0, warns = 0;
+    const note = (msg) => { warns++; rows.push(`| ${path} (tap) | 390 | WARN | ${msg.replace(/\|/g, '/')} |`); console.log('WARN', path, 'tap', msg); };
+    try {
+      await open();
+      const all = (await controls()).filter(c => !SKIP.test(c[2]) && !BACK.test(c[2]) && !/menu/i.test(c[2]));
+      const labels = [...new Set(all.map(c => c[2]))].slice(0, MAXTAPS);
+      let dirty = false;
+      for (const label of labels) {
+        if (dirty) { await open(); dirty = false; await page.waitForTimeout(1500); }
+        const now = await controls();
+        const c = now.find(x => x[2] === label);
+        if (!c) continue;
+        const f = appFrames()[c[0]];
+        const before = await frameText();
+        const errN = errors.length;
+        const mainUrl = page.url();
+        try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) { note(`"${label}" could not be tapped (${String(e.message || e).split('\n')[0].slice(0, 80)})`); dirty = true; continue; }
+        taps++;
+        await page.waitForTimeout(2000);
+        if (page.url() !== mainUrl) { console.log('ok', path, 'tap', `"${label}" opens ${new URL(page.url()).pathname}`); dirty = true; continue; }
+        const after = await frameText();
+        if (after.replace(/Loading…|‹ Back|💬 Tell Kevin|☰ Menu/g, '').trim().length < 10) note(`"${label}" leaves a blank or Loading… screen`);
+        if (errors.length > errN) note(`"${label}" app error: ${errors.slice(errN, errN + 2).join(' / ')}`);
+        if (after === before) { console.log('ok', path, 'tap', `"${label}" (same screen)`); continue; }
+        dirty = true;
+        // New screen should start at the top of the page: the embed's top edge in view.
+        try {
+          const box = await (await f.frameElement()).boundingBox();
+          if (box && box.y < -80) note(`"${label}" opens a new screen without returning to the top (embed top at ${Math.round(box.y)} px)`);
+        } catch {}
+        // The app's Back should return exactly one screen (to what was shown before the tap).
+        const back = (await controls()).find(x => BACK.test(x[2]));
+        if (back) {
+          const bf = appFrames()[back[0]];
+          const u2 = page.url();
+          try { await bf.click(`[data-bbs-tap="${back[1]}"]`, { timeout: 5000 }); } catch {}
+          await page.waitForTimeout(2000);
+          if (page.url() !== u2) note(`after "${label}", Back leaves the page (to ${new URL(page.url()).pathname}) instead of going back one screen`);
+          else if ((await frameText()) !== before) note(`after "${label}", Back does not return to the previous screen`);
+          else { dirty = false; console.log('ok', path, 'tap', `"${label}" and Back`); }
+        } else console.log('ok', path, 'tap', `"${label}" (no Back shown)`);
+      }
+      console.log(`tap pass ${path}: ${labels.length} controls, ${taps} tapped, ${warns} warnings`);
+      if (!warns) rows.push(`| ${path} (tap) | 390 | ok | ${taps} of ${labels.length} controls tapped |`);
+    } catch (e) { note('tap pass stopped: ' + String(e.message || e).slice(0, 120)); }
+    await ctx.close();
+    await new Promise(r => setTimeout(r, 3000));
+  }
+}
 await browser.close();
 
 const report = [`# Site check — ${new Date().toISOString()}`, '', `Base: ${origin}${query ? ' (preview ' + query + ')' : ''}`, '',
