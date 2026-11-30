@@ -270,6 +270,19 @@ if (process.env.TAPS === '1') {
         if (!again) break;
         f = appFrames()[again[0]]; idx = again[1];
       }
+      console.log('  click detail', label, '|', String(err && err.message || err).split('\n').slice(0, 8).map(l => l.trim()).join(' / ').slice(0, 400));
+      // Fallback, like a finger: if nothing covers the control's centre, tap that point with the mouse.
+      try {
+        const pt = await f.evaluate((i) => {
+          const el = document.querySelector(`[data-bbs-tap="${i}"]`); if (!el) return null;
+          el.scrollIntoView({ block: 'center', inline: 'center' });
+          const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          return hit && (hit === el || el.contains(hit)) ? { x, y } : null;
+        }, idx);
+        const box = pt && await (await f.frameElement()).boundingBox();
+        if (pt && box) { await page.mouse.click(box.x + pt.x, box.y + pt.y); console.log('  click detail', label, '| tapped by mouse at its centre instead'); return; }
+      } catch {}
       throw err;
     };
     let taps = 0, warns = 0;
