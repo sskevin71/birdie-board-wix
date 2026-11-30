@@ -256,3 +256,15 @@ export async function post_stripeWebhook(request) {
     return serverError({ body: 'retry' });
   }
 }
+
+// Serves the page apps kept in public/ (GitHub) so page code can point an HTML embed at them
+// with $w('#id').src — no editor change needed. /_functions/bbsApp/<name>
+import { MEMBERS_HTML } from 'public/membersApp';
+import { EVENT_CENTER_HTML } from 'public/eventCenterApp';
+import { MGA_BOARD_HTML } from 'public/mgaBoardApp';
+const BBS_APPS = { members: MEMBERS_HTML, eventcenter: EVENT_CENTER_HTML, mgaboard: MGA_BOARD_HTML };
+export function get_bbsApp(request) {
+  const html = BBS_APPS[String((request.path || [])[0] || '').toLowerCase()];
+  if (!html) return notFound({ body: 'Not found' });
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }, body: html });
+}

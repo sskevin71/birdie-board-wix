@@ -6,6 +6,8 @@ import { authentication } from 'wix-members-frontend';
 
 $w.onReady(function () {
   const el = $w('#board');
+  // App HTML comes from GitHub (public/mgaBoardApp.js) via backend http-functions get_bbsApp.
+  try { el.src = String(wixLocation.baseUrl || '') + '/_functions/bbsApp/mgaboard'; } catch (e) { }
   const reply = (m) => el.postMessage(Object.assign({ bb: 1 }, m));
   reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
   el.onMessage(async (event) => {
