@@ -67,6 +67,8 @@ for (const [path, markers, noApp] of PAGES) {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 200)));
+    const consoleErr = [];
+    page.on('console', m => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 200)); });
     const url = origin + path + query;
     let status = 'ok', note = '', rateLimited = false;
     try {
@@ -137,6 +139,18 @@ for (const [path, markers, noApp] of PAGES) {
     }
     const shot = `screenshots/${(path.replace(/\W+/g, '_') || 'home')}_${width}.png`;
     try { await page.screenshot({ path: shot }); } catch {}
+    if (status === 'FAIL' && !rateLimited) {
+      // Diagnostics for the log: what the frames show and what went wrong in the browser.
+      try {
+        for (const f of page.frames()) {
+          if (f === page.mainFrame()) continue;
+          let t = ''; try { t = await f.evaluate(() => document.body ? document.body.innerText.replace(/\s+/g, ' ').slice(0, 160) : '(no body)'); } catch (e) { t = '(not readable)'; }
+          console.log('  frame', f.url().slice(0, 120), '|', t);
+        }
+      } catch {}
+      for (const e of errors.slice(0, 5)) console.log('  pageerror', e);
+      for (const e of consoleErr.slice(0, 8)) console.log('  console', e);
+    }
     if (status === 'FAIL' && rateLimited) status = 'WARN';
     if (status === 'FAIL') failed++;
     rows.push(`| ${path} | ${width} | ${status} | ${note.replace(/\|/g, '/')} |`);
@@ -165,6 +179,7 @@ for (const [path, markers, noApp] of PAGES) {
     await new Promise(r => setTimeout(r, 1500));
   }
   await ctx.close();
+  console.log('links found on pages:', links.size, '(beyond the page list:', [...links.keys()].filter(k => !checked.has(k)).length + ')');
 }
 await browser.close();
 
