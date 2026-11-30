@@ -1,3 +1,4 @@
+import { MGA_BOARD_HTML } from 'public/mgaBoardApp';
 import wixLocation from 'wix-location';
 // Board page — bridges the #board embed to backend/board.web.js (board admins only; checked on the server).
 import * as board from 'backend/board.web';
@@ -9,6 +10,8 @@ $w.onReady(function () {
   reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
   el.onMessage(async (event) => {
     const m = event.data || {};
+    // Embed loader: the app's HTML lives in public/ (GitHub) and is sent here on request.
+    if (m.type === 'bbs-loader') { el.postMessage({ type: 'bbs-app', html: MGA_BOARD_HTML }); return; }
     if (!m.bb) return;
     // Navigation rule (same as /members): land at the top of the screen; keep the open screen in the address so a refresh reopens it.
     if (m.type === 'top') { try { el.scrollTo(); } catch (e) { } return; }

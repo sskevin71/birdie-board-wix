@@ -1,6 +1,7 @@
 // Organizer Dashboard page (My Event Center) — one tile per event or group. Bridges the #board embed (the dashboard UI)
 // to backend/board.web.js organizerHome (board admins only). Owner tools (All sites, View as, owner log) build OWN-1:
 // every owner call is checked on the server against Kevin's Wix member ID; this page only passes messages along.
+import { EVENT_CENTER_HTML } from 'public/eventCenterApp';
 import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupCopyEvent,
   ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner } from 'backend/board.web';
 import { authentication } from 'wix-members-frontend';
@@ -64,6 +65,8 @@ $w.onReady(function () {
   };
   ui.onMessage((event) => {
     const m = event.data || {};
+    // Embed loader: the app's HTML lives in public/ (GitHub) and is sent here on request.
+    if (m.type === 'bbs-loader') { ui.postMessage({ type: 'bbs-app', html: EVENT_CENTER_HTML }); return; }
     if (!m.bb) return;
     // Navigation rule (same as /members): land at the top of the screen; keep the open screen in the address so a refresh reopens it.
     if (m.type === 'top') { try { ui.scrollTo(); } catch (e) { } return; }

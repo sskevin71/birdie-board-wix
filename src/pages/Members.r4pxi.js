@@ -1,4 +1,5 @@
 // Members page — bridges the #portal embed to the MGA backend (backend/mga.web.js).
+import { MEMBERS_HTML } from 'public/membersApp';
 import * as mga from 'backend/mga.web';
 // Kevin, Nov 22: any course + tee -> what you play to (from your GHIN index)
 import { courseHandicapAt, groupCourseList, memberEventContests } from 'backend/board.web';
@@ -22,6 +23,8 @@ $w.onReady(function () {
   reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });
   portal.onMessage(async (event) => {
     const m = event.data || {};
+    // Embed loader: the app's HTML lives in public/ (GitHub) and is sent here on request.
+    if (m.type === 'bbs-loader') { portal.postMessage({ type: 'bbs-app', html: MEMBERS_HTML }); return; }
     if (!m.bb) return;
     if (m.type === 'ready') {
       reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });
