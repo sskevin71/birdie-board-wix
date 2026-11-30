@@ -69,6 +69,10 @@ for (const [path, markers, noApp] of PAGES) {
     page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 200)));
     const consoleErr = [];
     page.on('console', m => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 200)); });
+    // Failed or refused requests (e.g. Wix 429 on page-code bundles or web methods) explain a stuck app.
+    const netBad = [];
+    page.on('response', r => { const s = r.status(); if (s >= 400) netBad.push(s + ' ' + r.url().replace(/\?.*$/, '').slice(0, 140)); });
+    page.on('requestfailed', r => netBad.push('failed ' + ((r.failure() || {}).errorText || '') + ' ' + r.url().replace(/\?.*$/, '').slice(0, 140)));
     const url = origin + path + query;
     let status = 'ok', note = '', rateLimited = false;
     try {
@@ -100,11 +104,16 @@ for (const [path, markers, noApp] of PAGES) {
       let text = '';
       if (!noApp) {
         let r = await waitForApp();
+        const r0t = r.t;
         if (!r.ready) {
           // One reload before calling it broken; a page that only loads the second time is reported as WARN.
           await page.reload({ waitUntil: 'load', timeout: 60000 });
           r = await waitForApp();
           if (r.ready) { status = 'WARN'; note = 'app loaded only after a reload'; }
+          // Which stage stuck: the embed loader never got its app HTML from page code, or the app never got its data.
+          const stage = r0t.replace(/Loading…|\s/g, '').length < 40 ? 'loader (page code never sent the app)' : 'app (data never arrived)';
+          note += (note ? '; ' : '') + 'first load stuck at ' + stage;
+          if (netBad.length) note += '; bad requests: ' + [...new Set(netBad)].slice(0, 4).join(' , ');
         }
         text = r.t;
       }
@@ -150,6 +159,7 @@ for (const [path, markers, noApp] of PAGES) {
       } catch {}
       for (const e of errors.slice(0, 5)) console.log('  pageerror', e);
       for (const e of consoleErr.slice(0, 8)) console.log('  console', e);
+      for (const e of [...new Set(netBad)].slice(0, 12)) console.log('  request', e);
     }
     if (status === 'FAIL' && rateLimited) status = 'WARN';
     if (status === 'FAIL') failed++;
