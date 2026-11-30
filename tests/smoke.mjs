@@ -260,6 +260,18 @@ if (process.env.TAPS === '1') {
       }
       return out;
     };
+    // Tap a tagged control. Some apps re-draw their screen every few seconds (the tagged element is replaced),
+    // so when the tag is gone, scan again and tap the control with the same label (up to 3 tries).
+    const clickTag = async (f, idx, label) => {
+      let err;
+      for (let t = 0; t < 3; t++) {
+        try { await f.click(`[data-bbs-tap="${idx}"]`, { timeout: t < 2 ? 2500 : 5000 }); return; } catch (e) { err = e; }
+        const again = (await controls()).find(x => x[2] === label);
+        if (!again) break;
+        f = appFrames()[again[0]]; idx = again[1];
+      }
+      throw err;
+    };
     let taps = 0, warns = 0;
     const note = (msg) => { warns++; rows.push(`| ${path} (tap) | 390 | WARN | ${msg.replace(/\|/g, '/')} |`); console.log('WARN', path, 'tap', msg); };
     // Print views: tap a Print control with window.print stubbed (no print box ever opens), and the moment
@@ -280,7 +292,7 @@ if (process.env.TAPS === '1') {
         if (!c) { note(`print ${where}: ${level === 0 ? 'control not found again' : 'nothing printed and no Print button in what it opened'}`); return; }
         f = appFrames()[c[0]];
         await stub();
-        try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) { note(`print ${where}${level ? ' → "' + c[2] + '"' : ''} could not be tapped: ${pwWhy(e).trim().slice(0, 90)}`); return; }
+        try { await clickTag(f, c[1], c[2]); } catch (e) { note(`print ${where}${level ? ' → "' + c[2] + '"' : ''} could not be tapped: ${pwWhy(e).trim().slice(0, 90)}`); return; }
         for (let i = 0; i < 40 && !printed; i++) {
           await page.waitForTimeout(100);
           for (const fr of appFrames()) { try { const s = await fr.evaluate(() => [window.__bbsPrinted || 0, window.__bbsOpened || 0]); if (s[0]) { printed = true; f = fr; } if (s[1]) opened = true; } catch {} }
@@ -315,7 +327,7 @@ if (process.env.TAPS === '1') {
         const before = await frameText();
         const errN = errors.length;
         const mainUrl = page.url();
-        try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) {
+        try { await clickTag(f, c[1], c[2]); } catch (e) {
           // Say what is in the way: the element found at the control's centre once it is scrolled into view.
           const pw = (String(e.message || e).split('\n').find(l => /waiting|not |intercept|outside|detached|unstable|visible/i.test(l)) || '').trim().slice(0, 80);
           let why = String(e.message || e).split('\n')[0].slice(0, 60);
@@ -356,7 +368,7 @@ if (process.env.TAPS === '1') {
         if (back) {
           const bf = appFrames()[back[0]];
           const u2 = page.url();
-          try { await bf.click(`[data-bbs-tap="${back[1]}"]`, { timeout: 5000 }); } catch {}
+          try { await clickTag(bf, back[1], back[2]); } catch {}
           await page.waitForTimeout(2000);
           if (page.url() !== u2) note(`after "${label}", Back leaves the page (to ${new URL(page.url()).pathname}) instead of going back one screen`);
           else if ((await frameText()) !== before) note(`after "${label}", Back does not return to the previous screen`);
@@ -369,7 +381,7 @@ if (process.env.TAPS === '1') {
         if (screenLabel) {
           const sc = (await controls()).find(x => x[2] === screenLabel);
           if (!sc) { note(`print "${printLabel}": screen "${screenLabel}" not found again`); continue; }
-          try { await appFrames()[sc[0]].click(`[data-bbs-tap="${sc[1]}"]`, { timeout: 5000 }); } catch { note(`print "${printLabel}": could not open "${screenLabel}"`); continue; }
+          try { await clickTag(appFrames()[sc[0]], sc[1], sc[2]); } catch { note(`print "${printLabel}": could not open "${screenLabel}"`); continue; }
           await page.waitForTimeout(2000);
         }
         await readPrint(screenLabel, printLabel);
