@@ -6,9 +6,6 @@ import { authentication } from 'wix-members-frontend';
 
 $w.onReady(function () {
   const el = $w('#board');
-  // App HTML lives in GitHub (public/*App.js), served by backend http-functions get_bbsApp.
-  // Switch the embed to it only if it answers, so the page never goes blank.
-  (async () => { try { const u = String(wixLocation.baseUrl || '') + '/_functions/bbsApp/mgaboard'; const r = await fetch(u); if (r.ok) el.src = u; } catch (e) { } })();
   const reply = (m) => el.postMessage(Object.assign({ bb: 1 }, m));
   reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
   el.onMessage(async (event) => {
