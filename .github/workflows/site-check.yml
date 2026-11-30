@@ -1,0 +1,46 @@
+# Opens the site's pages in a real browser on GitHub's servers and reports what works.
+# Runs: after every publish (live site), after every preview (preview link), and on demand
+# (gh workflow run site-check.yml -f url=<url>). Results: the job summary and the
+# "site-check" artifact (report + screenshots). Needs no laptop and no browser in the agent.
+name: Site check
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site or preview URL to check
+        required: false
+        default: https://www.birdieboardsolutions.com
+  workflow_call:
+    inputs:
+      url:
+        type: string
+        required: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Check pages
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          cp tests/smoke.mjs /tmp/pw/smoke.mjs
+          cd /tmp/pw && node smoke.mjs "${{ inputs.url || 'https://www.birdieboardsolutions.com' }}"
+      - name: Save report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-check
+          path: |
+            /tmp/pw/smoke-report.md
+            /tmp/pw/screenshots/

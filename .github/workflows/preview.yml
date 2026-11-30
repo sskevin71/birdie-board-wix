@@ -12,6 +12,8 @@ on:
 jobs:
   preview:
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.make.outputs.url }}
     timeout-minutes: 20
     steps:
       - name: Check for the Wix API key
@@ -40,9 +42,17 @@ jobs:
         run: npm install --no-audit --no-fund --ignore-scripts
 
       - name: Make preview
+        id: make
         run: |
           wix preview --source local 2>&1 | tee preview.log
           url=$(grep -Eo 'https://[^ ]+' preview.log | tail -1)
           echo "PREVIEW_URL=$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Preview for ${{ github.ref_name }}" >> "$GITHUB_STEP_SUMMARY"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
+
+  check:
+    needs: preview
+    uses: ./.github/workflows/site-check.yml
+    with:
+      url: ${{ needs.preview.outputs.url }}

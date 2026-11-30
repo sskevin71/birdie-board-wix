@@ -53,3 +53,9 @@ jobs:
           echo "### Publish ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Commit: ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Live site: https://www.birdieboardsolutions.com" >> "$GITHUB_STEP_SUMMARY"
+
+  check:
+    needs: publish
+    uses: ./.github/workflows/site-check.yml
+    with:
+      url: https://www.birdieboardsolutions.com
