@@ -280,7 +280,12 @@ if (process.env.TAPS === '1') {
           const hit = document.elementFromPoint(x, y);
           return hit && (hit === el || el.contains(hit)) ? { x, y } : null;
         }, idx);
-        const box = pt && await (await f.frameElement()).boundingBox();
+        let box = pt && await (await f.frameElement()).boundingBox();
+        // Bring that point into the page's view first (the page around the app frame may be scrolled).
+        if (pt && box) {
+          const vh = (page.viewportSize() || { height: 844 }).height, y = box.y + pt.y;
+          if (y < 10 || y > vh - 10) { await page.evaluate((dy) => window.scrollBy(0, dy), Math.round(y - vh / 2)); await page.waitForTimeout(400); box = await (await f.frameElement()).boundingBox(); }
+        }
         if (pt && box) { await page.mouse.click(box.x + pt.x, box.y + pt.y); console.log('  click detail', label, '| tapped by mouse at its centre instead'); return; }
       } catch {}
       throw err;
@@ -302,7 +307,7 @@ if (process.env.TAPS === '1') {
         const ctl = await controls();
         const c = level === 0 ? ctl.find(x => x[2] === want) : ctl.find(x => isPrint(x[2]) && !seen.includes(x[2]));
         if (level === 0) seen = ctl.map(x => x[2]);
-        if (!c) { note(`print ${where}: ${level === 0 ? 'control not found again' : 'nothing printed and no Print button in what it opened'}`); return; }
+        if (!c) { note(`print ${where}: ${level === 0 ? 'control not found again' : 'nothing printed and no Print button in what it opened (shows: ' + (await frameText()).slice(0, 80) + ')'}`); return; }
         f = appFrames()[c[0]];
         await stub();
         try { await clickTag(f, c[1], c[2]); } catch (e) { note(`print ${where}${level ? ' → "' + c[2] + '"' : ''} could not be tapped: ${pwWhy(e).trim().slice(0, 90)}`); return; }
