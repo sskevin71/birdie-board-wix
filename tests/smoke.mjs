@@ -67,9 +67,17 @@ for (const [path, markers, noApp] of PAGES) {
     const errors = [];
     page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 200)));
     const url = origin + path + query;
-    let status = 'ok', note = '';
+    let status = 'ok', note = '', rateLimited = false;
     try {
-      const resp = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+      // Wix answers 429 when pages are opened too fast: wait and try again (up to 3 times).
+      let resp, tries = 0;
+      while (true) {
+        resp = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+        if (!resp || resp.status() !== 429 || tries >= 3) break;
+        tries++;
+        await page.waitForTimeout(45000);
+      }
+      if (resp && resp.status() === 429) { rateLimited = true; throw new Error('HTTP 429 (Wix rate limit, not a page fault)'); }
       if (!resp || resp.status() >= 400) throw new Error('HTTP ' + (resp && resp.status()));
       // Find app text inside any embed frame (wait up to 45 s for it to stop saying "Loading…").
       const waitForApp = async () => {
@@ -109,10 +117,12 @@ for (const [path, markers, noApp] of PAGES) {
     if (own.length && status !== 'FAIL') { status = 'WARN'; note += (note ? '; ' : '') + 'page errors: ' + own.slice(0, 3).join(' | '); }
     const shot = `screenshots/${(path.replace(/\W+/g, '_') || 'home')}_${width}.png`;
     try { await page.screenshot({ path: shot }); } catch {}
+    if (status === 'FAIL' && rateLimited) status = 'WARN';
     if (status === 'FAIL') failed++;
     rows.push(`| ${path} | ${width} | ${status} | ${note.replace(/\|/g, '/')} |`);
     console.log(status, path, width, note);
     await ctx.close();
+    await new Promise(r => setTimeout(r, 3000)); // pace page loads so Wix does not rate-limit the check
   }
 }
 await browser.close();
