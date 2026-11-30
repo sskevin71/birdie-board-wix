@@ -1,0 +1,33 @@
+# One-off helper: downloads the exact code of the live HTML embeds (members
+# portal, event center, MGA board, and a client-page loader) and commits it to
+# the branch embed-snapshot, so the code can live in this repo. Publishes nothing.
+name: Snapshot live embeds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download embeds
+        run: |
+          mkdir -p embeds-source
+          base=https://www-birdieboardsolutions-com.filesusr.com/html
+          curl -fsSL "$base/9c35bb_aeba0d5bdd65aa8ab4f452236f4fb0d6.html" -o embeds-source/members-portal.html
+          curl -fsSL "$base/9c35bb_102d029760e22d60a5a4be48491adb82.html" -o embeds-source/dashboard-board.html
+          curl -fsSL "$base/9c35bb_c9b66ebc7c95766997a41f666f3ce8fb.html" -o embeds-source/mga-board.html
+          curl -fsSL "$base/9c35bb_13238a34ab8b9aa707d904093d73274d.html" -o embeds-source/client-loader.html
+          wc -c embeds-source/*
+      - name: Commit to embed-snapshot branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -B embed-snapshot
+          git add embeds-source
+          git commit -m "Snapshot of live embed code $(date -u +%F)"
+          git push -f origin embed-snapshot
