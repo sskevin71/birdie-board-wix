@@ -273,7 +273,22 @@ if (process.env.TAPS === '1') {
         const before = await frameText();
         const errN = errors.length;
         const mainUrl = page.url();
-        try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) { note(`"${label}" could not be tapped (${String(e.message || e).split('\n')[0].slice(0, 80)})`); dirty = true; continue; }
+        try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) {
+          // Say what is in the way: the element found at the control's centre once it is scrolled into view.
+          let why = String(e.message || e).split('\n')[0].slice(0, 60);
+          try {
+            why = await f.evaluate((i) => {
+              const el = document.querySelector(`[data-bbs-tap="${i}"]`); if (!el) return 'control gone';
+              el.scrollIntoView({ block: 'center', inline: 'center' });
+              const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+              if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return `off screen at ${Math.round(x)},${Math.round(y)} (inside a scroll strip?)`;
+              const hit = document.elementFromPoint(x, y);
+              if (!hit || hit === el || el.contains(hit)) return 'nothing in the way (slow to settle)';
+              return 'covered by ' + (hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : '') + (hit.className && typeof hit.className === 'string' ? '.' + hit.className.split(' ')[0] : '')) + ' "' + (hit.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 30) + '"';
+            }, c[1]);
+          } catch {}
+          note(`"${label}" could not be tapped: ${why}`); dirty = true; continue;
+        }
         taps++;
         await page.waitForTimeout(2000);
         if (page.url() !== mainUrl) { console.log('ok', path, 'tap', `"${label}" opens ${new URL(page.url()).pathname}`); dirty = true; continue; }
@@ -282,13 +297,16 @@ if (process.env.TAPS === '1') {
         if (errors.length > errN) note(`"${label}" app error: ${errors.slice(errN, errN + 2).join(' / ')}`);
         if (after === before) { console.log('ok', path, 'tap', `"${label}" (same screen)`); continue; }
         dirty = true;
-        // New screen should start at the top of the page: the embed's top edge in view.
-        try {
-          const box = await (await f.frameElement()).boundingBox();
-          if (box && box.y < -80) note(`"${label}" opens a new screen without returning to the top (embed top at ${Math.round(box.y)} px)`);
-        } catch {}
         // The app's Back should return exactly one screen (to what was shown before the tap).
         const back = (await controls()).find(x => BACK.test(x[2]));
+        // A new screen (one that shows Back) should start at the top of the page: the embed's top edge in view.
+        // Tabs and toggles that switch content in place (no Back) may stay where they are.
+        if (back) {
+          try {
+            const box = await (await f.frameElement()).boundingBox();
+            if (box && box.y < -80) note(`"${label}" opens a new screen without returning to the top (embed top at ${Math.round(box.y)} px)`);
+          } catch {}
+        }
         if (back) {
           const bf = appFrames()[back[0]];
           const u2 = page.url();
@@ -297,7 +315,7 @@ if (process.env.TAPS === '1') {
           if (page.url() !== u2) note(`after "${label}", Back leaves the page (to ${new URL(page.url()).pathname}) instead of going back one screen`);
           else if ((await frameText()) !== before) note(`after "${label}", Back does not return to the previous screen`);
           else { dirty = false; console.log('ok', path, 'tap', `"${label}" and Back`); }
-        } else console.log('ok', path, 'tap', `"${label}" (no Back shown)`);
+        } else console.log('ok', path, 'tap', `"${label}" (switches in place, no Back shown)`);
       }
       console.log(`tap pass ${path}: ${labels.length} controls, ${taps} tapped, ${warns} warnings`);
       if (!warns) rows.push(`| ${path} (tap) | 390 | ok | ${taps} of ${labels.length} controls tapped |`);
