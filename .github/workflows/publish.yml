@@ -42,7 +42,7 @@ jobs:
           wix login --api-key "$WIX_API_KEY"
 
       - name: Install site dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --ignore-scripts
 
       - name: Publish
         run: wix publish --source remote --approve-preview
