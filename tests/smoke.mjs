@@ -6,17 +6,39 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
+const NOAPP = true;
 const PAGES = [
-  // path, text the page's app must show when signed out (any one of them)
+  // path, text the page's app must show when signed out (any one of them); [] = any real app content.
+  // A third value NOAPP marks pages with no app embed (native text only): checked for HTTP, errors and sideways scroll.
   ['/', ['Individuals', 'Sign Up Free']],
   ['/members', ['Member Log In', 'Member Portal']],
   ['/dashboard', ['My Event Center']],
   ['/board', ['MGA Board', 'Board only']],
   ['/scorecards', []],
+  // client pages (HTML from src/public/*App.js through the embed loader)
   ['/cox-classic', []],
   ['/willett-2man', []],
   ['/le-triomphe-club', []],
-  ['/faq', []],
+  ['/barnett-classic', []],
+  ['/signature-brand-strategies', []],
+  ['/ryder-cup', []],
+  ['/santas-revenge', []],
+  ['/member-guest', []],
+  ['/golf-trip', []],
+  ['/group-game-day', []],
+  ['/bill-henrys-rack', []],
+  ['/hfd-golf-classic', []],
+  ['/my-subscription', []],
+  // marketing and info pages
+  ['/how-it-works', [], NOAPP],
+  ['/for-charity-events', [], NOAPP],
+  ['/for-clubs-leagues', [], NOAPP],
+  ['/for-golfers', [], NOAPP],
+  ['/about', [], NOAPP],
+  ['/contact', [], NOAPP],
+  ['/faq', [], NOAPP],
+  ['/privacy', [], NOAPP],
+  ['/terms', [], NOAPP],
 ];
 const WIDTHS = [390, 1280];
 const STUCK = /^\s*Loading…?\s*$/;
@@ -38,7 +60,7 @@ let origin, query = '';
 
 const rows = [];
 let failed = 0;
-for (const [path, markers] of PAGES) {
+for (const [path, markers, noApp] of PAGES) {
   for (const width of WIDTHS) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 } });
     const page = await ctx.newPage();
@@ -50,26 +72,41 @@ for (const [path, markers] of PAGES) {
       const resp = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
       if (!resp || resp.status() >= 400) throw new Error('HTTP ' + (resp && resp.status()));
       // Find app text inside any embed frame (wait up to 45 s for it to stop saying "Loading…").
-      let text = '', deadline = Date.now() + 45000;
-      while (Date.now() < deadline) {
-        text = '';
-        for (const f of page.frames()) {
-          if (f === page.mainFrame()) continue;
-          try { text += '\n' + (await f.evaluate(() => document.body ? document.body.innerText : '')); } catch {}
+      const waitForApp = async () => {
+        let t = '', deadline = Date.now() + 45000;
+        while (Date.now() < deadline) {
+          t = '';
+          for (const f of page.frames()) {
+            if (f === page.mainFrame()) continue;
+            try { t += '\n' + (await f.evaluate(() => document.body ? document.body.innerText : '')); } catch {}
+          }
+          const ready = markers.length ? markers.some(m => t.includes(m)) : t.replace(/\s+/g, ' ').trim().length > 40 && !STUCK.test(t);
+          if (ready) return { t, ready };
+          await page.waitForTimeout(1500);
         }
-        const ready = markers.length ? markers.some(m => text.includes(m)) : text.replace(/\s+/g, ' ').trim().length > 40 && !STUCK.test(text);
-        if (ready) break;
-        await page.waitForTimeout(1500);
+        return { t, ready: false };
+      };
+      let text = '';
+      if (!noApp) {
+        let r = await waitForApp();
+        if (!r.ready) {
+          // One reload before calling it broken; a page that only loads the second time is reported as WARN.
+          await page.reload({ waitUntil: 'load', timeout: 60000 });
+          r = await waitForApp();
+          if (r.ready) { status = 'WARN'; note = 'app loaded only after a reload'; }
+        }
+        text = r.t;
       }
       const mainText = await page.evaluate(() => document.body.innerText);
       const all = text + '\n' + mainText;
-      if (markers.length && !markers.some(m => all.includes(m))) { status = 'FAIL'; note = 'expected text not shown: ' + markers.join(' / '); }
+      if (noApp) { /* native page: no app to wait for */ }
+      else if (markers.length && !markers.some(m => all.includes(m))) { status = 'FAIL'; note = 'expected text not shown: ' + markers.join(' / '); }
       else if (!markers.length && /Loading…/.test(text) && text.replace(/Loading…|\s/g, '').length < 40) { status = 'FAIL'; note = 'app stuck on Loading…'; }
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) note += (note ? '; ' : '') + 'sideways scroll at phone width';
     } catch (e) { status = 'FAIL'; note = String(e.message || e).slice(0, 200); }
     const own = errors.filter(e => !/usercentrics|google|facebook|analytics|thunderbolt|wix-?bi/i.test(e));
-    if (own.length && status === 'ok') { status = 'WARN'; note += (note ? '; ' : '') + 'page errors: ' + own.slice(0, 3).join(' | '); }
+    if (own.length && status !== 'FAIL') { status = 'WARN'; note += (note ? '; ' : '') + 'page errors: ' + own.slice(0, 3).join(' | '); }
     const shot = `screenshots/${(path.replace(/\W+/g, '_') || 'home')}_${width}.png`;
     try { await page.screenshot({ path: shot }); } catch {}
     if (status === 'FAIL') failed++;
