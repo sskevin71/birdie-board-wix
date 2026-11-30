@@ -111,7 +111,16 @@ for (const [path, markers, noApp] of PAGES) {
       else if (markers.length && !markers.some(m => all.includes(m))) { status = 'FAIL'; note = 'expected text not shown: ' + markers.join(' / '); }
       else if (!markers.length && /Loading…/.test(text) && text.replace(/Loading…|\s/g, '').length < 40) { status = 'FAIL'; note = 'app stuck on Loading…'; }
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
-      if (wide && width < 500) note += (note ? '; ' : '') + 'sideways scroll at phone width';
+      if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
+      if (width < 500 && status !== 'FAIL') {
+        // App content wider than its embed also scrolls sideways for the visitor.
+        for (const f of page.frames()) {
+          if (f === page.mainFrame()) continue;
+          let w = false;
+          try { w = await f.evaluate(() => !!document.body && document.documentElement.clientWidth > 0 && document.documentElement.scrollWidth > document.documentElement.clientWidth + 2); } catch {}
+          if (w) { status = 'WARN'; note += (note ? '; ' : '') + 'app content scrolls sideways at phone width'; break; }
+        }
+      }
     } catch (e) { status = 'FAIL'; note = String(e.message || e).slice(0, 200); }
     const own = errors.filter(e => !/usercentrics|google|facebook|analytics|thunderbolt|wix-?bi/i.test(e));
     if (own.length && status !== 'FAIL') { status = 'WARN'; note += (note ? '; ' : '') + 'page errors: ' + own.slice(0, 3).join(' | '); }
