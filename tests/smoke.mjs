@@ -16,11 +16,11 @@ const PAGES = [
   ['/board', ['MGA Board', 'Board only']],
   ['/scorecards', []],
   // client pages (HTML from src/public/*App.js through the embed loader)
-  ['/cox-classic', []],
+  ['/cox-classic', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
   ['/willett-2man', []],
-  ['/le-triomphe-club', []],
-  ['/barnett-classic', []],
-  ['/signature-brand-strategies', []],
+  ['/le-triomphe-club', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
+  ['/barnett-classic', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
+  ['/signature-brand-strategies', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
   ['/ryder-cup', []],
   ['/santas-revenge', []],
   ['/member-guest', []],
@@ -111,7 +111,7 @@ for (const [path, markers, noApp] of PAGES) {
           r = await waitForApp();
           if (r.ready) { status = 'WARN'; note = 'app loaded only after a reload'; }
           // Which stage stuck: the embed loader never got its app HTML from page code, or the app never got its data.
-          const stage = r0t.replace(/Loading…|\s/g, '').length < 40 ? 'loader (page code never sent the app)' : 'app (data never arrived)';
+          const stage = !/Menu|Back|BIRDIE/i.test(r0t) ? 'loader (page code never sent the app)' : 'app (data never arrived)';
           note += (note ? '; ' : '') + 'first load stuck at ' + stage;
           if (netBad.length) note += '; bad requests: ' + [...new Set(netBad)].slice(0, 4).join(' , ');
         }
@@ -120,8 +120,8 @@ for (const [path, markers, noApp] of PAGES) {
       const mainText = await page.evaluate(() => document.body.innerText);
       const all = text + '\n' + mainText;
       if (noApp) { /* native page: no app to wait for */ }
-      else if (markers.length && !markers.some(m => all.includes(m))) { status = 'FAIL'; note = 'expected text not shown: ' + markers.join(' / '); }
-      else if (!markers.length && /Loading…/.test(text) && text.replace(/Loading…|\s/g, '').length < 40) { status = 'FAIL'; note = 'app stuck on Loading…'; }
+      else if (markers.length && !markers.some(m => all.includes(m))) { status = 'FAIL'; note = 'expected text not shown: ' + markers.join(' / ') + (note ? '; ' + note : ''); }
+      else if (!markers.length && /Loading…/.test(text) && text.replace(/Loading…|\s/g, '').length < 40) { status = 'FAIL'; note = 'app stuck on Loading…' + (note ? '; ' + note : ''); }
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       if (width < 500 && status !== 'FAIL') {

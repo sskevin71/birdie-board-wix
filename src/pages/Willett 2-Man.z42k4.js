@@ -12,6 +12,7 @@ const ORG = 'willett-2man';
 $w.onReady(function () {
   const frame = $w('#html1');
   let data = null;
+  let loading = null;
   frame.onMessage(async (event) => {
     const m = event.data || {};
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
@@ -25,12 +26,17 @@ $w.onReady(function () {
     }
     if (m.bb && m.type === 'back') { wixLocation.to('/willett-2man?classic=1'); return; }
     if (m.type === 'bbs-loader') { const classic = String((wixLocation.query || {}).classic || '') === '1'; frame.postMessage({ type: 'bbs-app', html: classic ? APP_HTML : WILLETT_HTML.replace('"__BBS_Q__"', JSON.stringify({ tab: String((wixLocation.query || {}).tab || '').replace(/[^a-z]/g, '').slice(0, 20) })) }); } else if (m.type === 'bbs-ready') {
+      // bbs-askdata: the app asks again until data arrives; share one load, give up on a hung call after 15 s, never answer with nothing.
       if (!data) {
-        for (let i = 0; i < 3 && !data; i++) {
-          try { data = await clientData(ORG); } catch (e) { if (i === 2) { frame.postMessage({ type: 'bbs-data', data: { ok: false, error: 'Could not load right now. Please refresh the page.' } }); return; } await new Promise(r => setTimeout(r, 1500)); }
-        }
+        if (!loading) loading = (async () => {
+          for (let i = 0; i < 3 && !data; i++) {
+            try { const r = await Promise.race([clientData(ORG), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]); if (r) data = r; } catch (e) { /* try again */ }
+            if (!data && i < 2) await new Promise(r => setTimeout(r, 1500));
+          }
+        })().finally(() => { loading = null; });
+        await loading;
       }
-      frame.postMessage({ type: 'bbs-data', data });
+      frame.postMessage({ type: 'bbs-data', data: data || { ok: false, error: 'Could not load right now. Please refresh the page.' } });
     } else if (m.type === 'bbs-save') {
       let r;
       try { r = await clientSave(ORG, m.collection, m.id, m.patch); } catch (e) { r = { ok: false, error: String(e && e.message ? e.message : e) }; }
