@@ -7,7 +7,9 @@ Edit this file to change what the agent builds; newest Kevin instruction wins.
 - Site: Wix Studio "My Site 3" (siteId d4c74191-75fd-4a99-9b0f-b807d3e5c836), live at https://www.birdieboardsolutions.com.
 - All site code lives in this repo (`src/pages`, `src/backend`, `src/public`). The Wix editor's code panel is read-only.
 - Pushing to `main` (files under `src/`) runs `.github/workflows/publish.yml`, which publishes the live site.
-- Pushing any other branch runs `.github/workflows/preview.yml`, which makes a private preview link (job log line `PREVIEW_URL=`). Nothing goes live.
+- Pushing any other branch runs `.github/workflows/preview.yml`, which makes a private preview link (job log line `PREVIEW_URL=`) and then runs the site check on it. Nothing goes live.
+- TESTING (no browser needed): `.github/workflows/site-check.yml` opens every page in a real browser on GitHub's servers at 390 px and 1280 px, waits for each app, and fails on stuck/missing apps or sideways scroll. It runs automatically after every preview and every publish, and on demand: `gh workflow run site-check.yml -R sskevin71/birdie-board-wix -f url=<url>`. Read results with `gh run view <id> --log` (lines `ok|FAIL|WARN <page> <width>`) or the job summary. Add checks for a new feature to `tests/smoke.mjs` (page path + text that must appear) in the same commit as the feature.
+- Cloud runs cannot reach the site from the shell (proxy blocks it) and may not have a browser tool. Do not depend on either: GitHub Actions is your browser.
 - Page apps: each app page is a page-code file plus an HTML app.
   - Client pages (Cox Classic, Willett 2-Man, Le Triomphe, Barnett Classic, Signature Brand Strategies, Ryder Cup, Santa's Revenge, Member-Guest, Golf Trip, Group Game Day, Bill Henry's Rack, HFD Golf Classic, Scorecards, My Subscription) already load their HTML from `src/public/*App.js` through the embed loader (`bbs-loader` → `bbs-app`). Edit those files directly.
   - /members (`src/public/membersApp.js`), /dashboard (`src/public/eventCenterApp.js`) and /board (`src/public/mgaBoardApp.js`): the code is copied here and the page code answers `bbs-loader`, BUT the editor embeds on those three pages still hold their own copy until they are swapped to the loader (see "Waiting on Kevin"). Until then, changes to these three files do not show on the live site. Build on client pages, backend and page code first.
@@ -19,9 +21,9 @@ Edit this file to change what the agent builds; newest Kevin instruction wins.
 ## Every run
 1. Read the newest Google Drive docs named "BBS Wix build – run …" to see what is done. If a "claim" doc less than 2 hours old has no finished log after it, another run is working: stop quietly.
 2. Write a claim doc "BBS Wix build – run YYYY-MM-DD HHMM – claim" (one line).
-3. Health check (5 min): open the live home, /members, /dashboard, /board, /scorecards and the client pages in the cloud browser; each must load its app with no console errors. Fix anything broken first.
+3. Health check: run the site check on the live site (`gh workflow run site-check.yml ...` with the default URL), wait for it, and fix anything that FAILs first. A cloud browser tool, if present, is optional extra.
 4. Work the build list below, item after item, until the run is nearly out of room.
-5. For each item: branch → edit → push branch → wait for the preview job → test the preview link at 390 px and desktop (feature works, other screens still open, no console errors) → merge to `main` (fast-forward) and push → wait for the publish job to succeed → check the live page. If the live check fails, fix at once or `git revert` your commit and push. Never leave `main` broken.
+5. For each item: branch → edit (and add its check to tests/smoke.mjs) → push branch → wait for the Preview branch workflow, including its site check, to pass → merge to `main` (fast-forward) and push → wait for the Publish site workflow and its live site check to pass. If the live check fails, fix at once or `git revert` your commit and push. Never leave `main` broken.
 6. After each published item, write a NEW Drive doc "BBS Wix build – run YYYY-MM-DD HHMM" (under 40 lines): "Waiting on Kevin" first, then the item, files changed, tests, published yes/no, live check, what is next.
 
 ## Build list (skip anything a log says is done; finish half-done items first)
