@@ -269,15 +269,22 @@ if (process.env.TAPS === '1') {
     let printsRead = 0;
     const readPrint = async (screenLabel, printLabel) => {
       const where = (screenLabel ? `"${screenLabel}" → ` : '') + `"${printLabel}"`;
-      const c = (await controls()).find(x => x[2] === printLabel);
-      if (!c) { note(`print ${where}: control not found again`); return; }
-      const f = appFrames()[c[0]];
-      for (const fr of appFrames()) { try { await fr.evaluate(() => { window.__bbsPrinted = 0; window.__bbsOpened = 0; window.print = () => { window.__bbsPrinted++; }; window.open = () => { window.__bbsOpened++; return null; }; }); } catch {} }
-      try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) { note(`print ${where} could not be tapped`); return; }
-      let printed = false, opened = false;
-      for (let i = 0; i < 40 && !printed; i++) {
-        await page.waitForTimeout(100);
-        for (const fr of appFrames()) { try { const s = await fr.evaluate(() => [window.__bbsPrinted || 0, window.__bbsOpened || 0]); if (s[0]) printed = true; if (s[1]) opened = true; } catch {} }
+      const stub = async () => { for (const fr of appFrames()) { try { await fr.evaluate(() => { window.__bbsPrinted = 0; window.__bbsOpened = 0; window.print = () => { window.__bbsPrinted++; }; window.open = () => { window.__bbsOpened++; return null; }; }); } catch {} } };
+      const pwWhy = (e) => String(e.message || e).split('\n').find(l => /waiting|not |intercept|outside|detached|unstable|visible/i.test(l)) || String(e.message || e).split('\n')[0];
+      let f, printed = false, opened = false, seen = [];
+      // Up to two levels: a "Print preview" control may open a preview with its own Print button.
+      for (let level = 0, want = printLabel; level < 2 && !printed; level++) {
+        const ctl = await controls();
+        const c = level === 0 ? ctl.find(x => x[2] === want) : ctl.find(x => isPrint(x[2]) && !seen.includes(x[2]));
+        if (level === 0) seen = ctl.map(x => x[2]);
+        if (!c) { note(`print ${where}: ${level === 0 ? 'control not found again' : 'nothing printed and no Print button in what it opened'}`); return; }
+        f = appFrames()[c[0]];
+        await stub();
+        try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) { note(`print ${where}${level ? ' → "' + c[2] + '"' : ''} could not be tapped: ${pwWhy(e).trim().slice(0, 90)}`); return; }
+        for (let i = 0; i < 40 && !printed; i++) {
+          await page.waitForTimeout(100);
+          for (const fr of appFrames()) { try { const s = await fr.evaluate(() => [window.__bbsPrinted || 0, window.__bbsOpened || 0]); if (s[0]) { printed = true; f = fr; } if (s[1]) opened = true; } catch {} }
+        }
       }
       if (!printed) { note(`print ${where}: nothing printed${opened ? ' (tried to open a new window)' : ''} – may need sign-in or a choice first`); return; }
       await page.emulateMedia({ media: 'print' });
@@ -310,9 +317,10 @@ if (process.env.TAPS === '1') {
         const mainUrl = page.url();
         try { await f.click(`[data-bbs-tap="${c[1]}"]`, { timeout: 5000 }); } catch (e) {
           // Say what is in the way: the element found at the control's centre once it is scrolled into view.
+          const pw = (String(e.message || e).split('\n').find(l => /waiting|not |intercept|outside|detached|unstable|visible/i.test(l)) || '').trim().slice(0, 80);
           let why = String(e.message || e).split('\n')[0].slice(0, 60);
           try {
-            why = await f.evaluate((i) => {
+            why = (pw ? pw + ' – ' : '') + await f.evaluate((i) => {
               const el = document.querySelector(`[data-bbs-tap="${i}"]`); if (!el) return 'control gone';
               el.scrollIntoView({ block: 'center', inline: 'center' });
               const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
