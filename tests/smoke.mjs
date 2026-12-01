@@ -199,7 +199,7 @@ for (const [path, markers, noApp] of PAGES) {
 const SKIP = /send|submit|save|delete|remove|pay|checkout|subscribe|buy|sign ?up|join|register|log ?(in|out)|sign ?(in|out)|e-?mail|\btext\b|sms|call|print|tell kevin|upload|request|approve|reset|clear|post|share|download|copy|install|confirm|yes|ok\b/i;
 const BACK = /^\s*(‹|←|<)?\s*back\s*$/i;
 if (process.env.TAPS === '1') {
-  const MAXTAPS = 14;
+  const MAXTAPS = 20;
   for (const [path, markers, noApp] of PAGES) {
     if (noApp) continue;
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
