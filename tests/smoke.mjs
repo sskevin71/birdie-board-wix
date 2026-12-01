@@ -52,6 +52,9 @@ const WIDTHS = [390, 1280];
 const STUCK = /^\s*Loading…?\s*$/;
 
 const input = process.argv[2] || 'https://www.birdieboardsolutions.com';
+// Quick re-check of one page: add "#only=/members" to the URL.
+const only = decodeURIComponent(((input.split('#')[1] || '').match(/only=([^&]+)/) || [])[1] || '');
+if (only) PAGES.splice(0, PAGES.length, ...PAGES.filter(p => p[0] === only));
 fs.mkdirSync('screenshots', { recursive: true });
 const browser = await chromium.launch();
 
@@ -433,8 +436,13 @@ if (process.env.TAPS === '1') {
           try { await clickTag(bf, back[1], back[2]); } catch {}
           await page.waitForTimeout(2000);
           if (page.url() !== u2) note(`after "${label}", Back leaves the page (to ${new URL(page.url()).pathname}) instead of going back one screen`);
-          else if ((await frameText()) !== before) note(`after "${label}", Back does not return to the previous screen`);
-          else { dirty = false; console.log('ok', path, 'tap', `"${label}" and Back`); }
+          else {
+            // Say what Back showed: the first place the screen differs from the one before the tap.
+            const now = await frameText();
+            let d = 0; while (d < now.length && d < before.length && now[d] === before[d]) d++;
+            if (now !== before) note(`after "${label}", Back does not return to the previous screen (was: …${before.slice(Math.max(0, d - 20), d + 60)}… now: …${now.slice(Math.max(0, d - 20), d + 60)}…)`);
+            else { dirty = false; console.log('ok', path, 'tap', `"${label}" and Back`); }
+          }
         } else console.log('ok', path, 'tap', `"${label}" (switches in place, no Back shown)`);
       }
       // Read each Print view found (up to 4 per page): fresh page, open its screen, tap Print.
