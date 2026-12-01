@@ -124,7 +124,9 @@ for (const [path, markers, noApp] of PAGES) {
         text = r.t;
       }
       let missingBlocks = [];
-      for (const id of (BLOCKS[path] || [])) {
+      // A preview link (it carries a query) is built from the site as it was saved for GitHub, where /members, /dashboard
+      // and /board can still hold their old embed copy, so the block check runs on the live site only.
+      for (const id of (query ? [] : (BLOCKS[path] || []))) {
         let has = false;
         for (const f of page.frames()) {
           if (f === page.mainFrame()) continue;
