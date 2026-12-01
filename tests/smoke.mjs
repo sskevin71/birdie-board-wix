@@ -333,8 +333,13 @@ if (process.env.TAPS === '1') {
           const y = box.y + pt.y;
           if (y >= 10 && y <= vh - 10) {
             if (!pt.free) break;
+            // What the Wix page itself has at that point: the app's frame, or something lying over it.
+            const top = await page.evaluate(([px, py]) => { const e = document.elementFromPoint(px, py); if (!e) return 'nothing'; return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.tagName === 'IFRAME' ? '' : ' "' + (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 30) + '"'); }, [box.x + pt.x, y]).catch(() => '?');
+            const got = await f.evaluate((i) => { const el = document.querySelector(`[data-bbs-tap="${i}"]`); if (!el) return; window.__bbsGot = 0; el.addEventListener('click', () => { window.__bbsGot = 1; }, { once: true, capture: true }); }, idx).then(() => true).catch(() => false);
             await page.mouse.click(box.x + pt.x, y);
-            console.log('  click detail', label, `| tapped by mouse at its centre instead (${Math.round(box.x + pt.x)},${Math.round(y)})`);
+            await page.waitForTimeout(150);
+            const reached = got ? await f.evaluate(() => window.__bbsGot === 1).catch(() => null) : null;
+            console.log('  click detail', label, `| tapped by mouse at its centre instead (${Math.round(box.x + pt.x)},${Math.round(y)}; page has ${top} there; the control ${reached === false ? 'did NOT get the tap' : reached ? 'got the tap' : 'was replaced'})`);
             return;
           }
           if (k === 0) await f.evaluate((i) => { const el = document.querySelector(`[data-bbs-tap="${i}"]`); if (el) el.scrollIntoView({ block: 'center', inline: 'center' }); }, idx);
