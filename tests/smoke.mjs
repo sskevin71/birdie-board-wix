@@ -316,22 +316,31 @@ if (process.env.TAPS === '1') {
         f = appFrames()[again[0]]; idx = again[1];
       }
       console.log('  click detail', label, '|', String(err && err.message || err).split('\n').slice(0, 8).map(l => l.trim()).join(' / ').slice(0, 400));
-      // Fallback, like a finger: if nothing covers the control's centre, tap that point with the mouse.
+      // Fallback, like a finger: tap the control's centre with the mouse where it is drawn right now. A floating
+      // control (the Back button) follows the visible part of the page, so after any scroll wait for it to settle
+      // and measure again instead of tapping where it used to be.
       try {
-        const pt = await f.evaluate((i) => {
-          const el = document.querySelector(`[data-bbs-tap="${i}"]`); if (!el) return null;
-          el.scrollIntoView({ block: 'center', inline: 'center' });
-          const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
-          const hit = document.elementFromPoint(x, y);
-          return hit && (hit === el || el.contains(hit)) ? { x, y } : null;
-        }, idx);
-        let box = pt && await (await f.frameElement()).boundingBox();
-        // Bring that point into the page's view first (the page around the app frame may be scrolled).
-        if (pt && box) {
-          const vh = (page.viewportSize() || { height: 844 }).height, y = box.y + pt.y;
-          if (y < 10 || y > vh - 10) { await page.evaluate((dy) => window.scrollBy(0, dy), Math.round(y - vh / 2)); await page.waitForTimeout(400); box = await (await f.frameElement()).boundingBox(); }
+        const vh = (page.viewportSize() || { height: 844 }).height;
+        for (let k = 0; k < 4; k++) {
+          const pt = await f.evaluate((i) => {
+            const el = document.querySelector(`[data-bbs-tap="${i}"]`); if (!el) return null;
+            const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+            const hit = document.elementFromPoint(x, y);
+            return { x, y, free: !!hit && (hit === el || el.contains(hit)) };
+          }, idx);
+          const box = pt && await (await f.frameElement()).boundingBox();
+          if (!pt || !box) break;
+          const y = box.y + pt.y;
+          if (y >= 10 && y <= vh - 10) {
+            if (!pt.free) break;
+            await page.mouse.click(box.x + pt.x, y);
+            console.log('  click detail', label, `| tapped by mouse at its centre instead (${Math.round(box.x + pt.x)},${Math.round(y)})`);
+            return;
+          }
+          if (k === 0) await f.evaluate((i) => { const el = document.querySelector(`[data-bbs-tap="${i}"]`); if (el) el.scrollIntoView({ block: 'center', inline: 'center' }); }, idx);
+          else await page.evaluate((dy) => window.scrollBy(0, dy), Math.round(y - vh / 2));
+          await page.waitForTimeout(700);
         }
-        if (pt && box) { await page.mouse.click(box.x + pt.x, box.y + pt.y); console.log('  click detail', label, '| tapped by mouse at its centre instead'); return; }
       } catch {}
       throw err;
     };
