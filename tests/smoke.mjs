@@ -246,6 +246,15 @@ if (process.env.TAPS === '1') {
         if (r && r.status() === 429) { await page.waitForTimeout(45000); continue; }
         break;
       }
+      // The page code may first show an older embed copy for a moment and then switch it to the loader. Wait
+      // (up to 25 s) for the repo app's feature blocks, so the taps land on the app people get, not the old copy.
+      const ids = BLOCKS[path] || [];
+      for (const until = Date.now() + 25000; ids.length && Date.now() < until;) {
+        let n = 0;
+        for (const id of ids) for (const f of appFrames()) { try { if (await f.evaluate((i) => !!document.getElementById(i), id)) { n++; break; } } catch {} }
+        if (n === ids.length) break;
+        await page.waitForTimeout(1500);
+      }
       const deadline = Date.now() + 45000;
       while (Date.now() < deadline) {
         const t = await frameText();
