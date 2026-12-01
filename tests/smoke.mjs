@@ -44,6 +44,7 @@ const PAGES = [
 // (the owner, board members), so the check cannot see their screens; it proves the live page serves the app
 // from this repo with the feature in it, not an older copy.
 const BLOCKS = {
+  '/members': ['bbs-nav-fix'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/dashboard': ['bbs-clients'], // owner's Clients tile (OWN-2, Dec 1 2026)
   '/board': ['bbs-fb', 'bbs-treasurer'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
@@ -125,9 +126,7 @@ for (const [path, markers, noApp] of PAGES) {
         text = r.t;
       }
       let missingBlocks = [];
-      // A preview link (it carries a query) is built from the site as it was saved for GitHub, where /members, /dashboard
-      // and /board can still hold their old embed copy, so the block check runs on the live site only.
-      for (const id of (query ? [] : (BLOCKS[path] || []))) {
+      for (const id of (BLOCKS[path] || [])) {
         let has = false;
         for (const f of page.frames()) {
           if (f === page.mainFrame()) continue;

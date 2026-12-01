@@ -30,8 +30,15 @@ const VA_ARG = { groupSaveEvent: 3, groupAddEvent: 2, groupPickRoommate: 4, grou
 
 function viewAs() { try { const v = session.getItem(VA_KEY); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 
+const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
+const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
+
 $w.onReady(function () {
   const ui = $w('#board');
+  // Embed loader set from code (Dec 1 2026): the page's embed is pointed at the small loader file (the same file the client
+  // pages' embeds use), which asks this page code for the app HTML kept in GitHub. A GitHub publish can put back an older
+  // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
+  try { if (!String(ui.src || '').includes(BBS_LOADER_ID)) ui.src = BBS_LOADER_URL; } catch (e) { }
   const send = (msg) => ui.postMessage(Object.assign({ bb: 1 }, msg));
   const load = async () => {
     if (!authentication.loggedIn()) return send({ type: 'data', ok: false, needLogin: true });

@@ -4,8 +4,15 @@ import wixLocation from 'wix-location';
 import * as board from 'backend/board.web';
 import { authentication } from 'wix-members-frontend';
 
+const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
+const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
+
 $w.onReady(function () {
   const el = $w('#board');
+  // Embed loader set from code (Dec 1 2026): the page's embed is pointed at the small loader file (the same file the client
+  // pages' embeds use), which asks this page code for the app HTML kept in GitHub. A GitHub publish can put back an older
+  // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
+  try { if (!String(el.src || '').includes(BBS_LOADER_ID)) el.src = BBS_LOADER_URL; } catch (e) { }
   const reply = (m) => el.postMessage(Object.assign({ bb: 1 }, m));
   reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
   el.onMessage(async (event) => {

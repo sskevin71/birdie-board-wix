@@ -16,8 +16,15 @@ const prefill = () => ({ ln: String(wixLocation.query.ln || '').slice(0, 40), gh
   join: !!wixLocation.query.join, mr: String(wixLocation.query.mr || '').slice(0, 64),
   pr: String(wixLocation.query.pr || '').slice(0, 64) });
 
+const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
+const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
+
 $w.onReady(function () {
   const portal = $w('#portal');
+  // Embed loader set from code (Dec 1 2026): the page's embed is pointed at the small loader file (the same file the client
+  // pages' embeds use), which asks this page code for the app HTML kept in GitHub. A GitHub publish can put back an older
+  // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
+  try { if (!String(portal.src || '').includes(BBS_LOADER_ID)) portal.src = BBS_LOADER_URL; } catch (e) { }
   const reply = (msg) => portal.postMessage(Object.assign({ bb: 1 }, msg));
 
   reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });
