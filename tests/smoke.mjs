@@ -228,6 +228,14 @@ if (process.env.TAPS === '1') {
         await page.waitForTimeout(1500);
       }
       await page.waitForTimeout(1000);
+      // Let the app finish drawing (late tiles and counts) so every run scans the same controls: wait until
+      // two reads 1.2 s apart match, up to 9 s.
+      for (let i = 0, last = await frameText(); i < 7; i++) {
+        await page.waitForTimeout(1200);
+        const t = await frameText();
+        if (t === last) break;
+        last = t;
+      }
       // Never let a tap print, open a window or leave a dialog open.
       for (const f of appFrames()) { try { await f.evaluate(() => { window.print = () => {}; window.open = () => null; window.alert = () => {}; window.confirm = () => false; window.prompt = () => null; }); } catch {} }
     };
@@ -336,11 +344,13 @@ if (process.env.TAPS === '1') {
       const all = home.filter(c => !SKIP.test(c[2]) && !BACK.test(c[2]) && !/menu/i.test(c[2]));
       const labels = [...new Set(all.map(c => c[2]))].slice(0, MAXTAPS);
       let dirty = false;
+      const skipped = [];
+      if (all.length && new Set(all.map(c => c[2])).size > MAXTAPS) console.log('skip', path, 'tap', `more than ${MAXTAPS} controls on the first screen; not tapped: ${[...new Set(all.map(c => c[2]))].slice(MAXTAPS).join(' · ').slice(0, 300)}`);
       for (const label of labels) {
         if (dirty) { await open(); dirty = false; await page.waitForTimeout(1500); }
         const now = await controls();
         const c = now.find(x => x[2] === label);
-        if (!c) continue;
+        if (!c) { skipped.push(label); console.log('skip', path, 'tap', `"${label}" was not on the screen when the page was opened again`); continue; }
         const f = appFrames()[c[0]];
         const before = await frameText();
         const errN = errors.length;
@@ -404,7 +414,7 @@ if (process.env.TAPS === '1') {
         }
         await readPrint(screenLabel, printLabel);
       }
-      console.log(`tap pass ${path}: ${labels.length} controls, ${taps} tapped, ${printFound.length} print views found, ${printsRead} read, ${warns} warnings`);
+      console.log(`tap pass ${path}: ${labels.length} controls, ${taps} tapped, ${printFound.length} print views found, ${printsRead} read, ${warns} warnings${skipped.length ? `, not found again: ${skipped.join(' · ').slice(0, 200)}` : ''}`);
       if (!warns) rows.push(`| ${path} (tap) | 390 | ok | ${taps} of ${labels.length} controls tapped; ${printsRead} print views read |`);
     } catch (e) { note('tap pass stopped: ' + String(e.message || e).slice(0, 120)); }
     await ctx.close();
