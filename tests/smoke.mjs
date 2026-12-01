@@ -40,6 +40,12 @@ const PAGES = [
   ['/privacy', [], NOAPP],
   ['/terms', [], NOAPP],
 ];
+// Feature blocks an app must carry (script ids inside the embed). These features show only to signed-in people
+// (the owner, board members), so the check cannot see their screens; it proves the live page serves the app
+// from this repo with the feature in it, not an older copy.
+const BLOCKS = {
+  '/dashboard': ['bbs-clients'], // owner's Clients tile (OWN-2, Dec 1 2026)
+};
 const WIDTHS = [390, 1280];
 const STUCK = /^\s*Loading…?\s*$/;
 
@@ -117,11 +123,21 @@ for (const [path, markers, noApp] of PAGES) {
         }
         text = r.t;
       }
+      let missingBlocks = [];
+      for (const id of (BLOCKS[path] || [])) {
+        let has = false;
+        for (const f of page.frames()) {
+          if (f === page.mainFrame()) continue;
+          try { if (await f.evaluate((i) => !!document.getElementById(i), id)) { has = true; break; } } catch {}
+        }
+        if (!has) missingBlocks.push(id);
+      }
       const mainText = await page.evaluate(() => document.body.innerText);
       const all = text + '\n' + mainText;
       if (noApp) { /* native page: no app to wait for */ }
       else if (markers.length && !markers.some(m => all.includes(m))) { status = 'FAIL'; note = 'expected text not shown: ' + markers.join(' / ') + (note ? '; ' + note : ''); }
       else if (!markers.length && /Loading…/.test(text) && text.replace(/Loading…|\s/g, '').length < 40) { status = 'FAIL'; note = 'app stuck on Loading…' + (note ? '; ' + note : ''); }
+      if (missingBlocks.length && status !== 'FAIL') { status = 'FAIL'; note = 'app is missing its feature block: ' + missingBlocks.join(', ') + (note ? '; ' + note : ''); }
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       if (width < 500 && status !== 'FAIL') {

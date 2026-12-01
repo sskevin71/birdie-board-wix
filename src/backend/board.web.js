@@ -3345,3 +3345,124 @@ export const boardClubMoneyCsv = webMethod(Permissions.SiteMember, async (f = {}
   const total = rows.filter(r => r.status !== 'void').reduce((t, r) => t + (Number(r.amount) || 0), 0);
   return { csv: head.join(',') + '\n' + lines.join('\n') + '\n' + ['', 'TOTAL (not void)', '', '', '', '', '', Math.round(total * 100) / 100].join(',') + '\n', rows: rows.length };
 });
+
+// ================= Platform owner (Kevin): Clients — build OWN-2, Dec 1 2026 =================
+// Kevin's orders, Dec 1 2026: a "Clients" tile for the owner only. It lists every client, shows a client's events,
+// pages and people, and lets him view My Event Center as any one of them. Every call is checked here on the server
+// against his Wix member ID (_ownerOnly); nobody else can call any of it. These calls only read.
+const _OWN2_BUILD = 'OWN-2 · Dec 1, 2026';
+const _OWN2_PAGES = {
+    'sterling-mga': [['Sterling MGA member page', '/members'], ['Sterling MGA Admin (board)', '/board']],
+    'cox-classic': [['Cox Classic page', '/cox-classic']],
+    'willett-2man': [['Willett 2-Man page', '/willett-2man']],
+    'le-triomphe': [['Le Triomphe page', '/le-triomphe-club']],
+    'barnett-classic': [['Barnett Classic page', '/barnett-classic']],
+    'signature-brand-strategies': [['Signature Brand Strategies page', '/signature-brand-strategies']],
+    'hfd-golf-classic': [['HFD Golf Classic page', '/hfd-golf-classic']],
+    'bill-henry-ryder-cup': [['Bill Henry page', '/bill-henry'], ['Ryder Cup page', '/ryder-cup'], ["Bill Henry's Rack", '/bill-henrys-rack']]
+};
+// Who may use the Food & Beverage order tool and the Treasurer page (also used by the board sign-in check below).
+const _FB_MEMBER_IDS = ['m-5677234', 'm-7285853']; // Zip Rodgers (Food & Beverage Chairman), Kurt Lilley (President); Kevin through his owner ID
+function _isTreasurerRow(m) { return /treasurer/i.test(String((m && m.boardTitle) || '')); }
+function _own2Name(m) { return ((m.nickname || m.firstName || '') + ' ' + (m.lastName || '')).replace(/\s+/g, ' ').trim(); }
+
+/** One client: its events, its pages and its people (admins, viewers, players). Owner only. */
+export const ownerClient = webMethod(Permissions.SiteMember, async (orgId) => {
+    await _ownerOnly();
+    const org = await wixData.get('Organizations', String(orgId || ''), SA).catch(() => null);
+    if (!org) throw new Error('Client not found.');
+    const isMga = org._id === ORG;
+    const evs = (isMga ? await ALL(wixData.query('Events').eq('organizationId', ORG)) : await _gEventsFor(org))
+        .sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0));
+    const people = new Map(); // key: email, or name when there is no email
+    const add = (name, email, role, title, evId) => {
+        name = String(name || '').replace(/\s+/g, ' ').trim();
+        email = String(email || '').trim().toLowerCase();
+        if (!name && !email) return;
+        const key = email || ('n:' + name.toLowerCase());
+        let p = people.get(key);
+        if (!p) { p = { name: name || email, email, roles: [], title: '', events: [] };
+            people.set(key, p); }
+        if (name && (!p.name || p.name === p.email)) p.name = name;
+        if (role && !p.roles.includes(role)) p.roles.push(role);
+        if (title && !p.title) p.title = String(title);
+        if (evId && !p.events.includes(evId) && p.events.length < 60) p.events.push(evId);
+    };
+    if (isMga) {
+        const roster = await ALL(wixData.query('Members').eq('organizationId', ORG).ne('active', false));
+        for (const m of roster) add(_own2Name(m), m.email, ['admin', 'board', 'owner'].includes(String(m.role || '').toLowerCase()) ? 'board' : 'member', m.boardTitle || '');
+    } else {
+        const st = org.settings || {};
+        for (const a of _orgAdmins(org)) add(a.name, a.email, 'admin', a.held ? 'invite held' : '');
+        for (const v of (st.viewers || [])) add(v.name, v.email, 'viewer', '');
+        const ids = evs.map(e => e._id);
+        if (ids.length) {
+            const [tm, ents] = await Promise.all([ALL(wixData.query('TripMembers').hasSome('tripId', ids)), ALL(wixData.query('Entries').hasSome('eventId', ids))]);
+            for (const t of tm) add(t.name, t.email, 'player', '', t.tripId);
+            const live = ents.filter(e => e.status !== 'cancelled');
+            const mIds = [...new Set(live.map(e => e.memberId).filter(Boolean))];
+            const rows = mIds.length ? await ALL(wixData.query('Members').hasSome('_id', mIds.slice(0, 1000))) : [];
+            const byId = new Map(rows.map(m => [m._id, m]));
+            for (const e of live) {
+                const m = e.memberId ? byId.get(e.memberId) : null;
+                if (m) add(_own2Name(m), m.email, 'player', '', e.eventId);
+                else add(e.guestName || e.playerName, e.guestEmail, e.guestName ? 'guest' : 'player', '', e.eventId);
+            }
+        }
+    }
+    const order = { board: 0, admin: 0, viewer: 1, player: 2, member: 2, guest: 3 };
+    const list = [...people.values()].sort((a, b) => ((order[a.roles[0]] || 0) - (order[b.roles[0]] || 0)) || String(a.name).localeCompare(String(b.name)));
+    return {
+        build: _OWN2_BUILD,
+        id: org._id,
+        title: org.title || org._id,
+        type: org.type || '',
+        kind: isMga ? 'mga' : _gKind(org),
+        logoUrl: org.logoUrl || null,
+        status: _orgStatus(org, evs),
+        organizer: (org.settings && org.settings.organizer) || (isMga ? 'MGA board' : ''),
+        pages: (_OWN2_PAGES[org._id] || []).map(p => ({ label: p[0], path: p[1] })),
+        events: evs.slice(0, 120).map(e => ({ id: e._id, title: e.title || '(no name)', startDate: e.startDate || null, status: e.status || '', format: e.format || '', course: e.courseName || '', own: (e.organizationId || ORG) === org._id })),
+        eventCount: evs.length,
+        people: list.slice(0, 1500),
+        peopleCount: list.length
+    };
+});
+
+/** Board sign-in check (Kevin's order 1, Dec 1 2026): for every Sterling MGA board member, is everything in place so that one
+ *  sign-in (last name + GHIN) lands him on the Sterling MGA page with the Sterling MGA, My Events and Sterling MGA Admin tiles?
+ *  Reads only. No GHIN, phone or email is returned, only whether each one is on file. Owner only. */
+export const ownerBoardCheck = webMethod(Permissions.SiteMember, async () => {
+    await _ownerOnly();
+    const rows = (await ALL(wixData.query('Members').eq('organizationId', ORG))).filter(m => ['admin', 'board', 'owner'].includes(String(m.role || '').toLowerCase()));
+    const out = rows.map(m => {
+        const areas = Array.isArray(m.boardAreas) ? m.boardAreas : [];
+        const checks = {
+            active: m.active !== false,
+            lastName: !!String(m.lastName || '').trim(),
+            ghin: /^\d+$/.test(String(m.ghin || '')),
+            email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(m.email || '')),
+            boardRole: true,
+            allAreas: areas.includes('all')
+        };
+        const missing = [];
+        if (!checks.active) missing.push('marked not active');
+        if (!checks.lastName) missing.push('no last name');
+        if (!checks.ghin) missing.push('no GHIN number on file');
+        if (!checks.email) missing.push('no email on file (he is asked for one the first time he signs in)');
+        if (!checks.allAreas) missing.push(areas.length ? 'board areas: ' + areas.join(', ') : 'no board areas set');
+        const canSignIn = checks.active && checks.lastName && checks.ghin;
+        return {
+            name: _own2Name(m), title: m.boardTitle || '', email: String(m.email || '').toLowerCase(),
+            canSignIn, signedInBefore: !!m.wixMemberId,
+            tiles: canSignIn ? ['Sterling MGA', 'My Events', 'Sterling MGA Admin'] : [],
+            fullAccess: checks.allAreas,
+            foodBeverage: _FB_MEMBER_IDS.includes(m._id) || m._id === PLATFORM_OWNER.membersRowId,
+            treasurer: _isTreasurerRow(m) || m._id === PLATFORM_OWNER.membersRowId,
+            owner: m._id === PLATFORM_OWNER.membersRowId,
+            ready: canSignIn && checks.allAreas,
+            missing
+        };
+    }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    return { build: _OWN2_BUILD, people: out, ready: out.filter(p => p.ready).length, total: out.length };
+});

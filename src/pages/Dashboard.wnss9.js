@@ -3,7 +3,8 @@
 // every owner call is checked on the server against Kevin's Wix member ID; this page only passes messages along.
 import { EVENT_CENTER_HTML } from 'public/eventCenterApp';
 import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupCopyEvent,
-  ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner } from 'backend/board.web';
+  ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner,
+  ownerClient, ownerBoardCheck } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
 import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 import wixData from 'wix-data';
@@ -13,7 +14,7 @@ import { session } from 'wix-storage-frontend';
 // Where each tile goes on this site
 const ROUTES = { board: '/board', members: '/members' };
 // Client pages the owner's All sites list can open
-const CLIENT_PATHS = ['/board', '/members', '/cox-classic', '/willett-2man', '/le-triomphe-club', '/ryder-cup', '/santas-revenge', '/member-guest', '/golf-trip', '/group-game-day', '/bill-henrys-rack', '/bill-henry', '/hfd-golf-classic'];
+const CLIENT_PATHS = ['/board', '/members', '/cox-classic', '/willett-2man', '/le-triomphe-club', '/ryder-cup', '/santas-revenge', '/member-guest', '/golf-trip', '/group-game-day', '/bill-henrys-rack', '/bill-henry', '/hfd-golf-classic', '/barnett-classic', '/signature-brand-strategies', '/scorecards'];
 // bbs-grouphome (Nov 25 2026, Kevin's order): a group whose real home is its own client page opens that page instead of the bare group screen.
 // Add a group here as  'group id': '/its-page'.  Only the group screen itself (no event picked) is sent on.
 const GROUP_HOMES = { 'le-triomphe': '/le-triomphe-club', 'willett-2man': '/willett-2man', 'bill-henry-ryder-cup': '/bill-henry', 'hfd-golf-classic': '/hfd-golf-classic' }; // Nov 28 2026: Willett and the Bill Henry Ryder Cup open their full event pages
@@ -60,7 +61,7 @@ $w.onReady(function () {
       if (fn === 'tripRooms') return ownerAsTripRooms(va, ...args);
       if (VA_ARG[fn] !== undefined) { args = args.slice(0, VA_ARG[fn]); while (args.length < VA_ARG[fn]) args.push(undefined); args.push(va.name || va.email); }
     }
-    const F = { myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner }[fn];
+    const F = { myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck }[fn];
     return F ? F(...args) : Promise.reject(new Error('Unknown action'));
   };
   ui.onMessage((event) => {
