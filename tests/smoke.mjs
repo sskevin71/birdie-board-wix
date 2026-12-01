@@ -235,6 +235,14 @@ if (process.env.TAPS === '1') {
     const errors = [];
     page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 160)));
     page.on('dialog', d => d.dismiss().catch(() => {}));
+    // The site's cookie banner (first visit only) lies over the bottom of a phone screen, where the app's floating
+    // Back button sits, until the visitor answers it. The tap pass tests the app as a visitor who has answered it:
+    // the banner is hidden here (never clicked). Found Dec 1 2026: it was why Back on /members "did not go back".
+    await page.addInitScript(() => {
+      if (window.top !== window) return;
+      const add = () => { const st = document.createElement('style'); st.textContent = '#usercentrics-cmp-ui{display:none!important}'; (document.head || document.documentElement).appendChild(st); };
+      if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
+    });
     page.on('popup', p => p.close().catch(() => {}));
     const url = origin + path + query;
     const appFrames = () => page.frames().filter(f => f !== page.mainFrame());
