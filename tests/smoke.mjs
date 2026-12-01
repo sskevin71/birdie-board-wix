@@ -126,14 +126,21 @@ for (const [path, markers, noApp] of PAGES) {
         text = r.t;
       }
       let missingBlocks = [];
-      for (const id of (BLOCKS[path] || [])) {
-        let has = false;
-        for (const f of page.frames()) {
-          if (f === page.mainFrame()) continue;
-          try { if (await f.evaluate((i) => !!document.getElementById(i), id)) { has = true; break; } } catch {}
+      // The page code may first show an older embed copy for a moment and then switch it to the loader: wait up to 25 s.
+      for (let until = Date.now() + 25000; ;) {
+        missingBlocks = [];
+        for (const id of (BLOCKS[path] || [])) {
+          let has = false;
+          for (const f of page.frames()) {
+            if (f === page.mainFrame()) continue;
+            try { if (await f.evaluate((i) => !!document.getElementById(i), id)) { has = true; break; } } catch {}
+          }
+          if (!has) missingBlocks.push(id);
         }
-        if (!has) missingBlocks.push(id);
+        if (!missingBlocks.length || Date.now() > until) break;
+        await page.waitForTimeout(1500);
       }
+      if ((BLOCKS[path] || []).length && !missingBlocks.length) { const r2 = await waitForApp(); text = r2.t || text; }
       const mainText = await page.evaluate(() => document.body.innerText);
       const all = text + '\n' + mainText;
       if (noApp) { /* native page: no app to wait for */ }
