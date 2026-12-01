@@ -3466,3 +3466,202 @@ export const ownerBoardCheck = webMethod(Permissions.SiteMember, async () => {
     }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
     return { build: _OWN2_BUILD, people: out, ready: out.filter(p => p.ready).length, total: out.length };
 });
+
+// ================= Board tools by person (Kevin's orders, Dec 1 2026) =================
+/** Which extra board tools this signed-in board member gets: the Food & Beverage order menu (Food & Beverage Chairman,
+ *  President and the platform owner only) and the Treasurer page (anyone whose board title says Treasurer, and the owner).
+ *  The board page uses it only to decide which tabs to draw; every tool checks again on the server. */
+export const boardMyTools = webMethod(Permissions.SiteMember, async () => {
+    const m = await admin();
+    const own = _OWN_ROWS.has(m);
+    return { name: _own2Name(m), title: m.boardTitle || '', owner: own, fb: own || _FB_MEMBER_IDS.includes(m._id), treasurer: own || _isTreasurerRow(m) };
+});
+
+// ================= Food & Beverage order menu (Kevin's order 3, Dec 1 2026) =================
+// A click menu of the club's food and beverage items. The Food & Beverage Chairman taps items, picks the date and sends;
+// the order is emailed to the club's food and beverage manager and kept in a list of past orders.
+// Only the Food & Beverage Chairman, the President and Kevin may see or call any of it (checked here on every call).
+// The menu is data (collection FbMenu), loaded from the file Kevin supplies; until one is loaded the tool shows sample
+// items that are marked as samples and are never emailed to anyone. The manager's name and email are data too
+// (the FbMenu settings row, set by Kevin); with no email on file an order is saved and an email draft is offered instead.
+const _FB_SETTINGS_ID = 'fb-settings-' + ORG;
+const _FB_SAMPLE = [
+    ['Beverages (sample)', 'Sample item: keg of beer', 'keg'], ['Beverages (sample)', 'Sample item: case of bottled water', 'case'],
+    ['Beverages (sample)', 'Sample item: case of soft drinks', 'case'], ['Food (sample)', 'Sample item: hamburgers', 'each'],
+    ['Food (sample)', 'Sample item: hot dogs', 'each'], ['Food (sample)', 'Sample item: breakfast tacos', 'dozen']
+].map((x, i) => ({ id: 'sample-' + (i + 1), category: x[0], name: x[1], unit: x[2], sample: true }));
+async function _fbGate() {
+    const m = await admin();
+    const own = _OWN_ROWS.has(m);
+    if (!own && !_FB_MEMBER_IDS.includes(m._id)) throw new Error('The food and beverage order tool is for the Food & Beverage Chairman and the President.');
+    return { m, own, name: _own2Name(m) };
+}
+function _fbText(v, n) { return String(v === null || v === undefined ? '' : v).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
+async function _fbSettings() { return (await wixData.get('FbMenu', _FB_SETTINGS_ID, SA).catch(() => null)) || null; }
+async function _fbMenu() {
+    const rows = (await ALL(wixData.query('FbMenu').eq('organizationId', ORG).eq('kind', 'item'))).filter(r => r.active !== false)
+        .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+    if (!rows.length) return { sample: true, items: _FB_SAMPLE };
+    return { sample: false, items: rows.map(r => ({ id: r._id, category: r.category || 'Menu', name: r.title || '', unit: r.unit || '' })) };
+}
+function _fbDay(ymd) { const p = String(ymd).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }
+function _fbOrderOut(o) { return { id: o._id, by: o.orderedBy || '', forDate: o.forDate || '', items: o.items || [], note: o.note || '', status: o.status || '', sent: !!o.sent, sentTo: o.sentTo || '', at: o.orderedAt || o._createdDate, sample: !!o.sample }; }
+
+export const boardFbHome = webMethod(Permissions.SiteMember, async () => {
+    const g = await _fbGate();
+    const [menu, st, orders, minutesPending, membership, org] = await Promise.all([
+        _fbMenu(), _fbSettings(),
+        wixData.query('FbOrders').eq('organizationId', ORG).descending('_createdDate').limit(100).find(SA).then(r => r.items).catch(() => []),
+        wixData.query('Minutes').eq('organizationId', ORG).eq('status', 'needs approval').count(SA).catch(() => 0),
+        wixData.query('MembershipRequests').eq('organizationId', ORG).hasSome('status', ['director', 'president']).count(SA).catch(() => 0),
+        orgOf(ORG)
+    ]);
+    const el = await electionBoardView(ORG).catch(() => null);
+    const email = String((st && st.recipientEmail) || '').trim();
+    return {
+        me: { name: g.name, title: g.m.boardTitle || '' },
+        isOwner: g.own,
+        club: (org && org.title) || 'Sterling MGA',
+        menu: { sample: menu.sample, items: menu.items, fileName: (st && st.menuFile) || '', loadedAt: (st && st.menuLoadedAt) || null, loadedBy: (st && st.menuLoadedBy) || '' },
+        recipient: { name: (st && st.recipientName) || '', email, hasEmail: !!email },
+        canSend: !!email && !menu.sample,
+        orders: orders.map(_fbOrderOut),
+        duties: { minutesPending, membershipPending: membership, electionStage: el && el.election ? (el.stage || '') : '' }
+    };
+});
+
+/** Send one order: { forDate: 'YYYY-MM-DD', items: [{ id, qty }], note }. Always saved to the past orders list. */
+export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
+    const g = await _fbGate();
+    order = order || {};
+    const forDate = String(order.forDate || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(forDate) || isNaN(new Date(forDate + 'T12:00:00Z').getTime())) throw new Error('Pick the date you want the order for.');
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+    if (forDate < today) throw new Error('That date has already passed. Pick today or a later date.');
+    const menu = await _fbMenu();
+    const byId = new Map(menu.items.map(i => [i.id, i]));
+    const items = [];
+    for (const it of [].concat(order.items || []).slice(0, 200)) {
+        const m = byId.get(String((it && it.id) || ''));
+        const qty = Math.floor(Number(it && it.qty));
+        if (!m || !isFinite(qty) || qty < 1) continue;
+        items.push({ name: m.name, category: m.category, unit: m.unit, qty: Math.min(qty, 999) });
+    }
+    if (!items.length) throw new Error('Tap at least one item first.');
+    const note = _fbText(order.note, 600);
+    const st = await _fbSettings();
+    const toEmail = String((st && st.recipientEmail) || '').trim();
+    const toName = String((st && st.recipientName) || '').trim();
+    const org = await orgOf(ORG);
+    const club = (org && org.title) || 'Sterling MGA';
+    const subject = `${club}: food and beverage order for ${_fbDay(forDate)}`;
+    const lines = items.map(i => `  ${i.qty} x ${i.name}${i.unit ? ' (' + i.unit + ')' : ''}`);
+    const body = [`${toName ? toName.split(/\s+/)[0] : 'Hello'},`, '', `Please have the following ready for ${_fbDay(forDate)}:`, '', ...lines, '', note ? `Note: ${note}` : null, note ? '' : null,
+        `Ordered by ${g.name}${g.m.boardTitle ? ', ' + g.m.boardTitle : ''}, ${club}.`, g.m.email ? `Reply to: ${g.m.email}` : null, '', 'Thank you.'].filter(x => x !== null).join('\n');
+    let sent = false, status;
+    if (menu.sample) status = 'Not sent: this is the sample menu. The real menu has not been loaded yet.';
+    else if (!toEmail) status = 'Not sent: no email address is on file yet for the food and beverage manager.';
+    else {
+        const r = await sendEmail({ email: toEmail, firstName: toName, organizationId: ORG }, subject, body).catch(e => ({ ok: false, reason: String((e && e.message) || e) }));
+        sent = !!(r && r.ok);
+        status = sent ? `Sent to ${toName || toEmail}` : `Not sent: ${(r && r.reason) || 'the email could not be sent'}`;
+    }
+    const row = await wixData.insert('FbOrders', { organizationId: ORG, title: subject, orderedBy: g.name, orderedById: g.m._id, forDate, items, note, status, sent, sentTo: sent ? toEmail : '', orderedAt: new Date(), sample: !!menu.sample, subject, body }, SA);
+    if (g.own) await ownerAudit('Food & beverage order', ORG, `${items.length} item${items.length === 1 ? '' : 's'} for ${forDate} · ${status}`, '');
+    return { ok: true, sent, status, order: _fbOrderOut(row), draft: { to: menu.sample ? '' : toEmail, subject, body } };
+});
+
+/** Load the menu from the file Kevin supplies (read in the browser): { fileName, items: [{ category, name, unit }] }. Replaces the menu. */
+export const boardFbMenuSave = webMethod(Permissions.SiteMember, async (data) => {
+    const g = await _fbGate();
+    const seen = new Set();
+    const items = [].concat((data && data.items) || []).slice(0, 400).map(i => ({ category: _fbText(i && i.category, 60) || 'Menu', name: _fbText(i && i.name, 120), unit: _fbText(i && i.unit, 40) }))
+        .filter(i => i.name && !seen.has(i.category.toLowerCase() + '|' + i.name.toLowerCase()) && seen.add(i.category.toLowerCase() + '|' + i.name.toLowerCase()));
+    if (!items.length) throw new Error('No menu items were found in that file.');
+    const old = await ALL(wixData.query('FbMenu').eq('organizationId', ORG).eq('kind', 'item'));
+    const batch = 'menu-' + Date.now();
+    for (let i = 0; i < items.length; i += 50) await wixData.bulkInsert('FbMenu', items.slice(i, i + 50).map((it, j) => ({ organizationId: ORG, kind: 'item', title: it.name, category: it.category, unit: it.unit, sortOrder: i + j + 1, active: true, batch })), SA);
+    for (let i = 0; i < old.length; i += 50) await wixData.bulkRemove('FbMenu', old.slice(i, i + 50).map(r => r._id), SA); // the tool's own earlier menu rows
+    const st = (await _fbSettings()) || { _id: _FB_SETTINGS_ID, organizationId: ORG, kind: 'settings', title: 'Food & beverage settings' };
+    Object.assign(st, { menuFile: _fbText(data && data.fileName, 120), menuLoadedAt: new Date(), menuLoadedBy: g.name });
+    await wixData.save('FbMenu', st, SA);
+    if (g.own) await ownerAudit('Food & beverage menu loaded', ORG, `${items.length} items from ${st.menuFile || 'a file'}`, '');
+    return { ok: true, items: items.length };
+});
+
+/** Who the orders go to (the club's food and beverage manager). Kevin only: he supplies and confirms the name and address. */
+export const boardFbRecipientSave = webMethod(Permissions.SiteMember, async (r) => {
+    const g = await _fbGate();
+    if (!g.own) throw new Error('Only Kevin can set who the orders are sent to.');
+    const name = _fbText(r && r.name, 80), email = String((r && r.email) || '').trim().toLowerCase();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('That email address does not look right.');
+    const st = (await _fbSettings()) || { _id: _FB_SETTINGS_ID, organizationId: ORG, kind: 'settings', title: 'Food & beverage settings' };
+    Object.assign(st, { recipientName: name, recipientEmail: email });
+    await wixData.save('FbMenu', st, SA);
+    await ownerAudit('Food & beverage manager set', ORG, name + (email ? ' <' + email + '>' : ' (no email)'), '');
+    return { ok: true, name, email };
+});
+
+// ================= Treasurer page (Kevin's order 4, Dec 1 2026) =================
+// For the Treasurer and the Incoming Treasurer (anyone whose board title says Treasurer) and Kevin; checked here on every call.
+// The club's bookkeeper sends a monthly P&L. Each month's figures are loaded here (kept in MoneyBook as kind 'pnl' with a
+// period 'YYYY-MM') and the page shows: current balance, last month's balance, last year's balance, and the month's income
+// and expenses. Nothing is ever changed or deleted: loading a month again adds a new row and the newest row for a month is used.
+// Until a real month is loaded the page shows sample figures that are marked as samples.
+const _TR_SAMPLE = [
+    { period: '2025-11', balance: 8000, income: 1200, expenses: 900 },
+    { period: '2026-10', balance: 9500, income: 1400, expenses: 1100 },
+    { period: '2026-11', balance: 10000, income: 1500, expenses: 1000 }
+];
+async function _trGate() {
+    const m = await admin();
+    const own = _OWN_ROWS.has(m);
+    if (!own && !_isTreasurerRow(m)) throw new Error('The Treasurer page is for the Treasurer and the Incoming Treasurer.');
+    return { m, own, name: _own2Name(m) };
+}
+function _trNum(v) { if (v === null || v === undefined || v === '') return null; const s = String(v).trim(); const n = Number(s.replace(/[$,\s()]/g, '')); if (!isFinite(n)) return null; return /^\(.*\)$/.test(s) ? -n : n; }
+function _trPrev(period, months) { const p = period.split('-').map(Number); const d = new Date(Date.UTC(p[0], p[1] - 1 - months, 1)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); }
+function _trSummary(months) {
+    if (!months.length) return null;
+    const by = new Map(months.map(x => [x.period, x]));
+    const cur = months[0];
+    const lm = by.get(_trPrev(cur.period, 1)) || null;
+    const ly = by.get(_trPrev(cur.period, 12)) || months.find(x => x.period.slice(0, 4) === String(Number(cur.period.slice(0, 4)) - 1)) || null; // same month last year, or the newest month loaded for last year
+    return { period: cur.period, currentBalance: cur.balance, income: cur.income, expenses: cur.expenses,
+        lastMonth: lm ? { period: lm.period, balance: lm.balance } : null, lastYear: ly ? { period: ly.period, balance: ly.balance } : null };
+}
+export const boardTreasury = webMethod(Permissions.SiteMember, async () => {
+    const g = await _trGate();
+    const rows = (await ALL(wixData.query('MoneyBook').eq('organizationId', ORG).eq('kind', 'pnl').descending('_createdDate')));
+    const seen = new Set(), months = [];
+    for (const r of rows) {
+        if (!/^\d{4}-\d{2}$/.test(String(r.period || '')) || seen.has(r.period)) continue;
+        seen.add(r.period);
+        const s = r.summary || {};
+        months.push({ period: r.period, balance: s.balance === undefined ? null : s.balance, income: s.income === undefined ? null : s.income, expenses: s.expenses === undefined ? null : s.expenses, fileName: r.fileName || '', by: r.by || '', loadedAt: r.uploadedAt || r._createdDate, lines: (r.lines || []).length });
+    }
+    months.sort((a, b) => (a.period < b.period ? 1 : -1));
+    const sample = !months.length;
+    const list = sample ? _TR_SAMPLE.slice().reverse().map(x => Object.assign({ fileName: '', by: '', loadedAt: null, lines: 0 }, x)) : months;
+    return { me: { name: g.name, title: g.m.boardTitle || '' }, isOwner: g.own, sample, months: list.slice(0, 60), summary: _trSummary(list),
+        otherUploads: rows.filter(r => !/^\d{4}-\d{2}$/.test(String(r.period || ''))).length };
+});
+/** Load one month: { period: 'YYYY-MM', balance, income, expenses, fileName, lines: [{ section, account, amount, total }] } (lines read in the browser from the file, optional). */
+export const boardTreasurySave = webMethod(Permissions.SiteMember, async (d) => {
+    const g = await _trGate();
+    d = d || {};
+    const period = String(d.period || '');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw new Error('Pick the month this P&L is for.');
+    const nowP = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }).slice(0, 7);
+    if (period > nowP) throw new Error('That month has not happened yet.');
+    const balance = _trNum(d.balance), income = _trNum(d.income), expenses = _trNum(d.expenses);
+    if (balance === null) throw new Error('Type the balance at the end of the month.');
+    if (income === null || expenses === null) throw new Error('Type the month’s income and expenses.');
+    const lines = [].concat(d.lines || []).slice(0, 400).map(l => ({ section: String((l && l.section) || '').slice(0, 60), account: String((l && l.account) || '').slice(0, 120), amount: Number(l && l.amount) || 0, total: !!(l && l.total) }));
+    const p = period.split('-').map(Number);
+    const label = new Date(Date.UTC(p[0], p[1] - 1, 15)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) + ' P&L';
+    const row = await wixData.insert('MoneyBook', { organizationId: ORG, kind: 'pnl', period, label, fileName: String(d.fileName || '').slice(0, 120), asOf: new Date(Date.UTC(p[0], p[1], 0, 18)), lines,
+        summary: { income, expenses, net: Math.round((income - expenses) * 100) / 100, balance, balanceLabel: 'Balance at the end of the month' }, uploadedAt: new Date(), by: g.name, source: 'treasurer page' }, SA);
+    if (g.own) await ownerAudit('Treasurer: P&L month loaded', ORG, label, '');
+    return { ok: true, _id: row._id, period, label };
+});

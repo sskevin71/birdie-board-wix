@@ -45,6 +45,7 @@ const PAGES = [
 // from this repo with the feature in it, not an older copy.
 const BLOCKS = {
   '/dashboard': ['bbs-clients'], // owner's Clients tile (OWN-2, Dec 1 2026)
+  '/board': ['bbs-fb', 'bbs-treasurer'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];
 const STUCK = /^\s*Loading…?\s*$/;
