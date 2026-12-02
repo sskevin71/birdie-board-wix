@@ -57,13 +57,17 @@ const SCREEN = { 390: 844, 1280: 800 };
 const LONG = 1.5;
 const LONG_ALLOWED = ['/privacy', '/terms'];
 const screenHeight = async (page) => {
+  let app = null; // the biggest app embed: how tall its content is and how tall the embed is on the page
   let h = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0));
   for (const f of page.frames()) {
     if (f === page.mainFrame()) continue;
     try {
-      h += await f.evaluate(() => {
+      const r = await f.evaluate(() => {
         const de = document.documentElement, b = document.body;
-        if (!b || de.clientHeight < 100 || de.clientWidth < 100) return 0; // hidden or tiny frame (trackers, consent)
+        if (!b || de.clientHeight < 100 || de.clientWidth < 100) return null; // hidden or tiny frame (trackers, consent)
+        // Where the app's content ends: the lowest edge of anything it shows (a fixed embed can be far taller).
+        let content = 0;
+        for (const el of b.children) { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.position === 'fixed') continue; const q = el.getBoundingClientRect(); if (q.height) content = Math.max(content, Math.round(q.bottom + window.scrollY)); }
         let extra = 0;
         if (getComputedStyle(de).overflowY !== 'hidden' && getComputedStyle(b).overflowY !== 'hidden') extra = Math.max(0, Math.max(de.scrollHeight, b.scrollHeight) - de.clientHeight);
         // An app may scroll a panel inside itself instead of its document: count the tallest such panel.
@@ -73,22 +77,27 @@ const screenHeight = async (page) => {
           const oy = getComputedStyle(el).overflowY;
           if (oy === 'auto' || oy === 'scroll') extra = over;
         }
-        return extra;
+        return { extra, content: content + extra, embed: window.innerHeight, text: b.innerText.trim().length };
       });
+      if (!r) continue;
+      h += r.extra;
+      if (r.text > 20 && (!app || r.embed > app.embed)) app = { content: r.content, embed: r.embed };
     } catch {}
   }
-  return h;
+  return { h, app };
 };
 let longScreens = 0;
 const heightRows = [];
 const measure = async (page, path, width, name) => {
   try {
-    const h = await screenHeight(page);
+    const { h, app } = await screenHeight(page);
     const n = Math.round((h / SCREEN[width]) * 10) / 10;
     const long = n > LONG && !LONG_ALLOWED.includes(path);
-    const msg = `${long ? 'long screen: ' : ''}${name} ${n} screens (${h} px, one screen is ${SCREEN[width]} px)${LONG_ALLOWED.includes(path) && n > LONG ? ' – legal text, allowed' : ''}`;
+    // The app's own content next to the embed that holds it: an embed much taller than its content is empty page to scroll.
+    const appNote = app ? `; app content ${app.content} px in a ${app.embed} px embed` : '';
+    const msg = `${long ? 'long screen: ' : ''}${name} ${n} screens (${h} px, one screen is ${SCREEN[width]} px${appNote})${LONG_ALLOWED.includes(path) && n > LONG ? ' – legal text, allowed' : ''}`;
     if (long) { longScreens++; console.log('WARN', path, width, msg); } else console.log('height', path, width, msg);
-    heightRows.push(`| ${name.replace(/\|/g, '/')} | ${width} | ${n} | ${h} | ${long ? 'WARN long screen' : 'ok'} |`);
+    heightRows.push(`| ${name.replace(/\|/g, '/')} | ${width} | ${n} | ${h} | ${app ? app.content : ''} | ${app ? app.embed : ''} | ${long ? 'WARN long screen' : 'ok'} |`);
   } catch {}
 };
 const STUCK = /^\s*Loading…?\s*$/;
@@ -534,7 +543,7 @@ await browser.close();
 const report = [`# Site check — ${new Date().toISOString()}`, '', `Base: ${origin}${query ? ' (preview ' + query + ')' : ''}`, '',
   '| Page | Width | Result | Note |', '|---|---|---|---|', ...rows, '', failed ? `**${failed} failed**` : '**All passed**', '',
   `## Screen heights (compact-screen rule: over ${LONG} screens is a long screen) — ${longScreens} long`, '',
-  '| Screen | Width | Screens | Height px | Result |', '|---|---|---|---|---|', ...heightRows].join('\n');
+  '| Screen | Width | Screens | Height px | App content px | Embed px | Result |', '|---|---|---|---|---|---|---|', ...heightRows].join('\n');
 console.log(`long screens: ${longScreens} of ${heightRows.length} measured`);
 fs.writeFileSync('smoke-report.md', report);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');
