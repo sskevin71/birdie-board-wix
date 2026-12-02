@@ -29,7 +29,27 @@ Edit this file to change what the agent builds; newest Kevin instruction wins.
 5. For each item: branch → edit (and add its check to tests/smoke.mjs) → push branch → wait for the Preview branch workflow, including its site check, to pass → merge to `main` (fast-forward) and push → wait for the Publish site workflow and its live site check to pass. If the live check fails, fix at once or `git revert` your commit and push. Never leave `main` broken.
 6. After each published item, write a NEW Drive doc "BBS Wix build – run YYYY-MM-DD HHMM" (under 40 lines): "Waiting on Kevin" first, then the item, files changed, tests, published yes/no, live check, what is next.
 
-## Build list (skip anything a log says is done; finish half-done items first)
+## NOW: Kevin's orders of 2026-12-02 (top priority — the Nov 23–Dec 1 list below is finished; this is not)
+Kevin, Dec 2: "Pages still look cheap a few tabs in where the lists and such just drag on. This site should use mostly icons that open or drop down, all data on 1 screen without scrolling if that makes sense. Can't always be that way but it's a good model to be in."
+
+### Compact-screen design rule (applies to every screen, old and new)
+- Aim: each screen fits one phone screen (390 x 844) and one desktop screen (1280 x 800) without scrolling. Home and tab-landing screens must fit; detail screens should, and may scroll only when the data truly needs it.
+- Lead with an icon grid: picture-icon tiles (3–4 across on a phone, label under the icon) that open a screen, a drop-down panel or a bottom sheet, instead of long stacked sections.
+- No long lists on screen: more than about 6 rows becomes grouped drop-downs (accordion, one open at a time), tabs/segmented buttons, or "top 5 + Show all" with search/filter. Same for long forms: steps or collapsible groups.
+- Tables: compact rows, key columns only, sticky header, tap a row to open its details in a drawer. Never sideways scroll.
+- Summary first: counts and status badges on the tile or heading (e.g. "Sign-ups 42"), details one tap away.
+- Keep brand colors, 16 px minimum text, 44 px tap targets, Tell Kevin, floating Back and the user's tiles. One look on every page.
+
+### B128 — Compact redesign pass (do first)
+- Go screen by screen through every tab of /members, /board, /dashboard (My Event Center, groups, events, charity, clients), /scorecards and every client page, signed out and with sample signed-in data in a local test.
+- Rework each screen that scrolls past one screen or shows a list/form that drags on, to the rule above. Start with the screens a few tabs in (results, money list, POY, sign-up lists, rosters, pairings, contests, sponsors, rooms, admin screens).
+- Add to the site check: measure each screen's height at 390 and 1280 and report screens taller than 1.5 screens as WARN "long screen" with the screen name. Goal: 0 long-screen warnings on landing and tab screens.
+- Ship in small pieces: one page or group of tabs per commit, previewed, checked, published, and logged with before/after screen heights.
+
+### Then: docs/build-instructions-2026-12-01.md
+- Kevin's full Dec 1 task list (Sections 1–3: B106c, B106b, B108b, B107b, B110b, then B112 demo, B121, B113–B127). Work it in order after B128. Every new screen follows the compact rule.
+
+## Build list of Nov 23–Dec 1 (done per logs; kept for reference)
 B. Known bug: on /dashboard, reopening a group screen by refresh or link (?view=g~group~event, what a QR scan does) also shows the home sections under it. (Needs eventCenterApp — blocked until /dashboard embed is swapped.)
 C1. /members calendar: tentative events show "(tentative)", date, course, format, one-line note, never a sign-up; approved events tap to read every detail; Sign Up follows the event's own open/deadline dates and shows "Sign Up Opens <date>" before then.
 C2. "All 2027 events" list reachable from every MGA members tab.
