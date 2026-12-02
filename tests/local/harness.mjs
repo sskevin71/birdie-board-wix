@@ -4,6 +4,9 @@
 //   node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/board.html   (app file -> HTML)
 //   node tests/local/board-compact.mjs /tmp/board.html                          (checks, PASS/FAIL)
 //   node tests/local/codec.mjs enc src/public/mgaBoardApp.js /tmp/board.html   (HTML -> app file)
+//   My Event Center: same with src/public/eventCenterApp.js and tests/local/ec-compact.mjs (sample data: ec-mocks.js).
+// A mocks file may also define `var HOST = function(m, post){...}` to answer the page's other messages
+// (My Event Center gets its home data as a `data` message: see ec-mocks.js).
 // Needs Playwright (NODE_PATH or a local install). Calls with no mock answer with an error and
 // are listed in window.__unknown.
 import { createRequire } from 'module';
@@ -16,10 +19,12 @@ export async function open(htmlFile, mocksFile, width = 390) {
   const page = await browser.newPage({ viewport: { width, height: width < 700 ? 844 : 800 } });
   const mocks = fs.readFileSync(mocksFile, 'utf8');
   await page.addInitScript(`(function(){
-    window.__calls=[];window.__unknown=[];
+    window.__calls=[];window.__unknown=[];window.__msgs=[];
     ${mocks}
     addEventListener('message',function(e){var m=e.data||{};if(!m.bb)return;
-      if(m.type==='ready'){postMessage({bb:1,type:'init',loggedIn:true,view:'',base:'https://example.invalid'},'*');return}
+      window.__msgs.push(m.type);
+      if(typeof HOST==='function'){if(m.type!=='call'&&m.type!=='gcall'){HOST(m,function(x){postMessage(x,'*')});return}}
+      else if(m.type==='ready'){postMessage({bb:1,type:'init',loggedIn:true,view:'',base:'https://example.invalid'},'*');return}
       if(m.type==='call'||m.type==='gcall'){window.__calls.push(m.fn);var f=MOCK[m.fn];var d;var back=m.type==='gcall'?'gresult':'result';
         try{if(f===undefined){window.__unknown.push(m.fn);throw new Error('no mock '+m.fn)}d=typeof f==='function'?f.apply(null,m.args||[]):f;
           postMessage({bb:1,type:back,id:m.id,ok:true,data:JSON.parse(JSON.stringify(d===undefined?null:d))},'*')}
