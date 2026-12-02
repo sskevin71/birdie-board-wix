@@ -1,0 +1,32 @@
+// Local sample-data harness for the signed-in screens (the agent cannot sign in on the live site).
+// Loads an app's HTML as a top-level page (so parent === window) and answers its `call` / `gcall`
+// messages from a mocks file that defines `var MOCK = { fnName: value | function(...args) }`.
+//   node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/board.html   (app file -> HTML)
+//   node tests/local/board-compact.mjs /tmp/board.html                          (checks, PASS/FAIL)
+//   node tests/local/codec.mjs enc src/public/mgaBoardApp.js /tmp/board.html   (HTML -> app file)
+// Needs Playwright (NODE_PATH or a local install). Calls with no mock answer with an error and
+// are listed in window.__unknown.
+import { createRequire } from 'module';
+import fs from 'fs';
+import path from 'path';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+export async function open(htmlFile, mocksFile, width = 390) {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width, height: width < 700 ? 844 : 800 } });
+  const mocks = fs.readFileSync(mocksFile, 'utf8');
+  await page.addInitScript(`(function(){
+    window.__calls=[];window.__unknown=[];
+    ${mocks}
+    addEventListener('message',function(e){var m=e.data||{};if(!m.bb)return;
+      if(m.type==='ready'){postMessage({bb:1,type:'init',loggedIn:true,view:'',base:'https://example.invalid'},'*');return}
+      if(m.type==='call'||m.type==='gcall'){window.__calls.push(m.fn);var f=MOCK[m.fn];var d;var back=m.type==='gcall'?'gresult':'result';
+        try{if(f===undefined){window.__unknown.push(m.fn);throw new Error('no mock '+m.fn)}d=typeof f==='function'?f.apply(null,m.args||[]):f;
+          postMessage({bb:1,type:back,id:m.id,ok:true,data:JSON.parse(JSON.stringify(d===undefined?null:d))},'*')}
+        catch(x){postMessage({bb:1,type:back,id:m.id,ok:false,error:String(x.message)},'*')}}
+    });})();`);
+  const errs = []; page.on('pageerror', e => errs.push(String(e.message)));
+  await page.goto('file://' + path.resolve(htmlFile));
+  await page.waitForTimeout(1500);
+  return { browser, page, errs };
+}

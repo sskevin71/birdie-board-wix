@@ -142,7 +142,11 @@ for (const [path, markers, noApp] of PAGES) {
       let resp, tries = 0;
       while (true) {
         resp = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
-        if (!resp || resp.status() !== 429 || tries >= 3) break;
+        // A single 502/503/504 from Wix's servers (seen right after a publish, 2026-12-02, on a different page each time)
+        // is not a page fault: open the page again, up to 2 more times. Three in a row still fails below.
+        const st = resp ? resp.status() : 0;
+        if (st >= 502 && st <= 504 && tries < 2) { tries++; console.log(`note ${path} ${width} HTTP ${st} from the server, opening the page again (try ${tries + 1})`); netBad.length = 0; consoleErr.length = 0; await page.waitForTimeout(20000); continue; }
+        if (!resp || st !== 429 || tries >= 3) break;
         tries++;
         await page.waitForTimeout(45000);
       }
