@@ -46,6 +46,14 @@ Kevin, Dec 2: "Pages still look cheap a few tabs in where the lists and such jus
 - Add to the site check: measure each screen's height at 390 and 1280 and report screens taller than 1.5 screens as WARN "long screen" with the screen name. Goal: 0 long-screen warnings on landing and tab screens.
 - Ship in small pieces: one page or group of tabs per commit, previewed, checked, published, and logged with before/after screen heights.
 
+#### B128 progress (agent notes; newest first)
+- 2026-12-02 1236 run, live at 8ddf2ae:
+  - Site check measures every screen (tests/smoke.mjs `measure`): log lines `height …` or `WARN … long screen: <screen> N screens (… px; app content X px in a Y px embed)`, and a "Screen heights" table in the report. /privacy and /terms are measured, not warned. Health-check counts: FAIL must be 0; WARNs that say "long screen" are the B128 to-do list, any other WARN is a fault.
+  - Baseline (signed out): 152 long screens of 156 with taps. Main cause on app pages is not the apps: every app embed is a fixed 1600 px (/members, /dashboard, /board) or 1800 px (/scorecards, client pages) tall while the app content is 300–1000 px, so each page is 2.3–2.7 screens with empty space under the app. Marketing pages are 4–8 screens at 390.
+  - /members: new `bbs-compact` block (in BLOCKS). Tables and runs of list cards with 9+ rows show the first 6 (plus the member's own row) with "Show all N" and, from 13 rows, "Find a name"; 3+ section cards (flights on event results) open one at a time. Screen-only (print shows all); skips home, log-in, live board, screens with a Print button, lists with form fields. Sample-data heights at 390: money list 7.6 → 1.7 screens, handicaps 13.6 → 1.9, directory 14.3 → 2.2, season results 4.7 → 2.3, event results 7.7 → 2.7, all players 7.9 → 1.3, news 2.3 → 1.3.
+- Next, in order: (1) embed height — find a way from the repo to fit each embed to its app (page code cannot set an embed's height; try a custom element in `src/public/custom-elements` or have the loader file report height), else list the editor steps under Waiting on Kevin; (2) put `bbs-compact` in mgaBoardApp.js and eventCenterApp.js, then the client apps; (3) /members screens still over 1.5: the "All 2027 events" bar and the "Past results" box take most of the first screen — fold them into one icon row; handicap and directory cards → one-line rows that open; (4) home screens as icon grids; (5) marketing pages.
+- Local test for signed-in screens: write the app HTML to a file, load it in an iframe from a small host page that answers `call` messages with sample data, and drive it with Playwright (`go('poy')` etc.). Not kept in the repo yet; worth adding under tests/.
+
 ### Then: docs/build-instructions-2026-12-01.md
 - Kevin's full Dec 1 task list (Sections 1–3: B106c, B106b, B108b, B107b, B110b, then B112 demo, B121, B113–B127). Work it in order after B128. Every new screen follows the compact rule.
 
@@ -78,6 +86,8 @@ D. When C is done: full QA sweep of every page at 390 px and desktop (every tile
 4. Treasurer tab on /board (`bbs-treasurer`; backend `boardTreasury`, `boardTreasurySave`; months kept in MoneyBook kind `pnl` with `period`). Anyone whose board title says Treasurer, and Kevin.
 
 ## Waiting on Kevin
+- (Dec 2) Signed in on /members, try the shorter lists: Money list, Handicaps, Directory, Results, an event's results (flights open one at a time), Who's Playing. "Show all" and "Find a name" sit under each list. Say if 6 rows is the right number.
+- (Dec 2) PR #3 "Manage tournaments directly from Sterling board-member profiles" (another session's, preview green) is still open; the build agent has not merged it.
 - Sign in and try the four items above, and the new Clients tile on /members (under the two home tiles) and /board (third tile at the top): the agent cannot sign in, so the signed-in screens were tested with sample data in a local browser, not on the live site.
 - Food & beverage: the club's menu file (Excel, CSV or Word: load it on the Food & beverage tab), and Chad Lang's email address and the spelling of his name (Kevin sets them on the same tab). Until then the tab shows sample items and emails nobody.
 - Treasurer: a sample P&L from Glenda so the file reader can be matched to her layout. Until a month is loaded the page shows sample figures.
