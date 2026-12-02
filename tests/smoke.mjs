@@ -49,6 +49,48 @@ const BLOCKS = {
   '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];
+// Kevin's compact-screen rule (Dec 2 2026, B128): a screen should fit one phone screen (390 x 844) and one desktop
+// screen (1280 x 800). Every screen's full height is measured (the Wix page plus whatever an app embed scrolls
+// inside itself) and logged as "height <screen> <width> <n> screens"; taller than LONG screens is logged as
+// WARN "long screen" with the screen name. A QA list, never a FAIL. Legal text pages are measured but not warned.
+const SCREEN = { 390: 844, 1280: 800 };
+const LONG = 1.5;
+const LONG_ALLOWED = ['/privacy', '/terms'];
+const screenHeight = async (page) => {
+  let h = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0));
+  for (const f of page.frames()) {
+    if (f === page.mainFrame()) continue;
+    try {
+      h += await f.evaluate(() => {
+        const de = document.documentElement, b = document.body;
+        if (!b || de.clientHeight < 100 || de.clientWidth < 100) return 0; // hidden or tiny frame (trackers, consent)
+        let extra = 0;
+        if (getComputedStyle(de).overflowY !== 'hidden' && getComputedStyle(b).overflowY !== 'hidden') extra = Math.max(0, Math.max(de.scrollHeight, b.scrollHeight) - de.clientHeight);
+        // An app may scroll a panel inside itself instead of its document: count the tallest such panel.
+        for (const el of b.querySelectorAll('*')) {
+          const over = el.scrollHeight - el.clientHeight;
+          if (over <= extra || over < 40 || el.clientHeight < 100 || el.clientWidth < 200) continue;
+          const oy = getComputedStyle(el).overflowY;
+          if (oy === 'auto' || oy === 'scroll') extra = over;
+        }
+        return extra;
+      });
+    } catch {}
+  }
+  return h;
+};
+let longScreens = 0;
+const heightRows = [];
+const measure = async (page, path, width, name) => {
+  try {
+    const h = await screenHeight(page);
+    const n = Math.round((h / SCREEN[width]) * 10) / 10;
+    const long = n > LONG && !LONG_ALLOWED.includes(path);
+    const msg = `${long ? 'long screen: ' : ''}${name} ${n} screens (${h} px, one screen is ${SCREEN[width]} px)${LONG_ALLOWED.includes(path) && n > LONG ? ' – legal text, allowed' : ''}`;
+    if (long) { longScreens++; console.log('WARN', path, width, msg); } else console.log('height', path, width, msg);
+    heightRows.push(`| ${name.replace(/\|/g, '/')} | ${width} | ${n} | ${h} | ${long ? 'WARN long screen' : 'ok'} |`);
+  } catch {}
+};
 const STUCK = /^\s*Loading…?\s*$/;
 
 const input = process.argv[2] || 'https://www.birdieboardsolutions.com';
@@ -152,6 +194,7 @@ for (const [path, markers, noApp] of PAGES) {
       if (missingBlocks.length && status !== 'FAIL') { status = 'FAIL'; note = 'app is missing its feature block: ' + missingBlocks.join(', ') + (note ? '; ' + note : ''); }
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
+      await measure(page, path, width, path);
       if (width < 500 && status !== 'FAIL') {
         // App content wider than its embed also scrolls sideways for the visitor.
         for (const f of page.frames()) {
@@ -439,6 +482,7 @@ if (process.env.TAPS === '1') {
         if (errors.length > errN) note(`"${label}" app error: ${errors.slice(errN, errN + 2).join(' / ')}`);
         if (after === before) { console.log('ok', path, 'tap', `"${label}" (same screen)`); continue; }
         dirty = true;
+        await measure(page, path, 390, `${path} → "${label}"`);
         // Note Print controls on the new screen; they are read after the tap loop.
         const nowCtl = await controls();
         for (const pc of nowCtl) if (isPrint(pc[2]) && !printFound.some(p => p[1] === pc[2])) printFound.push([label, pc[2]]);
@@ -488,7 +532,10 @@ if (process.env.TAPS === '1') {
 await browser.close();
 
 const report = [`# Site check — ${new Date().toISOString()}`, '', `Base: ${origin}${query ? ' (preview ' + query + ')' : ''}`, '',
-  '| Page | Width | Result | Note |', '|---|---|---|---|', ...rows, '', failed ? `**${failed} failed**` : '**All passed**'].join('\n');
+  '| Page | Width | Result | Note |', '|---|---|---|---|', ...rows, '', failed ? `**${failed} failed**` : '**All passed**', '',
+  `## Screen heights (compact-screen rule: over ${LONG} screens is a long screen) — ${longScreens} long`, '',
+  '| Screen | Width | Screens | Height px | Result |', '|---|---|---|---|---|', ...heightRows].join('\n');
+console.log(`long screens: ${longScreens} of ${heightRows.length} measured`);
 fs.writeFileSync('smoke-report.md', report);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');
 process.exit(failed ? 1 : 0);
