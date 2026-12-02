@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const js=fs.readFileSync(new URL('../src/public/mgaBoardApp.js',import.meta.url),'utf8');
+const html=JSON.parse(js.split('MGA_BOARD_HTML = ')[1].trim().replace(/;$/,''));
+const source=html.match(/<script id="bbs-sterling-directory">([\s\S]*?)<\/script>/)[1];
+const calls=[],routes=[],events=[{id:'2025-t',title:'Turkey Trot',date:'2025-11-08T18:00:00Z',posted:true},{id:'2026-t',title:'Turkey Trot',date:'2026-11-14T18:00:00Z'},{id:'stale',title:'Old tournament'}];
+const form={elements:{firstName:{},nickname:{}}};const c={R:{},S:{cur:'ownerProfile',events:events.slice(0,2).map(e=>({_id:e.id}))},document:{getElementById:()=>form},app:{},esc:v=>String(v??''),go:(r,id)=>routes.push([r,id]),call:async(fn,id)=>{calls.push([fn,id]);return {id,name:'Sample',events}}};
+vm.runInNewContext(source,c);await c.R.ownerProfile('fixture');const cards=[...c.app.innerHTML.matchAll(/<article[^>]*>(.*?)<\/article>/gs)].map(m=>m[1]);assert.equal(cards.length,3);
+for(let i=0;i<2;i++){assert(cards[i].includes(i===0?'2025':'2026'));const buttons=[...cards[i].matchAll(/data-id="([^"]+)" onclick="([^"]+)">([^<]+)</g)];assert.deepEqual(buttons.map(b=>b[3]),['Manage event','Posted results']);for(const b of buttons)vm.runInNewContext('(function(){'+b[2]+'}).call({dataset:{id:'+JSON.stringify(b[1])+'}})',c);assert.deepEqual(routes.slice(-2),[['events',events[i].id],['postedEvent',events[i].id]]);}assert(!cards[2].includes('Manage event'));assert.deepEqual(calls,[['boardOwnerProfile','fixture']]);assert(c.app.innerHTML.includes('for everyone'));console.log('PASS: member-specific event cards route duplicate titles by ID to the existing editor/results; stale event cannot open a blank editor; no write on open.');

@@ -46,7 +46,7 @@ const PAGES = [
 const BLOCKS = {
   '/members': ['bbs-nav-fix', 'bbs-owner-clients'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/dashboard': ['bbs-clients'], // owner's Clients tile (OWN-2, Dec 1 2026)
-  '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
+  '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-member-event-tools'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];
 const STUCK = /^\s*Loading…?\s*$/;
