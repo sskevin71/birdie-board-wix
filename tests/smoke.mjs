@@ -46,7 +46,7 @@ const PAGES = [
 const BLOCKS = {
   '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/dashboard': ['bbs-clients'], // owner's Clients tile (OWN-2, Dec 1 2026)
-  '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
+  '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];
 // Kevin's compact-screen rule (Dec 2 2026, B128): a screen should fit one phone screen (390 x 844) and one desktop
