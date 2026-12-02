@@ -2,8 +2,8 @@
 import { MEMBERS_HTML } from 'public/membersApp';
 import * as mga from 'backend/mga.web';
 // Kevin, Nov 22: any course + tee -> what you play to (from your GHIN index)
-import { courseHandicapAt, groupCourseList, memberEventContests } from 'backend/board.web';
-const EXTRA = { courseHandicapAt, groupCourseList, memberEventContests };
+import { courseHandicapAt, groupCourseList, memberEventContests, ownerStatus } from 'backend/board.web';
+const EXTRA = { courseHandicapAt, groupCourseList, memberEventContests, ownerStatus }; // ownerStatus (Dec 1 2026): tells the owner's Clients tile whether to show; the Clients screen itself is on /dashboard and checked there
 import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 
@@ -37,7 +37,7 @@ $w.onReady(function () {
       reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });
     } else if (m.type === 'nav') {
       // Event Center button: only known pages on this site
-      if (['/dashboard', '/board'].includes(m.to)) wixLocation.to(m.to);
+      if (['/dashboard', '/board', '/dashboard?view=c~list'].includes(m.to)) wixLocation.to(m.to); // the last one: owner's Clients tile
     } else if (m.type === 'holes') {
 // Kevin, Nov 27 2026: hole-by-hole scoring for every event lives on the Scorecards page
 wixLocation.to(m.event ? '/scorecards?event=' + encodeURIComponent(String(m.event).slice(0, 100)) + '&view=holes' : '/scorecards'); // no event = play a round now

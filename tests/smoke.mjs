@@ -44,9 +44,9 @@ const PAGES = [
 // (the owner, board members), so the check cannot see their screens; it proves the live page serves the app
 // from this repo with the feature in it, not an older copy.
 const BLOCKS = {
-  '/members': ['bbs-nav-fix'], // the GitHub copy of the member portal (page code points the embed at the loader)
+  '/members': ['bbs-nav-fix', 'bbs-owner-clients'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/dashboard': ['bbs-clients'], // owner's Clients tile (OWN-2, Dec 1 2026)
-  '/board': ['bbs-fb', 'bbs-treasurer'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
+  '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];
 const STUCK = /^\s*Loading…?\s*$/;
