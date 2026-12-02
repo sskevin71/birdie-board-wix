@@ -53,12 +53,12 @@ D. When C is done: full QA sweep of every page at 390 px and desktop (every tile
 
 ## Kevin's orders of 2026-12-01 (built and published that day; log: Drive doc "BBS Wix build – run 2026-12-01 1436 – orders")
 1. Board landing: all eight Sterling MGA board rows checked (admin, all areas, active, email, GHIN). Owner check screen: /dashboard → Clients → Sterling Country Club MGA → Board sign-in check.
-2. Owner Clients tile on /dashboard (`bbs-clients` block; backend `ownerClient`, `ownerBoardCheck`). View as works for My Event Center only. Still open: viewing the /members portal and /board as another person; a Clients tile on /members and /board.
+2. Owner Clients tile on /dashboard (`bbs-clients` block; backend `ownerClient`, `ownerBoardCheck`). View as works for My Event Center only. Since 2026-12-01 evening the owner also has a Clients tile on the /members home and in the /board tile row (`bbs-owner-clients` in both apps; the pages answer `ownerStatus` and send him to `/dashboard?view=c~list`). Still open: viewing the /members portal and /board as another person (touches every member sign-in check in `mga.web.js` and `board.web.js`; build it read-only, and only after Kevin has tried the Dec 1 items signed in).
 3. Food & beverage tab on /board (`bbs-fb`; backend `boardFb*`; collections FbMenu, FbOrders). Only Zip Rodgers, Kurt Lilley (Members row ids in `_FB_MEMBER_IDS`) and Kevin.
 4. Treasurer tab on /board (`bbs-treasurer`; backend `boardTreasury`, `boardTreasurySave`; months kept in MoneyBook kind `pnl` with `period`). Anyone whose board title says Treasurer, and Kevin.
 
 ## Waiting on Kevin
-- Sign in and try the four items above: the agent cannot sign in, so the signed-in screens were tested with sample data in a local browser, not on the live site.
+- Sign in and try the four items above, and the new Clients tile on /members (under the two home tiles) and /board (third tile at the top): the agent cannot sign in, so the signed-in screens were tested with sample data in a local browser, not on the live site.
 - Food & beverage: the club's menu file (Excel, CSV or Word: load it on the Food & beverage tab), and Chad Lang's email address and the spelling of his name (Kevin sets them on the same tab). Until then the tab shows sample items and emails nobody.
 - Treasurer: a sample P&L from Glenda so the file reader can be matched to her layout. Until a month is loaded the page shows sample figures.
 - Cookie banner (found 2026-12-01): on a first visit, until the visitor answers it, the site's cookie banner lies over the bottom of a phone screen, on top of the floating Back button. It is a Wix site setting, so the agent leaves it alone; Kevin can make it smaller or move it in the Wix dashboard if he wants. This, not the app, was the old /members "Back does not go back" warning.
