@@ -15,6 +15,7 @@ Edit this file to change what the agent builds; newest Kevin instruction wins.
   - /members (`src/public/membersApp.js`), /dashboard (`src/public/eventCenterApp.js`) and /board (`src/public/mgaBoardApp.js`): since 2026-12-01 the page code of each sets its embed's `.src` to the loader file on filesusr.com (`BBS_LOADER_URL`, the same file the client pages' embeds hold), so all three show the app from this repo and changes to these files go live from GitHub. Do not remove that line: a GitHub publish (`wix publish --source remote`) puts back whatever embed copy the GitHub side of the site holds, and on 2026-12-01 that undid an editor swap. Previews hold the old embed copies too; the page code switches them, so previews test the repo apps.
   - Test app changes before pushing with a local browser: host the app HTML in an iframe and answer its messages with mock data (the page code is small; mirror it). Signed-in screens cannot be opened on the live site by the agent.
   - tests/smoke.mjs `BLOCKS` lists script ids each app must carry on the page; add the id of every new feature block.
+  - Quick check of one page (about 3 minutes, not 24): run the site check with url `https://www.birdieboardsolutions.com#only=/members` (any page path). The tap pass hides the site's cookie banner (never clicks it) and waits for the loader app before tapping.
   - Embed loader HTML (what a swapped embed contains): see `embeds-source/client-loader.html` on branch `embed-snapshot`.
 - Do NOT set an embed's `.src` to a `/_functions/...` URL: tried 2026-11-29, the app loads but loses its page bridge and shows "Loading…" forever.
 - Backend web methods: export from the `.web.js` file AND add the name to the page's `ALLOWED` list when the page uses one.
@@ -60,6 +61,7 @@ D. When C is done: full QA sweep of every page at 390 px and desktop (every tile
 - Sign in and try the four items above: the agent cannot sign in, so the signed-in screens were tested with sample data in a local browser, not on the live site.
 - Food & beverage: the club's menu file (Excel, CSV or Word: load it on the Food & beverage tab), and Chad Lang's email address and the spelling of his name (Kevin sets them on the same tab). Until then the tab shows sample items and emails nobody.
 - Treasurer: a sample P&L from Glenda so the file reader can be matched to her layout. Until a month is loaded the page shows sample figures.
+- Cookie banner (found 2026-12-01): on a first visit, until the visitor answers it, the site's cookie banner lies over the bottom of a phone screen, on top of the floating Back button. It is a Wix site setting, so the agent leaves it alone; Kevin can make it smaller or move it in the Wix dashboard if he wants. This, not the app, was the old /members "Back does not go back" warning.
 - The editor embed swap is no longer needed (page code does it). Optional: swapping the three embeds in the editor again removes a brief flash of the old screen while each page loads.
 
 ## Messages
