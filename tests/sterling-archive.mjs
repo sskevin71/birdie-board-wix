@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+const source=fs.readFileSync(new URL('../src/public/mgaBoardApp.js',import.meta.url),'utf8');
+const html=JSON.parse(source.split('MGA_BOARD_HTML = ')[1].trim().replace(/;$/,''));
+const script=html.match(/<script id="bbs-archive-check">([\s\S]*?)<\/script>/)[1];
+const evt=(id,date='2025-10-10')=>({_id:id,title:'Fall Classic',startDate:date});
+const events=['score','pdf','side','empty','bad','wrong'].map(k=>evt(k)).concat(evt('future','2099-10-10'),evt('undated',''));
+let allowed=true,requests=[],opened='',interrupt=false;
+const status={},cards=[],list={appendChild:c=>cards.push(c)},section={querySelector:s=>s==='[role=status]'?status:list};
+const ctx={R:{},S:{cur:'ownerArchive',events},document:{createElement:t=>t==='section'?section:{}},app:{replaceChildren:()=>{}},setTimeout,clearTimeout,go:(key,id)=>{assert.equal(key,'postedEvent');opened=id},call:async(key,id)=>{if(key==='ownerStatus')return {owner:allowed};assert.equal(key,'boardPostedEvent');requests.push(id);if(interrupt)ctx.S.cur='events';if(id==='bad')throw Error('Read failed');return {title:id==='wrong'?'Other event':'Fall Classic',rows:id==='score'?[{}]:[],side:id==='side'?[{}]:[],pdf:id==='pdf'?'https://example.test/sheet.pdf':''}}};
+vm.runInNewContext(script,ctx);
+await ctx.R.ownerArchive();assert.deepEqual(requests,['score','pdf','side','empty','bad','wrong']);assert.equal(cards.length,6);assert.match(status.textContent,/6 past events: 3 with posted data or a sheet link, 1 empty, 2 could not be verified/);cards[1].onclick();assert.equal(opened,'pdf');assert.match(cards[1].textContent,/sheet link on file/);assert.match(cards[3].textContent,/No results posted/);
+allowed=false;requests=[];await assert.rejects(()=>ctx.R.ownerArchive(),/Owner access/);assert.deepEqual(requests,[]);allowed=true;interrupt=true;await ctx.R.ownerArchive();assert.equal(requests.length,1);assert.equal(cards.length,6);
+console.log('PASS: complete past inventory; duplicate titles use distinct IDs; posted, PDF, side prize, empty, mismatched and failed records; access denial and cancellation.');
