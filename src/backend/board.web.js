@@ -3432,6 +3432,45 @@ export const ownerClient = webMethod(Permissions.SiteMember, async (orgId) => {
 /** Board sign-in check (Kevin's order 1, Dec 1 2026): for every Sterling MGA board member, is everything in place so that one
  *  sign-in (last name + GHIN) lands him on the Sterling MGA page with the Sterling MGA, My Events and Sterling MGA Admin tiles?
  *  Reads only. No GHIN, phone or email is returned, only whether each one is on file. Owner only. */
+// Owner tools operate as the signed-in owner, never as the selected member.
+function sterlingOfficer(m) {
+    return !!m && m.organizationId === ORG && (['board', 'admin', 'owner'].includes(String(m.role || '').toLowerCase()) || !!String(m.boardTitle || '').trim());
+}
+async function sterlingOfficerById(id) {
+    const m = typeof id === 'string' && await wixData.get('Members', id, SA);
+    if (!sterlingOfficer(m)) throw new Error('Sterling board member not found.');
+    return m;
+}
+export const boardOwnerRoster = webMethod(Permissions.SiteMember, async () => {
+    await _ownerOnly();
+    return (await ALL(wixData.query('Members').eq('organizationId', ORG))).filter(sterlingOfficer)
+        .map(m => ({id:m._id,name:_own2Name(m),title:m.boardTitle || '',active:m.active !== false})).sort((a,b)=>a.name.localeCompare(b.name));
+});
+export const boardOwnerProfile = webMethod(Permissions.SiteMember, async id => {
+    await _ownerOnly();
+    const m = await sterlingOfficerById(id);
+    const [events, entries, results] = await Promise.all([ALL(wixData.query('Events').eq('organizationId', ORG).descending('startDate')), ALL(wixData.query('Entries').eq('memberId', id)), ALL(wixData.query('Results').eq('memberId', id))]);
+    const en = new Map(entries.map(x=>[x.eventId,x])), rs = new Map(results.map(x=>[x.eventId,x]));
+    return {id, name:_own2Name(m), title:m.boardTitle || '', firstName:m.firstName || '', nickname:m.nickname || '', version:new Date(m._updatedDate).toISOString(), events:events.filter(e=>en.has(e._id)||rs.has(e._id)).map(e=>({id:e._id,title:e.title,date:e.startDate,status:en.get(e._id)?.status || '',place:rs.get(e._id)?.placeText || '',posted:rs.has(e._id)}))};
+});
+export const boardOwnerSaveProfile = webMethod(Permissions.SiteMember, async (id, version, patch) => {
+    await _ownerOnly();
+    const m = await sterlingOfficerById(id);
+    if (!patch || Object.keys(patch).length !== 2 || !['firstName','nickname'].every(k=>typeof patch[k] === 'string' && patch[k].trim().length <= 80) || !patch.firstName.trim()) throw new Error('Enter a first name and a preferred name of at most 80 characters.');
+    if (new Date(m._updatedDate).toISOString() !== version) throw new Error('This profile changed. Reopen it before saving.');
+    const saved = await wixData.update('Members', {...m, firstName:patch.firstName.trim(), nickname:patch.nickname.trim()}, SA);
+    await ownerAudit('Edited Sterling member profile', ORG, 'First/preferred name for member ' + m._id, '');
+    return {name:_own2Name(saved)};
+});
+export const boardPostedEvent = webMethod(Permissions.SiteMember, async id => {
+    await admin('boardInit');
+    const ev = await wixData.get('Events', id, SA);
+    if (!ev || ev.organizationId !== ORG) throw new Error('Sterling event not found.');
+    const rows = await ALL(wixData.query('Results').eq('eventId', id).ascending('flightNumber').ascending('place'));
+    const side = await ALL(wixData.query('SidePrizes').eq('eventId', id));
+    return {title:ev.title, pdf:/^https:\/\//i.test(ev.resultsPdf || '') ? ev.resultsPdf : '', rows:rows.map(r=>({name:r.playerName || r.unitName,flight:r.flightNumber,place:r.placeText, gross:r.gross,net:r.net,points:r.points,prize:r.prize})),side:side.map(x=>({type:x.type,name:x.winnerNames}))};
+});
+
 export const ownerBoardCheck = webMethod(Permissions.SiteMember, async () => {
     await _ownerOnly();
     const rows = (await ALL(wixData.query('Members').eq('organizationId', ORG))).filter(m => ['admin', 'board', 'owner'].includes(String(m.role || '').toLowerCase()));
