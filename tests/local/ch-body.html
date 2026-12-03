@@ -1,0 +1,134 @@
+<style id="bbs-ch1-css">
+.ch-main{padding-top:8px!important}
+.ch-card{padding:10px 12px!important;margin:6px auto!important}
+.ch h2{font-size:20px!important;margin:0 0 4px!important}
+.ch h3{margin:0 0 4px!important}
+.ch-card>p{margin:2px 0 6px}
+.ch-row{padding:5px 0!important;min-height:44px}
+.ch-acts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:6px auto!important}
+.ch-act{min-height:56px!important;padding:6px 10px!important;min-width:0;justify-content:center}
+.ch-act b{font-size:16px!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-act span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+.ch-stat{padding:6px 8px!important;min-width:0}
+.ch-stat b{font-size:18px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-stat .mut{display:block;font-size:13px!important;line-height:1.15}
+.ch1-acc{padding-top:2px!important;padding-bottom:2px!important}
+.ch1-acc:not(.ch1-shut){padding-bottom:10px!important}
+.ch1-bar{display:flex;align-items:center;gap:8px;min-height:44px;margin:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ch1-bar>.ch1-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch1-bar::after{content:"";flex:none;width:9px;height:9px;margin:0 6px 4px 2px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);opacity:.7}
+.ch1-acc:not(.ch1-shut)>.ch1-bar::after{transform:rotate(-135deg);margin-bottom:-4px}
+.ch1-n{flex:none;min-width:24px;padding:0 7px;border-radius:999px;background:#14213d;color:#fff;font-size:13px;font-weight:800;line-height:24px;text-align:center}
+.ch1-acc.ch1-shut>:not(.ch1-bar){display:none!important}
+.ch .ch1-hide.ch1-hide{display:none!important}
+.ch1-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:6px 0 0;padding:4px 12px;border-radius:12px;border:1px solid #c9a227;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.ch1-team{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto;flex-wrap:nowrap!important;cursor:pointer}
+.ch1-team>.nm{min-width:0!important}
+.ch1-team>.nm br{display:none}
+.ch1-team>.nm>.mut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch1-team.ch1-on>.nm>.mut{white-space:normal}
+.ch1-sp{flex-wrap:nowrap!important}
+.ch1-sp>.nm{min-width:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch1-sp.ch1-on>.nm{white-space:normal}
+.ch1-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center}
+.ch1-top>h2,.ch1-top>p{grid-column:1/-1;margin:0!important}
+.ch1-top>input{margin-top:0!important;min-width:0}
+.ch1-top>:only-of-type{grid-column:auto}
+.ch1-lv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,3fr) auto;gap:4px 6px;align-items:center;grid-auto-flow:row dense}
+.ch1-lv>.ch-row{display:contents}
+.ch1-lv>.ch-row>input{min-width:0!important}
+.ch1-lv>.ch-row>.mut{grid-column:1;grid-row:auto;font-size:14px!important;white-space:nowrap}
+.ch1-lv>.ch-row>button{grid-column:4}
+.ch1-lv>input{grid-column:2/-1;margin-bottom:8px;min-width:0}
+.ch1-lv>.ch-row.ch1-hide>*{display:none!important}
+@media (max-width:700px){
+.ch-top{padding:6px 10px!important}
+.ch-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;padding:6px 8px!important;overflow:visible!important}
+.ch-tabs button{min-width:0;min-height:44px!important;padding:2px 4px!important;border-radius:12px!important;border-width:1px!important;font-size:14px!important;line-height:1.15}
+.ch-main{padding-left:10px!important;padding-right:10px!important}
+}
+</style>
+<script id="bbs-ch1">
+/* B128 (Dec 3 2026): compact screens for the charity event app (HFD Golf Classic). Only how things are shown changes;
+   every row, field and button the app draws stays on the page, so its own Save / Edit / Add work as before.
+   - tabs are a grid on a phone (no sideways scroll); home buttons and the four numbers are short tiles
+   - cards with a small title (sponsor levels, Not paid yet, Donations, Extras sold, Contests) open one at a time
+   - lists of 9+ rows show 6 with "Show all N"; a team or sponsor is one line (tap to read it all)
+   - Sponsor levels: two lines a level, 5 levels with "Show all N" */
+(function(){
+  if(window.__ch1)return;window.__ch1=1;
+  var st=window.__ch1st={},busy=false,obs;
+  function txt(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
+  function own(h){var s='';h.childNodes.forEach(function(n){if(n.nodeType===3)s+=n.nodeValue;else if(n.nodeType===1&&n.className!=='ch1-n')s+=n.textContent});return s.replace(/\s+/g,' ').trim()}
+  function state(k){return st[k]||(st[k]={open:null,all:{}})}
+  function more(rows,S,key,after,show,word){
+    var all=!!S.all[key];
+    rows.forEach(function(r,i){r.forEach(function(x){x.classList.toggle('ch1-hide',!all&&i>=show)})});
+    var b=el('button','ch1-more',all?'Show first '+show:'Show all '+rows.length+(word?' '+word:''));b.type='button';
+    b.onclick=function(){S.all[key]=!S.all[key];run()};after.insertAdjacentElement('afterend',b);
+  }
+  function run(){
+    if(busy)return;var root=document.querySelector('.ch'),main=root&&root.querySelector('.ch-main');if(!main)return;
+    busy=true;
+    try{
+      var t=root.querySelector('[role=tab][aria-selected=true]'),S=state(t?txt(t):'');
+      main.querySelectorAll('.ch1-more').forEach(function(b){b.remove()});
+      var find=main.querySelector('#tm-f');
+      // the top card of Who's signed up: Add team beside the find box
+      if(find&&find.parentNode.classList.contains('ch-card'))find.parentNode.classList.add('ch1-top');
+      // one-line team and sponsor rows
+      main.querySelectorAll('.ch-card>.ch-row').forEach(function(r){
+        if(r.querySelector('input,select,textarea'))return;
+        var nm=r.querySelector(':scope>.nm');if(!nm)return;
+        if(nm.querySelector('br'))r.classList.add('ch1-team');else if(r.children.length>=3)r.classList.add('ch1-sp');
+        if(S.on&&S.on===txt(nm))r.classList.add('ch1-on');
+      });
+      // sponsor levels: two lines a level
+      var lv=main.querySelector('#lv-list');
+      if(lv){lv.classList.add('ch1-lv');
+        var pairs=[];[].forEach.call(lv.children,function(c){if(c.classList.contains('ch-row'))pairs.push([c]);else if(pairs.length)pairs[pairs.length-1].push(c)});
+        if(pairs.length>=8)more(pairs,S,'lv',lv,5,'levels');else pairs.forEach(function(p){p.forEach(function(x){x.classList.remove('ch1-hide')})})}
+      // cards with a small title open one at a time
+      var cards=[].filter.call(main.children,function(c){return c.classList.contains('ch-card')&&c.querySelector(':scope>h3')&&!c.querySelector(':scope>label.f')});
+      if(cards.length>=2){
+        var keys=cards.map(function(c){return own(c.querySelector(':scope>h3'))});
+        var top=main.querySelector(':scope>.ch-card'),formTop=!!(top&&top.querySelector(':scope>h2')&&top.querySelector('input,select'));
+        if(S.open===null||(S.open&&keys.indexOf(S.open)<0))S.open=formTop?'':keys[0];
+        cards.forEach(function(c,i){
+          var h=c.querySelector(':scope>h3'),on=keys[i]===S.open;
+          c.classList.add('ch1-acc');c.classList.toggle('ch1-shut',!on);
+          h.classList.add('ch1-bar');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',on?'true':'false');h.setAttribute('data-ch1k',keys[i]);
+          if(!h.querySelector('.ch1-tx')){var sp=el('span','ch1-tx');while(h.firstChild)sp.appendChild(h.firstChild);h.appendChild(sp)}
+          var n=c.querySelectorAll(':scope>.ch-row .nm,:scope>div>.ch-row').length;
+          if(n&&!h.querySelector('.ch1-n'))h.appendChild(el('span','ch1-n',String(n)));
+        });
+      }
+      // long lists: 6 rows, then all
+      if(!(find&&find.value)){
+        [].forEach.call(main.querySelectorAll('.ch-card'),function(c,ci){
+          var rows=[].filter.call(c.children,function(r){return r.classList.contains('ch-row')&&!r.querySelector('input,select,textarea')&&r.querySelector('.nm')});
+          if(rows.length>=9)more(rows.map(function(r){return [r]}),S,'rows'+ci+'|'+txt(c.querySelector('h2,h3')),rows[rows.length-1],6,'');
+        });
+      }
+    }catch(e){window.__ch1err=String(e&&e.stack||e)}
+    if(obs)obs.takeRecords();
+    busy=false;
+  }
+  obs=new MutationObserver(function(){run()});
+  obs.observe(document.documentElement,{childList:true,subtree:true});
+  function act(e){
+    var t=e.target;if(!t.closest)return;
+    var root=document.querySelector('.ch');if(!root||!root.contains(t))return;
+    var tab=root.querySelector('[role=tab][aria-selected=true]'),S=state(tab?txt(tab):'');
+    var bar=t.closest('.ch1-bar');
+    if(bar){var k=bar.getAttribute('data-ch1k');S.open=S.open===k?'':k;run();return}
+    var row=t.closest('.ch1-team,.ch1-sp');
+    if(row&&!t.closest('button,a,input,select')){var k2=txt(row.querySelector('.nm'));S.on=S.on===k2?'':k2;row.classList.toggle('ch1-on');return}
+  }
+  document.addEventListener('click',act);
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.ch1-bar')){e.preventDefault();act(e)}});
+  run();
+})();
+</script>
