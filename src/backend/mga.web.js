@@ -10,7 +10,7 @@ import { mediaManager as _bbsMedia } from 'wix-media-backend';
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { authentication, currentMember } from 'wix-members-backend';
-import { PLATFORM_OWNER_ID, ownerAudit } from 'backend/owner';
+import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore } from 'backend/handicaps';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { buildSheet } from 'backend/tournamentSheet';
@@ -53,8 +53,19 @@ async function me(orgId = DEFAULT_ORG) {
   if (!r.items.length && email) r = await wixData.query('Members').eq('organizationId', orgId).eq('email', email).find(SA);
   const row = r.items[0] || null;
   if (row && !row.wixMemberId) { row.wixMemberId = m._id; await wixData.update('Members', row, SA); }
+  if (m._id === PLATFORM_OWNER_ID) {
+    // View as (Dec 3 2026): while the owner is viewing as someone, every member screen answers as that person (view only).
+    const k = row || await ownerRow();
+    if (viewAsOf(k)) return (await viewAsRow(k, orgId)) || null;
+  }
   if (row && m._id === PLATFORM_OWNER_ID) _OWN_ROWS.add(row); // platform owner, keyed on his Wix member ID (build OWN-1)
   return row;
+}
+/** View as is view only: the actions that save something stop here while the owner is viewing as someone. Everyone else passes straight through. */
+async function _vaBlock() {
+  const wm = await currentMember.getMember().catch(() => null);
+  if (!wm || wm._id !== PLATFORM_OWNER_ID) return;
+  if (viewAsOf(await ownerRow())) throw new Error(VIEW_AS_MSG);
 }
 
 async function requireMe(orgId) {
@@ -255,7 +266,7 @@ async function playerTournamentHandicap(memberId, ev, hmap, homeTee) {
   return tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? h.adjustment : 0, homeTee, await _bbsBaseTee(memberId));
 }
 
-export const signUp = webMethod(Permissions.SiteMember, async (eventId, partnerIds = [], orgId = DEFAULT_ORG, teeTitle = null, extras = {}) => {
+export const signUp = webMethod(Permissions.SiteMember, async (eventId, partnerIds = [], orgId = DEFAULT_ORG, teeTitle = null, extras = {}) => { await _vaBlock();
   const member = await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   const now = new Date();
@@ -308,7 +319,7 @@ let _cmNote = ''; try { _cmNote = await _cmAfterSignup(ev, member, full, extras,
 });
 
 /** A player changes his tee after signing up (until the handicap cutoff, unless the board locked his tee). */
-export const changeMyTee = webMethod(Permissions.SiteMember, async (eventId, teeTitle, orgId = DEFAULT_ORG) => {
+export const changeMyTee = webMethod(Permissions.SiteMember, async (eventId, teeTitle, orgId = DEFAULT_ORG) => { await _vaBlock();
   const member = await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   if (!playersChooseTee(ev)) return { ok: false, message: 'The board assigns tees for this event.' };
@@ -327,7 +338,7 @@ export const changeMyTee = webMethod(Permissions.SiteMember, async (eventId, tee
 });
 
 /** A player joins or leaves the skins game (until sign up closes). */
-export const setMySkins = webMethod(Permissions.SiteMember, async (eventId, on, orgId = DEFAULT_ORG) => {
+export const setMySkins = webMethod(Permissions.SiteMember, async (eventId, on, orgId = DEFAULT_ORG) => { await _vaBlock();
   const member = await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   const info = skinsInfo(ev, null).skins;
@@ -340,7 +351,7 @@ if (mine.status === 'entered') { try { await _cmSyncSkins(ev, mine.memberId, !!o
   return { ok: true, message: on ? `You're in the skins${info.buyIn ? ` ($${info.buyIn})` : ''}.` : 'You are out of the skins.' };
 });
 
-export const cancelSignup = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => {
+export const cancelSignup = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => { await _vaBlock();
   const member = await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   if (ev.deadline && new Date() > new Date(ev.deadline)) return { ok: false, message: 'The deadline has passed. Please contact a board member; the entry fee is still owed.' };
@@ -556,7 +567,7 @@ export const myAccount = webMethod(Permissions.SiteMember, async (orgId = DEFAUL
   return { _id, firstName, lastName, ghin, nickname, title, address, city, state, zip, phone, email, cell, carrier, shirtSize, spouse, preferences };
 });
 
-export const updateMyAccount = webMethod(Permissions.SiteMember, async (changes, orgId = DEFAULT_ORG) => {
+export const updateMyAccount = webMethod(Permissions.SiteMember, async (changes, orgId = DEFAULT_ORG) => { await _vaBlock();
   const m = await requireMe(orgId);
   const allowed = ['firstName', 'nickname', 'title', 'address', 'city', 'state', 'zip', 'phone', 'email', 'cell', 'carrier', 'shirtSize', 'spouse', 'preferences'];
   for (const k of allowed) if (k in changes) m[k] = changes[k]; // last name and GHIN stay read-only
@@ -602,7 +613,7 @@ async function requireAdmin(orgId) {
 }
 
 /** Recompute every member's MGA Competition Handicap from stored eligible scores. */
-export const recalcCompetitionHandicaps = webMethod(Permissions.SiteMember, async (asOf, orgId = DEFAULT_ORG) => {
+export const recalcCompetitionHandicaps = webMethod(Permissions.SiteMember, async (asOf, orgId = DEFAULT_ORG) => { await _vaBlock();
   await requireAdmin(orgId);
   const date = asOf ? new Date(asOf) : new Date();
   const [scores, hmap] = await Promise.all([ALL(wixData.query('Scores').eq('organizationId', orgId)), latestHandicaps(orgId)]);
@@ -635,7 +646,7 @@ export const suggestEventFlights = webMethod(Permissions.SiteMember, async (even
 });
 
 /** Save flights (admin may have moved players), then assign entries to flights. */
-export const saveFlights = webMethod(Permissions.SiteMember, async (eventId, flights, orgId = DEFAULT_ORG) => {
+export const saveFlights = webMethod(Permissions.SiteMember, async (eventId, flights, orgId = DEFAULT_ORG) => { await _vaBlock();
   await requireAdmin(orgId);
   const old = await ALL(wixData.query('Flights').eq('eventId', eventId));
   if (old.length) await wixData.bulkRemove('Flights', old.map(o => o._id), SA);
@@ -652,7 +663,7 @@ export const saveFlights = webMethod(Permissions.SiteMember, async (eventId, fli
  * Compute and publish an event's results from Scores + Entries + Flights.
  * Returns per-flight balance checks. preview=true computes without saving.
  */
-export const publishResults = webMethod(Permissions.SiteMember, async (eventId, preview = false, orgId = DEFAULT_ORG) => {
+export const publishResults = webMethod(Permissions.SiteMember, async (eventId, preview = false, orgId = DEFAULT_ORG) => { if (!preview) await _vaBlock();
   await requireAdmin(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   const org = await getOrg(orgId);
@@ -729,7 +740,7 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
 });
 
 /** Index values import (CSV rows from the Pro Shop): [{ghin, index}] as of the Tuesday before an event. */
-export const importIndexes = webMethod(Permissions.SiteMember, async (rows, eventDate, orgId = DEFAULT_ORG) => {
+export const importIndexes = webMethod(Permissions.SiteMember, async (rows, eventDate, orgId = DEFAULT_ORG) => { await _vaBlock();
   await requireAdmin(orgId);
   const asOf = eventDate ? tuesdayBefore(eventDate) : new Date();
   const members = await ALL(wixData.query('Members').eq('organizationId', orgId));
@@ -747,7 +758,7 @@ export const importIndexes = webMethod(Permissions.SiteMember, async (rows, even
 });
 
 /* ---------- Message the board (from the course, during play) ---------- */
-export const chatSend = webMethod(Permissions.SiteMember, async (text, eventId = null, orgId = DEFAULT_ORG) => {
+export const chatSend = webMethod(Permissions.SiteMember, async (text, eventId = null, orgId = DEFAULT_ORG) => { await _vaBlock();
   const member = await requireMe(orgId);
   const t = String(text || '').trim().slice(0, 1000);
   if (!t) return { ok: false, message: 'Type a message first.' };
@@ -866,7 +877,7 @@ export const membershipReview = webMethod(Permissions.Anyone, async (token) => {
   return Object.assign({ ok: true }, mjView(await mjOrg(x.r.organizationId), x.r, x.role));
 });
 
-export const membershipDecide = webMethod(Permissions.Anyone, async (token, yes, note) => {
+export const membershipDecide = webMethod(Permissions.Anyone, async (token, yes, note) => { await _vaBlock();
   const x = await mjFind(token);
   if (!x) return { ok: false, error: 'This link is no longer valid. Ask the MGA board for a new one.' };
   const r = x.r, role = x.role;
@@ -925,7 +936,7 @@ export const proPairingsReview = webMethod(Permissions.Anyone, async (code) => {
   const ev = await wixData.get('Events', r.eventId, SA);
   return Object.assign({ ok: true }, proReviewView(r, ev));
 });
-export const proPairingsDecide = webMethod(Permissions.Anyone, async (code, approve, note) => {
+export const proPairingsDecide = webMethod(Permissions.Anyone, async (code, approve, note) => { await _vaBlock();
   const r = await proReviewFind(code);
   if (!r) return { ok: false, error: 'This link is no longer valid. Ask the MGA board for a new one.' };
   const action = approve ? 'approved' : 'changes';
@@ -1014,9 +1025,9 @@ export const moneyListPlayers = webMethod(Permissions.SiteMember, async (search 
 
 // ---- Board election (member side) ----
 export const electionInfo = webMethod(Permissions.SiteMember, async () => electionForMember(await requireMe()));
-export const electionNominateMembers = webMethod(Permissions.SiteMember, async (ids) => electionNominate(await requireMe(), ids));
-export const electionRespondNomination = webMethod(Permissions.SiteMember, async (accept) => electionRespond(await requireMe(), accept));
-export const electionCastVote = webMethod(Permissions.SiteMember, async (ids) => electionVote(await requireMe(), ids));
+export const electionNominateMembers = webMethod(Permissions.SiteMember, async (ids) => { await _vaBlock(); return electionNominate(await requireMe(), ids); });
+export const electionRespondNomination = webMethod(Permissions.SiteMember, async (accept) => { await _vaBlock(); return electionRespond(await requireMe(), accept); });
+export const electionCastVote = webMethod(Permissions.SiteMember, async (ids) => { await _vaBlock(); return electionVote(await requireMe(), ids); });
 
 
 // ---------- My tee time: once sign-up closes, a member sees where and when he plays (his group + full pairings & flights) ----------
@@ -1160,7 +1171,7 @@ async function _isEventAdmin(ev, meRow) {
 }
 
 /** Admins only: change one player's tournament handicap for an event (e.g. playing from a different tee). Re-figures his posted net. */
-export const setEntryHandicap = webMethod(Permissions.SiteMember, async (eventId, entryId, hcp, note) => {
+export const setEntryHandicap = webMethod(Permissions.SiteMember, async (eventId, entryId, hcp, note) => { await _vaBlock();
   const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
   if (!ev) throw new Error('Event not found.');
   const meRow = (await me(DEFAULT_ORG).catch(() => null)) || (ev.organizationId !== DEFAULT_ORG ? await me(ev.organizationId).catch(() => null) : null);
@@ -1231,7 +1242,7 @@ export const captureInfo = webMethod(Permissions.SiteMember, async (eventId) => 
   return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, format: ev.format, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
 });
 
-export const captureUpload = webMethod(Permissions.SiteMember, async (eventId, group, mime, base64, entryIds) => {
+export const captureUpload = webMethod(Permissions.SiteMember, async (eventId, group, mime, base64, entryIds) => { await _vaBlock();
   const { ev, meRow } = await _captureGate(eventId);
   if (_OWN_ROWS.has(meRow) && ev.organizationId !== DEFAULT_ORG) await ownerAudit('Uploaded a scorecard', ev.organizationId, ev.title || ev._id, '');
   if (!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(String(mime || ''))) throw new Error('Take or pick a photo (JPG or PNG).');
@@ -1276,7 +1287,7 @@ async function _skinsReadyCheck(ev) {
   if (who.email) await mjSendEmail({ email: who.email, firstName: who.firstName || '' }, fresh.title + ': all scores are posted - check skins', msg).catch(() => null);
 }
 
-export const captureSave = webMethod(Permissions.SiteMember, async (eventId, group, rows, photoId) => {
+export const captureSave = webMethod(Permissions.SiteMember, async (eventId, group, rows, photoId) => { await _vaBlock();
   const { ev, meRow } = await _captureGate(eventId);
   if (_OWN_ROWS.has(meRow) && ev.organizationId !== DEFAULT_ORG) await ownerAudit('Saved scorecard scores', ev.organizationId, ev.title || ev._id, '');
   let saved = 0;
@@ -1529,7 +1540,7 @@ export const subList = webMethod(Permissions.SiteMember, async (eventId, orgId =
   };
 });
 
-export const setMySub = webMethod(Permissions.SiteMember, async (eventId, on, orgId = DEFAULT_ORG) => {
+export const setMySub = webMethod(Permissions.SiteMember, async (eventId, on, orgId = DEFAULT_ORG) => { await _vaBlock();
   orgId = orgId || DEFAULT_ORG;
   const { member, ev, inField, open, list } = await _subCtx(eventId, orgId);
   const has = list.some(s => s.memberId === member._id);
@@ -1576,7 +1587,7 @@ export const eventRecap = webMethod(Permissions.SiteMember, async (eventId, orgI
   return _recapView(member, ev, played, photos);
 });
 
-export const saveEventRecap = webMethod(Permissions.SiteMember, async (eventId, text, orgId = DEFAULT_ORG) => {
+export const saveEventRecap = webMethod(Permissions.SiteMember, async (eventId, text, orgId = DEFAULT_ORG) => { await _vaBlock();
   orgId = orgId || DEFAULT_ORG;
   const { member, ev, played, photos } = await _recapCtx(eventId, orgId);
   if (!isAdmin(member)) throw new Error('Only the board can post the recap.');
@@ -1587,7 +1598,7 @@ export const saveEventRecap = webMethod(Permissions.SiteMember, async (eventId, 
   return { ok: true, ..._recapView(member, saved, played, photos) };
 });
 
-export const addEventPhoto = webMethod(Permissions.SiteMember, async (eventId, mime, base64, orgId = DEFAULT_ORG) => {
+export const addEventPhoto = webMethod(Permissions.SiteMember, async (eventId, mime, base64, orgId = DEFAULT_ORG) => { await _vaBlock();
   orgId = orgId || DEFAULT_ORG;
   const { member, ev, played, photos } = await _recapCtx(eventId, orgId);
   if (!played) throw new Error('Photos open once the event has been played.');
@@ -1607,7 +1618,7 @@ export const addEventPhoto = webMethod(Permissions.SiteMember, async (eventId, m
   return { ok: true, ..._recapView(member, saved, played, list) };
 });
 
-export const removeEventPhoto = webMethod(Permissions.SiteMember, async (eventId, photoId, orgId = DEFAULT_ORG) => {
+export const removeEventPhoto = webMethod(Permissions.SiteMember, async (eventId, photoId, orgId = DEFAULT_ORG) => { await _vaBlock();
   orgId = orgId || DEFAULT_ORG;
   const { member, ev, played, photos } = await _recapCtx(eventId, orgId);
   const p = photos.find(x => x.id === String(photoId || ''));
@@ -1690,7 +1701,7 @@ tees: str(_bbsTeeLines(ev, d)),
 
 /** Sub list, board control (Kevin's build list, C7e): the board can take a name off an event's sub list.
  * Nobody is notified. subList tells the page who is on the board (admin) and gives the board an id per sub. */
-export const removeSub = webMethod(Permissions.SiteMember, async (eventId, subMemberId, orgId = DEFAULT_ORG) => {
+export const removeSub = webMethod(Permissions.SiteMember, async (eventId, subMemberId, orgId = DEFAULT_ORG) => { await _vaBlock();
   orgId = orgId || DEFAULT_ORG;
   const { member, ev, list } = await _subCtx(eventId, orgId);
   if (!isAdmin(member)) throw new Error('Only the board can take a name off the sub list.');
@@ -1826,7 +1837,7 @@ export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) 
   return { event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga };
 });
 /** Save one hole of one round: rows = [{key, score (1-20 or blank), stats}]. Only that hole is changed, for those players only. */
-export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, hole, rows) => {
+export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, hole, rows) => { await _vaBlock();
   const c = await _hhCtx(eventId, day);
   const i = Math.round(Number(hole)) - 1;
   if (!(i >= 0 && i <= 17)) throw new Error('Pick a hole from 1 to 18.');
@@ -1926,7 +1937,7 @@ export const roundsMine = webMethod(Permissions.SiteMember, async () => {
   return { me: { name: me.name }, rounds };
 });
 /** Start a round: { courseId, courseName, date, players: [{ name, hcp }] }. Returns its id. */
-export const roundStart = webMethod(Permissions.SiteMember, async (opts) => {
+export const roundStart = webMethod(Permissions.SiteMember, async (opts) => { await _vaBlock();
   const me = await _prMe();
   const o = opts && typeof opts === 'object' ? opts : {};
   const seen = new Set();
@@ -1964,7 +1975,7 @@ export const roundInfo = webMethod(Permissions.SiteMember, async (roundId) => {
   };
 });
 /** Save one hole of a round: rows = [{key, score (1-20 or blank), stats}]. */
-export const roundSave = webMethod(Permissions.SiteMember, async (roundId, hole, rows) => {
+export const roundSave = webMethod(Permissions.SiteMember, async (roundId, hole, rows) => { await _vaBlock();
   await _prMe();
   const all = await _prRows(roundId);
   const i = Math.round(Number(hole)) - 1;
@@ -1992,7 +2003,7 @@ export const roundSave = webMethod(Permissions.SiteMember, async (roundId, hole,
   return { ok: true, saved: list.length };
 });
 /** Add one more player to a round. */
-export const roundAddPlayer = webMethod(Permissions.SiteMember, async (roundId, name, hcp, tee, index) => {
+export const roundAddPlayer = webMethod(Permissions.SiteMember, async (roundId, name, hcp, tee, index) => { await _vaBlock();
   await _prMe();
   const all = await _prRows(roundId);
   const nm = _prName(name);
@@ -2009,7 +2020,7 @@ export const roundAddPlayer = webMethod(Permissions.SiteMember, async (roundId, 
   return { ok: true, key: row._id };
 });
 /** Remove a round. Only the member who started it. */
-export const roundRemove = webMethod(Permissions.SiteMember, async (roundId) => {
+export const roundRemove = webMethod(Permissions.SiteMember, async (roundId) => { await _vaBlock();
   const me = await _prMe();
   const all = await _prRows(roundId);
   if (all[0].ownerId !== me.id) throw new Error('Only the person who started this round can remove it.');
@@ -2082,7 +2093,7 @@ export const roundCourseInfo = webMethod(Permissions.SiteMember, async (courseId
   return { found: true, name: course.club || course.title || course.name || '', par: Number(course.par) || null, hasPars: ok18(course.holePars), hasSi: ok18(course.mensHoleHandicaps), tees: await _prTees(courseId, course), myIndex };
 });
 /** Set or change one player's tee box and Handicap Index in a round; what he plays to is worked out again. */
-export const roundSetTee = webMethod(Permissions.SiteMember, async (roundId, key, tee, index) => {
+export const roundSetTee = webMethod(Permissions.SiteMember, async (roundId, key, tee, index) => { await _vaBlock();
   await _prMe();
   const all = await _prRows(roundId);
   const row = all.find(r => r._id === String(key || ''));
@@ -2099,7 +2110,7 @@ export const roundSetTee = webMethod(Permissions.SiteMember, async (roundId, key
 });
 
 /** Hole-by-hole in an event: set one player's tee box (and, for himself or by an organizer, his Handicap Index). Not for Sterling MGA events. */
-export const holesSetTee = webMethod(Permissions.SiteMember, async (eventId, key, tee, index) => {
+export const holesSetTee = webMethod(Permissions.SiteMember, async (eventId, key, tee, index) => { await _vaBlock();
   const c = await _hhCtx(eventId, 0);
   if (c.mga) throw new Error('Sterling MGA events take your tee from your sign-up. Change it on the Sign Up page.');
   const p = c.people.find(x => x.key === String(key || ''));
@@ -2281,7 +2292,7 @@ export const clubMoneyQuote = webMethod(Permissions.SiteMember, async (eventId, 
 });
 
 /** After sign-up and before the deadline: turn skins or the Hole-in-One Club on or off for this event. */
-export const clubMoneyUpdate = webMethod(Permissions.SiteMember, async (eventId, skins, h1, orgId = DEFAULT_ORG) => {
+export const clubMoneyUpdate = webMethod(Permissions.SiteMember, async (eventId, skins, h1, orgId = DEFAULT_ORG) => { await _vaBlock();
   const member = await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   if (ev.deadline && new Date() > new Date(ev.deadline)) return { ok: false, message: 'Sign up has closed. See a board member.' };

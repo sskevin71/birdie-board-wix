@@ -1,0 +1,32 @@
+<style id="bbs-va-css">
+#bbsVA2{position:sticky;top:0;z-index:2147482000;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#C9A86A;color:#0B1F33;font-weight:800;font-size:16px;line-height:1.25;padding:8px 12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#bbsVA2 button{min-height:44px;border-radius:10px;border:2px solid #0B1F33;background:#0B1F33;color:#F8F6EF;font:inherit;font-size:16px;font-weight:800;padding:4px 18px;cursor:pointer}
+@media print{#bbsVA2{display:none !important}}
+</style>
+<script id="bbs-va">
+/* View as, on every page (Kevin, Dec 3 2026): "when I am in viewing-as mode I should see exactly what they see ... every single
+   time", until Exit. The owner picks the person on My Event Center; the server keeps who it is (backend/owner.js) and answers
+   every call on this page as that person, view only. This block only draws the gold "Viewing as" bar with its Exit button.
+   Nobody but the owner ever gets a viewAs answer from ownerStatus, so nobody else ever sees the bar. */
+(function(){
+if(window.__bbsVA2)return;window.__bbsVA2=1;
+if(typeof call!=='function')return;
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var tries=0,done=false;
+function bar(v){
+  if(document.getElementById('bbsVA2'))return;
+  var b=document.createElement('div');b.id='bbsVA2';b.setAttribute('role','status');
+  b.innerHTML='<span>👁 Viewing as '+E(v.name||v.email||'someone')+' · view only</span><button type="button" id="bbsVA2x" class="bb-noic" aria-label="Exit viewing as '+E(v.name||'')+'">Exit</button>';
+  document.body.insertBefore(b,document.body.firstChild);
+  document.getElementById('bbsVA2x').onclick=function(){var x=this;x.disabled=true;x.textContent='Exiting…';
+    call('ownerStatus',{exit:true}).then(function(){try{location.reload()}catch(e){}},function(){x.disabled=false;x.textContent='Exit'})};
+}
+function ask(){
+  if(done||tries++>25)return;
+  var p;try{p=call('ownerStatus')}catch(e){p=null}
+  if(!p||!p.then){setTimeout(ask,1500);return}
+  p.then(function(r){done=true;if(r&&r.viewAs)bar(r.viewAs)},function(){setTimeout(ask,1500)});
+}
+setTimeout(ask,600);
+})();
+</script>

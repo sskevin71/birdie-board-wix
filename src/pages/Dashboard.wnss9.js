@@ -42,13 +42,17 @@ $w.onReady(function () {
   const send = (msg) => ui.postMessage(Object.assign({ bb: 1 }, msg));
   const load = async () => {
     if (!authentication.loggedIn()) return send({ type: 'data', ok: false, needLogin: true });
-    const va = viewAs();
+    let va = viewAs();
+    // View as follows the owner from page to page (Dec 3 2026): it is kept on the server, so coming back here from the MGA or
+    // MGA admin page (or opening a new tab) is still "viewing as" until he taps Exit.
+    let own = await ownerStatus().catch(() => ({ owner: false }));
+    if (!va && own && own.viewAs) { va = { name: String(own.viewAs.name || ''), email: String(own.viewAs.email || '') }; try { session.setItem(VA_KEY, JSON.stringify(va)); } catch (e) { } }
     if (va) {
       try { const data = await ownerViewAs(va); return send({ type: 'data', ok: true, data }); }
-      catch (e) { session.removeItem(VA_KEY); } // not the owner (or the admin is gone): back to his own page
+      catch (e) { session.removeItem(VA_KEY); own = await ownerStatus({ exit: true }).catch(() => ({ owner: false })); } // not the owner (or the admin is gone): back to his own page
     }
     // Trip pages for players: everyone signed in gets their own trips; organizers also get their tiles.
-    const [trips, own] = await Promise.all([myTrips().catch(() => ({ trips: [] })), ownerStatus().catch(() => ({ owner: false }))]);
+    const trips = await myTrips().catch(() => ({ trips: [] }));
     const ownerInfo = own && own.owner ? { build: own.build } : null;
     try {
       const data = await organizerHome();
@@ -89,7 +93,7 @@ $w.onReady(function () {
     else if (m.type === 'go' && ROUTES[m.to]) wixLocation.to(ROUTES[m.to]);
     else if (m.type === 'goPath' && CLIENT_PATHS.includes(m.path)) wixLocation.to(m.path);
     else if (m.type === 'viewAs' && m.admin) { session.setItem(VA_KEY, JSON.stringify({ name: String(m.admin.name || ''), email: String(m.admin.email || '') })); load(); }
-    else if (m.type === 'exitViewAs') { session.removeItem(VA_KEY); load(); }
+    else if (m.type === 'exitViewAs') { session.removeItem(VA_KEY); ownerStatus({ exit: true }).catch(() => null).then(load); }
     else if (m.type === 'playRound') wixLocation.to('/scorecards'); // Nov 27 2026: play a round now (no event): the Scorecards page with no event picked
 else if (m.type === 'openCapture') { const id = String(m.event || ''); const live = m.view === 'live'; wixData.get('Events', id).then((ev) => !(ev && ev.organizationId === 'sterling-mga')).catch(() => true).then((neutral) => wixLocation.to(neutral || m.view === 'holes' ? '/scorecards?event=' + encodeURIComponent(id) + (live ? '&view=live' : m.view === 'holes' ? '&view=holes' : '') : '/members?view=' + (live ? 'live' : 'capture') + '&event=' + encodeURIComponent(id))); } // non-MGA events open the neutral Scorecards page (capture + live board)
     else if (m.type === 'gcall') gfn(m.fn, m.args || []).then((d) => send({ type: 'gresult', id: m.id, ok: true, data: d })).catch((e) => send({ type: 'gresult', id: m.id, ok: false, error: String((e && e.message) || e) }));

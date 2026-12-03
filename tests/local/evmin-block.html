@@ -34,7 +34,7 @@
 <script id="bbs-evmin">
 /* Meeting minutes under each event (Kevin's order 2, Dec 3 2026).
    Every Sterling MGA event has a meeting page (go('evmin', eventId)) with three parts:
-   - Pre-meeting agenda: drop a Word / text file or paste the agenda. It is read into the document's own sections
+   - Pre-meeting agenda: drop a PDF, Word or text file or paste the agenda. It is read into the document's own sections
      (1, 2, 3 …), items (a, b, c …) and sub-items (i, ii …); tables are kept. Each item has a tick box and a comment
      that save as they are used, with who and when.
    - Meeting recording: the page's own "Record the meeting" box types what is said into the transcript; a recording
@@ -90,6 +90,7 @@ function builder(){
       if(!sec)this.section(title||'Table',false);else if(title&&sec.items.length===0&&!sec.no&&sec.title!==title&&sec.tables.length){this.section(title,false)}
       sec.tables.push({title:title,rows:rows})},
     has:function(){return !!sec},
+    more:function(t){if(item){var tg=item.sub.length?item.sub[item.sub.length-1]:item;tg.text=(tg.text+' '+t).trim()}else if(sec)sec.title=(sec.title+' '+t).trim()},
     done:function(){A.title=head.slice(0,4).join(' · ');A.sections=A.sections.filter(function(s){return s.title||s.items.length||s.tables.length});return A}
   };
 }
@@ -121,6 +122,59 @@ function fromText(txt){
   });
   return B.done();
 }
+/* PDF agenda: the page loads pdf.js only when a PDF is dropped, reads each page's words with their positions, rebuilds the
+   lines, and reads numbers (1.), letters (a.) and roman numerals (i.) as sections, items and sub-items; lines made of
+   several spaced cells are table rows. */
+var PDFJS=['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/'];
+async function pdfLib(){
+  if(window.__emPdf)return window.__emPdf;var last=null;
+  for(var i=0;i<PDFJS.length;i++){try{var lib=await import(PDFJS[i]+'pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS[i]+'pdf.worker.min.mjs';window.__emPdf=lib;return lib}catch(e){last=e}}
+  throw new Error('The PDF reader could not be loaded on this connection. Paste the agenda text instead.');
+}
+async function pdfLines(buf){
+  var lib=await pdfLib(),doc=await lib.getDocument({data:new Uint8Array(buf)}).promise,out=[];
+  for(var p=1;p<=doc.numPages;p++){
+    var pg=await doc.getPage(p),tc=await pg.getTextContent(),rows=[];
+    tc.items.forEach(function(it){var s=String(it.str||'');if(!s.trim())return;var x=it.transform[4],y=it.transform[5],w=it.width||0;
+      var r=null;for(var k=rows.length-1;k>=0&&k>=rows.length-40;k--){if(Math.abs(rows[k].y-y)<3.2){r=rows[k];break}}
+      if(!r){r={y:y,parts:[]};rows.push(r)}r.parts.push({x:x,w:w,s:s})});
+    rows.sort(function(a,b){return b.y-a.y});
+    rows.forEach(function(r){r.parts.sort(function(a,b){return a.x-b.x});var cells=[],cur=null;
+      r.parts.forEach(function(q){if(cur&&q.x-(cur.x+cur.w)<14){cur.s+=(q.x-(cur.x+cur.w)>1.5&&!/\s$/.test(cur.s)&&!/^\s/.test(q.s)?' ':'')+q.s;cur.w=q.x+q.w-cur.x}else{cur={x:q.x,w:q.w,s:q.s};cells.push(cur)}});
+      cells.forEach(function(c){c.s=c.s.replace(/\s+/g,' ').trim()});cells=cells.filter(function(c){return c.s});
+      if(cells.length)out.push({x:cells[0].x,y:r.y,p:p,cells:cells})});
+  }
+  return out;
+}
+function fromPdfLines(lines){
+  var B=builder(),tbl=null,secX=null,itemX=null,last=null,lastLetter='';
+  var nT=0,pv=null;
+  var flush=function(){if(!tbl)return;var rows=tbl,ti=[];tbl=null;
+    while(rows.length>1&&rows[0].length<=2&&rows.some(function(r){return r.length>=3})&&ti.length<4){ti.push(rows[0].join(' '));rows=rows.slice(1)}
+    var title=ti.join(' ').replace(/\s+/g,' ').trim();
+    if(title&&nT>0&&sec6()){B.section(title,false);B.table(rows)}else B.table(title?[[title]].concat(rows):rows);
+    nT++};
+  var sec6=function(){return true};
+  var minX=Math.min.apply(null,lines.map(function(l){return l.x}));
+  lines.forEach(function(l){
+    var first=l.cells[0].s,rest=l.cells.slice(1).map(function(c){return c.s}).join(' '),m,body;
+    var mk=first.match(/^(\d{1,2}|[a-z]|[ivx]{1,5})[.)](?:\s+(.*))?$/i);
+    if(mk&&!(l.cells.length>2&&!mk[2]&&/^\$|^\d/.test(l.cells[1].s))){
+      body=((mk[2]||'')+' '+rest).trim();var tok=mk[1].toLowerCase();
+      if(/^\d+$/.test(tok)){flush();B.section(body,true);secX=l.x;itemX=null;lastLetter='';last='sec';return}
+      var roman=/^[ivx]+$/.test(tok),isSub=roman&&itemX!==null&&(l.x>itemX+8||(tok.length>1)||(lastLetter&&tok!==String.fromCharCode(lastLetter.charCodeAt(0)+1)));
+      if(B.has()&&isSub){flush();B.sub(body);last='sub';return}
+      if(B.has()&&tok.length===1){flush();B.item(body);itemX=l.x;lastLetter=tok;last='item';return}
+    }
+    if(tbl&&pv&&pv.p===l.p&&pv.y-l.y>34)flush();
+    if(l.cells.length>=2){if(!tbl){tbl=[];if(last==='sec'||last==='item'||last==='sub')nT=0}tbl.push(l.cells.map(function(c){return c.s}));last='tbl';pv=l;return}
+    if(!B.has()){B.head(first);return}
+    if(secX!==null&&l.x<=secX+6&&first.length<=70&&(tbl?tbl.length>2:true)){flush();B.section(first.replace(/:$/,''),false);itemX=null;lastLetter='';last='sec';return}
+    if(tbl){tbl.push([first]);pv=l;return}
+    B.more(first);pv=l;
+  });
+  flush();return B.done();
+}
 function countA(a){var n=0;(a.sections||[]).forEach(function(s){(s.items||[]).forEach(function(i){n+=1+(i.sub||[]).length})});return n}
 function readFile(f){
   var name=f.name||'file',low=name.toLowerCase();
@@ -128,6 +182,7 @@ function readFile(f){
     var r=new FileReader();r.onerror=function(){rej(new Error('That file could not be read.'))};
     if(/\.docx$/.test(low)){r.onload=function(){unzipOne(r.result,'word/document.xml').then(function(x){res(fromDocx(x))}).catch(rej)};r.readAsArrayBuffer(f)}
     else if(/\.(txt|md|csv)$/.test(low)||/^text\//.test(f.type||'')){r.onload=function(){try{res(fromText(String(r.result)))}catch(e){rej(e)}};r.readAsText(f)}
+    else if(/\.pdf$/.test(low)||f.type==='application/pdf'){r.onload=function(){pdfLines(r.result).then(function(ls){var a=fromPdfLines(ls);if(!a.sections.length)throw new Error('No text was found in that PDF (it may be a scan). Paste the agenda text instead.');res(a)}).catch(rej)};r.readAsArrayBuffer(f)}
     else rej(new Error('That kind of file is kept with the meeting but cannot be read into items. Paste the agenda text in the box as well.'));
   });
 }
@@ -165,7 +220,7 @@ function agendaHtml(m){
 function firstOpen(a){for(var i=0;i<a.sections.length;i++){var c=secCount(a.sections[i]);if(c[1]&&c[0]<c[1])return i}return 0}
 function newAgendaHtml(m){
   return '<div class="card"><h3 style="margin-top:0">📄 '+(m?'Agenda for a new meeting':'Pre-meeting agenda')+'</h3>'
-   +'<div class="em-drop" id="emDrop"><div><b>Drop the agenda here</b> (Word or text file)</div><div class="muted" style="margin:6px 0">or</div>'
+   +'<div class="em-drop" id="emDrop"><div><b>Drop the agenda here</b> (PDF, Word or text file)</div><div class="muted" style="margin:6px 0">or</div>'
    +'<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">📁 Choose a file<input type="file" id="emFile" accept=".docx,.txt,.md,.pdf,.doc" style="position:absolute;left:-9999px"></label>'
    +'<div id="emFileNote" class="muted" style="margin-top:8px"></div></div>'
    +'<label for="emPaste" style="margin-top:10px">Or paste the agenda</label><textarea id="emPaste" rows="5" placeholder="1. Financial statement&#10;   a. Current balance&#10;2. Next event"></textarea>'

@@ -45,3 +45,37 @@ export async function auditIfOwner(action, orgId, detail, viewingAs) {
 
 /** Does an org show Kevin's owner badge / log to its own admins? Off unless Kevin turns it on. */
 export function ownerVisibleTo(org) { return !!(org && org.settings && org.settings.showOwner); }
+
+
+// ---------- View as, everywhere (Kevin, Dec 3 2026) ----------
+// "When I am in viewing-as mode I should see exactly what they see", on every page and after every tap, until Exit.
+// The person being viewed is kept on the owner's own roster row (viewAs: { rowId, name, email, until }), so it follows him
+// from My Event Center to the MGA page and the MGA admin page. Only the owner's sign-in ever reads it. While it is on, the
+// MGA and MGA admin pages answer as that person and change nothing (view only).
+export const VIEW_AS_MSG = 'You are viewing as someone else, so nothing is changed. Tap Exit on the "Viewing as" bar to make changes as yourself.';
+export function viewAsOf(ownerRow) {
+  const v = ownerRow && ownerRow.viewAs;
+  if (!v || !v.until) return null;
+  const until = new Date(v.until && v.until.$date ? v.until.$date : v.until).getTime();
+  return until > Date.now() ? v : null;
+}
+/** The owner's roster row (it carries the view-as note). */
+export async function ownerRow() { return wixData.get('Members', PLATFORM_OWNER.membersRowId, SA).catch(() => null); }
+/** The roster row being viewed as: undefined = not viewing as anyone; null = viewing as someone who is not on this roster. */
+export async function viewAsRow(kevinRow, orgId) {
+  const v = viewAsOf(kevinRow);
+  if (!v) return undefined;
+  if (!v.rowId) return null;
+  const t = await wixData.get('Members', String(v.rowId), SA).catch(() => null);
+  return t && t.organizationId === orgId && t._id !== kevinRow._id ? t : null;
+}
+/** Turn view-as on (target: { rowId, name, email }) or off (null). Owner only: the caller checks. */
+export async function ownerViewSet(target) {
+  const k = await ownerRow();
+  if (!k) return null;
+  if (target) k.viewAs = { rowId: target.rowId || null, name: String(target.name || '').slice(0, 120), email: String(target.email || '').toLowerCase().slice(0, 200), until: new Date(Date.now() + 12 * 3600 * 1000) };
+  else if (k.viewAs) k.viewAs = null;
+  else return null;
+  await wixData.update('Members', k, SA);
+  return k.viewAs;
+}

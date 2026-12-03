@@ -5,7 +5,7 @@ import { alertKevin as _alertKevin } from 'backend/messageCenter';
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
-import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner } from 'backend/owner';
+import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet } from 'backend/owner';
 import { applyAllowance } from 'backend/handicaps';
 import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
@@ -58,6 +58,9 @@ const AREA_BY_FN = {};
 for (const [area, list] of Object.entries(AREA_OF))
     for (const fn of list.split(' ')) AREA_BY_FN[fn] = area;
 const _OWN_ROWS = new WeakSet(); // the platform owner's board row for this call (never saved)
+const _VA_ROWS = new WeakSet(); // the row the owner is viewing as, for this call: view only
+const _VA_WRITES = ['boardTellKevin']; // listed under 'view' but they save or send something
+function _vaNoWrite(m) { if (m && _VA_ROWS.has(m)) throw new Error(VIEW_AS_MSG); }
 function areasOf(m) {
     if (_OWN_ROWS.has(m)) return ['all'];
     if (Array.isArray(m.boardAreas)) return m.boardAreas.includes('all') ? ['all'] : m.boardAreas.filter(a => AREAS.includes(a));
@@ -75,6 +78,16 @@ async function admin(fn) {
     let m = r.items[0];
     const _isOwn = wm._id === PLATFORM_OWNER_ID; // platform owner (Kevin): every board permission, keyed on his Wix member ID
     if (_isOwn) { if (!m) m = (await wixData.get('Members', PLATFORM_OWNER.membersRowId, SA).catch(() => null)) || { _id: PLATFORM_OWNER.membersRowId, organizationId: ORG, firstName: 'Kevin', lastName: 'Squyres', role: 'admin' };
+        // View as (Dec 3 2026): while the owner is viewing as someone, the board answers as that person, with that person's
+        // board areas, and changes nothing. Someone who is not a Sterling board member gets what that person would get.
+        const _va = viewAsOf(m);
+        if (_va) {
+            const t = await viewAsRow(m, ORG);
+            if (!t || !['admin', 'board', 'owner'].includes(String(t.role || '').toLowerCase())) { const e = new Error('Board admins only.'); e.viewAs = _va; throw e; }
+            if (fn && ((AREA_BY_FN[fn] || 'all') !== 'view' || _VA_WRITES.includes(fn))) throw new Error(VIEW_AS_MSG);
+            _VA_ROWS.add(t);
+            return t;
+        }
         _OWN_ROWS.add(m); }
     if (!m || (!_isOwn && !['admin', 'board', 'owner'].includes(String(m.role || '').toLowerCase()))) throw new Error('Board admins only.');
     if (fn) {
@@ -1709,7 +1722,7 @@ async function organizerGate() {
         return { me, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(em), email: em }; } catch (err) {
         const wm = await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
         if (!wm) throw err;
-        const email = String(wm.loginEmail || '').toLowerCase();
+        const email = err && err.viewAs ? String(err.viewAs.email || '') : String(wm.loginEmail || '').toLowerCase(); // view as: that person's groups, not the owner's
         const orgs = email ? await ALL(wixData.query('Organizations')) : [];
         const orgIds = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email)).map(o => o._id);
         if (!orgIds.length) throw err;
@@ -1884,9 +1897,9 @@ export const myTrips = webMethod(Permissions.SiteMember, async () => _myTrips(aw
 
 // ---- Board election (board side): any board admin can run it ----
 export const boardElection = webMethod(Permissions.SiteMember, async () => { const m = await admin(); return electionBoardView(m.organizationId || ORG); });
-export const boardElectionSave = webMethod(Permissions.SiteMember, async (data) => { const m = await admin(); return electionSave(m.organizationId || ORG, data); });
-export const boardElectionNominee = webMethod(Permissions.SiteMember, async (memberId, action) => { const m = await admin(); return electionNomineeAction(m.organizationId || ORG, memberId, action, m._id); });
-export const boardElectionAnnounce = webMethod(Permissions.SiteMember, async (kind, previewOnly) => { const m = await admin(); return electionAnnounce(m.organizationId || ORG, kind, !!previewOnly); });
+export const boardElectionSave = webMethod(Permissions.SiteMember, async (data) => { const m = await admin(); _vaNoWrite(m); return electionSave(m.organizationId || ORG, data); });
+export const boardElectionNominee = webMethod(Permissions.SiteMember, async (memberId, action) => { const m = await admin(); _vaNoWrite(m); return electionNomineeAction(m.organizationId || ORG, memberId, action, m._id); });
+export const boardElectionAnnounce = webMethod(Permissions.SiteMember, async (kind, previewOnly) => { const m = await admin(); if (!previewOnly) _vaNoWrite(m); return electionAnnounce(m.organizationId || ORG, kind, !!previewOnly); });
 
 // ---- Pro-shop pairings printout: same tee labels and order as the pairings email ("Tee #1A   9:00 am"),
 // plus the "Sterling Country Club" / "Round 1 - November 14, 2026" header lines.
@@ -1972,6 +1985,10 @@ export const publicEvents = webMethod(Permissions.Anyone, async () => {
 // ================= Group pages (Ryder Cup, Willett 2-Man, trips) — additive, does not touch MGA paths =================
 const _BBS_OWNERS = ['sskevin71@gmail.com', 'sskevin71@yahoo.com'];
 async function _who(as) {
+    if (!as) { // view as (Dec 3 2026): the owner's own calls answer as the person he is viewing as
+        const own = await currentMember.getMember().catch(() => null);
+        if (own && own._id === PLATFORM_OWNER_ID) { const v = viewAsOf(await ownerRow()); if (v) as = { email: v.email, name: v.name }; }
+    }
     const wm = as ? _vaWm(as) : await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
     if (!wm) throw new Error('Please log in.');
     const email = String(wm.loginEmail || '').toLowerCase();
@@ -2318,7 +2335,7 @@ export const groupUnpairRoom = webMethod(Permissions.SiteMember, async (orgId, e
     throw new Error('Room not found.');
 });
 
-async function _skinsAdmin() { const me = await admin('boardSkins'); if (!canDo(me, 'scores') && !canDo(me, 'money')) throw new Error((me.boardTitle || 'Your board role') + ' can' + String.fromCharCode(39) + 't change skins.'); return me; }
+async function _skinsAdmin() { const me = await admin('boardSkins'); _vaNoWrite(me); if (!canDo(me, 'scores') && !canDo(me, 'money')) throw new Error((me.boardTitle || 'Your board role') + ' can' + String.fromCharCode(39) + 't change skins.'); return me; }
 /* ---------------- Skins review sheet (Scott checks the cards, then sends) ---------------- */
 const _money = x => '$' + (Math.round((Number(x) || 0) * 100) / 100).toFixed(2);
 
@@ -2578,9 +2595,14 @@ function _orgStatus(o, evs) {
 }
 
 /** Is the signed-in member the platform owner? (The page uses this only to decide whether to draw the owner tools.) */
-export const ownerStatus = webMethod(Permissions.SiteMember, async () => {
+export const ownerStatus = webMethod(Permissions.SiteMember, async (cmd) => {
     const wm = await currentMember.getMember().catch(() => null);
-    return { owner: !!wm && wm._id === PLATFORM_OWNER_ID, build: OWNER_BUILD };
+    if (!wm || wm._id !== PLATFORM_OWNER_ID) return { owner: false, build: OWNER_BUILD };
+    // View as (Dec 3 2026): { exit: true } ends it. While it is on the owner tools stay hidden, as that person would see the page,
+    // and the pages get the name for the "Viewing as" bar.
+    if (cmd && cmd.exit) { await ownerViewSet(null).catch(() => null); return { owner: true, build: OWNER_BUILD }; }
+    const v = viewAsOf(await ownerRow());
+    return v ? { owner: false, viewAs: { name: v.name, email: v.email }, build: OWNER_BUILD } : { owner: true, build: OWNER_BUILD };
 });
 
 /** All sites: every Organization, hidden/private ones included, whether or not Kevin is on its admin list. */
@@ -2621,6 +2643,11 @@ export const ownerSites = webMethod(Permissions.SiteMember, async () => {
 export const ownerViewAs = webMethod(Permissions.SiteMember, async (a) => {
     await _ownerOnly();
     const as = _vaIdent(a);
+    // keep who is being viewed on the owner's row, so the MGA and MGA admin pages answer as that person too
+    try { const rows = as.email ? await ALL(wixData.query('Members').eq('organizationId', ORG).eq('email', as.email)) : [];
+        const nm = String(as.name || '').toLowerCase();
+        const hit = rows.find(r => r.active !== false) || rows[0] || (nm ? (await ALL(wixData.query('Members').eq('organizationId', ORG))).find(r => ((r.firstName || '') + ' ' + (r.lastName || '')).trim().toLowerCase() === nm) : null) || null;
+        await ownerViewSet({ rowId: hit ? hit._id : null, name: as.name || (hit ? ((hit.firstName || '') + ' ' + (hit.lastName || '')).trim() : as.email), email: as.email || (hit ? String(hit.email || '') : '') }); } catch (e) { }
     const trips = await _myTrips(_vaWm(as)).catch(() => ({ trips: [] }));
     let data;
     try {
@@ -3592,7 +3619,7 @@ export const boardFbHome = webMethod(Permissions.SiteMember, async () => {
 
 /** Send one order: { forDate: 'YYYY-MM-DD', items: [{ id, qty }], note }. Always saved to the past orders list. */
 export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
-    const g = await _fbGate();
+    const g = await _fbGate(); _vaNoWrite(g.m);
     order = order || {};
     const forDate = String(order.forDate || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(forDate) || isNaN(new Date(forDate + 'T12:00:00Z').getTime())) throw new Error('Pick the date you want the order for.');
@@ -3633,7 +3660,7 @@ export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
 
 /** Load the menu from the file Kevin supplies (read in the browser): { fileName, items: [{ category, name, unit }] }. Replaces the menu. */
 export const boardFbMenuSave = webMethod(Permissions.SiteMember, async (data) => {
-    const g = await _fbGate();
+    const g = await _fbGate(); _vaNoWrite(g.m);
     const seen = new Set();
     const items = [].concat((data && data.items) || []).slice(0, 400).map(i => ({ category: _fbText(i && i.category, 60) || 'Menu', name: _fbText(i && i.name, 120), unit: _fbText(i && i.unit, 40) }))
         .filter(i => i.name && !seen.has(i.category.toLowerCase() + '|' + i.name.toLowerCase()) && seen.add(i.category.toLowerCase() + '|' + i.name.toLowerCase()));
@@ -3651,7 +3678,7 @@ export const boardFbMenuSave = webMethod(Permissions.SiteMember, async (data) =>
 
 /** Who the orders go to (the club's food and beverage manager). Kevin only: he supplies and confirms the name and address. */
 export const boardFbRecipientSave = webMethod(Permissions.SiteMember, async (r) => {
-    const g = await _fbGate();
+    const g = await _fbGate(); _vaNoWrite(g.m);
     if (!g.own) throw new Error('Only Kevin can set who the orders are sent to.');
     const name = _fbText(r && r.name, 80), email = String((r && r.email) || '').trim().toLowerCase();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('That email address does not look right.');
@@ -3708,7 +3735,7 @@ export const boardTreasury = webMethod(Permissions.SiteMember, async () => {
 });
 /** Load one month: { period: 'YYYY-MM', balance, income, expenses, fileName, lines: [{ section, account, amount, total }] } (lines read in the browser from the file, optional). */
 export const boardTreasurySave = webMethod(Permissions.SiteMember, async (d) => {
-    const g = await _trGate();
+    const g = await _trGate(); _vaNoWrite(g.m);
     d = d || {};
     const period = String(d.period || '');
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw new Error('Pick the month this P&L is for.');
@@ -3894,7 +3921,7 @@ export const boardBudget = webMethod(Permissions.SiteMember, async () => {
 });
 /** d: { type: 'budget' | 'plan', year (budget) or period 'YYYY-MM' (plan), title, opening, note, lines: [{ label, amount, note }] }. Money out is a negative amount. */
 export const boardBudgetSave = webMethod(Permissions.SiteMember, async (d) => {
-    const g = await _trGate();
+    const g = await _trGate(); _vaNoWrite(g.m);
     d = d || {};
     const type = d.type === 'plan' ? 'plan' : 'budget';
     const year = Number(d.year) || null, period = String(d.period || '');
