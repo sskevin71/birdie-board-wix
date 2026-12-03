@@ -80,6 +80,16 @@ var MOCK = {
   groupPickRoommate: { ok: true },
   ownerSites: [], ownerAuditList: [], ownerClient: { clients: [] }, ownerBoardCheck: { rows: [] }
 };
+// ---- The owner's Clients screens (bbs-clients; B128 pass of Dec 3). All made up. A test makes the signed-in person the
+// owner by posting the home data again with ownerInfo set: postMessage({ bb: 1, type: 'data', ok: true, data: Object.assign({}, window.__HOME, { ownerInfo: { name: 'Sample Owner' } }) }).
+var CL_N = function (n, f) { var a = []; for (var i = 0; i < n; i++) a.push(f(i)); return a; };
+MOCK.ownerSites = function () { return { sites: CL_N(12, function (i) { return { id: 'cl' + i, title: i ? 'Sample Client ' + (i + 1) : 'Sample Country Club MGA', type: i ? 'Golf group' : 'Club association', organizer: 'Sample Organizer ' + (i + 1), events: i === 1 ? 1 : 3 + i, admins: [{}, {}], next: i % 3 ? { title: 'Sample Event', startDate: iso(10 + i) } : null, status: i === 5 ? 'paused' : 'active', logoUrl: i % 4 === 2 ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%230B1F33'/%3E%3C/svg%3E" : '' }; }) }; };
+MOCK.ownerClient = function (id) { var mga = id === 'cl0'; return { id: id, title: mga ? 'Sample Country Club MGA' : 'Sample Client', type: mga ? 'Club association' : 'Golf group', organizer: 'Sample Organizer', status: 'active', logoUrl: '', kind: mga ? 'mga' : 'group',
+  pages: [{ path: '/sample-page', label: 'Sample page' }, { path: '/sample-page-2', label: 'Second sample page' }], eventCount: 14,
+  events: CL_N(12, function (i) { return { id: 'e' + i, title: 'Sample Event ' + (i + 1), startDate: iso(10 * i), status: 'open', format: 'Stroke play', course: 'Sample Golf Club', own: true }; }),
+  people: CL_N(130, function (i) { return { name: 'Sample Person ' + (i + 1), email: i % 7 ? 'person' + (i + 1) + '@example.invalid' : '', roles: i < 3 ? ['admin'] : ['player'], title: i === 0 ? 'President' : '', events: ['e0', 'e1'] }; }) }; };
+MOCK.ownerBoardCheck = function () { return { ready: 7, total: 8, people: CL_N(8, function (i) { return { name: 'Sample Board Member ' + (i + 1), title: i ? '' : 'President', email: 'board' + (i + 1) + '@example.invalid', canSignIn: i !== 6, fullAccess: i !== 6, signedInBefore: i < 4, tiles: i !== 6 ? ['Sample MGA', 'My Events', 'Sample MGA Admin'] : [], foodBeverage: i === 2, treasurer: i === 3, owner: false, missing: i === 6 ? ['GHIN number'] : [] }; }) }; };
+window.__HOME = HOME;
 // What the page code answers besides gcall: the first `ready` gets the home data, `navq` the view in the address, `siteq` the site address.
 var HOST = function (m, post) {
   if (m.type === 'ready') post({ bb: 1, type: 'data', ok: true, data: JSON.parse(JSON.stringify(HOME)) });
