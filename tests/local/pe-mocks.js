@@ -1,0 +1,5 @@
+// Sample store for the six big event apps (tripApp, groupsApp, willettApp, ryderApp, santaApp, mgApp): they read and write
+// through storeGet / storeList / storeSet / storeMerge / storeDelete (backend/clients.web.js). With an empty store each app
+// shows its own built-in sample event ("Sample trip", "Sample teams" …), which is what the tests look at. All made up.
+var STORE={};window.__paths=[];
+var MOCK={storeGet:function(p){__paths.push('get '+p);return STORE[p]===undefined?null:STORE[p]},storeList:function(c,l){__paths.push('list '+c);var o=[];for(var k in STORE){if(k.indexOf(c+'/')===0&&k.slice(c.length+1).indexOf('/')<0)o.push({id:k.slice(c.length+1),data:STORE[k]})}return o},storeSet:function(p,d){STORE[p]=d;return true},storeMerge:function(p,d){STORE[p]=Object.assign({},STORE[p]||{},d);return true},storeDelete:function(p){delete STORE[p];return true},storeCanEdit:function(){return true},storeMe:function(){return {id:'m1',name:'Pat Sample',email:'pat@example.invalid'}},storeIsOwner:function(){return false}};

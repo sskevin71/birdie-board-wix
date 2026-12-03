@@ -1,0 +1,99 @@
+// Compact shell and screens of the six big event apps (blocks bbs-pe1 and bbs-pe2; sources pe-shell.html and pe-body.html,
+// put into the apps by pe-apply.mjs). Run one app per command (each takes 30–60 s):
+//   node tests/local/pe-compact.mjs src/public/tripApp.js        (also groupsApp, willettApp, ryderApp, santaApp, mgApp)
+// Prints PASS or FAIL lines; the trip app has the full set of checks, the others the shared ones and their heights.
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
+import { open } from './harness.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const app = process.argv[2]; const isTrip = /tripApp/.test(app);
+const m = fs.readFileSync(app, 'utf8').match(/export const \w+ = ("[\s\S]*");\s*$/); if (!m) throw new Error('shape');
+const file = path.join(os.tmpdir(), 'pe-' + path.basename(app) + '.html');
+fs.writeFileSync(file, JSON.parse(m[1]).replace('"__BBS_Q__"', '{}'));
+let bad = 0; const ok = (c, msg) => { if (!c) { bad++; console.log('FAIL', msg); } };
+const LIMIT = isTrip ? 1.5 : 99; // the other five still have long screens of their own (see BUILD-AGENT.md)
+for (const w of [390, 1280]) {
+  const { browser, page, errs } = await open(file, path.join(here, 'pe-mocks.js'), w);
+  await page.waitForTimeout(3000);
+  const shell = await page.evaluate(() => ({
+    pe1: document.body.classList.contains('pe1'), ids: !!document.getElementById('bbs-pe1') && !!document.getElementById('bbs-pe2'),
+    bars: ['.bdn-bar', '.bct-strip', '.brc-bar'].map(s => { const e = document.querySelector(s); return e ? e.offsetHeight : -1; }),
+    fabs: [...document.querySelectorAll('body>button[class*="-fab"]')].map(f => f.getBoundingClientRect().left),
+    chips: document.querySelectorAll('#pe1Row .pe1-chip').length, src: document.querySelectorAll('.bct-strip .bct-chip').length,
+    tools: +(document.querySelector('#pe1Btn .n') || {}).textContent, panHidden: document.getElementById('pe1Pan').hidden,
+    tabsSide: (() => { const t = document.querySelector('[class$="-tabs"]'); return t.scrollWidth - t.clientWidth; })(),
+    top: document.querySelector('[class$="-main"]').getBoundingClientRect().top }));
+  ok(shell.pe1 && shell.ids, w + ' blocks on the page');
+  ok(shell.bars.every(h => h <= 0), w + ' the three bars are hidden ' + shell.bars);
+  ok(shell.fabs.length >= 2 && shell.fabs.every(x => x < -1000), w + ' floating buttons are off screen ' + shell.fabs);
+  ok(shell.chips === shell.src && shell.chips >= 1, w + ' counter chips ' + shell.chips + '/' + shell.src);
+  ok(shell.tools >= 5 && shell.panHidden, w + ' Tools count ' + shell.tools);
+  ok(shell.tabsSide <= 1, w + ' tabs do not scroll sideways');
+  ok(shell.top <= (w < 700 ? 240 : 190), w + ' content starts at ' + shell.top);
+  // Tools: opens, one tile per button, a tile presses the app's own button (Rules opens the rules sheet)
+  await page.click('#pe1Btn'); await page.waitForTimeout(300);
+  const tiles = await page.evaluate(() => [...document.querySelectorAll('#pe1Pan .pe1-t')].map(t => t.innerText.replace(/\n/g, ' ')));
+  ok(tiles.length === shell.tools && tiles.some(t => /Rules/.test(t)) && tiles.some(t => /Chat/.test(t)), w + ' tool tiles ' + tiles.join(', '));
+  const before = await page.evaluate(() => document.body.children.length);
+  await page.click('#pe1Pan .pe1-t:has-text("Rules")'); await page.waitForTimeout(800);
+  const after = await page.evaluate(() => ({ n: document.body.children.length, hidden: document.getElementById('pe1Pan').hidden, sheet: !!document.querySelector('body>[class^="brl"]:not(.brl-fab)') }));
+  ok(after.hidden && (after.sheet || after.n > before), w + ' Rules tile opens the rules sheet');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.evaluate(() => { const s = document.querySelector('body>[class^="brl"]:not(.brl-fab)'); const x = s && s.querySelector('button[aria-label*="lose"],button'); if (x) x.click(); });
+  await page.waitForTimeout(300);
+  // counter chip opens the app's counters sheet
+  const n0 = await page.evaluate(() => document.body.children.length);
+  await page.click('#pe1Row .pe1-chip'); await page.waitForTimeout(600);
+  ok(await page.evaluate(() => document.body.children.length) > n0, w + ' a counter chip opens the counters');
+  await page.reload(); await page.waitForTimeout(3000);
+  // every tab: height, no sideways scroll, no block error
+  const n = await page.locator('[role=tab]').count(); const hs = [];
+  for (let i = 0; i < n; i++) {
+    await page.locator('[role=tab]').nth(i).click(); await page.waitForTimeout(1000);
+    const r = await page.evaluate(() => { const mn = document.querySelector('[class$="-main"]'); return { tab: document.querySelector('[role=tab][aria-selected=true]').innerText.trim().replace(/\n/g, ' '), s: +((mn.getBoundingClientRect().top + mn.scrollHeight) / innerHeight).toFixed(2), side: document.documentElement.scrollWidth > innerWidth + 1 || mn.scrollWidth > mn.clientWidth + 1, err: window.__pe2err || '' }; });
+    hs.push(r.tab + ' ' + r.s + (r.side ? ' SIDEWAYS' : '')); ok(!r.err, w + ' ' + r.tab + ' block error ' + r.err.split('\n')[0]); ok(!r.side || !isTrip, w + ' ' + r.tab + ' scrolls sideways'); ok(r.s <= LIMIT, w + ' ' + r.tab + ' is ' + r.s + ' screens');
+  }
+  console.log('heights', w, hs.join(' | '));
+  if (isTrip) {
+    // Home: cards are bars, all shut; the facts list shows 3 with Show all
+    await page.click('[role=tab]:has-text("Home")'); await page.waitForTimeout(800);
+    let r = await page.evaluate(() => ({ bars: document.querySelectorAll('.pe2-bar').length, shut: document.querySelectorAll('.pe2-acc.pe2-shut').length, more: [...document.querySelectorAll('.pe2-more')].map(b => b.textContent) }));
+    ok(r.bars >= 3 && r.shut === r.bars && /Show all 11/.test(r.more.join()), w + ' Home bars ' + JSON.stringify(r));
+    await page.click('.pe2-bar:has-text("Needs you")'); await page.waitForTimeout(400);
+    r = await page.evaluate(() => ({ open: [...document.querySelectorAll('.pe2-acc:not(.pe2-shut) .pe2-bar')].map(b => b.innerText.replace(/\n/g, ' ')), rows: [...document.querySelectorAll('.pe2-acc:not(.pe2-shut) .pe2-row')].filter(x => x.offsetHeight).length }));
+    ok(r.open.length === 1 && /Needs you/.test(r.open[0]) && r.rows === 6, w + ' Needs you opens with 6 rows ' + JSON.stringify(r));
+    // Golf: tee sheet groups are one line each and open; the move drop-downs are all still there
+    await page.click('[role=tab]:has-text("Golf")'); await page.waitForTimeout(1000);
+    await page.click('.pe2-bar:has-text("Tee sheet")'); await page.waitForTimeout(400);
+    r = await page.evaluate(() => ({ blk: document.querySelectorAll('.pe2-blk').length, sel: document.querySelectorAll('.pe2-blk select').length, vis: [...document.querySelectorAll('.pe2-blk select')].filter(x => x.offsetHeight).length, h: Math.max(...[...document.querySelectorAll('.pe2-blk')].map(b => b.offsetHeight)) }));
+    ok(r.blk >= 6 && r.sel >= 20 && r.vis === 0 && r.h <= 60, w + ' tee groups shut ' + JSON.stringify(r));
+    await page.click('.pe2-blk >> nth=1'); await page.waitForTimeout(400);
+    r = await page.evaluate(() => ({ on: document.querySelectorAll('.pe2-blk.pe2-on').length, vis: [...document.querySelectorAll('.pe2-blk select')].filter(x => x.offsetHeight).length }));
+    ok(r.on === 1 && r.vis >= 3 && r.vis <= 5, w + ' one tee group open ' + JSON.stringify(r));
+    // Money: 6 rows then all 30; on a phone 3 columns and a row opens to the rest
+    await page.click('[role=tab]:has-text("Money")'); await page.waitForTimeout(1000);
+    await page.click('.pe2-bar:has-text("Everyone")'); await page.waitForTimeout(400);
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('table.pe2-pt tbody tr:not(.pe2-det)')].filter(x => x.offsetHeight).length);
+    ok(await rows() === 6, w + ' balance table shows 6 rows');
+    if (w < 700) {
+      await page.click('table.pe2-pt tbody tr >> nth=0'); await page.waitForTimeout(300);
+      r = await page.evaluate(() => ({ det: (document.querySelector('tr.pe2-det') || {}).innerText || '', cols: [...document.querySelectorAll('table.pe2-pt thead th')].filter(x => x.offsetWidth).length, side: (() => { const t = document.querySelector('table.pe2-pt').parentNode; return t.scrollWidth - t.clientWidth; })() }));
+      ok(/Cost/.test(r.det) && /Paid/.test(r.det) && r.cols === 3 && r.side <= 1, 'phone table row opens ' + JSON.stringify(r));
+    }
+    await page.click('.pe2-more:has-text("Show all 30")'); await page.waitForTimeout(400);
+    ok(await rows() === 30, w + ' Show all shows 30 rows');
+    ok(await page.evaluate(() => document.querySelectorAll('.pe2-more').length <= 3 && document.querySelectorAll('.pe2-acc:not(.pe2-shut) .pe2-find').length === 1), w + ' one Find box and no stray buttons');
+    // Setup: the long form is in parts of 5; every field stays on the page
+    await page.click('[role=tab]:has-text("Setup")'); await page.waitForTimeout(1000);
+    r = await page.evaluate(() => { const c = document.querySelector('.pe2-pg').parentNode; return { parts: c.querySelectorAll('.pe2-pg button').length, fields: c.querySelectorAll(':scope>select,:scope>input').length, vis: [...c.querySelectorAll(':scope>select,:scope>input')].filter(x => x.offsetHeight).length, save: [...c.querySelectorAll('[class$="-acts"] button')].filter(x => x.offsetHeight).length }; });
+    ok(r.parts >= 3 && r.fields >= 15 && r.vis === 5 && r.save >= 1, w + ' Setup form parts ' + JSON.stringify(r));
+    await page.click('.pe2-pg button >> nth=1'); await page.waitForTimeout(300);
+    ok(await page.evaluate(() => document.querySelector('.pe2-pg button[aria-pressed=true]').textContent === '2'), w + ' Setup part 2 opens');
+    await page.click('.pe2-bar:has-text("Rounds")'); await page.waitForTimeout(400);
+    r = await page.evaluate(() => ({ sb: document.querySelectorAll('.pe2-acc:not(.pe2-shut) .pe2-sbar').length, open: document.querySelectorAll('.pe2-acc:not(.pe2-shut) .pe2-sbar[aria-expanded=true]').length }));
+    ok(r.sb >= 2 && r.open === 1, w + ' Rounds: one round open ' + JSON.stringify(r));
+  }
+  ok(!errs.length, w + ' page errors ' + errs.join(' ; '));
+  await browser.close();
+}
+console.log(bad ? 'FAIL ' + bad : 'PASS ' + path.basename(app));
+process.exit(bad ? 1 : 0);
