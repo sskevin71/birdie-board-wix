@@ -29,6 +29,13 @@ Edit this file to change what the agent builds; newest Kevin instruction wins.
 5. For each item: branch → edit (and add its check to tests/smoke.mjs) → push branch → wait for the Preview branch workflow, including its site check, to pass → merge to `main` (fast-forward) and push → wait for the Publish site workflow and its live site check to pass. If the live check fails, fix at once or `git revert` your commit and push. Never leave `main` broken.
 6. After each published item, write a NEW Drive doc "BBS Wix build – run YYYY-MM-DD HHMM" (under 40 lines): "Waiting on Kevin" first, then the item, files changed, tests, published yes/no, live check, what is next.
 
+## Sterling Country Club queue (Kevin, 2026-12-03 — comes before everything below)
+- Kevin set up a second scheduled task, "Birdie Board – Sterling Country Club agent". It watches everything Sterling Country Club people send through the site (Sterling MGA, Sterling LGA, Sterling FGA: Tell Kevin, help requests, messages to the board, membership requests) and writes action plans in `docs/sterling-queue.md`.
+- Every run, right after the health check, read `docs/sterling-queue.md`. Treat its "Open items" as part of this file: build URGENT items first, then NORMAL items, then go back to the list below. IDEA items and anything under "Waiting on Kevin" are not built.
+- When you start an item set its status to BUILDING with your run time; when it is live set it to LIVE with the commit. Do not close items: the Sterling agent checks them and closes them.
+- The hard rules of this file still apply to queue items. If an item asks for something the hard rules forbid (sending messages, changing who can do what, money, deleting data), leave it and note why under the item.
+- Kevin presents the site to the Sterling MGA board on Dec 3 at 6:30 PM Central: between 3:30 PM and 9:00 PM that day publish nothing except a fix for something broken on a Sterling page.
+
 ## NOW: Kevin's orders of 2026-12-02 (top priority — the Nov 23–Dec 1 list below is finished; this is not)
 Kevin, Dec 2: "Pages still look cheap a few tabs in where the lists and such just drag on. This site should use mostly icons that open or drop down, all data on 1 screen without scrolling if that makes sense. Can't always be that way but it's a good model to be in."
 
