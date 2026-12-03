@@ -1,0 +1,93 @@
+<style id="bbs-budget-css">
+#bgCard table{width:100%;border-collapse:collapse;font-size:16px}
+#bgCard td,#bgCard th{padding:7px 8px;border-bottom:1px solid #e8e1cf;text-align:left;vertical-align:top}
+#bgCard td.n,#bgCard th.n{text-align:right;white-space:nowrap}
+#bgCard tr.tot td{font-weight:800;border-top:2px solid #0B1F33;border-bottom:0}
+#bgCard .neg{color:#9E2B25}
+#bgCard .bg-tag{display:inline-block;background:#C9A86A;color:#0B1F33;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800;margin-left:8px}
+#bgCard .bg-flag{display:block;font-size:14px;color:#9E2B25;margin-top:2px}
+#bgCard .bg-note{display:block;font-size:14px;color:#5d6b79}
+#bgCard .bg-sec{border:1px solid #d9d2c0;border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
+#bgCard .bg-bar{width:100%;border:0;text-align:left;font:inherit;cursor:pointer;padding:12px 14px;background:#0B1F33;color:#F8F6EF;font-weight:800;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px}
+#bgCard .bg-bar .v{margin-left:auto;white-space:nowrap}
+#bgCard .bg-in[hidden]{display:none}
+#bgCard .bg-in{padding:8px 12px 12px}
+#bgCard .bg-ed input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border:1px solid #c9c2b0;border-radius:8px;min-height:44px}
+#bgCard .bg-ed .r{display:grid;grid-template-columns:1.4fr .8fr 1.2fr;gap:6px;margin:6px 0}
+@media (max-width:560px){#bgCard td.nt,#bgCard th.nt{display:none}#bgCard .bg-ed .r{grid-template-columns:1fr 1fr}#bgCard .bg-ed .r input:nth-child(3){grid-column:1 / -1}}
+</style>
+<script id="bbs-budget">
+/* Treasurer page: Budget and planned expenses (Kevin's order 3, Dec 3 2026). A card under the month figures on the
+   Treasurer tab with each year's budget (money in and out, what is left over) and each month's planned expenses with a
+   running balance. These are plans, marked "plan" or "draft", never shown as actual money. Each can be changed with
+   "Change the lines"; saving keeps the earlier version (backend boardBudget, boardBudgetSave; Treasurer, Incoming Treasurer
+   and Kevin only, checked on the server). */
+(function(){
+if(window.__bbsBudget)return;window.__bbsBudget=1;
+if(typeof call!=='function')return;
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var B={list:null,loading:false,err:'',edit:null,open:{}};
+function money(n){n=Number(n)||0;return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function mon(p){var a=String(p).split('-');try{return new Date(Date.UTC(+a[0],+a[1]-1,15)).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})}catch(e){return p}}
+function name(x){return x.title||(x.type==='plan'?mon(x.period)+' planned expenses':x.year+' budget')}
+function key(x){return x.type+':'+(x.type==='plan'?x.period:x.year)}
+function one(x){
+  var run=x.opening==null?0:x.opening,tin=0,tout=0;
+  var rows=x.lines.map(function(l){run=Math.round((run+l.amount)*100)/100;if(l.amount>=0)tin+=l.amount;else tout+=l.amount;
+    return '<tr><td>'+E(l.label)+(l.flag?'<span class="bg-flag">⚠ '+E(l.flag)+'</span>':'')+'<span class="bg-note">'+E(l.note)+'</span></td><td class="n'+(l.amount<0?' neg':'')+'">'+money(l.amount)+'</td><td class="n">'+money(run)+'</td></tr>'}).join('');
+  var k=key(x),ed=B.edit===k;
+  return '<div class="bg-sec" data-bg="'+E(k)+'"><button type="button" class="bg-bar bb-noic" data-bg-bar="'+E(k)+'" aria-expanded="'+(!!B.open[k])+'"><span>'+(x.type==='plan'?'📅 ':'📊 ')+E(name(x))+'<span class="bg-tag">'+(x.type==='plan'?'plan':'draft budget')+'</span></span><span class="v">'+money(run)+'</span></button><div class="bg-in"'+(B.open[k]?'':' hidden')+'>'
+   +(x.note?'<p class="muted" style="margin:4px 0 8px">'+E(x.note)+'</p>':'')
+   +(ed?editor(x):'<table><tr><th>Line</th><th class="n">Amount</th><th class="n">Balance</th></tr>'
+     +(x.opening!=null?'<tr><td>'+(x.type==='plan'?'Beginning balance':'Starting balance')+'</td><td class="n"></td><td class="n">'+money(x.opening)+'</td></tr>':'')+rows
+     +'<tr class="tot"><td>'+(x.type==='plan'?'Planned balance at the end':'Left over (carryover)')+'<span class="bg-note">In '+money(tin)+' · out '+money(tout)+'</span></td><td class="n"></td><td class="n">'+money(run)+'</td></tr></table>'
+     +'<p class="muted" style="margin:8px 0">'+(x.source?'From '+E(x.source)+'. ':'')+(x.by?'Saved by '+E(x.by)+'.':'')+'</p><div class="row"><button type="button" class="btn alt" data-bg-edit="'+E(k)+'">✏️ Change the lines</button></div>')
+   +'</div></div>';
+}
+function editor(x){
+  return '<div class="bg-ed" data-bg-form="'+E(key(x))+'"><label>Starting balance</label><input data-bg-open inputmode="decimal" value="'+E(x.opening==null?'':x.opening)+'">'
+   +'<div class="muted" style="margin-top:8px">Line · amount (minus for money going out) · note</div>'
+   +x.lines.concat([{label:'',amount:'',note:''},{label:'',amount:'',note:''}]).map(function(l){return '<div class="r"><input data-bg-l aria-label="Line" value="'+E(l.label)+'" placeholder="Line"><input data-bg-a aria-label="Amount" inputmode="decimal" value="'+E(l.amount)+'" placeholder="Amount"><input data-bg-n aria-label="Note" value="'+E(l.note)+'" placeholder="Note"><input type="hidden" data-bg-f value="'+E(l.flag||'')+'"></div>'}).join('')
+   +'<div class="row" style="margin-top:8px"><button type="button" class="btn" data-bg-save="'+E(key(x))+'">Save</button><button type="button" class="btn alt" data-bg-cancel>Cancel</button></div><div data-bg-msg></div></div>';
+}
+function html(){
+  if(B.err)return '<div class="msg err">'+E(B.err)+'</div>';
+  if(!B.list)return '<p class="muted">Loading…</p>';
+  var h=B.list.length?B.list.map(one).join(''):'<p class="muted">No budget or plan has been saved yet.</p>';
+  h+='<div class="row" style="margin-top:8px"><button type="button" class="btn alt" data-bg-new="budget">+ New year budget</button><button type="button" class="btn alt" data-bg-new="plan">+ New month plan</button></div>';
+  if(B.edit&&B.edit.indexOf('new:')===0){var t=B.edit.slice(4),d=new Date();
+    h+='<div class="card" style="margin-top:10px"><b>'+(t==='plan'?'New month plan':'New year budget')+'</b><label>'+(t==='plan'?'Month':'Year')+'</label>'+(t==='plan'?'<input type="month" data-bg-per value="'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'">':'<input data-bg-per inputmode="numeric" value="'+(d.getFullYear()+1)+'">')
+      +editor({type:t,year:'new',period:'new',opening:null,lines:[{label:'',amount:'',note:''},{label:'',amount:'',note:''}]})+'</div>'}
+  return h;
+}
+function paint(){var c=document.getElementById('bgBody');if(c)c.innerHTML=html()}
+function load(){if(B.loading)return;B.loading=true;call('boardBudget').then(function(r){B.list=r.list||[];B.err='';B.loading=false;paint()}).catch(function(e){B.err=e.message;B.loading=false;paint()})}
+function mount(){
+  try{if(typeof S==='undefined'||S.cur!=='treasurer')return}catch(e){return}
+  var tr=document.querySelector('#app .bbs-tr');if(!tr||!tr.querySelector('.tr-tile')||document.getElementById('bgCard'))return;
+  var d=document.createElement('div');d.className='card';d.id='bgCard';
+  d.innerHTML='<h3 style="margin-top:0">📊 Budget and planned expenses</h3><p class="muted">Plans and drafts the board is working from. They are not the bank balance: the month figures above are.</p><div id="bgBody"></div>';
+  var more=[].slice.call(tr.children).filter(function(c){return c.classList.contains('card')}).pop();
+  if(more)tr.insertBefore(d,more);else tr.appendChild(d);
+  paint();if(!B.list)load();
+}
+document.addEventListener('click',async function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#bgCard button'):null;if(!t)return;
+  if(t.hasAttribute('data-bg-bar')){var kk=t.getAttribute('data-bg-bar');B.open[kk]=!B.open[kk];if(!B.open[kk]&&B.edit===kk)B.edit=null;paint();return}
+  if(t.hasAttribute('data-bg-edit')){B.edit=t.getAttribute('data-bg-edit');B.open[B.edit]=true;paint();return}
+  if(t.hasAttribute('data-bg-cancel')){B.edit=null;paint();return}
+  if(t.hasAttribute('data-bg-new')){B.edit='new:'+t.getAttribute('data-bg-new');paint();return}
+  if(t.hasAttribute('data-bg-save')){
+    var f=t.closest('[data-bg-form]'),k=t.getAttribute('data-bg-save'),msg=f.querySelector('[data-bg-msg]');
+    var cur=(B.list||[]).find(function(x){return key(x)===k})||null,isNew=!cur;
+    var type=cur?cur.type:B.edit.slice(4),per=document.querySelector('#bgCard [data-bg-per]');
+    var lines=[].slice.call(f.querySelectorAll('.r')).map(function(r){return {label:r.querySelector('[data-bg-l]').value,amount:r.querySelector('[data-bg-a]').value,note:r.querySelector('[data-bg-n]').value,flag:r.querySelector('[data-bg-f]').value}}).filter(function(l){return l.label.trim()});
+    t.disabled=true;
+    try{var r=await call('boardBudgetSave',{type:type,year:cur?cur.year:(per?per.value:''),period:cur?cur.period:(per?per.value:''),title:cur?cur.title:'',note:cur?cur.note:'',source:cur?cur.source:'',opening:f.querySelector('[data-bg-open]').value,lines:lines});
+      B.edit=null;B.open[key(r.row)]=true;B.list=null;paint();load()}
+    catch(x){t.disabled=false;if(msg)msg.innerHTML='<div class="msg err">'+E(x.message)+'</div>'}
+  }
+},true);
+setInterval(mount,500);
+})();
+</script>

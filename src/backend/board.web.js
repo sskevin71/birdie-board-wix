@@ -3877,3 +3877,33 @@ export const boardMinutesSearch = webMethod(Permissions.SiteMember, async (q) =>
     }
     return out;
 });
+
+
+// ================= Treasurer: budget and planned expenses (Kevin's order 3, Dec 3 2026) =================
+// A year's budget (lines in and out, carryover) and a month's planned expenses with a running balance. These are plans,
+// never actual money: they are kept apart from the P&L months (MoneyBook kind 'budget'), and saving adds a new row, so every
+// earlier version is kept. Same gate as the rest of the Treasurer page.
+function _bgOut(r) { return { _id: r._id, type: r.type === 'plan' ? 'plan' : 'budget', year: r.year || null, period: r.period || '', title: r.title || '', opening: r.opening == null ? null : Number(r.opening), lines: (r.lines || []).map(l => ({ label: String(l.label || ''), amount: Number(l.amount) || 0, note: String(l.note || ''), flag: String(l.flag || '') })), source: r.source || '', note: r.note || '', by: r.by || '', savedAt: r.savedAt || r._createdDate }; }
+export const boardBudget = webMethod(Permissions.SiteMember, async () => {
+    await _trGate();
+    const rows = await ALL(wixData.query('MoneyBook').eq('organizationId', ORG).eq('kind', 'budget').descending('_createdDate'));
+    const seen = new Set(), out = [];
+    for (const r of rows) { const k = (r.type === 'plan' ? 'plan:' + r.period : 'budget:' + r.year); if (seen.has(k)) continue; seen.add(k); out.push(_bgOut(r)); }
+    out.sort((a, b) => (a.type === b.type ? String(b.year || b.period).localeCompare(String(a.year || a.period)) : a.type === 'plan' ? -1 : 1));
+    return { list: out.slice(0, 24) };
+});
+/** d: { type: 'budget' | 'plan', year (budget) or period 'YYYY-MM' (plan), title, opening, note, lines: [{ label, amount, note }] }. Money out is a negative amount. */
+export const boardBudgetSave = webMethod(Permissions.SiteMember, async (d) => {
+    const g = await _trGate();
+    d = d || {};
+    const type = d.type === 'plan' ? 'plan' : 'budget';
+    const year = Number(d.year) || null, period = String(d.period || '');
+    if (type === 'budget' && !(year >= 2020 && year <= 2100)) throw new Error('Pick the year this budget is for.');
+    if (type === 'plan' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) throw new Error('Pick the month this plan is for.');
+    const lines = [].concat(d.lines || []).slice(0, 80).map(l => ({ label: String((l && l.label) || '').trim().slice(0, 120), amount: _trNum(l && l.amount), note: String((l && l.note) || '').trim().slice(0, 200), flag: String((l && l.flag) || '').slice(0, 200) })).filter(l => l.label);
+    if (!lines.length) throw new Error('Add at least one line.');
+    if (lines.some(l => l.amount === null)) throw new Error('Every line needs an amount (use a minus sign or brackets for money going out).');
+    const row = await wixData.insert('MoneyBook', { organizationId: ORG, kind: 'budget', type, year: type === 'budget' ? year : null, period: type === 'plan' ? period : '', title: String(d.title || '').slice(0, 120), opening: d.opening === '' || d.opening == null ? null : _trNum(d.opening), lines, note: String(d.note || '').slice(0, 600), source: String(d.source || 'treasurer page').slice(0, 160), by: g.name, savedAt: new Date() }, SA);
+    if (g.own) await ownerAudit('Treasurer: ' + (type === 'plan' ? 'planned expenses' : 'budget') + ' saved', ORG, type === 'plan' ? period : String(year), '');
+    return { ok: true, row: _bgOut(row) };
+});
