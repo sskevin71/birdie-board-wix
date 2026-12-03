@@ -11,6 +11,9 @@ How it works
 - The build agent takes URGENT items before anything else and NORMAL items before the B128 list. IDEA items wait for Kevin.
 - Items under "Waiting on Kevin" are not built until Kevin says so.
 
+## Dated reminders
+- 2027-01-01: Scott Villarreal's term as Treasurer ends (Kevin, Dec 3 2026: "We'll remove Scott's access January 1st. He'll then just drop to My Events and MGA only."). On or after this date tell Kevin it is time to take Scott off the MGA admin side (his roster row: role back to member, board title and board areas cleared). Do not change it yourself. Until then all eight board members keep full access (Kevin: "role limits are fine"). Status: not told yet.
+
 ## Open items
 (none yet)
 
