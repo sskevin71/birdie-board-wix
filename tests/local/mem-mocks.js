@@ -48,3 +48,30 @@ MOCK.subList = { ok: false, list: [] };
 MOCK.newsList = RANGE(12, function (i) { return { title: 'Sample news item ' + (i + 1), updatedAt: iso(-3 * i), description: 'Sample news text for the test. A second sentence so the card is as tall as a real one would be on a phone.', attachment: i % 3 ? '' : 'https://example.invalid/n.pdf' }; });
 MOCK.calendar = function (y, m) { return CAL(y, m); };
 MOCK.contacts = { clubWebsite: 'https://example.invalid', list: RANGE(8, function (i) { return { name: 'Sample Officer ' + (i + 1), role: 'Sample role ' + (i + 1), phone: '555-03' + ('0' + i).slice(-2), email: 'officer' + (i + 1) + '@example.invalid' }; }) };
+// ---- More /members screens (B128 pass of Dec 3: rules, live board, pairings, account, chat, election, handicap steps). All made up.
+// A test turns the fuller answers on with window.__MV = { chat: 1, vote: 1, nominate: 1, tee: 1 } before it opens the screen.
+var MV = function (k) { return !!(window.__MV && window.__MV[k]); };
+var PARS = [4, 4, 3, 5, 4, 4, 3, 5, 4, 4, 3, 5, 4, 4, 4, 3, 5, 4];
+MOCK.liveLeaderboard = function () { return { event: { title: 'Sample Event 1' }, cardsIn: 30, players: 48, at: iso(0), pars: PARS, si: RANGE(18, function (i) { return (i * 7) % 18 + 1; }), isAdmin: false, official: [],
+  flights: RANGE(4, function (f) { return { flight: f + 1, rows: RANGE(12, function (i) { var thru = i < 8 ? 18 : (i < 10 ? 9 + i : 0), n = f * 12 + i; return { entryId: 'en' + n, pos: thru ? (i + 1) : '', name: n === 14 ? 'Member, Sample' : PN(n), hcp: 6 + f * 5 + (i % 4), tee: 'White', thru: thru, status: i === 11 ? 'WD' : '', mine: n === 14, gross: thru ? 78 + f * 4 + i : null, net: thru === 18 ? 70 + i : null, netToPar: thru ? i - 3 : null, holes: RANGE(18, function (h) { return h < thru ? PARS[h] + ((h + i) % 3 === 0 ? 1 : 0) : null; }) }; }) }; }) }; };
+MOCK.myAccount = { lastName: 'Member', ghin: '0000000', firstName: 'Sample', nickname: 'Sam', email: 'member@example.invalid', cell: '555-0100', carrier: 'Sample Mobile', phone: '555-0101', address: '100 Sample Street', city: 'Sample Town', state: 'LA', zip: '00000', shirtSize: 'L', preferences: { privacyOnline: { street: false }, email: { proShop: false } } };
+MOCK.updateMyAccount = function (c) { window.__saved = c; return { ok: true }; };
+var RULE_EVS = [EV(1, 'cancel'), EV(2, 'open'), EV(3, 'soon')];
+MOCK.rulesHelp = function (id) { if (!id) return { events: RULE_EVS };
+  return { events: RULE_EVS, event: { _id: id, title: 'Sample Event 2', startDate: iso(20), courseName: 'Sample Country Club', governingBody: 'USGA', committee: 'Sample committee',
+    topics: RANGE(11, function (i) { return { label: 'Sample local rule ' + (i + 1), on: i < 8, text: i < 8 ? 'Sample wording for local rule ' + (i + 1) + '. It runs to a couple of lines so the opened row looks like a real one on a phone.' : '' }; }),
+    custom: ['Sample other rule one.', 'Sample other rule two.'], format: ['Two-man best ball.', 'Flighted by team handicap.', 'Ties: sample tie line.'], tees: ['Under 65: White tees.', '65 and over: Gold tees.', '75 and over: Red tees.'] } }; };
+MOCK.handicapExplain = { ok: true, index: 12.4, asOf: iso(-2), homeCourse: 'Sample Country Club', chosenTee: 'White', adjustment: -1, scores: { used: [84, 86, 83, 88, 85, 87], counted: [83, 84, 85], par: 72 },
+  tees: ['Black', 'Blue', 'White', 'Gold', 'Red'].map(function (t, k) { return { tee: t, color: ['#111', '#1d4ed8', '#fff', '#C9A86A', '#b91c1c'][k], rating: 73.5 - k * 1.4, slope: 135 - k * 5, par: 72, ch: 16 - k * 2, comp: 14 - k * 2, lower: 14 - k * 2, play: 13 - k * 2, uses: 'competition', mine: k === 2 }; }) };
+var CHAT = RANGE(14, function (i) { return { text: i % 2 ? 'Sample answer from the board, number ' + (i + 1) + '. It is a line or two long.' : 'Sample question ' + (i + 1) + ' about a tee time.', by: i % 2 ? 'Sample Board Member' : 'Sample Member', fromBoard: !!(i % 2), at: iso(-(14 - i) / 4) }; });
+MOCK.chatMine = function () { return MV('chat') ? CHAT : []; };
+MOCK.chatSend = { ok: true };
+MOCK.electionInfo = function () { if (MV('vote')) return { stage: 'voting', title: 'Sample board election', seats: 3, voted: false, votingClose: iso(5), ballot: RANGE(9, function (i) { return { id: 'c' + i, name: 'Sample Nominee ' + (i + 1), incumbent: i < 2 }; }) };
+  if (MV('nominate')) return { stage: 'nominations', title: 'Sample board election', seats: 3, incumbents: ['Sample Nominee 1', 'Sample Nominee 2'], myNominations: [], nominationsClose: iso(5), members: RANGE(120, function (i) { return { id: 'm' + i, name: PN(i) }; }) };
+  return { open: false }; };
+var TEE_EV = { eventId: 'ev1', title: 'Sample Event 1', startDate: iso(10), venue: 'Sample Country Club', startTime: '8:30 AM', startType: 'Shotgun',
+  groups: RANGE(24, function (g) { return { label: (Math.floor(g / 2) + 1) + (g % 2 ? 'B' : 'A'), start: '8:30 AM', players: RANGE(4, function (i) { var n = g * 4 + i; return { name: n === 14 ? 'Member, Sample' : PN(n), me: n === 14, handicap: 5 + (n % 20) }; }) }; }),
+  flights: (function () { var o = {}; for (var f = 1; f <= 4; f++) o[f] = RANGE(24, function (i) { var n = (f - 1) * 24 + i; return { name: n === 14 ? 'Member, Sample' : PN(n), me: n === 14, handicap: 5 + (n % 20) }; }); return o; })(),
+  mine: { tee: '2B', start: '8:30 AM', flight: 1, teeBox: 'White', handicap: 12, group: ['Member, Sample', 'Player 13, Sample', 'Player 14, Sample', 'Player 16, Sample'].map(function (n, i) { return { name: n, me: !i, handicap: 10 + i }; }) } };
+var TEE0 = MOCK.myTeeTimes;
+MOCK.myTeeTimes = function () { return MV('tee') ? { events: [TEE_EV] } : TEE0; };
