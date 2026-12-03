@@ -191,3 +191,8 @@ var ADD={
 };
 for(var k in ADD)if(!(k in MOCK))MOCK[k]=ADD[k];
 })();
+
+// Last year's same event beside each draft (bbs-ly1): ev2 has a full match, ev3 a match with nothing on file, ev4 no match.
+MOCK.boardLastYear={ev2:{season:2026,last:{_id:'ly2',title:'Sample Event 3',season:2026,startDate:new Date(2026,2,14,12).toISOString(),endDate:new Date(2026,2,15,12).toISOString(),format:'Stroke play (2 days)',entryFee:null,fieldLimit:124,teamSize:1,entered:0,played:99}},
+ ev3:{season:2026,last:{_id:'ly3',title:'Sample Event 4',season:2026,startDate:new Date(2026,3,11,12).toISOString(),endDate:new Date(2026,3,11,12).toISOString(),format:null,entryFee:40,fieldLimit:null,teamSize:1,entered:88,played:0}},
+ ev4:{season:2026,last:null}};
