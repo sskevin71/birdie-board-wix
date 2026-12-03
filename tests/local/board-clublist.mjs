@@ -35,6 +35,17 @@ for (const w of [390, 1280]) {
   ok(await page.evaluate(() => { const a = window.__clSaved[window.__clSaved.length - 1].add; return a.length === 4 && a[1].lastName === "O'Neil" && a[1].index === '' && a[2].lastName === 'Van Horn' && a[2].index === '+1.2' && a[3].index === '' && document.getElementById('cl1N').textContent === '16 on the list' && /4 names added/.test(document.getElementById('cl1Msg').textContent); }), w + ' the 4 new names are sent (no index stays empty, never guessed); count 16');
   await page.click('#cl1Load summary'); await page.fill('#cl1T', 'Bob Quincy 11.0'); await page.check('input[name=cl1O][value=fl]'); await page.click('#cl1Read'); await T(200);
   ok(await page.evaluate(() => /Bob Quincy \(11\.0\)/.test(document.getElementById('cl1Prev').textContent)), w + ' "First name comes first" reads "Bob Quincy 11.0"');
+  // the club's own file: a heading row with Member Type, Status and Email; known names are sent again so their type is brought up to date
+  await page.fill('#cl1T', 'Last Name\tFirst Name\tMember Type\tMember Status\tAge\tPhone\tEmail\nAbbott\tSamA\tWeekday\tActive\t50\t555\tsa@example.invalid\nNewman (Dues Only)\tPaul\tJunior\tActive\t30\t555\tpn@example.invalid');
+  await page.click('#cl1Read'); await T(300);
+  ok(await page.evaluate(() => /2 names read · 1 already on the list/.test(document.getElementById('cl1Prev').textContent) && /membership types/.test(document.getElementById('cl1Prev').textContent) && /Add 1 name to the list/.test(document.getElementById('cl1Go').textContent)), w + ' the club file with a heading row is read by its columns');
+  await page.click('#cl1Go'); await T(500);
+  ok(await page.evaluate(() => { const a = window.__clSaved[window.__clSaved.length - 1].add; return a.length === 2 && a[0].memberType === 'Weekday' && a[1].lastName === 'Newman' && a[1].memberType === 'Junior' && a[1].email === 'pn@example.invalid' && !('phone' in a[1]); }), w + ' …and sends last name without the note in brackets, type, status and email (never phone or age)');
+  await page.evaluate(() => { window.__CL.rows.push({ _id: 'clm', firstName: 'Max', lastName: 'Aaron', index: null, active: true, memberType: 'Founder', eligible: true, inMga: true }, { _id: 'clj', firstName: 'Jay', lastName: 'Aardvark', index: null, active: true, memberType: 'Junior', eligible: false, inMga: false }); go('clublist') }); await T(900);
+  ok(await page.evaluate(() => /also in the MGA/.test((document.getElementById('cl1M') || {}).textContent || '') && /1 cannot join the MGA/.test((document.getElementById('cl1X') || {}).textContent || '') && !/Aaron/.test(document.getElementById('cl1List').textContent)), w + ' MGA members are counted apart and left off the list');
+  await page.fill('#cl1Q', 'aardvark'); await T(300);
+  ok(await page.evaluate(() => /Junior \(cannot join the MGA\)/.test(document.querySelector('#cl1List li').textContent)), w + ' a membership type that cannot join the MGA is marked on the row');
+  await page.evaluate(() => { window.__CL.rows = window.__CL.rows.filter(r => r._id !== 'clm' && r._id !== 'clj' && r.lastName !== 'Newman'); go('clublist') }); await T(900);
   // edit / take off / put back
   await page.click('#cl1List li:first-child .cl1-ln'); await T(200);
   await page.fill('#cl1List li:first-child .eI', '4.4'); await page.click('#cl1List li:first-child .eSave'); await T(500);

@@ -6,6 +6,7 @@ import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet } from 'backend/owner';
+import { usesClubList, rosterMatcher, typeEligible } from 'backend/clubList';
 import { applyAllowance } from 'backend/handicaps';
 import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
@@ -963,7 +964,8 @@ export const boardMembershipRequests = webMethod(Permissions.SiteMember, async (
                 ghin: r.ghin,
                 membershipType: r.membershipType,
                 joinedClub: r.joinedClub,
-                note: r.note,
+                note: [r.clubCheck === 'not eligible' ? `Not eligible: the club's member list has him as a ${r.clubMemberType} member. Closed without going to the membership director.` : r.clubCheck === 'eligible' ? `Club list: ${r.clubMemberType} member.` : r.clubCheck === 'not on the club list' ? 'Not found on the club\u2019s member list.' : '', r.note].filter(Boolean).join(' '),
+                clubCheck: r.clubCheck || '',
                 status: r.status,
                 submittedAt: r.submittedAt,
                 decidedAt: r.decidedAt,
@@ -4012,6 +4014,8 @@ export const boardLastYear = webMethod(Permissions.SiteMember, async () => {
 // (mga.web.js openPartnerOptions / signUp read the same rows). Kept as roster rows under organizationId 'sterling-club', never
 // mixed into the MGA roster. Nothing is deleted here: "Take off the list" sets active to false, and the row can be put back.
 const CLUB_LIST_ORG = 'sterling-club';
+const _clType = v => String(v == null ? '' : v).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+const _clMail = v => { const e = String(v == null ? '' : v).trim().toLowerCase().slice(0, 120); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ''; };
 const _clName = v => String(v == null ? '' : v).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
 const _clKey = (f, l) => (String(l || '') + '|' + String(f || '')).toLowerCase().replace(/[^a-z|]/g, '');
 function _clIndex(v) { // '' -> null (no index on file); a number from -10 to 54; anything else -> NaN
@@ -4019,37 +4023,50 @@ function _clIndex(v) { // '' -> null (no index on file); a number from -10 to 54
     const n = Number(String(v).trim().replace(/^\+/, '-'));
     return Number.isFinite(n) && n >= -10 && n <= 54 ? Math.round(n * 10) / 10 : NaN;
 }
-const _clRow = c => ({ _id: c._id, firstName: c.firstName || '', lastName: c.lastName || '', index: c.index === undefined || c.index === null || c.index === '' ? null : c.index, active: c.active !== false });
+const _clRow = (c, inMga) => ({ _id: c._id, firstName: c.firstName || '', lastName: c.lastName || '', index: c.index === undefined || c.index === null || c.index === '' ? null : c.index, active: c.active !== false,
+    memberType: c.memberType || '', eligible: c.memberType ? typeEligible(c.memberType) : null, inMga: !!inMga });
 async function _clAll() {
-    const rows = await ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG));
-    return rows.map(_clRow).sort((a, b) => (a.lastName + ' ' + a.firstName).toLowerCase().localeCompare((b.lastName + ' ' + b.firstName).toLowerCase()));
+    const [rows, inMga] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG)), rosterMatcher(ORG)]);
+    return rows.map(c => _clRow(c, inMga(c))).sort((a, b) => (a.lastName + ' ' + a.firstName).toLowerCase().localeCompare((b.lastName + ' ' + b.firstName).toLowerCase()));
 }
 /** The Sterling (non-MGA) member list, with the people taken off it. */
 export const boardClubList = webMethod(Permissions.SiteMember, async () => {
     const m = await admin('boardClubList');
+    if (!usesClubList(ORG)) throw new Error('The club member list is for Sterling groups only.');
     return { rows: await _clAll(), canEdit: canDo(m, 'events') && !_VA_ROWS.has(m) };
 });
 /** Adds names ({ add: [{ firstName, lastName, index }] }) or changes one row ({ row: { _id, firstName, lastName, index, active } }). */
 export const boardClubListSave = webMethod(Permissions.SiteMember, async (data) => {
     const m = await admin('boardClubListSave'); _vaNoWrite(m);
+    if (!usesClubList(ORG)) throw new Error('The club member list is for Sterling groups only.');
     data = data || {};
     const by = [m.firstName, m.lastName].filter(Boolean).join(' ');
     const have = await ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG));
-    const out = { added: 0, already: [], bad: [], changed: 0 };
+    const out = { added: 0, already: [], bad: [], changed: 0, updated: 0 };
     if (Array.isArray(data.add)) {
         if (data.add.length > 800) throw new Error('That is more than 800 names. Load the list in two parts.');
-        const keys = new Set(have.map(c => _clKey(c.firstName, c.lastName)));
-        const rows = [];
+        const keys = new Map(have.map(c => [_clKey(c.firstName, c.lastName), c]));
+        const rows = [], upd = [];
         for (const a of data.add) {
             const firstName = _clName(a && a.firstName), lastName = _clName(a && a.lastName), index = _clIndex(a && a.index);
             if (!firstName || !lastName || Number.isNaN(index)) { out.bad.push([firstName, lastName].filter(Boolean).join(' ') || '(no name)'); continue; }
             const k = _clKey(firstName, lastName);
-            if (keys.has(k)) { out.already.push(firstName + ' ' + lastName); continue; }
-            keys.add(k);
-            rows.push({ organizationId: CLUB_LIST_ORG, firstName, lastName, index, active: true, role: 'club member', clubListBy: by, clubListAt: new Date() });
+            const memberType = _clType(a && a.memberType), memberStatus = _clType(a && a.memberStatus), clubEmail = _clMail(a && a.email);
+            if (keys.has(k)) {
+                // Already on the list: a newer club file still brings his membership type, status and email up to date.
+                const c = keys.get(k);
+                if (c && c._id && ((memberType && memberType !== (c.memberType || '')) || (memberStatus && memberStatus !== (c.memberStatus || '')) || (clubEmail && clubEmail !== (c.clubEmail || '')))) {
+                    upd.push(Object.assign({}, c, { memberType: memberType || c.memberType || '', memberStatus: memberStatus || c.memberStatus || '', clubEmail: clubEmail || c.clubEmail || '', clubListBy: by, clubListAt: new Date() }));
+                    keys.set(k, null);
+                } else out.already.push(firstName + ' ' + lastName);
+                continue;
+            }
+            keys.set(k, null);
+            rows.push({ organizationId: CLUB_LIST_ORG, firstName, lastName, index, active: true, role: 'club member', memberType, memberStatus, clubEmail, clubListBy: by, clubListAt: new Date() });
         }
         for (let i = 0; i < rows.length; i += 200) await wixData.bulkInsert('Members', rows.slice(i, i + 200), SA);
-        out.added = rows.length;
+        for (let i = 0; i < upd.length; i += 200) await wixData.bulkUpdate('Members', upd.slice(i, i + 200), SA);
+        out.added = rows.length; out.updated = upd.length;
     }
     if (data.row && data.row._id) {
         const c = have.find(x => x._id === String(data.row._id));
