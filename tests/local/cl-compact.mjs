@@ -27,8 +27,14 @@ for (const w of [390, 1280]) {
   await o.page.fill('.cc1-bar input', 'player 17'); await o.page.waitForTimeout(200); s = await o.st(); ok(s.rows === 1 && /Clear search/.test(s.bars), w + ' Find shows the one match');
   await o.page.click('.cc1-bar button'); await o.page.waitForTimeout(200); s = await o.st(); ok(s.rows === 6, w + ' Clear search goes back to 6');
   await o.page.click('.cc1-bar button'); await o.page.waitForTimeout(200); s = await o.st(); ok(s.rows === 24 && /Show fewer/.test(s.bars), w + ' Show all shows 24');
-  await o.go('money'); s = await o.st(); ok(s.rows === 6 && s.h <= vh * 1.3 && s.side, w + ' Money: 6 rows; ' + (s.h / vh).toFixed(2) + ' screens (was ' + (phone ? '2.22' : '2.23') + ')');
+  await o.go('money'); s = await o.st(); ok(s.rows === 6 && s.h <= vh * 1.2 && s.side, w + ' Money: 6 rows; ' + (s.h / vh).toFixed(2) + ' screens (was ' + (phone ? '2.22' : '2.23') + ')');
   await o.page.click('.cc1-bar button'); await o.page.waitForTimeout(200);
+  if (phone) { // on a phone each money row is name + what is left; tap it for Owes, Paid and Notes
+    const r0 = await o.page.evaluate(() => { const r = document.querySelectorAll('tr.cc1-pr')[20], vis = e => !!e && !!e.offsetParent; return { h: r.offsetHeight, paid: vis(r.querySelector('[data-tpaid]')), left: vis(r.querySelector('.pill')) }; });
+    await o.page.click('tr.cc1-pr[data-cc1r="0:20"] td.cc1-pn'); await o.page.waitForTimeout(200);
+    const r1 = await o.page.evaluate(() => { const r = document.querySelectorAll('tr.cc1-pr')[20]; return { paid: !!r.querySelector('[data-tpaid]').offsetParent, exp: r.getAttribute('aria-expanded'), lab: getComputedStyle(r.querySelector('td.cc1-px'), '::before').content }; });
+    ok(r0.h <= 60 && !r0.paid && r0.left && r1.paid && r1.exp === 'true' && /Owes/.test(r1.lab), w + ' a money row is ' + r0.h + ' px (name and what is left); a tap shows Owes, Paid and Notes with their headings');
+  }
   await o.page.fill('[data-tpaid="m20"]', '450'); await o.page.dispatchEvent('[data-tpaid="m20"]', 'change'); await o.page.waitForTimeout(700); s = await o.st();
   const sv = await o.page.evaluate(() => window.__saves[0]);
   ok(sv && sv.collection === 'TripMembers' && sv.id === 'm20' && sv.patch.paid === 450 && s.rows === 24, w + ' a Paid amount in row 21 still saves, and the list stays on Show all after the redraw');
@@ -55,6 +61,9 @@ for (const w of [390, 1280]) {
   o = await mk('letriomphe'); s = await o.st(); ok(s.h <= vh * 1.1 && s.shut === 1, w + ' club Home is ' + (s.h / vh).toFixed(2) + ' screens; Featured is a bar');
   await o.go('calendar'); s = await o.st(); ok(s.rows === 6 && /Show all 14/.test(s.bars) && s.h <= vh * 1.3, w + ' Club Calendar: 6 rows; ' + (s.h / vh).toFixed(2) + ' screens (was ' + (phone ? '1.92' : '1.29') + ')');
   await o.go('results'); s = await o.st(); ok(/2026 Sample Four Ball · Championship/.test(s.open) && s.shut === 2 && s.h <= vh * 1.75, w + ' Leaderboards: one flight open, two shut; ' + (s.h / vh).toFixed(2) + ' screens (was ' + (phone ? '3.74' : '1.99') + ')');
+  if (phone) { const lr = await o.page.evaluate(() => { const r = [...document.querySelectorAll('tr.cc1-pr')].filter(x => x.offsetParent), c = r[0], vis = e => !!e && !!e.offsetParent; return { n: r.length, h: c.offsetHeight, badge: getComputedStyle(c.querySelector('.cc1-pb')).backgroundColor === 'rgba(0, 0, 0, 0)' ? 'no colour' : c.querySelector('.cc1-pb').textContent, name: vis(c.querySelector('.cc1-pn')), total: c.querySelector('.cc1-pk').textContent, r1: vis(c.querySelector('.cc1-px')), wide: [...document.querySelectorAll('#main .wrap')].some(x => x.scrollWidth > x.clientWidth + 1) }; });
+    ok(lr.n === 8 && lr.badge === '1' && lr.name && lr.total === '125' && !lr.r1 && !lr.wide && lr.h <= 80, w + ' a leaderboard row is place badge, team and total (' + lr.h + ' px); nothing scrolls sideways inside the card');
+    ok(s.h <= vh * 1.3, w + ' Leaderboards on a phone: ' + (s.h / vh).toFixed(2) + ' screens'); }
   await o.page.click('[data-ry="2025"]'); await o.page.waitForTimeout(600); s = await o.st(); ok(/2025 Sample Four Ball · Championship/.test(s.open) && s.shut === 2, w + ' the 2025 button keeps the same look');
   await o.go('questions'); s = await o.st(); ok(s.shut === 5 && s.h <= vh * 1.2, w + ' Questions: one open, five shut; ' + (s.h / vh).toFixed(2) + ' screens (was ' + (phone ? '1.89' : '1.96') + ')');
   await o.page.click('.card.cc1-fold[data-cc1i="3"] > h3'); await o.page.waitForTimeout(300); await o.page.fill('[data-qa="q4"]', 'Sample answer four'); await o.page.click('[data-qsave="q4"]'); await o.page.waitForTimeout(800);
