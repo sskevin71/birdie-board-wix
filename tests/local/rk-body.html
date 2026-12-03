@@ -1,0 +1,124 @@
+<style id="bbs-rk1-css">
+.rk-main{padding-top:8px!important}
+.rk-card{padding:10px 12px!important;margin:6px auto!important}
+.rk h2{font-size:20px!important;margin:0 0 4px!important}
+.rk h3{margin:0 0 4px!important}
+.rk-card>p{margin:2px 0 6px}
+.rk-acts{margin:4px 0!important;gap:6px!important}
+.rk-row{padding:4px 0!important;min-height:44px}
+.rk1-one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.rk1-one.rk1-full{white-space:normal}
+.rk1-acc{padding-top:2px!important;padding-bottom:2px!important}
+.rk1-acc:not(.rk1-shut){padding-bottom:10px!important}
+.rk1-bar{display:flex!important;align-items:center;gap:8px;min-height:44px;margin:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rk1-bar>.rk1-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk1-bar>.mut{flex:none;font-size:14px!important;font-weight:600}
+.rk1-bar::after{content:"";flex:none;width:9px;height:9px;margin:0 6px 4px 2px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);opacity:.7}
+.rk1-acc:not(.rk1-shut)>.rk1-bar::after{transform:rotate(-135deg);margin-bottom:-4px}
+.rk1-n{flex:none;min-width:24px;padding:0 7px;border-radius:999px;background:#14213d;color:#fff;font-size:13px;font-weight:800;line-height:24px;text-align:center}
+.rk1-acc.rk1-shut>:not(.rk1-bar){display:none!important}
+.rk-grp.rk1-acc{padding-left:10px!important;padding-right:10px!important;margin:6px auto!important}
+.rk .rk1-hide.rk1-hide{display:none!important}
+.rk1-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:6px 0 0;padding:4px 12px;border-radius:12px;border:1px solid #c9a227;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.rk1-g,.rk1-mv{flex-wrap:nowrap!important}
+.rk1-g>.nm,.rk1-mv>.nm{min-width:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk1-g>span.mut{order:1;font-size:0!important;flex:none}
+.rk1-g>span.mut::before{content:"hcp";font-size:14px}
+.rk1-g>input[data-hc]{order:2;width:54px!important;padding-left:4px;padding-right:4px;text-align:center;flex:none}
+.rk1-g>label{order:3;flex:none;white-space:nowrap;font-size:14px!important}
+.rk1-g>label>.rk-num{width:54px!important;padding-left:4px;padding-right:4px}
+.rk1-mv>label{flex:none;white-space:nowrap;font-size:14px!important}
+.rk1-pay{cursor:pointer}
+label.rk-row>.nm{min-width:0!important}
+label.rk-row>input{width:96px!important;flex:none}
+.rk1-pay:not(.rk1-on)>.mut{display:none}
+@media (max-width:700px){
+.rk-top{padding:6px 10px!important}
+.rk-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;padding:6px 8px!important;overflow:visible!important}
+.rk-tabs button{min-width:0;min-height:44px!important;padding:2px 4px!important;border-radius:12px!important;border-width:1px!important;font-size:14px!important;line-height:1.15}
+.rk-main{padding-left:10px!important;padding-right:10px!important}
+}
+</style>
+<script id="bbs-rk1">
+/* B128 (Dec 3 2026): compact screens for Bill Henry's Weekend Rack. Only how things are shown changes; every row, field
+   and button the app draws stays on the page, so its own saves work as before.
+   - tabs are a grid on a phone (no sideways scroll); long grey notes are one line (tap to read)
+   - cards with a small title open one at a time; each group is a bar that opens (one at a time)
+   - lists of 9+ rows show 6 with "Show all N"; a golfer is one line (name, hcp, number); a payout is one line (tap for its lines) */
+(function(){
+  if(window.__rk1)return;window.__rk1=1;
+  var st=window.__rk1st={},busy=false,obs;
+  function txt(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
+  function state(k){return st[k]||(st[k]={open:null,grp:null,all:{},on:''})}
+  function bar(c,h,on,attr,key){
+    c.classList.add('rk1-acc');c.classList.toggle('rk1-shut',!on);
+    h.classList.add('rk1-bar');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',on?'true':'false');h.setAttribute(attr,key);
+    var f=h.firstElementChild;
+    if(!h.querySelector(':scope>.rk1-tx')){if(f&&f.tagName==='SPAN')f.classList.add('rk1-tx');else{var sp=el('span','rk1-tx');while(h.firstChild)sp.appendChild(h.firstChild);h.appendChild(sp)}}
+  }
+  function run(){
+    if(busy)return;var root=document.querySelector('.rk'),main=root&&root.querySelector('.rk-main');if(!main)return;
+    busy=true;
+    try{
+      var t=root.querySelector('[role=tab][aria-selected=true]'),S=state(t?txt(t):'');
+      main.querySelectorAll('.rk1-more').forEach(function(b){b.remove()});
+      var find=main.querySelector('#rk-f');
+      main.querySelectorAll('.rk-card>p.mut').forEach(function(p){if(txt(p).length>=90&&!p.querySelector('button,a,input')){p.classList.add('rk1-one');p.title=txt(p);p.setAttribute('role','button');p.tabIndex=0}});
+      main.querySelectorAll('.rk-row').forEach(function(r){
+        if(r.tagName==='LABEL')return;
+        if(r.querySelector(':scope>input[data-hc]'))r.classList.add('rk1-g');
+        else if(r.querySelector(':scope>label select'))r.classList.add('rk1-mv');
+        else if(r.querySelector(':scope>b')&&r.querySelector(':scope>.mut')){r.classList.add('rk1-pay');if(S.on&&S.on===txt(r.querySelector('.nm')))r.classList.add('rk1-on')}
+      });
+      // cards with a small title open one at a time (a lone one under a big card starts shut)
+      var kids=[].slice.call(main.children);
+      var cards=kids.filter(function(c){return c.classList.contains('rk-card')&&c.querySelector(':scope>h3')});
+      var big=kids.some(function(c){return c.classList.contains('rk-card')&&c.querySelector(':scope>h2')});
+      if(cards.length>=2||(cards.length===1&&big)){
+        var keys=cards.map(function(c){return txt(c.querySelector(':scope>h3 .rk1-tx')||c.querySelector(':scope>h3'))});
+        if(!S.user||(S.open&&keys.indexOf(S.open)<0)){var d=cards.length<2?-1:0;if(d===0&&cards[0].querySelector('textarea')&&cards[1])d=1;S.open=d<0?'':keys[d]}
+        cards.forEach(function(c,i){
+          var h=c.querySelector(':scope>h3'),on=keys[i]===S.open;bar(c,h,on,'data-rk1k',keys[i]);
+          var n=c.querySelectorAll(':scope>.rk-row').length;if(n>=2&&!h.querySelector('.rk1-n'))h.appendChild(el('span','rk1-n',String(n)));
+        });
+      }
+      // groups: a bar each, one open
+      var grps=kids.filter(function(c){return c.classList.contains('rk-grp')&&c.querySelector(':scope>h4')});
+      if(grps.length>=3){
+        var gk=grps.map(function(g){return txt(g.querySelector(':scope>h4').firstElementChild||g.querySelector(':scope>h4'))});
+        if(S.grp===null||(S.grp&&gk.indexOf(S.grp)<0))S.grp=gk[0];
+        grps.forEach(function(g,i){bar(g,g.querySelector(':scope>h4'),gk[i]===S.grp,'data-rk1g',gk[i])});
+      }
+      // long lists: 6 rows, then all
+      if(!(find&&find.value)){
+        [].forEach.call(main.querySelectorAll('.rk-card'),function(c,ci){
+          var rows=[].filter.call(c.children,function(r){return r.tagName==='DIV'&&r.classList.contains('rk-row')});
+          if(rows.length<9)return;
+          var key='rows'+ci,all=!!S.all[key];
+          rows.forEach(function(r,i){r.classList.toggle('rk1-hide',!all&&i>=6)});
+          var b=el('button','rk1-more',all?'Show first 6':'Show all '+rows.length);b.type='button';b.onclick=function(){S.all[key]=!S.all[key];run()};
+          rows[rows.length-1].insertAdjacentElement('afterend',b);
+        });
+      }
+    }catch(e){window.__rk1err=String(e&&e.stack||e)}
+    if(obs)obs.takeRecords();
+    busy=false;
+  }
+  obs=new MutationObserver(function(){run()});
+  obs.observe(document.documentElement,{childList:true,subtree:true});
+  function act(e){
+    var t=e.target;if(!t.closest)return;
+    var root=document.querySelector('.rk');if(!root||!root.contains(t))return;
+    var tab=root.querySelector('[role=tab][aria-selected=true]'),S=state(tab?txt(tab):'');
+    var one=t.closest('.rk1-one');if(one){one.classList.toggle('rk1-full');return}
+    var b=t.closest('[data-rk1k]');if(b){var k=b.getAttribute('data-rk1k');S.user=1;S.open=S.open===k?'':k;run();return}
+    var g=t.closest('[data-rk1g]');if(g){var k2=g.getAttribute('data-rk1g');S.grp=S.grp===k2?'':k2;run();return}
+    var row=t.closest('.rk1-pay');
+    if(row&&!t.closest('button,a,input,select')){var k3=txt(row.querySelector('.nm'));S.on=row.classList.toggle('rk1-on')?k3:'';return}
+  }
+  document.addEventListener('click',act);
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.rk1-bar,.rk1-one')){e.preventDefault();act(e)}});
+  run();
+})();
+</script>
