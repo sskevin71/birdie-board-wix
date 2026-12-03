@@ -113,6 +113,7 @@ table.pe2-pt tr.pe2-det b{font-weight:800}
 [data-pe2]>.wl-fxbar{flex-wrap:nowrap!important;gap:4px!important}
 [data-pe2]>.wl-fxbar>.wl-tog{flex:1 1 0;min-width:0;padding:4px 4px!important;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+@media (max-width:700px){[data-pe2]>[class$="-acts"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}[data-pe2]>[class$="-acts"]>:only-child,[data-pe2]>[class$="-acts"]>:not(button){grid-column:1/-1}[data-pe2]>[class$="-acts"]>button{min-width:0;width:auto!important;margin:0!important;padding-left:6px!important;padding-right:6px!important}}
 [data-pe2]>.wl-ahero{min-height:0!important;padding:10px 12px!important;gap:8px!important;margin:6px auto 8px!important}
 [data-pe2]>.wl-ahero .top svg{width:44px!important;height:44px!important}
 [data-pe2]>.wl-ahero .top b{font-size:20px!important}
@@ -242,14 +243,19 @@ table.pe2-pt tr.pe2-det b{font-weight:800}
       }
       if(h)titled.push([c,h]);
     });
-    if(titled.length<2){return}
+    var solo=false;
+    if(titled.length===1){ // one titled card beside a longer list (teams, groups, players): a bar, shut at first
+      var c1=titled[0][0],h1=c1.classList.contains('pe2-shut')?9999:c1.offsetHeight;
+      solo=!!S.acc||[].some.call(main.children,function(o){return o!==c1&&o.tagName==='DIV'&&!/^(banner|note|hero|ahero)$/.test(suf(o))&&(o.classList.contains('pe2-gen')||(isCard(o)&&o.offsetHeight>h1))});
+      if(solo&&!S.acc&&h1<120)solo=false}
+    if(titled.length<2&&!solo){return}
     if(!S.acc){
       titled.forEach(function(p){p[0].classList.remove('pe2-shut')});
       if(main.scrollHeight<=main.clientHeight+40)return;
       S.acc=true;
     }
     var keys=titled.map(function(p){return own(p[1])});
-    var shut0=first||titled.length>=7||!!main.querySelector(':scope>.pe2-gen')||[].some.call(main.children,function(c){return /^(strip|needs|glance|nums)$/.test(suf(c))});
+    var shut0=first||solo||titled.length>=7||!!main.querySelector(':scope>.pe2-gen')||[].some.call(main.children,function(c){return /^(strip|needs|glance|nums)$/.test(suf(c))});
     if(S.open===null)S.open=shut0?'':keys[0];
     if(S.open&&keys.indexOf(S.open)<0){ // a title that changed (a count in it): keep the same card open by its place
       S.open=S.openI!=null&&keys[S.openI]?keys[S.openI]:(shut0?'':keys[0])}
@@ -292,7 +298,7 @@ table.pe2-pt tr.pe2-det b{font-weight:800}
   function cls(c){return c.tagName+'.'+[].filter.call(c.classList,function(x){return x.indexOf('pe2-')!==0&&x!=='co'}).join('.')}
   function sumText(n){ // a short note of what a shut card holds: names and picked choices, not every option of a drop-down
     if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ').trim();
-    if(n.nodeType!==1||/^(BUTTON|LEGEND|svg|INPUT|TEXTAREA)$/.test(n.tagName))return '';
+    if(n.nodeType!==1||/^(BUTTON|LEGEND|LABEL|svg|INPUT|TEXTAREA)$/.test(n.tagName))return '';
     if(n.tagName==='SELECT'){var o=n.options[n.selectedIndex];return o&&o.value?txt(o):''}
     var parts=[];n.childNodes.forEach(function(c){var x=sumText(c);if(x)parts.push(x)});
     var block=/^(DIV|UL|OL|LI|P|FIELDSET|TR|TABLE|TBODY)$/.test(n.tagName);
