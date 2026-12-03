@@ -50,7 +50,7 @@ for (const w of [390, 1280]) {
   for (let i = 0; i < n; i++) {
     await page.locator('[role=tab]').nth(i).click(); await page.waitForTimeout(1000);
     const r = await page.evaluate(() => { const mn = document.querySelector('[class$="-main"]'); return { tab: document.querySelector('[role=tab][aria-selected=true]').innerText.trim().replace(/\n/g, ' '), s: +((mn.getBoundingClientRect().top + mn.scrollHeight) / innerHeight).toFixed(2), side: document.documentElement.scrollWidth > innerWidth + 1 || mn.scrollWidth > mn.clientWidth + 1, err: window.__pe2err || '' }; });
-    hs.push(r.tab + ' ' + r.s + (r.side ? ' SIDEWAYS' : '')); ok(!r.err, w + ' ' + r.tab + ' block error ' + r.err.split('\n')[0]); ok(!r.side || !isTrip, w + ' ' + r.tab + ' scrolls sideways'); ok(r.s <= LIMIT, w + ' ' + r.tab + ' is ' + r.s + ' screens');
+    hs.push(r.tab + ' ' + r.s + (r.side ? ' SIDEWAYS' : '')); ok(!r.err, w + ' ' + r.tab + ' block error ' + r.err.split('\n')[0]); ok(!r.side, w + ' ' + r.tab + ' scrolls sideways'); ok(r.s <= LIMIT, w + ' ' + r.tab + ' is ' + r.s + ' screens');
   }
   console.log('heights', w, hs.join(' | '));
   if (isTrip) {
