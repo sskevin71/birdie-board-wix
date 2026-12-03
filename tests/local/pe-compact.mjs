@@ -92,6 +92,53 @@ for (const w of [390, 1280]) {
     r = await page.evaluate(() => ({ sb: document.querySelectorAll('.pe2-acc:not(.pe2-shut) .pe2-sbar').length, open: document.querySelectorAll('.pe2-acc:not(.pe2-shut) .pe2-sbar[aria-expanded=true]').length }));
     ok(r.sb >= 2 && r.open === 1, w + ' Rounds: one round open ' + JSON.stringify(r));
   }
+  if (/willettApp/.test(app)) {
+    // Home: status chip + "+2 more", track caption; Bracket: one round at a time on a phone, 3 groups then all, a match still opens
+    await page.click('[role=tab]:has-text("Home")'); await page.waitForTimeout(800);
+    let r = await page.evaluate(() => ({ more: document.querySelector('.wl-ahero .chips').getAttribute('data-pe2more'), now: (document.querySelector('ol.wl-track').getAttribute('data-pe2now') || ''), ph: document.querySelector('.wl-find input').placeholder }));
+    ok(/^\+\d more$/.test(r.more) && /^Now: /.test(r.now) && r.ph, w + ' Willett home ' + JSON.stringify(r));
+    await page.click('[role=tab]:has-text("Bracket")'); await page.waitForTimeout(1000);
+    const bk = () => page.evaluate(() => ({ g: [...document.querySelectorAll('.pe2-bk>.wl-bk-g')].filter(x => x.offsetHeight).length, m: [...document.querySelectorAll('.pe2-bk .wl-bm')].filter(x => x.offsetHeight).length, h: Math.max(...[...document.querySelectorAll('.pe2-bk button.wl-bm')].filter(x => x.offsetHeight).map(x => x.offsetHeight)), side: (() => { const b = document.querySelector('.pe2-bk'); return b.scrollWidth - b.clientWidth; })(), more: (document.querySelector('.pe2-bk>.pe2-more') || {}).textContent }));
+    r = await bk();
+    ok(r.g === 3 && r.h <= 84 && /Show all 7/.test(r.more) && r.m === (w < 700 ? 6 : 9), w + ' bracket ' + JSON.stringify(r));
+    if (w < 700) {
+      ok(r.side <= 1, 'bracket does not scroll sideways on a phone');
+      await page.click('[data-pe2c="1"]'); await page.waitForTimeout(400); r = await bk();
+      ok(r.m === 3 && await page.evaluate(() => document.querySelector('[data-pe2c="1"]').getAttribute('aria-pressed') === 'true'), 'bracket Round 2 shows ' + JSON.stringify(r));
+      await page.click('[data-pe2c="0"]'); await page.waitForTimeout(400);
+    }
+    await page.click('.pe2-bk>.pe2-more'); await page.waitForTimeout(400); r = await bk();
+    ok(r.g === 7, w + ' bracket Show all ' + JSON.stringify(r));
+    const kids = await page.evaluate(() => document.body.querySelectorAll('*').length);
+    await page.click('.pe2-bk button.wl-bm >> nth=0'); await page.waitForTimeout(700);
+    ok(await page.evaluate(() => document.body.querySelectorAll('*').length) !== kids || await page.evaluate(() => !!document.querySelector('.wl-bm.on,.wl-bm[aria-pressed=true]')), w + ' a bracket match opens');
+    await page.reload(); await page.waitForTimeout(3000);
+    // Money: summary tiles, every card a bar (the print card too), all shut
+    await page.click('[role=tab]:has-text("Money")'); await page.waitForTimeout(1000);
+    r = await page.evaluate(() => ({ bars: [...document.querySelectorAll('.pe2-bar')].map(b => b.innerText.replace(/\n/g, ' ')), shut: document.querySelectorAll('.pe2-acc.pe2-shut').length }));
+    ok(r.bars.length >= 5 && r.shut === r.bars.length && r.bars.some(b => /Print results/.test(b)), w + ' Money bars ' + JSON.stringify(r));
+    await page.click('.pe2-bar:has-text("Print results")'); await page.waitForTimeout(400);
+    ok(await page.evaluate(() => [...document.querySelectorAll('.so-card button')].filter(b => b.offsetHeight).length >= 1), w + ' Print results opens');
+  }
+  if (/mgApp/.test(app)) {
+    // Board: the 11 flight buttons are a drop-down that presses them; Every match is a bar, shut at first
+    await page.click('[role=tab]:has-text("Board")'); await page.waitForTimeout(1000);
+    let r = await page.evaluate(() => ({ opts: document.querySelector('select.pe2-sel').options.length, chips: document.querySelector('.mg-chips').offsetHeight, bars: document.querySelectorAll('.pe2-bar').length, lb: document.querySelector('section.lb').offsetHeight, tail: document.querySelector('[data-pe2t]').getAttribute('aria-expanded') }));
+    ok(r.opts === 11 && r.chips === 0 && r.bars === 10 && r.lb === 0 && r.tail === 'false', w + ' MG board ' + JSON.stringify(r));
+    await page.selectOption('select.pe2-sel', '2'); await page.waitForTimeout(800);
+    r = await page.evaluate(() => ({ pressed: [...document.querySelectorAll('.mg-chips button')].findIndex(b => b.getAttribute('aria-pressed') === 'true'), sel: document.querySelector('select.pe2-sel').selectedIndex, cards: [...document.querySelectorAll('[class$="-main"]>.mg-card')].filter(c => c.offsetHeight).length }));
+    ok(r.pressed === 2 && r.sel === 2 && r.cards >= 1 && r.cards < 6, w + ' drop-down picks a flight ' + JSON.stringify(r));
+    await page.selectOption('select.pe2-sel', '0'); await page.waitForTimeout(800);
+    await page.click('[data-pe2t]'); await page.waitForTimeout(500);
+    ok(await page.evaluate(() => document.querySelector('section.lb').offsetHeight > 100), w + ' Every match opens');
+    // Flights: two parts, one showing; nothing of the shut part shows
+    await page.click('[role=tab]:has-text("Flights")'); await page.waitForTimeout(1000);
+    r = await page.evaluate(() => ({ bars: document.querySelectorAll('.pe2-mbar').length, chips: [...document.querySelectorAll('.mg-chips,.pe2-sel,.pe2-find')].filter(x => x.offsetHeight).length, cards: [...document.querySelectorAll('.pe2-acc')].filter(x => x.offsetHeight).length }));
+    ok(r.bars === 2 && r.chips === 0 && r.cards === 6, w + ' Flights part 1 ' + JSON.stringify(r));
+    await page.click('.pe2-mbar >> nth=1'); await page.waitForTimeout(500);
+    r = await page.evaluate(() => ({ cards: [...document.querySelectorAll('.pe2-acc')].filter(x => x.offsetHeight).length, row: document.querySelector('.mg-chips:not(.pe2-hc)').offsetHeight, cut: [...document.querySelectorAll('.mg-chips:not(.pe2-hc) button')].some(b => b.scrollWidth > b.clientWidth + 1), sel: document.querySelector('select.pe2-sel').offsetHeight, gen: [...document.querySelectorAll('.pe2-gen')].filter(x => x.offsetHeight).length }));
+    ok(r.cards === 0 && r.row > 0 && r.row <= 60 && !r.cut && r.sel >= 44 && r.gen === 6, w + ' Flights part 2 ' + JSON.stringify(r));
+  }
   ok(!errs.length, w + ' page errors ' + errs.join(' ; '));
   await browser.close();
 }
