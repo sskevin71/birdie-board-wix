@@ -38,6 +38,14 @@ var GROUPS = [
   { id: 'charity-one', title: 'Sample Charity Classic', sub: '', kind: 'group', role: 'admin', logoUrl: null, next: gev('ch1', 'Sample Charity Classic', 120) }
 ];
 var TEES = ['Black', 'Blue', 'White', 'Gold', 'Red'].map(function (t, i) { return { tee: t, yards: 7000 - i * 450, gender: i === 4 ? 'F' : 'M', rating: 74 - i * 1.6, slope: 138 - i * 6, par: 72, selected: i === 2, playingTo: 14 - i * 2 }; });
+// A charity scramble as the backend groupPage returns it in `charity` (shape: what Set up / edit event saves). All made up.
+var CH_LV = ['Title', 'Presenting', 'Eagle', 'Birdie', 'Par', 'Hole', 'Cart', 'Beverage', 'Lunch', 'In-kind'];
+var CHARITY = { logoUrl: '', courseId: 'c1', courseName: 'Sample Golf Club', location: 'Sampletown, TX', startType: 'Shotgun', startTime: '08:30', checkIn: '07:00', fieldTeams: 36, playerFee: 150, teamFee: 600,
+  signupOpens: iso(-20), deadline: iso(100), beneficiary: 'Sample Youth Fund', goal: 40000, payments: ['Check', 'Cash at check-in'],
+  tiers: CH_LV.map(function (l, i) { return { level: l, price: 5000 - i * 450, slots: i < 2 ? 1 : 4 + i }; }),
+  sponsors: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(function (i) { var l = i < 2 ? i : 2 + Math.floor((i - 2) / 3); return { level: CH_LV[l], company: 'Sample Sponsor ' + (i + 1), contact: 'Sample Contact ' + (i + 1), email: 'sponsor' + (i + 1) + '@example.invalid', phone: '555-02' + String(10 + i), amount: 5000 - l * 450, paid: i % 3 !== 1, logoUrl: '' }; }),
+  extras: [{ name: 'Mulligans', price: 20 }, { name: 'Raffle tickets', price: 10 }, { name: 'String', price: 10 }, { name: 'Putting contest', price: 5 }],
+  contests: [{ type: 'Closest to the pin', hole: 3, sponsor: 'Sample Sponsor 3' }, { type: 'Closest to the pin', hole: 8, sponsor: 'Sample Sponsor 4' }, { type: 'Long drive', hole: 5, sponsor: '' }, { type: 'Straightest drive', hole: 12, sponsor: 'Sample Sponsor 6' }, { type: 'Putting contest', hole: null, sponsor: '' }] };
 function GP(orgId) {
   var g = GROUPS.filter(function (x) { return x.id === orgId; })[0]; if (!g) throw new Error('Group not found.');
   var evs = [g.next].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return gev(g.next.id + '-p' + i, g.title + ' ' + (2027 - i), -365 * i); }));
@@ -50,7 +58,7 @@ function GP(orgId) {
     var rounds = { 1: [], 2: [] }; for (var i = 0; i < 8; i++) rounds[1].push({ no: i + 1, a: teams[i * 2].title, b: teams[i * 2 + 1].title, winner: i % 2 ? 'a' : 'b', result: '2 & 1', status: 'final', callOut: false, deadline: null });
     for (i = 0; i < 4; i++) rounds[2].push({ no: i + 1, a: teams[i * 4].title, b: teams[i * 4 + 2].title, winner: null, result: '', status: 'open', callOut: false, deadline: iso(20) });
     out.willett = { teams: teams, rounds: rounds };
-  } else if (g.id === 'charity-one') { out.org.kind = 'charity'; out.charity = { status: 'open', fee: 150, teamFee: 600, cap: 144, sponsors: [], contests: [], schedule: [] }; out.players = PPL.slice(); }
+  } else if (g.id === 'charity-one') { out.org.kind = 'charity'; out.charity = CHARITY; out.players = N(72); }
   else {
     out.trip = { members: PPL.map(function (n, i) { return { name: n, house: 'Sample House ' + (1 + Math.floor(i / 8)), room: 'Room ' + (1 + Math.floor((i % 8) / 2)), golfer: i % 6 !== 5, me: i === 0, owes: 900, paid: i % 3 ? 900 : 300 }; }),
       houses: HOUSES.map(function (h) { return { name: h.name, kind: h.kind, address: h.address, details: h.details, status: h.status }; }), places: HOME.barnettTrips[0].places };
@@ -78,6 +86,8 @@ var MOCK = {
   groupCourseSearch: [],
   groupAddEvent: function (org, ev) { window.__added = [org, ev]; return { eventId: 'new1' }; },
   groupPickRoommate: { ok: true },
+  groupSaveEvent: function (org, id, data) { window.__saved = [org, id, data]; return { ok: true }; },
+  groupUploadImage: { url: '' },
   ownerSites: [], ownerAuditList: [], ownerClient: { clients: [] }, ownerBoardCheck: { rows: [] }
 };
 // ---- The owner's Clients screens (bbs-clients; B128 pass of Dec 3). All made up. A test makes the signed-in person the
