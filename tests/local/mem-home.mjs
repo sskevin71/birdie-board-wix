@@ -11,7 +11,7 @@ for (const w of [390, 1280]) {
   await page.waitForTimeout(2200);
   const q = () => page.evaluate(() => { const app = document.getElementById('app'), vis = e => !!e && !!e.offsetParent, g = [...app.children].filter(c => c.classList.contains('grid')).pop();
     const tiles = g ? [...g.children].filter(vis) : [], bars = [...app.querySelectorAll('.h1-bar')], st = [...app.querySelectorAll('.h1-st')];
-    return { on: app.classList.contains('h1-on'), st: st.map(b => b.textContent.replace(/\s+/g, ' ').trim()).join('|'), bars: bars.map(b => b.getAttribute('data-h1k').replace(/\d+$/, '')).join(','), badges: bars.map(b => (b.querySelector('.bd') || {}).textContent || '').join('|'),
+    return { on: app.classList.contains('h1-on'), st: st.map(b => b.textContent.replace(/\s+/g, ' ').trim()).join('|'), bars: bars.map(b => b.getAttribute('data-h1k').split(':')[0]).join(','), badges: bars.map(b => (b.querySelector('.bd') || {}).textContent || '').join('|'),
       open: [...app.querySelectorAll('.h1-c')].filter(vis).map(c => c.getAttribute('data-h1')).join(','), exp: [...app.querySelectorAll('[data-h1k][aria-expanded="true"]')].length, tiles: tiles.length, cols: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0,
       more: vis(g && g.querySelector('.h1-more')), less: vis(g && g.querySelector('.h1-less')), chat: !!g && !!g.querySelector('#chatBtn') && /2 new/.test(g.querySelector('#chatBtn').textContent),
       small: [...tiles, ...bars, ...st].filter(e => [e, ...e.querySelectorAll('span,small')].some(x => x.offsetParent && !x.classList.contains('bbs-ti') && parseFloat(getComputedStyle(x).fontSize) < 16)).length, low: [...tiles, ...bars, ...st].filter(e => e.offsetHeight < 44).length, cut: tiles.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()).join(','),
@@ -31,12 +31,12 @@ for (const w of [390, 1280]) {
   ok(s.open === 'season' && s.exp === 1, w + ' My season tile opens its card; the handicap card shuts');
   await page.click('.h1-st[data-h1k="season"]'); await page.waitForTimeout(250); s = await q();
   ok(s.open === '', w + ' tapping the open tile shuts its card');
-  await page.click('.h1-bar[data-h1k="tee0"]'); await page.waitForTimeout(250); s = await q();
-  ok(s.open === 'tee0' && await page.evaluate(() => /Your group/.test(document.querySelector('.bbs-tee').textContent) && !!document.querySelector('.bbs-tee').offsetParent), w + ' tee time bar opens Where & when you play with the group');
-  await page.click('.h1-bar[data-h1k="ev1"]'); await page.waitForTimeout(250); s = await q();
-  ok(s.open === 'ev1', w + ' an event bar opens that event card; the tee card shuts');
+  await page.click('.h1-bar[data-h1k="tee:ev1"]'); await page.waitForTimeout(250); s = await q();
+  ok(s.open === 'tee:ev1' && await page.evaluate(() => /Your group/.test(document.querySelector('.bbs-tee').textContent) && !!document.querySelector('.bbs-tee').offsetParent), w + ' tee time bar opens Where & when you play with the group');
+  await page.click('.h1-bar[data-h1k="ev:ev2"]'); await page.waitForTimeout(250); s = await q();
+  ok(s.open === 'ev:ev2', w + ' an event bar opens that event card; the tee card shuts');
   await page.evaluate(() => { window.__calls.length = 0; });
-  await page.click('#app .h1-c[data-h1="ev1"] button.big >> text=Sign Up'); await page.waitForTimeout(700); s = await q();
+  await page.click('#app .h1-c[data-h1="ev:ev2"] button.big >> text=Sign Up'); await page.waitForTimeout(700); s = await q();
   ok(!s.on && await page.evaluate(() => window.__calls.includes('listSignups')), w + ' Sign Up inside the opened card still starts the sign-up; other screens are not compacted');
   await page.evaluate(() => window.go('home')); await page.waitForTimeout(1500); s = await q();
   ok(s.on && s.open === '' && s.bars === 'tee,ann,ev,ev,ev,club' && s.chat, w + ' back on home: bars and tiles are rebuilt, all shut');
