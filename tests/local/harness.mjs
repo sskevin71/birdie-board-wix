@@ -4,6 +4,7 @@
 //   node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/board.html   (app file -> HTML)
 //   node tests/local/board-compact.mjs /tmp/board.html                          (checks, PASS/FAIL)
 //   node tests/local/codec.mjs enc src/public/mgaBoardApp.js /tmp/board.html   (HTML -> app file)
+//   Client page app (Cox Classic, Barnett Classic, Willett 2-Man classic view, Le Triomphe): its own harness, see client-harness.mjs (codec2.mjs, cl-mocks.js, cl-compact.mjs).
 //   Members portal: same with src/public/membersApp.js and tests/local/mem-home.mjs (home), mem-lists.mjs (list screens) or mem-more.mjs (pairings, live board, account, rules, chat, ballot); sample data: mem-mocks.js.
 //   My Event Center: same with src/public/eventCenterApp.js and tests/local/ec-compact.mjs, ec-home.mjs, ec-forms.mjs, ec-clients.mjs (the owner's Clients screens) ec-charity.mjs (a charity event's Set up / edit event screen), ec-charity-page.mjs (a charity event's page), ec-contests.mjs (the Contests card) ec-top.mjs (the short top of a group page and the 2-Man match rows), ec-edit.mjs (the Edit event screen) or ec-trip.mjs (the Barnett Classic / Cox Classic trip panel and the Event day panel) (sample data: ec-mocks.js); signed out: ec-find.mjs (ec-out-mocks.js).
 // A mocks file may also define `var HOST = function(m, post){...}` to answer the page's other messages
