@@ -1613,8 +1613,19 @@ async function _organizerHome(gate, viewAs) {
             kurt: null,
             asOf: now
         };
-        if (gate.full) return out;
+        if (gate.full && !gate.sterlingOnly) return out;
         const mine = new Set(gate.orgIds);
+        if (gate.sterlingOnly) return Object.assign({}, out, {
+            boardOnly: true, // My Event Center draws only the Sterling tiles and the groups in myOrgs
+            myOrgs: gate.orgIds,
+            ryder: mine.has('bill-henry-ryder-cup') ? out.ryder : null,
+            willett: mine.has('willett-2man') ? out.willett : null,
+            barnett: mine.has('barnett-classic') ? out.barnett : null,
+            barnettTrips: mine.has('barnett-classic') ? out.barnettTrips : [],
+            cox: mine.has('cox-classic') ? out.cox : null,
+            groupAdmins: Object.fromEntries(Object.entries(out.groupAdmins).filter(([k]) => mine.has(k))),
+            capture: out.capture.filter(c => c.orgId === ORG || mine.has(c.orgId))
+        });
         return {
             me: out.me,
             limited: true,
@@ -1690,7 +1701,12 @@ async function applyPrizeImport() {
 }
 
 async function organizerGate() {
-    try { const me = await admin('boardInit'); return { me, full: true, orgIds: [] }; } catch (err) {
+    try { const me = await admin('boardInit');
+        // Dec 3 2026 (Kevin): a Sterling MGA board officer sees the Sterling MGA here, plus only the other groups whose admin list
+        // has his email. Only the platform owner sees every group. Before this every board officer saw every client's group.
+        if (_OWN_ROWS.has(me)) return { me, full: true, orgIds: [] };
+        const em = String(me.email || '').toLowerCase();
+        return { me, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(em), email: em }; } catch (err) {
         const wm = await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
         if (!wm) throw err;
         const email = String(wm.loginEmail || '').toLowerCase();
@@ -1701,7 +1717,12 @@ async function organizerGate() {
         return { me: { firstName: c.firstName || (wm.profile && wm.profile.nickname) || email.split('@')[0], lastName: c.lastName || '' }, full: false, orgIds, email };
     }
 }
-async function gateFor(orgId) { const g = await organizerGate(); if (!g.full && !g.orgIds.includes(orgId)) throw new Error('You are not an admin of this group.'); return g; }
+async function _adminOrgIds(email) {
+    if (!email) return [];
+    const orgs = await ALL(wixData.query('Organizations'));
+    return orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email)).map(o => o._id);
+}
+async function gateFor(orgId) { const g = await organizerGate(); if ((!g.full || g.sterlingOnly) && !g.orgIds.includes(orgId)) throw new Error('You are not an admin of this group.'); return g; }
 
 /* Group admins for organizer groups outside the MGA (Willett 2-Man, Barnett Classic, Cox Classic ...). admins: [{ name, email }].
    Sterling MGA admins are handled by Board roles (boardSaveRoles). Full-access officers or that group's own admins. */
@@ -1715,7 +1736,7 @@ export const organizerSaveGroupAdmins = webMethod(Permissions.SiteMember, async 
         const list = (Array.isArray(admins) ? admins : []).slice(0, 25).map(a => ({ name: String((a && a.name) || '').trim().slice(0, 80), email: String((a && a.email) || '').trim().toLowerCase().slice(0, 120) }))
             .filter(a => a.name && !seen.has((a.email || a.name).toLowerCase()) && seen.add((a.email || a.name).toLowerCase()));
         if (!list.length) throw new Error('A group needs at least one admin.');
-        if (!g.full && !list.some(a => a.email === g.email)) throw new Error('You can\'t remove yourself; ask another admin.');
+        if ((!g.full || g.sterlingOnly) && !list.some(a => a.email === g.email)) throw new Error('You can\'t remove yourself; ask another admin.');
         org.settings = { ...(org.settings || {}), adminList: list, admins: list.map(a => a.name) };
         await wixData.update('Organizations', org, SA);
         await auditIfOwner('Saved group admins', org._id, list.map(a => a.name).join(', '), viewingAs);
@@ -2529,7 +2550,7 @@ function _vaIdent(a) {
 async function _gateAs(as) {
     const rows = as.email ? await ALL(wixData.query('Members').eq('organizationId', ORG).eq('email', as.email)) : [];
     const m = rows.find(x => ['admin', 'board', 'owner'].includes(String(x.role || '').toLowerCase()));
-    if (m) return { me: m, full: true, orgIds: [] };
+    if (m) return { me: m, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(as.email), email: as.email }; // same as organizerGate: the owner is never viewed as
     const orgs = as.email ? await ALL(wixData.query('Organizations')) : [];
     const orgIds = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === as.email)).map(o => o._id);
     if (!orgIds.length) throw new Error('Board admins only.');
