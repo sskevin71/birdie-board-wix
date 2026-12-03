@@ -1,5 +1,6 @@
 // Checks the My Event Center bbs-aeform block (Add a golf event fits one screen) and bbs-rooms1 block
-// (trip Rooms card: Organizer tools bar, house bars with room counts, all houses shut to start) with sample data.
+// (trip Rooms card: Organizer tools bar, house bars with room counts, all houses shut to start) and bbs-mg1 block
+// (Make groups card: mix buttons in one row, drop-downs side by side) with sample data.
 // usage: node tests/local/ec-forms.mjs <ec.html made by codec.mjs dec src/public/eventCenterApp.js>
 import { open } from './harness.mjs';
 import path from 'path';
@@ -62,6 +63,19 @@ for (const w of [390, 1280]) {
   await page.click('#bbsRooms .rt-h >> nth=2'); await page.waitForTimeout(300); q = await r();
   ok(q.heads === 'false,false,true' && q.tiles === 4 && q.icon, w + ' Rooms: tap a house to see its 4 room tiles, bed icon in the corner');
   ok(await noSide(), w + ' Rooms: no sideways scroll');
+  // ---- Make groups card (bbs-mg1)
+  await page.click('#bbsTabs button[data-tb="groups"]'); await page.waitForTimeout(1100);
+  const m = () => page.evaluate(() => { const el = document.getElementById('bbsMG'), g = el.querySelector('.mg1-g'), d = g ? [...g.children] : [], ch = [...el.querySelectorAll('.mgchips .mgchip')];
+    return { n: d.length, open: d.filter(x => x.open).length, rows: new Set(d.map(x => Math.round(x.getBoundingClientRect().top))).size, chipRows: new Set(ch.map(x => Math.round(x.getBoundingClientRect().top))).size, chips: ch.length, ff: el.querySelectorAll('input,select,textarea').length, card: el.offsetHeight,
+      small: [...ch, ...d.map(x => x.querySelector('summary'))].filter(e => parseFloat(getComputedStyle(e).fontSize) < 16 || e.offsetHeight < 44).length, full: d.filter(x => x.open).every(x => x.offsetWidth > g.offsetWidth - 4) }; });
+  let k = await m();
+  ok(k.n === 5 && k.open === 0 && k.rows === (w < 700 ? 3 : 1) && k.chips === 3 && k.chipRows === 1, w + ' Make groups: 3 mix buttons in one row, 5 drop-downs in ' + k.rows + ' row(s)');
+  ok(k.ff === 58 && !k.small, w + ' Make groups: all 58 fields still there; 16 px text, 44 px taps');
+  ok(k.card <= (w < 700 ? 740 : 540), w + ' Make groups: card ' + k.card + ' px (was ' + (w < 700 ? '844' : '727') + ')');
+  await page.click('#bbsMG .mg1-g > details:nth-child(2) > summary'); await page.waitForTimeout(200);
+  await page.click('#bbsMG .mg1-g > details:nth-child(3) > summary'); await page.waitForTimeout(200); k = await m();
+  ok(k.open === 1 && k.full && await page.evaluate(() => document.querySelector('#bbsMG .mg1-g > details:nth-child(3)').open), w + ' Make groups: an opened drop-down takes the full width and the other one shuts');
+  ok(await noSide(), w + ' Make groups: no sideways scroll');
   ok(errs.filter(e => !/no mock/.test(e)).length === 0, w + ' no script errors ' + errs.join(' | '));
   await browser.close();
 }
