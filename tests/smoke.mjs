@@ -45,7 +45,7 @@ const PAGES = [
 // from this repo with the feature in it, not an older copy.
 const BLOCKS = {
   '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1'], // the GitHub copy of the member portal (page code points the embed at the loader)
-  '/dashboard': ['bbs-clients', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
+  '/dashboard': ['bbs-clients', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
   '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];

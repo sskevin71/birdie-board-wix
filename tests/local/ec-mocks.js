@@ -88,6 +88,7 @@ var MOCK = {
   groupPickRoommate: { ok: true },
   groupSaveEvent: function (org, id, data) { window.__saved = [org, id, data]; return { ok: true }; },
   groupUploadImage: { url: '' },
+  groupSaveContests: function (org, ev, list) { window.__ct = [org, ev, list]; return { contests: list }; },
   ownerSites: [], ownerAuditList: [], ownerClient: { clients: [] }, ownerBoardCheck: { rows: [] }
 };
 // ---- The owner's Clients screens (bbs-clients; B128 pass of Dec 3). All made up. A test makes the signed-in person the
