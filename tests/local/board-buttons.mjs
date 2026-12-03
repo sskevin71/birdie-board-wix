@@ -31,6 +31,7 @@ for (const w of [390, 1280]) {
     total += await page.evaluate(() => [...document.querySelectorAll('button,.btn')].filter(b => b.offsetParent).length);
     for (const x of await page.evaluate(scan)) all.push(t + ': ' + x);
     if (t === "go('home')") {
+      await page.evaluate(() => { const m = document.querySelector('#app .qa .td1-more'); if (m && m.offsetParent) m.click(); }); await page.waitForTimeout(200); // bbs-td1: on a phone 8 tiles show until More is tapped
       const ic = await page.evaluate(() => [...document.querySelectorAll('#app .qa .btn.big')].map(b => { const i = b.querySelector('.bb-ic.bbpro'); if (!i) return 'none'; const c = getComputedStyle(i); return [i.offsetWidth, i.offsetHeight, c.boxShadow, c.backgroundColor, c.color, c.borderTopLeftRadius].join('|'); }));
       ok(ic.length === 13 && new Set(ic).size === 1 && ic[0] !== 'none', w + ' Today: 13 tiles, each with an icon in the same frame (' + new Set(ic).size + ' kinds)');
       const fills = await page.evaluate(() => [...document.querySelectorAll('#app .qa .btn.big')].map(b => getComputedStyle(b).backgroundColor + getComputedStyle(b).borderTopColor));

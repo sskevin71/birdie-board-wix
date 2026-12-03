@@ -1,0 +1,112 @@
+<style id="bbs-td1-css">
+/* /board Today, compact (B128, Dec 3 2026): short greeting, the P&L notice and "Sent for this event" are bars, Find and Quick searches share a line,
+   the event facts are two lines, and on a phone 8 tiles show with a "More" tile. Screen only: nothing is removed from the page. */
+#app > h2.td1-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .bb-hello.td1{padding:6px 12px;gap:10px;margin:0 0 8px;align-items:center}
+#app .bb-hello.td1 .bb-big{font-size:26px;line-height:1}
+#app .bb-hello.td1 > div{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0;flex:1}
+#app .bb-hello.td1 > div > br{display:none}
+#app .bb-hello.td1 > div > b{font-size:17px;flex:1 1 100%}
+#app .bb-hello.td1 > div > span{font-size:16px;flex:1 1 100%}
+@media(min-width:701px){#app .bb-hello.td1 > div > b,#app .bb-hello.td1 > div > span{flex:0 1 auto}}
+#app .bb-hello.td1 > div b{font-size:inherit !important}
+#app .bb-hello.td1 .bb-myrole{font-size:16px !important;margin:0 !important;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#app .bb-hello.td1 .bb-myrole.td1-open{white-space:normal;flex-basis:100%}
+#app .bb-hello.td1 > div > div:last-child{flex:none}
+#app .bb-hello.td1 .bb-open{display:inline-block;padding:6px 12px;font-size:16px}
+#app .td1-c{padding:0 !important;margin:0 0 8px !important;display:block !important;overflow:hidden}
+#app .td1-c > .td1-t{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:6px 12px;font-size:16px;font-weight:700;cursor:pointer;line-height:1.2}
+#app .td1-c > .td1-t > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .td1-c > .td1-t:after{content:'▾';color:#C9A86A;flex:none;font-size:18px}
+#app .td1-c.td1-on > .td1-t:after{content:'▴'}
+#app .td1-c.td1-on > .td1-t > span{white-space:normal}
+#app .td1-c:not(.td1-on) > :not(.td1-t){display:none !important}
+#app .td1-c.td1-on > :not(.td1-t){margin-left:12px;margin-right:12px}
+#app .td1-c.td1-on{padding-bottom:10px !important}
+#app .card.findbar.td1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 8px;margin:0 0 8px;align-items:stretch}
+#app .card.findbar.td1 > .row{grid-column:1;grid-row:1;margin:0;flex-wrap:nowrap;gap:6px}
+#app .card.findbar.td1 > .row input{min-width:0;margin:0;font-size:16px;min-height:48px}
+#app .card.findbar.td1 > .row .btn{margin:0;min-height:48px !important;padding:6px 12px !important}
+#app .card.findbar.td1 > .bbs-qtoggle{grid-column:2;grid-row:1;width:auto;min-width:56px;min-height:48px !important;margin:0;padding:2px 8px !important;justify-content:center;gap:2px}
+#app .card.findbar.td1 > .bbs-qtoggle > span:first-child{font-size:0}
+#app .card.findbar.td1 > .bbs-qtoggle > span:first-child:before{content:'⚡';font-size:20px}
+#app .card.findbar.td1 > .bbs-qtoggle .bbs-arr{font-size:16px;line-height:1}
+#app .card.findbar.td1 > .chips,#app .card.findbar.td1 > #found{grid-column:1 / -1}
+#app .card.findbar.td1 > #found:empty{display:none}
+#app label.bbs-evlabel.td1-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#app select.bbs-evsel.td1{margin:0 0 6px;min-height:48px;font-size:16px}
+#app .card.bbs-evinfo.td1{padding:8px 12px !important;margin:0 0 8px;font-size:16px;line-height:1.3}
+#app .card.bbs-evinfo.td1 > div{margin-top:0 !important}
+#app .card.bbs-evinfo.td1 > div,#app .card.bbs-evinfo.td1 > div:not(.row) *{font-size:16px}
+#app .card.bbs-evinfo.td1 > div.td1-in{display:inline}
+#app .card.bbs-evinfo.td1 > b{font-size:18px}
+#app .card.bbs-evinfo.td1 > div.td1-in:first-of-type:before{content:'\A';white-space:pre}
+#app .card.bbs-evinfo.td1 > div.td1-in + div.td1-in:before{content:' · '}
+#app .card.bbs-evinfo.td1 > div.td1-ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#app .card.bbs-evinfo.td1 > div.td1-ln.td1-open{white-space:normal}
+#app .card.bbs-evinfo.td1 > div.row:empty{display:none}
+#app .card.bbs-evinfo.td1 > div.row{margin-top:6px !important}
+#app .qa.td1{margin:0 0 8px}
+#app .qa.td1 .td1-more{display:none}
+@media screen and (min-width:1000px){#app .qa.td1{grid-template-columns:repeat(7,minmax(0,1fr)) !important}}
+@media screen and (max-width:700px){
+ /* the drop-down right above already shows the event's name and date */
+ #app .card.bbs-evinfo.td1 > b,#app .card.bbs-evinfo.td1 > .td1-dt{display:none}
+ #app .card.bbs-evinfo.td1 > div.td1-in:first-of-type:before{content:''}
+ #app .qa.td1:not(.td1-all) > .btn.td1-x{display:none !important}
+ #app .qa.td1 > .btn.big{padding:8px 4px !important;gap:4px !important}
+ #app .qa.td1:not(.td1-all) .td1-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px;margin:0;padding:10px 4px;font-size:16px;line-height:1.15;border-radius:12px;text-align:center}
+ #app .qa.td1 .td1-more b{font-size:24px;line-height:1;font-weight:400}
+}
+@media print{#app .td1-c:not(.td1-on) > :not(.td1-t){display:block !important}#app .td1-c > .td1-t:after{content:''}}
+</style>
+<script id="bbs-td1">
+(function(){
+ if(typeof R==='undefined'||!R.home||window.__bbsTd1)return;window.__bbsTd1=1;
+ var ST={on:{},all:false},SHOW=8,busy=false;
+ function key(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.currentTarget.click()}}
+ function tap(el,fn){el.setAttribute('role','button');el.setAttribute('tabindex','0');el.addEventListener('click',fn);el.addEventListener('keydown',key)}
+ /* one line that opens to read all of it */
+ function line(el){if(!el||el.__td1)return;el.__td1=1;el.setAttribute('aria-expanded','false');el.title=el.textContent.replace(/\s+/g,' ').trim();
+  tap(el,function(){var o=el.classList.toggle('td1-open');el.setAttribute('aria-expanded',o?'true':'false')})}
+ /* a card that is a bar until it is tapped; the choice is kept while the page is open */
+ function bar(card,k,label){if(!card||card.classList.contains('td1-c'))return;card.classList.add('td1-c');
+  var t=document.createElement('div');t.className='td1-t';t.innerHTML='<span></span>';t.firstChild.textContent=label;
+  var set=function(){var o=!!ST.on[k];card.classList.toggle('td1-on',o);t.setAttribute('aria-expanded',o?'true':'false')};
+  tap(t,function(){ST.on[k]=!ST.on[k];set()});card.insertBefore(t,card.firstChild);set()}
+ function run(){
+  if(busy)return;var app=document.getElementById('app');if(!app||typeof S==='undefined'||S.cur!=='home')return;
+  var h2=app.querySelector(':scope > h2');if(!h2||h2.textContent.trim()!=='Today')return;
+  busy=true;
+  try{
+   h2.classList.add('td1-h');
+   var he=app.querySelector(':scope > .bb-hello');if(he){he.classList.add('td1');line(he.querySelector('.bb-myrole'))}
+   var pn=document.getElementById('bb_pnl_notice');
+   if(pn&&pn.parentNode===app&&!pn.classList.contains('td1-c')){var pb=pn.querySelector('b');var lab=(pb?pb.textContent:'New P&L').replace(/\s+/g,' ').trim();bar(pn,'pnl','💵 '+lab)}
+   var fb=app.querySelector(':scope > .card.findbar');
+   if(fb){fb.classList.add('td1');var q=fb.querySelector(':scope > .bbs-qtoggle');if(q&&!q.getAttribute('aria-label'))q.setAttribute('aria-label','Quick searches')}
+   var lb=app.querySelector(':scope > label.bbs-evlabel'),sel=document.getElementById('evSel');
+   if(lb&&sel&&sel.parentNode===app){lb.classList.add('td1-h');sel.classList.add('td1');if(!sel.getAttribute('aria-label'))sel.setAttribute('aria-label','Event')}
+   var inf=app.querySelector(':scope > .card.bbs-evinfo');
+   if(inf&&!inf.classList.contains('td1')){inf.classList.add('td1');var fb0=inf.firstElementChild,tn=fb0&&fb0.tagName==='B'?fb0.nextSibling:null;if(tn&&tn.nodeType===3&&tn.textContent.trim()){var sp=document.createElement('span');sp.className='td1-dt';sp.textContent=tn.textContent;inf.replaceChild(sp,tn)}var ds=[].filter.call(inf.children,function(c){return c.tagName==='DIV'&&!c.classList.contains('row')});
+    /* the count line and the Pairings line share a line; a longer last line (results, skins, cards in) is one line, tap to read */
+    if(ds.length>=3){ds[0].classList.add('td1-in');ds[1].classList.add('td1-in');for(var i=2;i<ds.length;i++){ds[i].classList.add('td1-ln');line(ds[i])}}}
+   var qa=app.querySelector(':scope > .qa');
+   if(qa&&!qa.classList.contains('td1')){var ts=qa.querySelectorAll(':scope > .btn.big');
+    if(ts.length>SHOW+1){qa.classList.add('td1');for(var j=SHOW;j<ts.length;j++)ts[j].classList.add('td1-x');
+     var m=document.createElement('button');m.type='button';m.className='btn alt td1-more';m.innerHTML='<b aria-hidden="true">⋯</b>More ('+(ts.length-SHOW)+')';
+     m.onclick=function(){ST.all=true;qa.classList.add('td1-all')};qa.appendChild(m);if(ST.all)qa.classList.add('td1-all')}}
+   [].forEach.call(app.querySelectorAll(':scope > .card'),function(c){if(c.classList.contains('td1-c'))return;var b=c.firstElementChild;
+    if(b&&b.tagName==='B'&&b.textContent.trim()==='Sent for this event'){var n=[].filter.call(c.children,function(x){return x.tagName==='DIV'&&/border-bottom/.test(x.getAttribute('style')||'')}).length;
+     b.style.display='none';bar(c,'sent','Sent for this event'+(n?' ('+n+')':''))}});
+  }catch(e){}
+  busy=false}
+ function keep(w,o){try{for(var k in o)w[k]=o[k]}catch(e){}return w}
+ var _h=R.home;
+ R.home=async function(){var r=await _h.apply(this,arguments);try{run()}catch(e){}return r};
+ keep(R.home,_h);
+ /* other blocks add to Today after it is drawn (the P&L notice, Quick searches): look again when the screen changes */
+ var tm=null;try{new MutationObserver(function(){if(tm)return;tm=setTimeout(function(){tm=null;run()},80)}).observe(document.getElementById('app'),{childList:true,subtree:true})}catch(e){}
+ try{run()}catch(e){}
+})();
+</script>
