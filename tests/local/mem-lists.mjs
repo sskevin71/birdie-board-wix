@@ -91,7 +91,11 @@ for (const w of [390, 1280]) {
   await page.click('h3.bbs-cx-sec >> nth=2'); await page.waitForTimeout(250); r = await rq(); ok(r.seg === 1 && r.g === 0 && r.n === 1 && await page.evaluate(() => /Flight 3/.test(document.querySelector('h3.bbs-cx-sec[aria-expanded="true"]').textContent)), w + ' event results: another flight opens on Net as well');
   await page.click('h3.r2-bar'); await page.waitForTimeout(200); r = await rq(); ok(r.barOpen === 'true' && r.sideRows === 7, w + ' event results: the bar opens the closest-to-the-pin and skins table');
   await page.emulateMedia({ media: 'print' }); r = await rq(); ok(r.g === 4 && r.n === 4 && r.seg === 0, w + ' event results: a printed page shows every gross and net table'); await page.emulateMedia({ media: 'screen' });
-  await go('calendar', '2027-3'); s = await q(); fits(s, 1.9, '2.1', 'calendar');
+  await go('calendar', '2027-3'); s = await q(); fits(s, 1.65, '2.1', 'calendar');
+  const cal = await page.evaluate(() => { const c = document.querySelector('.cal'), ev = [...c.querySelectorAll('a.ev')]; return { h: c.offsetHeight, cells: [...c.children].filter(d => !d.classList.contains('hd')).every(d => d.offsetHeight >= 44 && d.offsetHeight <= 52), ev: ev.length, tent: ev.filter(a => a.classList.contains('tent')).length, cover: ev.every(a => a.offsetWidth >= 40 && a.offsetHeight >= 44), day: parseFloat(getComputedStyle(c.querySelector('div:not(.hd) b')).fontSize) }; });
+  ok(cal.h <= 320 && cal.cells && cal.ev === 3 && cal.tent === 1 && cal.cover && cal.day >= 16, w + ' calendar: short day boxes (grid ' + cal.h + ' px, was ' + (phone ? 520 : 480) + '); the 3 event days show a dot and the whole box is the link');
+  await page.click('.cal a.ev:not(.tent) >> nth=0'); await page.waitForTimeout(900);
+  ok(await page.evaluate(() => /Event Details/.test(document.querySelector('#app h2').textContent) && /Event 4\.1/.test(document.getElementById('app').textContent)), w + ' calendar: tapping a day with an event opens Event Details');
   await go('home'); await page.waitForTimeout(600); s = await q();
   ok(!s.top && s.barShown && /All 2027 events/.test(s.barText), w + ' back on home: the bar is full width again');
   ok(errs.length === 0, w + ' no script errors ' + errs.join(' | '));
