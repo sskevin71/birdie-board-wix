@@ -5,7 +5,7 @@
 //   node tests/local/board-compact.mjs /tmp/board.html                          (checks, PASS/FAIL)
 //   node tests/local/codec.mjs enc src/public/mgaBoardApp.js /tmp/board.html   (HTML -> app file)
 //   Members portal: same with src/public/membersApp.js and tests/local/mem-home.mjs (home), mem-lists.mjs (list screens) or mem-more.mjs (pairings, live board, account, rules, chat, ballot); sample data: mem-mocks.js.
-//   My Event Center: same with src/public/eventCenterApp.js and tests/local/ec-compact.mjs, ec-home.mjs, ec-forms.mjs, ec-clients.mjs (the owner's Clients screens) ec-charity.mjs (a charity event's Set up / edit event screen), ec-charity-page.mjs (a charity event's page), ec-contests.mjs (the Contests card) or ec-top.mjs (the short top of a group page and the 2-Man match rows) (sample data: ec-mocks.js); signed out: ec-find.mjs (ec-out-mocks.js).
+//   My Event Center: same with src/public/eventCenterApp.js and tests/local/ec-compact.mjs, ec-home.mjs, ec-forms.mjs, ec-clients.mjs (the owner's Clients screens) ec-charity.mjs (a charity event's Set up / edit event screen), ec-charity-page.mjs (a charity event's page), ec-contests.mjs (the Contests card) ec-top.mjs (the short top of a group page and the 2-Man match rows) or ec-edit.mjs (the Edit event screen) (sample data: ec-mocks.js); signed out: ec-find.mjs (ec-out-mocks.js).
 // A mocks file may also define `var HOST = function(m, post){...}` to answer the page's other messages
 // (My Event Center gets its home data as a `data` message: see ec-mocks.js).
 // Needs Playwright (NODE_PATH or a local install). Calls with no mock answer with an error and
