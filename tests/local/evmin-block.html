@@ -1,0 +1,326 @@
+<style id="bbs-evmin-css">
+.em-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.em-top h2{margin:0;flex:1 1 220px}
+.em-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.em-seg button{min-height:52px;border-radius:12px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font:inherit;font-size:16px;font-weight:800;cursor:pointer;padding:6px 4px}
+.em-seg button.on{background:#0B1F33;color:#F8F6EF;border-color:#C9A86A}
+.em-sec{border:1px solid #d9d2c0;border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
+.em-sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0B1F33;color:#F8F6EF;font-weight:800;font-size:17px;min-height:48px}
+.em-sec>summary::-webkit-details-marker{display:none}
+.em-sec>summary .n{flex:1}
+.em-sec>summary .c{background:#C9A86A;color:#0B1F33;border-radius:999px;padding:3px 10px;font-size:14px;white-space:nowrap}
+.em-sec>summary .c.all{background:#2E7D4F;color:#fff}
+.em-it{padding:10px 14px;border-top:1px solid #eee7d6}
+.em-it.sub{padding-left:44px;background:#fbfaf5}
+.em-it label{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.35;cursor:pointer;margin:0}
+.em-it input[type=checkbox]{width:28px;height:28px;flex:none;margin-top:1px;accent-color:#0B1F33}
+.em-it.done .tx{color:#5d6b79;text-decoration:line-through}
+.em-it .who{display:block;font-size:14px;color:#5d6b79;margin-top:2px;text-decoration:none}
+.em-it textarea{width:100%;margin-top:8px;min-height:44px;font:inherit;font-size:16px;border:1px solid #c9c2b0;border-radius:10px;padding:8px 10px;box-sizing:border-box;resize:vertical}
+.em-it .cm{display:inline-block;margin-top:6px;min-height:44px;border:1px solid #0B1F33;background:#F8F6EF;color:#0B1F33;border-radius:10px;padding:6px 12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.em-it .sv{font-size:14px;color:#2E7D4F;margin-left:8px}
+.em-tb{overflow-x:auto;padding:8px 14px;border-top:1px solid #eee7d6}
+.em-tb table{font-size:15px;border-collapse:collapse;width:100%}
+.em-tb td{border:1px solid #e3dccb;padding:5px 7px;vertical-align:top}
+.em-tb tr:first-child td{font-weight:800;background:#F8F6EF}
+.em-drop{border:2px dashed #C9A86A;border-radius:14px;padding:16px;text-align:center;background:#fffdf6;font-size:17px}
+.em-drop.over{background:#f3ead2}
+.em-pre{white-space:pre-wrap;font:inherit;font-size:16px;background:#fff;border:1px solid #d9d2c0;border-radius:12px;padding:12px;margin:8px 0}
+.em-yr{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid #d9d2c0;border-radius:12px;padding:10px 12px;margin:6px 0;background:#fff;font-size:16px}
+.em-evbtn{display:block;width:100%;margin:-4px 0 8px;min-height:44px;border-radius:0 0 14px 14px;border:2px solid #C9A86A;border-top:0;background:#0B1F33;color:#F8F6EF;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.em-hit{font-size:15px;color:#3c4a57;margin:2px 0 0}
+@media print{.em-seg,.em-it textarea,.em-it .cm,.em-drop{display:none !important}}
+</style>
+<script id="bbs-evmin">
+/* Meeting minutes under each event (Kevin's order 2, Dec 3 2026).
+   Every Sterling MGA event has a meeting page (go('evmin', eventId)) with three parts:
+   - Pre-meeting agenda: drop a Word / text file or paste the agenda. It is read into the document's own sections
+     (1, 2, 3 …), items (a, b, c …) and sub-items (i, ii …); tables are kept. Each item has a tick box and a comment
+     that save as they are used, with who and when.
+   - Meeting recording: the page's own "Record the meeting" box types what is said into the transcript; a recording
+     file (up to 12 MB) or a link can be kept with it.
+   - Final minutes: the agenda with each item's result and comment plus the action items, saved into the same
+     minutes record so the Approve / Email to the board buttons on the Minutes tab work as before.
+   Minutes are kept under the event, and the same event's meetings from other years are listed under it.
+   The Minutes tab gets a search box over every year. Server: backend boardEventMinutes, boardAgendaSave,
+   boardAgendaItem, boardAgendaFile, boardMeetingSave, boardMeetingFinal, boardMinutesSearch. */
+(function(){
+if(window.__bbsEvMin)return;window.__bbsEvMin=1;
+if(typeof R==='undefined'||typeof call!=='function'||typeof go!=='function')return;
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var M={ev:null,d:null,cur:null,tab:'agenda',parsed:null,file:null,open:{}};
+function dt(d){try{return new Date(d&&d.$date?d.$date:d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'America/Chicago'})}catch(e){return ''}}
+function tm(d){try{return new Date(d&&d.$date?d.$date:d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'})}catch(e){return ''}}
+function dIso(d){try{return new Date(d&&d.$date?d.$date:d).toLocaleDateString('en-CA',{timeZone:'America/Chicago'})}catch(e){return ''}}
+function note(t,err){var b=document.getElementById('emMsg');if(b)b.innerHTML=t?'<div class="msg '+(err?'err':'ok')+'">'+E(t)+'</div>':''}
+function rid(){return 'i'+Math.random().toString(36).slice(2,9)}
+var ROM=['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv','xv'];
+
+/* ---------- reading an agenda ---------- */
+async function unzipOne(buf,want){
+  var u=new Uint8Array(buf),dv=new DataView(buf),i=u.length-22;
+  while(i>=0&&dv.getUint32(i,true)!==0x06054b50)i--;
+  if(i<0)throw new Error('That does not look like a Word (.docx) file.');
+  var n=dv.getUint16(i+10,true),off=dv.getUint32(i+16,true),td=new TextDecoder();
+  for(var k=0;k<n;k++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    var method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+    var name=td.decode(u.subarray(off+46,off+46+nl));
+    if(name===want){
+      var start=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true),data=u.subarray(start,start+csize);
+      if(method===0)return td.decode(data);
+      if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot open Word files here. Paste the agenda text instead.');
+      return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    off+=46+nl+xl+cl;
+  }
+  throw new Error('That Word file has no text in it.');
+}
+function kids(el,name){var o=[];for(var c=el.firstElementChild;c;c=c.nextElementSibling)if(c.localName===name)o.push(c);return o}
+function ptext(p){var s='';var w=p.getElementsByTagName('*');for(var i=0;i<w.length;i++){var ln=w[i].localName;if(ln==='t')s+=w[i].textContent;else if(ln==='tab')s+=' ';else if(ln==='br')s+=' '}return s.replace(/\s+/g,' ').trim()}
+function plevel(p){var pr=kids(p,'pPr')[0];if(!pr)return -1;var np=kids(pr,'numPr')[0];if(!np)return -1;var il=kids(np,'ilvl')[0];var v=il?(il.getAttribute('w:val')||il.getAttribute('val')):'0';return Math.max(0,Math.min(2,parseInt(v,10)||0))}
+function builder(){
+  var A={title:'',sections:[]},sec=null,item=null,head=[];
+  return {
+    head:function(t){head.push(t)},
+    section:function(t,numbered){sec={no:numbered?String(A.sections.filter(function(s){return s.no}).length+1):'',title:t,items:[],tables:[]};A.sections.push(sec);item=null},
+    item:function(t){if(!sec)this.section('Agenda',false);item={id:rid(),no:String.fromCharCode(97+(sec.items.length%26)),text:t,owner:'',done:false,comment:'',sub:[]};sec.items.push(item)},
+    sub:function(t){if(!item){this.item(t);return}item.sub.push({id:rid(),no:ROM[item.sub.length]||String(item.sub.length+1),text:t,owner:'',done:false,comment:''})},
+    table:function(rows){rows=rows.filter(function(r){return r.some(function(c){return c})});if(!rows.length)return;var title='';if(rows[0].filter(function(c){return c}).length===1){title=rows[0].filter(function(c){return c})[0];rows=rows.slice(1)}
+      if(!sec)this.section(title||'Table',false);else if(title&&sec.items.length===0&&!sec.no&&sec.title!==title&&sec.tables.length){this.section(title,false)}
+      sec.tables.push({title:title,rows:rows})},
+    has:function(){return !!sec},
+    done:function(){A.title=head.slice(0,4).join(' · ');A.sections=A.sections.filter(function(s){return s.title||s.items.length||s.tables.length});return A}
+  };
+}
+function fromDocx(xml){
+  var doc=new DOMParser().parseFromString(xml,'application/xml');
+  var body=doc.getElementsByTagName('*');var b=null;for(var i=0;i<body.length;i++)if(body[i].localName==='body'){b=body[i];break}
+  if(!b)throw new Error('That Word file could not be read. Paste the agenda text instead.');
+  var B=builder();
+  for(var c=b.firstElementChild;c;c=c.nextElementSibling){
+    if(c.localName==='p'){var t=ptext(c);if(!t)continue;var lv=plevel(c);
+      if(lv===0)B.section(t,true);else if(lv===1)B.item(t);else if(lv===2)B.sub(t);
+      else if(!B.has())B.head(t);else B.section(t,false);}
+    else if(c.localName==='tbl'){var rows=[];var trs=c.getElementsByTagName('*');for(var j=0;j<trs.length;j++)if(trs[j].localName==='tr'&&trs[j].parentNode===c){var cells=kids(trs[j],'tc').map(function(tc){return kids(tc,'p').map(ptext).filter(Boolean).join(' ')});rows.push(cells)}
+      B.table(rows)}
+  }
+  return B.done();
+}
+function fromText(txt){
+  var B=builder(),lines=String(txt||'').replace(/\r/g,'').split('\n'),lastLetter='';
+  lines.forEach(function(raw){
+    var l=raw.replace(/\t/g,'    '),t=l.trim();if(!t)return;
+    var ind=l.length-l.replace(/^\s+/,'').length,m;
+    if((m=t.match(/^(\d{1,2})[.)]\s+(.+)$/))){B.section(m[2],true);lastLetter='';return}
+    if((m=t.match(/^([ivx]{1,5})[.)]\s+(.+)$/i))&&B.has()&&lastLetter&&!(m[1].length===1&&m[1].toLowerCase()===String.fromCharCode(lastLetter.charCodeAt(0)+1))){B.sub(m[2]);return}
+    if((m=t.match(/^([a-z])[.)]\s+(.+)$/i))){B.item(m[2]);lastLetter=m[1].toLowerCase();return}
+    if((m=t.match(/^[-*•◦]\s+(.+)$/))){if(ind>=4&&lastLetter)B.sub(m[1]);else{B.item(m[1]);lastLetter='a'}return}
+    if(!B.has()&&!/:$/.test(t)&&lines.filter(function(x){return /^\s*\d{1,2}[.)]\s+/.test(x)}).length){B.head(t);return}
+    if(ind>=2&&B.has()){B.item(t);lastLetter='a'}else{B.section(t.replace(/:$/,''),false);lastLetter=''}
+  });
+  return B.done();
+}
+function countA(a){var n=0;(a.sections||[]).forEach(function(s){(s.items||[]).forEach(function(i){n+=1+(i.sub||[]).length})});return n}
+function readFile(f){
+  var name=f.name||'file',low=name.toLowerCase();
+  return new Promise(function(res,rej){
+    var r=new FileReader();r.onerror=function(){rej(new Error('That file could not be read.'))};
+    if(/\.docx$/.test(low)){r.onload=function(){unzipOne(r.result,'word/document.xml').then(function(x){res(fromDocx(x))}).catch(rej)};r.readAsArrayBuffer(f)}
+    else if(/\.(txt|md|csv)$/.test(low)||/^text\//.test(f.type||'')){r.onload=function(){try{res(fromText(String(r.result)))}catch(e){rej(e)}};r.readAsText(f)}
+    else rej(new Error('That kind of file is kept with the meeting but cannot be read into items. Paste the agenda text in the box as well.'));
+  });
+}
+function b64(f){return new Promise(function(res,rej){var r=new FileReader();r.onerror=function(){rej(new Error('That file could not be read.'))};r.onload=function(){res(String(r.result).split(',')[1]||'')};r.readAsDataURL(f)})}
+function mimeOf(f){if(f.type)return f.type;var n=(f.name||'').toLowerCase();if(/\.docx$/.test(n))return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';if(/\.doc$/.test(n))return 'application/msword';if(/\.pdf$/.test(n))return 'application/pdf';if(/\.txt$/.test(n))return 'text/plain';if(/\.(m4a|mp4a)$/.test(n))return 'audio/mp4';if(/\.mp3$/.test(n))return 'audio/mpeg';if(/\.wav$/.test(n))return 'audio/wav';return 'application/octet-stream'}
+
+/* ---------- drawing ---------- */
+function secCount(s){var n=0,d=0;(s.items||[]).forEach(function(i){n++;if(i.done)d++;(i.sub||[]).forEach(function(u){n++;if(u.done)d++})});return [d,n]}
+function itemHtml(i,sub){
+  return '<div class="em-it'+(sub?' sub':'')+(i.done?' done':'')+'" data-em-item="'+E(i.id)+'">'
+   +'<label><input type="checkbox" data-em-tick="'+E(i.id)+'"'+(i.done?' checked':'')+' aria-label="Covered: '+E(i.text)+'"><span><span class="tx">'+(i.no?'<b>'+E(i.no)+'.</b> ':'')+E(i.text)+'</span>'
+   +(i.owner?' <span class="muted">— '+E(i.owner)+'</span>':'')
+   +'<span class="who" data-em-who>'+(i.done&&i.doneBy?'✔ '+E(i.doneBy)+(i.doneAt?' · '+E(tm(i.doneAt)):''):'')+'</span></span></label>'
+   +(i.comment?'<textarea data-em-cm="'+E(i.id)+'" aria-label="Comment on '+E(i.text)+'" placeholder="Comment or decision">'+E(i.comment)+'</textarea><span class="who">'+(i.commentBy?E(i.commentBy)+(i.commentAt?' · '+E(tm(i.commentAt)):''):'')+'</span><span class="sv" data-em-sv></span>'
+     :'<button type="button" class="cm bb-noic" data-em-addcm="'+E(i.id)+'">💬 Add a comment</button>')
+   +'</div>';
+}
+function agendaHtml(m){
+  var a=m.agenda;
+  if(!a||!(a.sections||[]).length){
+    if((m.actions||[]).length)return '<div class="card"><p class="muted">This meeting was recorded on the Minutes tab. Its action items:</p>'+m.actions.map(function(x){return '<div>'+(x.done?'✔ ':'○ ')+E(x.text)+(x.owner?' <span class="muted">— '+E(x.owner)+'</span>':'')+'</div>'}).join('')+'</div>'+(m.notes?'<div class="em-pre">'+E(m.notes)+'</div>':'');
+    return '<div class="card muted">No agenda was loaded for this meeting.</div>'+(m.notes?'<div class="em-pre">'+E(m.notes)+'</div>':'');
+  }
+  var tot=m.count||{items:0,done:0};
+  var h='<div class="row" style="justify-content:space-between;align-items:center"><b id="emTot">'+tot.done+' of '+tot.items+' covered</b>'+(m.agendaFile&&m.agendaFile.url?'<a class="btn alt" style="text-decoration:none" target="_blank" rel="noopener" href="'+E(m.agendaFile.url)+'">📄 '+E(m.agendaFile.name||'Agenda file')+'</a>':(m.sourceFile?'<span class="muted">From '+E(m.sourceFile)+'</span>':''))+'</div>';
+  a.sections.forEach(function(s,si){
+    var c=secCount(s),key=m._id+':'+si,open=M.open[key]!==undefined?M.open[key]:(si===firstOpen(a));
+    h+='<details class="em-sec" data-em-sec="'+si+'"'+(open?' open':'')+'><summary><span class="n">'+(s.no?E(s.no)+'. ':'')+E(s.title)+'</span>'+(c[1]?'<span class="c'+(c[0]===c[1]?' all':'')+'" data-em-sc>'+c[0]+' of '+c[1]+'</span>':'')+'</summary>';
+    (s.items||[]).forEach(function(i){h+=itemHtml(i,false);(i.sub||[]).forEach(function(u){h+=itemHtml(u,true)})});
+    (s.tables||[]).forEach(function(t){h+='<div class="em-tb">'+(t.title?'<b>'+E(t.title)+'</b>':'')+'<table>'+t.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+E(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'});
+    h+='</details>';
+  });
+  return h;
+}
+function firstOpen(a){for(var i=0;i<a.sections.length;i++){var c=secCount(a.sections[i]);if(c[1]&&c[0]<c[1])return i}return 0}
+function newAgendaHtml(m){
+  return '<div class="card"><h3 style="margin-top:0">📄 '+(m?'Agenda for a new meeting':'Pre-meeting agenda')+'</h3>'
+   +'<div class="em-drop" id="emDrop"><div><b>Drop the agenda here</b> (Word or text file)</div><div class="muted" style="margin:6px 0">or</div>'
+   +'<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">📁 Choose a file<input type="file" id="emFile" accept=".docx,.txt,.md,.pdf,.doc" style="position:absolute;left:-9999px"></label>'
+   +'<div id="emFileNote" class="muted" style="margin-top:8px"></div></div>'
+   +'<label for="emPaste" style="margin-top:10px">Or paste the agenda</label><textarea id="emPaste" rows="5" placeholder="1. Financial statement&#10;   a. Current balance&#10;2. Next event"></textarea>'
+   +'<div class="g2"><div><label for="emDate">Meeting date</label><input id="emDate" type="date" value="'+E(m?dIso(m.meetingDate):dIso(new Date()))+'"></div><div></div></div>'
+   +'<div id="emPrev"></div><div class="row" style="margin-top:10px"><button type="button" class="btn big" id="emLoad">Load this agenda</button>'+(m?'<button type="button" class="btn alt" id="emLoadX">Cancel</button>':'')+'</div></div>';
+}
+function recHtml(m){
+  return '<div class="card"><p class="muted" style="margin-top:0">Tap Record and set the phone on the table: what is said is typed into the box below. Or paste a transcript. Start a line with <b>Action:</b> for anything someone has to do.</p>'
+   +'<label for="emWho">Present</label><input id="emWho" value="'+E(M.curFull&&M.curFull.attendees||'')+'" placeholder="e.g. Kurt, Jason, Kevin">'
+   +'<label for="mn_notes">Meeting transcript</label><textarea id="mn_notes" rows="10">'+E(m.transcript||'')+'</textarea>'
+   +'<div id="mn_flags" style="display:none"></div><div id="mn_actions" style="display:none"></div>'
+   +'<label for="emRecUrl" style="margin-top:10px">Recording</label>'
+   +(m.recordingUrl?'<p><a target="_blank" rel="noopener" href="'+E(m.recordingUrl)+'">▶ '+E(m.recordingName||'Open the recording')+'</a></p>':'')
+   +'<input id="emRecUrl" value="'+E(m.recordingUrl||'')+'" placeholder="Paste a link to the recording (https://…)">'
+   +'<div class="row" style="margin-top:8px"><label class="btn alt" style="display:inline-flex;align-items:center;cursor:pointer">🎧 Upload a recording (up to 12 MB)<input type="file" id="emRecFile" accept="audio/*,video/mp4,video/quicktime,video/webm" style="position:absolute;left:-9999px"></label><span id="emRecNote" class="muted"></span></div>'
+   +'<div class="row" style="margin-top:10px"><button type="button" class="btn big" id="emRecSave">Save the transcript</button></div><div id="emFound"></div></div>';
+}
+function finalHtml(m){
+  var has=/=== FINAL MINUTES/.test(m.notes||'');
+  var txt=has?String(m.notes).split(/=== FINAL MINUTES[^\n]*\n/).pop():'';
+  return '<div class="card"><p class="muted" style="margin-top:0">Builds the minutes from the agenda: each item, whether it was covered, its comment or decision, and the action items found in the comments and the transcript.</p>'
+   +'<div class="row"><button type="button" class="btn big" id="emFinal">'+(has?'Build the final minutes again':'Build the final minutes')+'</button>'+(has?'<button type="button" class="btn alt" id="emPrint">🖨 Print</button><button type="button" class="btn alt" id="emToMin">Approve / email on the Minutes tab</button>':'')+'</div>'
+   +(m.finalAt?'<p class="muted">Built '+E(tm(m.finalAt))+(m.finalBy?' by '+E(m.finalBy):'')+' · status: '+E(m.status)+'</p>':'')+'</div>'
+   +(has?'<div class="em-pre" id="emFinalTxt">'+E(txt)+'</div>':'')
+   +((m.actions||[]).length?'<div class="card"><b>Action items</b>'+m.actions.map(function(a){return '<div style="margin-top:6px">'+(a.done?'✔ ':'○ ')+E(a.text)+(a.owner?' <span class="muted">— '+E(a.owner)+'</span>':'')+(a.due?' <span class="muted">(by '+E(a.due)+')</span>':'')+'</div>'}).join('')+'</div>':'');
+}
+function draw(){
+  var d=M.d,ev=d.event,ms=d.meetings||[];
+  var m=ms.find(function(x){return x._id===M.cur})||ms[0]||null;M.cur=m?m._id:null;M.curFull=m;
+  var h='<div class="em-top"><button type="button" class="btn alt" id="emBack">‹ Events</button><h2>📝 Meeting minutes</h2></div>'
+    +'<div class="muted" style="font-size:17px;margin:-4px 0 8px"><b>'+E(ev.title)+'</b>'+(ev.season?' · '+E(ev.season):'')+(ev.startDate?' · '+E(dt(ev.startDate)):'')+'</div><div id="emMsg"></div>';
+  if(!m||M.adding){h+=newAgendaHtml(M.adding&&m?m:null)}
+  if(m&&!M.adding){
+    if(ms.length>1)h+='<label for="emPick">Meeting</label><select id="emPick">'+ms.map(function(x){return '<option value="'+E(x._id)+'"'+(x._id===m._id?' selected':'')+'>'+E(dt(x.meetingDate))+' · '+E(x.status)+'</option>'}).join('')+'</select>';
+    else h+='<div class="muted">Meeting of '+E(dt(m.meetingDate))+' · '+E(m.status)+'</div>';
+    h+='<div class="em-seg" role="tablist">'+[['agenda','📋 Agenda'],['rec','🎙️ Recording'],['final','✅ Final minutes']].map(function(t){return '<button type="button" role="tab" class="bb-noic'+(M.tab===t[0]?' on':'')+'" aria-selected="'+(M.tab===t[0])+'" data-em-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
+    h+='<div id="emBody">'+(M.tab==='agenda'?agendaHtml(m):M.tab==='rec'?recHtml(m):finalHtml(m))+'</div>';
+    if(M.tab==='agenda')h+='<div class="row" style="margin-top:10px"><button type="button" class="btn alt" id="emNew">+ New meeting for this event</button></div>';
+  }
+  var oy=(d.otherYears||[]);
+  if(oy.length){h+='<h3 style="margin-top:18px">What was discussed in other years</h3>'+oy.map(function(o){var n=o.meetings.length;return '<div class="em-yr"><span><b>'+E(o.season||'')+'</b> '+E(o.title)+'<div class="muted">'+(n?n+' meeting'+(n>1?'s':'')+' · '+o.meetings.map(function(x){return E(dt(x.meetingDate))}).join(', '):'No minutes kept')+'</div></span><button type="button" class="btn alt" data-em-go="'+E(o.eventId)+'">Open</button></div>'}).join('')}
+  app.innerHTML=h;wire();
+}
+function cur(){return (M.d.meetings||[]).find(function(x){return x._id===M.cur})||null}
+function findItem(m,id){var hit=null;((m.agenda&&m.agenda.sections)||[]).forEach(function(s){(s.items||[]).forEach(function(i){if(i.id===id)hit=i;(i.sub||[]).forEach(function(u){if(u.id===id)hit=u})})});return hit}
+function recount(m){var n=0,dn=0;((m.agenda&&m.agenda.sections)||[]).forEach(function(s){var c=secCount(s);dn+=c[0];n+=c[1]});m.count={items:n,done:dn};var t=document.getElementById('emTot');if(t)t.textContent=dn+' of '+n+' covered';
+  document.querySelectorAll('[data-em-sec]').forEach(function(el){var s=m.agenda.sections[+el.getAttribute('data-em-sec')],c=secCount(s),b=el.querySelector('[data-em-sc]');if(b){b.textContent=c[0]+' of '+c[1];b.classList.toggle('all',c[0]===c[1])}})}
+async function useFile(f){
+  var nt=document.getElementById('emFileNote');M.file=f;M.parsed=null;
+  if(nt)nt.textContent='Reading '+f.name+'…';
+  try{var a=await readFile(f);M.parsed=a;preview(a);if(nt)nt.textContent=f.name+': '+a.sections.length+' sections, '+countA(a)+' items found.'}
+  catch(e){if(nt)nt.textContent=f.name+' will be kept with the meeting. '+e.message}
+}
+function preview(a){var p=document.getElementById('emPrev');if(!p)return;p.innerHTML='<div class="card" style="margin-top:10px"><b>What will be loaded</b>'+a.sections.map(function(s){return '<div style="margin-top:4px">'+(s.no?E(s.no)+'. ':'')+E(s.title)+' <span class="muted">'+(s.items.length?s.items.length+' item'+(s.items.length>1?'s':''):'')+(s.tables.length?' · '+s.tables.length+' table'+(s.tables.length>1?'s':''):'')+'</span></div>'}).join('')+'</div>'}
+function wire(){
+  var q=function(id){return document.getElementById(id)};
+  if(q('emBack'))q('emBack').onclick=function(){go('events')};
+  document.querySelectorAll('[data-em-tab]').forEach(function(b){b.onclick=function(){M.tab=b.getAttribute('data-em-tab');draw()}});
+  document.querySelectorAll('[data-em-go]').forEach(function(b){b.onclick=function(){go('evmin',b.getAttribute('data-em-go'))}});
+  if(q('emPick'))q('emPick').onchange=function(){M.cur=this.value;draw()};
+  if(q('emNew'))q('emNew').onclick=function(){M.adding='new';M.parsed=null;M.file=null;draw()};
+  if(q('emLoadX'))q('emLoadX').onclick=function(){M.adding=null;draw()};
+  document.querySelectorAll('details[data-em-sec]').forEach(function(el){el.addEventListener('toggle',function(){M.open[M.cur+':'+el.getAttribute('data-em-sec')]=el.open})});
+  var drop=q('emDrop');
+  if(drop){['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over')})});['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over')})});
+    drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)useFile(f)});}
+  if(q('emFile'))q('emFile').onchange=function(){if(this.files[0])useFile(this.files[0])};
+  if(q('emPaste'))q('emPaste').oninput=function(){var v=this.value;if(v.trim().length>8){try{var a=fromText(v);M.pasted=a;preview(a)}catch(e){}}else M.pasted=null};
+  if(q('emLoad'))q('emLoad').onclick=async function(){
+    var b=this,a=(q('emPaste')&&q('emPaste').value.trim().length>8)?fromText(q('emPaste').value):M.parsed;
+    if(!a||!countA(a)&&!a.sections.length){note('Drop a Word or text file, or paste the agenda, first.',true);return}
+    b.disabled=true;note('Saving the agenda…');
+    try{var file=null;if(M.file&&M.file.size<=12e6){try{file=await call('boardAgendaFile',M.file.name,mimeOf(M.file),await b64(M.file))}catch(e){file=null}}
+      var r=await call('boardAgendaSave',M.ev,{meetingDate:q('emDate').value?q('emDate').value+'T18:30:00':'',agenda:a,file:file});
+      M.adding=null;M.parsed=null;M.file=null;M.pasted=null;M.cur=r._id;M.tab='agenda';M.d=await call('boardEventMinutes',M.ev);draw();note('Agenda loaded: '+r.count.items+' items.')}
+    catch(e){b.disabled=false;note(e.message,true)}};
+  if(q('emRecSave'))q('emRecSave').onclick=async function(){var b=this;b.disabled=true;try{var r=await call('boardMeetingSave',M.cur,{transcript:q('mn_notes').value,recordingUrl:q('emRecUrl').value,attendees:q('emWho').value});var m=cur();Object.assign(m,r.meeting);b.disabled=false;note('Saved.');
+      var f=q('emFound');if(f)f.innerHTML=(r.found||[]).length?'<div class="card" style="margin-top:10px"><b>Action items found in the transcript</b>'+r.found.map(function(a){return '<div style="margin-top:4px">○ '+E(a.text)+(a.owner?' <span class="muted">— '+E(a.owner)+'</span>':'')+(a.due?' <span class="muted">(by '+E(a.due)+')</span>':'')+'</div>'}).join('')+'<p class="muted">They are added to the final minutes.</p></div>':''}catch(e){b.disabled=false;note(e.message,true)}};
+  if(q('emRecFile'))q('emRecFile').onchange=async function(){var f=this.files[0],nt=q('emRecNote');if(!f)return;if(f.size>12e6){nt.textContent='That file is over 12 MB. Paste a link to it instead.';return}nt.textContent='Uploading…';
+    try{var up=await call('boardAgendaFile',f.name,mimeOf(f),await b64(f));var r=await call('boardMeetingSave',M.cur,{recordingUrl:up.url,recordingName:up.name,transcript:q('mn_notes').value});Object.assign(cur(),r.meeting);nt.textContent='Uploaded.';q('emRecUrl').value=up.url}catch(e){nt.textContent=e.message}};
+  if(q('emFinal'))q('emFinal').onclick=async function(){var b=this;b.disabled=true;note('Building…');try{var r=await call('boardMeetingFinal',M.cur);Object.assign(cur(),r.meeting);draw();note('Final minutes built. Open the Minutes tab to approve and email them.')}catch(e){b.disabled=false;note(e.message,true)}};
+  if(q('emPrint'))q('emPrint').onclick=function(){try{window.print()}catch(e){}};
+  if(q('emToMin'))q('emToMin').onclick=function(){go('minutes')};
+}
+document.addEventListener('change',async function(e){
+  var t=e.target;if(!t||!t.getAttribute||S.cur!=='evmin')return;
+  var id=t.getAttribute('data-em-tick');
+  if(id){var m=cur(),it=m&&findItem(m,id),box=t.closest('.em-it');if(!it)return;var want=t.checked;it.done=want;if(box)box.classList.toggle('done',want);recount(m);
+    try{var r=await call('boardAgendaItem',M.cur,id,{done:want});Object.assign(it,r.item);var w=box&&box.querySelector('[data-em-who]');if(w)w.textContent=it.done&&it.doneBy?'✔ '+it.doneBy+(it.doneAt?' · '+tm(it.doneAt):''):''}
+    catch(x){it.done=!want;t.checked=!want;if(box)box.classList.toggle('done',!want);recount(m);note(x.message,true)}
+    return}
+  id=t.getAttribute('data-em-cm');
+  if(id){var m2=cur(),it2=m2&&findItem(m2,id),bx=t.closest('.em-it'),sv=bx&&bx.querySelector('[data-em-sv]');if(!it2)return;if(sv)sv.textContent='Saving…';
+    try{var r2=await call('boardAgendaItem',M.cur,id,{comment:t.value});Object.assign(it2,r2.item);if(sv)sv.textContent='✔ Saved'}catch(x){if(sv)sv.textContent='';note(x.message,true)}}
+});
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-em-addcm]'):null;if(!t||S.cur!=='evmin')return;
+  var id=t.getAttribute('data-em-addcm'),box=t.closest('.em-it');if(!box)return;
+  var ta=document.createElement('textarea');ta.setAttribute('data-em-cm',id);ta.setAttribute('aria-label','Comment');ta.placeholder='Comment or decision';
+  var sv=document.createElement('span');sv.className='sv';sv.setAttribute('data-em-sv','');
+  t.replaceWith(ta);ta.after(sv);ta.focus();
+});
+
+R.evmin=async function(arg){
+  var a=String(arg||'').split('~');
+  if(M.ev!==a[0]){M.cur=null;M.tab='agenda';M.open={}}
+  M.ev=a[0];M.adding=null;if(a[1])M.cur=a[1];
+  if(!M.ev){app.innerHTML='<div class="card">Pick an event on the Events tab, then tap Meeting minutes.</div>';return}
+  M.d=await call('boardEventMinutes',M.ev);
+  if(S.cur!=='evmin')return;
+  draw();
+};
+
+/* ---------- a Minutes button under each event ---------- */
+function evButtons(){
+  if(S.cur!=='events')return;
+  document.querySelectorAll('#app .evcard[data-id]').forEach(function(c){
+    if(c.nextElementSibling&&c.nextElementSibling.classList&&c.nextElementSibling.classList.contains('em-wrapdone'))return;
+    if(c.parentNode&&c.parentNode.classList&&c.parentNode.classList.contains('em-wrap'))return;
+    var w=document.createElement('div');w.className='em-wrap';c.parentNode.insertBefore(w,c);w.appendChild(c);
+    var b=document.createElement('button');b.type='button';b.className='em-evbtn bb-noic';b.setAttribute('data-em-ev',c.getAttribute('data-id'));b.innerHTML='📝 Meeting minutes';w.appendChild(b);
+  });
+}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-em-ev]'):null;if(b){e.preventDefault();e.stopPropagation();go('evmin',b.getAttribute('data-em-ev'))}},true);
+function eventBar(id){
+  if(!id||document.getElementById('emBar'))return;
+  var d=document.createElement('div');d.id='emBar';d.className='row';d.style.margin='0 0 10px';
+  d.innerHTML='<button type="button" class="btn" data-em-ev="'+E(id)+'">📝 Meeting minutes for this event</button>';
+  app.insertBefore(d,app.firstChild);
+}
+/* bbs-stale wraps every screen function once and marks it __st; a wrapper put over it must carry the mark, or bbs-stale wraps it a second time and the two copies redraw the screen for ever. */
+function keep(w,orig){try{for(var x in orig)w[x]=orig[x]}catch(e){}return w}
+var _ev=R.events;R.events=async function(id){var r=await _ev.apply(this,arguments);try{if(id===undefined)evButtons();else if(id&&S.cur==='events')eventBar(id)}catch(e){}return r};keep(R.events,_ev);
+if(R.postedEvent){var _pe=R.postedEvent;R.postedEvent=async function(id){var r=await _pe.apply(this,arguments);try{if(S.cur==='postedEvent')eventBar(id)}catch(e){}return r};keep(R.postedEvent,_pe)}
+
+/* ---------- search on the Minutes tab ---------- */
+var _mn=R.minutes;
+R.minutes=async function(id){
+  var r=await _mn.apply(this,arguments);
+  if(id!==undefined||S.cur!=='minutes')return r;
+  try{
+    var h2=app.querySelector('h2');if(!h2||document.getElementById('emSearch'))return r;
+    var box=document.createElement('div');box.className='card';box.id='emSearch';
+    box.innerHTML='<label for="emQ" style="margin-top:0">🔎 Search every year’s agendas and minutes</label><div class="row"><input id="emQ" placeholder="e.g. Christmas, scoring, Heat Classic" style="flex:1 1 200px"><button type="button" class="btn" id="emQGo">Search</button></div><div id="emQRes"></div>';
+    h2.parentNode.insertBefore(box,h2.nextSibling);
+    var run=async function(){var q=document.getElementById('emQ').value.trim(),out=document.getElementById('emQRes');if(!q){out.innerHTML='';return}out.innerHTML='<p class="muted">Searching…</p>';
+      try{var list=await call('boardMinutesSearch',q);if(!list.length){out.innerHTML='<p class="muted">Nothing found for “'+E(q)+'”.</p>';return}
+        var g={},order=[];list.forEach(function(x){var k=x.key||x.eventTitle;if(!g[k]){g[k]=[];order.push(k)}g[k].push(x)});
+        out.innerHTML=order.map(function(k){var a=g[k];return '<h3 style="margin:12px 0 4px">'+E(a[0].eventTitle.replace(/^\d{4}\s*/,''))+'</h3>'+a.map(function(x){return '<div class="em-yr"><span><b>'+E(x.season||'')+'</b> '+E(dt(x.meetingDate))+' <span class="muted">· '+E(x.status)+(x.count.items?' · '+x.count.done+' of '+x.count.items+' covered':'')+'</span>'+x.hits.map(function(hh){return '<div class="em-hit">… '+E(hh)+'</div>'}).join('')+'</span>'+(x.eventId?'<button type="button" class="btn alt" data-em-open="'+E(x.eventId)+'~'+E(x._id)+'">Open</button>':'')+'</div>'}).join('')}).join('');
+        out.querySelectorAll('[data-em-open]').forEach(function(b){b.onclick=function(){go('evmin',b.getAttribute('data-em-open'))}})}
+      catch(e){out.innerHTML='<div class="msg err">'+E(e.message)+'</div>'}};
+    document.getElementById('emQGo').onclick=run;document.getElementById('emQ').onkeydown=function(e){if(e.key==='Enter')run()};
+  }catch(e){}
+  return r;
+};
+keep(R.minutes,_mn);
+})();
+</script>

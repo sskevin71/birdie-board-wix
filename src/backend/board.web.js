@@ -42,7 +42,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv',
+    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardEventMinutes boardMinutesSearch',
     events: 'boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
@@ -50,7 +50,7 @@ const AREA_OF = {
     scores: 'boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
     money: 'boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
-    minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes',
+    minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
     members: 'boardDecideMembership',
     roles: 'boardSaveRoles'
 };
@@ -3724,4 +3724,156 @@ export const boardTreasurySave = webMethod(Permissions.SiteMember, async (d) => 
         summary: { income, expenses, net: Math.round((income - expenses) * 100) / 100, balance, balanceLabel: 'Balance at the end of the month' }, uploadedAt: new Date(), by: g.name, source: 'treasurer page' }, SA);
     if (g.own) await ownerAudit('Treasurer: P&L month loaded', ORG, label, '');
     return { ok: true, _id: row._id, period, label };
+});
+
+
+// ================= Meeting minutes under each event (Kevin's order 2, Dec 3 2026) =================
+// Each Sterling MGA event has a meeting page: the pre-meeting agenda (read from a dropped file or pasted text into sections
+// and items, each with a tick box and a comment), the meeting recording / transcript, and the final minutes. Everything is
+// kept on the Minutes row under the event, so the same event's meetings from other years can be found by the event's name.
+function _emKey(t) { return String(t || '').toLowerCase().replace(/^\d{4}\s*/, '').replace(/[^a-z0-9]+/g, ' ').replace(/\b(the|mga|scc|sterling|classic|championship|scramble|shamble|day|man|person|modified|\d)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
+function _emS(v, n) { return String(v == null ? '' : v).slice(0, n); }
+function _emItem(x, deep) {
+    x = x || {};
+    const o = { id: _emS(x.id, 40) || ('i' + Math.random().toString(36).slice(2, 9)), no: _emS(x.no, 8), text: _emS(x.text, 800), owner: _emS(x.owner, 60), done: !!x.done, doneBy: _emS(x.doneBy, 80), doneAt: x.doneAt || null, comment: _emS(x.comment, 2000), commentBy: _emS(x.commentBy, 80), commentAt: x.commentAt || null };
+    if (deep) o.sub = [].concat(x.sub || []).slice(0, 30).map(s => _emItem(s, false));
+    return o;
+}
+function _emAgenda(a) {
+    a = a || {};
+    return { title: _emS(a.title, 300), sections: [].concat(a.sections || []).slice(0, 60).map(s => ({ no: _emS(s && s.no, 8), title: _emS(s && s.title, 400), items: [].concat((s && s.items) || []).slice(0, 80).map(i => _emItem(i, true)),
+        tables: [].concat((s && s.tables) || []).slice(0, 8).map(tb => ({ title: _emS(tb && tb.title, 200), rows: [].concat((tb && tb.rows) || []).slice(0, 80).map(r => [].concat(r || []).slice(0, 12).map(c => _emS(c, 200))) })) })) };
+}
+function _emCount(m) { let n = 0, d = 0; for (const s of ((m.agenda && m.agenda.sections) || [])) for (const i of (s.items || [])) { n++; if (i.done) d++; for (const u of (i.sub || [])) { n++; if (u.done) d++; } } if (!n) { n = (m.actions || []).length; d = (m.actions || []).filter(a => a.done).length; } return { items: n, done: d }; }
+function _emOut(m) { return { _id: m._id, eventId: m.eventId || null, meetingDate: m.meetingDate, status: m.status || '', recordedBy: m.recordedBy || '', agenda: m.agenda || null, agendaFile: m.agendaFile || null, sourceFile: m.sourceFile || '', actions: m.actions || [], notes: m.notes || '', transcript: m.transcript || '', recordingUrl: m.recordingUrl || '', recordingName: m.recordingName || '', finalAt: m.finalAt || null, finalBy: m.finalBy || '', count: _emCount(m) }; }
+async function _emEvent(eventId) { const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null); if (!ev || (ev.organizationId || ORG) !== ORG) throw new Error('Event not found.'); return ev; }
+async function _emRow(id) { const m = await wixData.get('Minutes', String(id || ''), SA).catch(() => null); if (!m || m.organizationId !== ORG) throw new Error('That meeting was not found.'); return m; }
+const _emName = me => `${me.firstName || ''} ${me.lastName || ''}`.trim();
+
+/** One event's meeting page: its own meetings, and the same event's meetings in other years. */
+export const boardEventMinutes = webMethod(Permissions.SiteMember, async (eventId) => {
+    await admin('boardEventMinutes');
+    const ev = await _emEvent(eventId);
+    const [events, rows] = await Promise.all([ALL(wixData.query('Events').eq('organizationId', ORG)), ALL(wixData.query('Minutes').eq('organizationId', ORG).descending('meetingDate'))]);
+    const key = _emKey(ev.title);
+    const sib = new Map(events.filter(e => e._id !== ev._id && key && _emKey(e.title) === key).map(e => [e._id, e]));
+    const yr = e => e.season || (e.startDate ? new Date(e.startDate).getFullYear() : '');
+    return {
+        event: { _id: ev._id, title: ev.title, season: yr(ev), startDate: ev.startDate || null },
+        meetings: rows.filter(m => m.eventId === ev._id).map(_emOut),
+        otherYears: [...sib.values()].sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0)).map(e => ({ eventId: e._id, title: e.title, season: yr(e), meetings: rows.filter(m => m.eventId === e._id).map(m => ({ _id: m._id, meetingDate: m.meetingDate, status: m.status || '', count: _emCount(m) })) }))
+    };
+});
+/** Save a pre-meeting agenda for an event (a new meeting, or replace the agenda of one that has no ticks or comments yet). */
+export const boardAgendaSave = webMethod(Permissions.SiteMember, async (eventId, d) => {
+    const me = await admin('boardAgendaSave');
+    const ev = await _emEvent(eventId);
+    d = d || {};
+    const agenda = _emAgenda(d.agenda);
+    if (!agenda.sections.length) throw new Error('No agenda items were found. Paste the agenda text, one item per line.');
+    const meetingDate = d.meetingDate ? new Date(d.meetingDate) : new Date();
+    if (isNaN(meetingDate.getTime())) throw new Error('Pick the meeting date.');
+    const file = d.file && /^https:\/\//i.test(String(d.file.url || '')) ? { name: _emS(d.file.name, 160), url: _emS(d.file.url, 600) } : null;
+    if (d._id) {
+        const cur = await _emRow(d._id);
+        if (cur.eventId !== ev._id) throw new Error('That meeting belongs to another event.');
+        const c = _emCount(cur);
+        const touched = c.done > 0 || ((cur.agenda && cur.agenda.sections) || []).some(s => (s.items || []).some(i => i.comment || (i.sub || []).some(u => u.comment)));
+        if (touched) throw new Error('This agenda already has ticks or comments. Start a new meeting instead of replacing it.');
+        return _emOut(await wixData.update('Minutes', { ...cur, agenda, agendaFile: file || cur.agendaFile || null, meetingDate }, SA));
+    }
+    const row = { organizationId: ORG, eventId: ev._id, meetingDate, month: meetingDate.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }).slice(0, 7), attendees: '', notes: '', actions: [], flags: [], status: 'agenda', approvedBy: null, approvedAt: null,
+        recordedBy: _emName(me), recordedById: me._id, createdAt: new Date(), agenda, agendaFile: file, sourceFile: file ? file.name : '' };
+    return _emOut(await wixData.insert('Minutes', row, SA));
+});
+/** Tick an agenda item or save its comment. patch: { done } and/or { comment }. */
+export const boardAgendaItem = webMethod(Permissions.SiteMember, async (id, itemId, patch) => {
+    const me = await admin('boardAgendaItem');
+    const m = await _emRow(id);
+    patch = patch || {};
+    let hit = null;
+    for (const s of ((m.agenda && m.agenda.sections) || [])) for (const i of (s.items || [])) { if (i.id === itemId) hit = i; for (const u of (i.sub || [])) if (u.id === itemId) hit = u; }
+    if (!hit) throw new Error('That agenda item was not found. Reload the page.');
+    const who = _emName(me), now = new Date();
+    if (typeof patch.done === 'boolean') { hit.done = patch.done; hit.doneBy = patch.done ? who : ''; hit.doneAt = patch.done ? now : null; }
+    if (typeof patch.comment === 'string') { hit.comment = patch.comment.slice(0, 2000); hit.commentBy = hit.comment ? who : ''; hit.commentAt = hit.comment ? now : null; }
+    const saved = await wixData.update('Minutes', m, SA);
+    return { ok: true, item: hit, count: _emCount(saved) };
+});
+/** Keep a file with the meeting: the agenda document, or the recording (up to 12 MB through this page; a link works for bigger files). */
+export const boardAgendaFile = webMethod(Permissions.SiteMember, async (name, mime, base64) => {
+    await admin('boardAgendaFile');
+    mime = String(mime || '');
+    if (!/^(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|text\/plain|audio\/[\w.+-]+|video\/(mp4|quicktime|webm))$/.test(mime)) throw new Error('Use a Word, PDF or text file, or an audio or video recording.');
+    const buf = Buffer.from(String(base64 || ''), 'base64');
+    if (!buf.length) throw new Error('That file is empty.');
+    if (buf.length > 12e6) throw new Error('That file is over 12 MB. Paste a link to it instead.');
+    const mediaType = /^audio\//.test(mime) ? 'audio' : /^video\//.test(mime) ? 'video' : 'document';
+    const clean = String(name || 'file').replace(/[^\w.-]+/g, '-');
+    const up = await mediaManager.upload('/MGA minutes', buf, clean, { mediaOptions: { mimeType: mime, mediaType }, metadataOptions: { isPrivate: false, isVisitorUpload: false } });
+    let url = '';
+    try { url = await mediaManager.getDownloadUrl(up.fileUrl, undefined, clean); } catch (e) { url = ''; }
+    return { name: String(name || clean).slice(0, 160), url, fileUrl: up.fileUrl };
+});
+/** Save the meeting's recording link / file and the transcript. */
+export const boardMeetingSave = webMethod(Permissions.SiteMember, async (id, d) => {
+    await admin('boardMeetingSave');
+    const m = await _emRow(id);
+    d = d || {};
+    if (typeof d.transcript === 'string') m.transcript = d.transcript.slice(0, 200000);
+    if (typeof d.recordingUrl === 'string') { const u = d.recordingUrl.trim(); if (u && !/^https:\/\//i.test(u)) throw new Error('The recording link must start with https://'); m.recordingUrl = u.slice(0, 600); }
+    if (typeof d.recordingName === 'string') m.recordingName = d.recordingName.slice(0, 160);
+    if (typeof d.attendees === 'string') m.attendees = d.attendees.slice(0, 400);
+    const saved = await wixData.update('Minutes', m, SA);
+    return { ok: true, meeting: _emOut(saved), found: extractActions(saved.transcript || '') };
+});
+/** Build the final minutes from the agenda (each item's result and comment), the transcript's action items and the comments. */
+export const boardMeetingFinal = webMethod(Permissions.SiteMember, async (id) => {
+    const me = await admin('boardMeetingFinal');
+    const m = await _emRow(id);
+    if (m.status === 'sent') throw new Error('These minutes were already sent.');
+    const ev = m.eventId ? await wixData.get('Events', m.eventId, SA).catch(() => null) : null;
+    const L = [];
+    L.push('MINUTES' + (ev ? ' — ' + ev.title : '') + ' — ' + new Date(m.meetingDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }));
+    if (m.attendees) L.push('Present: ' + m.attendees);
+    L.push('');
+    const line = (i, pad) => { L.push(pad + (i.no ? i.no + '. ' : '') + i.text + '  [' + (i.done ? 'covered' : 'not covered') + ']'); if (i.comment) L.push(pad + '   Result: ' + i.comment + (i.commentBy ? ' (' + i.commentBy + ')' : '')); };
+    for (const s of ((m.agenda && m.agenda.sections) || [])) { L.push((s.no ? s.no + '. ' : '') + s.title); for (const i of (s.items || [])) { line(i, '  '); for (const u of (i.sub || [])) line(u, '      '); } L.push(''); }
+    const found = extractActions(String(m.transcript || '') + '\n' + ((m.agenda && m.agenda.sections) || []).flatMap(s => (s.items || []).flatMap(i => [i.comment].concat((i.sub || []).map(u => u.comment)))).filter(Boolean).join('\n'));
+    const have = new Set((m.actions || []).map(a => String(a.text || '').toLowerCase()));
+    const actions = (m.actions || []).concat(found.filter(a => a && a.text && !have.has(String(a.text).toLowerCase())).map(a => ({ text: String(a.text), owner: String(a.owner || ''), due: String(a.due || ''), done: false })));
+    if (actions.length) { L.push('ACTION ITEMS'); actions.forEach(a => L.push('  - ' + a.text + (a.owner ? ' (' + a.owner + ')' : '') + (a.due ? ' by ' + a.due : ''))); L.push(''); }
+    const keep = String(m.notes || '').split('\n=== FINAL MINUTES')[0].replace(/\s+$/, '');
+    m.notes = (keep ? keep + '\n\n' : '') + '=== FINAL MINUTES (built ' + new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago' }) + ') ===\n' + L.join('\n');
+    m.actions = actions;
+    const flags = detectFlags(L.join('\n'), actions);
+    m.flags = flags;
+    m.status = flags.length ? 'needs approval' : 'ready';
+    m.approvedBy = null; m.approvedAt = null;
+    m.finalAt = new Date(); m.finalBy = _emName(me);
+    const saved = await wixData.update('Minutes', m, SA);
+    return { ok: true, meeting: _emOut(saved), text: L.join('\n') };
+});
+/** Search every year's agendas, comments, transcripts and minutes. Results are grouped by event name on the page. */
+export const boardMinutesSearch = webMethod(Permissions.SiteMember, async (q) => {
+    await admin('boardMinutesSearch');
+    const words = String(q || '').toLowerCase().split(/\s+/).filter(w => w.length > 1).slice(0, 6);
+    const [events, rows] = await Promise.all([ALL(wixData.query('Events').eq('organizationId', ORG)), ALL(wixData.query('Minutes').eq('organizationId', ORG).descending('meetingDate'))]);
+    const ev = new Map(events.map(e => [e._id, e]));
+    const out = [];
+    for (const m of rows) {
+        const e = m.eventId ? ev.get(m.eventId) : null;
+        const lines = [];
+        if (e) lines.push(e.title);
+        for (const s of ((m.agenda && m.agenda.sections) || [])) { lines.push(s.title); for (const i of (s.items || [])) { lines.push(i.text + (i.comment ? ' — ' + i.comment : '')); for (const u of (i.sub || [])) lines.push(u.text + (u.comment ? ' — ' + u.comment : '')); } }
+        for (const a of (m.actions || [])) lines.push(String(a.text || ''));
+        String(m.notes || '').split('\n').forEach(l => lines.push(l));
+        String(m.transcript || '').split('\n').forEach(l => lines.push(l));
+        const hits = words.length ? lines.filter(l => { const x = String(l || '').toLowerCase(); return words.every(w => x.includes(w)); }) : [];
+        const all = lines.join(' ').toLowerCase();
+        if (words.length && !hits.length && !words.every(w => all.includes(w))) continue;
+        out.push({ _id: m._id, eventId: m.eventId || null, eventTitle: e ? e.title : 'No event', key: e ? _emKey(e.title) : '', season: e ? (e.season || '') : '', meetingDate: m.meetingDate, status: m.status || '', count: _emCount(m), hits: [...new Set(hits.map(h => String(h).trim()).filter(Boolean))].slice(0, 4).map(h => h.slice(0, 220)) });
+        if (out.length >= 80) break;
+    }
+    return out;
 });
