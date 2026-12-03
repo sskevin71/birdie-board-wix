@@ -1,0 +1,77 @@
+<style id="bbs-open-css">
+.op-slot{border:2px solid var(--line,#d9d2c0);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff}
+.op-slot>b{display:block;font-size:17px;margin-bottom:6px}
+.op-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.op-seg button{min-height:48px;border-radius:10px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font:inherit;font-size:16px;font-weight:800;line-height:1.15;cursor:pointer;padding:4px 2px}
+.op-seg button.on{background:#0B1F33;color:#F8F6EF;border-color:#C9A86A}
+.op-slot select,.op-slot input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;min-height:48px;padding:8px 10px;border:2px solid var(--line,#c9c2b0);border-radius:10px;margin:4px 0}
+.op-two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.op-slot [hidden]{display:none !important}
+</style>
+<script id="bbs-open">
+/* Open events: who can fill a team spot (Kevin, Dec 3 2026). "Any male member of Sterling can be selected from a drop down
+   list like MGA members. But 2 separate lists, 1 MGA and 1 Sterling, and then also a box to just type in a name and HCI if they
+   are from another club." On the Sign Up screen of an event that allows guests, each partner spot gets three choices:
+   MGA member (the list that was already there), Sterling member (the club's own list, kept by the board) and Another club
+   (name and Handicap Index typed in). The server checks every one again (backend openPartnerOptions, signUp extras.guests).
+   Events that do not allow guests are untouched. */
+(function(){
+if(window.__bbsOpen)return;window.__bbsOpen=1;
+if(typeof call!=='function'||typeof window.startSignup!=='function')return;
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var cur=null;
+async function enhance(eventId){
+  var sels=[].slice.call(document.querySelectorAll('#app select')).filter(function(s){return /^p\d+$/.test(s.id)});
+  if(!sels.length)return;
+  var o=await call('openPartnerOptions',eventId).catch(function(){return null});
+  if(!o||!o.open)return;
+  sels=[].slice.call(document.querySelectorAll('#app select')).filter(function(s){return /^p\d+$/.test(s.id)});
+  if(!sels.length||document.querySelector('.op-slot'))return;
+  cur=eventId;
+  sels.forEach(function(sel,i){
+    var lab=document.querySelector('label[for="'+sel.id+'"]');
+    var box=document.createElement('div');box.className='op-slot';box.setAttribute('data-op',String(i));box.setAttribute('data-mode','mga');
+    box.innerHTML='<b>Player '+(i+2)+'</b><div class="op-seg" role="tablist">'
+      +'<button type="button" class="bb-noic on" data-op-mode="mga" role="tab" aria-selected="true">MGA member</button>'
+      +'<button type="button" class="bb-noic" data-op-mode="club" role="tab" aria-selected="false">Sterling member</button>'
+      +'<button type="button" class="bb-noic" data-op-mode="other" role="tab" aria-selected="false">Another club</button></div>'
+      +'<div data-op-pane="mga"></div>'
+      +'<div data-op-pane="club" hidden>'+(o.club.length?'<select data-op-club aria-label="Sterling member, player '+(i+2)+'"><option value="">— Pick a Sterling member —</option>'+o.club.map(function(c){return '<option value="'+E(c._id)+'">'+E(c.label)+'</option>'}).join('')+'</select><p class="muted" style="margin:4px 0 0">Sterling members who are not in the MGA. Not on the list? Use Another club and type his name.</p>'
+          :'<p class="muted" style="margin:4px 0">The Sterling member list is not loaded yet. Type his name and Handicap Index here.</p><div class="op-two"><input data-op-name aria-label="Name, player '+(i+2)+'" placeholder="First and last name" autocomplete="off"><input data-op-hci aria-label="Handicap Index" inputmode="decimal" placeholder="Index"></div>')+'</div>'
+      +'<div data-op-pane="other" hidden><div class="op-two"><input data-op-name aria-label="Name, player '+(i+2)+'" placeholder="First and last name" autocomplete="off"><input data-op-hci aria-label="Handicap Index" inputmode="decimal" placeholder="Index"></div><input data-op-from aria-label="Home club" placeholder="Home club (optional)" autocomplete="off"><p class="muted" style="margin:4px 0 0">Handicap Index (HCI), like 12.4. Leave it empty if he has none; the board sets it.</p></div>';
+    sel.parentNode.insertBefore(box,lab||sel);
+    var pane=box.querySelector('[data-op-pane="mga"]');if(lab)pane.appendChild(lab);pane.appendChild(sel);
+    if(lab)lab.style.display='none';sel.setAttribute('aria-label','MGA member, player '+(i+2));
+  });
+  var p=[].slice.call(document.querySelectorAll('#app .card p')).filter(function(x){return /^Pick your partner/.test(x.textContent)})[0];
+  if(p)p.innerHTML='This is an open event. Each spot on your team can be an <b>MGA member</b>, a <b>Sterling member</b> who is not in the MGA, or a player from <b>another club</b>. Leave a spot empty to add him later.';
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-op-mode]'):null;if(!b)return;
+  var box=b.closest('.op-slot'),mode=b.getAttribute('data-op-mode');box.setAttribute('data-mode',mode);
+  [].forEach.call(box.querySelectorAll('[data-op-mode]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});
+  [].forEach.call(box.querySelectorAll('[data-op-pane]'),function(x){x.hidden=x.getAttribute('data-op-pane')!==mode});
+});
+var _ss=window.startSignup;
+window.startSignup=async function(eventId){cur=null;var r=await _ss.apply(this,arguments);try{await enhance(eventId)}catch(e){}return r};
+var _ds=window.doSignup;
+window.doSignup=async function(eventId,partners){
+  var boxes=[].slice.call(document.querySelectorAll('#app .op-slot'));
+  if(!boxes.length||cur!==eventId)return _ds.apply(this,arguments);
+  var ids=[],guests=[];
+  boxes.forEach(function(box){var mode=box.getAttribute('data-mode'),pane=box.querySelector('[data-op-pane="'+mode+'"]');
+    if(mode==='mga'){var s=pane.querySelector('select');if(s&&s.value)ids.push(s.value);return}
+    var cs=pane.querySelector('[data-op-club]');if(cs){if(cs.value)guests.push({clubId:cs.value});return}
+    var n=pane.querySelector('[data-op-name]'),h=pane.querySelector('[data-op-hci]'),f=pane.querySelector('[data-op-from]');
+    if(n&&n.value.trim())guests.push({name:n.value.trim(),hci:h?h.value.trim():'',club:mode==='club'?'Sterling member (not MGA)':(f?f.value.trim():'')})});
+  var s=document.getElementById('skinsIn'),h1=document.getElementById('h1In'),btn=document.getElementById('cmGo');
+  if(btn)btn.disabled=true;
+  var r;try{r=await call('signUp',eventId,ids,undefined,typeof chosenTee==='function'?chosenTee():null,{skins:!!(s&&s.checked),h1:!!(h1&&h1.checked),guests:guests})}catch(x){r={ok:false,message:x.message}}
+  if(!r.ok){if(btn)btn.disabled=false;if(document.getElementById('msg')&&typeof showMsg==='function')return showMsg(r.message,true);return}
+  app.innerHTML='<h2>You\'re in</h2><div class="card"><div class="msg ok">'+E(r.message)+'</div>'
+    +(guests.length?'<p>Also signed up with you: <b>'+guests.length+'</b> player'+(guests.length>1?'s':'')+' who '+(guests.length>1?'are':'is')+' not in the MGA.</p>':'')
+    +(r.clubMoney?'<div class="msg" style="border-left:5px solid #C9A86A;background:#FBF8F1;margin-top:8px">'+E(r.clubMoney)+'</div>':'')
+    +'<button class="big" onclick="go(\'home\')">Back to Home</button></div>';
+};
+})();
+</script>

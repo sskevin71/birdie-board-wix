@@ -240,6 +240,45 @@ export const partnerOptions = webMethod(Permissions.SiteMember, async (eventId, 
   });
 });
 
+// ---------- Open events: Sterling members who are not in the MGA, and players from another club (Kevin, Dec 3 2026) ----------
+// The club's own member list is kept as roster rows under the organization id 'sterling-club' (never mixed into the MGA roster:
+// every MGA screen reads organizationId 'sterling-mga'). Rows: firstName, lastName, index (Handicap Index, optional), active.
+const CLUB_LIST_ORG = 'sterling-club';
+function _openHci(v) { if (v === '' || v === null || v === undefined) return null; const s = String(v).trim().replace(/^\+/, '-'); const n = Number(s); return Number.isFinite(n) && n >= -10 && n <= 54 ? Math.round(n * 10) / 10 : NaN; }
+async function _openGuests(list, room, eventId) {
+  const out = [];
+  list = [].concat(list || []).filter(g => g && (g.clubId || String(g.name || '').trim()));
+  if (list.length > room) return { error: 'That is more players than this team has room for.' };
+  const taken = new Set((await ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist']))).map(e => e.guestClubMemberId).filter(Boolean));
+  for (const g of list) {
+    if (g.clubId) {
+      const c = await wixData.get('Members', String(g.clubId), SA).catch(() => null);
+      if (!c || c.organizationId !== CLUB_LIST_ORG || c.active === false) return { error: 'That Sterling member was not found on the club list. Type his name instead.' };
+      if (taken.has(c._id) || out.some(o => o.clubId === c._id)) return { error: fullName(c) + ' is already signed up for this event.' };
+      out.push({ name: fullName(c), clubId: c._id, hci: c.index === undefined || c.index === null || c.index === '' ? null : Number(c.index), from: 'Sterling member (not MGA)' });
+    } else {
+      const name = String(g.name || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+      const hci = _openHci(g.hci);
+      if (name.length < 3) return { error: 'Type the player\u2019s first and last name.' };
+      if (Number.isNaN(hci)) return { error: 'Type ' + name + '\u2019s Handicap Index as a number, like 12.4, or leave it empty.' };
+      out.push({ name, clubId: null, hci, from: String(g.club || '').replace(/[<>]/g, ' ').trim().slice(0, 60) || 'another club' });
+    }
+  }
+  return out;
+}
+/** What the sign-up screen needs for an open event: whether guests are allowed and the Sterling (non-MGA) member list. */
+export const openPartnerOptions = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => {
+  await requireMe(orgId);
+  const ev = await wixData.get('Events', eventId, SA);
+  if (!ev || !ev.guestsAllowed || !((ev.teamSize || 1) > 1)) return { open: false, club: [] };
+  const [club, entries] = await Promise.all([
+    ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG).ne('active', false).ascending('lastName')),
+    ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist']))
+  ]);
+  const taken = new Set(entries.map(e => e.guestClubMemberId).filter(Boolean));
+  return { open: true, club: club.filter(c => !taken.has(c._id)).map(c => ({ _id: c._id, label: lastFirst(c) + (c.index !== undefined && c.index !== null && c.index !== '' ? ' \u2014 Index ' + c.index : '') })) };
+});
+
 /** Tees the event offers (all tees of its course unless the board narrowed them) and the default tee for a member. */
 function eventTees(ev, allTees) {
   const course = allTees.filter(t => t.courseId === (ev.courseId || 'sterling'));
@@ -298,12 +337,16 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   const waitCount = full ? (await wixData.query('Entries').eq('eventId', eventId).eq('status', 'waitlist').count(SA)) : 0;
   const teamId = teamSize > 1 ? `${eventId}-${member._id}-${now.getTime()}` : null;
   const ids = [member._id, ...partnerIds];
+  // Open events (Kevin, Dec 3 2026): a team spot can also go to a Sterling member who is not in the MGA (picked from the
+  // club list) or to a player from another club (name and Handicap Index typed in). Only when the event allows guests.
+  const guestRows = teamSize > 1 && ev.guestsAllowed ? await _openGuests((extras && extras.guests) || [], teamSize - ids.length, eventId) : [];
+  if (guestRows.error) return { ok: false, message: guestRows.error };
   const rows = [];
   for (const id of ids) {
     const m = id === member._id ? member : partnerMembers.get(id);
     rows.push({
       organizationId: orgId, eventId, teamId, memberId: id, playerName: lastFirst(m), signedUpAt: now,
-      partnerPending: teamSize > 1 && ids.length < teamSize, status: full ? 'waitlist' : 'entered',
+      partnerPending: teamSize > 1 && ids.length + guestRows.length < teamSize, status: full ? 'waitlist' : 'entered',
       waitlistPosition: full ? waitCount + 1 : null, feeOwed: ev.entryFee || 0, feeCharged: false,
       tournamentHandicap: await playerTournamentHandicap(id, ev, hmap, teeOf(id)), teeChoice: teeOf(id) ? teeOf(id).title : null,
       courseHandicapUsed: teeOf(id) && hmap.get(id) ? courseHandicap(hmap.get(id).index, teeOf(id)) : null, isCaptain: id === member._id,
@@ -312,6 +355,12 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
     const last = rows[rows.length - 1]; // no GHIN handicap on file: default 36 until the board accepts or changes it
     if (last.tournamentHandicap == null && !hmap.get(id)) { last.tournamentHandicap = 36; last.handicapSource = 'default 36'; }
   }
+  for (const g of guestRows) rows.push({
+    organizationId: orgId, eventId, teamId, memberId: null, playerName: null, guestName: g.name, isGuest: true, guestFrom: g.from, guestClubMemberId: g.clubId || null, guestIndex: g.hci,
+    signedUpAt: now, partnerPending: ids.length + guestRows.length < teamSize, status: full ? 'waitlist' : 'entered', waitlistPosition: full ? waitCount + 1 : null,
+    feeOwed: ev.entryFee || 0, feeCharged: false, tournamentHandicap: g.hci != null ? Math.round(g.hci) : 36,
+    handicapSource: g.hci != null ? 'Handicap Index ' + g.hci + (g.clubId ? ' from the club list' : ' typed at sign-up') + '; the board confirms it' : 'default 36', addedFrom: 'signed up by ' + fullName(member)
+  });
   await wixData.bulkInsert('Entries', rows, SA);
 let _cmNote = ''; try { _cmNote = await _cmAfterSignup(ev, member, full, extras, orgId); } catch (e) { _cmNote = ''; } // Kevin, Nov 28: skins + Hole-in-One Club charges
   const myTee = teeOf(member._id);
