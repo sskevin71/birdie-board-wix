@@ -1111,11 +1111,14 @@ export const myTeeTimes = webMethod(Permissions.SiteMember, async (orgId = DEFAU
     const timeOf = s => (/\d{1,2}:\d{2}/.test(String(s || '')) ? String(s).match(/\d{1,2}:\d{2}\s*(am|pm)?/i)[0] : (ev.startTime || ''));
     // Kevin, Nov 23 2026: each pairing carries the scorecard group key (the same key captureInfo uses), so a pairing's QR code opens that group on /scorecards.
     const keyBy = {};
-    try { (await ALL(wixData.query('Entries').eq('eventId', ev._id).hasSome('status', ['entered', 'WD', 'NS']))).forEach(en => { keyBy[en._id] = _grpKey(en); }); } catch (e) { /* fall back to the pairing label */ }
+    // Open events (Dec 3 2026): a guest signed up from the Sterling club list or from another club shows where he is from after his name.
+    const fromBy = {}, fromByName = {};
+    try { (await ALL(wixData.query('Entries').eq('eventId', ev._id).hasSome('status', ['entered', 'WD', 'NS']))).forEach(en => { keyBy[en._id] = _grpKey(en); if (en.isGuest && en.guestFrom) { fromBy[en._id] = String(en.guestFrom); if (en.guestName) fromByName[_bbsNameKey(String(en.guestName))] = String(en.guestFrom); } }); } catch (e) { /* fall back to the pairing label */ }
+    const fromOf = p => { const f = (p.entryId && fromBy[p.entryId]) || (p.memberId ? '' : fromByName[_bbsNameKey(String(p.name || ''))]) || ''; return f ? ' \u00b7 ' + (f === 'another club' ? 'guest' : f) : ''; };
     const grpKeyOf = c => { const q = (c.players || []).find(p => p.entryId && keyBy[p.entryId]); return q ? keyBy[q.entryId] : teeLbl(c.label); };
     const groups = cards.map(c => ({
       label: teeLbl(c.label), start: timeOf(c.start), key: grpKeyOf(c),
-      players: (c.players || []).map(p => ({ name: p.name, handicap: p.handicap, flight: p.flight || null, tee: p.tee || null, me: isMe(p) }))
+      players: (c.players || []).map(p => ({ name: String(p.name || '') + fromOf(p), handicap: p.handicap, flight: p.flight || null, tee: p.tee || null, me: isMe(p) }))
     }));
     groups.sort((a, b) => { const x = String(a.label).match(/(\d+)([A-Za-z]?)/), y = String(b.label).match(/(\d+)([A-Za-z]?)/); return (x && y) ? (Number(x[1]) - Number(y[1]) || x[2].localeCompare(y[2])) : 0; });
     const myGroup = groups.find(g => g.players.some(p => p.me)) || null;
