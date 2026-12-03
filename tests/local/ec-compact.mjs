@@ -68,7 +68,7 @@ for (const w of [390, 1280]) {
   await page.click('#bbsTabs button[data-tb="stay"]'); await page.waitForTimeout(900);
   const rt = () => page.evaluate(() => ({ heads: [...document.querySelectorAll('.rt-box .rt-h')].map(h => h.getAttribute('aria-expanded')).join(','), grids: [...document.querySelectorAll('.rt-box .rt-g')].filter(x => x.offsetParent).length, tiles: [...document.querySelectorAll('.rt-box .rt-t')].filter(x => x.offsetParent).length, hh: Math.min(...[...document.querySelectorAll('.rt-box .rt-h')].map(h => h.offsetHeight)) }));
   let r = await rt();
-  ok(r.heads === 'true,false,false' && r.grids === 1 && r.tiles === 4 && r.hh >= 44, w + ' Rooms: 3 houses, the first open with its 4 rooms, the others one 44 px line each');
+  ok(r.heads === 'false,false,false' && r.grids === 0 && r.tiles === 0 && r.hh >= 44, w + ' Rooms: 3 houses, each one 44 px line, all shut to start (bbs-rooms1)');
   await page.click('.rt-box .rt-h >> nth=2'); await page.waitForTimeout(250); r = await rt();
   ok(r.heads === 'false,false,true' && r.grids === 1, w + ' Rooms: tap a house name to open it; the open one closes');
   ok(await noSide(), w + ' group: no sideways scroll');

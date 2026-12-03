@@ -76,6 +76,8 @@ var MOCK = {
   courseHandicapAt: function () { return { course: 'Sample Golf Club', courseId: 'c1', city: 'Sampletown', state: 'TX', index: 12.4, asOf: iso(-3), tees: TEES }; },
   groupCourseList: [1, 2, 3, 4, 5].map(function (i) { return { id: 'c' + i, name: 'Sample Golf Club ' + i, city: 'Sampletown', state: 'TX' }; }),
   groupCourseSearch: [],
+  groupAddEvent: function (org, ev) { window.__added = [org, ev]; return { eventId: 'new1' }; },
+  groupPickRoommate: { ok: true },
   ownerSites: [], ownerAuditList: [], ownerClient: { clients: [] }, ownerBoardCheck: { rows: [] }
 };
 // What the page code answers besides gcall: the first `ready` gets the home data, `navq` the view in the address, `siteq` the site address.
