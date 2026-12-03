@@ -22,3 +22,29 @@ var MOCK = {
   chatMine: [], handicapList: [], partnerOptions: [],
   listSignups: [EV(1, 'cancel'), EV(2, 'open'), EV(3, 'soon')], calendar: [], resultSeasons: [2027, 2026, 2025], clubMoneyMine: null
 };
+// ---- Other /members screens (added for the B128 pass of the list screens). All made up. ----
+var PN = function (i) { return 'Player ' + (i + 1) + ', Sample'; };
+var RANGE = function (n, f) { var a = []; for (var i = 0; i < n; i++) a.push(f(i)); return a; };
+var TEES = function (i) { return ['Black', 'Blue', 'White', 'Gold', 'Red'].map(function (t, k) { return { course: 'Sample Country Club', tee: t, color: ['#111', '#1d4ed8', '#fff', '#C9A86A', '#b91c1c'][k], ch: 20 - k * 2 - (i % 9), mine: k === 2, play: 14 - (i % 9) }; }); };
+var HCP = RANGE(120, function (i) { return { name: PN(i), index: (4 + (i * 7) % 230 / 10), competition: (3 + (i * 5) % 220 / 10), tournament: i % 4 ? (3 + (i * 3) % 200 / 10) : null, tees: TEES(i) }; });
+var DIR = RANGE(120, function (i) { var L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26]; return { name: 'Sample ' + L + 'name' + (i + 1), lastFirst: L + 'name' + (i + 1) + ', Sample', nickname: i % 5 ? '' : 'Nick' + i, photo: '', ghinIndex: 5 + (i % 20), mgaHandicap: 4 + (i % 20), spouse: i % 3 ? 'Sample Spouse' : '', address: (100 + i) + ' Sample Street, Sample Town', phone: i % 2 ? '555-01' + ('0' + (i % 100)).slice(-2) : '', cell: '555-02' + ('0' + (i % 100)).slice(-2), email: 'player' + (i + 1) + '@example.invalid' }; });
+var PRES = function (n, kind) { return RANGE(n, function (i) { return { placeText: (i + 1) + (['st', 'nd', 'rd'][i] || 'th') + ' ' + kind, prize: i < 3 ? 90 - i * 20 : 0, points: 60 - i * 5, player: PN(i * 3 + (kind === 'Net' ? 1 : 0)), memberId: 'p' + i, score: (kind === 'Net' ? 66 : 74) + i }; }); };
+var PEV = RANGE(11, function (i) { return { _id: 'evp' + (i + 1), title: 'Sample Past Event ' + (i + 1), startDate: iso(-20 - 25 * i), hasResults: i !== 4 }; });
+var CAL = function (y, m) { return RANGE(m % 3 === 0 ? 3 : 2, function (i) { return { _id: 'c' + y + '_' + m + '_' + i, title: 'Sample ' + y + ' Event ' + (m + 1) + '.' + (i + 1), startDate: new Date(y, m, 5 + 9 * i, 8, 30).toISOString(), startTime: '8:30 AM', courseName: 'Sample Country Club', format: 'Stroke play', tentative: i === 1, summary: 'Sample one-line note', signupState: i ? 'none' : 'soon', signupLabel: 'Sign Up Opens Soon', onlineSignup: !i }; }); };
+MOCK.handicapList = function (q) { q = String(q || '').toLowerCase(); return HCP.filter(function (m) { return m.name.toLowerCase().indexOf(q) >= 0; }); };
+MOCK.directory = function (q) { q = String(q || '').toLowerCase(); return DIR.filter(function (m) { return m.name.toLowerCase().indexOf(q) >= 0; }); };
+MOCK.resultSeasons = [2027, 2026, 2025, 2024, 2023];
+MOCK.poy = function (yr) { return { official: true, asOf: iso(-20), cutoff: 16, myId: 'p13', addedEvents: [], list: RANGE(120, function (i) { return { memberId: 'p' + i, name: i === 13 ? 'Member, Sample' : PN(i), rankText: String(i + 1), events: 9 - (i % 5), money: Math.max(0, 900 - i * 9), points: 800 - i * 6.5 }; }) }; };
+MOCK.seasonResults = function () { return PEV; };
+MOCK.eventResults = function (id) { return { title: 'Sample Past Event', teamEvent: false, resultsPdf: '', horseRace: null, flights: RANGE(4, function (f) { return { number: f + 1, gross: PRES(5, 'Gross'), net: PRES(5, 'Net') }; }), sidePrizes: RANGE(6, function (i) { return { type: i < 4 ? 'Closest to the pin' : 'Skin', flightNumber: i < 4 ? 0 : i - 3, hole: 3 + i * 2, winnerNames: PN(i * 4), amount: 25 }; }) }; };
+MOCK.eventRecap = { text: '', photos: [], canEdit: false };
+MOCK.winningsSheet = { ok: false };
+MOCK.memberEventContests = [];
+MOCK.moneyListHistory = function () { return { name: 'Sample Member', admin: false, totals: { seasons: 12, events: 96, money: 4120, bestFinish: 3, wins: 4, top10: 5 }, seasons: RANGE(12, function (i) { return { season: 2027 - i, rank: String(10 + i), events: 8, money: 400 - i * 20, points: 500 - i * 15 }; }) }; };
+MOCK.moneyListPlayers = function () { return RANGE(140, function (i) { return { who: 'nk:player' + i, name: PN(i), seasons: 12 - (i % 10), events: 90 - (i % 60), money: 9000 - i * 60, bestFinish: 1 + (i % 12), wins: i % 4, lastSeason: 2027 - (i % 6) }; }); };
+MOCK.playerSeason = function () { return { name: 'Sample Member', season: 2027, official: { rank: 14, events: 7, money: 340, points: 412.5 }, totals: { earnings: 340, points: 412.5 }, events: RANGE(7, function (i) { return { eventId: 'evp' + (i + 1), date: iso(-20 - 25 * i), event: 'Sample Past Event ' + (i + 1), flight: 2, team: '', placeText: 'T' + (3 + i), status: 'played', gross: 80 + i, net: 69 + i, earnings: i < 3 ? 60 : 0, points: 55 - i * 3, finishPoints: 30, participationPoints: 25, pars: null, rounds: [] }; }) }; };
+MOCK.whosPlaying = function () { return { event: { title: 'Sample Event 2', startDate: iso(20), teamSize: 2, fieldLimit: 60 }, count: 42, asOf: iso(0), spaceRemaining: 18, entrants: RANGE(42, function (i) { return { names: [PN(i * 2), PN(i * 2 + 1)], handicaps: [10 + (i % 9), 12 + (i % 7)], partnerPending: false }; }), waitlist: [] }; };
+MOCK.subList = { ok: false, list: [] };
+MOCK.newsList = RANGE(12, function (i) { return { title: 'Sample news item ' + (i + 1), updatedAt: iso(-3 * i), description: 'Sample news text for the test. A second sentence so the card is as tall as a real one would be on a phone.', attachment: i % 3 ? '' : 'https://example.invalid/n.pdf' }; });
+MOCK.calendar = function (y, m) { return CAL(y, m); };
+MOCK.contacts = { clubWebsite: 'https://example.invalid', list: RANGE(8, function (i) { return { name: 'Sample Officer ' + (i + 1), role: 'Sample role ' + (i + 1), phone: '555-03' + ('0' + i).slice(-2), email: 'officer' + (i + 1) + '@example.invalid' }; }) };
