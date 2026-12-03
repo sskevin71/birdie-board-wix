@@ -50,7 +50,7 @@ const BLOCKS = {
   '/golf-trip': ['bbs-pe1', 'bbs-pe2'], '/group-game-day': ['bbs-pe1', 'bbs-pe2'], '/willett-2man': ['bbs-pe1', 'bbs-pe2'], '/ryder-cup': ['bbs-pe1', 'bbs-pe2'], '/santas-revenge': ['bbs-pe1', 'bbs-pe2'], '/member-guest': ['bbs-pe1', 'bbs-pe2'], // the six big event apps: one short top with a Tools button (pe1) and compact screens (pe2) (B128, Dec 3 2026)
   '/bill-henrys-rack': ['bbs-rk1'], // Bill Henry's Weekend Rack: compact screens (B128, Dec 3 2026)
   '/hfd-golf-classic': ['bbs-ch1'], // the charity event app's compact screens (B128, Dec 3 2026)
-  '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact', 'bbs-evmin', 'bbs-budget'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
+  '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact', 'bbs-evmin', 'bbs-budget', 'bbs-btn1'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];
 // Kevin's compact-screen rule (Dec 2 2026, B128): a screen should fit one phone screen (390 x 844) and one desktop

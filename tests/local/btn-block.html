@@ -1,0 +1,47 @@
+<style id="bbs-btn1-css">
+/* One button style set on /board (Kevin, Dec 3 2026): primary = navy, ivory text, thin gold border; secondary = ivory, navy border, navy text; danger = red. */
+.btn,a.btn,.bbs-rec-btn{background:#0B1F33 !important;background-image:none !important;color:#F8F6EF !important;border:1.5px solid #C9A86A !important;text-decoration:none}
+.btn.alt,.btn.ghost,.bbs-cx-btn,.bbs-qtoggle,.bbs-trnav button:not(.on),nav button:not(.on),.bb-item,.b1-sec:not(.on){background:#F8F6EF !important;background-image:none !important;color:#0B1F33 !important;border:2px solid #0B1F33 !important}
+.b1-sec{border-radius:10px;min-height:40px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+.bbs-fb .fb-it:not(.on){background:#F8F6EF !important;border-color:#0B1F33 !important}
+.bbs-fb .fb-it.on{background:#0B1F33 !important;color:#F8F6EF !important;border-color:#C9A86A !important}
+.bbs-fb .fb-it.on small{color:#E9CF94 !important}
+.evcard{background:#F8F6EF !important;border:1.5px solid #0B1F33 !important}
+nav button.on,.bbs-trnav button.on{background:#0B1F33 !important;color:#F8F6EF !important;border:2px solid #C9A86A !important}
+.btn.b1-danger,.btn.alt.b1-danger{background:#B5462E !important;color:#fff !important;border:1.5px solid #C9A86A !important}
+.btn.alt[style*="B3261E"]{border-color:#B3261E !important;color:#B3261E !important}
+.bbs-rec-btn.on{background:#B3261E !important;color:#fff !important}
+.btn[disabled],.btn.alt[disabled]{opacity:.55}
+/* Blocks of Dec 3 (meeting minutes under each event, budget): same set */
+.bg-bar{border:1.5px solid #C9A86A !important}
+.em-evbtn{border-color:#C9A86A !important}
+/* Today tiles: one look, one icon frame */
+.qa .btn.big.bbs-act,.qa .btn.big{background:#0B1F33 !important;background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.10)) !important;color:#F8F6EF !important;border:1.5px solid #C9A86A !important}
+.qa .btn.big.bbs-act.c-alert{background:#B5462E !important;background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.10)) !important;color:#fff !important}
+.btn .bb-ic.bbpro,.qa .btn.big .bb-ic.bbpro,.bbs-act.c-pair .bb-ic.bbpro,.bbs-act.c-other .bb-ic.bbpro{color:#E9CF94 !important;background:rgba(255,255,255,.10) !important;box-shadow:inset 0 0 0 1px rgba(201,168,106,.75) !important}
+.btn.alt:not(.bbs-act) .bb-ic.bbpro,.btn.ghost .bb-ic.bbpro,.btn.alt.bbs-act .bb-ic.bbpro{color:#0B1F33 !important;background:rgba(11,31,51,.06) !important;box-shadow:inset 0 0 0 1px rgba(11,31,51,.45) !important}
+.qa .btn.big.alt.bbs-act .bb-ic.bbpro{color:#E9CF94 !important;background:rgba(255,255,255,.10) !important;box-shadow:inset 0 0 0 1px rgba(201,168,106,.75) !important}
+/* Bars that open (details) look like a secondary button */
+#app details:not(.em-sec)>summary{display:block;position:relative;min-height:44px;padding:9px 40px 9px 14px;background:#F8F6EF;border:2px solid #0B1F33;border-radius:12px;color:#0B1F33;font-weight:700;cursor:pointer;list-style:none;box-sizing:border-box}
+#app details:not(.em-sec)>summary::-webkit-details-marker{display:none}
+#app details:not(.em-sec)>summary::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#C9A86A;font-size:18px}
+#app details:not(.em-sec)[open]>summary::after{content:'▴'}
+/* File pickers: the browser's grey button becomes a secondary button */
+input[type=file]::file-selector-button{background:#F8F6EF;color:#0B1F33;border:2px solid #0B1F33;border-radius:10px;padding:8px 12px;margin-right:10px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+@media print{.b1-sec{display:none}}
+</style>
+<script id="bbs-btn1">
+(function(){
+ // Any button left with the browser's own look, a white fill or no fill gets the secondary style.
+ var SKIP='#tabs,nav,header,#bbsNav2,.bbs-tiles,#bb_print,.report,.bb-tell-fab,#bbsBack2,#bbsMenuBtn';
+ function plain(cs){var m=(cs.backgroundColor||'').match(/[\d.]+/g)||[];var a=m.length>3?+m[3]:1;if(a<.05)return cs.backgroundImage==='none';
+  var r=+m[0],g=+m[1],b=+m[2];return cs.backgroundImage==='none'&&r>=236&&g>=236&&b>=236&&Math.abs(r-g)<4&&Math.abs(g-b)<4}
+ function pass(){try{var l=document.querySelectorAll('button:not(.b1-ok):not(.b1-sec),input[type=button]:not(.b1-ok):not(.b1-sec),input[type=submit]:not(.b1-ok):not(.b1-sec)');
+  for(var i=0;i<l.length;i++){var b=l[i];if(!b.offsetParent)continue;if(b.closest(SKIP)||b.closest('[class*="bb-tell"]')){b.classList.add('b1-ok');continue}
+   if(/(^|\s)(btn|evcard|fb-it|bbs-cx-btn|bbs-qtoggle|bb-item|bbs-t|em-evbtn)(\s|$)/.test(b.className||'')){b.classList.add('b1-ok');continue}
+   if(plain(getComputedStyle(b)))b.classList.add('b1-sec');else b.classList.add('b1-ok')}}catch(e){}}
+ var t=0;function soon(){clearTimeout(t);t=setTimeout(pass,120)}
+ try{new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+ addEventListener('load',soon);soon();window.__bbsBtn1=pass;
+})();
+</script>
