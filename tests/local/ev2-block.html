@@ -1,0 +1,57 @@
+<style id="bbs-ev2-css">
+/* /board Events list, compact (B128, Dec 3 2026): one row per event on a phone, 6 showing with "Show all", Past behind a bar */
+#app .evgrid .em-wrap.ev2-hide,#app .ev2-shut{display:none !important}
+#app .ev2-more{margin:-8px 0 14px}
+#app .ev2-bar{display:flex;width:100%;align-items:center;justify-content:space-between;margin:0 0 12px;text-align:left}
+#app .ev2-bar:after{content:'▾';color:#C9A86A;margin-left:8px}
+#app .ev2-bar[aria-expanded=true]:after{content:'▴'}
+@media(max-width:700px){
+ #app .ev2-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+ #app .ev2-top .btn{margin:0;width:100%;min-height:52px}
+}
+@media(min-width:701px){#app .evgrid.ev2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
+@media all{
+ #app .evgrid.ev2{gap:8px;margin:6px 0 14px}
+ #app .evgrid.ev2 .em-wrap{display:grid;grid-template-columns:minmax(0,1fr) 86px;align-items:stretch}
+ #app .evgrid.ev2 .em-wrap .evcard{padding:5px 8px;gap:8px;min-height:60px;border-radius:14px 0 0 14px !important;box-shadow:none;transform:none}
+ #app .evgrid.ev2 .evcard .evdate{flex:0 0 46px;padding:3px 0;border-radius:10px;line-height:1}
+ #app .evgrid.ev2 .evcard .evdate b{font-size:18px}
+ #app .evgrid.ev2 .evcard .evdate small{font-size:11px}
+ #app .evgrid.ev2 .evcard>span:nth-child(2){flex:1;min-width:0}
+ #app .evgrid.ev2 .evcard .evt{font-size:17px;line-height:1.2}
+ #app .evgrid.ev2 .evcard .evs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+ #app .evgrid.ev2 .evcard .ly1-ln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px;line-height:1.2}
+ #app .evgrid.ev2 .evcard .evgo{display:none}
+ #app .evgrid.ev2 .em-wrap .em-evbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:86px;min-height:60px;margin:0;padding:4px 2px;border:2px solid #C9A86A;border-left:0;border-radius:0 14px 14px 0;font-size:0;line-height:1.1}
+ #app .evgrid.ev2 .em-wrap .em-evbtn:before{content:'📝';font-size:20px}
+ #app .evgrid.ev2 .em-wrap .em-evbtn:after{content:'Minutes';font-size:16px;font-weight:800}
+ #app .evgrid.ev2 .em-wrap .em-evbtn>*{display:none}
+}
+@media print{#app .ev2-more,#app .ev2-bar{display:none}}
+</style>
+<script id="bbs-ev2">
+(function(){
+ if(typeof R==='undefined'||!R.events)return;
+ var ST={all:{},past:false};
+ function lim(){return innerWidth<=700?5:6}
+ function run(){
+  if(S.cur!=='events')return;var h2=document.querySelector('#app > h2');if(!h2||!/^Events/.test(h2.textContent.trim()))return;
+  var top=document.querySelector('#app > .row');if(top&&top.querySelectorAll('button').length===2)top.classList.add('ev2-top');
+  [].forEach.call(document.querySelectorAll('#app > .evgrid'),function(g,i){
+   if(g.classList.contains('ev2'))return;var w=g.querySelectorAll(':scope > .em-wrap');if(!w.length)return;g.classList.add('ev2');
+   [].forEach.call(w,function(x){var b=x.querySelector('.em-evbtn'),t=x.querySelector('.evt');if(b&&!b.getAttribute('aria-label'))b.setAttribute('aria-label','Meeting minutes'+(t&&t.firstChild?': '+String(t.firstChild.textContent||'').trim():''))});
+   var h=g.previousElementSibling,name=h&&h.tagName==='H3'?h.textContent.trim():'',n=w.length,L=lim();
+   if(n>=9&&!ST.all[name]){[].forEach.call(w,function(x,k){if(k>=L)x.classList.add('ev2-hide')});
+    var m=document.createElement('div');m.className='row ev2-more';m.innerHTML='<button type="button" class="btn alt">Show all '+n+(name?' '+esc(name.toLowerCase()):'')+'</button>';
+    m.firstChild.onclick=function(){ST.all[name]=true;[].forEach.call(w,function(x){x.classList.remove('ev2-hide')});m.parentNode.removeChild(m)};
+    g.parentNode.insertBefore(m,g.nextSibling)}
+   if(/^Past/i.test(name)&&h){var b=document.createElement('button');b.type='button';b.className='btn alt ev2-bar';b.innerHTML='<span>Past events ('+n+')</span>';
+    var set=function(){b.setAttribute('aria-expanded',ST.past?'true':'false');g.classList.toggle('ev2-shut',!ST.past);var mo=g.nextElementSibling;if(mo&&mo.classList.contains('ev2-more'))mo.classList.toggle('ev2-shut',!ST.past)};
+    b.onclick=function(){ST.past=!ST.past;set()};h.classList.add('ev2-shut');h.parentNode.insertBefore(b,h);set()}
+  })}
+ function keep(w,o){try{for(var k in o)w[k]=o[k]}catch(e){}return w}
+ var _ev=R.events;
+ R.events=async function(id){var r=await _ev.apply(this,arguments);try{if(id===undefined)run()}catch(e){}return r};
+ keep(R.events,_ev);
+})();
+</script>
