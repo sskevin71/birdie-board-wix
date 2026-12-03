@@ -42,8 +42,8 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardEventMinutes boardMinutesSearch',
-    events: 'boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
+    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch',
+    events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
     handicaps: 'boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
@@ -3979,5 +3979,64 @@ export const boardLastYear = webMethod(Permissions.SiteMember, async () => {
     }));
     const out = {};
     for (const d of drafts) if (d._id in pairs) out[d._id] = { season: _lyYear(d) - 1, last: pairs[d._id] ? info[pairs[d._id]] : null };
+    return out;
+});
+
+// ---------- Sterling member list for open events (Kevin, Dec 3 2026) ----------
+// Sterling Country Club members who are not in the MGA. A member signing up for an open team event can pick one as a partner
+// (mga.web.js openPartnerOptions / signUp read the same rows). Kept as roster rows under organizationId 'sterling-club', never
+// mixed into the MGA roster. Nothing is deleted here: "Take off the list" sets active to false, and the row can be put back.
+const CLUB_LIST_ORG = 'sterling-club';
+const _clName = v => String(v == null ? '' : v).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+const _clKey = (f, l) => (String(l || '') + '|' + String(f || '')).toLowerCase().replace(/[^a-z|]/g, '');
+function _clIndex(v) { // '' -> null (no index on file); a number from -10 to 54; anything else -> NaN
+    if (v === '' || v === null || v === undefined) return null;
+    const n = Number(String(v).trim().replace(/^\+/, '-'));
+    return Number.isFinite(n) && n >= -10 && n <= 54 ? Math.round(n * 10) / 10 : NaN;
+}
+const _clRow = c => ({ _id: c._id, firstName: c.firstName || '', lastName: c.lastName || '', index: c.index === undefined || c.index === null || c.index === '' ? null : c.index, active: c.active !== false });
+async function _clAll() {
+    const rows = await ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG));
+    return rows.map(_clRow).sort((a, b) => (a.lastName + ' ' + a.firstName).toLowerCase().localeCompare((b.lastName + ' ' + b.firstName).toLowerCase()));
+}
+/** The Sterling (non-MGA) member list, with the people taken off it. */
+export const boardClubList = webMethod(Permissions.SiteMember, async () => {
+    const m = await admin('boardClubList');
+    return { rows: await _clAll(), canEdit: canDo(m, 'events') && !_VA_ROWS.has(m) };
+});
+/** Adds names ({ add: [{ firstName, lastName, index }] }) or changes one row ({ row: { _id, firstName, lastName, index, active } }). */
+export const boardClubListSave = webMethod(Permissions.SiteMember, async (data) => {
+    const m = await admin('boardClubListSave'); _vaNoWrite(m);
+    data = data || {};
+    const by = [m.firstName, m.lastName].filter(Boolean).join(' ');
+    const have = await ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG));
+    const out = { added: 0, already: [], bad: [], changed: 0 };
+    if (Array.isArray(data.add)) {
+        if (data.add.length > 800) throw new Error('That is more than 800 names. Load the list in two parts.');
+        const keys = new Set(have.map(c => _clKey(c.firstName, c.lastName)));
+        const rows = [];
+        for (const a of data.add) {
+            const firstName = _clName(a && a.firstName), lastName = _clName(a && a.lastName), index = _clIndex(a && a.index);
+            if (!firstName || !lastName || Number.isNaN(index)) { out.bad.push([firstName, lastName].filter(Boolean).join(' ') || '(no name)'); continue; }
+            const k = _clKey(firstName, lastName);
+            if (keys.has(k)) { out.already.push(firstName + ' ' + lastName); continue; }
+            keys.add(k);
+            rows.push({ organizationId: CLUB_LIST_ORG, firstName, lastName, index, active: true, role: 'club member', clubListBy: by, clubListAt: new Date() });
+        }
+        for (let i = 0; i < rows.length; i += 200) await wixData.bulkInsert('Members', rows.slice(i, i + 200), SA);
+        out.added = rows.length;
+    }
+    if (data.row && data.row._id) {
+        const c = have.find(x => x._id === String(data.row._id));
+        if (!c) throw new Error('That name is not on the Sterling member list any more. Open the list again.');
+        const firstName = _clName(data.row.firstName), lastName = _clName(data.row.lastName), index = _clIndex(data.row.index);
+        if (!firstName || !lastName) throw new Error('Type a first name and a last name.');
+        if (Number.isNaN(index)) throw new Error('Type the Handicap Index as a number, like 12.4, or leave it empty.');
+        const k = _clKey(firstName, lastName);
+        if (have.some(x => x._id !== c._id && _clKey(x.firstName, x.lastName) === k)) throw new Error(firstName + ' ' + lastName + ' is already on the list.');
+        await wixData.update('Members', Object.assign({}, c, { firstName, lastName, index, active: data.row.active !== false, clubListBy: by, clubListAt: new Date() }), SA);
+        out.changed = 1;
+    }
+    out.rows = await _clAll();
     return out;
 });

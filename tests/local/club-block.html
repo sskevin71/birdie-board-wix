@@ -1,0 +1,120 @@
+<style id="bbs-club1-css">
+/* Sterling member list for open events (Kevin, Dec 3 2026) */
+.cl1-note{margin:0 0 10px;font-size:16px;line-height:1.35;color:#3E4C59}
+.cl1-sum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.cl1-chip{display:inline-block;padding:4px 12px;border-radius:999px;background:#F8F6EF;border:1.5px solid #C9A86A;color:#0B1F33;font-size:16px;font-weight:700}
+.cl1-box{border:2px solid #0B1F33;border-radius:14px;background:#F8F6EF;margin:0 0 10px;overflow:hidden}
+.cl1-box>summary{list-style:none;cursor:pointer;min-height:44px;padding:10px 14px;font-size:17px;font-weight:700;color:#0B1F33;display:flex;align-items:center;gap:8px}
+.cl1-box>summary::-webkit-details-marker{display:none}
+.cl1-box>summary:after{content:'▾';margin-left:auto;color:#C9A86A}
+.cl1-box[open]>summary:after{content:'▴'}
+.cl1-in{padding:0 14px 14px;background:#fff}
+.cl1-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.cl1-g .w{grid-column:1/-1}
+@media(min-width:700px){.cl1-g{grid-template-columns:1fr 1fr 150px}.cl1-g .w{grid-column:auto}}
+.cl1-in label{display:block;font-size:14px;font-weight:700;color:#3E4C59;margin:8px 0 2px}
+.cl1-in input[type=text],.cl1-in textarea,.cl1-find{width:100%;box-sizing:border-box;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid #9AA5B1;border-radius:10px;background:#fff;color:#0B1F33}
+.cl1-in textarea{min-height:110px;font-family:inherit}
+.cl1-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.cl1-seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cl1-seg label{display:flex;align-items:center;gap:6px;margin:0;font-size:16px;font-weight:400;color:#0B1F33;min-height:44px}
+.cl1-prev{margin:10px 0 0;font-size:16px;color:#0B1F33}
+.cl1-prev small{display:block;color:#3E4C59;font-size:14px;margin-top:2px}
+.cl1-list{margin:8px 0 0;padding:0;list-style:none;border:1.5px solid #E2DCCB;border-radius:14px;overflow:hidden;background:#fff}
+.cl1-list li{border-top:1px solid #E2DCCB}
+.cl1-list li:first-child{border-top:0}
+.cl1-ln{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;background:#fff;border:0;text-align:left;font-size:16px;color:#0B1F33;cursor:pointer}
+.cl1-ln b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl1-ln i{font-style:normal;color:#3E4C59;white-space:nowrap}
+.cl1-ln.off b{color:#5F6B64;text-decoration:line-through}
+.cl1-ed{padding:4px 12px 12px;background:#F8F6EF}
+.cl1-ed .cl1-g{grid-template-columns:1fr 1fr}
+.cl1-ed label{display:block;font-size:14px;font-weight:700;color:#3E4C59;margin:8px 0 2px}
+.cl1-ed input{width:100%;box-sizing:border-box;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid #9AA5B1;border-radius:10px}
+.cl1-empty{padding:14px;font-size:16px;color:#3E4C59}
+#cl1Open{margin-left:8px}
+@media print{#cl1Open{display:none}}
+</style>
+<script id="bbs-club1">
+(function(){
+ if(typeof R==='undefined'||!R.events||typeof go!=='function')return;
+ var D=null,ST={q:'',all:false,open:null,off:false,order:'lf',parsed:null};
+ function E(s){return esc(s==null?'':String(s))}
+ function has(v){return !(v===undefined||v===null||v==='')}
+ function nm(r){return (r.lastName||'')+', '+(r.firstName||'')}
+ function msg(t,bad){var b=document.getElementById('cl1Msg');if(b)b.innerHTML=t?'<div class="msg '+(bad?'err':'ok')+'">'+E(t)+'</div>':''}
+ function idx(v){v=String(v==null?'':v).trim();if(!v||/^(nh|n\/a|na|none|-|–)$/i.test(v))return '';return v}
+ function isIdx(v){return /^[+\-]?\d{1,2}(\.\d)?$/.test(String(v).trim())||/^(nh|n\/a|na)$/i.test(String(v).trim())}
+ /* Reads a pasted or dropped list: one person per line. "Last, First, 12.4", "First Last 12.4", tabs or commas. */
+ function parse(text,order){var out=[],bad=[];String(text||'').split(/\r?\n/).forEach(function(line){
+   var raw=line.replace(/"/g,'').trim();if(!raw)return;
+   if(/\b(last|first)\s*name\b|^name\b|\bhandicap\b|\bindex\b/i.test(raw)&&!/\d/.test(raw))return;
+   var p=raw.split(/\t|,|;/).map(function(x){return x.trim()}).filter(function(x){return x!==''}),f='',l='',ix='';
+   if(p.length&&isIdx(p[p.length-1])&&p.length>1)ix=p.pop();
+   if(p.length>=2){if(order==='lf'){l=p[0];f=p[1]}else{f=p[0];l=p[1]}}
+   else if(p.length===1){var t=p[0].split(/\s+/);if(t.length>1&&isIdx(t[t.length-1])&&!ix)ix=t.pop();
+     if(t.length<2){bad.push(raw);return}
+     if(order==='lf'){l=t[0];f=t.slice(1).join(' ')}else{l=t[t.length-1];f=t.slice(0,-1).join(' ')}}
+   if(!f||!l||/\d/.test(f+l)){bad.push(raw);return}
+   out.push({firstName:f,lastName:l,index:idx(ix)})});
+  return {rows:out,bad:bad}}
+ function draw(){
+  var rows=(D&&D.rows)||[],on=rows.filter(function(r){return r.active}),off=rows.filter(function(r){return !r.active}),can=!!(D&&D.canEdit);
+  var q=ST.q.trim().toLowerCase(),show=(ST.off?off:on).filter(function(r){return !q||(r.firstName+' '+r.lastName+' '+r.lastName+', '+r.firstName).toLowerCase().indexOf(q)>=0});
+  var lim=(ST.all||q)?show.length:6,h='<h2>Sterling member list</h2>'
+   +'<p class="cl1-note">Sterling Country Club members who are not in the MGA. On an open team event (Guests allowed), a member signing up can pick one of them as a partner. They are never added to the MGA roster, handicaps, money or points.</p>'
+   +'<div class="cl1-sum"><span class="cl1-chip" id="cl1N">'+on.length+' on the list</span>'+(off.length?'<span class="cl1-chip">'+off.length+' taken off</span>':'')+'</div><div id="cl1Msg"></div>';
+  if(can)h+='<details class="cl1-box" id="cl1Add"><summary>➕ Add one name</summary><div class="cl1-in"><div class="cl1-g"><div><label for="cl1F">First name</label><input type="text" id="cl1F" autocomplete="off"></div><div><label for="cl1L">Last name</label><input type="text" id="cl1L" autocomplete="off"></div><div class="w"><label for="cl1I">Handicap Index (if known)</label><input type="text" id="cl1I" inputmode="decimal" autocomplete="off"></div></div><div class="cl1-row"><button type="button" class="btn" id="cl1AddBtn">Add to the list</button></div></div></details>'
+   +'<details class="cl1-box" id="cl1Load"><summary>📋 Load the club&rsquo;s list</summary><div class="cl1-in"><label for="cl1T">Paste the list, one person on a line, or choose a text or CSV file</label><textarea id="cl1T" placeholder="Smith, John, 12.4"></textarea>'
+   +'<div class="cl1-seg"><label><input type="radio" name="cl1O" value="lf"'+(ST.order==='lf'?' checked':'')+'> Last name comes first</label><label><input type="radio" name="cl1O" value="fl"'+(ST.order==='fl'?' checked':'')+'> First name comes first</label></div>'
+   +'<div class="cl1-row"><input type="file" id="cl1File" accept=".csv,.txt,text/plain,text/csv"><button type="button" class="btn alt" id="cl1Read">Read the list</button></div><div id="cl1Prev"></div></div></details>';
+  else h+='<p class="cl1-note">Your board role can read this list. An officer who handles events can change it.</p>';
+  h+='<input type="search" class="cl1-find" id="cl1Q" placeholder="Find a name" aria-label="Find a name on the list" value="'+E(ST.q)+'">';
+  if(!show.length)h+='<div class="cl1-list"><div class="cl1-empty">'+(q?'No name matches.':ST.off?'Nobody has been taken off the list.':'The list is empty. Until the club&rsquo;s list is loaded, a member types his partner&rsquo;s name at sign-up.')+'</div></div>';
+  else{h+='<ul class="cl1-list" id="cl1List">';show.slice(0,lim).forEach(function(r){var o=ST.open===r._id;
+    h+='<li data-id="'+E(r._id)+'"><button type="button" class="cl1-ln'+(r.active?'':' off')+'" aria-expanded="'+(o?'true':'false')+'"><b>'+E(nm(r))+'</b><i>'+(has(r.index)?'Index '+E(r.index):'no index')+'</i></button>';
+    if(o&&can)h+='<div class="cl1-ed"><div class="cl1-g"><div><label>First name</label><input type="text" class="eF" value="'+E(r.firstName)+'"></div><div><label>Last name</label><input type="text" class="eL" value="'+E(r.lastName)+'"></div><div><label>Handicap Index</label><input type="text" class="eI" inputmode="decimal" value="'+(has(r.index)?E(r.index):'')+'"></div></div><div class="cl1-row"><button type="button" class="btn eSave">Save</button><button type="button" class="btn alt eTog">'+(r.active?'Take off the list':'Put back on the list')+'</button></div></div>';
+    h+='</li>'});h+='</ul>'}
+  h+='<div class="cl1-row">'+(show.length>lim?'<button type="button" class="btn alt" id="cl1All">Show all '+show.length+'</button>':'')+(off.length||ST.off?'<button type="button" class="btn alt" id="cl1Off">'+(ST.off?'Show the list':'Show the '+off.length+' taken off')+'</button>':'')+'<button type="button" class="btn alt" id="cl1Back">‹ Events</button></div>';
+  app.innerHTML=h;wire()}
+ function keepOpen(){var a=document.getElementById('cl1Add'),l=document.getElementById('cl1Load');return {a:a&&a.open,l:l&&l.open,t:(document.getElementById('cl1T')||{}).value||''}}
+ function redraw(k){k=k||keepOpen();draw();var a=document.getElementById('cl1Add'),l=document.getElementById('cl1Load'),t=document.getElementById('cl1T');if(a&&k.a)a.open=true;if(l&&k.l)l.open=true;if(t)t.value=k.t;if(ST.parsed)prev()}
+ function save(data,done){msg('Saving…');return call('boardClubListSave',data).then(function(r){D.rows=(r&&r.rows)||D.rows;done(r||{})}).catch(function(e){msg(e&&e.message||String(e),true)})}
+ function prev(){var p=ST.parsed,b=document.getElementById('cl1Prev');if(!b||!p)return;
+  var have={};(D.rows||[]).forEach(function(r){have[(r.lastName+'|'+r.firstName).toLowerCase().replace(/[^a-z|]/g,'')]=1});
+  var fresh=p.rows.filter(function(r){return !have[(r.lastName+'|'+r.firstName).toLowerCase().replace(/[^a-z|]/g,'')]});
+  var h='<p class="cl1-prev"><b>'+p.rows.length+' name'+(p.rows.length===1?'':'s')+' read</b>'+(p.rows.length-fresh.length?' · '+(p.rows.length-fresh.length)+' already on the list':'')+(p.bad.length?' · '+p.bad.length+' line'+(p.bad.length===1?'':'s')+' not understood':'');
+  if(p.rows.length)h+='<small>Check the first ones: '+p.rows.slice(0,4).map(function(r){return E(r.firstName+' '+r.lastName)+(r.index!==''?' ('+E(r.index)+')':'')}).join(' · ')+(p.rows.length>4?' …':'')+'. If first and last names are the wrong way round, change the choice above and read it again.</small>';
+  if(p.bad.length)h+='<small>Not understood: '+p.bad.slice(0,3).map(E).join(' · ')+(p.bad.length>3?' …':'')+'</small>';
+  h+='</p>';if(fresh.length)h+='<div class="cl1-row"><button type="button" class="btn" id="cl1Go">Add '+fresh.length+' name'+(fresh.length===1?'':'s')+' to the list</button></div>';
+  b.innerHTML=h;var g=document.getElementById('cl1Go');
+  if(g)g.onclick=function(){g.disabled=true;save({add:fresh},function(r){ST.parsed=null;var k=keepOpen();k.t='';k.l=false;redraw(k);msg(r.added+' name'+(r.added===1?'':'s')+' added.'+((r.bad||[]).length?' '+r.bad.length+' could not be added (check the Handicap Index).':''))})}}
+ function wire(){
+  var on=function(id,ev,f){var x=document.getElementById(id);if(x)x[ev]=f};
+  on('cl1Back','onclick',function(){go('events')});
+  on('cl1All','onclick',function(){ST.all=true;redraw()});
+  on('cl1Off','onclick',function(){ST.off=!ST.off;ST.open=null;ST.all=false;redraw()});
+  var q=document.getElementById('cl1Q');if(q)q.oninput=function(){ST.q=q.value;var p=q.selectionStart;redraw();var n=document.getElementById('cl1Q');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}};
+  on('cl1AddBtn','onclick',function(){var f=document.getElementById('cl1F').value.trim(),l=document.getElementById('cl1L').value.trim(),i=document.getElementById('cl1I').value.trim();
+   if(!f||!l){msg('Type a first name and a last name.',true);return}
+   if(i&&!/^[+\-]?\d{1,2}(\.\d)?$/.test(i)){msg('Type the Handicap Index as a number, like 12.4, or leave it empty.',true);return}
+   save({add:[{firstName:f,lastName:l,index:i}]},function(r){var k=keepOpen();redraw(k);if(r.added)msg(f+' '+l+' is on the list.');else if((r.already||[]).length)msg(f+' '+l+' is already on the list.',true);else msg('That name could not be added.',true)})});
+  [].forEach.call(document.querySelectorAll('input[name=cl1O]'),function(r){r.onchange=function(){ST.order=r.value}});
+  on('cl1Read','onclick',function(){var t=document.getElementById('cl1T').value;if(!t.trim()){msg('Paste the list or choose a file first.',true);return}msg('');ST.parsed=parse(t,ST.order);prev()});
+  on('cl1File','onchange',function(){var f=this.files&&this.files[0];if(!f)return;
+   if(!/\.(csv|txt)$/i.test(f.name)&&!/^text\//.test(f.type||'')){msg('That file cannot be read here. In Excel choose File, Save As, CSV, then pick the CSV file. Or copy the names and paste them.',true);this.value='';return}
+   var rd=new FileReader();rd.onload=function(){var t=document.getElementById('cl1T');if(t){t.value=String(rd.result||'');ST.parsed=parse(t.value,ST.order);msg('');prev()}};rd.readAsText(f)});
+  var ul=document.getElementById('cl1List');if(ul)ul.onclick=function(e){var li=e.target.closest('li[data-id]');if(!li)return;var id=li.getAttribute('data-id'),r=(D.rows||[]).find(function(x){return x._id===id});if(!r)return;
+   if(e.target.closest('.cl1-ln')){ST.open=ST.open===id?null:id;redraw();return}
+   var send=function(active,text){save({row:{_id:id,firstName:li.querySelector('.eF').value,lastName:li.querySelector('.eL').value,index:li.querySelector('.eI').value.trim(),active:active}},function(){ST.open=null;redraw();msg(text)})};
+   if(e.target.closest('.eSave'))send(r.active,'Saved.');
+   else if(e.target.closest('.eTog'))send(!r.active,r.active?nm(r)+' is off the list. Nothing was deleted: “Show the taken off” puts him back.':nm(r)+' is back on the list.')}}
+ R.clublist=async function(){D=await call('boardClubList');ST.q='';ST.all=false;ST.open=null;ST.off=false;ST.parsed=null;draw()};
+ function button(){if(S.cur!=='events'||document.getElementById('cl1Open'))return;var n=document.querySelector('#app > .row > button[title="+ New event"], #app > .row > .btn');if(!n)return;
+  var b=document.createElement('button');b.type='button';b.id='cl1Open';b.className='btn alt';b.textContent='Sterling member list';b.onclick=function(){go('clublist')};n.parentNode.appendChild(b)}
+ function keep(w,o){try{for(var k in o)w[k]=o[k]}catch(e){}return w}
+ var _ev=R.events;
+ R.events=async function(id){var r=await _ev.apply(this,arguments);try{if(id===undefined)button()}catch(e){}return r};
+ keep(R.events,_ev);
+})();
+</script>

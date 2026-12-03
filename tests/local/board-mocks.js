@@ -196,3 +196,9 @@ for(var k in ADD)if(!(k in MOCK))MOCK[k]=ADD[k];
 MOCK.boardLastYear={ev2:{season:2026,last:{_id:'ly2',title:'Sample Event 3',season:2026,startDate:new Date(2026,2,14,12).toISOString(),endDate:new Date(2026,2,15,12).toISOString(),format:'Stroke play (2 days)',entryFee:null,fieldLimit:124,teamSize:1,entered:0,played:99}},
  ev3:{season:2026,last:{_id:'ly3',title:'Sample Event 4',season:2026,startDate:new Date(2026,3,11,12).toISOString(),endDate:new Date(2026,3,11,12).toISOString(),format:null,entryFee:40,fieldLimit:null,teamSize:1,entered:88,played:0}},
  ev4:{season:2026,last:null}};
+// Sterling member list for open events (bbs-club1). A test sets window.__CL = { rows: [...], canEdit: false } to change the answer.
+MOCK.boardClubList=function(){var c=window.__CL=window.__CL||{};if(!c.rows){c.rows=[];var L=['Abbott','Baker','Carter','Dalton','Ellis','Foster','Graham','Hobbs','Irwin','Jensen','Keller','Lowry'];for(var i=0;i<12;i++)c.rows.push({_id:'cl'+i,firstName:'Sam'+String.fromCharCode(65+i),lastName:L[i],index:i%3===0?null:(8+i*1.1).toFixed(1)*1,active:i!==11})}return {rows:c.rows,canEdit:c.canEdit!==false}};
+MOCK.boardClubListSave=function(d){var c=window.__CL,out={added:0,already:[],bad:[],changed:0};window.__clSaved=(window.__clSaved||[]).concat([d]);
+ (d.add||[]).forEach(function(a){if(c.rows.some(function(r){return (r.firstName+r.lastName).toLowerCase()===(a.firstName+a.lastName).toLowerCase()})){out.already.push(a.firstName+' '+a.lastName);return}c.rows.push({_id:'n'+c.rows.length,firstName:a.firstName,lastName:a.lastName,index:a.index===''?null:Number(a.index),active:true});out.added++});
+ if(d.row){var r=c.rows.find(function(x){return x._id===d.row._id});r.firstName=d.row.firstName;r.lastName=d.row.lastName;r.index=d.row.index===''?null:Number(d.row.index);r.active=d.row.active!==false;out.changed=1}
+ c.rows.sort(function(a,b){return (a.lastName+a.firstName).localeCompare(b.lastName+b.firstName)});out.rows=c.rows;return out};

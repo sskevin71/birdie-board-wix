@@ -7,7 +7,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
-const SUBS = ["go('events', null)", "go('events','ev0')", "go('curres','ev0')", "go('postedEvent','past0')", "go('home').then(()=>qDraft('reminder'))", "go('home').then(()=>proForm())", "go('home').then(()=>chargeForm())",
+const SUBS = ["go('clublist')", "go('events', null)", "go('events','ev0')", "go('curres','ev0')", "go('postedEvent','past0')", "go('home').then(()=>qDraft('reminder'))", "go('home').then(()=>proForm())", "go('home').then(()=>chargeForm())",
   "go('field').then(()=>addGuest())", "go('flights').then(()=>suggest())", "go('scores').then(()=>preview())", "go('skins','en0')", "go('skinsReview')", "go('chat','m2')", "go('minutes','')", "go('minutes','min0')",
   "go('club','')", "go('club','pr0')", "go('election').then(()=>elecPreview('voting'))", "go('fb').then(()=>document.querySelector('[data-fb-add]').click())", "go('ownerRoster')", "go('ownerProfile','m0')"];
 const scan = () => { window.__bbsBtn1 && window.__bbsBtn1(); const out = [], num = c => (c.match(/[\d.]+/g) || []).map(Number);
