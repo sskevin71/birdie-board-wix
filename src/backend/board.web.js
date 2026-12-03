@@ -1784,6 +1784,7 @@ export const organizerPrintSheet = webMethod(Permissions.SiteMember, async (even
         groups: await _bbsPrintGroups(ev, groups),
         ...(await _bbsPrintSubs(ev)),
         ...(_bbsPrintHcps(ev, entries)),
+        ...(_bbsPrintFroms(entries)),
         count: entries.length,
         printedAt: new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
     };
@@ -1950,6 +1951,30 @@ function _bbsPrintHcps(ev, entries) {
         for (const [k, v] of seen)
             if (!clash.has(k)) hcps[k] = v;
         return { hcps };
+    } catch (e) { return {}; }
+}
+
+// ---- Open events (Kevin, Dec 3 2026): on the printed flight sheet and pairings a guest signed up from the Sterling club list
+// or from another club shows where he is from after his name, the same words /members shows ("Sterling member (not MGA)",
+// the club that was typed, or "guest"). Additive, reads only: a name -> where-from list for organizerPrintSheet, keyed like hcps
+// (the name as stored, and "First Last"). Two entries with one name and different answers print none. Members never get one.
+function _bbsPrintFroms(entries) {
+    try {
+        const firstLast = (s) => { const p = String(s).split(','); return p.length > 1 ? (p.slice(1).join(',').trim() + ' ' + p[0].trim()) : s; };
+        const seen = new Map(),
+            clash = new Set();
+        for (const e of entries || []) {
+            const raw = String(e.playerName || e.guestName || '');
+            if (!raw.trim()) continue;
+            const f = (e.isGuest && e.guestFrom) ? String(e.guestFrom).replace(/[<>]/g, ' ').trim().slice(0, 60) : '';
+            const v = f === 'another club' ? 'guest' : f;
+            for (const k of new Set([raw, raw.trim(), firstLast(raw.trim())])) { if (seen.has(k) && seen.get(k) !== v) clash.add(k);
+                seen.set(k, v); }
+        }
+        const froms = {};
+        for (const [k, v] of seen)
+            if (v && !clash.has(k)) froms[k] = v;
+        return { froms };
     } catch (e) { return {}; }
 }
 
