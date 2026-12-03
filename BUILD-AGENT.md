@@ -243,3 +243,18 @@ D. When C is done: full QA sweep of every page at 390 px and desktop (every tile
 ## Messages
 - Kevin's quiet hours 11 PM–6 AM Central: keep working, send nothing. The first run after 6 AM sends ONE short phone-readable message covering overnight: what went live, what failed, what is waiting on him.
 - Outside quiet hours, one short message per run only when something was published or a live page is broken. Otherwise end with a one-line final response.
+
+### STERLING CLUB MEMBER LIST (Kevin, Dec 3 2026, 4:57 PM) — branch `clublist`, publish after 9 PM Dec 3
+
+Kevin sent the club's own file (543 members: name, member type, status, age, phone, email) and said what it is for:
+
+1. **Who can join the MGA.** Junior, Golf Waitlist and Par Prepaid Golf members are not eligible. When one of them sends the Join form, the site knows from the club list, closes the request without sending it to the membership director, and tells the board (a "Membership requests" line in the board inbox). Everyone else goes on as before, with what the club list says shown on the request.
+2. **Open events.** The Sterling drop-down at sign-up is the club list minus everyone already on the MGA roster (matched by email, then by name), worked out each time, so it never needs a second file.
+3. **"Keep it visible for Sterling MGA and Sterling clients only."** `usesClubList(orgId)` in `src/backend/clubList.js` is the one gate: only groups whose id starts `sterling-` read the list. Never show it to another client.
+
+Rules for this list:
+- **The repo is public. The list never goes in the repo**: no names file, no fixtures made from it, nothing in commits, the queue or messages. It lives only in the site's private member data, as rows with organizationId `sterling-club` (firstName, lastName, index, memberType, memberStatus, clubEmail, active). The email is `clubEmail`, never `email`, because several logins look members up by `email` across all groups.
+- It gets into the site through the board screen only: /board → Events → Sterling member list → Load the club's list → choose the club's Excel (.xlsx) or CSV file. The screen reads the heading row (Last Name, First Name, Member Type, Member Status, Email, Index) and sends name, type, status and email, never phone or age. Loading a newer file brings types up to date for names already there.
+- Nobody already in the MGA is removed or changed because of the list. On Dec 3, 49 active MGA members were on the club file under a type that "cannot join", and 30 were not on the file at all. That is for Kevin and the board to decide; do not act on it.
+- Not built yet: the file has no male/female column, so the drop-down shows every club member who is not in the MGA.
+- Tests: `tests/local/board-clublist.mjs`, `tests/local/mem-open.mjs`, `tests/local/clublist-names.mjs`.

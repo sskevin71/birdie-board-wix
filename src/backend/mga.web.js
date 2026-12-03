@@ -11,6 +11,7 @@ import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
+import { usesClubList, rosterMatcher, joinClubGate } from 'backend/clubList';
 import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore } from 'backend/handicaps';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { buildSheet } from 'backend/tournamentSheet';
@@ -243,9 +244,10 @@ export const partnerOptions = webMethod(Permissions.SiteMember, async (eventId, 
 // ---------- Open events: Sterling members who are not in the MGA, and players from another club (Kevin, Dec 3 2026) ----------
 // The club's own member list is kept as roster rows under the organization id 'sterling-club' (never mixed into the MGA roster:
 // every MGA screen reads organizationId 'sterling-mga'). Rows: firstName, lastName, index (Handicap Index, optional), active.
+// Only Sterling groups see the list, and anyone on the group's own roster is left off it (backend/clubList.js).
 const CLUB_LIST_ORG = 'sterling-club';
 function _openHci(v) { if (v === '' || v === null || v === undefined) return null; const s = String(v).trim().replace(/^\+/, '-'); const n = Number(s); return Number.isFinite(n) && n >= -10 && n <= 54 ? Math.round(n * 10) / 10 : NaN; }
-async function _openGuests(list, room, eventId) {
+async function _openGuests(list, room, eventId, orgId) {
   const out = [];
   list = [].concat(list || []).filter(g => g && (g.clubId || String(g.name || '').trim()));
   if (list.length > room) return { error: 'That is more players than this team has room for.' };
@@ -253,9 +255,11 @@ async function _openGuests(list, room, eventId) {
   for (const g of list) {
     if (g.clubId) {
       const c = await wixData.get('Members', String(g.clubId), SA).catch(() => null);
-      if (!c || c.organizationId !== CLUB_LIST_ORG || c.active === false) return { error: 'That Sterling member was not found on the club list. Type his name instead.' };
+      if (!c || !usesClubList(orgId) || c.organizationId !== CLUB_LIST_ORG || c.active === false) return { error: 'That Sterling member was not found on the club list. Type his name instead.' };
       if (taken.has(c._id) || out.some(o => o.clubId === c._id)) return { error: fullName(c) + ' is already signed up for this event.' };
-      out.push({ name: fullName(c), clubId: c._id, hci: c.index === undefined || c.index === null || c.index === '' ? null : Number(c.index), from: 'Sterling member (not MGA)' });
+      const onFile = c.index === undefined || c.index === null || c.index === '' ? null : Number(c.index), typed = _openHci(g.hci);
+      if (Number.isNaN(typed)) return { error: 'Type ' + fullName(c) + '\u2019s Handicap Index as a number, like 12.4, or leave it empty.' };
+      out.push({ name: fullName(c), clubId: c._id, hci: onFile !== null ? onFile : typed, hciTyped: onFile === null && typed !== null, from: 'Sterling member (not MGA)' });
     } else {
       const name = String(g.name || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
       const hci = _openHci(g.hci);
@@ -271,12 +275,14 @@ export const openPartnerOptions = webMethod(Permissions.SiteMember, async (event
   await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   if (!ev || !ev.guestsAllowed || !((ev.teamSize || 1) > 1)) return { open: false, club: [] };
-  const [club, entries] = await Promise.all([
+  if (!usesClubList(orgId) || (ev.organizationId && ev.organizationId !== orgId)) return { open: true, club: [] };
+  const [club, entries, inGroup] = await Promise.all([
     ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG).ne('active', false).ascending('lastName')),
-    ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist']))
+    ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist'])),
+    rosterMatcher(orgId)
   ]);
   const taken = new Set(entries.map(e => e.guestClubMemberId).filter(Boolean));
-  return { open: true, club: club.filter(c => !taken.has(c._id)).map(c => ({ _id: c._id, label: lastFirst(c) + (c.index !== undefined && c.index !== null && c.index !== '' ? ' \u2014 Index ' + c.index : '') })) };
+  return { open: true, askIndex: true, club: club.filter(c => !taken.has(c._id) && !inGroup(c)).map(c => ({ _id: c._id, label: lastFirst(c) + (c.index !== undefined && c.index !== null && c.index !== '' ? ' \u2014 Index ' + c.index : '') })) };
 });
 
 /** Tees the event offers (all tees of its course unless the board narrowed them) and the default tee for a member. */
@@ -339,7 +345,7 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   const ids = [member._id, ...partnerIds];
   // Open events (Kevin, Dec 3 2026): a team spot can also go to a Sterling member who is not in the MGA (picked from the
   // club list) or to a player from another club (name and Handicap Index typed in). Only when the event allows guests.
-  const guestRows = teamSize > 1 && ev.guestsAllowed ? await _openGuests((extras && extras.guests) || [], teamSize - ids.length, eventId) : [];
+  const guestRows = teamSize > 1 && ev.guestsAllowed ? await _openGuests((extras && extras.guests) || [], teamSize - ids.length, eventId, orgId) : [];
   if (guestRows.error) return { ok: false, message: guestRows.error };
   const rows = [];
   for (const id of ids) {
@@ -359,7 +365,7 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
     organizationId: orgId, eventId, teamId, memberId: null, playerName: null, guestName: g.name, isGuest: true, guestFrom: g.from, guestClubMemberId: g.clubId || null, guestIndex: g.hci,
     signedUpAt: now, partnerPending: ids.length + guestRows.length < teamSize, status: full ? 'waitlist' : 'entered', waitlistPosition: full ? waitCount + 1 : null,
     feeOwed: ev.entryFee || 0, feeCharged: false, tournamentHandicap: g.hci != null ? Math.round(g.hci) : 36,
-    handicapSource: g.hci != null ? 'Handicap Index ' + g.hci + (g.clubId ? ' from the club list' : ' typed at sign-up') + '; the board confirms it' : 'default 36', addedFrom: 'signed up by ' + fullName(member)
+    handicapSource: g.hci != null ? 'Handicap Index ' + g.hci + (g.clubId && !g.hciTyped ? ' from the club list' : ' typed at sign-up') + '; the board confirms it' : 'default 36', addedFrom: 'signed up by ' + fullName(member)
   });
   await wixData.bulkInsert('Entries', rows, SA);
 let _cmNote = ''; try { _cmNote = await _cmAfterSignup(ev, member, full, extras, orgId); } catch (e) { _cmNote = ''; } // Kevin, Nov 28: skins + Hole-in-One Club charges
@@ -909,12 +915,14 @@ export const joinSubmit = webMethod(Permissions.Anyone, async (f) => {
     const onRoster = (await wixData.query('Members').eq('organizationId', orgId).eq('ghin', ghin).find(SA)).items[0];
     if (onRoster) return { ok: true, done: `Good news: GHIN ${ghin} is already on the ${o.title} roster. Log in on this page with your last name and GHIN number.` };
   }
+  const gate = await joinClubGate(orgId, f, email, o.title);
+  if (gate.blocked) return { ok: true, done: gate.message };
   const dupe = (await wixData.query('MembershipRequests').eq('organizationId', orgId).eq('email', email).ne('status', 'declined').find(SA)).items[0];
   if (dupe) return { ok: true, done: `We already have your request from ${new Date(dupe.submittedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}. It's with ${dupe.status === 'president' ? 'the MGA president' : dupe.status === 'approved' ? 'nobody: you were approved' : 'the membership director'} now.` };
   const req = await wixData.insert('MembershipRequests', {
     organizationId: orgId, firstName: String(f.firstName).trim().slice(0, 40), lastName: String(f.lastName).trim().slice(0, 40), email,
     phone: String(f.phone || '').slice(0, 30), ghin, membershipType: String(f.membershipType || '').slice(0, 60), joinedClub: String(f.joinedClub || '').slice(0, 20),
-    note: String(f.note || '').slice(0, 1000), status: 'director', directorToken: mjTok(), presidentToken: mjTok(), submittedAt: new Date()
+    note: String(f.note || '').slice(0, 1000), status: 'director', directorToken: mjTok(), presidentToken: mjTok(), submittedAt: new Date(), ...gate.fields
   }, SA);
   await mjNotify(req, o, 'director');
   return { ok: true, done: `Request sent. Thanks, ${req.firstName}! The club's membership director will confirm your membership, then the MGA president approves it. You'll get an email when you're in, with how to log in.` };

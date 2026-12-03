@@ -46,7 +46,17 @@
  function idx(v){v=String(v==null?'':v).trim();if(!v||/^(nh|n\/a|na|none|-|–)$/i.test(v))return '';return v}
  function isIdx(v){return /^[+\-]?\d{1,2}(\.\d)?$/.test(String(v).trim())||/^(nh|n\/a|na)$/i.test(String(v).trim())}
  /* Reads a pasted or dropped list: one person per line. "Last, First, 12.4", "First Last 12.4", tabs or commas. */
- function parse(text,order){var out=[],bad=[];String(text||'').split(/\r?\n/).forEach(function(line){
+ function cells(line){var o=[],c='',q=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"'){q=!q;continue}if(!q&&(ch==='\t'||ch===','||ch===';')){o.push(c.trim());c='';continue}c+=ch}o.push(c.trim());return o}
+ function tidy(s){return String(s||'').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim()}
+ /* The club's own file: a heading row naming the columns (Last Name, First Name, Member Type, Member Status, Email, Index). */
+ function parseCols(lines,h){var col=function(re){for(var i=0;i<h.length;i++)if(re.test(h[i]))return i;return -1},L=col(/last/i),F=col(/first/i),T=col(/type/i),S=col(/status/i),M=col(/e-?mail/i),I=col(/index|handicap|hci/i),out=[],bad=[];
+  lines.forEach(function(line){if(!line.trim())return;var p=cells(line),l=tidy(p[L]),f=String(p[F]||'').replace(/\s+/g,' ').trim(),ix=I>=0?String(p[I]||'').trim():'';
+   if(!f||!l||/\d/.test(f+l)){bad.push(line.replace(/\S+@\S+/g,'').slice(0,60));return}
+   out.push({firstName:f,lastName:l,index:isIdx(ix)?idx(ix):'',memberType:T>=0?(p[T]||''):'',memberStatus:S>=0?(p[S]||''):'',email:M>=0?(p[M]||''):''})});
+  return {rows:out,bad:bad,cols:true,types:T>=0}}
+ function parse(text,order){var out=[],bad=[],all=String(text||'').split(/\r?\n/),h0=cells(all[0]||'');
+  if(h0.length>1&&h0.some(function(x){return /last/i.test(x)})&&h0.some(function(x){return /first/i.test(x)}))return parseCols(all.slice(1),h0);
+  all.forEach(function(line){
    var raw=line.replace(/"/g,'').trim();if(!raw)return;
    if(/\b(last|first)\s*name\b|^name\b|\bhandicap\b|\bindex\b/i.test(raw)&&!/\d/.test(raw))return;
    var p=raw.split(/\t|,|;/).map(function(x){return x.trim()}).filter(function(x){return x!==''}),f='',l='',ix='';
@@ -58,21 +68,41 @@
    if(!f||!l||/\d/.test(f+l)){bad.push(raw);return}
    out.push({firstName:f,lastName:l,index:idx(ix)})});
   return {rows:out,bad:bad}}
+ /* Opens an Excel (.xlsx) file in the browser and hands back its first sheet as tab-separated lines. */
+ async function zipText(buf,want){var u=new Uint8Array(buf),dv=new DataView(buf),i=u.length-22;while(i>=0&&dv.getUint32(i,true)!==0x06054b50)i--;
+  if(i<0)throw new Error('That does not look like an Excel file.');
+  var n=dv.getUint16(i+10,true),off=dv.getUint32(i+16,true),td=new TextDecoder();
+  for(var k=0;k<n;k++){if(dv.getUint32(off,true)!==0x02014b50)break;
+   var method=dv.getUint16(off+10,true),cs=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true),name=td.decode(u.subarray(off+46,off+46+nl));
+   if(name===want){var st=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true),data=u.subarray(st,st+cs);if(method===0)return td.decode(data);
+    if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot open Excel files here. In Excel choose File, Save As, CSV, then pick the CSV file.');
+    return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+   off+=46+nl+xl+cl}
+  return null}
+ function xtxt(s){var d=document.createElement('textarea');d.innerHTML=String(s||'');return d.value}
+ async function xlsxLines(buf){var ss=await zipText(buf,'xl/sharedStrings.xml'),sh=await zipText(buf,'xl/worksheets/sheet1.xml');if(!sh)throw new Error('That Excel file has no first sheet to read.');
+  var strs=[];(ss||'').replace(/<si>([\s\S]*?)<\/si>/g,function(_,x){var t='';x.replace(/<t[^>]*>([\s\S]*?)<\/t>/g,function(_,y){t+=y});strs.push(xtxt(t));return ''});
+  var lines=[];sh.replace(/<row[^>]*>([\s\S]*?)<\/row>/g,function(_,row){var c=[];row.replace(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,function(_,at,inner){
+    var r=/r="([A-Z]+)\d+"/.exec(at),n=0;if(r){for(var i=0;i<r[1].length;i++)n=n*26+(r[1].charCodeAt(i)-64);n--}else n=c.length;
+    var ty=/t="(\w+)"/.exec(at),v=/<v>([\s\S]*?)<\/v>/.exec(inner||''),is=/<t[^>]*>([\s\S]*?)<\/t>/.exec(inner||''),val=ty&&ty[1]==='s'?(strs[+(v&&v[1])]||''):ty&&ty[1]==='inlineStr'?xtxt(is&&is[1]):xtxt(v&&v[1]);
+    c[n]=String(val||'').replace(/[\t\r\n]/g,' ');return ''});
+   for(var j=0;j<c.length;j++)if(c[j]===undefined)c[j]='';lines.push(c.join('\t'));return ''});
+  return lines.join('\n')}
  function draw(){
-  var rows=(D&&D.rows)||[],on=rows.filter(function(r){return r.active}),off=rows.filter(function(r){return !r.active}),can=!!(D&&D.canEdit);
-  var q=ST.q.trim().toLowerCase(),show=(ST.off?off:on).filter(function(r){return !q||(r.firstName+' '+r.lastName+' '+r.lastName+', '+r.firstName).toLowerCase().indexOf(q)>=0});
+  var rows=(D&&D.rows)||[],on=rows.filter(function(r){return r.active&&!r.inMga}),mga=rows.filter(function(r){return r.active&&r.inMga}),off=rows.filter(function(r){return !r.active}),can=!!(D&&D.canEdit),noJoin=rows.filter(function(r){return r.active&&r.eligible===false}).length;
+  var q=ST.q.trim().toLowerCase(),show=(ST.off?off:q?on.concat(mga):on).filter(function(r){return !q||(r.firstName+' '+r.lastName+' '+r.lastName+', '+r.firstName).toLowerCase().indexOf(q)>=0});
   var lim=(ST.all||q)?show.length:6,h='<h2>Sterling member list</h2>'
-   +'<p class="cl1-note">Sterling Country Club members who are not in the MGA. On an open team event (Guests allowed), a member signing up can pick one of them as a partner. They are never added to the MGA roster, handicaps, money or points.</p>'
-   +'<div class="cl1-sum"><span class="cl1-chip" id="cl1N">'+on.length+' on the list</span>'+(off.length?'<span class="cl1-chip">'+off.length+' taken off</span>':'')+'</div><div id="cl1Msg"></div>';
+   +'<p class="cl1-note">The club&rsquo;s member list, for Sterling groups only. Open team events: a member can pick a Sterling member who is not in the MGA. Join requests: Junior, Golf Waitlist and Par Prepaid Golf members cannot join the MGA; the board is told when one asks.</p>'
+   +'<div class="cl1-sum"><span class="cl1-chip" id="cl1N">'+on.length+' on the list</span>'+(mga.length?'<span class="cl1-chip" id="cl1M">'+mga.length+' also in the MGA</span>':'')+(noJoin?'<span class="cl1-chip" id="cl1X">'+noJoin+' cannot join the MGA</span>':'')+(off.length?'<span class="cl1-chip">'+off.length+' taken off</span>':'')+'</div><div id="cl1Msg"></div>';
   if(can)h+='<details class="cl1-box" id="cl1Add"><summary>➕ Add one name</summary><div class="cl1-in"><div class="cl1-g"><div><label for="cl1F">First name</label><input type="text" id="cl1F" autocomplete="off"></div><div><label for="cl1L">Last name</label><input type="text" id="cl1L" autocomplete="off"></div><div class="w"><label for="cl1I">Handicap Index (if known)</label><input type="text" id="cl1I" inputmode="decimal" autocomplete="off"></div></div><div class="cl1-row"><button type="button" class="btn" id="cl1AddBtn">Add to the list</button></div></div></details>'
-   +'<details class="cl1-box" id="cl1Load"><summary>📋 Load the club&rsquo;s list</summary><div class="cl1-in"><label for="cl1T">Paste the list, one person on a line, or choose a text or CSV file</label><textarea id="cl1T" placeholder="Smith, John, 12.4"></textarea>'
+   +'<details class="cl1-box" id="cl1Load"><summary>📋 Load the club&rsquo;s list</summary><div class="cl1-in"><label for="cl1T">Choose the club&rsquo;s Excel or CSV file, or paste the list, one person on a line</label><textarea id="cl1T" placeholder="Smith, John, 12.4"></textarea>'
    +'<div class="cl1-seg"><label><input type="radio" name="cl1O" value="lf"'+(ST.order==='lf'?' checked':'')+'> Last name comes first</label><label><input type="radio" name="cl1O" value="fl"'+(ST.order==='fl'?' checked':'')+'> First name comes first</label></div>'
-   +'<div class="cl1-row"><input type="file" id="cl1File" accept=".csv,.txt,text/plain,text/csv"><button type="button" class="btn alt" id="cl1Read">Read the list</button></div><div id="cl1Prev"></div></div></details>';
+   +'<div class="cl1-row"><input type="file" id="cl1File" accept=".xlsx,.csv,.txt,text/plain,text/csv"><button type="button" class="btn alt" id="cl1Read">Read the list</button></div><div id="cl1Prev"></div></div></details>';
   else h+='<p class="cl1-note">Your board role can read this list. An officer who handles events can change it.</p>';
   h+='<input type="search" class="cl1-find" id="cl1Q" placeholder="Find a name" aria-label="Find a name on the list" value="'+E(ST.q)+'">';
   if(!show.length)h+='<div class="cl1-list"><div class="cl1-empty">'+(q?'No name matches.':ST.off?'Nobody has been taken off the list.':'The list is empty. Until the club&rsquo;s list is loaded, a member types his partner&rsquo;s name at sign-up.')+'</div></div>';
   else{h+='<ul class="cl1-list" id="cl1List">';show.slice(0,lim).forEach(function(r){var o=ST.open===r._id;
-    h+='<li data-id="'+E(r._id)+'"><button type="button" class="cl1-ln'+(r.active?'':' off')+'" aria-expanded="'+(o?'true':'false')+'"><b>'+E(nm(r))+'</b><i>'+(has(r.index)?'Index '+E(r.index):'no index')+'</i></button>';
+    h+='<li data-id="'+E(r._id)+'"><button type="button" class="cl1-ln'+(r.active?'':' off')+'" aria-expanded="'+(o?'true':'false')+'"><b>'+E(nm(r))+'</b><i>'+(r.inMga?'in the MGA · ':'')+(r.memberType?E(r.memberType)+(r.eligible===false?' (cannot join the MGA)':'')+' · ':'')+(has(r.index)?'Index '+E(r.index):'no index')+'</i></button>';
     if(o&&can)h+='<div class="cl1-ed"><div class="cl1-g"><div><label>First name</label><input type="text" class="eF" value="'+E(r.firstName)+'"></div><div><label>Last name</label><input type="text" class="eL" value="'+E(r.lastName)+'"></div><div><label>Handicap Index</label><input type="text" class="eI" inputmode="decimal" value="'+(has(r.index)?E(r.index):'')+'"></div></div><div class="cl1-row"><button type="button" class="btn eSave">Save</button><button type="button" class="btn alt eTog">'+(r.active?'Take off the list':'Put back on the list')+'</button></div></div>';
     h+='</li>'});h+='</ul>'}
   h+='<div class="cl1-row">'+(show.length>lim?'<button type="button" class="btn alt" id="cl1All">Show all '+show.length+'</button>':'')+(off.length||ST.off?'<button type="button" class="btn alt" id="cl1Off">'+(ST.off?'Show the list':'Show the '+off.length+' taken off')+'</button>':'')+'<button type="button" class="btn alt" id="cl1Back">‹ Events</button></div>';
@@ -82,13 +112,14 @@
  function save(data,done){msg('Saving…');return call('boardClubListSave',data).then(function(r){D.rows=(r&&r.rows)||D.rows;done(r||{})}).catch(function(e){msg(e&&e.message||String(e),true)})}
  function prev(){var p=ST.parsed,b=document.getElementById('cl1Prev');if(!b||!p)return;
   var have={};(D.rows||[]).forEach(function(r){have[(r.lastName+'|'+r.firstName).toLowerCase().replace(/[^a-z|]/g,'')]=1});
-  var fresh=p.rows.filter(function(r){return !have[(r.lastName+'|'+r.firstName).toLowerCase().replace(/[^a-z|]/g,'')]});
+  var fresh=p.rows.filter(function(r){return !have[(r.lastName+'|'+r.firstName).toLowerCase().replace(/[^a-z|]/g,'')]}),send=p.types?p.rows:fresh;
   var h='<p class="cl1-prev"><b>'+p.rows.length+' name'+(p.rows.length===1?'':'s')+' read</b>'+(p.rows.length-fresh.length?' · '+(p.rows.length-fresh.length)+' already on the list':'')+(p.bad.length?' · '+p.bad.length+' line'+(p.bad.length===1?'':'s')+' not understood':'');
   if(p.rows.length)h+='<small>Check the first ones: '+p.rows.slice(0,4).map(function(r){return E(r.firstName+' '+r.lastName)+(r.index!==''?' ('+E(r.index)+')':'')}).join(' · ')+(p.rows.length>4?' …':'')+'. If first and last names are the wrong way round, change the choice above and read it again.</small>';
   if(p.bad.length)h+='<small>Not understood: '+p.bad.slice(0,3).map(E).join(' · ')+(p.bad.length>3?' …':'')+'</small>';
-  h+='</p>';if(fresh.length)h+='<div class="cl1-row"><button type="button" class="btn" id="cl1Go">Add '+fresh.length+' name'+(fresh.length===1?'':'s')+' to the list</button></div>';
+  if(p.types)h+='<small>This file has membership types. Names already on the list get their type brought up to date.</small>';
+  h+='</p>';if(send.length)h+='<div class="cl1-row"><button type="button" class="btn" id="cl1Go">'+(fresh.length?'Add '+fresh.length+' name'+(fresh.length===1?'':'s')+' to the list':'Update the membership types')+'</button></div>';
   b.innerHTML=h;var g=document.getElementById('cl1Go');
-  if(g)g.onclick=function(){g.disabled=true;save({add:fresh},function(r){ST.parsed=null;var k=keepOpen();k.t='';k.l=false;redraw(k);msg(r.added+' name'+(r.added===1?'':'s')+' added.'+((r.bad||[]).length?' '+r.bad.length+' could not be added (check the Handicap Index).':''))})}}
+  if(g)g.onclick=function(){g.disabled=true;save({add:send},function(r){ST.parsed=null;var k=keepOpen();k.t='';k.l=false;redraw(k);msg(r.added+' name'+(r.added===1?'':'s')+' added.'+(r.updated?' '+r.updated+' brought up to date.':'')+((r.bad||[]).length?' '+r.bad.length+' could not be added (check the Handicap Index).':''))})}}
  function wire(){
   var on=function(id,ev,f){var x=document.getElementById(id);if(x)x[ev]=f};
   on('cl1Back','onclick',function(){go('events')});
@@ -102,6 +133,7 @@
   [].forEach.call(document.querySelectorAll('input[name=cl1O]'),function(r){r.onchange=function(){ST.order=r.value}});
   on('cl1Read','onclick',function(){var t=document.getElementById('cl1T').value;if(!t.trim()){msg('Paste the list or choose a file first.',true);return}msg('');ST.parsed=parse(t,ST.order);prev()});
   on('cl1File','onchange',function(){var f=this.files&&this.files[0];if(!f)return;
+   if(/\.xlsx$/i.test(f.name)){var fr=new FileReader();fr.onload=function(){xlsxLines(fr.result).then(function(tx){ST.parsed=parse(tx,ST.order);var t=document.getElementById('cl1T');if(t)t.value='';msg(ST.parsed.rows.length?'':'No names were found in that file.',!ST.parsed.rows.length);prev()}).catch(function(e){msg(e&&e.message||String(e),true)})};fr.readAsArrayBuffer(f);return}
    if(!/\.(csv|txt)$/i.test(f.name)&&!/^text\//.test(f.type||'')){msg('That file cannot be read here. In Excel choose File, Save As, CSV, then pick the CSV file. Or copy the names and paste them.',true);this.value='';return}
    var rd=new FileReader();rd.onload=function(){var t=document.getElementById('cl1T');if(t){t.value=String(rd.result||'');ST.parsed=parse(t.value,ST.order);msg('');prev()}};rd.readAsText(f)});
   var ul=document.getElementById('cl1List');if(ul)ul.onclick=function(e){var li=e.target.closest('li[data-id]');if(!li)return;var id=li.getAttribute('data-id'),r=(D.rows||[]).find(function(x){return x._id===id});if(!r)return;

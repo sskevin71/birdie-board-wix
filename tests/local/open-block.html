@@ -36,7 +36,7 @@ async function enhance(eventId){
       +'<button type="button" class="bb-noic" data-op-mode="club" role="tab" aria-selected="false">Sterling member</button>'
       +'<button type="button" class="bb-noic" data-op-mode="other" role="tab" aria-selected="false">Another club</button></div>'
       +'<div data-op-pane="mga"></div>'
-      +'<div data-op-pane="club" hidden>'+(o.club.length?'<select data-op-club aria-label="Sterling member, player '+(i+2)+'"><option value="">— Pick a Sterling member —</option>'+o.club.map(function(c){return '<option value="'+E(c._id)+'">'+E(c.label)+'</option>'}).join('')+'</select><p class="muted" style="margin:4px 0 0">Sterling members who are not in the MGA. Not on the list? Use Another club and type his name.</p>'
+      +'<div data-op-pane="club" hidden>'+(o.club.length?'<select data-op-club aria-label="Sterling member, player '+(i+2)+'"><option value="">— Pick a Sterling member —</option>'+o.club.map(function(c){return '<option value="'+E(c._id)+'">'+E(c.label)+'</option>'}).join('')+'</select><input data-op-chci aria-label="Handicap Index, player '+(i+2)+'" inputmode="decimal" placeholder="His Handicap Index, if you know it"><p class="muted" style="margin:4px 0 0">Sterling members who are not in the MGA. Not on the list? Use Another club and type his name.</p>'
           :'<p class="muted" style="margin:4px 0">The Sterling member list is not loaded yet. Type his name and Handicap Index here.</p><div class="op-two"><input data-op-name aria-label="Name, player '+(i+2)+'" placeholder="First and last name" autocomplete="off"><input data-op-hci aria-label="Handicap Index" inputmode="decimal" placeholder="Index"></div>')+'</div>'
       +'<div data-op-pane="other" hidden><div class="op-two"><input data-op-name aria-label="Name, player '+(i+2)+'" placeholder="First and last name" autocomplete="off"><input data-op-hci aria-label="Handicap Index" inputmode="decimal" placeholder="Index"></div><input data-op-from aria-label="Home club" placeholder="Home club (optional)" autocomplete="off"><p class="muted" style="margin:4px 0 0">Handicap Index (HCI), like 12.4. Leave it empty if he has none; the board sets it.</p></div>';
     sel.parentNode.insertBefore(box,lab||sel);
@@ -61,7 +61,7 @@ window.doSignup=async function(eventId,partners){
   var ids=[],guests=[];
   boxes.forEach(function(box){var mode=box.getAttribute('data-mode'),pane=box.querySelector('[data-op-pane="'+mode+'"]');
     if(mode==='mga'){var s=pane.querySelector('select');if(s&&s.value)ids.push(s.value);return}
-    var cs=pane.querySelector('[data-op-club]');if(cs){if(cs.value)guests.push({clubId:cs.value});return}
+    var cs=pane.querySelector('[data-op-club]');if(cs){var ch=pane.querySelector('[data-op-chci]');if(cs.value)guests.push({clubId:cs.value,hci:ch?ch.value.trim():''});return}
     var n=pane.querySelector('[data-op-name]'),h=pane.querySelector('[data-op-hci]'),f=pane.querySelector('[data-op-from]');
     if(n&&n.value.trim())guests.push({name:n.value.trim(),hci:h?h.value.trim():'',club:mode==='club'?'Sterling member (not MGA)':(f?f.value.trim():'')})});
   var s=document.getElementById('skinsIn'),h1=document.getElementById('h1In'),btn=document.getElementById('cmGo');

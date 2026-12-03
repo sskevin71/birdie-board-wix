@@ -7,6 +7,7 @@ import { ok, badRequest, forbidden, notFound } from 'wix-http-functions';
 import wixData from 'wix-data';
 import { getSecret } from 'wix-secrets-backend';
 import { runSync } from 'backend/handicapSync';
+import { joinClubGate } from 'backend/clubList';
 import { sendEmail, orgInfo, tellVerify, alertKevin } from 'backend/messageCenter';
 
 export async function post_ghinScore(request) {
@@ -123,12 +124,14 @@ export async function post_join(request) {
     const onRoster = (await wixData.query('Members').eq('organizationId', orgId).eq('ghin', ghin).find(SA)).items[0];
     if (onRoster) return html(shell(`Join the ${o.title}`, `<div class="card"><p class="ok">Good news: GHIN ${esc(ghin)} is already on the ${esc(o.title)} roster. Log in on the Members page with your last name and GHIN number.</p></div>`));
   }
+  const gate = await joinClubGate(orgId, f, email, o.title);
+  if (gate.blocked) return html(shell(`Join the ${o.title}`, `<div class="card"><p>${esc(gate.message)}</p></div>`));
   const dupe = (await wixData.query('MembershipRequests').eq('organizationId', orgId).eq('email', email).ne('status', 'declined').find(SA)).items[0];
   if (dupe) return html(shell(`Join the ${o.title}`, `<div class="card"><p class="ok">We already have your request from ${esc(new Date(dupe.submittedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}. It's with ${dupe.status === 'president' ? 'the MGA president' : 'the membership director'} now.</p></div>`));
   const req = await wixData.insert('MembershipRequests', {
     organizationId: orgId, firstName: String(f.firstName).trim().slice(0, 40), lastName: String(f.lastName).trim().slice(0, 40), email,
     phone: String(f.phone || '').slice(0, 30), ghin, membershipType: String(f.membershipType || '').slice(0, 60), joinedClub: String(f.joinedClub || '').slice(0, 20),
-    note: String(f.note || '').slice(0, 1000), status: 'director', directorToken: tok(), presidentToken: tok(), submittedAt: new Date()
+    note: String(f.note || '').slice(0, 1000), status: 'director', directorToken: tok(), presidentToken: tok(), submittedAt: new Date(), ...gate.fields
   }, SA);
   await notifyStage(req, o, 'director');
   return html(shell(`Join the ${o.title}`, `<div class="card"><h2 style="margin-top:0">✅ Request sent. Thanks, ${esc(req.firstName)}!</h2>
