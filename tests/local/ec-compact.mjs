@@ -20,6 +20,8 @@ for (const w of [390, 1280]) {
   ok(await noSide(), w + ' home: no sideways scroll');
   await page.click('#app .tile[data-id="barnett"]'); await page.waitForTimeout(500);
   ok(await page.evaluate(() => !!document.getElementById('panel')), w + ' home: a tile still opens its panel');
+  // since bbs-tp1 (Dec 3 2026) the trip panel shows one section at a time: open People before reading its table
+  await page.click('#tp1Nav button[data-k="people"]'); await page.waitForTimeout(200);
   ok(await visRows('#panel > div:last-of-type table tr, #panel table:last-of-type tr') >= 6, w + ' trip panel drawn');
   const people = () => page.evaluate(() => { const ts = [...document.querySelectorAll('#panel table')]; const t = ts.find(x => x.rows.length > 20); return t ? [...t.rows].filter(r => r.offsetParent && !r.querySelector('th')).length : -1; });
   ok(await people() === 6, w + ' trip panel: People shows 6 of 24 (' + await people() + ')');
