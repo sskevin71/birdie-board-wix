@@ -42,7 +42,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardEventMinutes boardMinutesSearch',
+    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardEventMinutes boardMinutesSearch',
     events: 'boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
@@ -3906,4 +3906,51 @@ export const boardBudgetSave = webMethod(Permissions.SiteMember, async (d) => {
     const row = await wixData.insert('MoneyBook', { organizationId: ORG, kind: 'budget', type, year: type === 'budget' ? year : null, period: type === 'plan' ? period : '', title: String(d.title || '').slice(0, 120), opening: d.opening === '' || d.opening == null ? null : _trNum(d.opening), lines, note: String(d.note || '').slice(0, 600), source: String(d.source || 'treasurer page').slice(0, 160), by: g.name, savedAt: new Date() }, SA);
     if (g.own) await ownerAudit('Treasurer: ' + (type === 'plan' ? 'planned expenses' : 'budget') + ' saved', ORG, type === 'plan' ? period : String(year), '');
     return { ok: true, row: _bgOut(row) };
+});
+
+// ---- Last year's same event beside each draft (Kevin, Dec 3 2026: the board fills in the blanks of the 2027 drafts) ----
+// Read only. For every draft event: the event of the season before with the same name (else the same id ending, else the
+// closest name), its date, format, entry fee and field limit as they are on file, and how many played (entries, else results).
+// Nothing is guessed: a value that is not on file comes back null.
+const _lyYear = e => Number(e.season) || (e.startDate ? new Date(e.startDate).getUTCFullYear() : 0);
+const _lyNorm = t => String(t || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const _lyWords = t => _lyNorm(t).split(' ').filter(w => w.length > 2 && !['the', 'and', 'mga', 'scc', 'sterling', 'man', 'person', 'club', 'classic', 'championship'].includes(w));
+function _lyMatch(ev, prev, taken) {
+    const n = _lyNorm(ev.title); let m = prev.filter(p => _lyNorm(p.title) === n);
+    if (m.length === 1) return m[0];
+    const tail = String(ev._id || '').replace(/^\d{4}-/, '');
+    if (/^\d{4}-/.test(String(ev._id || ''))) { m = prev.filter(p => String(p._id || '').replace(/^\d{4}-/, '') === tail); if (m.length === 1) return m[0]; }
+    const w = _lyWords(ev.title); if (!w.length) return null;
+    const scored = prev.filter(p => !(taken && taken[p._id])).map(p => { const pw = _lyWords(p.title); return { p, s: w.filter(x => pw.includes(x)).length, of: Math.max(w.length, pw.length) }; }).filter(x => x.s >= 2 && x.s * 2 >= x.of).sort((a, b) => b.s / b.of - a.s / a.of);
+    if (!scored.length || (scored[1] && scored[1].s / scored[1].of === scored[0].s / scored[0].of)) return null;
+    return scored[0].p;
+}
+export const boardLastYear = webMethod(Permissions.SiteMember, async () => {
+    await admin('boardLastYear');
+    const events = await ALL(wixData.query('Events').eq('organizationId', ORG));
+    const drafts = events.filter(e => String(e.status || '').toLowerCase() === 'draft');
+    const pairs = {}; const need = {};
+    for (const d of drafts) {
+        const y = _lyYear(d); if (!y) continue;
+        const prev = events.filter(p => p._id !== d._id && _lyYear(p) === y - 1 && !/^practice/i.test(String(p.title || '')));
+        const names = {}; events.forEach(o => { if (o._id !== d._id && _lyYear(o) === y) names[_lyNorm(o.title)] = 1; });
+        const taken = {}; prev.forEach(p => { if (names[_lyNorm(p.title)]) taken[p._id] = 1; }); // last year's events that another event of this season already carries by name
+        const m = _lyMatch(d, prev, taken); pairs[d._id] = m ? m._id : null; if (m) need[m._id] = m;
+    }
+    const info = {};
+    await Promise.all(Object.keys(need).map(async id => {
+        const p = need[id];
+        const [entered, results] = await Promise.all([
+            wixData.query('Entries').eq('eventId', id).eq('status', 'entered').count(SA).catch(() => 0),
+            ALL(wixData.query('Results').eq('eventId', id)).catch(() => []),
+        ]);
+        const played = new Set(results.filter(r => String(r.status || 'played') === 'played').map(r => r.memberId || r.playerName)).size;
+        info[id] = { _id: id, title: p.title || '', season: _lyYear(p), startDate: p.startDate || null, endDate: p.endDate || null, format: p.format || null,
+            entryFee: (p.entryFee === undefined || p.entryFee === null || p.entryFee === '') ? null : p.entryFee,
+            fieldLimit: (p.fieldLimit === undefined || p.fieldLimit === null || p.fieldLimit === '') ? null : p.fieldLimit,
+            teamSize: p.teamSize || null, entered: entered || 0, played: played || 0 };
+    }));
+    const out = {};
+    for (const d of drafts) if (d._id in pairs) out[d._id] = { season: _lyYear(d) - 1, last: pairs[d._id] ? info[pairs[d._id]] : null };
+    return out;
 });

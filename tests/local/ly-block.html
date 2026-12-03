@@ -1,0 +1,56 @@
+<style id="bbs-ly1-css">
+/* Last year's same event beside each draft (Kevin, Dec 3 2026) */
+.ly1-ln{display:block;margin-top:4px;font-size:14px;line-height:1.3;color:#3E4C59}
+.ly1-ln b{color:#0B1F33}
+.ly1-card{border:1.5px solid #C9A86A;border-radius:14px;background:#fff;padding:12px 14px;margin:0 0 12px}
+.ly1-card h3{margin:0 0 8px;font-size:18px;color:#0B1F33}
+.ly1-t{width:100%;border-collapse:collapse;table-layout:fixed}
+.ly1-t th,.ly1-t td{padding:7px 6px;text-align:left;vertical-align:top;font-size:16px;border-top:1px solid #E2DCCB;word-wrap:break-word}
+.ly1-t th{font-size:14px;color:#3E4C59;font-weight:700}
+.ly1-t tr:first-child th{border-top:0}
+.ly1-t td:first-child,.ly1-t th:first-child{width:26%;font-weight:700;color:#0B1F33}
+.ly1-blank{display:inline-block;padding:1px 8px;border-radius:999px;background:#F8F6EF;border:1.5px solid #C9A86A;color:#0B1F33;font-size:14px;font-weight:700}
+.ly1-no{color:#5F6B64}
+.ly1-note{margin:8px 0 0;font-size:14px;color:#3E4C59}
+@media print{.ly1-card,.ly1-ln{display:none}}
+</style>
+<script id="bbs-ly1">
+(function(){
+ if(typeof R==='undefined'||!R.events)return;
+ var LY=null,P=null,TZ='America/Chicago';
+ function E(s){return esc(s==null?'':String(s))}
+ function load(){if(LY)return Promise.resolve(LY);if(!P)P=call('boardLastYear').then(function(r){LY=r||{};return LY}).catch(function(){P=null;return null});return P}
+ function dt(a,b){if(!a)return '';var x=new Date(a),y=b?new Date(b):null,o={timeZone:TZ,month:'short',day:'numeric'};
+  var s=x.toLocaleDateString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric'});
+  if(y&&y.toLocaleDateString('en-US',o)!==x.toLocaleDateString('en-US',o))s+=' – '+y.toLocaleDateString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric'});
+  return s+', '+x.toLocaleDateString('en-US',{timeZone:TZ,year:'numeric'})}
+ function has(v){return !(v===undefined||v===null||v==='')}
+ function fee(v){return has(v)?'$'+(Number(v)%1?Number(v).toFixed(2):Number(v)):''}
+ function field(l){var a=[];if(l.played)a.push(l.played+' played');else if(l.entered)a.push(l.entered+' entered');if(has(l.fieldLimit))a.push('limit '+l.fieldLimit);return a.join(' · ')}
+ var BL='<span class="ly1-blank">blank</span>';
+ function list(){if(!LY)return;[].forEach.call(document.querySelectorAll('#app .evcard[data-id]'),function(c){
+   if(c.querySelector('.ly1-ln'))return;var x=LY[c.getAttribute('data-id')];if(!x||!x.last)return;var l=x.last,a=[];
+   var d=dt(l.startDate,l.endDate).replace(/, \d{4}$/,'');if(d)a.push(d);var f=field(l);if(f)a.push(f);if(has(l.entryFee))a.push(fee(l.entryFee));if(l.format)a.push(l.format);
+   var s=document.createElement('span');s.className='ly1-ln';s.innerHTML='<b>'+E(x.season)+':</b> '+E(a.join(' · '));
+   var t=c.querySelector('.evs');if(t&&t.parentNode)t.parentNode.appendChild(s)})}
+ function editor(id){if(!LY||!id||document.getElementById('ly1Card'))return;var x=LY[id];if(!x)return;
+  var e=(S.events||[]).find(function(v){return v._id===id})||{},l=x.last,h;
+  if(!l)h='<h3>Last year ('+E(x.season)+')</h3><p class="ly1-note" style="margin:0">No event with this name is in the '+E(x.season)+' list, so there is nothing to compare.</p>';
+  else{var no='<span class="ly1-no">not on file</span>';
+   var row=function(k,a,b){return '<tr><td>'+k+'</td><td>'+(a||BL)+'</td><td>'+(b||no)+'</td></tr>'};
+   h='<h3>Last year beside this draft</h3><table class="ly1-t"><tr><th></th><th>This draft</th><th>'+E(x.season)+': '+E(l.title)+'</th></tr>'
+    +row('Date',E(dt(e.startDate,e.endDate)),E(dt(l.startDate,l.endDate)))
+    +row('Field size',has(e.fieldLimit)?'limit '+E(e.fieldLimit):'',E(field(l)))
+    +row('Entry fee',E(fee(e.entryFee)),E(fee(l.entryFee)))
+    +row('Format',E(e.format||''),E(l.format||''))+'</table>'
+    +'<p class="ly1-note">“blank” is still to fill in on the form below. “not on file” means the '+E(x.season)+' event has no value saved; nothing is filled in for you.</p>'}
+  var d=document.createElement('div');d.id='ly1Card';d.className='ly1-card';d.innerHTML=h;
+  var at=document.querySelector('#app h2');if(at&&at.parentNode===app)app.insertBefore(d,at.nextSibling);else app.insertBefore(d,app.firstChild)}
+ function keep(w,o){try{for(var k in o)w[k]=o[k]}catch(e){}return w}
+ var _ev=R.events;
+ R.events=async function(id){var r=await _ev.apply(this,arguments);
+  try{var isList=id===undefined,isEd=!!id&&S.cur==='events';if(isList||isEd)load().then(function(){try{if(S.cur!=='events')return;if(isList)list();else editor(id)}catch(e){}})}catch(e){}
+  return r};
+ keep(R.events,_ev);
+})();
+</script>
