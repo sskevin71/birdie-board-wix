@@ -1,5 +1,6 @@
 // Checks the members portal bbs-rows1 block (compact list screens: Back-line events button, one-row Past results,
-// one-line cards that open, short results cards, month buttons on All events) with sample data.
+// one-line cards that open, short results cards, month buttons on All events) and the bbs-res1 block (an event's
+// results: links side by side, Gross | Net switch, closest-to-the-pin bar) with sample data.
 // usage: node tests/local/mem-lists.mjs <mem.html made by codec.mjs dec src/public/membersApp.js>
 import { open } from './harness.mjs';
 import path from 'path';
@@ -67,8 +68,29 @@ for (const w of [390, 1280]) {
   await go('contacts'); s = await q();
   ok(s.rows === 8 && !s.small, w + ' contact us: one-line rows (name and role)'); fits(s, 1.35, phone ? '2.9' : '3.0', 'contact us');
   await page.click('.r1-t >> nth=2'); await page.waitForTimeout(200); s = await q(); ok(s.open === 1 && /Call 555-0302/.test(s.openText), w + ' contact us: a tap opens Call and Email');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.r1-c.r1-open > *')].every(e => !e.offsetParent || e.getBoundingClientRect().right <= e.parentNode.getBoundingClientRect().right + 1)), w + ' contact us: nothing in the open card is cut off at the side');
   await go('allplayers'); s = await q();
   ok(s.side && await page.evaluate(() => [...document.querySelector('#app table').rows[0].cells].filter(c => c.offsetParent).length) === (phone ? 4 : 7), w + ' all players: ' + (phone ? 'four key columns, no sideways scroll (was 442 px wide)' : 'all seven columns'));
+  await go('signups'); s = await q();
+  ok(s.rows === 3 && !s.small && !s.low && s.open === 1 && /Sample Event 2/.test(s.openText) && await page.evaluate(() => [...document.querySelectorAll('.r1-b')].map(b => b.textContent).join('|') === "✓ You're in|Sign Up|Opens Soon"), w + ' sign up: one line per event with its badge; the first one you can sign up for is open');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.r1-c.r1-open > *')].every(e => !e.offsetParent || e.getBoundingClientRect().right <= e.parentNode.getBoundingClientRect().right + 1)), w + ' sign up: nothing in the open card is cut off at the side');
+  fits(s, 1.25, phone ? '2.2' : '2.1', 'sign up');
+  await page.click('.r1-t >> nth=0'); await page.waitForTimeout(200); s = await q(); ok(s.open === 1 && /Cancel Sign Up/.test(s.openText) && /starting hole 4A/.test(s.openText), w + ' sign up: a tap opens the event you are in (starting hole, Cancel Sign Up)');
+  await page.evaluate(() => { window.__calls.length = 0; }); await page.click('.r1-t >> nth=1'); await page.waitForTimeout(200); await page.click('.r1-c.r1-open button.big >> text=Sign Up'); await page.waitForTimeout(900);
+  ok(await page.evaluate(() => window.__calls.includes('listSignups') && !document.querySelector('.r1-t')), w + ' sign up: the Sign Up button in the open card still starts the sign-up');
+  await go('eventResults', 'evp1');
+  const rq = () => page.evaluate(() => { const app = document.getElementById('app'), vis = e => !!e && !!e.offsetParent, de = document.documentElement, lk = [...app.querySelectorAll(':scope > .linkrow')].filter(vis);
+    return { lkTops: new Set(lk.map(l => Math.round(l.getBoundingClientRect().top))).size, lk: lk.length, lkSmall: lk.filter(l => parseFloat(getComputedStyle(l.firstElementChild).fontSize) < 16 || l.offsetHeight < 44).length, seg: [...app.querySelectorAll('.r2-seg')].filter(vis).length, g: [...app.querySelectorAll('table.bbs-fc-g')].filter(vis).length, n: [...app.querySelectorAll('table.bbs-fc-n')].filter(vis).length,
+      bar: (app.querySelector('h3.r2-bar') || {}).textContent, barOpen: (app.querySelector('h3.r2-bar') || { getAttribute() {} }).getAttribute('aria-expanded'), sideRows: [...app.querySelectorAll('h3.r2-bar + table tr')].filter(vis).length, h: de.scrollHeight, side: de.scrollWidth <= innerWidth }; });
+  let r = await rq();
+  ok(r.lk >= 2 && r.lkTops === 1 && !r.lkSmall, w + ' event results: the ' + r.lk + ' links under the heading are side by side');
+  ok(r.seg === 1 && r.g === 1 && r.n === 0, w + ' event results: the open flight shows Gross only, with a Gross | Net switch');
+  ok(/Closest to the pin/.test(r.bar) && /6$/.test(r.bar) && r.barOpen === 'false' && r.sideRows === 0, w + ' event results: Closest to the pin & skins is a shut bar with its count');
+  fits(r, phone ? 1.6 : 1.55, phone ? '2.7' : '2.5', 'event results');
+  await page.click('.r2-seg button[data-r2="n"]'); await page.waitForTimeout(200); r = await rq(); ok(r.g === 0 && r.n === 1, w + ' event results: Net shows the net table');
+  await page.click('h3.bbs-cx-sec >> nth=2'); await page.waitForTimeout(250); r = await rq(); ok(r.seg === 1 && r.g === 0 && r.n === 1 && await page.evaluate(() => /Flight 3/.test(document.querySelector('h3.bbs-cx-sec[aria-expanded="true"]').textContent)), w + ' event results: another flight opens on Net as well');
+  await page.click('h3.r2-bar'); await page.waitForTimeout(200); r = await rq(); ok(r.barOpen === 'true' && r.sideRows === 7, w + ' event results: the bar opens the closest-to-the-pin and skins table');
+  await page.emulateMedia({ media: 'print' }); r = await rq(); ok(r.g === 4 && r.n === 4 && r.seg === 0, w + ' event results: a printed page shows every gross and net table'); await page.emulateMedia({ media: 'screen' });
   await go('calendar', '2027-3'); s = await q(); fits(s, 1.9, '2.1', 'calendar');
   await go('home'); await page.waitForTimeout(600); s = await q();
   ok(!s.top && s.barShown && /All 2027 events/.test(s.barText), w + ' back on home: the bar is full width again');
