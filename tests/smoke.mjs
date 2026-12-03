@@ -141,7 +141,10 @@ for (const [path, markers, noApp] of PAGES) {
       // Wix answers 429 when pages are opened too fast: wait and try again (up to 3 times).
       let resp, tries = 0;
       while (true) {
-        resp = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+        // A page that does not answer in time (net::ERR_TIMED_OUT or the 60 s limit; seen on the live check after a
+        // publish, 2026-12-03, on two untouched pages) is opened again, up to 2 more times. Three in a row still fails.
+        try { resp = await page.goto(url, { waitUntil: 'load', timeout: 60000 }); }
+        catch (e) { const em = String(e && e.message || e); if (/ERR_TIMED_OUT|ERR_CONNECTION|ERR_NETWORK|Timeout \d+ms exceeded/.test(em) && tries < 2) { tries++; console.log(`note ${path} ${width} the page did not answer in time, opening it again (try ${tries + 1})`); netBad.length = 0; consoleErr.length = 0; await page.waitForTimeout(20000); continue; } throw e; }
         // A single 502/503/504 from Wix's servers (seen right after a publish, 2026-12-02, on a different page each time)
         // is not a page fault: open the page again, up to 2 more times. Three in a row still fails below.
         const st = resp ? resp.status() : 0;
