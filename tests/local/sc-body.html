@@ -1,0 +1,160 @@
+<style id="bbs-sc1-css">
+/* bbs-sc1 (B128, Dec 3 2026): compact screens of the /scorecards app. Screen only. Source: tests/local/sc-body.html (put in with sc-apply.mjs). */
+@media screen{
+.sc1-intro{padding:8px 14px!important;margin-bottom:10px!important}
+.sc1-intro h2{font-size:1.2rem}
+.sc1-one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:2px 0 0!important;font-size:16px}
+.sc1-one.sc1-full{white-space:normal}
+#sc1Bar,.sc1-bar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.sc1-bar input{flex:1 1 0;min-width:0;height:44px;border:2px solid var(--navy);border-radius:10px;padding:0 10px;font-size:16px;background:#fff;color:var(--ink)}
+.sc1-more{display:block;width:100%;min-height:44px;margin:0 0 10px;background:var(--ivory);color:var(--navy);border:2px solid var(--navy);border-radius:12px;font-weight:700;font-size:16px;cursor:pointer}
+.sc1-none{text-align:center;color:var(--muted);margin:0 0 10px;font-size:16px}
+/* Scorecards: one bar per tee group */
+.card.grp.sc1-g{padding:0;margin-bottom:8px;overflow:hidden}
+.sc1-g.sc1-hid{display:none}
+.sc1-g>h3{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;margin:0;font-size:1.05rem;text-align:left;cursor:pointer;overflow:hidden}
+.sc1-g>h3::before{content:attr(data-sc1);order:2;margin-left:auto;flex:none;font:700 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--muted);white-space:nowrap}
+.sc1-g>h3::after{content:"\25BE";order:3;flex:none;color:var(--gold);font-size:1.2rem}
+.sc1-g>h3 .chip{flex:none}
+.sc1-g.sc1-shut>:not(h3){display:none!important}
+.sc1-g:not(.sc1-shut){display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}
+.sc1-g:not(.sc1-shut)>*{flex:0 0 100%;max-width:100%}
+.sc1-g:not(.sc1-shut)>h3{flex:0 0 auto;width:calc(100% + 20px);max-width:none;margin:0 -10px;background:var(--navy);color:var(--ivory)}
+.sc1-g:not(.sc1-shut)>h3::before{color:#d9c79e}
+.sc1-g:not(.sc1-shut)>h3::after{transform:rotate(180deg)}
+.sc1-g .prow{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;justify-content:normal;gap:0 8px;padding:3px 0}
+.sc1-g .prow>*{grid-column:1/-1}
+.sc1-g .prow>.pname{grid-column:1;grid-row:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc1-g .prow>.hcp{grid-column:2;grid-row:1}
+.sc1-g .prow>.topar,.sc1-g .prow>.chip{grid-column:1/3;grid-row:2;justify-self:start;font-size:16px}
+.sc1-g .prow>button[data-cap]{grid-column:3;grid-row:1/3;width:44px;min-height:44px;padding:0;font-size:0;gap:0}
+.sc1-g .prow>button[data-cap] .ic{font-size:1.5rem}
+.sc1-g>div.center{display:contents}
+.sc1-g>div.center>*{flex:1 1 100%}
+.sc1-g>div.center>button{flex:1 1 40%;min-height:48px;font-size:16px;line-height:1.15;padding:6px 8px;text-align:left;justify-content:flex-start}
+.sc1-g>div.center>.muted{display:none}
+/* Live board */
+.sc1-lb>h2{display:inline;font-size:1.25rem}
+.sc1-lb>h2+p{display:inline;margin:0 0 0 8px;font-size:16px}
+.sc1-lb .sc1-bar{margin:8px 0 2px}
+.sc1-lb table.lb tr.sc1-hid{display:none}
+.sc1-lb table.lb td,.sc1-lb table.lb th{padding:8px 4px;font-size:16px}
+.sc1-lb .sc1-more{margin:10px 0 0}
+/* Check the scores */
+.sc1-rv h2{font-size:1.2rem}
+.sc1-rv .preview{max-height:110px;width:100%;object-fit:cover;cursor:zoom-in;margin:6px auto}
+.sc1-rv .preview.sc1-big{max-height:none;object-fit:contain;cursor:zoom-out}
+.sc1-rv .legend{display:none}
+.sc1-rv.sc1-key .legend{display:flex;margin-top:6px}
+.sc1-keyb{background:none;border:0;color:var(--navy);font-weight:700;font-size:16px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 8px}
+.sc1-p{padding:0!important;overflow:hidden;margin-bottom:8px!important}
+.sc1-p>.center:first-child{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;cursor:pointer;text-align:left}
+.sc1-p>.center:first-child>b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc1-p>.center:first-child>.muted{display:none}
+.sc1-p>.center:first-child::after{content:attr(data-sc1) "  \25BE";flex:none;font-weight:700;font-size:16px;color:var(--muted);white-space:pre}
+.sc1-p.sc1-chk>.center:first-child::after{color:#8a5a00}
+.sc1-p:not(.sc1-shut)>.center:first-child{background:var(--navy);color:var(--ivory)}
+.sc1-p:not(.sc1-shut)>.center:first-child::after{color:#d9c79e;content:attr(data-sc1) "  \25B4"}
+.sc1-p:not(.sc1-shut)>.center:first-child>.muted{display:inline;color:#d9c79e;flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc1-p.sc1-shut>:not(:first-child){display:none!important}
+.sc1-p:not(.sc1-shut)>:not(:first-child){margin-left:10px;margin-right:10px}
+.sc1-p:not(.sc1-shut)>:last-child{margin-bottom:10px}
+.sc1-post{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px!important}
+.sc1-post>#post{grid-column:1;grid-row:1;width:auto}
+.sc1-post>#cancel{grid-column:2;grid-row:1}
+.sc1-post>p{grid-column:1/-1;grid-row:2;margin:0;font-size:16px}
+}
+@media screen and (min-width:700px){
+.sc1-g .prow{grid-template-columns:minmax(0,1fr) auto auto auto}
+.sc1-g .prow>.topar,.sc1-g .prow>.chip{grid-column:2;grid-row:1}
+.sc1-g .prow>.hcp{grid-column:3}
+.sc1-g .prow>button[data-cap]{grid-column:4;grid-row:1;width:auto;min-height:44px;padding:4px 12px;font-size:16px;gap:8px}
+.sc1-g>div.center>button{flex:1 1 22%}
+}
+</style>
+<script id="bbs-sc1">
+/* bbs-sc1 (B128, Dec 3 2026; Kevin: "all data on 1 screen without scrolling", icons that open or drop down).
+   Scorecards: each tee group is one bar (players, how many cards are in), one open at a time; 9 or more groups show 6 with
+   "Show all" and a Find box; a player is a short row with a camera button; the group's buttons sit two across.
+   Live board: 10 rows (and your own) with "Show all" and Find a name. Check the scores: one player open at a time, the picture
+   is a strip you tap to enlarge, the colour key opens from a link. Nothing is removed from the page: every button the app and
+   the other blocks draw is still there and still does its own work. State is kept while the page is open. */
+(function(){
+if(window.__bbsSc1)return;window.__bbsSc1=1;
+var S={open:null,all:false,q:'',lbAll:false,lbQ:'',rv:0,rvKey:'',key:false,big:false},busy=false,obs=null;
+function main(){return document.getElementById('main')}
+function txt(el){return String(el&&el.textContent||'').replace(/\s+/g,' ').trim()}
+function gkey(c){var h=c.querySelector('h3');if(!h)return'';var t='';[].forEach.call(h.childNodes,function(n){if(n.nodeType===3)t+=n.nodeValue});return t.replace(/\s+/g,' ').trim()}
+function one(p){if(!p||p.classList.contains('sc1-one'))return;p.classList.add('sc1-one');p.setAttribute('title','Tap to read all');p.addEventListener('click',function(){p.classList.toggle('sc1-full')})}
+function mk(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+/* a Find box is drawn again when the app redraws the screen: the cursor goes back into it if it was there */
+var F={id:'',a:0,b:0};
+function bar(id,label,val,on){var b=mk('div','sc1-bar');var i=mk('input');i.type='search';i.setAttribute('aria-label',label);i.placeholder=label;i.value=val;
+ var note=function(){F.id=id;try{F.a=i.selectionStart;F.b=i.selectionEnd}catch(e){}};
+ i.addEventListener('focus',note);i.addEventListener('keyup',note);i.addEventListener('click',note);i.addEventListener('blur',function(){setTimeout(function(){if(i.isConnected&&F.id===id&&document.activeElement!==i)F.id=''},0)});
+ i.addEventListener('input',function(){note();on(i.value)});b.appendChild(i);
+ if(F.id===id)setTimeout(function(){if(i.isConnected&&document.activeElement!==i){try{i.focus();i.setSelectionRange(F.a,F.b)}catch(e){}}},0);return b}
+
+/* ---- Scorecards tab ---- */
+function cards(m){var cs=[].slice.call(m.querySelectorAll('.card.grp'));if(!cs.length)return;
+ var intro=m.querySelector('.card.center');if(intro&&intro.querySelector('h2')&&!intro.querySelector('button,img,input')){intro.classList.add('sc1-intro');one(intro.querySelector('p'))}
+ var solo=document.body.classList.contains('bbs-g1'),acc=cs.length>2;
+ cs.forEach(function(c){var h=c.querySelector('h3'),rows=c.querySelectorAll('.prow');if(!h||!rows.length)return;
+  c.classList.add('sc1-g');
+  var n=rows.length,st=0;[].forEach.call(rows,function(r){var t=r.querySelector('.topar');if(t&&!/Not started/i.test(t.textContent))st++;
+   var b=r.querySelector('button[data-cap]'),nm=r.querySelector('.pname');if(b&&!b.getAttribute('aria-label'))b.setAttribute('aria-label','Capture card: '+txt(nm));if(nm&&!nm.title)nm.title=txt(nm)});
+  var lab=c.querySelector('h3 .chip.ok')?'':(st?st+' of '+n+' in':n+(n===1?' player':' players'));if(h.getAttribute('data-sc1')!==lab)h.setAttribute('data-sc1',lab);
+  if(!h.__sc1){h.__sc1=1;h.setAttribute('role','button');h.setAttribute('tabindex','0');
+   var tap=function(){var k=gkey(c);S.open=(S.open===k?'':k);run()};h.addEventListener('click',tap);h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}})}
+  [].forEach.call(c.querySelectorAll(':scope>div.center>.muted'),function(d){var b=d.parentNode.querySelector('button');if(b&&!b.title)b.title=txt(d)})});
+ if(S.open===null)S.open='';
+ var q=S.q.trim().toLowerCase(),shown=0,hits=0,lim=6,many=cs.length>=9&&!solo;
+ cs.forEach(function(c){if(!c.classList.contains('sc1-g'))return;var k=gkey(c),isOpen=!acc||(solo?c.classList.contains('bbs-gon'):S.open===k);
+  var hit=!q||txt(c.querySelector('h3')).toLowerCase().indexOf(q)>=0||[].some.call(c.querySelectorAll('.pname'),function(p){return txt(p).toLowerCase().indexOf(q)>=0});
+  var hide=false;if(many){if(q){hide=!hit}else if(!S.all&&shown>=lim&&!isOpen)hide=true}
+  if(!hide)shown++;if(hit)hits++;
+  if(c.classList.contains('sc1-hid')!==hide)c.classList.toggle('sc1-hid',hide);
+  if(c.classList.contains('sc1-shut')===isOpen)c.classList.toggle('sc1-shut',!isOpen);
+  var h=c.querySelector('h3');if(h.getAttribute('aria-expanded')!==String(isOpen))h.setAttribute('aria-expanded',String(isOpen))});
+ var tb=document.getElementById('sc1Bar'),mo=document.getElementById('sc1More'),no=document.getElementById('sc1None');
+ if(!many){[tb,mo,no].forEach(function(x){if(x)x.parentNode.removeChild(x)});return}
+ if(cs.length>=13){if(!tb||tb.parentNode!==m){if(tb)tb.parentNode.removeChild(tb);
+   tb=bar('g','Find a group or a player',S.q,function(v){S.q=v;run()});tb.id='sc1Bar';m.insertBefore(tb,cs[0])}}
+ var last=cs[cs.length-1];
+ if(!mo||mo.parentNode!==m){if(mo)mo.parentNode.removeChild(mo);mo=mk('button','sc1-more');mo.id='sc1More';mo.type='button';mo.addEventListener('click',function(){S.all=!S.all;run()});m.insertBefore(mo,last.nextSibling)}
+ var ml=S.all?'Show fewer groups':'Show all '+cs.length+' groups';if(mo.textContent!==ml)mo.textContent=ml;mo.hidden=!!q;
+ if(q&&!hits){if(!no||no.parentNode!==m){no=mk('p','sc1-none');no.id='sc1None';no.textContent='No group or player matches.';m.insertBefore(no,cs[0])}}else if(no)no.parentNode.removeChild(no)}
+
+/* ---- Live board ---- */
+function live(m){var t=m.querySelector('table.lb');if(!t)return;var card=t.parentNode;if(!card||!card.classList.contains('card'))return;card.classList.add('sc1-lb');
+ var rows=[].slice.call(t.querySelectorAll('tr')).slice(1),n=rows.length;if(n<13)return;
+ var q=S.lbQ.trim().toLowerCase(),lim=10,hits=0;
+ rows.forEach(function(r,i){var mine=!!r.getAttribute('style'),nm=txt(r.querySelector('td.n')).toLowerCase();var hit=!q||nm.indexOf(q)>=0;if(hit)hits++;
+  var hide=q?!hit:(!S.lbAll&&i>=lim&&!mine);if(r.classList.contains('sc1-hid')!==hide)r.classList.toggle('sc1-hid',hide)});
+ var tb=card.querySelector('.sc1-bar');if(!tb){tb=bar('l','Find a name',S.lbQ,function(v){S.lbQ=v;run()});card.insertBefore(tb,t)}
+ var mo=card.querySelector('.sc1-more');if(!mo){mo=mk('button','sc1-more');mo.type='button';mo.addEventListener('click',function(){S.lbAll=!S.lbAll;run()});card.appendChild(mo)}
+ var ml=S.lbAll?'Show the top '+lim:'Show all '+n+' players';if(mo.textContent!==ml)mo.textContent=ml;mo.hidden=!!q;
+ var no=card.querySelector('.sc1-none');if(q&&!hits){if(!no){no=mk('p','sc1-none');no.textContent='No player matches.';card.appendChild(no)}}else if(no)no.parentNode.removeChild(no)}
+
+/* ---- Check the scores ---- */
+function review(m){var post=document.getElementById('post');if(!post||!m.contains(post))return;var kids=[].slice.call(m.children).filter(function(c){return c.classList.contains('card')});if(kids.length<3)return;
+ var head=kids[0],foot=post.closest('.card'),ps=kids.filter(function(c){return c!==head&&c!==foot&&c.querySelector('.nine')});
+ head.classList.add('sc1-rv');one(head.querySelector('p.muted'));
+ var img=head.querySelector('.preview');if(img&&!img.__sc1){img.__sc1=1;img.title='Tap to enlarge';if(S.big)img.classList.add('sc1-big');img.addEventListener('click',function(){S.big=!S.big;img.classList.toggle('sc1-big',S.big)})}
+ var lg=head.querySelector('.legend');if(lg&&!head.querySelector('.sc1-keyb')){var kb=mk('button','sc1-keyb');kb.type='button';kb.textContent='Colour key';kb.setAttribute('aria-expanded',String(S.key));kb.addEventListener('click',function(){S.key=!S.key;head.classList.toggle('sc1-key',S.key);kb.setAttribute('aria-expanded',String(S.key))});head.insertBefore(kb,lg)}
+ if(head.classList.contains('sc1-key')!==S.key)head.classList.toggle('sc1-key',S.key);
+ if(foot)foot.classList.add('sc1-post');
+ var id=ps.map(function(c){return txt(c.querySelector('b'))}).join('|');if(id!==S.rvKey){S.rvKey=id;S.rv=0;for(var i=0;i<ps.length;i++){if(ps[i].querySelector('input.unsure')){S.rv=i;break}}}
+ if(ps.length<2)return;
+ ps.forEach(function(c,i){var top=c.firstElementChild;if(!top)return;c.classList.add('sc1-p');
+  var un=c.querySelectorAll('input.unsure').length,tot=c.querySelector('.tot span');var lab=(un?un+' to check':txt(tot));if(top.getAttribute('data-sc1')!==lab)top.setAttribute('data-sc1',lab);
+  if(c.classList.contains('sc1-chk')!==!!un)c.classList.toggle('sc1-chk',!!un);
+  var shut=S.rv!==i;if(c.classList.contains('sc1-shut')!==shut)c.classList.toggle('sc1-shut',shut);
+  if(!top.__sc1){top.__sc1=1;top.setAttribute('role','button');top.setAttribute('tabindex','0');var tap=function(){S.rv=(S.rv===i?-1:i);run()};top.addEventListener('click',tap);top.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}})}
+  if(top.getAttribute('aria-expanded')!==String(!shut))top.setAttribute('aria-expanded',String(!shut))})}
+
+function run(){if(busy)return;busy=true;try{var m=main();if(m){if(document.getElementById('post')&&m.contains(document.getElementById('post')))review(m);else if(m.querySelector('table.lb'))live(m);else cards(m)}}catch(e){window.__sc1err=String(e&&e.message||e)}busy=false;if(obs)obs.takeRecords()}
+function start(){var m=main();if(!m)return;obs=new MutationObserver(function(){run()});obs.observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});obs.observe(document.body,{attributes:true,attributeFilter:['class']});run();setInterval(run,1500)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
