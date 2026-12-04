@@ -47,10 +47,10 @@ const BLOCKS = {
   '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/dashboard': ['bbs-clients', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
   '/cox-classic': ['bbs-cc1'], '/barnett-classic': ['bbs-cc1'], '/le-triomphe-club': ['bbs-cc1'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
+  '/signature-brand-strategies': ['bbs-ho1'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
   '/golf-trip': ['bbs-pe1', 'bbs-pe2'], '/group-game-day': ['bbs-pe1', 'bbs-pe2'], '/willett-2man': ['bbs-pe1', 'bbs-pe2'], '/ryder-cup': ['bbs-pe1', 'bbs-pe2'], '/santas-revenge': ['bbs-pe1', 'bbs-pe2'], '/member-guest': ['bbs-pe1', 'bbs-pe2'], // the six big event apps: one short top with a Tools button (pe1) and compact screens (pe2) (B128, Dec 3 2026)
   '/bill-henrys-rack': ['bbs-rk1'], // Bill Henry's Weekend Rack: compact screens (B128, Dec 3 2026)
   '/scorecards': ['bbs-sc1'], // the scorecards app's compact screens: a bar per tee group, short live board, one player open on Check the scores (B128, Dec 3 2026)
-  '/signature-brand-strategies': ['bbs-ho1'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
   '/hfd-golf-classic': ['bbs-ch1'], // the charity event app's compact screens (B128, Dec 3 2026)
   '/board': ['bbs-fb', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact', 'bbs-evmin', 'bbs-budget', 'bbs-btn1', 'bbs-ly1', 'bbs-va', 'bbs-club1', 'bbs-ev2', 'bbs-ef1', 'bbs-td1'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
