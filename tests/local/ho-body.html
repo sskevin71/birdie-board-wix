@@ -1,0 +1,92 @@
+<style id="bbs-ho1-css">
+/* bbs-ho1 (B128, Dec 3 2026): compact screens of the client home app (HOME_HTML, /signature-brand-strategies). Screen only. Source: tests/local/ho-body.html (put in with ho-apply.mjs). */
+@media screen{
+.ho1-about p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.ho1-about.ho1-open p{display:block;overflow:visible}
+.ho1-rm{background:none;border:0;padding:0;min-height:44px;color:var(--navy);font-weight:700;font-size:16px;text-decoration:underline;cursor:pointer}
+.sec.ho1-sec{margin:14px 0 8px}
+.evcard.ho1-ev{padding:8px 14px;margin:0 0 8px;min-height:60px;gap:10px}
+.evcard.ho1-ev img{width:44px;height:44px}
+.evcard.ho1-ev .b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}
+.evcard.ho1-ev .et{grid-column:1;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.05rem}
+.evcard.ho1-ev .ho1-when{grid-column:1;grid-row:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.evcard.ho1-ev .ho1-pill{grid-column:2;grid-row:1/3}
+.evcard.ho1-ev .ho1-pill .pill{font-size:16px;padding:2px 10px}
+.evcard.ho1-ev .ho1-x,.evcard.ho1-ev .more{display:none}
+.evcard.ho1-ev::after{content:"\203A";flex:none;color:var(--gold);font-size:1.6rem;font-weight:700;line-height:1}
+.evcard.ho1-hid{display:none}
+.ho1-more{display:block;width:100%;min-height:44px;margin:0 0 10px;background:var(--ivory);color:var(--navy);border:2px solid var(--navy);border-radius:12px;font-weight:700;font-size:16px;cursor:pointer}
+/* Edit my page */
+.ho1-edit>h2{margin:0}
+.ho1-edit>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 8px;cursor:pointer;font-size:16px}
+.ho1-edit>p.ho1-full{white-space:normal}
+.ho1-edit .f{margin:0 0 8px}
+.ho1-edit .f label{margin:0 0 2px}
+.ho1-edit .f input[type=text],.ho1-edit .f input[type=url],.ho1-edit .f textarea{padding:8px 12px}
+.ho1-edit .f textarea{min-height:88px;height:88px}
+.ho1-edit .f textarea:focus{height:170px}
+.ho1-edit .f .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ho1-edit .f .note.ho1-full{white-space:normal}
+.ho1-edit .prev{max-height:44px;margin-top:4px}
+.ho1-edit .cols{grid-template-columns:1fr 1fr;gap:10px}
+.ho1-edit .acts .btn{min-height:44px}
+}
+@media screen and (max-width:560px){
+.hero.ho1-hero{padding:18px 14px;margin:0 0 12px}
+.hero.ho1-hero.photo{padding:36px 14px}
+.hero.ho1-hero .tag{margin-top:6px}
+.adminrow.ho1-ar{margin:0 0 8px}
+}
+@media screen and (min-width:700px){
+main.ho1-home{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+main.ho1-home>*{grid-column:1/-1}
+main.ho1-home>.evcard,main.ho1-home>.ho1-half{grid-column:auto}
+main.ho1-home>.ho1-half{align-self:stretch}
+.ho1-edit .ho1-two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+}
+</style>
+<script id="bbs-ho1">
+/* bbs-ho1 (B128, Dec 3 2026; Kevin: "all data on 1 screen without scrolling"). Client home page.
+   Home: a long About shows three lines with "Read more"; each event is one short row (name, date and place, status) and the
+   whole row still opens the event; 7 or more events show 5 with "Show all". Edit my page: shorter boxes, the notes are one
+   line (tap to read), the two colours sit side by side, on a wide screen the fields are two across, and on Home About sits beside Contact and the events are two across. Every field keeps its id,
+   so Save my page is unchanged. Choices are kept while the page is open. */
+(function(){
+if(window.__bbsHo1)return;window.__bbsHo1=1;
+var S={about:false,all:false},busy=false,obs=null;
+function txt(el){return String(el&&el.textContent||'').replace(/\s+/g,' ').trim()}
+function mk(tag,cls,t){var e=document.createElement(tag);if(cls)e.className=cls;if(t!=null)e.textContent=t;return e}
+function tapLine(p){if(!p||p.__ho1)return;p.__ho1=1;p.title='Tap to read all';p.addEventListener('click',function(){p.classList.toggle('ho1-full')})}
+function home(m){var hero=m.querySelector(':scope>.hero');if(!hero)return false;hero.classList.add('ho1-hero');
+ var tc=[].filter.call(m.querySelectorAll(':scope>.card'),function(c){return !!c.querySelector('h2')&&!c.classList.contains('hint')});if(tc.length===2&&tc[0].nextElementSibling===tc[1])tc.forEach(function(c){c.classList.add('ho1-half')});
+ var ar=m.querySelector(':scope>.adminrow');if(ar)ar.classList.add('ho1-ar');
+ var sec=m.querySelector(':scope>h2.sec');if(sec)sec.classList.add('ho1-sec');
+ [].forEach.call(m.querySelectorAll(':scope>.card'),function(c){var h=c.querySelector('h2'),p=c.querySelector('p');if(!h||!p||txt(h)!=='About')return;
+  var rm=c.querySelector('.ho1-rm');
+  if(!c.classList.contains('ho1-about')){c.classList.add('ho1-about');if(S.about)c.classList.add('ho1-open')}
+  var long=c.classList.contains('ho1-open')||p.scrollHeight>p.clientHeight+2;
+  if(long&&!rm){rm=mk('button','ho1-rm');rm.type='button';rm.addEventListener('click',function(){S.about=!S.about;c.classList.toggle('ho1-open',S.about);rm.textContent=S.about?'Show less':'Read more';rm.setAttribute('aria-expanded',String(S.about))});c.appendChild(rm)}
+  if(rm){var t=S.about?'Show less':'Read more';if(rm.textContent!==t)rm.textContent=t;if(rm.getAttribute('aria-expanded')!==String(S.about))rm.setAttribute('aria-expanded',String(S.about))}});
+ var evs=[].slice.call(m.querySelectorAll(':scope>button.evcard'));
+ evs.forEach(function(b,i){if(!b.classList.contains('ho1-ev')){b.classList.add('ho1-ev');var els=[].slice.call(b.querySelectorAll('.b>.el')),bits=[];
+   els.forEach(function(e,j){if(e.querySelector('.pill')){e.classList.add('ho1-pill');bits.push(txt(e))}else if(j===0){e.classList.add('ho1-when')}else{e.classList.add('ho1-x');bits.push(txt(e))}});
+   var w=b.querySelector('.ho1-when'),wh=els[1]&&!els[1].querySelector('.pill')?txt(els[1]):'';
+   b.setAttribute('aria-label',[txt(b.querySelector('.et')),w?txt(w):''].concat(bits).filter(Boolean).join(', ')+'. See event details');
+   if(w&&wh){w.title=txt(w)+' · '+wh;w.textContent=txt(w)+' · '+wh}}
+  var hide=evs.length>=7&&!S.all&&i>=5;if(b.classList.contains('ho1-hid')!==hide)b.classList.toggle('ho1-hid',hide)});
+ var mo=m.querySelector(':scope>.ho1-more');
+ if(evs.length>=7){if(!mo){mo=mk('button','ho1-more');mo.type='button';mo.addEventListener('click',function(){S.all=!S.all;run()});m.insertBefore(mo,evs[evs.length-1].nextSibling)}
+  var t=S.all?'Show fewer events':'Show all '+evs.length+' events';if(mo.textContent!==t)mo.textContent=t}
+ else if(mo)mo.parentNode.removeChild(mo);
+ return true}
+function edit(m){var sv=document.getElementById('save');if(!sv||!m.contains(sv))return false;var c=sv.closest('.card');if(!c)return false;
+ if(c.classList.contains('ho1-edit'))return true;c.classList.add('ho1-edit');
+ tapLine(c.querySelector(':scope>p'));[].forEach.call(c.querySelectorAll('.f .note'),tapLine);
+ var pair=function(a,b){var x=document.getElementById(a),y=document.getElementById(b);x=x&&x.closest('.f');y=y&&y.closest('.f');if(!x||!y||x.parentNode!==c||y.parentNode!==c||x.nextElementSibling!==y)return;var w=mk('div','ho1-two');c.insertBefore(w,x);w.appendChild(x);w.appendChild(y)};
+ pair('f-headline','f-tagline');pair('f-logoUrl','f-coverPhoto');
+ return true}
+function run(){if(busy)return;busy=true;try{var m=document.getElementById('main');if(m){var h=!edit(m)&&home(m);if(m.classList.contains('ho1-home')!==!!h)m.classList.toggle('ho1-home',!!h)}}catch(e){window.__ho1err=String(e&&e.message||e)}busy=false;if(obs)obs.takeRecords()}
+function start(){var m=document.getElementById('main');if(!m)return;obs=new MutationObserver(run);obs.observe(m,{childList:true,subtree:true});run();setInterval(run,1500);window.addEventListener('resize',run)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>

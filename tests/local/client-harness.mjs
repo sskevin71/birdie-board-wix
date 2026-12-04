@@ -5,7 +5,7 @@
 //   node tests/local/cl-compact.mjs /tmp/client.html                                    (checks, PASS/FAIL)
 //   node tests/local/codec2.mjs enc src/public/clientApp.js APP_HTML /tmp/client.html   (HTML -> app file)
 // The mocks file (cl-mocks.js) defines `var CLIENT = { trip: {...}, tripPlayer: {...}, willett: {...}, letriomphe: {...} }`:
-// each is what backend clientData() answers. Saves are kept in window.__saves and answered ok.
+// each is what backend clientData() answers; `home` and `homeVisitor` are what clientHome() answers for the client home app (HOME_HTML; test ho-compact.mjs). Saves are kept in window.__saves and answered ok.
 import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
@@ -24,6 +24,7 @@ export async function openClient(htmlFile, mocksFile, which, width = 390, view =
       window.__msgs.push(m.type);
       if(m.type==='bbs-ready')postMessage({type:'bbs-data',data:JSON.parse(JSON.stringify(DATA))},'*');
       else if(m.type==='bbs-navq')postMessage({type:'bbs-nav',view:${JSON.stringify(view)},arg:''},'*');
+      else if(m.type==='bbs-home-save'){window.__saves.push({home:1,patch:m.patch});var o=JSON.parse(JSON.stringify(DATA.org)),hm=JSON.parse(JSON.stringify(DATA.home));Object.keys(m.patch||{}).forEach(function(k){if(/^(logoUrl|primaryColor|accentColor)$/.test(k))o[k]=m.patch[k];else hm[k]=m.patch[k]});postMessage({type:'bbs-saved',reqId:m.reqId,ok:true,org:o,home:hm},'*')}
       else if(m.type==='bbs-save'){window.__saves.push({collection:m.collection,id:m.id,patch:m.patch});postMessage({type:'bbs-saved',reqId:m.reqId,ok:true},'*')}
     });})();`);
   const errs = []; page.on('pageerror', e => errs.push(String(e.message)));
