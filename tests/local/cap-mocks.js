@@ -20,7 +20,14 @@ var MOCK = {
   liveLeaderboard: function () { return __live(); },
   captureSave: function (ev, key, rows) { window.__saved = { ev: ev, key: key, rows: rows }; return { saved: rows.length }; },
   setEntryHandicap: function (ev, id, v) { return { hcp: v }; },
-  holesInfo: function () { return { ok: false }; },
+  // Hole by hole (block bbs-holes): what backend holesInfo() answers for one day of the event.
+  holesInfo: function (ev, day) { var G = __groups(), P = [], k = 0;
+    G.forEach(function (g) { g.players.forEach(function (p) { P.push({ key: p.entryId, name: p.name, tee: p.tee, hcp: p.hcp, gross: false, index: p.hcp, canIndex: true, mine: k === 46, holes: p.holes.slice(), stats: p.holes.map(function () { return null; }) }); k++; }); });
+    return { event: { id: 'sample-event', title: 'Sample Fall Classic', format: 'Individual stroke play' }, day: day || 1, days: __CV.days || 1, dates: [], pars: __PARS, si: __SI,
+      tees: [{ name: 'Blue', rating: 71.8, slope: 131, par: 72 }, { name: 'White', rating: 69.9, slope: 126, par: 72 }, { name: 'Gold', rating: 67.2, slope: 119, par: 72 }],
+      groups: G.map(function (g) { return { name: g.key, time: g.time, keys: g.players.map(function (p) { return p.entryId; }) }; }), players: P }; },
+  holesSave: function (ev, day, hole, rows) { (window.__holes = window.__holes || []).push({ day: day, hole: hole, rows: rows }); return { ok: true }; },
+  holesSetTee: function () { return { ok: true }; },
   roundsMine: function () { return { rounds: [] }; },
   roundCourses: function () { return { courses: [] }; }
 };

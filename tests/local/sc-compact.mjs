@@ -67,6 +67,25 @@ for (const w of [390, 1280]) {
     r = await page.evaluate(() => ({ v: (document.querySelector('.sc1-lb .sc1-bar input') || {}).value, n: [...document.querySelectorAll('table.lb tr')].slice(1).filter(x => x.offsetHeight).length, all: [...document.querySelectorAll('table.lb tr')].slice(1).filter(x => x.offsetHeight).every(x => /bellamy/i.test(x.textContent)), focus: document.activeElement === document.querySelector('.sc1-lb .sc1-bar input') }));
     ok(r.v === 'bellamy' && r.n >= 1 && r.all && r.focus, w + ' after the 20-second redraw the search is kept ' + JSON.stringify(r));
   }
+  // Hole by hole, the Pick screen: 6 groups with Show all and Find; the players and Round so far are bars
+  await page.fill('.sc1-lb .sc1-bar input', ''); await page.click('#tHoles'); await page.waitForTimeout(1500);
+  r = await page.evaluate(() => { const c = document.getElementById('bbsHH'), acc = [...c.querySelectorAll('.sc1-acc')]; return { g: [...c.querySelectorAll('.hhg[data-g]')].filter(x => x.offsetHeight).length, more: (c.querySelector('.sc1-hc .sc1-more') || {}).textContent, find: !!c.querySelector('.sc1-hc .sc1-bar input'), bars: acc.map(a => a.querySelector('h3').getAttribute('data-sc1') + (a.classList.contains('sc1-shut') ? ' shut' : ' open')).join(), go: document.getElementById('hhGo').offsetHeight > 0, names: [...c.querySelectorAll('label.hhck input[data-k]')].filter(x => x.offsetHeight).length }; });
+  ok(r.g === 6 && /Show all 14 groups/.test(r.more) && r.find && r.bars === '4 ticked shut,36 players shut' && r.go && r.names === 0, w + ' Hole by hole pick ' + JSON.stringify(r));
+  await size('Hole by hole: pick');
+  await page.fill('#bbsHH .sc1-hc .sc1-bar input', 'hole 12'); await page.waitForTimeout(300);
+  ok(await vis('#bbsHH .hhg[data-g]') === 1, w + ' Find a group shows the one group');
+  await page.fill('#bbsHH .sc1-hc .sc1-bar input', ''); await page.waitForTimeout(300);
+  await page.click('#bbsHH .sc1-acc >> nth=0 >> h3'); await page.waitForTimeout(300);
+  r = await page.evaluate(() => { const c = document.getElementById('bbsHH'); return { names: [...c.querySelectorAll('label.hhck input[data-k]')].filter(x => x.offsetHeight).length, ticked: [...c.querySelectorAll('label.hhck input[data-k]:checked')].filter(x => x.offsetHeight).length, more: [...c.querySelectorAll('.sc1-acc .sc1-more')].map(x => x.textContent).join() }; });
+  ok(r.names === 10 && r.ticked === 4 && /Show all 56 players/.test(r.more), w + ' the players bar opens: 6 names and the 4 ticked ' + JSON.stringify(r));
+  await page.locator('#bbsHH label.hhck input[data-k]:not(:checked)').first().click(); await page.waitForTimeout(500);
+  r = await page.evaluate(() => { const c = document.getElementById('bbsHH'), a = c.querySelector('.sc1-acc'); return { open: !a.classList.contains('sc1-shut'), lab: a.querySelector('h3').getAttribute('data-sc1'), go: document.getElementById('hhGo').textContent.trim(), ticked: c.querySelectorAll('label.hhck input[data-k]:checked').length }; });
+  ok(r.open && r.lab === '5 ticked' && /\(5\)/.test(r.go) && r.ticked === 5, w + ' ticking a player keeps the bar open ' + JSON.stringify(r));
+  await page.click('#bbsHH .sc1-acc >> nth=1 >> h3'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => { const a = document.querySelectorAll('#bbsHH .sc1-acc')[1]; return !a.classList.contains('sc1-shut') && a.querySelector('table.hhsum').offsetHeight > 100; }), w + ' Round so far opens');
+  await page.fill('#bbsHH .sc1-hc .sc1-bar input', 'hole 8b'); await page.waitForTimeout(300);
+  await page.click('#bbsHH .hhg[data-g]:not(.sc1-hid)'); await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => !!document.getElementById('hhPrev') && /Hole 12/.test(document.querySelector('#bbsHH .hhhole').textContent) && !document.querySelector('#bbsHH .sc1-acc')), w + ' a group button still starts scoring for that group (hole 12 is next)');
   ok(!errs.length, w + ' page errors ' + errs.join(';'));
   console.log('heights', w, hs.join(' | '));
   await browser.close();
