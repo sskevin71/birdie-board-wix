@@ -18,6 +18,19 @@
 #app .bd1-h2{display:none !important}
 #app.bd1>details.card:not([open]){padding-top:5px !important;padding-bottom:5px !important}
 #app .bd1-more{margin:8px 0 4px}
+/* Minutes and Club events: one line per meeting or club event, tap to open, one open at a time */
+#app .bd1-l{padding-top:4px !important;padding-bottom:4px !important;margin-bottom:8px !important}
+#app .bd1-l>.bd1-lh{min-height:44px;align-items:center;cursor:pointer;flex-wrap:nowrap !important;gap:8px;margin:0 !important}
+#app .bd1-l>.bd1-lh>*{min-width:0}
+#app .bd1-l:not(.bd1-open)>.bd1-lh>:first-child{flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .bd1-l:not(.bd1-open)>.bd1-lh>:first-child *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .bd1-l:not(.bd1-open)>.bd1-lh>:first-child:not(:only-child){flex:0 0 auto}
+#app .bd1-l:not(.bd1-open)>.bd1-lh>:not(:first-child){flex:1 1 0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .bd1-l>.bd1-lh:after{content:'▾';flex:0 0 auto;margin-left:auto;color:#C9A86A;font-weight:700}
+#app .bd1-l.bd1-open>.bd1-lh:after{content:'▴'}
+#app .bd1-l:not(.bd1-open)>:not(.bd1-lh){display:none !important}
+#app .bd1-l.bd1-open{padding-bottom:12px !important}
+#app .bd1-lx{display:none !important}
 #app.bd1>label.bbs-evlabel{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #app.bd1 .card>.qa>.btn{min-height:48px !important;height:auto !important;padding:8px 6px !important}
 }
@@ -55,7 +68,7 @@
 <script id="bbs-bd1">
 (function(){
  if(window.__bbsBd1)return;window.__bbsBd1=1;
- /* The tabs this block looks after. Today, Events, Handicaps and the event form have their own blocks. */
+ /* The tabs this block looks after (Minutes and Club events: see LISTS). Today, Events, Handicaps and the event form have their own blocks. */
  var ON={cmoney:1,money:1,roles:1,skins:1,race:1,field:1,scores:1};
  /* On Horse race the knock-out card is the work, and Skins is a short menu of bars: every bar starts shut. */
  var SHUT={race:1,skins:1};
@@ -148,8 +161,24 @@
    mark(head,true);rows.forEach(function(r){mark(r,false)});
   });
  }
+ /* (g) Minutes and Club events: a run of 3+ cards that each start with a title row is a list of one-line rows. */
+ var LISTS={minutes:1,club:1},LOPEN={};
+ function lists(a,s){
+  var cards=[].filter.call(a.querySelectorAll(':scope > div.card'),function(c){var h=c.firstElementChild;return !!h&&h.tagName==='DIV'&&h.classList.contains('row')&&c.children.length>1&&!h.querySelector('input,select,textarea')});
+  if(cards.length<3||a.querySelector(':scope > .card textarea, :scope > .card input[type=text], :scope > .card input[type=date]')&&!a.querySelector('#emSearch')){return}
+  cards.forEach(function(c,ix){
+   var h=c.firstElementChild,key=txt(h).slice(0,60);
+   if(!c.classList.contains('bd1-l')){c.classList.add('bd1-l');h.classList.add('bd1-lh');h.setAttribute('data-bd1',key);h.setAttribute('role','button');h.setAttribute('tabindex','0');var o=LOPEN[s]===key;c.classList.toggle('bd1-open',o);h.setAttribute('aria-expanded',o?'true':'false')}
+   var hide=!MORE[s+'|l']&&cards.length>=MIN&&ix>=KEEP&&!c.classList.contains('bd1-open');if(c.classList.contains('bd1-lx')!==hide)c.classList.toggle('bd1-lx',hide);
+  });
+  var btn=a.querySelector(':scope > .bd1-more');
+  if(cards.length>=MIN){var last=cards[cards.length-1];if(!btn){btn=document.createElement('button');btn.type='button';btn.className='btn alt bd1-more';btn.setAttribute('data-bd1k',s+'|l')}if(btn.previousElementSibling!==last)a.insertBefore(btn,last.nextSibling);var lab=MORE[s+'|l']?'🔼 Show first '+KEEP:'📋 Show all '+cards.length;if(btn.textContent!==lab)btn.textContent=lab;btn.setAttribute('aria-expanded',MORE[s+'|l']?'true':'false')}
+  else if(btn)btn.remove();
+ }
+ function listToggle(h){var a=app(),s=scr(),c=h.parentNode,on=!c.classList.contains('bd1-open');[].forEach.call(a.querySelectorAll(':scope > .bd1-l.bd1-open'),function(x){x.classList.remove('bd1-open');x.firstElementChild.setAttribute('aria-expanded','false')});if(on){c.classList.add('bd1-open');h.setAttribute('aria-expanded','true');LOPEN[s]=h.getAttribute('data-bd1')}else LOPEN[s]='';try{if(c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}catch(x){}}
  function apply(){
   var a=app();if(!a)return;var s=scr();
+  if(LISTS[s]){if(a.classList.contains('bd1'))a.classList.remove('bd1');lists(a,s);[].forEach.call(a.querySelectorAll(':scope > p.muted'),function(p){if(!p.classList.contains('bd1-n')&&txt(p).length>=70&&!p.querySelector('input,select,textarea,button,a')){p.classList.add('bd1-n');p.setAttribute('role','button');p.setAttribute('tabindex','0');p.setAttribute('aria-expanded','false');p.title='Tap to read'}});return}
   if(!ON[s]||a.querySelector('#f_title')){if(a.classList.contains('bd1'))a.classList.remove('bd1');return}
   if(!a.classList.contains('bd1'))a.classList.add('bd1');
   bars(a,s);notes(a);filters(a);tables(a,s);
@@ -161,6 +190,8 @@
   var t=e.target;if(!t||!t.closest)return;
   var h=t.closest('#app > .bd1-c > .bd1-h');
   if(h){e.preventDefault();var a=app(),c=h.parentNode;setOpen(a,scr(),c.classList.contains('bd1-open')?'':h.getAttribute('data-bd1'));try{if(c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}catch(x){}return}
+  var lh=t.closest('#app > .bd1-l > .bd1-lh');
+  if(lh&&!isCtl(t)){listToggle(lh);return}
   var n=t.closest('#app .bd1-n');
   if(n){var o=n.classList.toggle('bd1-n-on');n.setAttribute('aria-expanded',o?'true':'false');return}
   var m=t.closest('#app .bd1-more');
@@ -171,7 +202,7 @@
  });
  document.addEventListener('keydown',function(e){
   var t=e.target;if(!t||!t.classList||(e.key!=='Enter'&&e.key!==' '))return;
-  if(t.classList.contains('bd1-h')||t.classList.contains('bd1-n')){e.preventDefault();t.click()}
+  if(t.classList.contains('bd1-h')||t.classList.contains('bd1-n')||t.classList.contains('bd1-lh')){e.preventDefault();t.click()}
   else if(t.classList.contains('bd1-r')&&phone()){e.preventDefault();rowToggle(t)}
  });
  /* A shut card that gets the keyboard focus opens by itself, so nothing that needs an answer stays hidden. */

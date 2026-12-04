@@ -1,6 +1,6 @@
-// Checks the bbs-bd1 block: /board Club money (Skins & Hole-in-One), Money, Board & roles, Skins, Horse race, Field and Scores are short
+// Checks the bbs-bd1 block: /board Club money (Skins & Hole-in-One), Money, Board & roles, Skins, Horse race, Field, Scores, Minutes and Club events are short
 // (titled cards are bars, a wide table on a phone is short rows that open, long tick-box lists show 6).
-// usage: node tests/local/board-money-compact.mjs <board.html made by codec.mjs dec>     (about 100 s)
+// usage: node tests/local/board-money-compact.mjs <board.html made by codec.mjs dec>     (about 130 s)
 import { open } from './harness.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -125,6 +125,34 @@ for (const w of [390, 1280]) {
   await page.evaluate(() => { const i = [...document.querySelectorAll('#app [data-g]')]; i[0].value = '79'; i[0].dispatchEvent(new Event('input', { bubbles: true })); i[9].value = '91'; i[9].dispatchEvent(new Event('input', { bubbles: true })); const s = [...document.querySelectorAll('#app button')].find(x => /Save scores/.test(x.textContent)); s.click(); }); await T(900);
   ok(await page.evaluate(() => { const p = window.__scSaved; return Array.isArray(p) && p.some(x => x.gross === 79) && p.some(x => x.gross === 91) && p.length >= 8; }), w + ' Save scores still sends every typed score (a line not showing too) ' + await page.evaluate(() => (window.__scSaved || []).length));
   if (ph) ok(await page.evaluate(() => { const r = [...document.querySelectorAll('#app .card > div.row.bd1-f')].find(x => /Save scores/.test(x.textContent)); if (!r) return false; const k = [...r.children]; return Math.abs(k[0].getBoundingClientRect().top - k[1].getBoundingClientRect().top) < 2; }), w + ' Save scores and Preview results share a line');
+
+  // ---- Minutes and Club events: one line per meeting / club event, tap to open, one open at a time
+  await page.evaluate(() => { go('minutes') }); await T(1800);
+  h = await H(); ok(h <= 1.5, w + ' Minutes is ' + h.toFixed(2) + ' screens (1.5 or less; was 4.21 / 3.69)');
+  ok(await flat(), w + ' Minutes: no sideways scroll');
+  const L = () => page.evaluate(() => [...document.querySelectorAll('#app > .bd1-l')].map(c => (c.offsetParent ? 'v' : 'h') + (c.classList.contains('bd1-open') ? 'o' : 's') + Math.round(c.getBoundingClientRect().height)));
+  let l = await L();
+  ok(l.length === 9 && l.filter(x => x[0] === 'v').length === 6 && l.every(x => x[1] === 's') && l.filter(x => x[0] === 'v').every(x => +x.slice(2) <= 62) && await page.evaluate(() => /Show all 9$/.test(document.querySelector('#app > .bd1-more').textContent)), w + ' 6 of 9 meetings show, each one line, all shut, with "Show all 9" ' + l.join(' '));
+  ok(await page.evaluate(() => { const r = document.querySelector('#app > .bd1-l > .bd1-lh'); return /Nov 27, 2026/.test(r.innerText) && /needs approval/.test(r.innerText) && !!document.getElementById('emSearch').offsetParent; }), w + ' a line shows the date and the status; Search stays');
+  await page.evaluate(() => { document.querySelectorAll('#app > .bd1-l > .bd1-lh')[2].click(); }); await T(250);
+  ok(await page.evaluate(() => { const c = document.querySelectorAll('#app > .bd1-l')[2]; return c.classList.contains('bd1-open') && [...c.querySelectorAll('button')].some(b => /Edit/.test(b.textContent) && b.offsetParent) && c.querySelectorAll('input[type=checkbox]').length >= 1; }), w + ' tapping a meeting opens its action items and buttons');
+  await page.evaluate(() => { document.querySelectorAll('#app > .bd1-l > .bd1-lh')[0].click(); }); await T(250);
+  l = await L(); ok(l.filter(x => x[1] === 'o').length === 1 && l[0][1] === 'o', w + ' one meeting open at a time');
+  await page.evaluate(() => { document.querySelector('#app > .bd1-more').click(); }); await T(250);
+  l = await L(); ok(l.every(x => x[0] === 'v'), w + ' Show all shows the 9 meetings');
+  await page.evaluate(() => { go('minutes', 'min0') }); await T(1500);
+  ok(await page.evaluate(() => !document.querySelector('#app .bd1-l') && /Edit minutes/.test(document.querySelector('#app h2').textContent)), w + ' the Edit minutes form is not touched');
+  await page.evaluate(() => { go('minutes') }); await T(1500);
+  l = await L(); ok(l.every(x => x[0] === 'v') && l[0][1] === 'o', w + ' coming back keeps Show all and the open meeting');
+  await page.evaluate(() => { go('club') }); await T(1800);
+  h = await H(); ok(h <= 1.5, w + ' Club events is ' + h.toFixed(2) + ' screens (1.5 or less; was 2.98 / 2.49)');
+  ok(await flat(), w + ' Club events: no sideways scroll');
+  l = await L(); ok(l.length === 8 && l.every(x => x[0] === 'v' && x[1] === 's'), w + ' eight club events, each a shut row');
+  ok(await page.evaluate(() => { const n = document.querySelector('#app > p.bd1-n'); return !!n && n.getBoundingClientRect().height <= 32; }), w + ' the note on top is one line');
+  await page.evaluate(() => { document.querySelectorAll('#app > .bd1-l > .bd1-lh')[1].click(); }); await T(250);
+  ok(await page.evaluate(() => { const c = document.querySelectorAll('#app > .bd1-l')[1]; return c.classList.contains('bd1-open') && [...c.querySelectorAll('button')].filter(b => b.offsetParent).length === 3; }), w + ' tapping a club event shows its three buttons');
+  ok(await page.evaluate(() => { const a = document.querySelector('#app > .bd1-l > .bd1-lh a'); if (!a) return true; const c = a.closest('.bd1-l'); const was = c.classList.contains('bd1-open'); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return c.classList.contains('bd1-open') === was; }), w + ' the "cancel" link on a line does not open the line');
+  const dn = await page.$('#bb_dlg_no'); if (dn) { await dn.click().catch(() => 0); await T(300); }
 
   // ---- tabs the block does not look after are left alone
   await page.evaluate(() => { go('home') }); await T(1500);
