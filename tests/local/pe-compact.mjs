@@ -139,6 +139,29 @@ for (const w of [390, 1280]) {
     r = await page.evaluate(() => ({ cards: [...document.querySelectorAll('.pe2-acc')].filter(x => x.offsetHeight).length, row: document.querySelector('.mg-chips:not(.pe2-hc)').offsetHeight, cut: [...document.querySelectorAll('.mg-chips:not(.pe2-hc) button')].some(b => b.scrollWidth > b.clientWidth + 1), sel: document.querySelector('select.pe2-sel').offsetHeight, gen: [...document.querySelectorAll('.pe2-gen')].filter(x => x.offsetHeight).length }));
     ok(r.cards === 0 && r.row > 0 && r.row <= 60 && !r.cut && r.sel >= 44 && r.gen === 6, w + ' Flights part 2 ' + JSON.stringify(r));
   }
+  if (await page.locator('[role=tab]:has-text("Scorecard")').count()) {
+    // the score-entry screen (pe2 score()): heading and drop-down label kept for screen readers only, 44 px boxes, round buttons beside the drop-down, the app's own boxes still work
+    await page.click('[role=tab]:has-text("Scorecard")'); await page.waitForTimeout(1000);
+    const snap = () => page.evaluate(() => { const mn = document.querySelector('[class$="-main"]'); const h2 = mn.querySelector(':scope>h2'); const sel = mn.querySelector(':scope>select'); const lab = sel && sel.previousElementSibling; const inp = [...mn.querySelectorAll('[class*="-holes"] input')].filter(x => x.offsetHeight); const rt = mn.querySelector(':scope>.pe2-rt'); const acts = mn.querySelector(':scope>[class*="-acts"]');
+      return { on: mn.hasAttribute('data-pe2sc'), h2: h2 ? h2.offsetHeight : -1, h2t: h2 ? h2.textContent : '', aria: sel ? sel.getAttribute('aria-label') : '', lab: lab && lab.tagName === 'LABEL' ? lab.offsetHeight : -1, inputs: inp.length, minH: Math.min(...inp.map(x => x.offsetHeight)), minW: Math.min(...inp.map(x => x.offsetWidth)), line: rt && sel ? Math.abs(rt.getBoundingClientRect().top - sel.getBoundingClientRect().top) : -1, selW: sel ? sel.offsetWidth : 0, acts: acts ? acts.offsetHeight : 0, s: +((mn.getBoundingClientRect().top + mn.scrollHeight) / innerHeight).toFixed(2), card: (mn.querySelector(':scope>[class*="-card"]') || mn).textContent.slice(0, 60), opt: sel ? sel.selectedIndex : -1, side: mn.scrollWidth > mn.clientWidth + 1 }; });
+    let r = await snap();
+    ok(r.on && r.h2 <= 1 && /Scorecard/.test(r.h2t) && r.aria && r.lab <= 1, w + ' score screen: heading and label are for screen readers ' + JSON.stringify(r));
+    ok(r.inputs >= 9 && r.minH >= 44 && r.minW >= 40 && !r.side, w + ' score screen: every hole box is 44 px or more ' + JSON.stringify(r));
+    ok(r.line < 0 || (w >= 561 && w < 800) || (r.line <= 12 && r.selW >= 120), w + ' score screen: round buttons and the drop-down share a line ' + JSON.stringify(r));
+    ok(r.acts <= 60, w + ' score screen: the buttons under the card are one line ' + r.acts);
+    ok(r.s <= 1.6, w + ' score screen is ' + r.s + ' screens');
+    console.log('score screen', w, r.s, 'screens');
+    // the drop-down still changes who is shown, and the screen keeps its short form through the app's redraw
+    await page.selectOption('[class$="-main"]>select', { index: 1 }); await page.waitForTimeout(900);
+    const r2 = await snap();
+    ok(r2.on && r2.opt === 1 && r2.card !== r.card && r2.h2 <= 1 && r2.minH >= 44, w + ' score screen: picking another one redraws and stays short ' + JSON.stringify(r2));
+    // a typed score stays in its box
+    const box = page.locator('[class*="-holes"] input:visible').first(); await box.fill('7'); await box.dispatchEvent('change'); await page.waitForTimeout(600);
+    ok(await page.evaluate(() => [...document.querySelectorAll('[class*="-holes"] input')].filter(x => x.offsetHeight)[0].value === '7'), w + ' score screen: a typed score stays');
+    // another tab is not marked
+    await page.locator('[role=tab]').first().click(); await page.waitForTimeout(900);
+    ok(await page.evaluate(() => !document.querySelector('[class$="-main"]').hasAttribute('data-pe2sc') && !window.__pe2err), w + ' score screen: the mark is off on other tabs');
+  }
   ok(!errs.length, w + ' page errors ' + errs.join(' ; '));
   await browser.close();
 }

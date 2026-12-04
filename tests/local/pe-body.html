@@ -1,4 +1,24 @@
 <style id="bbs-pe2-css">
+[data-pe2sc]>h2:first-of-type,[data-pe2sc]>label.pe2-lab{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0);white-space:nowrap;border:0!important}
+[data-pe2sc] table[class*="-holes"] td,[data-pe2sc] table[class*="-holes"] th{padding-top:2px!important;padding-bottom:2px!important}
+[data-pe2sc] table[class*="-holes"] input,[data-pe2sc] table[class*="-holes"] select{height:44px!important;min-height:44px!important;padding-top:4px!important;padding-bottom:4px!important;margin-top:0!important;margin-bottom:0!important}
+@media(max-width:799px){
+[data-pe2sc]>.pe2-rt{float:left;width:auto!important;margin:0 8px 8px 0!important;flex-wrap:nowrap!important}
+[data-pe2sc]>select.pe2-rs{display:block;width:calc(100% - var(--pe2-tw,0px) - 8px)!important;min-width:0!important;margin:0 0 8px!important;text-overflow:ellipsis}
+[data-pe2sc]>select.pe2-rs+*{clear:both}
+[data-pe2sc]>[class*="-acts"]>button{white-space:nowrap;padding:8px 8px!important;min-height:48px!important;gap:6px!important}
+[data-pe2sc]>[class*="-acts"]>button span{white-space:nowrap}
+}
+@media(min-width:800px){
+[data-pe2sc]>.pe2-rt{float:left;width:auto!important;margin:0 8px 8px calc((100% - 760px)/2)!important;flex-wrap:nowrap!important}
+[data-pe2sc]>select.pe2-rs{display:block;width:calc(760px - var(--pe2-tw,0px) - 8px)!important;max-width:none!important;min-width:0!important;margin:0 0 8px!important;height:48px}
+[data-pe2sc]>select.pe2-rs+*{clear:both}
+[data-pe2sc]>.pe2-chrow{max-width:760px;margin-left:auto!important;margin-right:auto!important}
+[data-pe2sc]>select:not(.pe2-rs){display:block;max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+[data-pe2sc]>[class*="-acts"]{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px;max-width:760px;margin-left:auto!important;margin-right:auto!important;align-items:stretch}
+[data-pe2sc]>[class*="-acts"]>button{margin:0!important;white-space:nowrap}
+[data-pe2sc]>[class*="-acts"]>button:first-child{flex:1 1 auto}
+}
 [data-pe2] .pe2-one{padding:8px 12px!important;margin:6px auto!important;cursor:pointer}
 [data-pe2] .pe2-one:not(.pe2-full){display:block!important;max-width:100%;min-width:0;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pe2-form>.pe2-one{justify-self:stretch;width:auto}
@@ -453,6 +473,28 @@ table.pe2-pt tr.pe2-det b{font-weight:800}
       var first=groups[0][0];if(first.previousElementSibling!==pg)c.insertBefore(pg,first);
     });
   }
+  function score(main,tk){
+    // a score-entry screen (the Scorecard tab: a hole-by-hole table or grid): the heading that repeats the tab name is kept for screen readers only,
+    // the label over the drop-down that picks the match / player / team becomes its aria-label, and a row of round buttons shares a line with that drop-down on a phone
+    var on=/^Scorecard/i.test(tk||'')&&q(main,['holes']).length>0;
+    if(main.hasAttribute('data-pe2sc')!==on){if(on)main.setAttribute('data-pe2sc','');else main.removeAttribute('data-pe2sc')} // an attribute, not a class: the screen is found by its class ending in -main
+    if(!on)return;
+    [].forEach.call(main.children,function(c){
+      if(c.tagName!=='SELECT')return;
+      var lb=c.previousElementSibling;
+      if(lb&&lb.tagName==='LABEL'&&!lb.querySelector('input,select,textarea')){
+        if(!c.getAttribute('aria-label'))c.setAttribute('aria-label',txt(lb));
+        if(!lb.classList.contains('pe2-lab'))lb.classList.add('pe2-lab');
+        var tb=lb.previousElementSibling;
+        if(tb&&suf(tb)==='tabs'&&tb.children.length<=3){
+          if(!tb.classList.contains('pe2-rt'))tb.classList.add('pe2-rt');
+          if(!c.classList.contains('pe2-rs'))c.classList.add('pe2-rs');
+          var w=Math.ceil(tb.getBoundingClientRect().width)+'px';
+          if(c.style.getPropertyValue('--pe2-tw')!==w)c.style.setProperty('--pe2-tw',w);
+        }
+      }
+    });
+  }
   function run(){
     if(busy)return;var s=shell();if(!s)return;
     var main=s.querySelector(':scope>[class$="-main"]');
@@ -461,7 +503,7 @@ table.pe2-pt tr.pe2-det b{font-weight:800}
       main.setAttribute('data-pe2','');
       var tk=tabKey(s),S=state(tk);S.tab=tk;
       var tabs=s.querySelectorAll('[role=tab]'),first=tabs.length&&tabs[0].getAttribute('aria-selected')==='true';
-      used={};oneLine(main);extras(main);chips(main);forms(main);sections(main,S);blocks(main,S);genBlocks(main,S);mainSections(main,S);accordion(main,S,first);lists(main,S);bracket(main,S);mainSections(main,S);
+      used={};score(main,tk);oneLine(main);extras(main);chips(main);forms(main);sections(main,S);blocks(main,S);genBlocks(main,S);mainSections(main,S);accordion(main,S,first);lists(main,S);bracket(main,S);mainSections(main,S);
       main.querySelectorAll('.pe2-more,.pe2-find').forEach(function(o){if(!used[o.getAttribute('data-k')])o.remove()});
     }catch(e){window.__pe2err=String(e&&e.stack||e)}
     if(obs)obs.takeRecords();
