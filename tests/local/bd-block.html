@@ -18,6 +18,8 @@
 #app .bd1-h2{display:none !important}
 #app.bd1>details.card:not([open]){padding-top:5px !important;padding-bottom:5px !important}
 #app .bd1-more{margin:8px 0 4px}
+#app.bd1>label.bbs-evlabel{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app.bd1 .card>.qa>.btn{min-height:48px !important;height:auto !important;padding:8px 6px !important}
 }
 @media screen and (max-width:560px){
 #app.bd1>h2{font-size:22px;line-height:1.2;margin-bottom:8px}
@@ -54,36 +56,49 @@
 (function(){
  if(window.__bbsBd1)return;window.__bbsBd1=1;
  /* The tabs this block looks after. Today, Events, Handicaps and the event form have their own blocks. */
- var ON={cmoney:1,money:1,roles:1};
+ var ON={cmoney:1,money:1,roles:1,skins:1,race:1,field:1,scores:1};
+ /* On Horse race the knock-out card is the work, and Skins is a short menu of bars: every bar starts shut. */
+ var SHUT={race:1,skins:1};
  var KEEP=6,MIN=9;
- var ST={},MORE={};
+ var ST={},MORE={},TYPED={},INFO=null;
  function app(){return document.getElementById('app')}
  function scr(){try{return String((typeof S!=='undefined'&&S&&S.cur)||'')}catch(e){return ''}}
  function phone(){try{return matchMedia('(max-width:560px)').matches}catch(e){return false}}
  function txt(el){return String(el.textContent||'').replace(/\s+/g,' ').trim()}
  function isCtl(t){return !!(t&&t.closest&&t.closest('input,select,textarea,button,a,label,summary'))}
  function hasMsg(c){var m=c.querySelectorAll('.msg,#msg'),i;for(i=0;i<m.length;i++){if(txt(m[i]))return true}return false}
+ /* Cards that stay as they are: the event's own summary card (the first card under the Event drop-down, which another block marks a moment later), a figure card ("11 entered", "8 still in") and a card whose bold word is the label of the box beside it ("Hole [4]"). */
+ function info(a){var e=a.querySelector('#evSel'),n;if(!e)return null;n=(e.closest('label')||e).nextElementSibling;while(n&&!(n.classList&&n.classList.contains('card')))n=n.nextElementSibling;return n}
+ function plain(c,h){if(c.classList.contains('bbs-evinfo')||c===INFO)return true;if(c.classList.contains('bd1-c'))return false;if(/^\d/.test(txt(h)))return true;var n=h.nextElementSibling;return !!n&&/^(INPUT|SELECT)$/.test(n.tagName)}
+ /* Loose words after the title ("· pot $80.00 · 3 skins · $26.67 each") go in a span, so a shut bar hides them; a short first part shows on the bar. */
+ function loose(h){var n=h.nextSibling,sp=null,t;while(n&&n.nodeType===3){var nx=n.nextSibling;if(String(n.nodeValue).replace(/\s+/g,'')){if(!sp){sp=document.createElement('span');sp.className='bd1-tx';h.parentNode.insertBefore(sp,n)}sp.appendChild(n)}n=nx}
+  if(sp&&!h.hasAttribute('data-n')){t=txt(sp).replace(/^[·—-]\s*/,'').split(' · ')[0];if(t&&t.length<20)h.setAttribute('data-n',t)}}
  function setOpen(a,s,title){ST[s]=title;[].forEach.call(a.querySelectorAll(':scope > .bd1-c'),function(c){var h=c.firstElementChild,o=!!title&&h.getAttribute('data-bd1')===title;c.classList.toggle('bd1-open',o);h.setAttribute('aria-expanded',o?'true':'false')})}
  function bars(a,s){
-  var cards=[].filter.call(a.querySelectorAll(':scope > div.card'),function(c){var h=c.firstElementChild;return !!h&&/^(B|H3)$/.test(h.tagName)&&c.children.length>1&&!c.hasAttribute('data-cx')&&txt(h)});
-  if(cards.length<2)return;
+  INFO=info(a);
+  var cards=[].filter.call(a.querySelectorAll(':scope > div.card'),function(c){var h=c.firstElementChild;return !!h&&/^(B|H3)$/.test(h.tagName)&&c.children.length>1&&!c.hasAttribute('data-cx')&&txt(h)&&!plain(c,h)});
   var fresh=false;
+  if(cards.length<2)return;
   cards.forEach(function(c){
    var h=c.firstElementChild;
    if(c.id==='mem_req'){var t=c.querySelector(':scope > table'),n=t?[].filter.call(t.rows,function(r){return !r.querySelector('th')}).length:0;if(n){if(h.getAttribute('data-n')!==n+' waiting')h.setAttribute('data-n',n+' waiting')}else if(h.hasAttribute('data-n'))h.removeAttribute('data-n')}
    if(c.classList.contains('bd1-c'))return;
-   fresh=true;c.classList.add('bd1-c');var nx=h.nextElementSibling;if(nx&&nx.tagName==='SPAN'&&nx.classList.contains('muted')&&/^·\s*\S/.test(txt(nx))&&txt(nx).length<26&&!h.hasAttribute('data-n')){h.setAttribute('data-n',txt(nx).replace(/^·\s*/,''));nx.classList.add('bd1-h2')}
+   fresh=true;c.classList.add('bd1-c');loose(h);var nx=h.nextElementSibling;if(nx&&nx.tagName==='SPAN'&&nx.classList.contains('muted')&&/^·\s*\S/.test(txt(nx))&&txt(nx).length<26&&!h.hasAttribute('data-n')){h.setAttribute('data-n',txt(nx).replace(/^·\s*/,''));nx.classList.add('bd1-h2')}
    h.classList.add('bd1-h');h.setAttribute('data-bd1',txt(h).slice(0,50));h.setAttribute('role','button');h.setAttribute('tabindex','0');h.setAttribute('aria-expanded','false');
   });
   if(fresh){
    var want=ST[s];
-   if(want===undefined)want=cards[0].firstElementChild.getAttribute('data-bd1');
+   /* while a player's card is being typed in (Skins), every bar starts shut so the card is near the top */
+   var typing=a.querySelector('#skcard');typing=!!typing&&typing.children.length>0;
+   if(want===undefined)want=(typing||SHUT[s])?'':cards[0].firstElementChild.getAttribute('data-bd1');else if(typing&&!TYPED[s]){want=''}
+   TYPED[s]=typing;
    setOpen(a,s,want);
   }
   cards.forEach(function(c){if(!c.classList.contains('bd1-open')&&hasMsg(c)){c.classList.add('bd1-open');c.firstElementChild.setAttribute('aria-expanded','true')}});
  }
  function notes(a){
-  [].forEach.call(a.querySelectorAll('p.muted'),function(p){
+  [].forEach.call(a.querySelectorAll('p.muted, .card > div.muted'),function(p){
+   if(p.tagName==='DIV'&&p.children.length)return;
    if(p.classList.contains('bd1-n')||p.closest('table,summary,#bb_print,.report')||p.querySelector('input,select,textarea,button,a'))return;
    if(txt(p).length<70)return;
    p.classList.add('bd1-n');p.setAttribute('role','button');p.setAttribute('tabindex','0');p.setAttribute('aria-expanded','false');p.title='Tap to read';
@@ -93,16 +108,17 @@
   [].forEach.call(a.querySelectorAll('.card > div.row'),function(r){
    if(r.classList.contains('bd1-f'))return;var n=0,i;
    for(i=0;i<r.children.length;i++){if(/^(SELECT|INPUT|BUTTON|LABEL)$/.test(r.children[i].tagName))n++;else return}
-   if(n>=4)r.classList.add('bd1-f');
+   if(n>=4||(n===2&&r.querySelectorAll(':scope > button.btn').length===2))r.classList.add('bd1-f');
   });
  }
  var NAME=[/^(player|name|member|officer|golfer|who)\b/i,/^(event|item|line|what|description|category|account)\b/i];
- var VAL=[/^total/i,/amount/i,/^net\b/i,/balance/i,/^title/i,/status/i,/^owed/i];
+ var VAL=[/^gross$/i,/^total/i,/amount/i,/^net\b/i,/balance/i,/^title/i,/status/i,/^owed/i];
  function pick(heads,list,skip,last){var i,j,hit=-1;for(j=0;j<list.length;j++){hit=-1;for(i=0;i<heads.length;i++){if(i!==skip&&list[j].test(heads[i])){hit=i;if(!last)break}}if(hit>=0)return hit}return -1}
  function tables(a,s){
   var isPhone=phone();
   [].forEach.call(a.querySelectorAll('table'),function(t,ti){
-   if(t.closest('#bb_print,.report')||t.querySelector('table')||(t.parentNode.closest&&t.parentNode.closest('table')))return;
+   /* the coloured flight tables on Scores and the results preview keep their own look */
+   if(t.closest('#bb_print,.report,#scFlOut,#pv,.flight')||t.querySelector('table')||(t.parentNode.closest&&t.parentNode.closest('table')))return;
    var head=null,rows=[],i;
    for(i=0;i<t.rows.length;i++){if(t.rows[i].querySelector('th')){if(!head)head=t.rows[i]}else rows.push(t.rows[i])}
    if(!head||!rows.length)return;

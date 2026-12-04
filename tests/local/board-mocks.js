@@ -102,7 +102,7 @@ var ADD={
  boardSaveCardPrefs:{},
  /* Scores & results, current results, posted results */
  boardScores:function(){return ROWS.map(function(r,i){var g=r.holes[17]!=null?sum(r.holes):null;return {entryId:r.entryId,flight:r.flight,names:[r.name],handicap:r.handicap,status:r.status==='waitlist'?'waitlist':i===8?'WD':'entered',gross:g,net:g==null?null:g-(r.handicap||0)}})},
- boardSaveScores:function(id,rows){return {saved:(rows||[]).length}},
+ boardSaveScores:function(id,rows){window.__scSaved=rows;return {saved:(rows||[]).length}},
  boardPreviewResults:function(){return {flights:flightsRes()}},
  boardPublishResults:{},boardYtd:{covered:false,byMember:(function(){var o={};N(12,function(i){o['m'+i]=140-i*9});return o})()},
  boardPostedSheets:{handbook:{url:'https://example.invalid/sample-handbook.pdf',title:'Sample Policies and Procedures'},sheets:N(3,function(i){return {eventId:'past'+i,title:'Sample Past Event '+(i+1),startDate:iso(-35-i*35),url:'https://example.invalid/sample-results-'+i+'.pdf'}})},

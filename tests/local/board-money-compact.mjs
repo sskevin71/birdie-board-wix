@@ -1,6 +1,6 @@
-// Checks the bbs-bd1 block: /board Club money (Skins & Hole-in-One), Money and Board & roles are short
+// Checks the bbs-bd1 block: /board Club money (Skins & Hole-in-One), Money, Board & roles, Skins, Horse race, Field and Scores are short
 // (titled cards are bars, a wide table on a phone is short rows that open, long tick-box lists show 6).
-// usage: node tests/local/board-money-compact.mjs <board.html made by codec.mjs dec>     (about 60 s)
+// usage: node tests/local/board-money-compact.mjs <board.html made by codec.mjs dec>     (about 100 s)
 import { open } from './harness.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -75,6 +75,56 @@ for (const w of [390, 1280]) {
   ok(await page.evaluate(() => { const p = window.__rolesSaved; return Array.isArray(p) && p.length === 12 && JSON.stringify(p[0]).includes('President (test)'); }), w + ' Save roles still sends all 12 officers (the 6 not showing too) ' + await page.evaluate(() => (window.__rolesSaved || []).length));
   const n1 = await page.evaluate(() => window.__calls.length); await T(2500);
   ok(await page.evaluate(() => window.__calls.length) - n1 < 4, w + ' no redraw loop');
+
+  // ---- Skins (every bar starts shut; the event's summary card stays a card)
+  await page.evaluate(() => { go('skins') }); await T(1800);
+  h = await H(); ok(h <= 1.5, w + ' Skins is ' + h.toFixed(2) + ' screens (1.5 or less; was 3.30)');
+  ok(await flat(), w + ' Skins: no sideways scroll');
+  b = await bars();
+  ok(b.length === 5 && b.every(x => x.includes('|false|')) && /^Players\|/.test(b[2]) && b[3] === 'Gross skins|false|pot $80.00|false', w + ' five bars, all shut, Gross skins says "pot $80.00" ' + JSON.stringify(b.map(x => x.split('|')[0])));
+  ok(await page.evaluate(() => { const c = document.querySelector('#app > .card.bbs-evinfo'); return !!c && !c.classList.contains('bd1-c') && /9 in the skins/.test(c.innerText); }), w + ' the summary card (9 in the skins) is not a bar');
+  await page.evaluate(() => { [...document.querySelectorAll('#app > .bd1-c')][2].firstElementChild.click(); }); await T(300);
+  ok(await page.evaluate(() => { const c = document.querySelector('#app > .bd1-c.bd1-open'); return !!c && [...c.querySelectorAll(':scope > .row')].filter(r => r.offsetParent).length === 11; }), w + ' tapping Players opens the 11 names');
+  await page.evaluate(() => { [...document.querySelectorAll('#app > .bd1-c')][3].firstElementChild.click(); }); await T(300);
+  ok(await page.evaluate(() => { const c = document.querySelector('#app > .bd1-c.bd1-open'); return /Gross skins/.test(c.firstElementChild.textContent) && /3 skins/.test(c.querySelector('.bd1-tx').innerText) && !!c.querySelector('table').offsetParent && document.querySelectorAll('#app > .bd1-c.bd1-open').length === 1; }), w + ' Gross skins opens (pot line and table), Players shuts');
+  await page.evaluate(() => { go('skins', 'en0') }); await T(1800);
+  ok(await page.evaluate(() => { const k = document.getElementById('skcard'); return !!k && k.children.length > 0 && k.querySelectorAll('input').length >= 18 && !!k.offsetParent; }), w + ' a player\'s card still opens for typing');
+
+  // ---- Horse race (the knock-out card stays open, the lists under it are shut bars)
+  await page.evaluate(() => { go('race') }); await T(1800);
+  h = await H(); ok(h <= 1.9, w + ' Horse race is ' + h.toFixed(2) + ' screens (was 2.00 / 1.92)');
+  ok(await flat(), w + ' Horse race: no sideways scroll');
+  b = await bars();
+  ok(b.length === 2 && /^Standings so far\|false\|/.test(b[0]) && /^Field: top 12/.test(b[1]) && b[1].includes('|false|'), w + ' Standings and Field are shut bars ' + JSON.stringify(b.map(x => x.split('|')[0])));
+  ok(await page.evaluate(() => { const hole = document.getElementById('hr_hole'), c = hole.closest('.card'); const rel = [...document.querySelectorAll('#app button')].find(x => /Approve & send field/.test(x.textContent)); const still = [...document.querySelectorAll('#app > .card > b')].find(x => /still in/.test(x.textContent)); return !c.classList.contains('bd1-c') && !!hole.offsetParent && !!rel && !!rel.offsetParent && !rel.closest('.bd1-c') && !!still && !still.closest('.bd1-c'); }), w + ' the Release card, "8 still in" and the Hole card are not bars');
+  ok(await page.evaluate(() => { const k = [...document.querySelectorAll('#app .card > .qa > .btn')].filter(x => x.offsetParent); return k.length === 8 && k.every(x => { const r = x.getBoundingClientRect(); return r.height >= 44 && r.height <= 64; }); }), w + ' the eight name buttons are 44 to 64 px tall');
+  await page.evaluate(() => { document.getElementById('hrb_m0').click(); }); await T(200);
+  ok(await page.evaluate(() => { const x = document.getElementById('hrb_m0'); return !!x && !!x.offsetParent; }), w + ' tapping a name keeps the card as it is');
+  await page.evaluate(() => { document.querySelector('#app > .bd1-c > .bd1-h').click(); }); await T(300);
+  ok(await page.evaluate(() => { const c = document.querySelector('#app > .bd1-c.bd1-open'); const t = c && c.querySelector('table'); return !!t && !!t.offsetParent && t.getBoundingClientRect().right <= c.getBoundingClientRect().right + 1; }), w + ' Standings opens inside its card');
+
+  // ---- Field (the "11 entered" card stays a card; on a phone the wide table is short rows)
+  await page.evaluate(() => { go('field') }); await T(1800);
+  h = await H(); ok(h <= 2.1, w + ' Field is ' + h.toFixed(2) + ' screens (was 2.89 / 2.60)');
+  ok(await flat(), w + ' Field: no sideways scroll');
+  ok(await page.evaluate(() => { const c = document.querySelector('#app > .card.bbs-evinfo'); return !!c && !c.classList.contains('bd1-c') && /11/.test(c.firstElementChild.textContent) && !!document.getElementById('ms').offsetParent && !document.querySelector('#app > .bd1-c'); }), w + ' the "11 entered" card is not a bar and its Find box shows');
+  ok(await rowsShown('#app > .scroll table tr, #app > div > table tr') === 6 && await page.evaluate(() => /Show all 12$/.test(document.querySelector('#app .bd1-more').textContent)), w + ' 6 players show with "Show all 12"');
+  if (ph) {
+    ok(await page.evaluate(() => { const r = document.querySelector('#app table.bd1-pt tr.bd1-r'); const v = [...r.cells].filter(c => c.offsetParent); return v.length === 2 && /Adams/.test(v[0].textContent) && !!v[1].querySelector('select') && r.getBoundingClientRect().right <= innerWidth; }), w + ' a player is one short row: name and the Status drop-down');
+    await page.click('#app table.bd1-pt tr.bd1-r .bd1-k1'); await T(150);
+    ok(await page.evaluate(() => { const r = document.querySelector('#app table.bd1-pt tr.bd1-r'); const x = [...r.querySelectorAll('td.bd1-x')].filter(c => c.offsetParent).map(c => c.getAttribute('data-l')); return x.includes('Tee') && x.includes('Tourn. Hcp') && x.includes('Flight'); }), w + ' tapping a player shows Tee, Tourn. Hcp, Flight and the rest');
+  }
+
+  // ---- Scores (flight tables keep their colours; on a phone the Gross box is on the short row)
+  await page.evaluate(() => { go('scores') }); await T(1800);
+  h = await H(); ok(h <= 2.7, w + ' Scores & results is ' + h.toFixed(2) + ' screens (was 3.42 / 2.86)');
+  ok(await flat(), w + ' Scores: no sideways scroll of the page');
+  ok(await page.evaluate(() => { const t = document.querySelector('#scFlOut table'); return !!t && !t.classList.contains('bd1-pt') && !t.querySelector('.bd1-h2') && getComputedStyle(t.rows[0].cells[0]).display === 'table-cell'; }), w + ' the coloured flight table is left as it is');
+  ok(await page.evaluate(() => [...document.querySelectorAll('#app [data-g]')].filter(i => i.offsetParent).length === 6 && /Show all 12$/.test(document.querySelector('#app .bd1-more').textContent)), w + ' 6 score boxes show with "Show all 12"');
+  if (ph) ok(await page.evaluate(() => { const r = document.querySelector('#app > .card > table.bd1-pt tr.bd1-r'); const v = [...r.cells].filter(c => c.offsetParent); return v.length === 2 && /Adams/.test(v[0].textContent) && !!v[1].querySelector('input[data-g]'); }), w + ' a score line is the name and the Gross box');
+  await page.evaluate(() => { const i = [...document.querySelectorAll('#app [data-g]')]; i[0].value = '79'; i[0].dispatchEvent(new Event('input', { bubbles: true })); i[9].value = '91'; i[9].dispatchEvent(new Event('input', { bubbles: true })); const s = [...document.querySelectorAll('#app button')].find(x => /Save scores/.test(x.textContent)); s.click(); }); await T(900);
+  ok(await page.evaluate(() => { const p = window.__scSaved; return Array.isArray(p) && p.some(x => x.gross === 79) && p.some(x => x.gross === 91) && p.length >= 8; }), w + ' Save scores still sends every typed score (a line not showing too) ' + await page.evaluate(() => (window.__scSaved || []).length));
+  if (ph) ok(await page.evaluate(() => { const r = [...document.querySelectorAll('#app .card > div.row.bd1-f')].find(x => /Save scores/.test(x.textContent)); if (!r) return false; const k = [...r.children]; return Math.abs(k[0].getBoundingClientRect().top - k[1].getBoundingClientRect().top) < 2; }), w + ' Save scores and Preview results share a line');
 
   // ---- tabs the block does not look after are left alone
   await page.evaluate(() => { go('home') }); await T(1500);
