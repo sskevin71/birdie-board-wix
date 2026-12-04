@@ -202,3 +202,7 @@ MOCK.boardClubListSave=function(d){var c=window.__CL,out={added:0,already:[],bad
  (d.add||[]).forEach(function(a){if(c.rows.some(function(r){return (r.firstName+r.lastName).toLowerCase()===(a.firstName+a.lastName).toLowerCase()})){out.already.push(a.firstName+' '+a.lastName);return}c.rows.push({_id:'n'+c.rows.length,firstName:a.firstName,lastName:a.lastName,index:a.index===''?null:Number(a.index),active:true});out.added++});
  if(d.row){var r=c.rows.find(function(x){return x._id===d.row._id});r.firstName=d.row.firstName;r.lastName=d.row.lastName;r.index=d.row.index===''?null:Number(d.row.index);r.active=d.row.active!==false;out.changed=1}
  c.rows.sort(function(a,b){return (a.lastName+a.firstName).localeCompare(b.lastName+b.firstName)});out.rows=c.rows;return out};
+// bbs-bd1 (money and roles tabs, compact): what a save sends is kept for board-money-compact.mjs to read.
+(function(){var r=MOCK.boardSaveRoles,m=MOCK.boardClubMoneySet;
+MOCK.boardSaveRoles=function(p){window.__rolesSaved=p;return r.apply(null,arguments)};
+MOCK.boardClubMoneySet=function(ids){window.__cmSet=[].slice.call(arguments);return m.apply(null,arguments)};})();
