@@ -6,15 +6,39 @@ import { courseHandicapAt, groupCourseList, memberEventContests, ownerStatus } f
 const EXTRA = { courseHandicapAt, groupCourseList, memberEventContests, ownerStatus }; // ownerStatus (Dec 1 2026): tells the owner's Clients tile whether to show; the Clients screen itself is on /dashboard and checked there
 import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
+import wixSeoFrontend from 'wix-seo-frontend';
+
+// Club landing link (Sterling queue S-002, Kevin Dec 5 2026): /members?club=sterling-mga shows the club's own name and logo
+// (block bbs-clubland in public/membersApp.js). Only ids starting "sterling-" count; anything else is ignored.
+const clubParam = () => { const c = String(wixLocation.query.club || '').trim().toLowerCase().slice(0, 50); return /^sterling-[a-z0-9-]+$/.test(c) ? c : ''; };
+// Branded mode: browser tab title and link-preview picture of the club, and the site's Birdie Board Solutions header strip hidden.
+async function brandPage(club) {
+  if (!club) return;
+  let b = null;
+  try { b = await mga.clubBrand(club); } catch (e) { b = null; }
+  if (!b || !b.title) return;
+  try { await wixSeoFrontend.setTitle(b.title); } catch (e) { }
+  try {
+    const tags = [{ property: 'og:title', content: b.title }, { name: 'description', content: b.title + ' member page: sign in with your last name and GHIN number.' }, { property: 'og:description', content: b.title + ' member page' }];
+    if (b.logoUrl) tags.push({ property: 'og:image', content: b.logoUrl });
+    await wixSeoFrontend.setMetaTags(tags);
+  } catch (e) { }
+  // The header lives on the master page; hide it here only (other pages keep it). Each try is safe when the element is not there.
+  for (const sel of ['Header', '#header', '#header1', '#SITE_HEADER', '#siteHeader']) {
+    try { const els = $w(sel); if (els && typeof els.hide === 'function') els.hide(); if (els && typeof els.collapse === 'function') els.collapse(); } catch (e) { }
+  }
+}
 
 const ALLOWED = ['electionInfo', 'electionNominateMembers', 'electionRespondNomination', 'electionCastVote', 'myTeeTimes', 'myLinks', 'getDashboard', 'listSignups', 'partnerOptions', 'openPartnerOptions', 'signUp', 'cancelSignup', 'changeMyTee', 'setMySkins', 'chatSend', 'chatMine', 'chatUnread', 'resultSeasons', 'whosPlaying', 'seasonResults', 'eventResults',
   'poy', 'playerSeason', 'moneyListHistory', 'moneyListPlayers', 'handicapList', 'directory', 'myAccount', 'updateMyAccount', 'newsList', 'calendar', 'contacts', 'submitHelp',
-  'joinInfo', 'joinSubmit', 'membershipReview', 'membershipDecide', 'proPairingsReview', 'proPairingsDecide', 'captureAccess', 'captureInfo', 'captureUpload', 'captureRead', 'captureIdentify', 'captureSave', 'liveLeaderboard', 'eventDayEvents', 'setEntryHandicap', 'winningsSheet', 'subList', 'setMySub', 'removeSub', 'eventRecap', 'saveEventRecap', 'addEventPhoto', 'removeEventPhoto', 'handicapExplain', 'rulesHelp', 'clubMoneyQuote', 'clubMoneyUpdate', 'clubMoneyMine'];
+  'joinInfo', 'joinSubmit', 'membershipReview', 'membershipDecide', 'proPairingsReview', 'proPairingsDecide', 'captureAccess', 'captureInfo', 'captureUpload', 'captureRead', 'captureIdentify', 'captureSave', 'liveLeaderboard', 'eventDayEvents', 'setEntryHandicap', 'winningsSheet', 'subList', 'setMySub', 'removeSub', 'eventRecap', 'saveEventRecap', 'addEventPhoto', 'removeEventPhoto', 'handicapExplain', 'rulesHelp', 'clubMoneyQuote', 'clubMoneyUpdate', 'clubMoneyMine', 'clubBrand'];
 
 // Personal sign-in links: /members?ln=Smith&gh=1234567 fills in the login form (the member still taps Log In).
 const prefill = () => ({ ln: String(wixLocation.query.ln || '').slice(0, 40), gh: String(wixLocation.query.gh || '').replace(/\D/g, '').slice(0, 10),
   join: !!wixLocation.query.join, mr: String(wixLocation.query.mr || '').slice(0, 64),
   pr: String(wixLocation.query.pr || '').slice(0, 64) });
+
+const initMsg = () => ({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || ''), club: clubParam() });
 
 const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
 const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
@@ -26,15 +50,16 @@ $w.onReady(function () {
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
   try { if (!String(portal.src || '').includes(BBS_LOADER_ID)) portal.src = BBS_LOADER_URL; } catch (e) { }
   const reply = (msg) => portal.postMessage(Object.assign({ bb: 1 }, msg));
+  brandPage(clubParam());
 
-  reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });
+  reply(initMsg());
   portal.onMessage(async (event) => {
     const m = event.data || {};
     // Embed loader: the app's HTML lives in public/ (GitHub) and is sent here on request.
     if (m.type === 'bbs-loader') { portal.postMessage({ type: 'bbs-app', html: MEMBERS_HTML }); return; }
     if (!m.bb) return;
     if (m.type === 'ready') {
-      reply({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || '') });
+      reply(initMsg());
     } else if (m.type === 'nav') {
       // Event Center button: only known pages on this site
       if (['/dashboard', '/board', '/dashboard?view=c~list'].includes(m.to)) wixLocation.to(m.to); // the last one: owner's Clients tile
@@ -70,7 +95,7 @@ else wixLocation.queryParams.remove(['view', 'event']);
       }
     } else if (m.type === 'logout') {
       authentication.logout();
-      wixLocation.to('/members');
+      wixLocation.to(clubParam() ? '/members?club=' + clubParam() : '/members'); // club link: back to the club's own sign-in
     }
   });
 });

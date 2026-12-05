@@ -132,6 +132,18 @@ export const rosterLogin = webMethod(Permissions.Anyone, async (lastName, ghin, 
   return { ok: true, sessionToken, firstName: row.firstName };
 });
 
+/* ---------- club landing link (Sterling queue S-002, Kevin Dec 5 2026) ----------
+   /members?club=sterling-mga shows the club's own name and logo, signed in or out. Public and read only: it returns
+   the club's title, logo address and two colours, nothing else. Only club ids starting "sterling-" are answered. */
+const _clubImg = (u) => { const s = String(u || '').trim(); if (/^https:\/\//i.test(s)) return s; const m = /^wix:image:\/\/v1\/([^/#?]+)/.exec(s); return m ? 'https://static.wixstatic.com/media/' + m[1] : ''; };
+export const clubBrand = webMethod(Permissions.Anyone, async (orgId) => {
+  const id = String(orgId || '').trim().toLowerCase();
+  if (!/^sterling-[a-z0-9-]{1,40}$/.test(id)) return null;
+  const org = await wixData.get('Organizations', id, SA).catch(() => null);
+  if (!org) return null;
+  return { id, title: String(org.title || ''), logoUrl: _clubImg(org.logoUrl) || null, primaryColor: org.primaryColor || null, accentColor: org.accentColor || null };
+});
+
 export const submitHelp = webMethod(Permissions.Anyone, async (form) => {
   await wixData.insert('HelpRequests', { organizationId: form.orgId || DEFAULT_ORG, title: form.name, email: form.email, phone: form.phone, message: form.message, status: 'new' }, SA);
   try { await _alertKevinHelp({ who: String(form.name || 'Someone'), page: 'Login help', url: 'https://sskevin71.wixstudio.com/my-site-3/members', text: String(form.message || '') + (form.phone ? ' (phone ' + form.phone + ')' : ''), email: String(form.email || ''), title: '' }); } catch (e) {}

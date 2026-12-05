@@ -12,6 +12,7 @@ const PAGES = [
   // A third value NOAPP marks pages with no app embed (native text only): checked for HTTP, errors and sideways scroll.
   ['/', ['Individuals', 'Sign Up Free']],
   ['/members', ['Member Log In', 'Member Portal']],
+  ['/members?club=sterling-mga', ['Sterling Country Club MGA']], // Sterling queue S-002: the club's own link (club logo and name, sign-in pop-up)
   ['/dashboard', ['My Event Center']],
   ['/board', ['MGA Board', 'Board only']],
   ['/scorecards', []],
@@ -44,7 +45,8 @@ const PAGES = [
 // (the owner, board members), so the check cannot see their screens; it proves the live page serves the app
 // from this repo with the feature in it, not an older copy.
 const BLOCKS = {
-  '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open'], // the GitHub copy of the member portal (page code points the embed at the loader)
+  '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland'], // the GitHub copy of the member portal (page code points the embed at the loader)
+  '/members?club=sterling-mga': ['bbs-clubland'], // Sterling queue S-002 club link
   '/dashboard': ['bbs-clients', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
   '/cox-classic': ['bbs-cc1'], '/barnett-classic': ['bbs-cc1'], '/le-triomphe-club': ['bbs-cc1'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
   '/signature-brand-strategies': ['bbs-ho1'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
@@ -126,6 +128,8 @@ let origin, query = '';
   await ctx.close();
 }
 
+// A page path may carry its own query (the club link): a preview's query is added after it with '&'.
+const pageUrl = (p) => origin + (query && p.includes('?') ? p + '&' + query.slice(1) : p + query);
 const rows = [];
 let failed = 0;
 const links = new Map(); // site path -> first page that links to it
@@ -141,7 +145,7 @@ for (const [path, markers, noApp] of PAGES) {
     const netBad = [];
     page.on('response', r => { const s = r.status(); if (s >= 400) netBad.push(s + ' ' + r.url().replace(/\?.*$/, '').slice(0, 140)); });
     page.on('requestfailed', r => netBad.push('failed ' + ((r.failure() || {}).errorText || '') + ' ' + r.url().replace(/\?.*$/, '').slice(0, 140)));
-    const url = origin + path + query;
+    const url = pageUrl(path);
     let status = 'ok', note = '', rateLimited = false;
     try {
       // Wix answers 429 when pages are opened too fast: wait and try again (up to 3 times).
@@ -217,6 +221,16 @@ for (const [path, markers, noApp] of PAGES) {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       await measure(page, path, width, path);
+      if (/[?&]club=/.test(path)) {
+        // Club link: report the tab title and what the site's own header shows (the Birdie Board Solutions strip should be hidden).
+        try {
+          const hd = await page.evaluate(() => { const v = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+            const h = document.querySelector('header, #SITE_HEADER'); const imgs = [...document.querySelectorAll('img')].filter(i => v(i) && i.getBoundingClientRect().top < 160 && !i.closest('iframe')).map(i => (i.alt || '').slice(0, 40) + ' ' + (i.src || '').replace(/\?.*$/, '').slice(-40));
+            return { header: h ? (h.id || h.tagName) + ' ' + Math.round(h.getBoundingClientRect().height) + 'px ' + (v(h) ? 'shown' : 'hidden') : 'none', imgs: imgs.slice(0, 4), og: (document.querySelector('meta[property="og:image"]') || {}).content || '' }; });
+          console.log(`note ${path} ${width} tab title "${await page.title()}" | site header ${hd.header} | images at top: ${JSON.stringify(hd.imgs)} | og:image ${hd.og.slice(0, 90)}`);
+          if (!/Sterling/.test(await page.title()) && status === 'ok') { status = 'WARN'; note += (note ? '; ' : '') + 'tab title is not the club name'; }
+        } catch (e) { console.log('note club header check failed', String(e).slice(0, 120)); }
+      }
       if (width < 500 && status !== 'FAIL') {
         // App content wider than its embed also scrolls sideways for the visitor.
         for (const f of page.frames()) {
@@ -309,7 +323,7 @@ if (process.env.TAPS === '1') {
       if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
     });
     page.on('popup', p => p.close().catch(() => {}));
-    const url = origin + path + query;
+    const url = pageUrl(path);
     const appFrames = () => page.frames().filter(f => f !== page.mainFrame());
     const frameText = async () => {
       let t = '';

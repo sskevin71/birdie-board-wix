@@ -1,0 +1,93 @@
+<style id="bbs-clubland-css">
+/* Sterling queue S-002 (Kevin, Dec 5 2026): the club's own landing link, /members?club=sterling-mga. */
+body.cl-on .bbs-foot img,body.cl-on .bbs-foot b,body.cl-on .bbs-foot span{display:none!important}
+body.cl-on .bbs-foot::after{content:'Powered by Birdie Board Solutions';font-size:14px;letter-spacing:.5px;text-transform:none;color:#5b6660}
+.cl-home{text-align:center;padding:18px 10px 8px}
+.cl-home img{width:150px;height:150px;object-fit:contain;background:#F8F6EF;border-radius:20px;padding:8px 10px;border:2px solid var(--cl-a,#C9A227);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.cl-home h2{margin:12px 0 4px;font-size:24px;color:var(--cl-p,#1F3A2B)}
+.cl-home p{margin:0 0 14px;font-size:17px;color:#5b6660}
+.cl-home .cl-open{min-height:48px;font-size:18px;padding:10px 28px}
+body.cl-wait #app>h2,body.cl-wait #app>.card{visibility:hidden}
+.cl-pop{position:fixed;inset:0;z-index:50;background:rgba(11,31,51,.55);display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:auto;box-sizing:border-box}
+.cl-pop[hidden]{display:none}
+.cl-box{position:relative;width:100%;max-width:460px;background:#F8F6EF;border-radius:18px;border:2px solid var(--cl-a,#C9A227);padding:10px 14px 6px;box-shadow:0 12px 40px rgba(0,0,0,.35);box-sizing:border-box}
+.cl-box .cl-boxhead{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+.cl-box .cl-boxhead img{width:44px;height:44px;object-fit:contain;flex:none}
+.cl-box .cl-boxhead h2{margin:0;flex:1;font-size:21px}
+.cl-box .cl-x{min-width:44px;min-height:44px;border-radius:999px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+.cl-box .card{margin:8px 0}
+</style>
+<script id="bbs-clubland">
+(function(){
+/* Birdie Board Solutions - Sterling queue S-002 (Kevin, Dec 5 2026): the Sterling MGA's own link, /members?club=sterling-mga.
+   Branded mode is on when the page says club=sterling-… (page code passes it in 'init'), or when the signed-in member is on
+   the Sterling MGA roster. Then the header carries the club's logo and name in the club's colours, the Birdie Board Solutions
+   mark at the foot becomes one plain line "Powered by Birdie Board Solutions", and, signed out, the club's home shows behind
+   a sign-in pop-up that holds the same log-in card (same ids, same doLogin, prefill still fills it). Adds only: /members with
+   no club, signed out, is unchanged. */
+if (window.__bbsClubland) return; window.__bbsClubland = 1;
+var club = '', brand = null, asked = false;
+function hex(c){ return /^#[0-9a-f]{3,8}$/i.test(String(c||'')) ? c : ''; }
+function okUrl(u){ return /^(https:\/\/|data:image\/)/i.test(String(u||'')); }
+function e(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function signedInClub(){ try { return state && state.dash && state.dash.onRoster && window.BBS_ORG ? window.BBS_ORG : null; } catch(x){ return null; } }
+function on(){ return !!(brand || signedInClub()); }
+function cur(){ return brand || signedInClub() || {}; }
+function paint(){
+  var b = cur(); if (!on()) return;
+  document.body.classList.add('cl-on');
+  var p = hex(b.primaryColor) || '#1F3A2B', a = hex(b.accentColor) || '#C9A227';
+  document.body.style.setProperty('--cl-p', p); document.body.style.setProperty('--cl-a', a);
+  var st = document.getElementById('clColors');
+  var css = 'body.cl-on header{background:linear-gradient(135deg,' + p + ' 0%,' + p + ' 100%)!important;border-bottom:3px solid ' + a + '!important}body.cl-on .bbs-crest{border-color:' + a + '}';
+  if (!st) { st = document.createElement('style'); st.id = 'clColors'; document.head.appendChild(st); }
+  if (st.textContent !== css) st.textContent = css;
+  var h = document.getElementById('orgTitle');
+  if (h && b.title && !window.BBS_ORG) { window.BBS_ORG = { title: b.title, logoUrl: okUrl(b.logoUrl) ? b.logoUrl : null, primaryColor: p, accentColor: a }; }
+  if (h && b.title && !h.querySelector('.bbs-crest') && (h.textContent || '').trim() !== b.title) h.textContent = b.title;
+  if (window.bbsCrest) try { window.bbsCrest(); } catch(x){}
+  var ci = h && h.querySelector('img.bbs-crest'); if (ci && !ci.alt) ci.alt = (b.title || 'Club') + ' logo';
+  pop();
+}
+function place(){ var o = document.getElementById('clPop'), hd = document.querySelector('header'); if (o && hd) { var t = Math.max(0, Math.round(hd.getBoundingClientRect().bottom)); o.style.top = t + 'px'; } }
+function openPop(){ var o = document.getElementById('clPop'); if (o) { o.hidden = false; place(); var ln = document.getElementById('ln'); if (ln && !ln.value) try { ln.focus({ preventScroll: true }); } catch(x){} } }
+function closePop(){ var o = document.getElementById('clPop'); if (o) o.hidden = true; }
+window.clOpenLogin = openPop; window.clCloseLogin = closePop;
+function pop(){
+  if (!brand) return;
+  var app = document.getElementById('app'), ln = document.getElementById('ln');
+  if (!app || !ln || ln.closest('#clPop')) return;
+  var card = ln.closest('.card'); if (!card || card.parentNode !== app) return;
+  var b = brand, logo = okUrl(b.logoUrl) ? b.logoUrl : '';
+  var h2 = null, k; for (k = app.firstElementChild; k; k = k.nextElementSibling) { if (k.tagName === 'H2' && /Member Log In/.test(k.textContent || '')) { h2 = k; break; } }
+  var home = document.createElement('div'); home.className = 'cl-home'; home.id = 'clHome';
+  home.innerHTML = (logo ? '<img src="' + e(logo) + '" alt="' + e(b.title) + ' logo">' : '') + '<h2>' + e(b.title) + '</h2><p>Welcome. Members sign in to see events, sign-ups, results and handicaps.</p><button class="big cl-open" type="button" id="clOpen">Log In</button>';
+  var o = document.createElement('div'); o.className = 'cl-pop'; o.id = 'clPop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Member Log In');
+  var box = document.createElement('div'); box.className = 'cl-box';
+  box.innerHTML = '<div class="cl-boxhead">' + (logo ? '<img src="' + e(logo) + '" alt="">' : '') + '<h2>Member Log In</h2><button type="button" class="cl-x bb-noic" id="clX" aria-label="Close">×</button></div>';
+  o.appendChild(box);
+  app.insertBefore(home, app.firstChild);
+  if (h2) h2.remove();
+  box.appendChild(card);
+  app.insertBefore(o, home.nextSibling);
+  document.getElementById('clOpen').onclick = openPop;
+  document.getElementById('clX').onclick = closePop;
+  o.addEventListener('click', function(ev){ if (ev.target === o) closePop(); });
+  place(); setTimeout(place, 300);
+}
+/* The "Not a Sterling MGA member?" card (bbs-notmga) is put right after the log-in card, so inside the pop-up it lands in the box too. */
+window.addEventListener('resize', function(){ try { place(); } catch(x){} });
+window.addEventListener('message', function(ev){
+  var m = ev.data || {}; if (!m.bb || m.type !== 'init' || asked) return;
+  var c = String(m.club || '').toLowerCase();
+  if (!/^sterling-[a-z0-9-]+$/.test(c)) return;
+  asked = true; club = c;
+  var done = function(){ document.body.classList.remove('cl-wait'); };
+  document.body.classList.add('cl-wait'); setTimeout(done, 6000);
+  call('clubBrand', c).then(function(b){ if (b && b.title) { brand = b; paint(); } done(); }).catch(done);
+});
+function tick(){ try { if (on()) paint(); } catch(x){} }
+function init(){ var a = document.getElementById('app'); if (a && window.MutationObserver) new MutationObserver(tick).observe(a, { childList: true }); var hd = document.querySelector('header'); if (hd && window.MutationObserver) new MutationObserver(tick).observe(hd, { childList: true, subtree: true }); tick(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
