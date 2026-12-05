@@ -117,7 +117,7 @@ for (const w of [390, 1280]) {
 
   // ---- Scores (flight tables keep their colours; on a phone the Gross box is on the short row)
   await page.evaluate(() => { go('scores') }); await T(1800);
-  h = await H(); ok(h <= 2.7, w + ' Scores & results is ' + h.toFixed(2) + ' screens (was 3.42 / 2.86)');
+  h = await H(); ok(h <= 2.9, w + ' Scores & results is ' + h.toFixed(2) + ' screens (was 3.42 / 2.86; 2.56 before P1 item 4 put WD and No Show buttons on every line, Dec 5)');
   ok(await flat(), w + ' Scores: no sideways scroll of the page');
   ok(await page.evaluate(() => { const t = document.querySelector('#scFlOut table'); return !!t && !t.classList.contains('bd1-pt') && !t.querySelector('.bd1-h2') && getComputedStyle(t.rows[0].cells[0]).display === 'table-cell'; }), w + ' the coloured flight table is left as it is');
   ok(await page.evaluate(() => [...document.querySelectorAll('#app [data-g]')].filter(i => i.offsetParent).length === 6 && /Show all 12$/.test(document.querySelector('#app .bd1-more').textContent)), w + ' 6 score boxes show with "Show all 12"');

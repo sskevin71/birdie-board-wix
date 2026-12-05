@@ -1,0 +1,73 @@
+<style id="bbs-wdns-css">
+/* P1 item 4 (Sterling MGA board plan, Dec 5 2026): WD and No Show as two buttons on the /board Scores & results screen */
+#app .wn-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#app .wn-b .btn{min-height:44px;padding:6px 12px;font-size:16px}
+#app .wn-b .btn[aria-pressed="true"]{box-shadow:inset 0 0 0 3px #C9A86A}
+#app .wn-p{display:block;font-size:14px;color:#5b6660;margin-top:4px}
+#app .wn-key{font-size:15px;line-height:1.35;margin:6px 0 0}
+</style>
+<script id="bbs-wdns">
+(function(){
+/* Birdie Board Solutions - /board Scores & results (Sterling MGA board meeting, Dec 3 2026; P1 item 4):
+   WD and No Show are two separate buttons on every player line, beside the gross box.
+   - WD (withdrew): keeps his participation points (results.js PLAYED list); holes he did not play stay blank.
+   - No Show: 0 points; he still owes the entry fee (the charge list keeps NS entries); a NoShowLog line is kept.
+   Tapping the lit button again puts the player back to "entered". Saves go through boardUpdateEntry (admin('boardUpdateEntry'),
+   so View As cannot save). Team lines get one pair of buttons per player. Before, the screen said to change W/D on the Field tab. */
+if (window.__bbsWdns) return; window.__bbsWdns = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var last = [];
+function say(t, bad){ var b = document.getElementById('msg'); if (b) b.innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>'; }
+function draw(){
+  if (typeof S === 'undefined' || S.cur !== 'scores') return;
+  var ins = document.querySelectorAll('#app input[data-g]'); if (!ins.length) return;
+  var card = ins[0].closest('.card');
+  if (card && !card.querySelector('.wn-key')) {
+    var p = card.querySelector('p.muted');
+    if (p && /Field tab/.test(p.textContent)) p.textContent = p.textContent.replace(/ ?Change W\/D, DQ or no-show on the Field tab\./, ' DQ is changed on the Field tab.');
+    var k = document.createElement('p'); k.className = 'muted wn-key';
+    k.innerHTML = '<b>WD</b> = withdrew: keeps his participation points, unplayed holes stay blank. <b>No Show</b> = 0 points, still owes the entry fee.';
+    if (p) p.parentNode.insertBefore(k, p.nextSibling);
+  }
+  ins.forEach(function(inp){
+    var tr = inp.closest('tr'); if (!tr || tr.querySelector('.wn-b')) return;
+    var u = last.filter(function(x){ return x.entryId === inp.getAttribute('data-g'); })[0]; if (!u) return;
+    var ps = (u.players && u.players.length) ? u.players : [{ entryId: u.entryId, name: (u.names || [])[0] || '', status: u.status }];
+    var cell = tr.children[1] || tr.children[0];
+    var h = ps.map(function(p){
+      return (ps.length > 1 ? '<span class="wn-p">' + E(p.name) + '</span>' : '')
+        + '<span class="wn-b" role="group" aria-label="' + E(p.name) + ': WD or No Show">'
+        + '<button type="button" class="btn ' + (p.status === 'WD' ? '' : 'alt') + '" data-wn="WD" data-wid="' + E(p.entryId) + '" aria-pressed="' + (p.status === 'WD') + '" title="Withdrew: keeps participation points">WD</button>'
+        + '<button type="button" class="btn ' + (p.status === 'NS' ? '' : 'alt') + '" data-wn="NS" data-wid="' + E(p.entryId) + '" aria-pressed="' + (p.status === 'NS') + '" title="No Show: 0 points, still owes the entry fee">No Show</button></span>';
+    }).join('');
+    var box = document.createElement('div'); box.className = 'wn-wrap'; box.innerHTML = h; cell.appendChild(box);
+  });
+}
+if (typeof call === 'function' && !call.__wn) {
+  var _call = call;
+  var wc = async function(fn){ var r = await _call.apply(this, arguments); if (fn === 'boardScores' && Array.isArray(r)) last = r; return r; };
+  try { for (var k0 in _call) wc[k0] = _call[k0]; } catch(x){}
+  wc.__wn = 1; call = wc; try { window.call = wc; } catch(x){}
+}
+if (typeof R !== 'undefined' && R.scores && !R.scores.__wn) {
+  var _sc = R.scores;
+  var w = async function(){ try { return await _sc.apply(this, arguments); } finally { draw(); } };
+  try { for (var k in _sc) w[k] = _sc[k]; } catch(x){}
+  w.__wn = 1; R.scores = w;
+}
+try { new MutationObserver(function(){ try { draw(); } catch(x){} }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
+document.addEventListener('click', async function(e){
+  var b = e.target && e.target.closest && e.target.closest('#app [data-wn]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var st = b.getAttribute('data-wn'), id = b.getAttribute('data-wid'), on = b.getAttribute('aria-pressed') === 'true';
+  var to = on ? 'entered' : st;
+  var u = null; last.forEach(function(x){ (x.players || [{ entryId: x.entryId, name: (x.names || [])[0], status: x.status }]).forEach(function(p){ if (p.entryId === id) u = p; }); });
+  var who = u ? u.name : 'this player';
+  var q = to === 'WD' ? 'Mark ' + who + ' WD (withdrew)? He keeps his participation points; holes he did not play stay blank.'
+    : to === 'NS' ? 'Mark ' + who + ' a No Show? He gets 0 points and still owes the entry fee.' : 'Put ' + who + ' back in the field (not WD or No Show)?';
+  var yes = typeof bbConfirm === 'function' ? await bbConfirm(q) : confirm(q); if (!yes) return;
+  try { await call('boardUpdateEntry', id, { status: to }); await go('scores'); say(who + (to === 'entered' ? ' is back in the field.' : to === 'WD' ? ' is WD.' : ' is a No Show.')); }
+  catch (x) { say('Not saved: ' + ((x && x.message) || x), true); }
+}, true);
+})();
+</script>

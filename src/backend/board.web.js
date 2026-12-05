@@ -245,8 +245,9 @@ export const boardScores = webMethod(Permissions.SiteMember, async (eventId) => 
         for (const e of entries) {
             const key = e.teamId || e._id;
             if (!units.has(key)) { const s = scores.find(x => (x.teamId || x.entryId) === key || x.entryId === e._id);
-                units.set(key, { key, entryId: e._id, names: [], flight: e.flightNumber, status: e.status, handicap: e.tournamentHandicap, gross: s ? s.gross : null, net: s ? s.net : null }); }
+                units.set(key, { key, entryId: e._id, names: [], players: [], flight: e.flightNumber, status: e.status, handicap: e.tournamentHandicap, gross: s ? s.gross : null, net: s ? s.net : null }); }
             units.get(key).names.push(e.playerName || e.guestName);
+            units.get(key).players.push({ entryId: e._id, name: e.playerName || e.guestName || '', status: e.status }); // P1 item 4 (Dec 5 2026): WD / No Show per player
         }
         return [...units.values()].sort((a, b) => (a.flight || 0) - (b.flight || 0) || String(a.names[0]).localeCompare(String(b.names[0])));
     })();
