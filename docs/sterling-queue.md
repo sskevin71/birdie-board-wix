@@ -12,10 +12,21 @@ How it works
 - Items under "Waiting on Kevin" are not built until Kevin says so.
 
 ## Open items
-(none yet)
+- **S-002 · Dec 5 2026, 8:55 AM Central · REQUEST, ordered by Kevin (approved, build it) · NORMAL · Status: OPEN**
+  - Who: Kevin Squyres (owner of Birdie Board Solutions; Tournament Chairman, Sterling MGA board).
+  - What he said: give the Sterling MGA members one link of their own; it should open the Sterling MGA home page (the page the "MGA Home" tile opens, /members, not the board's Admin page /board), carry the Sterling MGA's name and logo instead of the Birdie Board Solutions logo, and when the person is not signed in, show a sign-in pop-up over that page.
+  - Today: /members is the Sterling MGA page, but signed out it shows a plain "Member Log In" card (renderLogin in src/public/membersApp.js) under the site's Birdie Board Solutions header, and the Birdie Board Solutions mark sits at the foot of the app (block bbs-footlast). The club logo only appears after sign-in (getDashboard returns org.logoUrl). The home page's own Log In button also sends non-MGA clients to /members, so /members cannot simply turn Sterling for everyone.
+  - The link to give members: **https://www.birdieboardsolutions.com/members?club=sterling-mga** (no new Wix page is needed; a new page or a router would need the Wix editor). It must keep working with the personal sign-in links (?ln=&gh= prefill) and with ?view= / ?event=.
+  - Plan:
+    1. src/pages/Members.r4pxi.js: read wixLocation.query.club. Only ids starting "sterling-" count; anything else is ignored. Send it in the 'init' message as `club`. Add a public backend call (mga.web.js, e.g. `clubBrand(orgId)`, also in ALLOWED) that returns only title, logoUrl, primaryColor, accentColor of that Organizations row (sterling-mga today: "Sterling Country Club MGA", its logo, #1F3A2B, #C9A227) and nothing else. In branded mode set the browser tab title to "Sterling Country Club MGA" and the link-preview image to the club logo with wix-seo-frontend, so a texted link shows the Sterling logo. Hide the site header (the Birdie Board Solutions logo strip) on this page in branded mode from page code; find the header element's id first. If page code cannot hide it, say so in the run log and put it under Waiting on Kevin (it would need the editor).
+    2. src/public/membersApp.js (new block, e.g. bbs-clubland; decode and encode with tests/local/codec.mjs): branded mode is on when init carries club=sterling-mga OR the signed-in member belongs to sterling-mga. Top of every screen: the club logo and "Sterling Country Club MGA" in the club colours. In branded mode the Birdie Board Solutions logo does not show anywhere on the page (bbs-footlast mark hidden); one small plain-text line "Powered by Birdie Board Solutions" at the foot and the legal footer text stay.
+    3. Signed out in branded mode: the Sterling MGA home page shows behind (logo, name, a one-line welcome) with a sign-in pop-up on top: "Member Log In", Last name, GHIN number, the first-time email box, Log In, "Having trouble logging in?" and the "Not a Sterling MGA member?" button, all keeping the ids and doLogin they have now (prefill still fills them). The pop-up can be closed; closing it leaves a "Log In" button on the page that opens it again. After a good sign-in the pop-up closes and the member's home loads.
+    4. Not changed: /members with no club in the address (non-MGA clients see today's screen), /board, the sign-in rules in rosterLogin.
+  - Done when: on a phone (390 x 844) and desktop (1280 x 800), the link above, signed out, shows the Sterling logo and name with the sign-in pop-up and no Birdie Board Solutions logo; signing in lands on the member's Sterling MGA home with the club header; /members with no club looks as it does today; the tab title reads "Sterling Country Club MGA".
+  - Test: a new tests/local/mem-clubland.mjs on the members harness (mem-mocks.js): signed out with club → pop-up visible, logo img is the club logo, no img with alt "Birdie Board Solutions"; signed in Sterling → club header, no pop-up; no club, signed out → today's login card; prefill still fills both fields. Then the "Site check" workflow on preview and live.
 
 ## Waiting on Kevin
-(none yet)
+- S-002 follow-up (IDEA): a short address of the club's own, such as a Sterling MGA domain name, pointing at the link in S-002. It costs money and is set in Wix site settings, so only Kevin can choose it. Recommendation: hand out the S-002 link first; buy a domain only if members find the long address awkward.
 
 ## Closed
 (none yet)
