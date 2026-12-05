@@ -1,0 +1,30 @@
+# Takes the picture for the members' Log-in help (P3 item 13) from the live site and commits it to this branch.
+# Runs only on a push to branch help-shots. Nothing is published.
+name: Help pictures
+on:
+  push:
+    branches: [help-shots]
+    paths: ["tests/help/**", ".github/workflows/help-shots.yml"]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Take the pictures
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: cp tests/help/shots.mjs /tmp/pw/shots.mjs && node /tmp/pw/shots.mjs && ls -la docs/help
+      - name: Commit them
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add docs/help && git commit -m "Log-in help picture from the live site" && git push || echo "nothing new"
