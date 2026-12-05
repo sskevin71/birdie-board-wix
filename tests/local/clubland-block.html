@@ -33,8 +33,12 @@ function e(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return
 function signedInClub(){ try { return state && state.dash && state.dash.onRoster && window.BBS_ORG ? window.BBS_ORG : null; } catch(x){ return null; } }
 function on(){ return !!(brand || signedInClub()); }
 function cur(){ return brand || signedInClub() || {}; }
+var told = false;
 function paint(){
   var b = cur(); if (!on()) return;
+  /* Kevin, Dec 5 2026, 1:13 PM (signed in as a Sterling MGA board member at /members with no ?club): the site header's large
+     Birdie Board Solutions logo still showed, because the page code hid it only for the ?club link. Tell the page once. */
+  if (!told && !brand && /sterling/i.test(String(b.title || ''))) { told = true; try { window.parent.postMessage({ bb: 1, type: 'brand', club: 'sterling-mga' }, '*'); } catch(x){} }
   document.body.classList.add('cl-on');
   var p = hex(b.primaryColor) || '#1F3A2B', a = hex(b.accentColor) || '#C9A227';
   document.body.style.setProperty('--cl-p', p); document.body.style.setProperty('--cl-a', a);

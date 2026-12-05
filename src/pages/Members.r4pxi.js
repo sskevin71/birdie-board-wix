@@ -42,6 +42,7 @@ const prefill = () => ({ ln: String(wixLocation.query.ln || '').slice(0, 40), gh
 
 const initMsg = () => ({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || ''), club: clubParam() });
 
+let brandDone = false;
 const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
 const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
 
@@ -52,6 +53,7 @@ $w.onReady(function () {
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
   try { if (!String(portal.src || '').includes(BBS_LOADER_ID)) portal.src = BBS_LOADER_URL; } catch (e) { }
   const reply = (msg) => portal.postMessage(Object.assign({ bb: 1 }, msg));
+  if (clubParam()) brandDone = true;
   brandPage(clubParam());
 
   reply(initMsg());
@@ -60,6 +62,13 @@ $w.onReady(function () {
     // Embed loader: the app's HTML lives in public/ (GitHub) and is sent here on request.
     if (m.type === 'bbs-loader') { portal.postMessage({ type: 'bbs-app', html: MEMBERS_HTML }); return; }
     if (!m.bb) return;
+    if (m.type === 'brand') {
+      // Kevin, Dec 5 2026: a signed-in Sterling MGA member without ?club in the address gets the club look too
+      // (the app says so once it knows; only "sterling-…" ids count, as for ?club).
+      const c = String(m.club || '').trim().toLowerCase().slice(0, 50);
+      if (!brandDone && /^sterling-[a-z0-9-]+$/.test(c)) { brandDone = true; brandPage(c); }
+      return;
+    }
     if (m.type === 'ready') {
       reply(initMsg());
     } else if (m.type === 'nav') {

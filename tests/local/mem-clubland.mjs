@@ -7,14 +7,14 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if
 const LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='240'%3E%3Crect width='200' height='240' fill='%231F3A2B'/%3E%3C/svg%3E";
 const extra = (mode) => `
 MOCK.clubBrand = function (id) { window.__cb = id; return id === 'sterling-mga' ? { id: id, title: 'Sample Club MGA', logoUrl: ${JSON.stringify(LOGO)}, primaryColor: '#1F3A2B', accentColor: '#C9A227' } : null; };
-var __MODE = ${JSON.stringify(mode)};
+var __MODE = ${JSON.stringify(mode)}; if (__MODE.in && !__MODE.club && typeof DASH !== 'undefined' && DASH.org) DASH.org.title = 'Sterling Sample MGA';
 var HOST = function (m, post) {
-  if (m.type === 'ready') post({ bb: 1, type: 'init', loggedIn: __MODE.in, view: '', base: 'https://example.invalid', club: __MODE.club, prefill: __MODE.pre || {} });
+  if (m.type === 'ready') { var im = { bb: 1, type: 'init', loggedIn: __MODE.in, view: '', base: 'https://example.invalid', club: __MODE.club, prefill: __MODE.pre || {} }; post(im); setTimeout(function () { post(im); }, 600); } // the real page sends init at load and again on 'ready'
   if (m.type === 'login') { window.__login = m; post({ bb: 1, type: 'loginResult', ok: true }); }
 };`;
 const vis = () => `(function(el){ if(!el) return false; var r=el.getBoundingClientRect(); var s=getComputedStyle(el); return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'; })`;
 async function run(w, mode) {
-  const f = '/tmp/mem-clubland-mocks.js'; fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + extra(mode));
+  const f = '/tmp/mem-clubland-mocks.js'; fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + extra(mode) + "\nwindow.__brandMsgs = []; addEventListener('message', function (e) { var m = e.data || {}; if (m.bb && m.type === 'brand') window.__brandMsgs.push(m.club); });\n");
   const r = await open(process.argv[2], f, w); r.page.setDefaultTimeout(8000); await r.page.waitForTimeout(2500); return r;
 }
 const look = (page) => page.evaluate((visSrc) => {
@@ -58,6 +58,8 @@ for (const w of [390, 1280]) {
   await page.waitForTimeout(1500);
   s = await look(page);
   ok(s.on && !s.pop && s.crest && s.bbsImg === 0, w + ' signed-in Sterling member on /members: club header, no pop-up (' + JSON.stringify(s) + ')');
+  const br = await page.evaluate(() => (window.__brandMsgs || []).slice());
+  ok(br.length === 1 && br[0] === 'sterling-mga', w + ' signed-in Sterling member on plain /members: the app tells the page once to hide the site header logo (' + JSON.stringify(br) + ')');
   ok(!errs.length, w + ' no page errors');
   await browser.close();
   // 3. Plain /members signed out: today's log-in card.
