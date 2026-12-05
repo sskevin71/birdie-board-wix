@@ -97,7 +97,8 @@ async function tees() {
 
 function signupState(ev, entry, now = new Date()) {
   if (!ev.onlineSignup) return { state: 'none', label: '' };
-  if (ev.signupOpens && now < new Date(ev.signupOpens)) return { state: 'notOpen', label: `Sign Up Opens ${new Date(ev.signupOpens).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` };
+  // P1 item 8 (Dec 5 2026): "Sign Up opens Sun, Jan 10" (Central time) until the event's own sign-up open date
+  if (ev.signupOpens && now < new Date(ev.signupOpens)) return { state: 'notOpen', label: `Sign Up opens ${new Date(ev.signupOpens).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' })}` };
   const closed = ev.deadline && now > new Date(ev.deadline);
   if (entry && ['entered', 'waitlist'].includes(entry.status)) return closed ? { state: 'lockedIn', label: entry.status === 'waitlist' ? 'On Waitlist' : 'Signed Up' } : { state: 'cancel', label: 'Cancel Sign Up' };
   if (closed) return { state: 'closed', label: 'Sign Up Closed' };
