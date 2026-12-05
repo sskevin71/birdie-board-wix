@@ -17,6 +17,7 @@ import { parseFieldText, matchRows } from 'backend/fieldImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
 import { shownYears } from 'backend/budgetView';
 import { normDrives } from 'backend/drives';
+import { ctpFromText, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { mediaManager } from 'wix-media-backend';
@@ -46,12 +47,12 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardSignupTest boardHandicapsLoaded',
+    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardSignupTest boardHandicapsLoaded boardCtp',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
     handicaps: 'boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
-    scores: 'boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
+    scores: 'boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
     money: 'boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
     minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
@@ -4043,6 +4044,34 @@ export const boardHandicapsLoaded = webMethod(Permissions.SiteMember, async () =
     const r = await wixData.query('Handicaps').eq('organizationId', ORG).descending('asOf').limit(1).find(SA);
     const h = r.items[0];
     return h ? { asOf: h.asOf || h._createdDate || null, source: h.source || '' } : { asOf: null, source: '' };
+});
+/* ---------- Closest to the hole (Sterling MGA board plan P2, Santa's Revenge trial Dec 12 2026) ----------
+   The event's side-games text names the holes and the prize; the board picks the winning team (or player) per hole.
+   One SidePrizes row per hole (type 'Closest to the pin'), which the members' results page, the board's posted
+   results and the winnings sign-out sheet already show. Publishing results does not touch these rows. */
+async function _ctpEvent(eventId) {
+    const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
+    if (!ev || ev.organizationId !== ORG) throw new Error('Event not found.');
+    return ev;
+}
+export const boardCtp = webMethod(Permissions.SiteMember, async (eventId) => {
+    await admin('boardCtp');
+    const ev = await _ctpEvent(eventId);
+    const [entries, side] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', ev._id)), ALL(wixData.query('SidePrizes').eq('eventId', ev._id))]);
+    const set = ctpFromText((ev.details || {}).sideGames);
+    const saved = side.filter(x => x.type === CTP_TYPE).sort((a, b) => (a.hole || 0) - (b.hole || 0))
+        .map(x => ({ hole: x.hole, unit: x.unitKey || '', names: x.winnerNames || '', amount: x.amount ?? null, note: x.note || '' }));
+    return { title: ev.title, teamEvent: (ev.teamSize || 1) > 1, sideGames: (ev.details || {}).sideGames || '', holes: set.holes, amount: set.amount, units: ctpUnits(entries).map(u => ({ key: u.key, label: u.label, flight: u.flight })), saved };
+});
+export const boardCtpSave = webMethod(Permissions.SiteMember, async (eventId, list) => {
+    await admin('boardCtpSave');
+    const ev = await _ctpEvent(eventId);
+    const entries = await ALL(wixData.query('Entries').eq('eventId', ev._id));
+    const rows = ctpRows(list, ctpUnits(entries), { orgId: ORG, eventId: ev._id });
+    const old = (await ALL(wixData.query('SidePrizes').eq('eventId', ev._id))).filter(x => x.type === CTP_TYPE);
+    for (const o of old) await wixData.remove('SidePrizes', o._id, SA);
+    if (rows.length) await wixData.bulkInsert('SidePrizes', rows, SA);
+    return { saved: rows.length, rows: rows.map(r => ({ hole: r.hole, names: r.winnerNames, amount: r.amount })) };
 });
 export const boardLastYear = webMethod(Permissions.SiteMember, async () => {
     await admin('boardLastYear');

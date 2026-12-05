@@ -1,0 +1,82 @@
+<style id="bbs-ctp-css">
+/* P2 (Sterling MGA board plan, Santa's Revenge trial Dec 12 2026): closest-to-the-hole winners on /board. */
+#app .ctp-h{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:8px 0;padding:8px 12px}
+#app .ctp-h b{font-size:17px}
+#app .ctp-h label{display:block;font-weight:700;margin-top:6px}
+#app .ctp-h select,#app .ctp-h input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}
+#app .ctp-two{display:flex;gap:8px}
+#app .ctp-two>div{flex:1 1 0;min-width:0}
+#app .ctp-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#app .ctp-btns .btn,#app .ctp-btns select{min-height:44px}
+#app .ctp-sum{margin:4px 0 0;font-size:16px}
+</style>
+<script id="bbs-ctp">
+(function(){
+/* Birdie Board Solutions - /board (Sterling MGA board plan P2, Santa's Revenge 3-Man Scramble trial, Dec 12 2026).
+   Closest to the hole: the event's side-games text names the holes and the prize (Santa's Revenge: two $150 team prizes,
+   holes 8 and 13). Scores & results gets one card "🎯 Closest to the hole" (only when the event has such a prize or
+   winners saved) with the winners so far; it opens screen go('ctp'): per hole the winning team (or player) from the
+   field, the prize and an optional distance, Save. Backend boardCtp (view) / boardCtpSave (scores area): one SidePrizes
+   row per hole, shown on the members' results page, the board's posted results and the winnings sheet. Adds only. */
+if (window.__bbsCtp) return; window.__bbsCtp = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
+function money(v){ return v == null || v === '' ? '' : '$' + (Math.round(Number(v) * 100) / 100).toFixed(Number(v) % 1 ? 2 : 0); }
+var C = { d: null, rows: [] };
+function say(t, bad){ var b = document.getElementById('ctpMsg'); if (b) b.innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>'; }
+/* 1. A card on Scores & results */
+if (R.scores && !R.scores.__ctp) { var _s = R.scores; R.scores = keep(async function(){ var r = await _s.apply(this, arguments);
+  try {
+    if (S.cur !== 'scores' || !S.ev) return r;
+    var d = await call('boardCtp', S.ev); if (S.cur !== 'scores') return r;
+    if (!d.holes.length && !d.saved.length) return r;
+    var holes = d.holes.slice(); d.saved.forEach(function(x){ if (holes.indexOf(x.hole) < 0) holes.push(x.hole); }); holes.sort(function(a,b){ return a - b; });
+    var sum = holes.map(function(h){ var w = d.saved.filter(function(x){ return x.hole === h; })[0]; return 'Hole ' + h + ': ' + (w ? E(w.names) + (w.amount != null ? ' · ' + money(w.amount) : '') : '<span class="muted">not picked yet</span>'); }).join('<br>');
+    var c = document.createElement('div'); c.className = 'card'; c.id = 'ctpCard';
+    c.innerHTML = '<b>🎯 Closest to the hole</b><p class="ctp-sum">' + sum + '</p><div class="ctp-btns"><button type="button" class="btn alt" id="ctpOpen">Pick the winners</button></div>';
+    var pv = document.getElementById('pv'), app = document.getElementById('app');
+    if (pv && pv.parentNode) pv.parentNode.insertBefore(c, pv); else if (app) app.appendChild(c);
+    c.querySelector('#ctpOpen').addEventListener('click', function(){ go('ctp'); });
+  } catch(x){}
+  return r; }, _s); R.scores.__ctp = 1; }
+/* 2. The screen */
+function unitSel(h, cur){
+  var u = (C.d && C.d.units) || [];
+  return '<select data-ctp-u="' + h + '" aria-label="Winner on hole ' + h + '"><option value="">' + (C.d.teamEvent ? 'Pick the team' : 'Pick the player') + '</option>' + u.map(function(x){ return '<option value="' + E(x.key) + '"' + (x.key === cur ? ' selected' : '') + '>' + E(x.label) + (x.flight ? ' (flight ' + x.flight + ')' : '') + '</option>'; }).join('') + '</select>';
+}
+function draw(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'ctp') return;
+  var d = C.d, used = C.rows.map(function(r){ return r.hole; }), free = [];
+  for (var i = 1; i <= 18; i++) if (used.indexOf(i) < 0) free.push(i);
+  app.innerHTML = '<h2>Closest to the hole</h2><div class="muted">' + E(d.title) + (d.sideGames ? ' · ' + E(d.sideGames) : '') + '</div><div id="ctpMsg"></div>'
+    + (d.units.length ? '' : '<p class="muted">Nobody is in the field yet.</p>')
+    + C.rows.map(function(r){ return '<div class="ctp-h" data-ctp-h="' + r.hole + '"><b>Hole ' + r.hole + '</b><label>Winner</label>' + unitSel(r.hole, r.unit)
+      + '<div class="ctp-two"><div><label for="ctpA' + r.hole + '">Prize ($)</label><input id="ctpA' + r.hole + '" data-ctp-a="' + r.hole + '" type="number" inputmode="decimal" min="0" value="' + E(r.amount == null ? '' : r.amount) + '"></div><div><label for="ctpN' + r.hole + '">Distance (optional)</label><input id="ctpN' + r.hole + '" data-ctp-n="' + r.hole + '" maxlength="60" placeholder="e.g. 4 ft 2 in" value="' + E(r.note || '') + '"></div></div></div>'; }).join('')
+    + '<div class="ctp-btns"><button type="button" class="btn" id="ctpSave">Save winners</button><select id="ctpAdd" aria-label="Add a hole"><option value="">+ Add a hole</option>' + free.map(function(h){ return '<option value="' + h + '">Hole ' + h + '</option>'; }).join('') + '</select><button type="button" class="btn alt" id="ctpBack">Back to Scores & results</button></div>'
+    + '<p class="muted">Saved winners show on the members\' results page and the winnings sheet. A hole with no winner picked is not kept.</p>';
+}
+function read(){ C.rows.forEach(function(r){ var u = document.querySelector('[data-ctp-u="' + r.hole + '"]'), a = document.querySelector('[data-ctp-a="' + r.hole + '"]'), n = document.querySelector('[data-ctp-n="' + r.hole + '"]'); if (u) r.unit = u.value; if (a) r.amount = a.value; if (n) r.note = n.value; }); }
+R.ctp = async function(){
+  if (!S.ev) { go('scores'); return; }
+  var d = await call('boardCtp', S.ev); if (S.cur !== 'ctp') return;
+  C.d = d; var holes = d.holes.slice(); d.saved.forEach(function(x){ if (holes.indexOf(x.hole) < 0) holes.push(x.hole); }); holes.sort(function(a,b){ return a - b; });
+  C.rows = holes.map(function(h){ var w = d.saved.filter(function(x){ return x.hole === h; })[0]; return { hole: h, unit: w ? w.unit : '', amount: w && w.amount != null ? w.amount : (d.amount == null ? '' : d.amount), note: w ? w.note : '' }; });
+  draw();
+};
+document.addEventListener('change', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'ctp' || !e.target || e.target.id !== 'ctpAdd' || !e.target.value) return;
+  read(); C.rows.push({ hole: Number(e.target.value), unit: '', amount: C.d.amount == null ? '' : C.d.amount, note: '' }); C.rows.sort(function(a,b){ return a.hole - b.hole; }); draw();
+});
+document.addEventListener('click', async function(e){
+  if (typeof S === 'undefined' || S.cur !== 'ctp') return;
+  var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.id === 'ctpBack') { go('scores'); return; }
+  if (t.id === 'ctpSave') {
+    read(); t.disabled = true;
+    try { var r = await call('boardCtpSave', S.ev, C.rows.map(function(x){ return { hole: x.hole, unit: x.unit, amount: x.amount, note: x.note }; }));
+      t.disabled = false; say(r.saved ? 'Saved: ' + r.rows.map(function(x){ return 'hole ' + x.hole + ' ' + x.names + (x.amount != null ? ' ' + money(x.amount) : ''); }).join('; ') + '.' : 'Saved: no winners picked.'); }
+    catch(x){ t.disabled = false; say(String(x.message || x), true); }
+  }
+});
+})();
+</script>
