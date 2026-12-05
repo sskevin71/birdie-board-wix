@@ -1,0 +1,137 @@
+<style id="bbs-gold-css">
+/* P1 item 6 part 2 (Sterling MGA board plan, Dec 5 2026): gold-tee offers on Today, Birthday and default tee on a member row */
+#app .gt-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border-radius:10px;border-left:5px solid #C9A86A;background:#FBF8F1;color:#0B1F33;font-size:16px;line-height:1.3}
+#app .gt-line b{font-weight:800}
+#app .gt-line .btn{min-height:44px;margin-left:auto}
+#app .gt-row{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0}
+#app .gt-rh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:6px 12px;background:none;border:0;font-size:16px;text-align:left;color:#0B1F33;cursor:pointer}
+#app .gt-rh small{color:#5a6470;font-size:15px}
+#app .gt-body{padding:0 12px 12px}
+#app .gt-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#app .gt-btns .btn{min-height:44px}
+#app .gt-draft textarea{width:100%;box-sizing:border-box;font-size:16px}
+#app .gt-draft input{width:100%;box-sizing:border-box;font-size:16px;min-height:44px}
+#app .gt-bd{display:flex;gap:6px}
+#app .gt-bd select{min-height:44px;font-size:16px;flex:1 1 0;min-width:0}
+#app .gt-f label{display:block;font-weight:700;margin-top:8px}
+#app .gt-f select{min-height:44px;font-size:16px}
+#app .gt-hits{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#app .gt-hits .btn{min-height:44px}
+</style>
+<script id="bbs-gold">
+(function(){
+/* Birdie Board Solutions - /board (Sterling MGA board plan P1 item 6 part 2, Dec 5 2026).
+   Every Sterling MGA member defaults to the white tees. Two weeks before a member turns 65, Today shows one line
+   "Offer gold tees" (only when someone is due). It opens the Gold tees screen: one row per member (turns 65 on <date>),
+   tap for his birthday and tee, "Yes, switch to Gold" (his default tee becomes Gold), "Not now" (the line goes away) and
+   an email draft to copy or open in your own email: the site never sends it.
+   The same screen has "Find a member": his row opens with Birthday (month, day, year) and Default tee, saved on his own
+   member row (backend boardMemberTee / boardMemberTeeSave). Handicaps tab: a "Member tees & birthdays" button opens it.
+   Birthdays are shown to the board only (and to the member on his own My Account). */
+if (window.__bbsGold) return; window.__bbsGold = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function dTxt(s){ var m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; return new Date(Date.UTC(+m[1], +m[2]-1, +m[3])).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC' }); }
+function daysTxt(n){ return n > 1 ? 'in ' + n + ' days' : n === 1 ? 'tomorrow' : n === 0 ? 'today' : (-n) + ' day' + (n === -1 ? '' : 's') + ' ago'; }
+function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
+function say(t, bad){ var b = document.getElementById('gtMsg'); if (b) b.innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>'; }
+var G = { due: null, at: 0, open: null, draft: null, hits: [] };
+async function load(force){
+  if (!force && G.due && Date.now() - G.at < 60000) return G.due;
+  var r = await call('boardGoldTees'); G.due = (r && r.due) || []; G.at = Date.now(); return G.due;
+}
+/* 1. Today: one line, only when an offer is due */
+async function today(){
+  try {
+    var due = await load(false);
+    if (typeof S === 'undefined' || S.cur !== 'home') return;
+    var app = document.getElementById('app'); if (!app) return;
+    var old = document.getElementById('gtLine'); if (old) old.remove();
+    if (!due.length) return;
+    var d = document.createElement('div'); d.id = 'gtLine'; d.className = 'gt-line';
+    d.innerHTML = '<span>🟡 <b>Offer gold tees:</b> ' + (due.length === 1 ? E(due[0].name.split(',').reverse().join(' ').trim()) + ' turns 65 ' + E(daysTxt(due[0].due.days)) : due.length + ' members turn 65 soon') + '</span><button type="button" class="btn alt" id="gtOpen">Open</button>';
+    var qa = app.querySelector('.qa');
+    if (qa && qa.parentNode) qa.parentNode.insertBefore(d, qa); else app.appendChild(d);
+    d.querySelector('#gtOpen').addEventListener('click', function(){ go('goldtees'); });
+  } catch(x){}
+}
+if (R.home && !R.home.__gt) { var _h = R.home; R.home = keep(async function(){ var r = await _h.apply(this, arguments); today(); return r; }, _h); R.home.__gt = 1; }
+/* 2. Gold tees screen */
+function bdSel(v){
+  var m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/) || [], y0 = new Date().getFullYear();
+  var mo = '<option value="">Month</option>' + MON.map(function(n,i){ var x = String(i+1).padStart(2,'0'); return '<option value="' + x + '"' + (m[2] === x ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+  var dd = '<option value="">Day</option>'; for (var i = 1; i <= 31; i++) { var x = String(i).padStart(2,'0'); dd += '<option value="' + x + '"' + (m[3] === x ? ' selected' : '') + '>' + i + '</option>'; }
+  var yy = '<option value="">Year</option>'; for (var y = y0 - 10; y >= y0 - 110; y--) yy += '<option value="' + y + '"' + (m[1] === String(y) ? ' selected' : '') + '>' + y + '</option>';
+  return '<div class="gt-bd"><select id="gtM" aria-label="Birth month">' + mo + '</select><select id="gtD" aria-label="Birth day">' + dd + '</select><select id="gtY" aria-label="Birth year">' + yy + '</select></div>';
+}
+function rowHtml(r){
+  var open = G.open === r.id, draft = G.draft === r.id;
+  var h = '<div class="gt-row" data-id="' + E(r.id) + '"><button type="button" class="gt-rh" data-t="' + E(r.id) + '" aria-expanded="' + open + '"><span><b>' + E(r.name) + '</b><br><small>turns 65 ' + E(dTxt(r.due.turns65)) + ' · ' + E(daysTxt(r.due.days)) + '</small></span><span aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>';
+  if (open) {
+    h += '<div class="gt-body"><div>Birthday: ' + E(dTxt(r.birthdate)) + ' · Default tee now: <b>' + E(r.tee) + '</b></div>'
+      + '<div class="gt-btns"><button type="button" class="btn" data-yes="' + E(r.id) + '">Yes, switch to Gold</button><button type="button" class="btn alt" data-no="' + E(r.id) + '">Not now</button><button type="button" class="btn alt" data-dr="' + E(r.id) + '">' + (draft ? 'Hide email draft' : 'Email draft') + '</button><button type="button" class="btn alt" data-row="' + E(r.id) + '">Birthday & tee</button></div>';
+    if (draft) {
+      var mail = r.email ? 'mailto:' + encodeURIComponent(r.email) + '?subject=' + encodeURIComponent(r.draft.subject) + '&body=' + encodeURIComponent(r.draft.text) : '';
+      h += '<div class="gt-draft"><p class="muted">Nothing is sent from the site: copy it, or open it in your own email.</p><label for="gtS">Subject</label><input id="gtS" value="' + E(r.draft.subject) + '"><label for="gtT">Message</label><textarea id="gtT" rows="9">' + E(r.draft.text) + '</textarea>'
+        + '<div class="gt-btns"><button type="button" class="btn alt" id="gtCopy">Copy message</button>' + (mail ? '<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="' + E(mail) + '">Open in my email</a>' : '<span class="muted">No email address on his row.</span>') + '</div></div>';
+    }
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function drawList(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'goldtees') return;
+  var due = G.due || [];
+  app.innerHTML = '<h2>Gold tees</h2><div id="gtMsg"></div>'
+    + (due.length ? '<p class="muted">Members turning 65: offer the gold tees. Yes switches his default tee to Gold.</p>' + due.map(rowHtml).join('') : '<p class="muted">Nobody turns 65 in the next two weeks.</p>')
+    + '<div class="card gt-f"><label for="gtQ">Find a member (birthday and default tee)</label><input id="gtQ" type="search" placeholder="Last or first name" autocomplete="off"><div class="gt-hits" id="gtHits">' + G.hits.map(function(m){ return '<button type="button" class="btn alt" data-row="' + E(m._id) + '">' + E(m.name) + '</button>'; }).join('') + '</div></div>';
+}
+var qt = null;
+async function find(q){ try { G.hits = q.length >= 2 ? await call('boardMemberSearch', q) : []; } catch(x){ G.hits = []; } var b = document.getElementById('gtHits'); if (b) b.innerHTML = G.hits.map(function(m){ return '<button type="button" class="btn alt" data-row="' + E(m._id) + '">' + E(m.name) + (m.active === false ? ' (inactive)' : '') + '</button>'; }).join('') || (q.length >= 2 ? '<span class="muted">No member found.</span>' : ''); }
+async function drawRow(id){
+  var app = document.getElementById('app');
+  var r = await call('boardMemberTee', id);
+  if (S.cur !== 'goldtees') return;
+  app.innerHTML = '<h2>' + E(r.name) + '</h2><div id="gtMsg"></div><div class="card gt-f" data-mid="' + E(r.id) + '"><b>Birthday and default tee</b><p class="muted">The birthday is seen by the board and by him on My Account, never by other members.</p>'
+    + '<label>Birthday</label>' + bdSel(r.birthdate) + (r.age != null ? '<div class="muted">Age ' + r.age + '</div>' : '')
+    + '<label for="gtTee">Default tee</label><select id="gtTee">' + r.tees.map(function(t){ return '<option' + (t.toLowerCase() === String(r.tee).toLowerCase() ? ' selected' : '') + '>' + E(t) + '</option>'; }).join('') + '</select>'
+    + (r.goldOffer ? '<div class="muted">Gold tees offered: ' + (r.goldOffer.answer === 'yes' ? 'Yes' : 'Not now') + (r.goldOffer.by ? ' (' + E(r.goldOffer.by) + ')' : '') + '</div>' : '')
+    + '<div class="gt-btns"><button type="button" class="btn" id="gtSave">Save</button><button type="button" class="btn alt" id="gtBack">Back to Gold tees</button></div></div>';
+}
+R.goldtees = async function(id){
+  if (id) return drawRow(id);
+  G.open = G.open || null; await load(true); drawList();
+};
+document.addEventListener('click', async function(e){
+  if (typeof S === 'undefined' || S.cur !== 'goldtees') return;
+  var t = e.target.closest ? e.target.closest('button,a') : null; if (!t) return;
+  var id;
+  if ((id = t.getAttribute('data-t'))) { G.open = G.open === id ? null : id; G.draft = null; drawList(); return; }
+  if ((id = t.getAttribute('data-dr'))) { G.draft = G.draft === id ? null : id; drawList(); return; }
+  if ((id = t.getAttribute('data-row'))) { go('goldtees', id); return; }
+  if (t.id === 'gtBack') { go('goldtees'); return; }
+  if (t.id === 'gtCopy') { var el = document.getElementById('gtT'); el.focus(); el.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(x){} say(ok ? 'Copied: paste it into your email.' : 'Press and hold in the box, Select All, then Copy.', !ok); return; }
+  if ((id = t.getAttribute('data-yes')) || (id = t.getAttribute('data-no'))) {
+    var yes = t.hasAttribute('data-yes'), r = (G.due || []).filter(function(x){ return x.id === id; })[0];
+    if (yes && typeof bbConfirm === 'function' && !await bbConfirm('Switch ' + (r ? r.name : 'him') + '\'s default tee to Gold?')) return;
+    t.disabled = true;
+    try { var s = await call('boardGoldAnswer', id, yes ? 'yes' : 'no'); G.open = null; G.draft = null; await load(true); drawList(); say(yes ? s.name + ': default tee is now ' + s.tee + '.' : s.name + ': not now (taken off this list).'); }
+    catch(x){ t.disabled = false; say(String(x.message || x), true); }
+    return;
+  }
+  if (t.id === 'gtSave') {
+    var card = document.querySelector('[data-mid]'), m = document.getElementById('gtM').value, d = document.getElementById('gtD').value, y = document.getElementById('gtY').value;
+    if ((m || d || y) && !(m && d && y)) { say('Pick the month, day and year (or none of them).', true); return; }
+    t.disabled = true;
+    try { var s2 = await call('boardMemberTeeSave', card.getAttribute('data-mid'), { birthdate: m ? y + '-' + m + '-' + d : '', tee: document.getElementById('gtTee').value }); G.at = 0; await drawRow(s2.id); say('Saved: birthday ' + (s2.birthdate ? dTxt(s2.birthdate) : 'none') + ', default tee ' + s2.tee + '.'); }
+    catch(x){ t.disabled = false; say(String(x.message || x), true); }
+  }
+});
+document.addEventListener('input', function(e){ if (e.target && e.target.id === 'gtQ') { var q = e.target.value.trim(); clearTimeout(qt); qt = setTimeout(function(){ find(q); }, 250); } });
+/* 3. Handicaps tab: a button to the member rows */
+if (R.handicaps && !R.handicaps.__gt) { var _hc = R.handicaps; R.handicaps = keep(async function(){ var r = await _hc.apply(this, arguments);
+  try { var row = document.querySelector('#app > .card .row'); if (row && !document.getElementById('gtHc')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt'; b.id = 'gtHc'; b.textContent = '🎂 Member tees & birthdays'; b.addEventListener('click', function(){ go('goldtees'); }); row.appendChild(b); } } catch(x){}
+  return r; }, _hc); R.handicaps.__gt = 1; }
+if (typeof S !== 'undefined' && S.cur === 'home') today();
+})();
+</script>

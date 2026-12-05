@@ -15,6 +15,7 @@ import { lockDateFor, lockRuleFor } from 'backend/syncRules';
 import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/tournamentSheet';
 import { parseFieldText, matchRows } from 'backend/fieldImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
+import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { mediaManager } from 'wix-media-backend';
 import { ensureEventMessages, deliveryStatus, playerNumbers, sendMessage, quickSend, audienceCount, orgInfo, sendEmail, sendText, promoMessage, sendPromo } from 'backend/messageCenter';
@@ -43,11 +44,11 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch',
+    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
-    handicaps: 'boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
+    handicaps: 'boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
     money: 'boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
@@ -4100,4 +4101,69 @@ export const boardClubListSave = webMethod(Permissions.SiteMember, async (data) 
     }
     out.rows = await _clAll();
     return out;
+});
+
+
+// ---- P1 item 6 part 2 (Sterling MGA board plan, Dec 5 2026): Birthday and default tee on the board's member row; gold-tee offers ----
+// Birthdays are shown to the board only (and to the member on his own My Account), never to other members.
+function _gtBd(v) {
+    if (!v) return '';
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
+    const d = new Date(v); return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+}
+function _gtBdCheck(v) {
+    if (v === '' || v === null || v === undefined) return { ok: true, value: null };
+    const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return { ok: false };
+    const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d)), now = new Date().getUTCFullYear();
+    if (dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d || y < now - 110 || y > now - 10) return { ok: false };
+    return { ok: true, value: m[0] };
+}
+async function _gtMember(id) {
+    const m = await wixData.get('Members', String(id || ''), SA).catch(() => null);
+    if (!m || m.organizationId !== ORG) throw new Error('Sterling MGA member not found.');
+    return m;
+}
+function _gtRow(m, today) {
+    const bd = _gtBd(m.birthdate), mm = { ...m, birthdate: bd };
+    const due = goldOfferDue(mm, today);
+    return { id: m._id, name: lastFirst(m), firstName: m.firstName || '', birthdate: bd, age: bd ? ageOn(bd, today) : null, tee: m.chosenTee || 'White',
+        tees: teeChoices(mm, today), goldOffer: m.goldOffer && m.goldOffer.answer ? { answer: m.goldOffer.answer, at: m.goldOffer.at || null, by: m.goldOffer.byName || '' } : null,
+        due: due ? { turns65: due.turns65, days: due.days } : null, email: m.email || '', active: m.active !== false };
+}
+/** /board Today: members whose gold-tee offer is due (two weeks before 65 until the board answers), each with an email draft. */
+export const boardGoldTees = webMethod(Permissions.SiteMember, async () => {
+    await admin('boardGoldTees');
+    const today = centralToday();
+    const [rows, org] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', ORG).isNotEmpty('birthdate')), orgOf(ORG)]);
+    const due = rows.filter(m => m.active !== false).map(m => _gtRow(m, today)).filter(r => r.due).sort((a, b) => a.due.days - b.due.days || a.name.localeCompare(b.name));
+    return { due: due.map(r => ({ ...r, draft: goldOfferDraft(r, r.due.turns65, org && org.title) })) };
+});
+/** The board's member row: Birthday and default tee (opened from Field → Add a member's search, or the gold-tee list). */
+export const boardMemberTee = webMethod(Permissions.SiteMember, async (id) => {
+    await admin('boardMemberTee');
+    return _gtRow(await _gtMember(id), centralToday());
+});
+export const boardMemberTeeSave = webMethod(Permissions.SiteMember, async (id, patch) => {
+    const me = await admin('boardMemberTeeSave'); _vaNoWrite(me);
+    const m = await _gtMember(id), today = centralToday();
+    patch = patch || {};
+    if ('birthdate' in patch) { const b = _gtBdCheck(patch.birthdate); if (!b.ok) throw new Error('Please check the birthday (month, day and year).'); m.birthdate = b.value; }
+    if ('tee' in patch) {
+        const t = String(patch.tee || '').trim(), ok = teeChoices({ ...m, birthdate: _gtBd(m.birthdate) }, today);
+        const pick = ok.find(x => x.toLowerCase() === t.toLowerCase());
+        if (!pick) throw new Error(`${t || 'That tee'} is not open to this member (${ok.join(', ')}).`);
+        m.chosenTee = pick;
+    }
+    const saved = await wixData.update('Members', m, SA);
+    return _gtRow(saved, today);
+});
+/** Yes: his default tee becomes Gold. Not now: the line leaves Today; the board can still change his tee on his member row. */
+export const boardGoldAnswer = webMethod(Permissions.SiteMember, async (id, answer) => {
+    const me = await admin('boardGoldAnswer'); _vaNoWrite(me);
+    if (!['yes', 'no'].includes(answer)) throw new Error('Answer yes or no.');
+    const m = await _gtMember(id);
+    m.goldOffer = { answer, at: new Date().toISOString(), by: me._id, byName: `${me.firstName || ''} ${me.lastName || ''}`.trim() };
+    if (answer === 'yes') m.chosenTee = 'Gold';
+    const saved = await wixData.update('Members', m, SA);
+    return _gtRow(saved, centralToday());
 });
