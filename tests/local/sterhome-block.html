@@ -1,0 +1,250 @@
+<style id="bbs-sterhome-css">
+/* Sterling queue S-003 (Kevin, Dec 5 2026): the Sterling MGA home, from the president's notes. */
+#app.sh-on>.sh-x,#app.sh-on .grid>.sh-x{display:none!important}
+body.sh-home #bbsEv27Bar{display:none!important}
+#shHome{margin:0 0 6px}
+#shHome .sh-27{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0 0 10px;border-radius:12px;font-size:18px;font-weight:800}
+#shHome .card{margin:0 0 10px}
+#shHome h3{margin:0 0 8px;font-size:20px;color:#0B1F33}
+#shHome .sh-wel{font-size:20px;font-weight:800;color:#0B1F33;margin:0 0 6px}
+#shHome .sh-wel span{display:block;font-size:16px;font-weight:600;color:#5b6660}
+#shHome .sh-news{border-top:1px solid #E6DFCC;padding:8px 0 4px}
+#shHome .sh-news:first-of-type{border-top:0}
+#shHome .sh-news b{display:block;font-size:18px;color:#0B1F33}
+#shHome .sh-news small{color:#5b6660;font-size:15px}
+#shHome .sh-news p{margin:4px 0 0;font-size:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+#shHome .sh-news p.sh-cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#shHome .sh-more{background:none;border:0;padding:6px 0;min-height:44px;color:#0B1F33;font-weight:800;font-size:16px;text-decoration:underline;cursor:pointer}
+#shHome .sh-ev{border-top:1px solid #E6DFCC;padding:8px 0 2px}
+#shHome .sh-ev:first-of-type{border-top:0;padding-top:0}
+#shHome .sh-ev .t{font-size:20px;font-weight:800;color:#0B1F33}
+#shHome .sh-ev .d{font-size:16px;color:#5b6660}
+#shHome .sh-ev p{margin:4px 0 8px;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+#shHome .sh-ev button.big{width:100%;min-height:48px;margin:4px 0 6px}
+#shHome .sh-in{font-weight:800;color:#1f5d3a;font-size:18px;margin:4px 0 6px}
+#shHome .sh-two{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:760px){#shHome .sh-two{grid-template-columns:1fr 1fr}}
+#shHome .sh-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+#shHome .sh-nums b{display:block;font-size:30px;line-height:1.1;color:#0B1F33}
+#shHome .sh-nums span{display:block;font-size:14px;color:#5b6660;line-height:1.2}
+#shHome .sh-hc button.big{width:100%;min-height:48px;margin:10px 0 0}
+#shHome .sh-se div{display:flex;justify-content:space-between;gap:10px;font-size:17px;padding:5px 0;border-bottom:1px solid #F0EBDD}
+#shHome .sh-se div:last-child{border-bottom:0}
+#shHome .sh-se div b{color:#0B1F33;text-align:right}
+#shMenuBtn{min-width:44px;min-height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:22px;line-height:1;padding:0 10px;cursor:pointer}
+#shMenu{position:absolute;right:12px;top:100%;z-index:60;background:#F8F6EF;border:2px solid #C9A86A;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:6px;min-width:220px;display:flex;flex-direction:column;gap:4px}
+#shMenu[hidden]{display:none}
+body.sh-menu header{z-index:70!important}
+header #shMenu button{min-height:48px;width:100%;text-align:left;padding:8px 14px;border-radius:10px!important;border:0!important;background:transparent!important;color:#0B1F33!important;font-size:18px;font-weight:700;cursor:pointer;box-shadow:none!important}
+header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6D3!important}
+.sh-sw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+.sh-sw button{min-height:48px;border-radius:999px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-size:17px;font-weight:800;cursor:pointer}
+.sh-sw button[aria-pressed=true]{background:#0B1F33;color:#F8F6EF}
+.sh-find{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:2px solid #C9A86A;border-radius:12px;margin:0 0 10px}
+.sh-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #E6DFCC;font-size:17px}
+.sh-row:nth-child(odd){background:#FBF9F3}
+.sh-row .l{min-width:0;overflow-wrap:anywhere}
+.sh-row .l small{display:block;color:#5b6660;font-size:15px}
+.sh-row .r{flex:none;text-align:right;font-weight:800;color:#0B1F33;white-space:nowrap}
+.sh-row .r small{display:block;font-weight:400;color:#5b6660;font-size:14px}
+.sh-rows{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
+.sh-all{width:100%;min-height:48px;margin:10px 0}
+</style>
+<script id="bbs-sterhome">
+(function(){
+/* Birdie Board Solutions - Sterling queue S-003 (Kevin, Dec 5 2026; the Sterling MGA president's notes). For a signed-in
+   Sterling MGA member the home shows, top to bottom: All 2027 events, Welcome with the newest 3 news items open, Upcoming
+   Event (the next MGA event, or two in the same week) with Sign Up, My Handicap (GHIN index, MGA Tournament Handicap,
+   MGA Competition Handicap, and "My MGA Tournament Scores") beside My Season (POY points and place, points behind 1st,
+   Horse Race qualifying, Hole-in-One pot and the member's Hole-in-One Club status); then the icon tiles without Calendar,
+   News and Help. My Event Center (and the board's Admin, the owner's Clients and Log out) live in a ☰ menu in the header.
+   The portal's own home is still drawn underneath; the parts the new home replaces are hidden on this page only, and
+   cards this block does not know (an election or horse race notice, Around the club) stay. Other clients are unchanged. */
+if (window.__bbsSterHome) return; window.__bbsSterHome = 1;
+function e(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function txt(el){ return el ? String(el.textContent||'').replace(/\s+/g,' ').trim() : ''; }
+function dash(){ try { return state && state.dash || null; } catch(x){ return null; } }
+/* Sterling MGA only: the member is on the roster and the MGA on file is a Sterling one (every other client keeps today's home). */
+function ster(){ var d = dash(); return !!(d && d.onRoster && d.org && /sterling/i.test(String(d.org.title || ''))); }
+function nav(to){ try { window.parent.postMessage({ bb: 1, type: 'nav', to: to }, '*'); } catch(x){} }
+var cache = { key: '', news: null, poy: null, cm: null }, isBoard = null, busy = false;
+function D(x){ return x ? (typeof day === 'function' ? day(x) : String(x)) : ''; }
+function DY(x){ return x ? (typeof dayY === 'function' ? dayY(x) : String(x)) : ''; }
+function M(n){ return typeof money === 'function' ? money(n) : '$' + n; }
+function P(n){ return typeof pts === 'function' ? pts(n) : String(n); }
+function isHome(app){ var h2 = null, g = false, k; for (k = app.firstElementChild; k; k = k.nextElementSibling) { if (k.tagName === 'H2' && !h2) h2 = k; if (k.classList.contains('grid')) g = true; } return !!h2 && /^Welcome,/.test(txt(h2)) && g; }
+/* ---- the new home ---- */
+function yearBtn(){ var b = document.querySelector('#bbsEv27Bar button'); return b ? txt(b).replace(/^📅\s*/, '') : ''; }
+function evDates(ev){ var a = D(ev.startDate), b = ev.endDate && String(ev.endDate).slice(0,10) !== String(ev.startDate).slice(0,10) ? D(ev.endDate) : ''; return a + (b ? ' – ' + b : '') + (ev.startTime ? ' · ' + (ev.startType ? ev.startType + ' ' : '') + ev.startTime : ''); }
+function upcoming(d){
+  var list = (d.nextEvents || []).filter(function(x){ return x && x.startDate; });
+  if (!list.length) return [];
+  var t0 = new Date(list[0].startDate).getTime();
+  return list.filter(function(x, i){ return i === 0 || (new Date(x.startDate).getTime() - t0) < 7 * 864e5; });
+}
+function evHtml(ev){
+  var desc = String(ev.description || '').trim(); if (desc.length > 220) desc = desc.slice(0, 217).replace(/\s+\S*$/, '') + '…';
+  var line = [ev.courseName, ev.format].filter(Boolean).join(' · ');
+  var hr = typeof isHorseRace === 'function' && isHorseRace(ev);
+  var me = ev.myEntry && (ev.myEntry.teeTime || ev.myEntry.startingHole) ? (ev.myEntry.startingHole ? 'Starting hole ' + ev.myEntry.startingHole : 'Tee time ' + ev.myEntry.teeTime) + (ev.myEntry.flight ? ' · Flight ' + ev.myEntry.flight : '') : '';
+  var act = hr ? (typeof horseRaceNote === 'function' ? horseRaceNote(ev) : '')
+    : ev.state === 'open' ? '<button class="big" type="button" data-sh-sign="' + e(ev._id) + '">Sign Up</button>'
+    : ev.state === 'cancel' ? '<div class="sh-in">✅ You\'re in' + (me ? ' · ' + e(me) : '') + '</div>'
+    : ev.state === 'none' ? '' : '<button class="big" type="button" disabled>' + e(ev.label || 'Sign Up') + '</button>';
+  return '<div class="sh-ev"><div class="t">' + e(ev.title) + '</div><div class="d">' + e(evDates(ev)) + '</div>'
+    + (line || desc ? '<p>' + e(desc || line) + (desc && line ? '<br><small class="muted">' + e(line) + '</small>' : '') + '</p>' : '') + act + '</div>';
+}
+function hcNums(d){
+  var hc = d.handicapCard || {}, mine = (hc.tees || []).filter(function(t){ return t.mine; })[0] || null;
+  var f = function(v){ return v == null || v === '' ? '–' : e(String(v)); };
+  return '<div class="sh-nums"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.play) + '</b><span>MGA Tournament Handicap</span></div><div><b>' + f(hc.competition) + '</b><span>MGA Competition Handicap</span></div></div>';
+}
+function seasonHtml(d){
+  var s = d.season || {}, p = cache.poy, cm = cache.cm, rows = [];
+  rows.push(['Player of the Year points', P(s.points || 0)]);
+  rows.push(['Place on the POY list', s.rankText || 'not ranked yet']);
+  if (p && p.list && p.list.length) {
+    var lead = p.list[0], me = null, i; for (i = 0; i < p.list.length; i++) if (p.list[i].memberId && p.list[i].memberId === p.myId) { me = p.list[i]; break; }
+    var my = me ? Number(me.points) || 0 : Number(s.points) || 0;
+    rows.push(['Points behind 1st', lead && Number(lead.points) > my ? P(Math.round((Number(lead.points) - my) * 100) / 100) : (me ? 'You lead' : '–')]);
+    var cut = Number(p.cutoff) || 24, last = p.list[Math.min(cut, p.list.length) - 1], rk = me ? parseInt(String(me.rankText).replace(/\D/g, ''), 10) : NaN;
+    rows.push(['Horse Race (top ' + cut + ' on points)', !me ? '–' : rk <= cut ? 'In the field now' : (last ? P(Math.round((Number(last.points) - my) * 100) / 100) + ' behind ' + cut + 'th' : '–')]);
+  } else rows.push(['Points behind 1st', p === null ? '…' : '–']);
+  if (cm) {
+    if (cm.h1On !== false) rows.push(['Hole-in-One pot', M(cm.pot || 0) + (cm.potMembers ? ' · ' + cm.potMembers + ' in the club' : '')]);
+    rows.push(['My Hole-in-One Club', cm.inClub ? '✅ In the club' : 'Not in yet (tick it at Sign Up)']);
+  } else rows.push(['Hole-in-One pot', cm === null ? '…' : '–']);
+  return rows.map(function(r){ return '<div><span>' + e(r[0]) + '</span><b>' + e(r[1]) + '</b></div>'; }).join('');
+}
+function newsHtml(){
+  var n = cache.news;
+  if (n === null) return '<p class="muted">Loading the news…</p>';
+  if (!n || !n.length) return '<p class="muted">No news posted yet.</p>';
+  return n.slice(0, 3).map(function(x, i){ var t = String(x.description || ''); var long = t.length > 220;
+    return '<div class="sh-news"><b>' + e(x.title) + '</b>' + (x.updatedAt ? '<small>' + e(DY(x.updatedAt)) + '</small>' : '')
+      + (t ? '<p' + (long ? ' class="sh-cut" id="shN' + i + '"' : '') + '>' + e(t) + '</p>' : '') + (long ? '<button type="button" class="sh-more bb-noic" data-sh-more="shN' + i + '">Read more</button>' : '') + '</div>'; }).join('');
+}
+function draw(app, d){
+  var box = document.getElementById('shHome');
+  if (!box) { box = document.createElement('div'); box.id = 'shHome'; box.className = 'sh-keep'; app.insertBefore(box, app.firstChild); }
+  else if (box.parentNode === app && app.firstElementChild !== box) app.insertBefore(box, app.firstChild);
+  var ev = upcoming(d), yb = yearBtn();
+  var html = (yb ? '<button class="big alt sh-27 bb-noic" type="button" id="shAll27">📅 ' + e(yb) + '</button>' : '')
+    + '<div class="card" id="shWelcome"><div class="sh-wel">Welcome ' + e((d.member && d.member.firstName) || '') + ',<span>your latest news headlines</span></div>' + newsHtml() + '</div>'
+    + '<div class="card" id="shUpcoming"><h3>Upcoming Event' + (ev.length > 1 ? 's' : '') + '</h3>' + (ev.length ? ev.map(evHtml).join('') : '<p class="muted">No upcoming events posted yet.</p>') + '</div>'
+    + '<div class="sh-two"><div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + '<button class="big" type="button" id="shScoresBtn">📋 My MGA Tournament Scores</button></div>'
+    + '<div class="card sh-se" id="shSeason"><h3>My Season</h3>' + seasonHtml(d) + '</div></div>';
+  if (box.getAttribute('data-h') !== html) { box.setAttribute('data-h', html); box.innerHTML = html; }
+}
+function hideOld(app){
+  var k, h2seen = false;
+  for (k = app.firstElementChild; k; k = k.nextElementSibling) {
+    if (k.id === 'shHome') continue;
+    var hide = false, cls = (typeof k.className === 'string' ? k.className : '').replace(/\bsh-x\b/, '').trim();
+    if (/\bbbs-crest-hero\b/.test(cls) || k.id === 'bbsPlay' || k.id === 'bbsCM' || k.id === 'bbsOcRow' || /\bh1-stats\b/.test(cls)) hide = true;
+    else if (k.tagName === 'H2' && !h2seen) { h2seen = true; hide = /^Welcome,/.test(txt(k)); }
+    else if (k.tagName === 'DIV' && !cls && k.querySelector('.bbs-tee')) hide = true;
+    else if (k.tagName === 'H3' && /^Next events/i.test(txt(k))) hide = true;
+    else if (k.tagName === 'P' && /\bmuted\b/.test(cls) && /^Updated /.test(txt(k))) hide = true;
+    else { var key = k.getAttribute('data-h1') || k.getAttribute('data-h1k') || ''; if (/^(ann|hcp|season|last|ev:|tee:)/.test(key)) hide = true; }
+    if (!hide && k.tagName === 'DIV' && /\bcard\b/.test(cls) && !k.getAttribute('data-h1') && (/^My handicap|^My season/i.test(txt(k.querySelector('h3'))) || /^Your latest result/i.test(txt(k.firstElementChild)) || k.querySelector('button[onclick*="whosPlaying"]'))) hide = true;
+    if (k.classList.contains('sh-x') !== hide) k.classList.toggle('sh-x', hide);
+  }
+  var g = app.querySelector(':scope > .grid');
+  if (g) [].slice.call(g.children).forEach(function(b){ var oc = b.getAttribute('onclick') || ''; if (/go\('(calendar|news)'\)|routes\.help\(\)/.test(oc)) b.remove(); });
+}
+function load(d){
+  var key = String(d.updatedAt || '') + '|' + ((d.member && d.member._id) || '');
+  if (cache.key === key) return;
+  cache = { key: key, news: null, poy: null, cm: null };
+  var redraw = function(){ tick(); };
+  call('newsList', false).then(function(n){ cache.news = n || []; redraw(); }).catch(function(){ cache.news = []; redraw(); });
+  call('poy', new Date().getFullYear()).then(function(p){ cache.poy = p || false; redraw(); }).catch(function(){ cache.poy = false; redraw(); });
+  call('clubMoneyMine').then(function(c){ cache.cm = c || false; redraw(); }).catch(function(){ cache.cm = false; redraw(); });
+}
+/* ---- ☰ menu in the header ---- */
+function menu(){
+  var hd = document.querySelector('header'); if (!hd) return;
+  var on = ster() && !document.getElementById('ln');
+  var b = document.getElementById('shMenuBtn');
+  if (!on) { if (b) { b.hidden = true; var m0 = document.getElementById('shMenu'); if (m0) m0.hidden = true; } return; }
+  if (!b) {
+    b = document.createElement('button'); b.type = 'button'; b.id = 'shMenuBtn'; b.className = 'bb-noic'; b.setAttribute('aria-label', 'Menu'); b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); b.textContent = '☰';
+    var m = document.createElement('div'); m.id = 'shMenu'; m.hidden = true; m.setAttribute('role', 'menu');
+    hd.appendChild(b); hd.appendChild(m);
+    if (getComputedStyle(hd).position === 'static') hd.style.position = 'relative';
+    if (isBoard === null) { isBoard = false; call('myLinks').then(function(r){ isBoard = !!(r && r.board); fill(); }).catch(function(){}); }
+  }
+  if (b.hidden) b.hidden = false;
+  if (b.parentNode && b.nextElementSibling !== document.getElementById('shMenu')) b.parentNode.appendChild(document.getElementById('shMenu'));
+  fill();
+}
+function fill(){
+  var m = document.getElementById('shMenu'); if (!m) return;
+  var items = [['ec', '⛳ My Event Center']]; if (isBoard) items.push(['adm', '🛡️ Board Admin']);
+  if (document.getElementById('bbsOcT')) items.push(['cl', '🗂️ Clients']);
+  var lo = document.getElementById('logoffBtn'); if (!lo || lo.hidden || getComputedStyle(lo).display === 'none') items.push(['out', '🚪 Log out']);
+  var h = items.map(function(i){ return '<button type="button" role="menuitem" class="bb-noic" data-sh-m="' + i[0] + '">' + i[1] + '</button>'; }).join('');
+  if (m.getAttribute('data-h') !== h) { m.setAttribute('data-h', h); m.innerHTML = h; }
+}
+function toggleMenu(open){ var m = document.getElementById('shMenu'), b = document.getElementById('shMenuBtn'); if (!m || !b) return; var o = open == null ? m.hidden : open; m.hidden = !o; b.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('sh-menu', !!o); }
+/* ---- My MGA Tournament Scores ---- */
+var sc = { mode: 'me', q: '', all: false, data: null, season: null };
+routes.shScores = async function(){
+  var y = new Date().getFullYear();
+  if (!sc.data || sc.season !== y) {
+    var r = await call('tournamentScores', y);
+    if (r && !(r.rows || []).length) { var r2 = await call('tournamentScores', y - 1).catch(function(){ return null; }); if (r2 && (r2.rows || []).length) r = r2; }
+    sc.data = r || { rows: [] }; sc.season = y;
+  }
+  sc.all = false; sc.q = ''; shDraw();
+};
+function shDraw(){
+  var d = sc.data || { rows: [] }, rows = d.rows || [];
+  var mine = rows.filter(function(r){ return r.mine; });
+  var list = sc.mode === 'me' ? mine : rows.filter(function(r){ var q = sc.q.trim().toLowerCase(); return !q || (r.name + ' ' + r.event).toLowerCase().indexOf(q) >= 0; });
+  var show = sc.mode === 'me' || sc.all ? list : list.slice(0, 10);
+  var sco = function(r){ return (r.gross != null ? 'Gross ' + e(r.gross) : '') + (r.net != null ? '<small>Net ' + e(r.net) + '</small>' : ''); };
+  var body = show.map(function(r){ return '<div class="sh-row"><div class="l">' + (sc.mode === 'me' ? '<b>' + e(r.event) + '</b>' : '<b>' + e(r.name) + '</b><small>' + e(r.event) + '</small>') + '<small>' + e(DY(r.date)) + '</small></div><div class="r">' + sco(r) + '</div></div>'; }).join('');
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>My MGA Tournament Scores</h2><p class="muted">' + e(d.season || '') + ' season · newest first</p>'
+    + '<div class="sh-sw" role="group" aria-label="Whose scores"><button type="button" class="bb-noic" data-sh-mode="me" aria-pressed="' + (sc.mode === 'me') + '">My scores</button><button type="button" class="bb-noic" data-sh-mode="all" aria-pressed="' + (sc.mode === 'all') + '">Everyone</button></div>'
+    + (sc.mode === 'all' ? '<input class="sh-find" id="shFind" placeholder="Find a name or a tournament" autocomplete="off" value="' + e(sc.q) + '">' : '')
+    + '<div id="shList">' + (show.length ? '<div class="sh-rows">' + body + '</div>' : '<p class="muted">' + (sc.mode === 'me' ? 'No tournament scores posted for you this season yet.' : 'No scores found.') + '</p>') + '</div>'
+    + (sc.mode === 'all' && !sc.all && list.length > 10 ? '<button class="big alt sh-all bb-noic" type="button" id="shShowAll">Show all (' + list.length + ')</button>' : '');
+  var f = document.getElementById('shFind');
+  if (f) { f.addEventListener('input', function(){ sc.q = f.value; sc.all = false; var pos = f.selectionStart; shDraw(); var g = document.getElementById('shFind'); if (g) { g.focus(); try { g.setSelectionRange(pos, pos); } catch(x){} } }); }
+}
+/* ---- clicks ---- */
+document.addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  var x;
+  if ((x = t.closest('#shMenuBtn'))) { ev.preventDefault(); toggleMenu(); return; }
+  if ((x = t.closest('[data-sh-m]'))) { ev.preventDefault(); toggleMenu(false); var k = x.getAttribute('data-sh-m');
+    if (k === 'ec') nav('/dashboard'); else if (k === 'adm') nav('/board'); else if (k === 'cl') nav('/dashboard?view=c~list'); else if (k === 'out') send('logout'); return; }
+  if (!t.closest('#shMenu')) { var m = document.getElementById('shMenu'); if (m && !m.hidden) toggleMenu(false); }
+  if ((x = t.closest('#shAll27'))) { ev.preventDefault(); var b = document.querySelector('#bbsEv27Bar button'); if (b) b.click(); return; }
+  if ((x = t.closest('[data-sh-sign]'))) { ev.preventDefault(); if (typeof startSignup === 'function') startSignup(x.getAttribute('data-sh-sign')); return; }
+  if ((x = t.closest('#shScoresBtn'))) { ev.preventDefault(); go('shScores'); return; }
+  if ((x = t.closest('[data-sh-more]'))) { ev.preventDefault(); var p = document.getElementById(x.getAttribute('data-sh-more')); if (p) p.classList.remove('sh-cut'); x.remove(); return; }
+  if ((x = t.closest('[data-sh-mode]'))) { ev.preventDefault(); sc.mode = x.getAttribute('data-sh-mode'); sc.all = false; shDraw(); return; }
+  if ((x = t.closest('#shShowAll'))) { ev.preventDefault(); sc.all = true; shDraw(); return; }
+});
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') toggleMenu(false); });
+/* ---- run ---- */
+function run(){
+  menu();
+  var app = document.getElementById('app'); if (!app) return;
+  var d = dash(), on = ster() && isHome(app);
+  if (!on) {
+    if (app.classList.contains('sh-on')) { app.classList.remove('sh-on'); var o = document.getElementById('shHome'); if (o) o.remove(); }
+    document.body.classList.remove('sh-home'); return;
+  }
+  if (!app.classList.contains('sh-on')) app.classList.add('sh-on');
+  if (!document.body.classList.contains('sh-home')) document.body.classList.add('sh-home');
+  load(d); hideOld(app); draw(app, d);
+}
+function tick(){ if (busy) return; busy = true; try { run(); } catch(x){} busy = false; }
+try { new MutationObserver(tick).observe(document.getElementById('app') || document.body, { childList: true }); } catch(x){}
+setInterval(tick, 700); tick();
+})();
+</script>

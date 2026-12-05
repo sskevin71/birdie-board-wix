@@ -181,7 +181,8 @@ export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEF
   };
   const entryByEvent = new Map(myEntries.map(e => [e.eventId, e]));
   const nextEvents = events.filter(e => e.status !== 'draft').slice(0, 3).map(e => ({
-    _id: e._id, title: e.title, startDate: e.startDate, courseName: e.courseName, startType: e.startType, startTime: e.startTime,
+    _id: e._id, title: e.title, startDate: e.startDate, endDate: e.endDate || null, courseName: e.courseName, startType: e.startType, startTime: e.startTime,
+    description: e.description ? String(e.description).slice(0, 400) : null, // S-003 (Dec 5 2026): the Sterling home's Upcoming Event card
     format: e.format, entryFee: e.entryFee, deadline: e.deadline, ...signupState(e, entryByEvent.get(e._id), now), ...linkFor(e), ...hrInfo(e, member._id),
     myEntry: entryByEvent.get(e._id) ? { status: entryByEvent.get(e._id).status, teeTime: entryByEvent.get(e._id).teeTime, startingHole: entryByEvent.get(e._id).startingHole, flight: entryByEvent.get(e._id).flightNumber } : null,
   }));
@@ -587,6 +588,26 @@ export const playerSeason = webMethod(Permissions.SiteMember, async (memberId, s
     official: ml ? { rank: (ml.tied ? 'T' : '') + ml.rank, events: ml.events, money: ml.prize, points: ml.points } : null,
     totals: { earnings: Math.round(events.reduce((x, e) => x + e.earnings, 0) * 100) / 100, points: Math.round(events.reduce((x, e) => x + e.points, 0) * 100) / 100 },
   };
+});
+
+/* Sterling queue S-003 (Kevin, Dec 5 2026): "My MGA Tournament Scores" on the Sterling MGA home. Every member's posted
+   tournament scores (gross and net) for one season of the member's own MGA, newest event first; guests are left out.
+   Read only; members of that MGA only (requireMe). */
+export const tournamentScores = webMethod(Permissions.SiteMember, async (season, orgId = DEFAULT_ORG) => {
+  const member = await requireMe(orgId);
+  const s = Number(season || new Date().getFullYear());
+  const rows = await ALL(wixData.query('Results').eq('organizationId', orgId).eq('season', s));
+  const seen = new Set(), out = [];
+  for (const r of rows) {
+    if (r.isGuest || (r.gross == null && r.net == null)) continue;
+    const k = r.eventId + '|' + (r.memberId || r.playerName);
+    if (seen.has(k)) continue; // team or prize rows repeat a player: one line each
+    seen.add(k);
+    const p = String(r.playerName || '').split(',');
+    out.push({ eventId: r.eventId, event: r.eventName || '', date: r.eventDate || null, memberId: r.memberId || null, name: p.length > 1 ? (p[1].trim() + ' ' + p[0].trim()) : String(r.playerName || ''), gross: r.gross ?? null, net: r.net ?? null, mine: !!(r.memberId && r.memberId === member._id) });
+  }
+  out.sort((a, b) => (new Date(b.date || 0) - new Date(a.date || 0)) || String(a.event).localeCompare(String(b.event)) || String(a.name).localeCompare(String(b.name)));
+  return { season: s, myId: member._id, rows: out };
 });
 
 /* ---------- handicaps & directory ---------- */
