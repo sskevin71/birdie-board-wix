@@ -210,10 +210,11 @@ function toggleMenu(open){ var m = document.getElementById('shMenu'), b = docume
 /* ---- My MGA Tournament Scores ---- */
 var sc = { mode: 'me', q: '', all: false, data: null, season: null };
 routes.shScores = async function(){
-  var y = new Date().getFullYear();
+  /* P1 item 3 (Dec 5 2026): the last 12 months, by date and event; My scores also lists the MGA events he missed
+     ("did not play"), so he can see how his handicap was reached. */
+  var y = 'last12';
   if (!sc.data || sc.season !== y) {
     var r = await call('tournamentScores', y);
-    if (r && !(r.rows || []).length) { var r2 = await call('tournamentScores', y - 1).catch(function(){ return null; }); if (r2 && (r2.rows || []).length) r = r2; }
     sc.data = r || { rows: [] }; sc.season = y;
   }
   sc.all = false; sc.q = ''; shDraw();
@@ -221,14 +222,19 @@ routes.shScores = async function(){
 function shDraw(){
   var d = sc.data || { rows: [] }, rows = d.rows || [];
   var mine = rows.filter(function(r){ return r.mine; });
+  if (d.events && d.events.length) {
+    var had = {}; mine.forEach(function(r){ had[r.eventId] = 1; });
+    mine = mine.concat(d.events.filter(function(v){ return !had[v.eventId]; }).map(function(v){ return { eventId: v.eventId, event: v.event, date: v.date, dnp: true, mine: true }; }));
+    mine.sort(function(a, b){ return (new Date(b.date || 0) - new Date(a.date || 0)) || String(a.event).localeCompare(String(b.event)); });
+  }
   var list = sc.mode === 'me' ? mine : rows.filter(function(r){ var q = sc.q.trim().toLowerCase(); return !q || (r.name + ' ' + r.event).toLowerCase().indexOf(q) >= 0; });
   var show = sc.mode === 'me' || sc.all ? list : list.slice(0, 10);
-  var sco = function(r){ return (r.gross != null ? 'Gross ' + e(r.gross) : '') + (r.net != null ? '<small>Net ' + e(r.net) + '</small>' : ''); };
+  var sco = function(r){ if (r.dnp) return '<span class="muted sh-dnp">did not play</span>'; if (r.status && r.gross == null) return '<span class="muted sh-dnp">' + e(r.status) + '</span>'; return (r.gross != null ? 'Gross ' + e(r.gross) : '') + (r.net != null ? '<small>Net ' + e(r.net) + '</small>' : ''); };
   var body = show.map(function(r){ return '<div class="sh-row"><div class="l">' + (sc.mode === 'me' ? '<b>' + e(r.event) + '</b>' : '<b>' + e(r.name) + '</b><small>' + e(r.event) + '</small>') + '<small>' + e(DY(r.date)) + '</small></div><div class="r">' + sco(r) + '</div></div>'; }).join('');
-  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>My MGA Tournament Scores</h2><p class="muted">' + e(d.season || '') + ' season · newest first</p>'
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>My MGA Tournament Scores</h2><p class="muted">' + (d.season === 'last12' ? 'Last 12 months' + (d.since ? ' (since ' + e(DY(d.since)) + ')' : '') : e(d.season || '') + ' season') + ' · newest first' + (sc.mode === 'me' && d.events ? ' · ' + mine.filter(function(r){ return !r.dnp && !r.status; }).length + ' of ' + d.events.length + ' MGA events played' : '') + '</p>'
     + '<div class="sh-sw" role="group" aria-label="Whose scores"><button type="button" class="bb-noic" data-sh-mode="me" aria-pressed="' + (sc.mode === 'me') + '">My scores</button><button type="button" class="bb-noic" data-sh-mode="all" aria-pressed="' + (sc.mode === 'all') + '">Everyone</button></div>'
     + (sc.mode === 'all' ? '<input class="sh-find" id="shFind" placeholder="Find a name or a tournament" autocomplete="off" value="' + e(sc.q) + '">' : '')
-    + '<div id="shList">' + (show.length ? '<div class="sh-rows">' + body + '</div>' : '<p class="muted">' + (sc.mode === 'me' ? 'No tournament scores posted for you this season yet.' : 'No scores found.') + '</p>') + '</div>'
+    + '<div id="shList">' + (show.length ? '<div class="sh-rows">' + body + '</div>' : '<p class="muted">' + (sc.mode === 'me' ? 'No MGA tournament scores for you in the last 12 months yet.' : 'No scores found.') + '</p>') + '</div>'
     + (sc.mode === 'all' && !sc.all && list.length > 10 ? '<button class="big alt sh-all bb-noic" type="button" id="shShowAll">Show all (' + list.length + ')</button>' : '');
   var f = document.getElementById('shFind');
   if (f) { f.addEventListener('input', function(){ sc.q = f.value; sc.all = false; var pos = f.selectionStart; shDraw(); var g = document.getElementById('shFind'); if (g) { g.focus(); try { g.setSelectionRange(pos, pos); } catch(x){} } }); }

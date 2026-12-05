@@ -599,10 +599,22 @@ export const playerSeason = webMethod(Permissions.SiteMember, async (memberId, s
    Read only; members of that MGA only (requireMe). */
 export const tournamentScores = webMethod(Permissions.SiteMember, async (season, orgId = DEFAULT_ORG) => {
   const member = await requireMe(orgId);
-  const s = Number(season || new Date().getFullYear());
-  const rows = await ALL(wixData.query('Results').eq('organizationId', orgId).eq('season', s));
-  const seen = new Set(), out = [];
+  // P1 item 3 (Dec 5 2026): season 'last12' = the 12 months to today, with `events` (every MGA event with results in
+  // that time) so the member's own list can show the events he missed as "did not play".
+  const last12 = season === 'last12';
+  const since = new Date(); since.setFullYear(since.getFullYear() - 1);
+  const s = last12 ? 'last12' : Number(season || new Date().getFullYear());
+  const rows = last12 ? await ALL(wixData.query('Results').eq('organizationId', orgId).ge('eventDate', since))
+    : await ALL(wixData.query('Results').eq('organizationId', orgId).eq('season', s));
+  const seen = new Set(), out = [], evs = new Map();
   for (const r of rows) {
+    if (r.eventId && !evs.has(r.eventId)) evs.set(r.eventId, { eventId: r.eventId, event: r.eventName || '', date: r.eventDate || null });
+    const own = !!(r.memberId && r.memberId === member._id);
+    if (own && r.gross == null && r.net == null && /^(WD|NS|DQ|no.?show)/i.test(String(r.status || ''))) { // his WD / no-show line, no score
+      const k0 = r.eventId + '|' + r.memberId;
+      if (!seen.has(k0)) { seen.add(k0); out.push({ eventId: r.eventId, event: r.eventName || '', date: r.eventDate || null, memberId: r.memberId, name: '', gross: null, net: null, status: /^WD/i.test(r.status) ? 'WD' : /^DQ/i.test(r.status) ? 'DQ' : 'No show', mine: true }); }
+      continue;
+    }
     if (r.isGuest || (r.gross == null && r.net == null)) continue;
     const k = r.eventId + '|' + (r.memberId || r.playerName);
     if (seen.has(k)) continue; // team or prize rows repeat a player: one line each
@@ -611,7 +623,8 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
     out.push({ eventId: r.eventId, event: r.eventName || '', date: r.eventDate || null, memberId: r.memberId || null, name: p.length > 1 ? (p[1].trim() + ' ' + p[0].trim()) : String(r.playerName || ''), gross: r.gross ?? null, net: r.net ?? null, mine: !!(r.memberId && r.memberId === member._id) });
   }
   out.sort((a, b) => (new Date(b.date || 0) - new Date(a.date || 0)) || String(a.event).localeCompare(String(b.event)) || String(a.name).localeCompare(String(b.name)));
-  return { season: s, myId: member._id, rows: out };
+  const events = [...evs.values()].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  return { season: s, since: last12 ? since : null, myId: member._id, rows: out, events };
 });
 
 /* ---------- handicaps & directory ---------- */
