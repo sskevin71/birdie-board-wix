@@ -21,7 +21,9 @@
    Treasurer tab with each year's budget (money in and out, what is left over) and each month's planned expenses with a
    running balance. These are plans, marked "plan" or "draft", never shown as actual money. Each can be changed with
    "Change the lines"; saving keeps the earlier version (backend boardBudget, boardBudgetSave; Treasurer, Incoming Treasurer
-   and Kevin only, checked on the server). */
+   and Kevin only, checked on the server).
+   P1 item 7 (Dec 5 2026): a year's budget has "Show to members" (starts off; boardBudgetShow). While on, members see it
+   with actual against budget (month totals) under MGA Business on the Sterling MGA home. */
 (function(){
 if(window.__bbsBudget)return;window.__bbsBudget=1;
 if(typeof call!=='function')return;
@@ -36,12 +38,13 @@ function one(x){
   var rows=x.lines.map(function(l){run=Math.round((run+l.amount)*100)/100;if(l.amount>=0)tin+=l.amount;else tout+=l.amount;
     return '<tr><td>'+E(l.label)+(l.flag?'<span class="bg-flag">⚠ '+E(l.flag)+'</span>':'')+'<span class="bg-note">'+E(l.note)+'</span></td><td class="n'+(l.amount<0?' neg':'')+'">'+money(l.amount)+'</td><td class="n">'+money(run)+'</td></tr>'}).join('');
   var k=key(x),ed=B.edit===k;
-  return '<div class="bg-sec" data-bg="'+E(k)+'"><button type="button" class="bg-bar bb-noic" data-bg-bar="'+E(k)+'" aria-expanded="'+(!!B.open[k])+'"><span>'+(x.type==='plan'?'📅 ':'📊 ')+E(name(x))+'<span class="bg-tag">'+(x.type==='plan'?'plan':'draft budget')+'</span></span><span class="v">'+money(run)+'</span></button><div class="bg-in"'+(B.open[k]?'':' hidden')+'>'
+  return '<div class="bg-sec" data-bg="'+E(k)+'"><button type="button" class="bg-bar bb-noic" data-bg-bar="'+E(k)+'" aria-expanded="'+(!!B.open[k])+'"><span>'+(x.type==='plan'?'📅 ':'📊 ')+E(name(x))+'<span class="bg-tag">'+(x.type==='plan'?'plan':'draft budget')+'</span>'+(x.show?'<span class="bg-tag">shown to members</span>':'')+'</span><span class="v">'+money(run)+'</span></button><div class="bg-in"'+(B.open[k]?'':' hidden')+'>'
    +(x.note?'<p class="muted" style="margin:4px 0 8px">'+E(x.note)+'</p>':'')
    +(ed?editor(x):'<table><tr><th>Line</th><th class="n">Amount</th><th class="n">Balance</th></tr>'
      +(x.opening!=null?'<tr><td>'+(x.type==='plan'?'Beginning balance':'Starting balance')+'</td><td class="n"></td><td class="n">'+money(x.opening)+'</td></tr>':'')+rows
      +'<tr class="tot"><td>'+(x.type==='plan'?'Planned balance at the end':'Left over (carryover)')+'<span class="bg-note">In '+money(tin)+' · out '+money(tout)+'</span></td><td class="n"></td><td class="n">'+money(run)+'</td></tr></table>'
-     +'<p class="muted" style="margin:8px 0">'+(x.source?'From '+E(x.source)+'. ':'')+(x.by?'Saved by '+E(x.by)+'.':'')+'</p><div class="row"><button type="button" class="btn alt" data-bg-edit="'+E(k)+'">✏️ Change the lines</button></div>')
+     +'<p class="muted" style="margin:8px 0">'+(x.source?'From '+E(x.source)+'. ':'')+(x.by?'Saved by '+E(x.by)+'.':'')+'</p><div class="row"><button type="button" class="btn alt" data-bg-edit="'+E(k)+'">✏️ Change the lines</button>'+(x.type==='budget'?'<button type="button" class="btn'+(x.show?'':' alt')+'" data-bg-show="'+E(x.year)+'" aria-pressed="'+(!!x.show)+'">'+(x.show?'👁 Shown to members · Hide':'👁 Show to members')+'</button>':'')+'</div>'
+     +(x.type==='budget'?'<p class="muted" style="margin:6px 0 0">'+(x.show?'Members see this budget and actual against budget (month totals) under MGA Business. The monthly statements stay board-only.':'Members do not see this budget. Show to members puts it, with actual against budget (month totals), under MGA Business.')+'</p>':''))
    +'</div></div>';
 }
 function editor(x){
@@ -76,6 +79,9 @@ document.addEventListener('click',async function(e){
   if(t.hasAttribute('data-bg-bar')){var kk=t.getAttribute('data-bg-bar');B.open[kk]=!B.open[kk];if(!B.open[kk]&&B.edit===kk)B.edit=null;paint();return}
   if(t.hasAttribute('data-bg-edit')){B.edit=t.getAttribute('data-bg-edit');B.open[B.edit]=true;paint();return}
   if(t.hasAttribute('data-bg-cancel')){B.edit=null;paint();return}
+  if(t.hasAttribute('data-bg-show')){var yy=+t.getAttribute('data-bg-show'),cx=(B.list||[]).find(function(x){return x.type==='budget'&&+x.year===yy})||{},want=!cx.show;
+    if(want&&typeof bbConfirm==='function'&&!await bbConfirm('Show the '+yy+' budget and actual against budget to every Sterling MGA member?'))return;
+    t.disabled=true;try{await call('boardBudgetShow',yy,want);B.list=null;paint();load()}catch(x){t.disabled=false;var mm=t.closest('.bg-in');if(mm)mm.insertAdjacentHTML('beforeend','<div class="msg err">'+E(x.message)+'</div>')}return}
   if(t.hasAttribute('data-bg-new')){B.edit='new:'+t.getAttribute('data-bg-new');paint();return}
   if(t.hasAttribute('data-bg-save')){
     var f=t.closest('[data-bg-form]'),k=t.getAttribute('data-bg-save'),msg=f.querySelector('[data-bg-msg]');

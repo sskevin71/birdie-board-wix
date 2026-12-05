@@ -1,0 +1,72 @@
+<style id="bbs-biz-css">
+/* P1 item 7 (Sterling MGA board plan, Dec 5 2026): MGA Business on the Sterling MGA home */
+#app .bz-card{border:2px solid #0B1F33;border-radius:12px;background:#F8F6EF;margin:8px 0}
+#app .bz-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:8px 12px;background:none;border:0;color:#0B1F33;font-size:17px;font-weight:800;text-align:left;cursor:pointer}
+#app .bz-in{padding:0 12px 12px}
+#app .bz-t{width:100%;border-collapse:collapse;font-size:16px;background:#fff}
+#app .bz-t th,#app .bz-t td{padding:6px 8px;border-bottom:1px solid #e3ddcf;text-align:left;vertical-align:top}
+#app .bz-t .n{text-align:right;white-space:nowrap}
+#app .bz-t tr.tot td{font-weight:800;border-top:2px solid #0B1F33}
+#app .bz-t td small{display:block;color:#5a6470;font-size:14px}
+#app .bz-in details{margin-top:10px}
+#app .bz-in summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+</style>
+<script id="bbs-biz">
+(function(){
+/* Birdie Board Solutions - members portal, Sterling MGA home (Sterling MGA board plan P1 item 7, Dec 5 2026; Sterling queue
+   S-004 started). An "MGA Business" tile (Sterling MGA members only) opens a screen with each year's budget the board has
+   switched "Show to members" on (/board → Treasurer → Budget): actual against budget as a plain table (money in, money out,
+   left over; actual = the month totals the Treasurer loaded) and the budget lines under a drop-down. Nothing shows until a
+   board member turns it on; the detailed monthly statement stays board-only (backend mgaBusiness in mga.web.js). */
+if (window.__bbsBiz) return; window.__bbsBiz = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function dash(){ try { return (typeof state !== 'undefined' && state && state.dash) || null; } catch(x){ return null; } }
+function ster(){ var d = dash(); return !!(d && d.onRoster && d.org && /sterling/i.test(String(d.org.title || ''))); }
+function money(n){ if (n == null) return '—'; n = Number(n) || 0; return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function mon(p){ var a = String(p || '').split('-'); try { return new Date(Date.UTC(+a[0], +a[1] - 1, 15)).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }); } catch(x){ return p; } }
+/* 1. the tile */
+function tile(){
+  try {
+    var app = document.getElementById('app'); if (!app || !ster()) return;
+    var g = app.querySelector(':scope > .grid'); if (!g || g.querySelector('#bzTile')) return;
+    if (!g.querySelector('button[onclick^="go(\'account\')"]')) return; /* the home grid only */
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'bzTile'; b.className = 'big alt'; b.setAttribute('onclick', "go('shBiz')");
+    b.innerHTML = '<span class="bbs-ti" aria-hidden="true">🏛️</span>MGA Business';
+    g.appendChild(b);
+  } catch(x){}
+}
+try { new MutationObserver(tile).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
+setInterval(tile, 1000);
+/* 2. the screen */
+var open = null;
+function yearHtml(b){
+  var on = open === b.year, a = b.actual;
+  var span = a ? (a.months === 1 ? mon(a.first) : mon(a.first) + '–' + mon(a.last)) + ' ' + String(a.last).slice(0, 4) : '';
+  var h = '<div class="bz-card"><button type="button" class="bz-bar bb-noic" data-bz="' + b.year + '" aria-expanded="' + on + '"><span>📊 ' + E(b.title || (b.year + ' budget')) + '</span><span aria-hidden="true">' + (on ? '▴' : '▾') + '</span></button>';
+  if (on) {
+    h += '<div class="bz-in">' + (b.note ? '<p class="muted">' + E(b.note) + '</p>' : '')
+      + '<table class="bz-t"><tr><th></th><th class="n">Budget</th><th class="n">Actual' + (a ? '<small>' + E(span) + '</small>' : '') + '</th></tr>'
+      + (b.opening != null ? '<tr><td>Starting balance</td><td class="n">' + money(b.opening) + '</td><td class="n"></td></tr>' : '')
+      + '<tr><td>Money in</td><td class="n">' + money(b.budgetIn) + '</td><td class="n">' + (a ? money(a.income) : '—') + '</td></tr>'
+      + '<tr><td>Money out</td><td class="n">' + money(b.budgetOut) + '</td><td class="n">' + (a ? money(a.expenses) : '—') + '</td></tr>'
+      + '<tr class="tot"><td>' + (a ? 'Left over / bank balance' : 'Left over') + '</td><td class="n">' + money(b.carryover) + '</td><td class="n">' + (a ? money(a.balance) : '—') + '</td></tr></table>'
+      + '<p class="muted">' + (a ? 'Actual is the total of the monthly figures the Treasurer has loaded so far this year.' : 'No month of ' + b.year + ' has been loaded yet, so there is no actual to show.') + '</p>'
+      + '<details><summary>Budget lines (' + b.lines.length + ')</summary><table class="bz-t"><tr><th>Line</th><th class="n">Amount</th></tr>'
+      + b.lines.map(function(l){ return '<tr><td>' + E(l.label) + (l.note ? '<small>' + E(l.note) + '</small>' : '') + '</td><td class="n">' + money(l.amount) + '</td></tr>'; }).join('') + '</table></details></div>';
+  }
+  return h + '</div>';
+}
+var data = null;
+function draw(){
+  var app = document.getElementById('app'); if (!app) return;
+  var list = (data && data.budgets) || [];
+  if (open == null && list.length) open = list[0].year;
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>MGA Business</h2><p class="muted">What the board shares with members about the MGA\'s money. Questions go to the board through Message the board.</p>'
+    + (list.length ? list.map(yearHtml).join('') : '<div class="card"><p>The board has not shared a budget here yet.</p></div>')
+    + '<div class="row"><button type="button" class="big alt" onclick="go(\'chat\')">💬 Message the board</button></div>';
+}
+if (typeof routes !== 'undefined') routes.shBiz = async function(){ data = await call('mgaBusiness'); open = null; draw(); };
+document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('[data-bz]') : null; if (!t) return; var y = +t.getAttribute('data-bz'); open = open === y ? -1 : y; draw(); });
+tile();
+})();
+</script>

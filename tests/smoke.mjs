@@ -45,7 +45,7 @@ const PAGES = [
 // (the owner, board members), so the check cannot see their screens; it proves the live page serves the app
 // from this repo with the feature in it, not an older copy.
 const BLOCKS = {
-  '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland', 'bbs-sterhome', 'bbs-wide-css'], // the GitHub copy of the member portal (page code points the embed at the loader)
+  '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland', 'bbs-sterhome', 'bbs-wide-css', 'bbs-biz'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/members?club=sterling-mga': ['bbs-clubland'], // Sterling queue S-002 club link
   '/dashboard': ['bbs-clients', 'bbs-golive2', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
   '/cox-classic': ['bbs-cc1'], '/barnett-classic': ['bbs-cc1'], '/le-triomphe-club': ['bbs-cc1'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1

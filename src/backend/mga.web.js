@@ -9,6 +9,7 @@ import { mediaManager as _bbsMedia } from 'wix-media-backend';
 // Called from page code; all reads/writes go through here so privacy and org rules are enforced server-side.
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
+import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate } from 'backend/clubList';
@@ -2493,4 +2494,17 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
     nextEvent: nextEv ? { _id: nextEv._id, title: nextEv.title, startDate: nextEv.startDate, skinsPool, skinsPlayers: new Set(orgLines.filter(c => c.type === 'skins' && c.eventId === nextEv._id).map(c => c.memberId)).size } : null,
     rejoin, payment: _CM_PAY, note: '100% of the money goes to the members who signed up and won. Nothing is held back.'
   };
+});
+
+
+// ---- P1 item 7 (Sterling MGA board plan, Dec 5 2026): MGA Business for members ----
+// Each year's budget and actual against budget (month totals of the P&L), only for the years a board member has switched
+// "Show to members" on (/board → Treasurer → Budget). The detailed monthly statement stays board-only. Sterling MGA only.
+export const mgaBusiness = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
+  await requireMe(orgId);
+  if (orgId !== 'sterling-mga') return { budgets: [] };
+  const mb = (kind) => ALL(wixData.query('MoneyBook').eq('organizationId', orgId).eq('kind', kind).descending('_createdDate')).catch(() => []);
+  const [budgets, shows, pnl] = await Promise.all([mb('budget'), mb('budget-show'), mb('pnl')]);
+  const on = shownYears(shows);
+  return { budgets: latestBudgets(budgets).filter(b => on[b.year]).sort((a, b) => b.year - a.year).map(b => memberBudget(b, pnl)) };
 });

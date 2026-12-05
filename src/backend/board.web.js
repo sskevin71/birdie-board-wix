@@ -15,6 +15,7 @@ import { lockDateFor, lockRuleFor } from 'backend/syncRules';
 import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/tournamentSheet';
 import { parseFieldText, matchRows } from 'backend/fieldImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
+import { shownYears } from 'backend/budgetView';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { mediaManager } from 'wix-media-backend';
@@ -3964,6 +3965,9 @@ export const boardBudget = webMethod(Permissions.SiteMember, async () => {
     const seen = new Set(), out = [];
     for (const r of rows) { const k = (r.type === 'plan' ? 'plan:' + r.period : 'budget:' + r.year); if (seen.has(k)) continue; seen.add(k); out.push(_bgOut(r)); }
     out.sort((a, b) => (a.type === b.type ? String(b.year || b.period).localeCompare(String(a.year || a.period)) : a.type === 'plan' ? -1 : 1));
+    // P1 item 7 (Dec 5 2026): a year's budget shows to members in MGA Business only while "Show to members" is on.
+    const shown = shownYears(await ALL(wixData.query('MoneyBook').eq('organizationId', ORG).eq('kind', 'budget-show').descending('_createdDate')).catch(() => []));
+    for (const x of out) if (x.type === 'budget') x.show = !!shown[x.year];
     return { list: out.slice(0, 24) };
 });
 /** d: { type: 'budget' | 'plan', year (budget) or period 'YYYY-MM' (plan), title, opening, note, lines: [{ label, amount, note }] }. Money out is a negative amount. */
@@ -3980,6 +3984,18 @@ export const boardBudgetSave = webMethod(Permissions.SiteMember, async (d) => {
     const row = await wixData.insert('MoneyBook', { organizationId: ORG, kind: 'budget', type, year: type === 'budget' ? year : null, period: type === 'plan' ? period : '', title: String(d.title || '').slice(0, 120), opening: d.opening === '' || d.opening == null ? null : _trNum(d.opening), lines, note: String(d.note || '').slice(0, 600), source: String(d.source || 'treasurer page').slice(0, 160), by: g.name, savedAt: new Date() }, SA);
     if (g.own) await ownerAudit('Treasurer: ' + (type === 'plan' ? 'planned expenses' : 'budget') + ' saved', ORG, type === 'plan' ? period : String(year), '');
     return { ok: true, row: _bgOut(row) };
+});
+
+/** P1 item 7 (Dec 5 2026): "Show to members" for one year's budget (starts off). Each switch adds a row, newest wins. */
+export const boardBudgetShow = webMethod(Permissions.SiteMember, async (year, on) => {
+    const g = await _trGate(); _vaNoWrite(g.m);
+    year = Number(year);
+    if (!(year >= 2020 && year <= 2100)) throw new Error('Pick the budget year.');
+    const has = await wixData.query('MoneyBook').eq('organizationId', ORG).eq('kind', 'budget').eq('year', year).count(SA).catch(() => 0);
+    if (!has) throw new Error('There is no ' + year + ' budget to show.');
+    await wixData.insert('MoneyBook', { organizationId: ORG, kind: 'budget-show', year, on: !!on, by: g.name, at: new Date() }, SA);
+    if (g.own) await ownerAudit('Treasurer: budget ' + (on ? 'shown to' : 'hidden from') + ' members', ORG, String(year), '');
+    return { ok: true, year, show: !!on };
 });
 
 // ---- Last year's same event beside each draft (Kevin, Dec 3 2026: the board fills in the blanks of the 2027 drafts) ----
