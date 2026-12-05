@@ -8,7 +8,7 @@ import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible } from 'backend/clubList';
 import { applyAllowance } from 'backend/handicaps';
-import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember } from 'backend/mga.web';
+import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
 import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
@@ -45,7 +45,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee',
+    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardSignupTest',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
@@ -4182,4 +4182,25 @@ export const boardGoldAnswer = webMethod(Permissions.SiteMember, async (id, answ
     if (answer === 'yes') m.chosenTee = 'Gold';
     const saved = await wixData.update('Members', m, SA);
     return _gtRow(saved, centralToday());
+});
+
+// ---- P1 item 9 (Sterling MGA board plan, Dec 5 2026): test sign-up messages with sample members ----
+// Two made-up sample members (never real ones): what Sign Up shows them (signupTestPreview in mga.web.js) and every message
+// the event has for players, as they would read it (each player's handicap notice filled with sample numbers). Read only:
+// the event's stored messages are read, never written; nothing is sent.
+const _SU_SAMPLE = [{ firstName: 'Sample', tee: 'White', rating: null, slope: null, index: 12.4, courseHandicap: 14, competition: 15, playsTo: 14, locked: false },
+    { firstName: 'Sample', tee: 'Gold', rating: null, slope: null, index: 18.9, courseHandicap: 21, competition: 22, playsTo: 21, locked: false }];
+export const boardSignupTest = webMethod(Permissions.SiteMember, async (eventId) => {
+    await admin('boardSignupTest');
+    const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
+    if (!ev || ev.organizationId !== ORG) throw new Error('Event not found.');
+    const pre = await signupTestPreview(ev._id, ORG);
+    let rows = await ALL(wixData.query('EventMessages').eq('eventId', ev._id)).catch(() => []);
+    let stored = true;
+    if (!rows.length) { stored = false; const info = await orgInfo(ORG); rows = suggestedMessages(ev, info); }
+    rows = rows.filter(m => m.status !== 'skipped').sort((a, b) => new Date(a.sendAt) - new Date(b.sendAt));
+    const messages = rows.map(m => ({ kind: m.kind, audience: m.audience || '', sendAt: m.sendAt || null, status: m.status || 'suggested', perPlayer: !!m.perPlayer,
+        subject: m.perPlayer ? fillPlayer(m.subject, _SU_SAMPLE[0]) : m.subject, text: m.perPlayer ? fillPlayer(m.text, _SU_SAMPLE[0]) : m.text,
+        sms: m.sms ? (m.perPlayer ? fillPlayer(m.sms, _SU_SAMPLE[0]) : m.sms) : null }));
+    return { event: pre.event, samples: pre.samples, messages, stored };
 });

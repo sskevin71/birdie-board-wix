@@ -214,3 +214,10 @@ export function chargeListMessage(ev, entries, o = {}) {
   const lines = [o.greeting || 'Hi,', '', `Charges for the ${ev.title} on ${longDate(ev.startDate)} — please bill these to each member's club account:`, '', ...(rows.length ? rows : ['Nothing to charge — every fee is marked charged.']), '', `${owes.length} players · $${total} total`, '', 'Thanks!', o.from || (o.orgTitle || 'Sterling Country Club MGA')];
   return { subject: `Charges: ${ev.title} — ${owes.length} players, $${total}`, text: lines.join('\n'), count: owes.length, total };
 }
+
+/** What the Sign Up screen says when a sign-up goes through (P1 item 9, Dec 5 2026: kept here so the board's sample preview
+ * shows the same words). full: waitlisted; waitPos: his place on the waitlist; tee: tee title; handicap: tournament handicap. */
+export function signupConfirmText({ full, waitPos, tee, handicap } = {}) {
+  return full ? `The field is full. You are #${waitPos} on the waitlist.`
+    : `You are signed up${tee ? ` from the ${tee} tees` : ''}${handicap != null ? ` — your tournament handicap is ${handicap}` : ''}.`;
+}

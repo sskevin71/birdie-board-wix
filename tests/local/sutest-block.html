@@ -1,0 +1,72 @@
+<style id="bbs-sutest-css">
+/* P1 item 9 (Sterling MGA board plan, Dec 5 2026): test sign-up messages with sample members */
+#app .su-note{padding:8px 12px;border-radius:10px;border-left:5px solid #C9A86A;background:#FBF8F1;color:#0B1F33;font-size:16px;margin:8px 0}
+#app .su-sec{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0}
+#app .su-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:6px 12px;background:none;border:0;font-size:16px;text-align:left;color:#0B1F33;cursor:pointer}
+#app .su-bar small{display:block;color:#5a6470;font-size:14px;font-weight:400}
+#app .su-in{padding:0 12px 12px}
+#app .su-mail{white-space:pre-wrap;font-size:16px;line-height:1.4;background:#F8F6EF;border:1px solid #e3ddcf;border-radius:8px;padding:10px;margin:6px 0;overflow-wrap:anywhere}
+#app .su-screen{border:2px solid #0B1F33;border-radius:10px;padding:8px 10px;margin:6px 0;background:#EEF6EF}
+#app .su-screen.wait{background:#FFF7E6}
+</style>
+<script id="bbs-sutest">
+(function(){
+/* Birdie Board Solutions - /board → Events → an event → Messages to players (Sterling MGA board plan P1 item 9, Dec 5 2026).
+   "🧪 Test sign-up messages" opens a screen for two made-up sample members (never real ones): what Sign Up shows them
+   (signed up, waitlisted, and the skins / Hole-in-One Club charge line) and every message the event has for players, as a
+   player reads it (the handicap notice filled with sample numbers). Backend boardSignupTest (read only). Nothing is saved,
+   charged or sent. */
+if (window.__bbsSutest) return; window.__bbsSutest = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var KN = { announce: 'Sign up is open', reminder: 'Still time to sign up', handicap: "Each player's handicap (email + text)", lastCall: 'Last call', custom: 'Your message' };
+function when(d){ if (!d) return ''; try { return new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); } catch(x){ return ''; } }
+var T = { d: null, open: 'screen', ev: null };
+/* 1. the button under the event's messages */
+function addBtn(){
+  try {
+    if (typeof S === 'undefined' || S.cur !== 'events' || !S.editing || !S.editing.id) return;
+    var box = document.getElementById('msgs'); if (!box || document.getElementById('suBtn')) return;
+    var row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '8px';
+    row.innerHTML = '<button type="button" class="btn alt" id="suBtn">🧪 Test sign-up messages (sample members)</button>';
+    box.appendChild(row);
+  } catch(x){}
+}
+try { new MutationObserver(addBtn).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
+setInterval(addBtn, 1000);
+/* 2. the screen */
+function sec(k, title, sub, body){
+  var on = T.open === k;
+  return '<div class="su-sec"><button type="button" class="su-bar" data-su="' + E(k) + '" aria-expanded="' + on + '"><span><b>' + E(title) + '</b>' + (sub ? '<small>' + E(sub) + '</small>' : '') + '</span><span aria-hidden="true">' + (on ? '▴' : '▾') + '</span></button>' + (on ? '<div class="su-in">' + body + '</div>' : '') + '</div>';
+}
+function draw(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'sutest') return;
+  var d = T.d;
+  var h = '<button type="button" class="btn alt" id="suBack">‹ Back to the event</button><h2>Test sign-up messages</h2>'
+    + '<div class="su-note"><b>Sample members, made up.</b> Nothing is saved, charged or sent. ' + E(d.event.title) + '.</div>';
+  h += sec('screen', 'What Sign Up shows', d.samples.map(function(s){ return s.name; }).join(' · '), d.samples.map(function(s){
+    return '<p style="margin:8px 0 2px"><b>' + E(s.name) + '</b> · ' + E(s.tee) + ' tees · sample handicap ' + E(s.handicap) + '</p>'
+      + '<div class="su-screen">' + E(s.entered) + (s.money ? '<br>' + E(s.money) : '') + '</div>'
+      + '<div class="su-screen wait">' + E(s.waitlist) + (s.moneyWait ? '<br>' + E(s.moneyWait) : '') + '</div>';
+  }).join('') + '<p class="muted">A sign-up sends no email today; this is what the member reads on the screen. The charge line shows when he ticks skins or the Hole-in-One Club (worked out as for a member with nothing paid yet).</p>');
+  if (!d.messages.length) h += '<div class="card"><p class="muted">This event has no messages for players yet (set a sign-up open date and deadline on the event).</p></div>';
+  d.messages.forEach(function(m, i){
+    h += sec('m' + i, KN[m.kind] || m.kind, [when(m.sendAt), m.audience, m.status].filter(Boolean).join(' · '),
+      '<div><b>Subject:</b> ' + E(m.subject) + '</div><div class="su-mail">' + E(m.text) + '</div>' + (m.sms ? '<div><b>Text message:</b></div><div class="su-mail">' + E(m.sms) + '</div>' : '')
+      + (m.perPlayer ? '<p class="muted">Filled in for ' + E(d.samples[0] ? d.samples[0].name : 'a sample member') + ' with sample numbers.</p>' : ''));
+  });
+  if (!d.stored) h += '<p class="muted">These are the suggested messages; the event\'s own list is made the first time its form is saved.</p>';
+  app.innerHTML = h;
+}
+R.sutest = async function(id){
+  T.ev = id || (S.editing && S.editing.id) || T.ev;
+  T.d = await call('boardSignupTest', T.ev); T.open = 'screen'; draw();
+};
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.id === 'suBtn') { go('sutest', S.editing.id); return; }
+  if (typeof S === 'undefined' || S.cur !== 'sutest') return;
+  if (t.id === 'suBack') { go('events', T.ev); return; }
+  var k = t.getAttribute('data-su'); if (k) { T.open = T.open === k ? null : k; draw(); }
+});
+})();
+</script>

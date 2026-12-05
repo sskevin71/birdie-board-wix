@@ -10,6 +10,7 @@ import { mediaManager as _bbsMedia } from 'wix-media-backend';
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
+import { signupConfirmText } from 'backend/messages';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate } from 'backend/clubList';
@@ -410,7 +411,7 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   await wixData.bulkInsert('Entries', rows, SA);
 let _cmNote = ''; try { _cmNote = await _cmAfterSignup(ev, member, full, extras, orgId); } catch (e) { _cmNote = ''; } // Kevin, Nov 28: skins + Hole-in-One Club charges
   const myTee = teeOf(member._id);
-  return { ok: true, clubMoney: _cmNote || null, waitlisted: !!full, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap, message: full ? `The field is full. You are #${waitCount + 1} on the waitlist.` : `You are signed up${myTee ? ` from the ${myTee.title} tees` : ''}${rows[0].tournamentHandicap != null ? ` — your tournament handicap is ${rows[0].tournamentHandicap}` : ''}.` };
+  return { ok: true, clubMoney: _cmNote || null, waitlisted: !!full, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap, message: signupConfirmText({ full: !!full, waitPos: waitCount + 1, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap }) };
 }
 
 /** A player changes his tee after signing up (until the handicap cutoff, unless the board locked his tee). */
@@ -2507,4 +2508,26 @@ export const mgaBusiness = webMethod(Permissions.SiteMember, async (orgId = DEFA
   const [budgets, shows, pnl] = await Promise.all([mb('budget'), mb('budget-show'), mb('pnl')]);
   const on = shownYears(shows);
   return { budgets: latestBudgets(budgets).filter(b => on[b.year]).sort((a, b) => b.year - a.year).map(b => memberBudget(b, pnl)) };
+});
+
+// ---- P1 item 9 (Sterling MGA board plan, Dec 5 2026): test sign-up messages with sample members (board only) ----
+// What a sign-up would show two made-up sample members (never real ones): the Sign Up confirmation, in the field and on the
+// waitlist, and the skins / Hole-in-One Club charge line (worked out as for a member with nothing paid yet). Nothing is
+// saved, charged or sent. /board shows it with the event's reminder messages (boardSignupTest).
+export const signupTestPreview = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => {
+  orgId = orgId || DEFAULT_ORG;
+  const caller = await requireMe(orgId);
+  if (!isAdmin(caller)) throw new Error('Board admins only.');
+  const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
+  if (!ev || ev.organizationId !== orgId) throw new Error('Event not found.');
+  const samples = [{ _id: 'sample-member-1', firstName: 'Sample', lastName: 'Golfer One', chosenTee: 'White', hcp: 14 }, { _id: 'sample-member-2', firstName: 'Sample', lastName: 'Golfer Two', chosenTee: 'Gold', hcp: 21 }];
+  const out = [];
+  for (const m of samples) {
+    let money = '', moneyWait = '';
+    try { const q = await _cmQuote(ev, m, true, true, orgId); if (q && q.text) { money = 'Charged: ' + q.text + '. ' + _CM_PAY + '.'; moneyWait = 'You are on the waitlist, so nothing is charged yet. Your skins and Hole-in-One Club choices are saved for when you get in.'; } } catch (e) { money = ''; }
+    out.push({ name: m.firstName + ' ' + m.lastName, tee: m.chosenTee, handicap: m.hcp,
+      entered: signupConfirmText({ full: false, tee: m.chosenTee, handicap: m.hcp }), waitlist: signupConfirmText({ full: true, waitPos: out.length + 1 }),
+      money, moneyWait });
+  }
+  return { event: { _id: ev._id, title: ev.title }, samples: out };
 });
