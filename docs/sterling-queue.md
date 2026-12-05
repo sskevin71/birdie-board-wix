@@ -12,7 +12,7 @@ How it works
 - Items under "Waiting on Kevin" are not built until Kevin says so.
 
 ## Open items
-- **S-002 · Dec 5 2026, 8:55 AM Central · REQUEST, ordered by Kevin (approved, build it) · NORMAL · Status: BUILDING (build agent run 2026-12-05 0931)** (Kevin, 9:13 AM Central: "Get to work now. Run."; build agent started by hand at 9:13 AM)
+- **S-002 · Dec 5 2026, 8:55 AM Central · REQUEST, ordered by Kevin (approved, build it) · NORMAL · Status: LIVE (commit d7e092e, published Dec 5 2026, 9:57 AM Central; build agent run 0931)** (Kevin, 9:13 AM Central: "Get to work now. Run."; build agent started by hand at 9:13 AM)
   - Who: Kevin Squyres (owner of Birdie Board Solutions; Tournament Chairman, Sterling MGA board).
   - What he said: give the Sterling MGA members one link of their own; it should open the Sterling MGA home page (the page the "MGA Home" tile opens, /members, not the board's Admin page /board), carry the Sterling MGA's name and logo instead of the Birdie Board Solutions logo, and when the person is not signed in, show a sign-in pop-up over that page.
   - Today: /members is the Sterling MGA page, but signed out it shows a plain "Member Log In" card (renderLogin in src/public/membersApp.js) under the site's Birdie Board Solutions header, and the Birdie Board Solutions mark sits at the foot of the app (block bbs-footlast). The club logo only appears after sign-in (getDashboard returns org.logoUrl). The home page's own Log In button also sends non-MGA clients to /members, so /members cannot simply turn Sterling for everyone.
