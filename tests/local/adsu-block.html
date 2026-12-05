@@ -1,0 +1,84 @@
+<style id="bbs-adsu-css">
+/* P1 item 5 (Sterling MGA board plan, Dec 5 2026): a board admin signs a member up on his behalf */
+#app .as-card{border:2px solid #0B1F33;border-radius:12px;background:#F8F6EF;padding:12px;margin:8px 0}
+#app .as-card h3{margin:0 0 6px;font-size:19px;color:#0B1F33}
+#app .as-slot{margin:8px 0}
+#app .as-slot label{display:block;font-weight:700;font-size:16px}
+#app .as-slot input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}
+#app .as-hits{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#app .as-pick{display:inline-flex;align-items:center;gap:6px;font-weight:700;margin-top:4px}
+#app .as-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#app .as-row .btn{min-height:44px}
+#app .as-res{margin-top:8px;font-size:16px}
+</style>
+<script id="bbs-adsu">
+(function(){
+/* Birdie Board Solutions - /board Field tab (Sterling MGA board meeting, Dec 3 2026; P1 item 5, board member Pete's request):
+   picking a member from "Add a member" now opens "Sign up <name>": the board signs him (and, for a two-man or three-man
+   event, his partners) up on his behalf through boardSignUpMember, with the same rules and checks as his own Sign Up
+   (sign-up open, not already in, partner handicap gap, field limit and waitlist, tee and tournament handicap, skins and
+   Hole-in-One Club lines). The old straight add (no checks) stays as a second button for the board's own corrections. */
+if (window.__bbsAdsu) return; window.__bbsAdsu = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var st = null, tmr = null;
+function evNow(){ try { return (S.events || []).filter(function(e){ return e._id === S.ev; })[0] || null; } catch(x){ return null; } }
+function nameOf(id){
+  var b = [].slice.call(document.querySelectorAll('#app [onclick]')).filter(function(x){ return (x.getAttribute('onclick') || '').indexOf("addMember('" + id + "')") >= 0; })[0];
+  return b ? b.textContent.replace(/^\+\s*/, '').replace(/\s*\(former\)$/, '').trim() : 'this member';
+}
+function box(){
+  var m = document.getElementById('mres'); if (!m) return null;
+  var c = document.getElementById('asCard');
+  if (!c) { c = document.createElement('div'); c.id = 'asCard'; c.className = 'as-card'; m.parentNode.insertBefore(c, m); }
+  return c;
+}
+function draw(){
+  var c = box(); if (!c || !st) return;
+  var ev = evNow(), n = Math.max(1, Number((ev && ev.teamSize) || 1));
+  var h = '<h3>Sign up ' + E(st.name) + '</h3><p class="muted" style="margin:0">' + E(ev ? ev.title : 'This event') + (n > 1 ? ' · ' + n + '-man teams' : '') + '. Same rules as his own Sign Up; he is signed up as if he had done it.</p>';
+  for (var i = 1; i < n; i++) {
+    var p = st.partners[i - 1];
+    h += '<div class="as-slot"><label for="asQ' + i + '">Partner ' + (n > 2 ? i + ' ' : '') + '(optional)</label>'
+      + (p ? '<div class="as-pick">' + E(p.name) + ' <button type="button" class="btn alt" data-as-x="' + i + '" aria-label="Take ' + E(p.name) + ' off">✕</button></div>'
+           : '<input id="asQ' + i + '" data-as-q="' + i + '" placeholder="Type a last name" autocomplete="off"><div class="as-hits" id="asH' + i + '"></div>') + '</div>';
+  }
+  h += '<div class="as-row"><button type="button" class="btn" id="asGo">Sign up ' + E(st.name.split(',')[0]) + (st.partners.filter(Boolean).length ? ' + ' + st.partners.filter(Boolean).length : '') + '</button>'
+    + '<button type="button" class="btn alt" id="asRaw">Add to the field without the sign-up checks</button><button type="button" class="btn alt" id="asNo">Cancel</button></div><div class="as-res" id="asRes" role="status"></div>';
+  c.innerHTML = h;
+}
+window.addMember = async function(id){ st = { id: id, name: nameOf(id), partners: [] }; draw(); var c = document.getElementById('asCard'); if (c) try { c.scrollIntoView({ block: 'nearest' }); } catch(x){} };
+try { addMember = window.addMember; } catch(x){}
+document.addEventListener('input', function(e){
+  var t = e.target; if (!t || !t.getAttribute || !t.getAttribute('data-as-q')) return;
+  var i = t.getAttribute('data-as-q'), q = t.value.trim();
+  clearTimeout(tmr); tmr = setTimeout(async function(){
+    var out = document.getElementById('asH' + i); if (!out) return;
+    if (q.length < 2) { out.innerHTML = ''; return; }
+    var r = await call('boardMemberSearch', q).catch(function(){ return []; });
+    var taken = [st.id].concat(st.partners.filter(Boolean).map(function(p){ return p.id; }));
+    out.innerHTML = (r || []).filter(function(m){ return taken.indexOf(m._id) < 0 && m.active !== false; }).slice(0, 6).map(function(m){ return '<button type="button" class="btn alt" data-as-p="' + i + '" data-id="' + E(m._id) + '" data-n="' + E(m.name) + '">' + E(m.name) + '</button>'; }).join('') || '<span class="muted">No active member by that name.</span>';
+  }, 250);
+});
+document.addEventListener('click', async function(e){
+  var t = e.target && e.target.closest && e.target.closest('#asCard button'); if (!t || !st) return;
+  e.preventDefault();
+  if (t.hasAttribute('data-as-p')) { st.partners[Number(t.getAttribute('data-as-p')) - 1] = { id: t.getAttribute('data-id'), name: t.getAttribute('data-n') }; draw(); return; }
+  if (t.hasAttribute('data-as-x')) { st.partners[Number(t.getAttribute('data-as-x')) - 1] = null; draw(); return; }
+  if (t.id === 'asNo') { st = null; var c = document.getElementById('asCard'); if (c) c.remove(); return; }
+  var res = document.getElementById('asRes');
+  if (t.id === 'asRaw') {
+    try { await call('boardAddEntry', S.ev, st.id, null, null); st = null; await go('field'); if (typeof msg === 'function') msg('Added to the field (no sign-up checks).'); }
+    catch (x) { if (res) res.innerHTML = '<span class="bad">Not added: ' + E((x && x.message) || x) + '</span>'; }
+    return;
+  }
+  if (t.id === 'asGo') {
+    t.disabled = true; if (res) res.textContent = 'Signing up…';
+    try {
+      var r = await call('boardSignUpMember', S.ev, st.id, st.partners.filter(Boolean).map(function(p){ return p.id; }));
+      if (r && r.ok) { st = null; await go('field'); if (typeof msg === 'function') msg(r.message || 'Signed up.'); }
+      else { t.disabled = false; if (res) res.innerHTML = '<span class="bad">Not signed up: ' + E((r && r.message) || 'the sign-up rules stopped it.') + '</span>'; }
+    } catch (x) { t.disabled = false; if (res) res.innerHTML = '<span class="bad">Not signed up: ' + E((x && x.message) || x) + '</span>'; }
+  }
+}, true);
+})();
+</script>

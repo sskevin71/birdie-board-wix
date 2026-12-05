@@ -8,7 +8,7 @@ import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible } from 'backend/clubList';
 import { applyAllowance } from 'backend/handicaps';
-import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet } from 'backend/mga.web';
+import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
 import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
@@ -45,7 +45,7 @@ const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 
 const AREA_OF = {
     view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
-    field: 'boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
+    field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
     handicaps: 'boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
@@ -202,7 +202,7 @@ export const boardAddEntry = webMethod(Permissions.SiteMember, async (eventId, m
     return (async () => {
         const ev = await wixData.get('Events', eventId, SA);
         const m = memberId ? await wixData.get('Members', memberId, SA) : null;
-        const h = m ? (await wixData.query('Handicaps').eq('memberId', m._id).find(SA)).items[0] : null;
+        const h = m ? (await wixData.query('Handicaps').eq('memberId', m._id).descending('asOf').limit(1).find(SA)).items[0] : null;
         const row = {
             organizationId: ORG,
             eventId,
@@ -215,12 +215,28 @@ export const boardAddEntry = webMethod(Permissions.SiteMember, async (eventId, m
             status: 'entered',
             feeOwed: ev.entryFee || 0,
             feeCharged: false,
-            tournamentHandicap: h ? (h.competitionHandicap != null ? h.competitionHandicap : null) : null,
+            // P1 item 2 (Dec 5 2026): was the Competition Handicap itself; now the Tournament Handicap (the lower of his
+            // Course Handicap and Competition Handicap, plus any adjustment) on his own tee at the home course.
+            tournamentHandicap: null,
             addedByBoard: true,
         };
+        if (m && h) {
+            const allTees = await ALL(wixData.query('Tees').eq('courseId', 'sterling'));
+            const base = baseTee(allTees, m.chosenTee, 'sterling');
+            const n = base ? handicapOnTee(h.index ?? null, h.competitionHandicap ?? null, h.adjustment || 0, base, base) : null;
+            row.tournamentHandicap = n ? n.play : (h.competitionHandicap ?? null);
+            if (n && base) { row.teeChoice = base.title; row.courseHandicapUsed = n.ch; }
+        }
         withDefaultHandicap(row, h ? h.index ?? null : null);
         return wixData.insert('Entries', row, SA);
     })();
+});
+
+/* P1 item 5 (Sterling MGA board plan, Dec 5 2026): a board admin signs a member (or a two-man / three-man team) up on the
+   member's behalf, with the same rules and checks as the member's own Sign Up (mga.web.js signUpForMember). */
+export const boardSignUpMember = webMethod(Permissions.SiteMember, async (eventId, memberId, partnerIds) => {
+    const me = await admin('boardSignUpMember');
+    return signUpForMember(eventId, memberId, Array.isArray(partnerIds) ? partnerIds.filter(Boolean) : [], me.organizationId || ORG, null, {});
 });
 
 export const boardRemoveEntry = webMethod(Permissions.SiteMember, async (entryId) => { await admin('boardRemoveEntry'); return (async () => { const e = await wixData.get('Entries', entryId, SA);

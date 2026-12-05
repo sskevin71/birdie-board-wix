@@ -330,6 +330,26 @@ async function playerTournamentHandicap(memberId, ev, hmap, homeTee) {
 
 export const signUp = webMethod(Permissions.SiteMember, async (eventId, partnerIds = [], orgId = DEFAULT_ORG, teeTitle = null, extras = {}) => { await _vaBlock();
   const member = await requireMe(orgId);
+  return _signUpCore(member, eventId, partnerIds, orgId, teeTitle, extras, null);
+});
+
+/* P1 item 5 (Sterling MGA board plan, Dec 5 2026; board member Pete's request): a board admin signs a member (and his
+   partners) up on the member's behalf, with the same rules and checks as the member's own Sign Up (_signUpCore).
+   Called from board.web.js boardSignUpMember (which checks the board's "field" area); checks here too that the caller
+   is a board admin of this organization, and View As cannot save. */
+export const signUpForMember = webMethod(Permissions.SiteMember, async (eventId, memberId, partnerIds = [], orgId = DEFAULT_ORG, teeTitle = null, extras = {}) => { await _vaBlock();
+  orgId = orgId || DEFAULT_ORG;
+  const caller = await requireMe(orgId);
+  if (!isAdmin(caller)) throw new Error('Board admins only.');
+  const member = await wixData.get('Members', String(memberId || ''), SA).catch(() => null);
+  if (!member || member.organizationId !== orgId) return { ok: false, message: 'That member was not found on this roster.' };
+  if (member.active === false) return { ok: false, message: lastFirst(member) + ' is not an active member.' };
+  const r = await _signUpCore(member, eventId, partnerIds, orgId, teeTitle, extras || {}, fullName(caller) || 'a board member');
+  if (r && r.ok) r.message = r.waitlisted ? r.message.replace(/^The field is full\. You are/, 'The field is full. ' + fullName(member) + ' is') : r.message.replace(/^You are signed up/, fullName(member) + ' is signed up');
+  return r;
+});
+
+async function _signUpCore(member, eventId, partnerIds, orgId, teeTitle, extras, byBoard) {
   const ev = await wixData.get('Events', eventId, SA);
   const now = new Date();
   const existing = await wixData.query('Entries').eq('eventId', eventId).eq('memberId', member._id).hasSome('status', ['entered', 'waitlist']).find(SA);
@@ -374,6 +394,7 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
       tournamentHandicap: await playerTournamentHandicap(id, ev, hmap, teeOf(id)), teeChoice: teeOf(id) ? teeOf(id).title : null,
       courseHandicapUsed: teeOf(id) && hmap.get(id) ? courseHandicap(hmap.get(id).index, teeOf(id)) : null, isCaptain: id === member._id,
       skins: id === member._id && !!(extras && extras.skins) && (!!skinsInfo(ev, null).skins || _cmSkinsOffered(ev)), // Kevin, Nov 28: skins tick box on every tournament
+      ...(byBoard ? { addedByBoard: true, addedFrom: 'signed up by ' + byBoard + ' (board)' } : {}),
     });
     const last = rows[rows.length - 1]; // no GHIN handicap on file: default 36 until the board accepts or changes it
     if (last.tournamentHandicap == null && !hmap.get(id)) { last.tournamentHandicap = 36; last.handicapSource = 'default 36'; }
@@ -388,7 +409,7 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
 let _cmNote = ''; try { _cmNote = await _cmAfterSignup(ev, member, full, extras, orgId); } catch (e) { _cmNote = ''; } // Kevin, Nov 28: skins + Hole-in-One Club charges
   const myTee = teeOf(member._id);
   return { ok: true, clubMoney: _cmNote || null, waitlisted: !!full, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap, message: full ? `The field is full. You are #${waitCount + 1} on the waitlist.` : `You are signed up${myTee ? ` from the ${myTee.title} tees` : ''}${rows[0].tournamentHandicap != null ? ` — your tournament handicap is ${rows[0].tournamentHandicap}` : ''}.` };
-});
+}
 
 /** A player changes his tee after signing up (until the handicap cutoff, unless the board locked his tee). */
 export const changeMyTee = webMethod(Permissions.SiteMember, async (eventId, teeTitle, orgId = DEFAULT_ORG) => { await _vaBlock();
