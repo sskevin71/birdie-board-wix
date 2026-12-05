@@ -1,9 +1,9 @@
 // Birdie Board Solutions — the board's Find bar (pure functions, no Wix imports, so Node can test them).
 // "Turkey Trot results last 3 years", "current handicaps", "handicap for Smith", "flights and pairings", "who hasn't paid" …
 
-// Events renamed over the years still match (the November event was "The Gobbler" before it was the "Turkey Trot").
+// Events renamed over the years still match (the November event was "The Gobbler", then the "Turkey Trot", and from 2027 the "Veterans Classic").
 const SAME_EVENT = [
-  ['turkey trot', 'gobbler', 'thanksgiving', 'turkey'],
+  ['veterans classic', 'veterans', 'turkey trot', 'gobbler', 'thanksgiving', 'turkey'],
   ['rust buster', 'rust bust', 'rustbuster'],
   ['st patrick', 'saint patrick', 'st pats', 'st pat', 'saint pat', 'shamrock'],
   ['masters'],
