@@ -21,7 +21,7 @@ for (const w of [390, 1280]) {
   ok(s.st === '⛳ Handicap12.4|📊 My season14th of 120|🏁 Last eventT3', w + ' home: three stat tiles with their numbers (' + s.st + ')');
   ok(s.bars === 'tee,ann,ev,ev,ev,club' && s.badges === "Tee 4A · 8:30 AM||You're in|Sign Up|Sign Up Opens Soon|" + s.badges.split('|').pop(), w + ' home: one bar per tee time, announcement, event and club event, with badges (' + s.badges + ')');
   ok(s.open === '' && s.exp === 0 && s.h3 === 0, w + ' home: every card is shut to start');
-  ok(phone ? (s.cols === 3 && s.tiles === 9 && s.more && !s.less) : (s.cols === 6 && s.tiles === 16 && !s.more && !s.less), w + ' home: ' + (phone ? 'icon grid 3 across, first 8 tiles and More' : 'icon grid 6 across, all 16 tiles') + ' (' + s.tiles + ' tiles, ' + s.cols + ' across)');
+  ok(phone ? (s.cols === 3 && s.tiles === 9 && s.more && !s.less) : (s.cols === 8 && s.tiles === 16 && !s.more && !s.less), w + ' home: ' + (phone ? 'icon grid 3 across, first 8 tiles and More' : 'icon grid 8 across (wide desktop, bbs-wide), all 16 tiles') + ' (' + s.tiles + ' tiles, ' + s.cols + ' across)');
   ok(s.chat, w + ' home: Message the board is a tile and shows 2 new');
   ok(!s.small && !s.low && !s.cut, w + ' home: 16 px text, 44 px taps, no tile label cut off' + (s.cut ? ' (' + s.cut + ')' : ''));
   ok(s.h <= vh * (phone ? 1.65 : 1.6) && s.side, w + ' home: ' + (s.h / vh).toFixed(1) + ' screens, no sideways scroll (was ' + (phone ? '6.4' : '5.5') + ')');

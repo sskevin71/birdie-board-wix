@@ -1,0 +1,18 @@
+<style id="bbs-wide-css">
+/* Dec 5 2026 (Kevin): on a laptop or desktop the members portal uses the screen instead of an 860 px strip.
+   Only from 1100 px wide; phones and tablets are unchanged. */
+@media (min-width:1100px){
+body main#app{max-width:1240px;padding-left:24px;padding-right:24px}
+body #bbsEv27Bar{max-width:1240px;padding-left:24px;padding-right:24px}
+/* Every home: the icon tiles go across the screen (two rows instead of three or more). */
+body #app.h1-on > .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+body #app.h1-on .bbs-crest-hero{max-width:none}
+/* Sterling MGA home: news beside upcoming events, handicap beside season. */
+body #app.sh-on #shHome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:stretch}
+body #app.sh-on #shHome > *{grid-column:1 / -1}
+body #app.sh-on #shHome > #shWelcome,body #app.sh-on #shHome > #shUpcoming{grid-column:auto;margin-bottom:12px}
+body #app.sh-on #shHome:not(:has(> #shWelcome)) > #shUpcoming,body #app.sh-on #shHome:not(:has(> #shUpcoming)) > #shWelcome{grid-column:1 / -1}
+body #app.sh-on #shHome .sh-two{gap:0 16px}
+body #app.sh-on #shHome .sh-two > .card{margin-bottom:12px}
+}
+</style>

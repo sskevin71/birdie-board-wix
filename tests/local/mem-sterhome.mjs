@@ -31,7 +31,7 @@ for (const w of [390, 1280]) {
     const app = document.getElementById('app'); const T = app.innerText;
     const shown = (re) => [...app.querySelectorAll('button, a, .card, div')].filter(x => vis(x) && re.test((x.innerText || '').trim()) && !x.closest('#shMenu')).length;
     const tiles = [...app.querySelectorAll('.grid > button')].map(b => b.getAttribute('onclick') || '');
-    return { order: [top('#shAll27'), top('#shWelcome'), top('#shUpcoming'), top('#shHcp')], hcpL: left('#shHcp'), seaL: left('#shSeason'), seaT: top('#shSeason'), hcpT: top('#shHcp'),
+    return { order: [top('#shAll27'), top('#shWelcome'), top('#shUpcoming'), top('#shHcp')], hcpL: left('#shHcp'), welL: left('#shWelcome'), upL: left('#shUpcoming'), seaL: left('#shSeason'), seaT: top('#shSeason'), hcpT: top('#shHcp'),
       news: document.querySelectorAll('#shWelcome .sh-news').length, newsOpen: [...document.querySelectorAll('#shWelcome .sh-news p')].every(vis), readMore: !!document.querySelector('#shWelcome [data-sh-more]'),
       events: document.querySelectorAll('#shUpcoming .sh-ev').length, sign: !!document.querySelector('#shUpcoming [data-sh-sign="ev2"]'), youreIn: /You're in · Starting hole 4A/.test(document.getElementById('shUpcoming').innerText),
       nums: [...document.querySelectorAll('#shHcp .sh-nums b')].map(b => b.textContent), hcsub: (document.querySelector('#shHcp .sh-hcsub') || {}).textContent || '', scoresBtn: vis(document.getElementById('shScoresBtn')),
@@ -40,7 +40,7 @@ for (const w of [390, 1280]) {
       tiles, side: document.documentElement.scrollWidth <= innerWidth, menuBtn: vis(document.getElementById('shMenuBtn')), ev27bar: vis(document.getElementById('bbsEv27Bar')) };
   }, vis);
   const o = s.order;
-  ok(o.every(x => x >= 0) && o[0] < o[1] && o[1] < o[2] && o[2] < o[3], w + ' order: All 2027 events, Welcome, Upcoming Event, My Handicap (' + JSON.stringify(o) + ')');
+  ok(o.every(x => x >= 0) && o[0] < o[1] && (w >= 1100 ? (o[1] === o[2] && s.upL > s.welL) : o[1] < o[2]) && o[2] < o[3], w + ' order: All 2027 events, Welcome, Upcoming Event' + (w >= 1100 ? ' (beside Welcome on a wide screen, bbs-wide)' : '') + ', My Handicap (' + JSON.stringify(o) + ')');
   ok(w < 760 ? s.seaT > s.hcpT : (s.seaL > s.hcpL && Math.abs(s.seaT - s.hcpT) < 4), w + ' My Season ' + (w < 760 ? 'under' : 'beside') + ' My Handicap');
   ok(s.news === 3 && s.newsOpen && s.readMore, w + ' Welcome: 3 news items open, long text has Read more');
   ok(s.events === 2 && s.sign && s.youreIn, w + ' Upcoming: two events in the same week, Sign Up on one, You\'re in with the hole on the other');
