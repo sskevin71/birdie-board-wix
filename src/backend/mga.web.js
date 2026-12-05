@@ -694,13 +694,32 @@ export const directory = webMethod(Permissions.SiteMember, async (search = '', o
 export const myAccount = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
   const m = await requireMe(orgId);
   const { _id, firstName, lastName, ghin, nickname, title, address, city, state, zip, phone, email, cell, carrier, shirtSize, spouse, preferences } = m;
-  return { _id, firstName, lastName, ghin, nickname, title, address, city, state, zip, phone, email, cell, carrier, shirtSize, spouse, preferences };
+  return { _id, firstName, lastName, ghin, nickname, title, address, city, state, zip, phone, email, cell, carrier, shirtSize, spouse, preferences, birthdate: _bdStr(m.birthdate), defaultTee: m.chosenTee || 'White' };
 });
+
+/* P1 item 6 (Sterling MGA board plan, Dec 5 2026): Birthday on My Account. Kept as 'YYYY-MM-DD' on the member's own
+   row (field birthdate, type Date); only he and the board see it, never other members. */
+function _bdStr(v) {
+  if (!v) return '';
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
+  const d = new Date(v); if (isNaN(d)) return '';
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+function _bdCheck(v) {
+  if (v === '' || v === null || v === undefined) return { ok: true, value: null };
+  const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return { ok: false };
+  const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+  const now = new Date().getUTCFullYear();
+  if (dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d || y < now - 110 || y > now - 10) return { ok: false };
+  return { ok: true, value: m[0] };
+}
 
 export const updateMyAccount = webMethod(Permissions.SiteMember, async (changes, orgId = DEFAULT_ORG) => { await _vaBlock();
   const m = await requireMe(orgId);
   const allowed = ['firstName', 'nickname', 'title', 'address', 'city', 'state', 'zip', 'phone', 'email', 'cell', 'carrier', 'shirtSize', 'spouse', 'preferences'];
   for (const k of allowed) if (k in changes) m[k] = changes[k]; // last name and GHIN stay read-only
+  if (changes && 'birthdate' in changes) { const b = _bdCheck(changes.birthdate); if (!b.ok) return { ok: false, message: 'Please check your birthday (month, day and year).' }; m.birthdate = b.value; }
   await wixData.update('Members', m, SA);
   return { ok: true };
 });

@@ -56,7 +56,7 @@ for (const w of [390, 1280]) {
     return { bars: [...document.querySelectorAll('.m1-acct > .m1-sec')].map(b => b.textContent.replace(/\s+/g, ' ') + (b.getAttribute('aria-expanded') === 'true' ? '*' : '')).join('|'), vis: [...document.querySelectorAll('.m1-acct input')].filter(vis).map(i => i.id).join(','), n: document.querySelectorAll('.m1-acct input').length, save: vis([...document.querySelectorAll('.m1-acct > button.big')].pop()) }; });
   s = await aq();
   ok(/^Name & contact\*\|Address & shirt size\|Directory privacy5 of 6 on\|Email me2 of 3 on$/.test(s.bars), w + ' account: four bars, the first open, counts on the tick-box bars (' + s.bars + ')');
-  ok(s.vis === 'a_firstName,a_nickname,a_email,a_cell,a_carrier,a_phone' && s.n === 20 && s.save, w + ' account: six fields showing, all 20 still on the page, Save in view');
+  ok(s.vis === 'a_firstName,a_nickname,a_email,a_cell,a_carrier,a_phone' && s.n === 22 && s.save, w + ' account: six fields showing, all 22 still on the page (20 + the Birthday day and year, Dec 5), Save in view');
   await fits(1.45, phone ? '2.5' : '2.6', 'my account');
   await page.fill('#a_nickname', 'Sammy'); await page.click('.m1-acct > .m1-sec >> nth=2'); await page.waitForTimeout(200); s = await aq();
   ok(s.vis === 'pv_spouse,pv_address,pv_street,pv_phone,pv_cell,pv_email', w + ' account: tapping Directory privacy shows its six tick boxes and shuts the first group');
