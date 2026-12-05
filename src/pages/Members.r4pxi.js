@@ -27,6 +27,8 @@ async function brandPage(club) {
   for (const sel of ['Header', '#header', '#header1', '#SITE_HEADER', '#siteHeader']) {
     try { const els = $w(sel); if (els && typeof els.hide === 'function') els.hide(); if (els && typeof els.collapse === 'function') els.collapse(); } catch (e) { }
   }
+  // The header's Birdie Board Solutions logo picture (the site check saw it at the top of the club link on Dec 5): hide that image wherever it sits.
+  try { $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.hide(); } catch (e) { } }); } catch (e) { }
 }
 
 const ALLOWED = ['electionInfo', 'electionNominateMembers', 'electionRespondNomination', 'electionCastVote', 'myTeeTimes', 'myLinks', 'getDashboard', 'listSignups', 'partnerOptions', 'openPartnerOptions', 'signUp', 'cancelSignup', 'changeMyTee', 'setMySkins', 'chatSend', 'chatMine', 'chatUnread', 'resultSeasons', 'whosPlaying', 'seasonResults', 'eventResults',
