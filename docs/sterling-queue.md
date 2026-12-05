@@ -12,7 +12,7 @@ How it works
 - Items under "Waiting on Kevin" are not built until Kevin says so.
 
 ## Open items
-- **S-002 · Dec 5 2026, 8:55 AM Central · REQUEST, ordered by Kevin (approved, build it) · NORMAL · Status: OPEN**
+- **S-002 · Dec 5 2026, 8:55 AM Central · REQUEST, ordered by Kevin (approved, build it) · NORMAL · Status: OPEN** (Kevin, 9:13 AM Central: "Get to work now. Run."; build agent started by hand at 9:13 AM)
   - Who: Kevin Squyres (owner of Birdie Board Solutions; Tournament Chairman, Sterling MGA board).
   - What he said: give the Sterling MGA members one link of their own; it should open the Sterling MGA home page (the page the "MGA Home" tile opens, /members, not the board's Admin page /board), carry the Sterling MGA's name and logo instead of the Birdie Board Solutions logo, and when the person is not signed in, show a sign-in pop-up over that page.
   - Today: /members is the Sterling MGA page, but signed out it shows a plain "Member Log In" card (renderLogin in src/public/membersApp.js) under the site's Birdie Board Solutions header, and the Birdie Board Solutions mark sits at the foot of the app (block bbs-footlast). The club logo only appears after sign-in (getDashboard returns org.logoUrl). The home page's own Log In button also sends non-MGA clients to /members, so /members cannot simply turn Sterling for everyone.
@@ -26,7 +26,7 @@ How it works
   - Test: a new tests/local/mem-clubland.mjs on the members harness (mem-mocks.js): signed out with club → pop-up visible, logo img is the club logo, no img with alt "Birdie Board Solutions"; signed in Sterling → club header, no pop-up; no club, signed out → today's login card; prefill still fills both fields. Then the "Site check" workflow on preview and live.
 
 ## Waiting on Kevin
-- S-002 follow-up (IDEA): a short address of the club's own, such as a Sterling MGA domain name, pointing at the link in S-002. It costs money and is set in Wix site settings, so only Kevin can choose it. Recommendation: hand out the S-002 link first; buy a domain only if members find the long address awkward.
+- S-002 follow-up (IDEA): a short address of the club's own, such as a Sterling MGA domain name, pointing at the link in S-002. It costs money and is set in Wix site settings, so only Kevin can choose it. Recommendation: hand out the S-002 link first; buy a domain only if members find the long address awkward. Kevin, Dec 5, 9:13 AM Central: long address for now, no domain. If one is bought later, forward it at the domain company (no masking) to the S-002 link; nothing on the site changes.
 
 ## Closed
 (none yet)
