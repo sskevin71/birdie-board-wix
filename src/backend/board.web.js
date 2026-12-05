@@ -6,7 +6,8 @@ import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet } from 'backend/owner';
-import { usesClubList, rosterMatcher, typeEligible } from 'backend/clubList';
+import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
+import { rosterCheck } from 'backend/rosterCheck';
 import { applyAllowance } from 'backend/handicaps';
 import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
@@ -47,7 +48,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardSignupTest boardHandicapsLoaded boardCtp',
+    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
@@ -4130,6 +4131,16 @@ export const boardClubList = webMethod(Permissions.SiteMember, async () => {
     return { rows: await _clAll(), canEdit: canDo(m, 'events') && !_VA_ROWS.has(m) };
 });
 /** Adds names ({ add: [{ firstName, lastName, index }] }) or changes one row ({ row: { _id, firstName, lastName, index, active } }). */
+/** P4 item 19 (Sterling MGA board plan, Dec 5 2026): board-only roster check. The active Sterling MGA roster against the
+ *  club's member list: not on the club's list, a name that differs, a club type that cannot join, a club status that is
+ *  not active, no GHIN number. Read only: no member row is changed; the board decides each one. */
+export const boardRosterCheck = webMethod(Permissions.SiteMember, async () => {
+    await admin('boardRosterCheck');
+    if (!usesClubList(ORG)) throw new Error('The roster check is for Sterling groups only.');
+    const [roster, club] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', ORG)), ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG))]);
+    const r = rosterCheck(roster, club, { sameName: _clSameName, lastKey: _clLastKey, typeEligible });
+    return { ...r, at: new Date() };
+});
 export const boardClubListSave = webMethod(Permissions.SiteMember, async (data) => {
     const m = await admin('boardClubListSave'); _vaNoWrite(m);
     if (!usesClubList(ORG)) throw new Error('The club member list is for Sterling groups only.');

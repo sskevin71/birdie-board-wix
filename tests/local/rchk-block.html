@@ -1,0 +1,48 @@
+<style id="bbs-rchk-css">
+/* P4 item 19 (Sterling MGA board plan, Dec 5 2026): board-only roster check. */
+#app .rc-g{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0}
+#app .rc-g>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:16px;cursor:pointer}
+#app .rc-g>summary b{font-weight:800}
+#app .rc-list{max-height:40vh;overflow:auto;padding:0 12px 8px}
+#app .rc-r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #eee;font-size:16px}
+#app .rc-r:first-child{border-top:0}
+#app .rc-r small{color:#5a6470;font-size:15px;text-align:right}
+#app .rc-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#app .rc-btns .btn{min-height:44px}
+</style>
+<script id="bbs-rchk">
+(function(){
+/* Birdie Board Solutions - /board (Sterling MGA board plan P4 item 19, Dec 5 2026). Roster check, board only: the active
+   Sterling MGA roster against the club's member list (backend boardRosterCheck, read only). Five bars, one open at a
+   time: not on the club's list, club type that cannot join the MGA, club status not active, name differs from the
+   club's list, no GHIN number. Nothing is changed: the board decides each name. Opened from the ☰ menu at the top ("🔎 Roster check"), screen go('rostercheck'). GHIN names are not on file until the GHIN pull is
+   connected, so names are compared with the club's list only. Adds only. */
+if (window.__bbsRchk) return; window.__bbsRchk = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var G = [
+  ['notOnList', 'Not on the club\'s list', function(r){ return ''; }],
+  ['cannotJoin', 'Club type cannot join the MGA', function(r){ return r.clubType; }],
+  ['notActive', 'Club status not active', function(r){ return r.clubStatus; }],
+  ['nameDiffers', 'Name differs from the club\'s list', function(r){ return 'club: ' + r.clubName + (r.how === 'same email' ? ' (same email)' : ''); }],
+  ['noGhin', 'No GHIN number on his row', function(r){ return ''; }]
+];
+R.rostercheck = async function(){
+  var d = await call('boardRosterCheck'); if (S.cur !== 'rostercheck') return;
+  var app = document.getElementById('app');
+  app.innerHTML = '<h2>Roster check</h2><p class="muted">' + d.members + ' active MGA members · ' + d.clubRows + ' names on the club\'s list. Nothing here changes a member row: the board decides each name. GHIN names are not on file yet, so names are checked against the club\'s list.</p>'
+    + (d.clubRows ? '' : '<div class="msg err">The club\'s list is not loaded: load it on Sterling member list first.</div>')
+    + G.map(function(g){ var L = d[g[0]] || []; return '<details class="rc-g" data-rc="' + g[0] + '"><summary><span>' + E(g[1]) + '</span><b>' + L.length + '</b></summary><div class="rc-list">'
+      + (L.length ? L.map(function(r){ var x = g[2](r); return '<div class="rc-r"><span>' + E(r.name) + '</span>' + (x ? '<small>' + E(x) + '</small>' : '') + '</div>'; }).join('') : '<p class="muted">None.</p>') + '</div></details>'; }).join('')
+    + '<div class="rc-btns"><button type="button" class="btn alt" id="rcBack">Back to Sterling member list</button></div>';
+};
+document.addEventListener('toggle', function(e){ var t = e.target; if (!t || !t.classList || !t.classList.contains('rc-g') || !t.open) return; document.querySelectorAll('#app details.rc-g[open]').forEach(function(o){ if (o !== t) o.open = false; }); }, true);
+document.addEventListener('click', function(e){ if (typeof S === 'undefined') return; var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.id === 'rcBack' && S.cur === 'rostercheck') go('clublist');
+  });
+/* In the ☰ menu (bbs-clubhead) beside My Event Center: no screen gets taller. */
+setInterval(function(){ try { var m = document.getElementById('chMenu'); if (!m || m.querySelector('[data-rc-m]')) return;
+  var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = 'bb-noic'; b.setAttribute('data-rc-m', '1'); b.textContent = '🔎 Roster check'; m.appendChild(b); } catch(x){} }, 600);
+document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('[data-rc-m]') : null; if (!t) return; e.preventDefault();
+  var m = document.getElementById('chMenu'), mb = document.getElementById('chMenuBtn'); if (m) m.hidden = true; if (mb) mb.setAttribute('aria-expanded', 'false'); document.body.classList.remove('ch-menu'); go('rostercheck'); });
+})();
+</script>
