@@ -12,7 +12,7 @@ import wixData from 'wix-data';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate } from 'backend/clubList';
-import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore } from 'backend/handicaps';
+import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore, handicapOnTee } from 'backend/handicaps';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { buildSheet } from 'backend/tournamentSheet';
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign } from 'backend/messageCenter';
@@ -174,10 +174,14 @@ export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEF
   const h = hmap.get(member._id);
   const index = h ? h.index : null;
   const linkFor = await courseLinks(org);
+  // P1 item 2 (Dec 5 2026): every number on one tee. `mine` is the member's own tee at the home course (baseTee:
+  // his chosen tee, else White), never a same-named tee at another course; `comp` is the Competition Handicap on that tee.
+  const hcBase = baseTee(allTees, member.chosenTee, org && org.homeCourse);
   const handicapCard = {
     index, asOf: h ? h.asOf : null,
     competition: h ? h.competitionHandicap : null,
-    tees: allTees.map(t => { const ch = courseHandicap(index, t); return { course: t.courseName, tee: t.title, color: t.color, ch, play: tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? (h.adjustment || 0) : 0, t, baseTee(allTees, member.chosenTee, org && org.homeCourse)), mine: !!(member.chosenTee && String(member.chosenTee).toLowerCase() === String(t.title).toLowerCase()) } }),
+    baseTee: hcBase ? hcBase.title : null, homeCourse: hcBase ? (hcBase.courseName || null) : null,
+    tees: allTees.map(t => { const n = handicapOnTee(index, h ? h.competitionHandicap : null, h ? (h.adjustment || 0) : 0, t, hcBase); return { course: t.courseName, tee: t.title, color: t.color, ch: n.ch, comp: n.comp, play: n.play, mine: hcBase ? t._id === hcBase._id : !!(member.chosenTee && String(member.chosenTee).toLowerCase() === String(t.title).toLowerCase()) } }),
   };
   const entryByEvent = new Map(myEntries.map(e => [e.eventId, e]));
   const nextEvents = events.filter(e => e.status !== 'draft').slice(0, 3).map(e => ({
@@ -622,10 +626,13 @@ export const handicapList = webMethod(Permissions.SiteMember, async (search = ''
   return members.filter(m => !q || `${m.firstName} ${m.lastName} ${m.nickname || ''}`.toLowerCase().includes(q)).map(m => {
     const h = hmap.get(m._id);
     const idx = h ? h.index : null;
-    const ch = home ? courseHandicap(idx, home) : null;
+    // P1 item 2 (Dec 5 2026): Competition and Tournament both on the White tee, so Tournament is never above Competition
+    // (before, Competition was shown on the tee it was earned on). competitionOwnTee keeps the number as earned.
+    const n = handicapOnTee(idx, h ? h.competitionHandicap : null, h ? h.adjustment : 0, home, baseTee(allTees, m.chosenTee, home && home.courseId));
     return {
-      memberId: m._id, name: lastFirst(m), index: idx, asOf: h ? h.asOf : null, competition: h ? h.competitionHandicap : null,
-      tournament: tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? h.adjustment : 0, home, baseTee(allTees, m.chosenTee, home && home.courseId)),
+      memberId: m._id, name: lastFirst(m), index: idx, asOf: h ? h.asOf : null, competition: home ? n.comp : (h ? h.competitionHandicap : null),
+      competitionOwnTee: h ? h.competitionHandicap : null, course: n.ch, onTee: home ? home.title : null,
+      tournament: home ? n.play : tournamentHandicap(null, h ? h.competitionHandicap : null, h ? h.adjustment : 0),
       tees: allTees.map(t => ({ course: t.courseName, tee: t.title, color: t.color, ch: courseHandicap(idx, t) })),
     };
   });

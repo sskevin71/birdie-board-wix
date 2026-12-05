@@ -34,7 +34,7 @@ for (const w of [390, 1280]) {
     return { order: [top('#shAll27'), top('#shWelcome'), top('#shUpcoming'), top('#shHcp')], hcpL: left('#shHcp'), seaL: left('#shSeason'), seaT: top('#shSeason'), hcpT: top('#shHcp'),
       news: document.querySelectorAll('#shWelcome .sh-news').length, newsOpen: [...document.querySelectorAll('#shWelcome .sh-news p')].every(vis), readMore: !!document.querySelector('#shWelcome [data-sh-more]'),
       events: document.querySelectorAll('#shUpcoming .sh-ev').length, sign: !!document.querySelector('#shUpcoming [data-sh-sign="ev2"]'), youreIn: /You're in · Starting hole 4A/.test(document.getElementById('shUpcoming').innerText),
-      nums: [...document.querySelectorAll('#shHcp .sh-nums b')].map(b => b.textContent), scoresBtn: vis(document.getElementById('shScoresBtn')),
+      nums: [...document.querySelectorAll('#shHcp .sh-nums b')].map(b => b.textContent), hcsub: (document.querySelector('#shHcp .sh-hcsub') || {}).textContent || '', scoresBtn: vis(document.getElementById('shScoresBtn')),
       season: document.getElementById('shSeason').innerText.replace(/\s+/g, ' '),
       ec: shown(/^My Event\s*Center$/i), play: shown(/Play a round now/), hcWhy: shown(/How did I get this handicap/), other: shown(/^Playing somewhere else/), hioCard: vis(document.getElementById('bbsCM')),
       tiles, side: document.documentElement.scrollWidth <= innerWidth, menuBtn: vis(document.getElementById('shMenuBtn')), ev27bar: vis(document.getElementById('bbsEv27Bar')) };
@@ -44,7 +44,9 @@ for (const w of [390, 1280]) {
   ok(w < 760 ? s.seaT > s.hcpT : (s.seaL > s.hcpL && Math.abs(s.seaT - s.hcpT) < 4), w + ' My Season ' + (w < 760 ? 'under' : 'beside') + ' My Handicap');
   ok(s.news === 3 && s.newsOpen && s.readMore, w + ' Welcome: 3 news items open, long text has Read more');
   ok(s.events === 2 && s.sign && s.youreIn, w + ' Upcoming: two events in the same week, Sign Up on one, You\'re in with the hole on the other');
-  ok(JSON.stringify(s.nums) === '["12.4","12","11.8"]' && s.scoresBtn, w + ' My Handicap: GHIN 12.4, Tournament 12, Competition 11.8 and the scores button (' + JSON.stringify(s.nums) + ')');
+  ok(JSON.stringify(s.nums) === '["12.4","12","10","10"]' && s.scoresBtn, w + ' My Handicap: GHIN 12.4, Course 12, Tournament 10, Competition 10 (on his own tee, not the 11.8 as earned) and the scores button (' + JSON.stringify(s.nums) + ')');
+  ok(Number(s.nums[2]) <= Number(s.nums[3]) && Number(s.nums[2]) <= Number(s.nums[1]), w + ' P1 item 2: Tournament is the lower of Course and Competition, never the other way round');
+  ok(/White tees/.test(s.hcsub) && /Handicaps loaded/.test(s.hcsub), w + ' tee and the date of the last handicap load under the numbers (' + s.hcsub + ')');
   ok(/412\.5/.test(s.season) && /14th of 120/.test(s.season) && /187\.5/.test(s.season) && /In the field now/.test(s.season) && /\$1,234\.50/.test(s.season) && /In the club/.test(s.season), w + ' My Season: POY points, place, behind 1st, Horse Race, HIO pot and club (' + s.season + ')');
   ok(!s.ec && !s.play && !s.hcWhy && !s.other && !s.hioCard, w + ' no My Event Center, Play a round, How did I get this handicap, Playing somewhere else or HIO card on the home');
   ok(!s.tiles.some(t => /calendar|news|routes\.help/.test(t)) && s.tiles.some(t => /results/.test(t)) && s.tiles.some(t => /policies/.test(t)), w + ' tiles: no Calendar, News or Help; Results and Policies stay');

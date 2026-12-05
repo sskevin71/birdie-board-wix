@@ -149,6 +149,22 @@ export function tournamentHandicap(courseHcp, competitionHcp, adjustment = 0, te
   return base + (adjustment || 0);
 }
 
+/**
+ * One player's handicap numbers on one tee, all on that same tee (Sterling MGA board meeting, Dec 3 2026: some
+ * screens showed the MGA Competition Handicap from the tee it was earned on beside a Tournament Handicap worked out
+ * on another tee or course, so Tournament could read higher than Competition, "the wrong way round").
+ * ch = WHS Course Handicap on the tee; comp = MGA Competition Handicap moved to the tee; lower = the lower of the two;
+ * play = lower + board adjustment (the Tournament Handicap, the pro shop's HCP column).
+ */
+export function handicapOnTee(index, competitionHcp, adjustment, tee, compBaseTee) {
+  const num = (x) => (x === null || x === undefined || x === '' || isNaN(Number(x)) ? null : Number(x));
+  const ch = tee ? num(courseHandicap(num(index), tee)) : null;
+  const comp = num(competitionForTee(num(competitionHcp), tee, compBaseTee));
+  const lower = num(tournamentHandicap(ch, num(competitionHcp), 0, tee, compBaseTee));
+  const play = num(tournamentHandicap(ch, num(competitionHcp), Number(adjustment) || 0, tee, compBaseTee));
+  return { ch, comp, lower, play };
+}
+
 /** Apply a handicap allowance (e.g. 70% for a shamble), rounded .5 up. */
 export function applyAllowance(hcp, percent) {
   if (hcp === null || hcp === undefined) return null;

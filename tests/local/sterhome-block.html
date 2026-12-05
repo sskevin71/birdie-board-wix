@@ -24,7 +24,8 @@ body.sh-home #bbsEv27Bar{display:none!important}
 #shHome .sh-in{font-weight:800;color:#1f5d3a;font-size:18px;margin:4px 0 6px}
 #shHome .sh-two{display:grid;grid-template-columns:1fr;gap:0 12px}
 @media(min-width:760px){#shHome .sh-two{grid-template-columns:1fr 1fr}}
-#shHome .sh-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+#shHome .sh-nums{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;text-align:center}
+@media (min-width:700px){#shHome .sh-nums{grid-template-columns:repeat(4,1fr)}}
 #shHome .sh-nums b{display:block;font-size:30px;line-height:1.1;color:#0B1F33}
 #shHome .sh-nums span{display:block;font-size:14px;color:#5b6660;line-height:1.2}
 #shHome .sh-hc button.big{width:100%;min-height:48px;margin:10px 0 0}
@@ -102,9 +103,16 @@ function evHtml(ev){
     + (line || desc ? '<p>' + e(desc || line) + (desc && line ? '<br><small class="muted">' + e(line) + '</small>' : '') + '</p>' : '') + act + '</div>';
 }
 function hcNums(d){
+  /* P1 item 2 (Dec 5 2026): GHIN index, Course Handicap, MGA Tournament and MGA Competition Handicap, the last three on
+     the member's own tee at the home course (backend handicapOnTee), so Tournament is never above Competition; plus the
+     date of the last handicap load. A minus number is a plus handicap. */
   var hc = d.handicapCard || {}, mine = (hc.tees || []).filter(function(t){ return t.mine; })[0] || null;
-  var f = function(v){ return v == null || v === '' ? '–' : e(String(v)); };
-  return '<div class="sh-nums"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.play) + '</b><span>MGA Tournament Handicap</span></div><div><b>' + f(hc.competition) + '</b><span>MGA Competition Handicap</span></div></div>';
+  var f = function(v){ if (v == null || v === '') return '–'; var n = Number(v); return e(isFinite(n) && n < 0 ? '+' + Math.abs(n) : String(v)); };
+  var comp = mine && mine.comp !== undefined ? mine.comp : hc.competition;
+  var asOf = hc.asOf ? new Date(hc.asOf) : null;
+  var sub = (mine ? e(mine.tee) + ' tees' + (mine.course ? ' · ' + e(mine.course) : '') : '') + (asOf && !isNaN(asOf) ? (mine ? ' · ' : '') + 'Handicaps loaded ' + e(asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : '');
+  return '<div class="sh-nums"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.ch) + '</b><span>Course Handicap</span></div><div><b>' + f(mine && mine.play) + '</b><span>MGA Tournament Handicap</span></div><div><b>' + f(comp) + '</b><span>MGA Competition Handicap</span></div></div>'
+    + (sub ? '<div class="muted sh-hcsub" style="font-size:14px;text-align:center;margin-top:4px">' + sub + '</div>' : '');
 }
 function seasonHtml(d){
   var s = d.season || {}, p = cache.poy, cm = cache.cm, rows = [];

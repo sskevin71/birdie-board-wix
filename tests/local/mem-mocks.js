@@ -8,7 +8,7 @@ var DASH = {
   onRoster: true, updatedAt: iso(0), org: { title: 'Sample Country Club MGA', clubWebsite: 'https://example.invalid', clubName: 'Sample Country Club', homeCourseName: 'Sample Country Club', logoUrl: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='240'%3E%3Crect width='200' height='240' fill='%230B1F33'/%3E%3C/svg%3E" },
   member: { _id: 'm1', firstName: 'Sample', lastName: 'Member' },
   clubEvents: [{ host: 'Sample Country Club', date: iso(40), title: 'Sample Club Event', price: 'Sample price line', registerBy: iso(30), details: 'Sample details line one\nSample details line two', registerUrl: 'https://example.invalid/r', flyerUrl: '', flyerImage: '' }],
-  handicapCard: { index: 12.4, asOf: iso(-2), competition: 11.8, tees: ['Black', 'Blue', 'White', 'Gold', 'Red'].map(function (t, i) { return { course: 'Sample Country Club', tee: t, color: ['#111', '#1d4ed8', '#fff', '#C9A86A', '#b91c1c'][i], ch: 16 - i * 2, mine: i === 2, play: 12 }; }) },
+  handicapCard: { index: 12.4, asOf: iso(-2), competition: 11.8, tees: ['Black', 'Blue', 'White', 'Gold', 'Red'].map(function (t, i) { return { course: 'Sample Country Club', tee: t, color: ['#111', '#1d4ed8', '#fff', '#C9A86A', '#b91c1c'][i], ch: 16 - i * 2, comp: 14 - i * 2, mine: i === 2, play: Math.min(16 - i * 2, 14 - i * 2) }; }) },
   season: { events: 7, money: 340, points: 412.5, rankText: '14th of 120', through: iso(-20), gap: '38 points behind 13th' },
   nextEvents: [EV(1, 'cancel'), EV(2, 'open'), EV(3, 'soon')],
   horseRaceNotices: [], announcement: { title: 'Sample announcement', description: 'Sample announcement text for the test.' },

@@ -14,7 +14,7 @@ import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
 import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/tournamentSheet';
 import { parseFieldText, matchRows } from 'backend/fieldImport';
-import { courseHandicap, tournamentHandicap, baseTee } from 'backend/handicaps';
+import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { mediaManager } from 'wix-media-backend';
 import { ensureEventMessages, deliveryStatus, playerNumbers, sendMessage, quickSend, audienceCount, orgInfo, sendEmail, sendText, promoMessage, sendPromo } from 'backend/messageCenter';
@@ -1372,10 +1372,12 @@ async function findHandicaps(q) {
     const list = members.filter(m => !f.length || f.every(w => `${m.lastName} ${m.firstName} ${m.nickname || ''}`.toLowerCase().includes(w))).sort((a, b) => `${a.lastName}${a.firstName}`.localeCompare(`${b.lastName}${b.firstName}`));
     const rows = list.map(m => {
         const h = latest.get(m._id) || {};
-        const ch = h.index != null && white ? courseHandicap(h.index, (m.chosenTee && tees.find(t => String(t.title).toLowerCase() === String(m.chosenTee).toLowerCase())) || white) : null;
-        return [lastFirst(m), hcpTxt(h.index) ?? '–', hcpTxt(ch) ?? '–', hcpTxt(h.competitionHandicap) ?? '–', hcpTxt(tournamentHandicap(ch, h.competitionHandicap ?? null, h.adjustment || 0)) ?? '–', h.asOf ? new Date(h.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''];
+        // P1 item 2 (Dec 5 2026): all three numbers on the White tee (the course handicap was on the player's own tee and
+        // the Competition Handicap on the tee it was earned on, so "Plays to" could read above "MGA Competition").
+        const n = white ? handicapOnTee(h.index ?? null, h.competitionHandicap ?? null, h.adjustment || 0, white, baseTee(tees, m.chosenTee, 'sterling')) : { ch: null, comp: h.competitionHandicap ?? null, play: null };
+        return [lastFirst(m), hcpTxt(h.index) ?? '–', hcpTxt(n.ch) ?? '–', hcpTxt(n.comp) ?? '–', hcpTxt(n.play) ?? '–', h.asOf ? new Date(h.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''];
     });
-    return [tbl(`Current handicaps${f.length ? ` — “${q.rest}”` : ''} (${rows.length})`, ['Player', 'GHIN Index', 'Course hcp (White)', 'MGA Competition', 'Plays to (White)', 'As of'], rows, { note: 'Plays to = the lower of the course handicap and the MGA Competition Handicap. Each player’s own tee may differ.' })];
+    return [tbl(`Current handicaps${f.length ? ` — “${q.rest}”` : ''} (${rows.length})`, ['Player', 'GHIN Index', 'Course hcp (White)', 'MGA Competition (White)', 'Plays to (White)', 'As of'], rows, { note: 'All on the White tee. Plays to = the lower of the course handicap and the MGA Competition Handicap, plus any board adjustment. Each player’s own tee may differ.' })];
 }
 async function findPlayer(q, events) {
     const w = q.rest.split(' ').filter(Boolean);
