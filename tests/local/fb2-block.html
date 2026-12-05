@@ -1,0 +1,147 @@
+<style id="bbs-fb2-css">
+/* Kevin, Dec 5 2026: the club's 2026 private event menu as tick boxes */
+#app .f2 h2{margin-bottom:4px}
+#app .f2-note{padding:8px 12px;border-radius:10px;border-left:5px solid #C9A86A;background:#FBF8F1;color:#0B1F33;font-size:16px;margin:8px 0}
+#app .f2-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app .f2-g .w{grid-column:1 / -1}
+#app .f2-g label{display:block;font-weight:700;font-size:16px;margin:0 0 2px}
+#app .f2-g input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}
+@media (min-width:800px){#app .f2-g{grid-template-columns:2fr 1fr 1fr 1fr}#app .f2-g .w{grid-column:auto}}
+#app .f2-cat{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0}
+#app .f2-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:6px 12px;background:none;border:0;font-size:16px;font-weight:800;text-align:left;color:#0B1F33;cursor:pointer}
+#app .f2-bar small{font-weight:700;color:#1f5d3a;white-space:nowrap}
+#app .f2-in{padding:0 8px 8px}
+#app .f2-it{border-top:1px solid #eee7d6;padding:6px 4px}
+#app .f2-it.on{background:#EEF6EF;border-radius:8px}
+#app .f2-row{display:flex;align-items:flex-start;gap:10px;min-height:44px;cursor:pointer;margin:0;font-weight:400}
+#app .f2-row input{width:24px;height:44px;margin:0;flex:0 0 auto}
+#app .f2-row .t{flex:1;min-width:0;font-size:16px;padding-top:10px}
+#app .f2-row .t b{display:block}
+#app .f2-row .p{display:block;color:#5a6470;font-size:15px}
+#app .f2-row .d{display:block;color:#5a6470;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .f2-it.on .f2-row .d{white-space:normal}
+#app .f2-opt{padding:4px 0 4px 34px}
+#app .f2-opt .q{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
+#app .f2-opt .q input{width:96px;min-height:44px;font-size:16px}
+#app .f2-ch{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+#app .f2-ch label{display:flex;align-items:center;gap:6px;min-height:40px;font-weight:400;font-size:16px;margin:0}
+#app .f2-ch input{width:22px;height:22px;margin:0}
+#app .f2-sum{border:2px solid #0B1F33;border-radius:12px;background:#F8F6EF;padding:10px 12px;margin:10px 0}
+#app .f2-sum ul{margin:6px 0;padding-left:20px}
+#app .f2-sum textarea{width:100%;box-sizing:border-box;font-size:16px}
+#app .f2-q{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;margin:6px 0}
+#app .f2-ord{border-top:1px solid #eee7d6;padding:6px 0;font-size:16px}
+</style>
+<script id="bbs-fb2">
+(function(){
+/* Birdie Board Solutions - /board Food & beverage (Kevin, Dec 5 2026): the Sterling Country Club 2026 private event menu as
+   tick boxes. Every Sterling MGA board admin can look at the menu; only Zip Rodgers (Food & Beverage Chairman), Kurt Lilley
+   and Kevin can order (boardMyTools fbOrder / boardFbHome canOrder; checked again on the server). An order: what it is for,
+   date, time and how many people, then tick items in the category bars (one open at a time); a ticked item asks how many
+   (per-person items start at the head count) and, where the menu says so, which choices ("pick 2"). Send order emails it to
+   the club (boardFbSend; the address is on the FbMenu settings row, set by Kevin) and keeps it under Past orders; when the
+   email cannot go, an email draft is offered. Replaces the screen of the older bbs-fb block (its tab code stays). */
+if (window.__bbsFb2) return; window.__bbsFb2 = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var F = { d: null, tick: {}, open: null, q: '', ev: '', date: '', time: '', people: '', note: '', res: null, past: false };
+function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function dayLong(ymd){ if (!ymd) return ''; var p = String(ymd).split('-'); var d = new Date(+p[0], +p[1]-1, +p[2]); return isNaN(d) ? ymd : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
+function tm(hm){ var m = String(hm||'').match(/^(\d{2}):(\d{2})$/); if (!m) return ''; var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + (h < 12 ? ' AM' : ' PM'); }
+function items(){ return (F.d && F.d.menu && F.d.menu.items) || []; }
+function byId(id){ return items().filter(function(i){ return i.id === id; })[0]; }
+function ticked(){ return items().filter(function(i){ return F.tick[i.id]; }); }
+function cats(){ var out = [], seen = {}; items().forEach(function(i){ if (!seen[i.category]) { seen[i.category] = 1; out.push(i.category); } }); return out; }
+function match(i){ var q = F.q.trim().toLowerCase(); return !q || (i.name + ' ' + i.desc + ' ' + i.category + ' ' + (i.choices || []).join(' ')).toLowerCase().indexOf(q) >= 0; }
+function itemHtml(i, can){
+  var t = F.tick[i.id], h = '<div class="f2-it' + (t ? ' on' : '') + '" data-f2i="' + E(i.id) + '">';
+  var label = '<span class="t"><b>' + E(i.name) + '</b><span class="p">' + E(i.price) + '</span>' + (i.desc ? '<span class="d">' + E(i.desc) + '</span>' : '') + '</span>';
+  h += can ? '<label class="f2-row"><input type="checkbox" data-f2t="' + E(i.id) + '"' + (t ? ' checked' : '') + ' aria-label="' + E(i.name) + '">' + label + '</label>' : '<div class="f2-row">' + label + '</div>';
+  if (t && can) {
+    h += '<div class="f2-opt"><div class="q"><label for="f2q_' + E(i.id) + '">How many' + (i.unit ? ' (' + E(i.unit) + ')' : '') + '</label><input id="f2q_' + E(i.id) + '" type="number" min="1" max="9999" inputmode="numeric" data-f2n="' + E(i.id) + '" value="' + E(t.qty) + '"></div>';
+    if (i.choices && i.choices.length) h += '<div class="muted" style="margin-top:4px">' + (i.pick ? 'Pick ' + (i.pick === 1 ? 'one' : i.pick) : 'Tick any') + '</div><div class="f2-ch">' + i.choices.map(function(c){ return '<label><input type="checkbox" data-f2c="' + E(i.id) + '" value="' + E(c) + '"' + (t.choices.indexOf(c) >= 0 ? ' checked' : '') + '> ' + E(c) + '</label>'; }).join('') + '</div>';
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function sumHtml(){
+  var sel = ticked(), d = F.d;
+  var miss = []; if (!F.date) miss.push('date'); if (!F.time) miss.push('time'); if (!(+F.people >= 1)) miss.push('how many people'); if (!sel.length) miss.push('an item');
+  var bad = sel.filter(function(i){ return i.pick && F.tick[i.id].choices.length !== i.pick; });
+  return '<b>Your order</b> · ' + sel.length + ' item' + (sel.length === 1 ? '' : 's') + (F.date ? ' · ' + E(dayLong(F.date)) : '') + (F.time ? ' ' + E(tm(F.time)) : '') + (+F.people >= 1 ? ' · ' + E(F.people) + ' people' : '')
+    + (sel.length ? '<ul>' + sel.map(function(i){ var t = F.tick[i.id]; return '<li>' + E(t.qty) + ' × ' + E(i.name) + (t.choices.length ? ': ' + E(t.choices.join(', ')) : '') + '</li>'; }).join('') + '</ul>' : '')
+    + (bad.length ? '<div class="bad">' + bad.map(function(i){ return E(i.name) + ': pick ' + (i.pick === 1 ? 'one' : i.pick); }).join('<br>') + '</div>' : '')
+    + '<label for="f2Note" style="display:block;margin-top:6px">Note for the club (optional)</label><textarea id="f2Note" rows="2" placeholder="e.g. hosted bar 2 hours, set up on the patio">' + E(F.note) + '</textarea>'
+    + '<p class="muted" style="margin:6px 0">Goes to ' + (d.recipient.hasEmail ? E(d.recipient.name || d.recipient.email) + ' (' + E(d.recipient.email) + ')' : '<span class="bad">nobody yet: no email address is on file</span>') + '.</p>'
+    + '<button type="button" class="btn" id="f2Send"' + (miss.length || bad.length ? ' disabled' : '') + '>📨 Send order</button>'
+    + (miss.length ? '<div class="muted" style="margin-top:4px">Still needed: ' + E(miss.join(', ')) + '.</div>' : '')
+    + '<div id="f2Res">' + resHtml() + '</div>';
+}
+function resHtml(){
+  var r = F.res; if (!r) return '';
+  if (r.err) return '<div class="msg err">' + E(r.err) + '</div>';
+  var h = '<div class="msg ' + (r.sent ? 'ok' : 'err') + '">' + E(r.status) + '</div>';
+  if (!r.sent && r.draft) h += '<div class="row"><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="' + E('mailto:' + encodeURIComponent(r.draft.to || '') + '?subject=' + encodeURIComponent(r.draft.subject) + '&body=' + encodeURIComponent(r.draft.body)) + '">✉️ Open the email draft</a></div>';
+  return h;
+}
+function draw(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'fb' || !F.d) return;
+  var d = F.d, can = !!d.canOrder, list = cats();
+  var h = '<div class="f2 bb-noic"><h2>🍽️ Club menu' + (can ? ' and food order' : '') + '</h2>';
+  if (d.menu.sample) h += '<div class="f2-note">The club\'s menu has not been loaded yet.</div>';
+  h += can ? '<p class="muted">Fill in the event, tick what you want, and send it to the club.</p>' : '<div class="f2-note">You can look at the club\'s 2026 private event menu here. Zip Rodgers, Kurt Lilley and Kevin place the orders.</div>';
+  if (can) h += '<div class="card"><div class="f2-g"><div class="w"><label for="f2Ev">What is it for</label><input id="f2Ev" maxlength="120" placeholder="e.g. Rust Buster lunch" value="' + E(F.ev) + '"></div>'
+    + '<div><label for="f2Date">Date</label><input id="f2Date" type="date" min="' + today() + '" value="' + E(F.date) + '"></div>'
+    + '<div><label for="f2Time">Time</label><input id="f2Time" type="time" value="' + E(F.time) + '"></div>'
+    + '<div><label for="f2Ppl">People</label><input id="f2Ppl" type="number" min="1" max="1000" inputmode="numeric" value="' + E(F.people) + '"></div></div></div>';
+  h += '<input id="f2Q" class="f2-q" type="search" placeholder="Find on the menu (e.g. brisket, wings)" value="' + E(F.q) + '" aria-label="Find on the menu">';
+  list.forEach(function(c){
+    var its = items().filter(function(i){ return i.category === c && match(i); }); if (!its.length) return;
+    var n = its.filter(function(i){ return F.tick[i.id]; }).length, on = F.q.trim() ? true : F.open === c;
+    h += '<div class="f2-cat"><button type="button" class="f2-bar" data-f2o="' + E(c) + '" aria-expanded="' + on + '"><span>' + E(c) + '</span>' + (n ? '<small>' + n + ' ticked</small>' : '<span aria-hidden="true">' + (on ? '▴' : '▾') + '</span>') + '</button>'
+      + (on ? '<div class="f2-in">' + its.map(function(i){ return itemHtml(i, can); }).join('') + '</div>' : '') + '</div>';
+  });
+  if (can) h += '<div class="f2-sum" id="f2Sum">' + sumHtml() + '</div>';
+  h += '<div class="f2-cat"><button type="button" class="f2-bar" id="f2Past" aria-expanded="' + F.past + '"><span>🗂️ Past orders (' + d.orders.length + ')</span><span aria-hidden="true">' + (F.past ? '▴' : '▾') + '</span></button>'
+    + (F.past ? '<div class="f2-in">' + (d.orders.length ? d.orders.map(function(o){ return '<div class="f2-ord"><b>' + E(dayLong(o.forDate)) + (o.forTime ? ' ' + E(tm(o.forTime)) : '') + '</b>' + (o.people ? ' · ' + E(o.people) + ' people' : '') + (o.eventName ? ' · ' + E(o.eventName) : '') + '<div>' + E(o.items.map(function(i){ return i.qty + ' × ' + i.name + (i.choices && i.choices.length ? ' (' + i.choices.join(', ') + ')' : ''); }).join('; ')) + '</div><div class="muted">' + E(o.by) + ' · ' + E(o.status) + '</div></div>'; }).join('') : '<p class="muted">No orders yet.</p>') + '</div>' : '') + '</div>';
+  if (d.isOwner) h += '<details class="card"><summary><b>✏️ Who the orders go to (Kevin only)</b></summary><div class="f2-g" style="margin-top:8px"><div class="w"><label for="f2Rn">Name</label><input id="f2Rn" value="' + E(d.recipient.name) + '"></div><div class="w"><label for="f2Re">Email</label><input id="f2Re" type="email" value="' + E(d.recipient.email) + '"></div></div><div class="row" style="margin-top:8px"><button type="button" class="btn" id="f2Rs">💾 Save</button></div><div id="f2Rm"></div></details>';
+  app.innerHTML = h + '</div>';
+}
+function sum(){ var b = document.getElementById('f2Sum'); if (b) { var foc = document.activeElement && document.activeElement.id === 'f2Note'; b.innerHTML = sumHtml(); if (foc) { var n = document.getElementById('f2Note'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } }
+R.fb = async function(){ F.d = await call('boardFbHome'); if (F.open === null) F.open = cats()[0] || null; draw(); };
+document.addEventListener('click', async function(e){
+  if (typeof S === 'undefined' || S.cur !== 'fb' || !F.d) return;
+  var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  var c = t.getAttribute('data-f2o');
+  if (c !== null) { F.open = F.open === c ? '' : c; draw(); return; }
+  if (t.id === 'f2Past') { F.past = !F.past; draw(); return; }
+  if (t.id === 'f2Rs') { try { var r = await call('boardFbRecipientSave', { name: document.getElementById('f2Rn').value, email: document.getElementById('f2Re').value }); F.d.recipient = { name: r.name, email: r.email, hasEmail: !!r.email }; draw(); } catch(x){ var m = document.getElementById('f2Rm'); if (m) m.innerHTML = '<div class="msg err">' + E(x.message) + '</div>'; } return; }
+  if (t.id === 'f2Send') {
+    t.disabled = true; t.textContent = 'Sending…';
+    try {
+      var r2 = await call('boardFbSend', { forDate: F.date, forTime: F.time, people: +F.people, eventName: F.ev, note: F.note, items: ticked().map(function(i){ return { id: i.id, qty: +F.tick[i.id].qty, choices: F.tick[i.id].choices }; }) });
+      F.res = r2; F.d.orders.unshift(r2.order); if (r2.sent) { F.tick = {}; F.note = ''; }
+      draw(); var s = document.getElementById('f2Sum'); if (s) try { s.scrollIntoView({ block: 'start' }); } catch(x){}
+    } catch(x){ F.res = { err: String(x.message || x) }; sum(); }
+  }
+});
+document.addEventListener('change', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'fb' || !F.d) return;
+  var el = e.target, id;
+  if ((id = el.getAttribute('data-f2t'))) { var it = byId(id); if (el.checked) F.tick[id] = { qty: it && it.perPerson && +F.people >= 1 ? +F.people : 1, choices: [] }; else delete F.tick[id]; F.res = null; draw(); var b = document.querySelector('[data-f2t="' + id + '"]'); if (b) b.focus(); return; }
+  if ((id = el.getAttribute('data-f2c'))) { var tk = F.tick[id]; if (!tk) return; var i2 = byId(id); var v = el.value;
+    if (el.checked) { if (i2 && i2.pick === 1) { tk.choices = [v]; [].forEach.call(document.querySelectorAll('[data-f2c="' + id + '"]'), function(x){ x.checked = x.value === v; }); } else if (i2 && i2.pick && tk.choices.length >= i2.pick) { el.checked = false; return; } else tk.choices.push(v); }
+    else tk.choices = tk.choices.filter(function(x){ return x !== v; });
+    sum(); return; }
+});
+document.addEventListener('input', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'fb' || !F.d) return;
+  var el = e.target, id = el.id;
+  if (id === 'f2Ev') F.ev = el.value; else if (id === 'f2Date') F.date = el.value; else if (id === 'f2Time') F.time = el.value; else if (id === 'f2Note') F.note = el.value;
+  else if (id === 'f2Ppl') { var old = +F.people; F.people = el.value; ticked().forEach(function(i){ if (i.perPerson && (+F.tick[i.id].qty === old || !old)) { F.tick[i.id].qty = +F.people || 1; var q = document.getElementById('f2q_' + i.id); if (q) q.value = F.tick[i.id].qty; } }); }
+  else if (id === 'f2Q') { F.q = el.value; var pos = el.selectionStart; draw(); var n = document.getElementById('f2Q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch(x){} } return; }
+  else if (el.getAttribute('data-f2n')) { var tk = F.tick[el.getAttribute('data-f2n')]; if (tk) tk.qty = Math.max(1, Math.floor(+el.value) || 1); }
+  else return;
+  F.res = null; sum();
+});
+})();
+</script>

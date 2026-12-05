@@ -3613,7 +3613,8 @@ export const ownerBoardCheck = webMethod(Permissions.SiteMember, async () => {
 export const boardMyTools = webMethod(Permissions.SiteMember, async () => {
     const m = await admin();
     const own = _OWN_ROWS.has(m);
-    return { name: _own2Name(m), title: m.boardTitle || '', owner: own, fb: own || _FB_MEMBER_IDS.includes(m._id), treasurer: own || _isTreasurerRow(m) };
+    // Kevin, Dec 5 2026: every Sterling MGA board admin can see the club's menu; only Zip, Kurt and Kevin can order from it.
+    return { name: _own2Name(m), title: m.boardTitle || '', owner: own, fb: true, fbOrder: own || _FB_MEMBER_IDS.includes(m._id), treasurer: own || _isTreasurerRow(m) };
 });
 
 // ================= Food & Beverage order menu (Kevin's order 3, Dec 1 2026) =================
@@ -3629,11 +3630,14 @@ const _FB_SAMPLE = [
     ['Beverages (sample)', 'Sample item: case of soft drinks', 'case'], ['Food (sample)', 'Sample item: hamburgers', 'each'],
     ['Food (sample)', 'Sample item: hot dogs', 'each'], ['Food (sample)', 'Sample item: breakfast tacos', 'dozen']
 ].map((x, i) => ({ id: 'sample-' + (i + 1), category: x[0], name: x[1], unit: x[2], sample: true }));
-async function _fbGate() {
+// Kevin, Dec 5 2026: every board admin may look at the menu (view); only Zip Rodgers, Kurt Lilley and Kevin may order,
+// load the menu or change who the orders go to (order).
+async function _fbGate(order = true) {
     const m = await admin();
     const own = _OWN_ROWS.has(m);
-    if (!own && !_FB_MEMBER_IDS.includes(m._id)) throw new Error('The food and beverage order tool is for the Food & Beverage Chairman and the President.');
-    return { m, own, name: _own2Name(m) };
+    const canOrder = own || _FB_MEMBER_IDS.includes(m._id);
+    if (order && !canOrder) throw new Error('Only Zip Rodgers, Kurt Lilley and Kevin can order from the menu.');
+    return { m, own, name: _own2Name(m), canOrder };
 }
 function _fbText(v, n) { return String(v === null || v === undefined ? '' : v).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 async function _fbSettings() { return (await wixData.get('FbMenu', _FB_SETTINGS_ID, SA).catch(() => null)) || null; }
@@ -3641,13 +3645,15 @@ async function _fbMenu() {
     const rows = (await ALL(wixData.query('FbMenu').eq('organizationId', ORG).eq('kind', 'item'))).filter(r => r.active !== false)
         .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
     if (!rows.length) return { sample: true, items: _FB_SAMPLE };
-    return { sample: false, items: rows.map(r => ({ id: r._id, category: r.category || 'Menu', name: r.title || '', unit: r.unit || '' })) };
+    return { sample: false, items: rows.map(r => ({ id: r._id, category: r.category || 'Menu', name: r.title || '', unit: r.unit || '', price: r.price || '', desc: r.desc || '',
+        perPerson: !!r.perPerson, choices: Array.isArray(r.choices) ? r.choices.map(String) : [], pick: Number(r.pick) || 0 })) };
 }
 function _fbDay(ymd) { const p = String(ymd).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }
-function _fbOrderOut(o) { return { id: o._id, by: o.orderedBy || '', forDate: o.forDate || '', items: o.items || [], note: o.note || '', status: o.status || '', sent: !!o.sent, sentTo: o.sentTo || '', at: o.orderedAt || o._createdDate, sample: !!o.sample }; }
+function _fbOrderOut(o) { return { id: o._id, by: o.orderedBy || '', forDate: o.forDate || '', forTime: o.forTime || '', people: o.people || null, eventName: o.eventName || '', items: o.items || [], note: o.note || '', status: o.status || '', sent: !!o.sent, sentTo: o.sentTo || '', at: o.orderedAt || o._createdDate, sample: !!o.sample }; }
+function _fbTime(hm) { const m = String(hm || '').match(/^(\d{2}):(\d{2})$/); if (!m) return ''; const h = +m[1], mi = m[2]; return (h % 12 || 12) + ':' + mi + (h < 12 ? ' AM' : ' PM'); }
 
 export const boardFbHome = webMethod(Permissions.SiteMember, async () => {
-    const g = await _fbGate();
+    const g = await _fbGate(false);
     const [menu, st, orders, minutesPending, membership, org] = await Promise.all([
         _fbMenu(), _fbSettings(),
         wixData.query('FbOrders').eq('organizationId', ORG).descending('_createdDate').limit(100).find(SA).then(r => r.items).catch(() => []),
@@ -3660,10 +3666,11 @@ export const boardFbHome = webMethod(Permissions.SiteMember, async () => {
     return {
         me: { name: g.name, title: g.m.boardTitle || '' },
         isOwner: g.own,
+        canOrder: g.canOrder,
         club: (org && org.title) || 'Sterling MGA',
         menu: { sample: menu.sample, items: menu.items, fileName: (st && st.menuFile) || '', loadedAt: (st && st.menuLoadedAt) || null, loadedBy: (st && st.menuLoadedBy) || '' },
         recipient: { name: (st && st.recipientName) || '', email, hasEmail: !!email },
-        canSend: !!email && !menu.sample,
+        canSend: !!email && !menu.sample && g.canOrder,
         orders: orders.map(_fbOrderOut),
         duties: { minutesPending, membershipPending: membership, electionStage: el && el.election ? (el.stage || '') : '' }
     };
@@ -3677,6 +3684,12 @@ export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(forDate) || isNaN(new Date(forDate + 'T12:00:00Z').getTime())) throw new Error('Pick the date you want the order for.');
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
     if (forDate < today) throw new Error('That date has already passed. Pick today or a later date.');
+    // Kevin, Dec 5 2026 (the club's banquet menu): the time, how many people and what it is for go with the order.
+    const forTime = /^\d{2}:\d{2}$/.test(String(order.forTime || '')) ? String(order.forTime) : '';
+    if (!forTime) throw new Error('Pick the time you want it served.');
+    const people = Math.floor(Number(order.people));
+    if (!(people >= 1 && people <= 1000)) throw new Error('Type how many people it is for.');
+    const eventName = _fbText(order.eventName, 120);
     const menu = await _fbMenu();
     const byId = new Map(menu.items.map(i => [i.id, i]));
     const items = [];
@@ -3684,18 +3697,21 @@ export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
         const m = byId.get(String((it && it.id) || ''));
         const qty = Math.floor(Number(it && it.qty));
         if (!m || !isFinite(qty) || qty < 1) continue;
-        items.push({ name: m.name, category: m.category, unit: m.unit, qty: Math.min(qty, 999) });
+        const allowed = new Set(m.choices || []);
+        const picks = [...new Set([].concat((it && it.choices) || []).map(String))].filter(c => allowed.has(c));
+        if (m.pick && picks.length !== m.pick) throw new Error(`${m.name}: pick ${m.pick === 1 ? 'one' : m.pick}.`);
+        items.push({ name: m.name, category: m.category, unit: m.unit, price: m.price || '', choices: picks, qty: Math.min(qty, 9999) });
     }
-    if (!items.length) throw new Error('Tap at least one item first.');
+    if (!items.length) throw new Error('Tick at least one item first.');
     const note = _fbText(order.note, 600);
     const st = await _fbSettings();
     const toEmail = String((st && st.recipientEmail) || '').trim();
     const toName = String((st && st.recipientName) || '').trim();
     const org = await orgOf(ORG);
     const club = (org && org.title) || 'Sterling MGA';
-    const subject = `${club}: food and beverage order for ${_fbDay(forDate)}`;
-    const lines = items.map(i => `  ${i.qty} x ${i.name}${i.unit ? ' (' + i.unit + ')' : ''}`);
-    const body = [`${toName ? toName.split(/\s+/)[0] : 'Hello'},`, '', `Please have the following ready for ${_fbDay(forDate)}:`, '', ...lines, '', note ? `Note: ${note}` : null, note ? '' : null,
+    const subject = `${club}: food and beverage order for ${_fbDay(forDate)}, ${_fbTime(forTime)}, ${people} ${people === 1 ? 'person' : 'people'}${eventName ? ' (' + eventName + ')' : ''}`;
+    const lines = items.map(i => `  ${i.qty} x ${i.name}${i.unit ? ' (' + i.unit + ')' : ''}${i.choices.length ? ': ' + i.choices.join(', ') : ''}${i.price ? '  [' + i.price + ']' : ''}`);
+    const body = [`${toName ? toName.split(/\s+/)[0] : 'Hello'},`, '', `Please have the following ready for ${_fbDay(forDate)} at ${_fbTime(forTime)}${eventName ? ' for ' + eventName : ''}, ${people} ${people === 1 ? 'person' : 'people'}:`, '', ...lines, '', 'Prices as listed on the club\'s 2026 private event menu; please confirm the total.', '', note ? `Note: ${note}` : null, note ? '' : null,
         `Ordered by ${g.name}${g.m.boardTitle ? ', ' + g.m.boardTitle : ''}, ${club}.`, g.m.email ? `Reply to: ${g.m.email}` : null, '', 'Thank you.'].filter(x => x !== null).join('\n');
     let sent = false, status;
     if (menu.sample) status = 'Not sent: this is the sample menu. The real menu has not been loaded yet.';
@@ -3705,7 +3721,7 @@ export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
         sent = !!(r && r.ok);
         status = sent ? `Sent to ${toName || toEmail}` : `Not sent: ${(r && r.reason) || 'the email could not be sent'}`;
     }
-    const row = await wixData.insert('FbOrders', { organizationId: ORG, title: subject, orderedBy: g.name, orderedById: g.m._id, forDate, items, note, status, sent, sentTo: sent ? toEmail : '', orderedAt: new Date(), sample: !!menu.sample, subject, body }, SA);
+    const row = await wixData.insert('FbOrders', { organizationId: ORG, title: subject, orderedBy: g.name, orderedById: g.m._id, forDate, forTime, people, eventName, items, note, status, sent, sentTo: sent ? toEmail : '', orderedAt: new Date(), sample: !!menu.sample, subject, body }, SA);
     if (g.own) await ownerAudit('Food & beverage order', ORG, `${items.length} item${items.length === 1 ? '' : 's'} for ${forDate} · ${status}`, '');
     return { ok: true, sent, status, order: _fbOrderOut(row), draft: { to: menu.sample ? '' : toEmail, subject, body } };
 });
@@ -3714,12 +3730,13 @@ export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
 export const boardFbMenuSave = webMethod(Permissions.SiteMember, async (data) => {
     const g = await _fbGate(); _vaNoWrite(g.m);
     const seen = new Set();
-    const items = [].concat((data && data.items) || []).slice(0, 400).map(i => ({ category: _fbText(i && i.category, 60) || 'Menu', name: _fbText(i && i.name, 120), unit: _fbText(i && i.unit, 40) }))
+    const items = [].concat((data && data.items) || []).slice(0, 400).map(i => ({ category: _fbText(i && i.category, 120) || 'Menu', name: _fbText(i && i.name, 120), unit: _fbText(i && i.unit, 40),
+        price: _fbText(i && i.price, 300), desc: _fbText(i && i.desc, 400), perPerson: !!(i && i.perPerson), choices: [].concat((i && i.choices) || []).slice(0, 30).map(c => _fbText(c, 80)).filter(Boolean), pick: Math.max(0, Math.min(5, Math.floor(Number(i && i.pick)) || 0)) }))
         .filter(i => i.name && !seen.has(i.category.toLowerCase() + '|' + i.name.toLowerCase()) && seen.add(i.category.toLowerCase() + '|' + i.name.toLowerCase()));
     if (!items.length) throw new Error('No menu items were found in that file.');
     const old = await ALL(wixData.query('FbMenu').eq('organizationId', ORG).eq('kind', 'item'));
     const batch = 'menu-' + Date.now();
-    for (let i = 0; i < items.length; i += 50) await wixData.bulkInsert('FbMenu', items.slice(i, i + 50).map((it, j) => ({ organizationId: ORG, kind: 'item', title: it.name, category: it.category, unit: it.unit, sortOrder: i + j + 1, active: true, batch })), SA);
+    for (let i = 0; i < items.length; i += 50) await wixData.bulkInsert('FbMenu', items.slice(i, i + 50).map((it, j) => ({ organizationId: ORG, kind: 'item', title: it.name, category: it.category, unit: it.unit, price: it.price, desc: it.desc, perPerson: it.perPerson, choices: it.choices, pick: it.pick, sortOrder: i + j + 1, active: true, batch })), SA);
     for (let i = 0; i < old.length; i += 50) await wixData.bulkRemove('FbMenu', old.slice(i, i + 50).map(r => r._id), SA); // the tool's own earlier menu rows
     const st = (await _fbSettings()) || { _id: _FB_SETTINGS_ID, organizationId: ORG, kind: 'settings', title: 'Food & beverage settings' };
     Object.assign(st, { menuFile: _fbText(data && data.fileName, 120), menuLoadedAt: new Date(), menuLoadedBy: g.name });
