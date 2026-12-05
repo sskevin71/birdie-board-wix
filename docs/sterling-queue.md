@@ -12,7 +12,7 @@ How it works
 - Items under "Waiting on Kevin" are not built until Kevin says so.
 
 ## Open items
-- **S-004 · Dec 5 2026, 9:36 AM Central · REQUEST, ordered by Kevin (approved, build it) · NORMAL · Status: OPEN** (after S-003)
+- **S-004 · Dec 5 2026, 9:36 AM Central · REQUEST, ordered by Kevin (approved, build it) · NORMAL · Status: BUILDING (build agent run 2026-12-05 1436): budget part LIVE 3dafdb3 as P1 item 7 (MGA Business tile on the Sterling MGA home, budget and actual against budget shown only when a board member turns Show to members on in /board → Treasurer → Budget); documents (statements, agendas, minutes) not built yet** (after S-003)
   - Who: the Sterling MGA president, passed on and ordered by Kevin Squyres (owner; Tournament Chairman, board).
   - What they want: the Help tile on the Sterling MGA home becomes "MGA Business", where members can read the yearly budget, actual against budget and the meeting minutes, so they see what the board discusses and where their money goes. On the board side, the board uploads meeting agendas, monthly statements and the like, so nothing lives on a memory stick and it carries over when the board changes. Help for members goes through Message the Board.
   - Today: the board already keeps agendas and minutes (Minutes rows, block bbs-evmin, boardEventMinutes and related calls in board.web.js) and the budget (MoneyBook kind budget, block bbs-budget, boardBudget). Members cannot see any of it; there is no place for a monthly statement file.
