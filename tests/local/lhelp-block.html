@@ -1,0 +1,104 @@
+<style id="bbs-lhelp-css">
+/* P3 item 13 (Sterling MGA board plan, Dec 5 2026): log-in help and a short walkthrough members open from the MGA link. */
+.lh-pop{position:fixed;inset:0;z-index:60;background:rgba(11,31,51,.55);display:flex;justify-content:center;align-items:flex-start;padding:10px;overflow:auto;box-sizing:border-box}
+.lh-pop[hidden]{display:none}
+.lh-box{position:relative;width:100%;max-width:560px;background:#F8F6EF;border-radius:18px;border:2px solid var(--cl-a,#C9A86A);padding:10px 14px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35);box-sizing:border-box;color:#0B1F33;font-size:17px;line-height:1.4}
+.lh-head{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.lh-head h2{margin:0;flex:1;font-size:21px}
+.lh-x{min-width:44px;min-height:44px;border-radius:999px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+.lh-seg{display:flex;gap:6px;margin:0 0 10px}
+.lh-seg button{flex:1 1 0;min-height:44px;border-radius:10px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-size:16px;font-weight:700;cursor:pointer;padding:4px 6px}
+.lh-seg button[aria-pressed="true"]{background:#0B1F33;color:#F8F6EF;border-color:#C9A86A}
+.lh-box ol,.lh-box ul{margin:6px 0 10px;padding-left:24px}
+.lh-box li{margin:4px 0}
+.lh-box h3{margin:12px 0 4px;font-size:18px}
+.lh-pic{display:block;width:240px;max-width:100%;height:300px;object-fit:cover;object-position:50% 23%;margin:8px auto;border:1px solid #d9d3c3;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.lh-cap{text-align:center;font-size:15px;color:#5b6660;margin:-2px 0 8px}
+.lh-note{border-left:5px solid #C9A86A;background:#FBF8F1;border-radius:10px;padding:8px 12px;margin:8px 0}
+.lh-link{word-break:break-all;font-weight:700}
+.lh-open{min-height:44px;font-size:16px;margin-top:8px}
+.cl-home .lh-open{display:block;margin:10px auto 0}
+</style>
+<script id="bbs-lhelp">
+(function(){
+/* Birdie Board Solutions - /members (Sterling MGA board plan P3 item 13, Dec 5 2026).
+   A log-in help and short walkthrough members can open from the Sterling MGA link: how to log in, what they can see now,
+   and that sign-up opens on this site Sun, Jan 10, 2027 (Feb 13 Rust Buster first). It opens as a box over the page from
+   (1) a "Log-in help" button under Log In on the club page (signed out), (2) a button in the Log In box, and (3) the
+   ☰ menu of a signed-in Sterling MGA member ("How this site works"). Text and one picture (the club page with the
+   Log In box, taken by the site check); nothing is saved or sent. Adds only. */
+if (window.__bbsLhelp) return; window.__bbsLhelp = 1;
+var LINK = 'https://www.birdieboardsolutions.com/members?club=sterling-mga';
+var PIC = 'https://static.wixstatic.com/media/9c35bb_d1cb813dcfbf42f3bdeabda7df4e67a2~mv2.jpg'; /* the live club link at 390 px, taken on GitHub's servers (branch help-shots), kept in the site's Media */
+var tab = 'login';
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function loginHtml(){
+  return '<ol>'
+    + '<li>Open the Sterling MGA link: <span class="lh-link">' + E(LINK.replace(/^https:\/\//, '')) + '</span><br>Tip: save it on your phone (iPhone: Share, then Add to Home Screen; Android: ⋮, then Add to Home screen).</li>'
+    + '<li>Tap <b>Log In</b>.</li>'
+    + '<li>Type your <b>last name</b> and your <b>GHIN number</b>, then tap <b>Log In</b>.</li>'
+    + '<li>The first time only, it asks for your <b>email</b>. Type it and tap <b>Log In</b> again.</li>'
+    + '</ol>'
+    + (PIC ? '<img class="lh-pic" loading="lazy" src="' + E(PIC) + '" alt="The Sterling MGA page with the Log In box: Last name, GHIN number and the Log In button"><div class="lh-cap">The Log In box on the Sterling MGA link</div>' : '')
+    + '<div class="lh-note">You stay logged in on that phone, so you only do this once.</div>'
+    + '<h3>Trouble logging in?</h3><ul>'
+    + '<li>Your GHIN number is in the GHIN app, or ask the pro shop.</li>'
+    + '<li>Type your last name the way GHIN has it.</li>'
+    + '<li>Still stuck: in the Log In box tap <b>Having trouble logging in?</b> Your note goes to the board.</li>'
+    + '</ul>';
+}
+function seeHtml(){
+  return '<p>After you log in, the MGA Home shows:</p><ul>'
+    + '<li><b>News</b>: the newest MGA news.</li>'
+    + '<li><b>Upcoming Event</b>: the next MGA event, and your tee time once pairings are out.</li>'
+    + '<li><b>My Handicap</b>: your GHIN index, course handicap, MGA Tournament and Competition handicaps, and the date the handicaps were loaded.</li>'
+    + '<li><b>My MGA Tournament Scores</b>: your scores for the last 12 months; an MGA event you missed shows "did not play".</li>'
+    + '<li><b>My Season</b>: Player of the Year points and place, Horse Race and Hole-in-One.</li>'
+    + '<li><b>All 2027 events</b> at the top of every screen.</li>'
+    + '</ul><p>The tiles open Results, POY Leaderboard, Who\'s Playing, Handicaps, Directory, Message the board, My Account and more. The <b>☰</b> button at the top right opens My Event Center and Log out.</p>';
+}
+function signHtml(){
+  return '<div class="lh-note"><b>Sign-up for MGA events opens on this site Sunday, January 10, 2027, at 12:00 AM Central</b>, starting with the Rust Buster on Saturday, February 13.</div>'
+    + '<ul><li>Until then each event shows <b>"Sign Up opens Sun, Jan 10"</b> where the Sign Up button will be.</li>'
+    + '<li>Sign-up for the January 9 2-Man Modified Pinehurst stays on the old site.</li>'
+    + '<li>From January 10: open the event on MGA Home or Sign Up, tap <b>Sign Up</b>, and the site shows you are in.</li></ul>';
+}
+function body(){ return tab === 'see' ? seeHtml() : tab === 'sign' ? signHtml() : loginHtml(); }
+function draw(){
+  var o = document.getElementById('lhPop'); if (!o) return;
+  var segs = [['login','Log in'],['see','What you see'],['sign','Sign-up']];
+  o.querySelector('.lh-box').innerHTML = '<div class="lh-head"><h2>Log-in help</h2><button type="button" class="lh-x bb-noic" id="lhX" aria-label="Close">×</button></div>'
+    + '<div class="lh-seg" role="group" aria-label="Help topics">' + segs.map(function(s){ return '<button type="button" class="bb-noic" data-lh-t="' + s[0] + '" aria-pressed="' + (tab === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>'
+    + '<div id="lhBody">' + body() + '</div>';
+}
+function open(t){
+  tab = t || 'login';
+  var o = document.getElementById('lhPop');
+  if (!o) { o = document.createElement('div'); o.id = 'lhPop'; o.className = 'lh-pop'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Log-in help'); o.innerHTML = '<div class="lh-box"></div>'; document.body.appendChild(o); }
+  o.hidden = false; draw();
+  try { var x = document.getElementById('lhX'); if (x) x.focus({ preventScroll: true }); } catch(e){}
+}
+function close(){ var o = document.getElementById('lhPop'); if (o) o.hidden = true; }
+window.lhOpen = open; window.lhClose = close;
+document.addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return; var x;
+  if ((x = t.closest('[data-lh-open]'))) { ev.preventDefault(); var m = document.getElementById('shMenu'); if (m && !m.hidden) { m.hidden = true; document.body.classList.remove('sh-menu'); var mb = document.getElementById('shMenuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); } open(x.getAttribute('data-lh-open')); return; }
+  if (t.closest('#lhX')) { ev.preventDefault(); close(); return; }
+  if ((x = t.closest('[data-lh-t]'))) { ev.preventDefault(); tab = x.getAttribute('data-lh-t'); draw(); return; }
+  if (t.id === 'lhPop') close();
+});
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') { var o = document.getElementById('lhPop'); if (o && !o.hidden) close(); } });
+function tick(){
+  try {
+    var hm = document.getElementById('clHome');
+    if (hm && !document.getElementById('lhHome')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'big alt lh-open'; b.id = 'lhHome'; b.setAttribute('data-lh-open', 'login'); b.textContent = '📖 Log-in help'; hm.appendChild(b); }
+    var ln = document.getElementById('ln');
+    if (ln && !document.getElementById('lhCard')) { var card = ln.closest('.card'); if (card) { var c = document.createElement('button'); c.type = 'button'; c.className = 'back lh-open'; c.id = 'lhCard'; c.setAttribute('data-lh-open', 'login'); c.textContent = '📖 How to log in, step by step'; card.appendChild(c); } }
+    var mn = document.getElementById('shMenu');
+    if (mn && !mn.querySelector('[data-lh-open]')) { var i = document.createElement('button'); i.type = 'button'; i.setAttribute('role', 'menuitem'); i.className = 'bb-noic'; i.setAttribute('data-lh-open', 'see'); i.textContent = '📖 How this site works'; var out = mn.querySelector('[data-sh-m="out"]'); mn.insertBefore(i, out || null); }
+  } catch(e){}
+}
+function init(){ if (window.MutationObserver) new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); tick(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>

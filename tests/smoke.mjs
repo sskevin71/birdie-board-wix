@@ -12,7 +12,7 @@ const PAGES = [
   // A third value NOAPP marks pages with no app embed (native text only): checked for HTTP, errors and sideways scroll.
   ['/', ['Individuals', 'Sign Up Free']],
   ['/members', ['Member Log In', 'Member Portal']],
-  ['/members?club=sterling-mga', ['Sterling Country Club MGA']], // Sterling queue S-002: the club's own link (club logo and name, sign-in pop-up)
+  ['/members?club=sterling-mga', ['Sterling Country Club MGA', 'How to log in, step by step']], // Sterling queue S-002: the club's own link (club logo and name, sign-in pop-up)
   ['/dashboard', ['My Event Center']],
   ['/board', ['MGA Board', 'Board only']],
   ['/scorecards', []],
@@ -45,8 +45,8 @@ const PAGES = [
 // (the owner, board members), so the check cannot see their screens; it proves the live page serves the app
 // from this repo with the feature in it, not an older copy.
 const BLOCKS = {
-  '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland', 'bbs-sterhome', 'bbs-wide-css', 'bbs-biz'], // the GitHub copy of the member portal (page code points the embed at the loader)
-  '/members?club=sterling-mga': ['bbs-clubland'], // Sterling queue S-002 club link
+  '/members': ['bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland', 'bbs-sterhome', 'bbs-wide-css', 'bbs-biz', 'bbs-lhelp'], // the GitHub copy of the member portal (page code points the embed at the loader)
+  '/members?club=sterling-mga': ['bbs-clubland', 'bbs-lhelp'], // Sterling queue S-002 club link; P3 item 13 Log-in help
   '/dashboard': ['bbs-clients', 'bbs-golive2', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1', 'bbs-drives'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
   '/cox-classic': ['bbs-cc1'], '/barnett-classic': ['bbs-cc1'], '/le-triomphe-club': ['bbs-cc1'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
   '/signature-brand-strategies': ['bbs-ho1'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
@@ -54,7 +54,7 @@ const BLOCKS = {
   '/bill-henrys-rack': ['bbs-rk1'], // Bill Henry's Weekend Rack: compact screens (B128, Dec 3 2026)
   '/scorecards': ['bbs-sc1', 'bbs-wide-css'], // the scorecards app's compact screens: a bar per tee group, short live board, one player open on Check the scores (B128, Dec 3 2026)
   '/hfd-golf-classic': ['bbs-ch1'], // the charity event app's compact screens (B128, Dec 3 2026)
-  '/board': ['bbs-fb', 'bbs-golive', 'bbs-clubhead', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact', 'bbs-evmin', 'bbs-budget', 'bbs-btn1', 'bbs-ly1', 'bbs-va', 'bbs-club1', 'bbs-ev2', 'bbs-ef1', 'bbs-td1', 'bbs-bd1', 'bbs-wdns', 'bbs-adsu', 'bbs-wide-css', 'bbs-gold', 'bbs-sutest', 'bbs-drives', 'bbs-fb2'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
+  '/board': ['bbs-fb', 'bbs-golive', 'bbs-clubhead', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact', 'bbs-evmin', 'bbs-budget', 'bbs-btn1', 'bbs-ly1', 'bbs-va', 'bbs-club1', 'bbs-ev2', 'bbs-ef1', 'bbs-td1', 'bbs-bd1', 'bbs-wdns', 'bbs-adsu', 'bbs-wide-css', 'bbs-gold', 'bbs-sutest', 'bbs-drives', 'bbs-fb2', 'bbs-instr'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];
 // Kevin's compact-screen rule (Dec 2 2026, B128): a screen should fit one phone screen (390 x 844) and one desktop

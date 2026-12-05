@@ -1,0 +1,84 @@
+<style id="bbs-instr-css">
+/* P3 item 13 (Sterling MGA board plan, Dec 5 2026): the members' log-in instructions email, a draft for Kevin and Kurt. */
+#app .in-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border-radius:10px;border-left:5px solid #C9A86A;background:#FBF8F1;color:#0B1F33;font-size:16px;line-height:1.3}
+#app .in-line b{font-weight:800}
+#app .in-line .btn{min-height:44px;margin-left:auto}
+#app .in-draft label{display:block;font-weight:700;margin-top:8px}
+#app .in-draft textarea{width:100%;box-sizing:border-box;font-size:16px}
+#app .in-draft input{width:100%;box-sizing:border-box;font-size:16px;min-height:44px}
+#app .in-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#app .in-btns .btn{min-height:44px}
+#app .in-seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+#app .in-seg .btn{flex:1 1 0;min-height:44px;min-width:120px}
+#app .in-seg .btn[aria-pressed="true"]{outline:3px solid #C9A86A;outline-offset:1px}
+</style>
+<script id="bbs-instr">
+(function(){
+/* Birdie Board Solutions - /board (Sterling MGA board plan P3 item 13, Dec 5 2026).
+   The email that tells members how to log in, what they can see and that sign-up opens Sun, Jan 10, 2027. Kevin and Kurt
+   send it on Wed Dec 16 and every Wednesday until Jan 6 (reminders Dec 23, Dec 30, Jan 6). The site never sends it: this is
+   a draft to copy or open in your own email. Today shows one line until Jan 6, 2027 (Sterling MGA only); it opens the
+   draft screen go('instrmail'). Members' side: block bbs-lhelp on /members (the same steps, with a picture). Adds only. */
+if (window.__bbsInstr) return; window.__bbsInstr = 1;
+var LINK = 'https://www.birdieboardsolutions.com/members?club=sterling-mga';
+var SENDS = ['2026-12-16', '2026-12-23', '2026-12-30', '2027-01-06'];
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
+function ct(){ return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); }
+function dTxt(s){ var m = String(s).split('-'); return new Date(Date.UTC(+m[0], +m[1]-1, +m[2])).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', timeZone:'UTC' }); }
+function nextSend(){ var t = ct(); for (var i = 0; i < SENDS.length; i++) if (SENDS[i] >= t) return SENDS[i]; return ''; }
+function ster(){ try { return /sterling/i.test(String(S && S.org && S.org.title || '')); } catch(x){ return false; } }
+var which = 'first';
+function draft(kind){
+  var rem = kind === 'reminder';
+  var subject = (rem ? 'Reminder: ' : '') + 'Sterling MGA website: how to log in (sign-up opens Jan 10)';
+  var text = 'Sterling MGA members,\n\n'
+    + (rem ? 'A reminder: the MGA has a new website, and sign-up for MGA events moves there on January 10.\n\n' : 'The MGA has a new website. From the Rust Buster on February 13, you sign up for MGA events there.\n\n')
+    + 'Your link:\n' + LINK + '\nTip: save it on your phone (iPhone: Share, then Add to Home Screen; Android: the 3 dots, then Add to Home screen).\n\n'
+    + 'How to log in:\n1. Open the link and tap Log In.\n2. Type your last name and your GHIN number, then tap Log In.\n3. The first time only, it asks for your email. Type it and tap Log In again.\nYou stay logged in on that phone.\n\n'
+    + 'What you can see now: MGA news, the 2027 schedule, your GHIN index and MGA handicaps, your MGA tournament scores for the last 12 months, Player of the Year points, results, the member directory and Message the board.\n\n'
+    + 'Sign-up opens on the website Sunday, January 10, 2027, at 12:00 AM Central, starting with the Rust Buster (Saturday, February 13). Until then each event shows "Sign Up opens Sun, Jan 10". Sign-up for the January 9 2-Man Modified Pinehurst stays on the old site.\n\n'
+    + 'Trouble logging in? On the club page tap "Log-in help" for the steps with a picture, or in the Log In box tap "Having trouble logging in?" and your note comes to the board.\n\n'
+    + 'Thank you,\nSterling MGA Board';
+  return { subject: subject, text: text };
+}
+function say(t, bad){ var b = document.getElementById('inMsg'); if (b) b.innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>'; }
+/* 1. Today: one line until Jan 6, 2027 */
+function today(){
+  try {
+    if (typeof S === 'undefined' || S.cur !== 'home' || !ster()) return;
+    var n = nextSend(), app = document.getElementById('app'); if (!n || !app) return;
+    var old = document.getElementById('inLine'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'inLine'; d.className = 'in-line';
+    d.innerHTML = '<span>📧 <b>Log-in email</b> · ' + E(dTxt(n)) + (n === ct() ? ' (today)' : '') + '</span><button type="button" class="btn alt" id="inOpen">Draft</button>';
+    var qa = app.querySelector('.qa'); if (qa && qa.parentNode) qa.parentNode.insertBefore(d, qa); else app.appendChild(d);
+    d.querySelector('#inOpen').addEventListener('click', function(){ go('instrmail'); });
+  } catch(x){}
+}
+if (R.home && !R.home.__in) { var _h = R.home; R.home = keep(async function(){ var r = await _h.apply(this, arguments); today(); return r; }, _h); R.home.__in = 1; }
+/* 2. The draft screen */
+function draw(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'instrmail') return;
+  var n = nextSend(), dr = draft(which);
+  var mail = 'mailto:?subject=' + encodeURIComponent(dr.subject) + '&body=' + encodeURIComponent(dr.text);
+  app.innerHTML = '<h2>Members\' log-in email</h2><div id="inMsg"></div>'
+    + '<p class="muted">For Kevin and Kurt to send to the Sterling MGA members: ' + SENDS.map(dTxt).join(', ') + '. Nothing is sent from the site: copy it, or open it in your own email and add the members.</p>'
+    + '<div class="in-seg" role="group" aria-label="Which email"><button type="button" class="btn alt" data-in-k="first" aria-pressed="' + (which === 'first') + '">Dec 16 (first)</button><button type="button" class="btn alt" data-in-k="reminder" aria-pressed="' + (which === 'reminder') + '">Reminder (Dec 23 – Jan 6)</button></div>'
+    + '<div class="card in-draft"><label for="inS">Subject</label><input id="inS" value="' + E(dr.subject) + '"><label for="inT">Message</label><textarea id="inT" rows="12">' + E(dr.text) + '</textarea>'
+    + '<div class="in-btns"><button type="button" class="btn alt" id="inCopy">Copy message</button><a class="btn alt" id="inMail" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="' + E(mail) + '">Open in my email</a></div>'
+    + (n ? '<p class="muted">Next send: ' + E(dTxt(n)) + '.</p>' : '') + '</div>';
+}
+R.instrmail = async function(){ draw(); };
+document.addEventListener('click', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'instrmail') return;
+  var t = e.target.closest ? e.target.closest('button,a') : null; if (!t) return;
+  var k = t.getAttribute('data-in-k'); if (k) { which = k; draw(); return; }
+  if (t.id === 'inCopy') { var el = document.getElementById('inT'); el.focus(); el.select(); var ok = false; try { ok = document.execCommand('copy'); } catch(x){} say(ok ? 'Copied: paste it into your email.' : 'Press and hold in the box, Select All, then Copy.', !ok); return; }
+});
+document.addEventListener('input', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'instrmail' || !e.target) return;
+  if (e.target.id === 'inS' || e.target.id === 'inT') { var a = document.getElementById('inMail'), s = document.getElementById('inS'), x = document.getElementById('inT'); if (a && s && x) a.href = 'mailto:?subject=' + encodeURIComponent(s.value) + '&body=' + encodeURIComponent(x.value); }
+});
+if (typeof S !== 'undefined' && S.cur === 'home') today();
+})();
+</script>
