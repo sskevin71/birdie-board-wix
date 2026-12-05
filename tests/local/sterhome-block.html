@@ -31,6 +31,12 @@ body.sh-home #bbsEv27Bar{display:none!important}
 #shHome .sh-se div{display:flex;justify-content:space-between;gap:10px;font-size:17px;padding:5px 0;border-bottom:1px solid #F0EBDD}
 #shHome .sh-se div:last-child{border-bottom:0}
 #shHome .sh-se div b{color:#0B1F33;text-align:right}
+#shHome .sh-tiles{display:flex;justify-content:center;gap:14px;margin:0 0 12px}
+#shHome .sh-t{position:relative;width:110px;height:110px;flex:none;border:2px solid #C9A86A;border-radius:18px;background:#F8F6EF;padding:6px 8px 30px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+#shHome .sh-t img{width:100%;height:100%;object-fit:contain}
+#shHome .sh-t .ph{font-weight:900;color:#0B1F33;font-size:15px;line-height:1.1}
+#shHome .sh-t span.lb{position:absolute;left:0;right:0;bottom:0;background:#0B1F33;color:#C9A86A;font-weight:900;letter-spacing:1.5px;font-size:12px;padding:6px 2px;border-radius:0 0 15px 15px;text-align:center;white-space:nowrap}
+#shHome .sh-t[aria-current]{outline:3px solid #C9A86A;outline-offset:2px;cursor:default}
 #shMenuBtn{min-width:44px;min-height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:22px;line-height:1;padding:0 10px;cursor:pointer}
 #shMenu{position:absolute;right:12px;top:100%;z-index:60;background:#F8F6EF;border:2px solid #C9A86A;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:6px;min-width:220px;display:flex;flex-direction:column;gap:4px}
 #shMenu[hidden]{display:none}
@@ -57,7 +63,8 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
    Event (the next MGA event, or two in the same week) with Sign Up, My Handicap (GHIN index, MGA Tournament Handicap,
    MGA Competition Handicap, and "My MGA Tournament Scores") beside My Season (POY points and place, points behind 1st,
    Horse Race qualifying, Hole-in-One pot and the member's Hole-in-One Club status); then the icon tiles without Calendar,
-   News and Help. My Event Center (and the board's Admin, the owner's Clients and Log out) live in a ☰ menu in the header.
+   News and Help. My Event Center (and the owner's Clients and Log out) live in a ☰ menu in the header; board members also get two
+   tiles at the top, MGA HOME (this page) and MGA ADMIN (/board).
    The portal's own home is still drawn underneath; the parts the new home replaces are hidden on this page only, and
    cards this block does not know (an election or horse race notice, Around the club) stay. Other clients are unchanged. */
 if (window.__bbsSterHome) return; window.__bbsSterHome = 1;
@@ -129,7 +136,11 @@ function draw(app, d){
   if (!box) { box = document.createElement('div'); box.id = 'shHome'; box.className = 'sh-keep'; app.insertBefore(box, app.firstChild); }
   else if (box.parentNode === app && app.firstElementChild !== box) app.insertBefore(box, app.firstChild);
   var ev = upcoming(d), yb = yearBtn();
-  var html = (yb ? '<button class="big alt sh-27 bb-noic" type="button" id="shAll27">📅 ' + e(yb) + '</button>' : '')
+  var lg = d.org && /^(https:\/\/|data:image\/)/i.test(String(d.org.logoUrl || '')) ? d.org.logoUrl : '';
+  var face = lg ? '<img src="' + e(lg) + '" alt="">' : '<div class="ph">' + e(String((d.org && d.org.title) || '').replace(/\s+Country Club\b/i, '')) + '</div>';
+  /* Kevin, Dec 5 2026: board members get two tiles, MGA HOME (this page) and MGA ADMIN (/board). */
+  var tiles = isBoard ? '<div class="sh-tiles"><button type="button" class="sh-t bb-noic" aria-current="page" aria-label="MGA Home, this page">' + face + '<span class="lb">MGA HOME</span></button><button type="button" class="sh-t bb-noic" id="shAdm" aria-label="MGA Admin">' + face + '<span class="lb">MGA ADMIN</span></button></div>' : '';
+  var html = tiles + (yb ? '<button class="big alt sh-27 bb-noic" type="button" id="shAll27">📅 ' + e(yb) + '</button>' : '')
     + '<div class="card" id="shWelcome"><div class="sh-wel">Welcome ' + e((d.member && d.member.firstName) || '') + ',<span>your latest news headlines</span></div>' + newsHtml() + '</div>'
     + '<div class="card" id="shUpcoming"><h3>Upcoming Event' + (ev.length > 1 ? 's' : '') + '</h3>' + (ev.length ? ev.map(evHtml).join('') : '<p class="muted">No upcoming events posted yet.</p>') + '</div>'
     + '<div class="sh-two"><div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + '<button class="big" type="button" id="shScoresBtn">📋 My MGA Tournament Scores</button></div>'
@@ -173,7 +184,7 @@ function menu(){
     var m = document.createElement('div'); m.id = 'shMenu'; m.hidden = true; m.setAttribute('role', 'menu');
     hd.appendChild(b); hd.appendChild(m);
     if (getComputedStyle(hd).position === 'static') hd.style.position = 'relative';
-    if (isBoard === null) { isBoard = false; call('myLinks').then(function(r){ isBoard = !!(r && r.board); fill(); }).catch(function(){}); }
+    if (isBoard === null) { isBoard = false; call('myLinks').then(function(r){ isBoard = !!(r && r.board); fill(); tick(); }).catch(function(){}); }
   }
   if (b.hidden) b.hidden = false;
   if (b.parentNode && b.nextElementSibling !== document.getElementById('shMenu')) b.parentNode.appendChild(document.getElementById('shMenu'));
@@ -181,7 +192,7 @@ function menu(){
 }
 function fill(){
   var m = document.getElementById('shMenu'); if (!m) return;
-  var items = [['ec', '⛳ My Event Center']]; if (isBoard) items.push(['adm', '🛡️ Board Admin']);
+  var items = [['ec', '⛳ My Event Center']];
   if (document.getElementById('bbsOcT')) items.push(['cl', '🗂️ Clients']);
   var lo = document.getElementById('logoffBtn'); if (!lo || lo.hidden || getComputedStyle(lo).display === 'none') items.push(['out', '🚪 Log out']);
   var h = items.map(function(i){ return '<button type="button" role="menuitem" class="bb-noic" data-sh-m="' + i[0] + '">' + i[1] + '</button>'; }).join('');
@@ -222,6 +233,7 @@ document.addEventListener('click', function(ev){
   if ((x = t.closest('[data-sh-m]'))) { ev.preventDefault(); toggleMenu(false); var k = x.getAttribute('data-sh-m');
     if (k === 'ec') nav('/dashboard'); else if (k === 'adm') nav('/board'); else if (k === 'cl') nav('/dashboard?view=c~list'); else if (k === 'out') send('logout'); return; }
   if (!t.closest('#shMenu')) { var m = document.getElementById('shMenu'); if (m && !m.hidden) toggleMenu(false); }
+  if ((x = t.closest('#shAdm'))) { ev.preventDefault(); nav('/board'); return; }
   if ((x = t.closest('#shAll27'))) { ev.preventDefault(); var b = document.querySelector('#bbsEv27Bar button'); if (b) b.click(); return; }
   if ((x = t.closest('[data-sh-sign]'))) { ev.preventDefault(); if (typeof startSignup === 'function') startSignup(x.getAttribute('data-sh-sign')); return; }
   if ((x = t.closest('#shScoresBtn'))) { ev.preventDefault(); go('shScores'); return; }

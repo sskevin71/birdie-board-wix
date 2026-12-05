@@ -53,9 +53,13 @@ for (const w of [390, 1280]) {
   // menu
   await page.click('#shMenuBtn'); await page.waitForTimeout(400);
   const items = await page.evaluate(() => [...document.querySelectorAll('#shMenu [data-sh-m]')].map(b => b.textContent.trim()));
-  ok(items.some(x => /My Event Center/.test(x)) && items.some(x => /Board Admin/.test(x)), w + ' menu: My Event Center and Board Admin (' + items.join(', ') + ')');
+  ok(items.some(x => /My Event Center/.test(x)) && !items.some(x => /Admin/.test(x)), w + ' menu: My Event Center (Admin is a tile) (' + items.join(', ') + ')');
+  const tl = await page.evaluate(() => [...document.querySelectorAll('#shHome .sh-t')].map(b => b.textContent.trim()));
+  ok(JSON.stringify(tl) === '["MGA HOME","MGA ADMIN"]', w + ' board member: MGA HOME and MGA ADMIN tiles (' + tl + ')');
   await page.click('#shMenu [data-sh-m="ec"]'); await page.waitForTimeout(400);
   ok((await page.evaluate(() => window.__nav)).includes('/dashboard') && await page.evaluate(() => document.getElementById('shMenu').hidden), w + ' My Event Center goes to /dashboard and the menu shuts');
+  await page.click('#shAdm'); await page.waitForTimeout(300);
+  ok((await page.evaluate(() => window.__nav)).includes('/board'), w + ' MGA ADMIN goes to /board');
   // Read more
   await page.click('#shWelcome [data-sh-more]'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => !document.querySelector('#shN0.sh-cut')), w + ' Read more opens the whole news item');

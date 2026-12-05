@@ -9,6 +9,9 @@ const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/'
 
 $w.onReady(function () {
   const el = $w('#board');
+  // Kevin, Dec 5 2026: MGA Admin looks like MGA Home (the club's look). The site header's Birdie Board Solutions logo picture
+  // is hidden on this page, as on the Sterling MGA link of /members; the board is the Sterling MGA's only.
+  try { $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.hide(); } catch (e) { } }); } catch (e) { }
   // Embed loader set from code (Dec 1 2026): the page's embed is pointed at the small loader file (the same file the client
   // pages' embeds use), which asks this page code for the app HTML kept in GitHub. A GitHub publish can put back an older
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.

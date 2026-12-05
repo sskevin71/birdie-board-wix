@@ -1,0 +1,80 @@
+<style id="bbs-clubhead-css">
+/* Kevin, Dec 5 2026: "If we're in MGA Home or MGA Admin, it needs to look like MGA Home with the MGA logos." */
+body.ch-on header{background:var(--ch-p,#1F3A2B)!important;border-bottom:3px solid var(--ch-a,#C9A227)!important}
+body.ch-on::before{display:none!important}
+body.ch-on .bbs-foot img,body.ch-on .bbs-foot b,body.ch-on .bbs-foot span{display:none!important}
+body.ch-on .bbs-foot::after{content:'Powered by Birdie Board Solutions';font-size:14px;letter-spacing:.5px;text-transform:none;color:#5b6660}
+body.ch-on #bbsNav2{background:var(--ch-p,#1F3A2B)}
+body.ch-on #bbsNav2 .bbs-t[data-to="/dashboard"],body.ch-on #bbsNav2 #bbsOcT,body.ch-on #bbsNav2 #bbsRoster{display:none!important}
+#bbsNav2 .bbs-t.ch-adm{background:#F8F6EF;padding:6px 8px 30px;cursor:default;outline:3px solid var(--ch-a,#C9A227);outline-offset:2px}
+#bbsNav2 .bbs-t.ch-adm img{width:100%;height:100%;object-fit:contain}
+#bbsNav2 .bbs-t.ch-adm .ph{font-weight:900;color:#0B1F33;font-size:15px;text-align:center;line-height:1.1}
+#bbsNav2 .bbs-t.ch-adm span.lb{position:absolute;left:0;right:0;bottom:0;background:#0B1F33;color:#C9A86A;font-weight:900;letter-spacing:1.5px;font-size:12px;padding:6px 2px;border-radius:0 0 15px 15px;text-align:center;white-space:nowrap}
+#chMenuBtn{position:absolute;right:12px;top:12px;min-width:44px;min-height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:22px;line-height:1;padding:0 10px;cursor:pointer;z-index:6}
+#chMenu{position:absolute;right:12px;top:64px;z-index:60;background:#F8F6EF;border:2px solid #C9A86A;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:6px;min-width:220px;display:flex;flex-direction:column;gap:4px}
+#chMenu[hidden]{display:none}
+#chMenu button{min-height:48px;width:100%;text-align:left;padding:8px 14px;border-radius:10px!important;border:0!important;background:transparent!important;color:#0B1F33!important;font-size:18px;font-weight:700;cursor:pointer;box-shadow:none!important}
+#chMenu button:hover,#chMenu button:focus-visible{background:#EDE6D3!important}
+body.ch-menu #bbsNav2{z-index:70!important}
+#bbsNav2{position:relative}
+</style>
+<script id="bbs-clubhead">
+(function(){
+/* Birdie Board Solutions - /board in the club's own look (Kevin, Dec 5 2026, for the Sterling MGA): the header is the club's
+   colour with the club crest and "<club> Admin", the Birdie Board Solutions pattern and footer mark give way to one plain
+   "Powered by Birdie Board Solutions" line, and the tile row under the header is two tiles, MGA HOME (the members page)
+   and MGA ADMIN (this page). My Event Center and the owner's Clients and Board Members move to a ☰ menu at the right of the tile row. */
+if (window.__bbsClubHead) return; window.__bbsClubHead = 1;
+function org(){ try { return (typeof S !== 'undefined' && S && S.org) || null; } catch(x){ return null; } }
+function on(){ var o = org(); return !!(o && /sterling/i.test(String(o.title || ''))); }
+function hex(c){ return /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : ''; }
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function nav(to){ try { window.parent.postMessage({ bb: 1, type: 'nav', to: to }, '*'); } catch(x){} }
+function short(t){ return String(t || '').replace(/\s+Country Club\b/i, '').trim(); }
+function paint(){
+  if (!on()) return;
+  var o = org();
+  if (!document.body.classList.contains('ch-on')) document.body.classList.add('ch-on');
+  document.body.style.setProperty('--ch-p', hex(o.primaryColor) || '#1F3A2B');
+  document.body.style.setProperty('--ch-a', hex(o.accentColor) || '#C9A227');
+  var w = document.querySelector('#title .bbs-crest-word'), want = short(o.title) + ' Admin';
+  if (w && w.getAttribute('data-w') !== want) w.setAttribute('data-w', want);
+  var ci = document.querySelector('#title img.bbs-crest'); if (ci && !ci.alt) ci.alt = (o.title || 'Club') + ' logo';
+  /* tiles: MGA HOME (crest, already there) and MGA ADMIN (this page) */
+  var row = document.getElementById('bbsNav2');
+  if (row) {
+    var adm = row.querySelector('.ch-adm');
+    var key = (o.logoUrl || '') + '|' + (o.title || '');
+    if (!adm) { adm = document.createElement('button'); adm.type = 'button'; adm.className = 'bbs-t ch-adm bb-noic'; adm.setAttribute('aria-current', 'page'); adm.setAttribute('aria-label', 'MGA Admin, this page'); row.appendChild(adm); }
+    if (adm.getAttribute('data-k') !== key) { adm.setAttribute('data-k', key); adm.innerHTML = (o.logoUrl ? '<img src="' + E(o.logoUrl) + '" alt="">' : '<div class="ph">' + E(short(o.title)) + '</div>') + '<span class="lb">MGA ADMIN</span>'; }
+    var cr = row.querySelector('.bbs-t.cr'); if (cr && adm.previousElementSibling !== cr && cr.parentNode === row) row.insertBefore(adm, cr.nextSibling);
+    var lb = cr && cr.querySelector('span.lb'); if (lb && lb.textContent !== 'MGA HOME') lb.textContent = 'MGA HOME';
+  }
+  menu();
+}
+function menu(){
+  var hd = document.getElementById('bbsNav2'); if (!hd) return;
+  var b = document.getElementById('chMenuBtn');
+  if (!b) {
+    b = document.createElement('button'); b.type = 'button'; b.id = 'chMenuBtn'; b.className = 'bb-noic'; b.textContent = '☰'; b.setAttribute('aria-label', 'Menu'); b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+    var m = document.createElement('div'); m.id = 'chMenu'; m.hidden = true; m.setAttribute('role', 'menu');
+    hd.appendChild(b); hd.appendChild(m);
+    if (getComputedStyle(hd).position === 'static') hd.style.position = 'relative';
+  }
+  var items = [['/dashboard', '⛳ My Event Center']];
+  if (document.getElementById('bbsOcT')) items.push(['/dashboard?view=c~list', '🗂️ Clients']);
+  if (document.getElementById('bbsRoster')) items.push(['#roster', '👥 Board Members']);
+  var h = items.map(function(i){ return '<button type="button" role="menuitem" class="bb-noic" data-ch-to="' + E(i[0]) + '">' + i[1] + '</button>'; }).join('');
+  var mm = document.getElementById('chMenu'); if (mm.getAttribute('data-h') !== h) { mm.setAttribute('data-h', h); mm.innerHTML = h; }
+}
+function toggle(open){ var m = document.getElementById('chMenu'), b = document.getElementById('chMenuBtn'); if (!m || !b) return; var o = open == null ? m.hidden : open; m.hidden = !o; b.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('ch-menu', !!o); }
+document.addEventListener('click', function(e){
+  var t = e.target; if (!t || !t.closest) return;
+  if (t.closest('#chMenuBtn')) { e.preventDefault(); toggle(); return; }
+  var it = t.closest('[data-ch-to]'); if (it) { e.preventDefault(); toggle(false); var to = it.getAttribute('data-ch-to'); if (to === '#roster') { try { go('ownerRoster'); } catch(x){} } else nav(to); return; }
+  if (!t.closest('#chMenu')) toggle(false);
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') toggle(false); });
+setInterval(function(){ try { paint(); } catch(x){} }, 700);
+})();
+</script>

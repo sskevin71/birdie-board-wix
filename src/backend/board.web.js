@@ -111,7 +111,7 @@ export const boardInit = webMethod(Permissions.SiteMember, async () => {
         const org = await orgOf(m.organizationId);
         events.forEach(e => { e.cutoff = lockDateFor(e, org);
             e.cutoffFrom = lockRuleFor(e, org).from; });
-        return { me: { name: `${m.firstName} ${m.lastName}`, title: m.boardTitle || '', areas: areasOf(m), allAreas: AREAS }, org: { _id: org ? org._id : m.organizationId, title: org ? org.title : '', clubWebsite: org ? org.clubWebsite : null, logoUrl: org ? (org.logoUrl || null) : null, handicapLock: (org && org.settings && org.settings.handicapLock) || 'tuesday', handicapLockTime: (org && org.settings && org.settings.handicapLockTime) || '12:00' }, events, pointsTables: tables.map(t => ({ _id: t._id, title: t.title })), courses: courses.map(c => ({ _id: c._id, title: c.title, club: c.club, website: c.website || null, phone: c.phone || null })) };
+        return { me: { name: `${m.firstName} ${m.lastName}`, title: m.boardTitle || '', areas: areasOf(m), allAreas: AREAS }, org: { _id: org ? org._id : m.organizationId, title: org ? org.title : '', clubWebsite: org ? org.clubWebsite : null, logoUrl: org ? (org.logoUrl || null) : null, primaryColor: org ? (org.primaryColor || null) : null, accentColor: org ? (org.accentColor || null) : null, handicapLock: (org && org.settings && org.settings.handicapLock) || 'tuesday', handicapLockTime: (org && org.settings && org.settings.handicapLockTime) || '12:00' }, events, pointsTables: tables.map(t => ({ _id: t._id, title: t.title })), courses: courses.map(c => ({ _id: c._id, title: c.title, club: c.club, website: c.website || null, phone: c.phone || null })) };
     })();
 });
 
