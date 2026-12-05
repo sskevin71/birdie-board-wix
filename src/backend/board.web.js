@@ -16,6 +16,7 @@ import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/
 import { parseFieldText, matchRows } from 'backend/fieldImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
 import { shownYears } from 'backend/budgetView';
+import { normDrives } from 'backend/drives';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { mediaManager } from 'wix-media-backend';
@@ -117,13 +118,14 @@ export const boardInit = webMethod(Permissions.SiteMember, async () => {
     })();
 });
 
-const EVENT_FIELDS = ['title', 'season', 'startDate', 'endDate', 'courseId', 'courseName', 'startType', 'startTime', 'entryFee', 'fieldLimit', 'teamSize', 'format', 'partnerHandicapLimit', 'handicapAllowance', 'signupOpens', 'deadline', 'pointsTable', 'participationPoints', 'countsForPOY', 'guestsAllowed', 'onlineSignup', 'teeRule', 'visibility', 'liveBoard', 'description', 'status', 'handicapLockRule', 'handicapLockTime', 'handicapLockDate', 'details'];
+const EVENT_FIELDS = ['minDrives', 'title', 'season', 'startDate', 'endDate', 'courseId', 'courseName', 'startType', 'startTime', 'entryFee', 'fieldLimit', 'teamSize', 'format', 'partnerHandicapLimit', 'handicapAllowance', 'signupOpens', 'deadline', 'pointsTable', 'participationPoints', 'countsForPOY', 'guestsAllowed', 'onlineSignup', 'teeRule', 'visibility', 'liveBoard', 'description', 'status', 'handicapLockRule', 'handicapLockTime', 'handicapLockDate', 'details'];
 export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
     await admin('boardSaveEvent');
     return (async () => {
         const row = ev._id ? await wixData.get('Events', ev._id, SA) : { organizationId: ORG, feeHandling: 'club account' };
         for (const k of EVENT_FIELDS)
             if (k in ev) row[k] = ev[k];
+        if ('minDrives' in ev) row.minDrives = normDrives(ev.minDrives); // Kevin, Dec 5 2026: minimum drives per player
         // Event logo (Kevin's design rule: a logo per event; no logo = the club logo). Same check as groupSaveEvent.
         if (ev.logoUrl !== undefined) { const lu = String(ev.logoUrl || '').trim(); if (lu && !/^https:\/\/static\.wixstatic\.com\/media\//.test(lu)) throw new Error('Upload the logo picture first.'); row.logo = lu.slice(0, 500); row.logoUrl = row.logo; }
         for (const k of ['startDate', 'endDate', 'signupOpens', 'deadline', 'handicapLockDate'])
@@ -2120,7 +2122,7 @@ function _gMain(evs) {
     return evs.slice().sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0))[0] || null;
 }
 
-function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null } : null; }
+function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null } : null; }
 
 // Nov 28 2026 (Kevin): a group whose tile opens a hub page shows the hub's name on the dashboard. Display only; the Organizations row is not changed.
 const GROUP_TILE_TITLES = { 'bill-henry-ryder-cup': 'Bill Henry' };
@@ -2208,6 +2210,7 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     if (p.tee !== undefined) ev.teeName = String(p.tee || '').slice(0, 60);
     if (p.location != null) ev.location = String(p.location).slice(0, 160);
     if (p.format != null) ev.format = String(p.format).slice(0, 300);
+    if (p.minDrives !== undefined) ev.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026: minimum drives per player
     if (p.details != null) ev.description = String(p.details).slice(0, 4000);
     if (p.status != null) ev.status = String(p.status).slice(0, 40);
     if (p.logoUrl !== undefined) { const lu = String(p.logoUrl || '').trim(); if (lu && !/^https:\/\/static\.wixstatic\.com\/media\//.test(lu)) throw new Error('Upload the logo picture first.'); ev.logo = lu.slice(0, 500); ev.logoUrl = ev.logo; }
@@ -2902,6 +2905,7 @@ export const groupAddEvent = webMethod(Permissions.SiteMember, async (orgId, pat
     const status = _GA_STATUS.includes(String(p.status || '')) ? String(p.status) : 'draft';
     const row = { title, organizationId: org._id, startDate, endDate, courseName: s(p.course, 120), courseId: s(p.courseId, 200), teeName: s(p.tee, 60), location: s(p.location, 160), format: s(p.format, 300), description: s(p.details, 4000), status };
     if (startDate) row.season = startDate.getFullYear();
+    if (p.minDrives !== undefined) row.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026
     const ev = await wixData.insert('Events', row, SA);
     await auditIfOwner('Added event', org._id, ev.title || ev._id, viewingAs);
     return { ok: true, eventId: ev._id };

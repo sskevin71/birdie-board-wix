@@ -11,6 +11,7 @@ import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
 import { signupConfirmText } from 'backend/messages';
+import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate } from 'backend/clubList';
@@ -1848,7 +1849,7 @@ event: {
 _id: ev._id, title: ev.title || '', startDate: ev.startDate || null, courseName: ev.courseName || '',
 governingBody: d.governingBody || 'U.S.G.A.', committee: d.rulesCommittee || '',
 topics, custom: str(d.customRules),
-format: str([ev.format ? 'The format is ' + ev.format : '', ...str(d.formatNotes), ..._bbsCompLines(ev, d)]),
+format: str([ev.format ? 'The format is ' + ev.format : '', drivesText(ev.minDrives), ...str(d.formatNotes), ..._bbsCompLines(ev, d)]),
 tees: str(_bbsTeeLines(ev, d)),
 },
 };

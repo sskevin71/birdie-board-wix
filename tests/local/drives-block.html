@@ -1,0 +1,48 @@
+<style id="bbs-drives-css">
+/* Kevin, Dec 5 2026: minimum drives per player, on every event's rules */
+.md-box{margin:4px 0 0;padding:0 8px;border:1px solid #d9d3c3;border-radius:10px;background:#FBF8F1}
+.md-box .md-tick{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;min-height:44px;margin:0;cursor:pointer}
+.md-box .md-tick input{width:24px;height:44px;margin:0;flex:0 0 auto}
+.md-box .md-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:8px;font-size:16px}
+.md-box .md-row[hidden]{display:none}
+.md-box select{min-height:44px;font-size:16px;width:auto;max-width:100%}
+#bbsAE .f.x.shut .md-box{display:none}
+#bbsAE .f.x .md-box{margin-top:8px}
+</style>
+<script id="bbs-drives">
+(function(){
+/* Birdie Board Solutions - minimum drives per player (Kevin, Dec 5 2026: "a tick box under the rules of every event that asks
+   how many drives you must take per player ... 18 hole and 9 hole and how many drives each. Build that into every event for
+   everyone."). One shared control: tick "Minimum drives per player", then pick how many drives and "over 18 holes" or
+   "on each 9 holes". Saved on the event as minDrives { count, per } (backend normDrives in backend/drives.js) and printed
+   under Format on the rules sheet. Used by the /board event form and My Event Center's Add event, Edit event and charity
+   event set-up (each form calls mdHtml when it draws and mdRead when it saves). */
+if (window.mdHtml) return;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+window.mdText = function(m){ if (!m || !(Number(m.count) >= 1)) return ''; var n = Number(m.count); return 'Minimum ' + n + ' drive' + (n === 1 ? '' : 's') + ' per player ' + (Number(m.per) === 9 ? 'on each 9 holes (front and back)' : 'over 18 holes'); };
+window.mdHtml = function(m, p){
+  var on = !!(m && Number(m.count) >= 1), n = on ? Number(m.count) : 4, per = on && Number(m.per) === 9 ? 9 : 18, o = '';
+  for (var i = 1; i <= 18; i++) o += '<option value="' + i + '"' + (i === n ? ' selected' : '') + '>' + i + '</option>';
+  return '<div class="md-box" data-md="' + E(p) + '"><label class="md-tick"><input type="checkbox" id="' + E(p) + 'On"' + (on ? ' checked' : '') + '> Minimum drives per player</label>'
+    + '<div class="md-row" id="' + E(p) + 'Row"' + (on ? '' : ' hidden') + '><select id="' + E(p) + 'N" aria-label="Drives per player">' + o + '</select><span>drives per player</span>'
+    + '<select id="' + E(p) + 'Per" aria-label="Over 18 holes or on each 9"><option value="18"' + (per === 18 ? ' selected' : '') + '>over 18 holes</option><option value="9"' + (per === 9 ? ' selected' : '') + '>on each 9 holes</option></select></div>'
+    + '</div>';
+};
+/* null when not ticked; { count, per } when ticked. Throws when the number is more than the holes allow. */
+window.mdRead = function(root, p){
+  var r = root || document, on = r.querySelector('#' + p + 'On'); if (!on) return undefined;
+  if (!on.checked) return null;
+  var n = Number(r.querySelector('#' + p + 'N').value), per = Number(r.querySelector('#' + p + 'Per').value) === 9 ? 9 : 18;
+  if (n > per) throw new Error('At most ' + per + ' drives per player ' + (per === 9 ? 'on each 9 holes.' : 'over 18 holes.'));
+  return { count: n, per: per };
+};
+/* My Event Center's Add event: the form is one screen, so the drives box sits with Details for players (one bar). */
+function aeMove(){ try { var b = document.getElementById('bbsAE'); if (!b) return; var x = b.querySelector('.aeg .f.x'), m = b.querySelector('.md-box[data-md="amd"]'); if (x && m && m.parentNode !== x) x.appendChild(m); } catch(e){} }
+try { new MutationObserver(aeMove).observe(document.body, { childList: true, subtree: true }); } catch(e){}
+document.addEventListener('change', function(e){
+  var t = e.target; if (!t || !t.id || !/On$/.test(t.id)) return;
+  var box = t.closest && t.closest('.md-box'); if (!box) return;
+  var row = box.querySelector('.md-row'); if (row) row.hidden = !t.checked;
+});
+})();
+</script>

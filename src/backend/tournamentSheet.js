@@ -86,7 +86,7 @@ export function buildSheet(ev, course) {
   add('Time', timeLine(ev));
   add('Check-In', d.checkIn);
   add('Range', d.rangeOpens ? `Range opens at ${d.rangeOpens}` : '');
-  add('Format', [ev.format ? `The format is ${ev.format}` : '', ...(d.formatNotes || []), ...competitionLines(ev, d)]);
+  add('Format', [ev.format ? `The format is ${ev.format}` : '', drivesText(ev.minDrives), ...(d.formatNotes || []), ...competitionLines(ev, d)]);
   add('Tees', teeLines(ev, d));
   add('Carts', d.carts);
   add('Side Games', d.sideGames);
@@ -252,4 +252,11 @@ export function reminderEmail(ev, opts = {}) {
   if (opts.supportEmail) lines.push(`If you have problems or questions about the website, email ${opts.supportEmail}.`);
   lines.push('**************************************************');
   return { subject, text: lines.join('\n') };
+}
+
+/** Minimum drives per player (Kevin, Dec 5 2026). Same words as drivesText in backend/drives.js (kept here so this file has no imports). */
+function drivesText(m) {
+  if (!m || !(Number(m.count) >= 1)) return '';
+  const n = Number(m.count);
+  return `Minimum ${n} drive${n === 1 ? '' : 's'} per player ${Number(m.per) === 9 ? 'on each 9 holes (front and back)' : 'over 18 holes'}`;
 }
