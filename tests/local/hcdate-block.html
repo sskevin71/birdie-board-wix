@@ -1,0 +1,28 @@
+<script id="bbs-hcdate">
+(function(){
+/* Birdie Board Solutions - /members (Sterling MGA board plan P4 item 20, Dec 5 2026). Until the daily GHIN pull is
+   connected, every handicap screen says when the handicaps were last loaded: Handicaps and "How did I get this
+   handicap?" get one grey line under the heading, "Handicaps loaded <date>" (backend handicapsLoaded, the newest
+   Handicaps row). The MGA Home's My Handicap card already shows it (bbs-sterhome). Read only. Adds only. */
+if (window.__bbsHcDate) return; window.__bbsHcDate = 1;
+if (typeof routes === 'undefined' || typeof call !== 'function') return;
+var C = { at: 0, v: null };
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+async function get(){ if (C.v && Date.now() - C.at < 300000) return C.v; try { C.v = await call('handicapsLoaded'); C.at = Date.now(); } catch(x){ C.v = C.v || { asOf: null }; } return C.v; }
+function txt(v){ var d = v && v.asOf ? new Date(v.asOf) : null; if (!d || isNaN(d)) return ''; return 'Handicaps loaded ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) + (/csv|pro shop/i.test(v.source || '') ? ' (pro shop list)' : /ghin/i.test(v.source || '') ? ' (GHIN)' : ''); }
+async function put(){
+  var v = await get(), t = txt(v); if (!t) return;
+  var app = document.getElementById('app'); if (!app || document.getElementById('hcdLine')) return;
+  var h2 = app.querySelector('h2'); var p = document.createElement('p'); p.id = 'hcdLine'; p.className = 'muted'; p.style.cssText = 'margin:-4px 0 8px;font-size:16px'; p.textContent = t;
+  if (h2 && h2.parentNode) h2.parentNode.insertBefore(p, h2.nextSibling); else app.insertBefore(p, app.firstChild);
+}
+function wrap(name){
+  var f = routes[name]; if (typeof f !== 'function' || f.__hcd) return;
+  var w = function(){ var r = f.apply(this, arguments); Promise.resolve(r).then(function(){ setTimeout(put, 0); }); return r; };
+  for (var k in f) try { w[k] = f[k]; } catch(x){}
+  w.__hcd = 1; routes[name] = w;
+}
+function hook(){ wrap('handicaps'); wrap('hcWhy'); }
+hook(); setTimeout(hook, 1500); setTimeout(hook, 5000);
+})();
+</script>

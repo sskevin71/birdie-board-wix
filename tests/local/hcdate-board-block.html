@@ -1,0 +1,13 @@
+<script id="bbs-hcdate">
+(function(){
+/* Birdie Board Solutions - /board (Sterling MGA board plan P4 item 20, Dec 5 2026). Until the daily GHIN pull is
+   connected, the Handicaps tab says when the handicaps were last loaded: one grey line under the heading
+   (backend boardHandicapsLoaded, the newest Handicaps row). Read only. Adds only. */
+if (window.__bbsHcDate) return; window.__bbsHcDate = 1;
+function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
+function txt(v){ var d = v && v.asOf ? new Date(v.asOf) : null; if (!d || isNaN(d)) return ''; return 'Handicaps loaded ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) + (/csv|pro shop/i.test(v.source || '') ? ' (pro shop list)' : /ghin/i.test(v.source || '') ? ' (GHIN)' : ''); }
+if (R.handicaps && !R.handicaps.__hcd) { var _h = R.handicaps; R.handicaps = keep(async function(){ var r = await _h.apply(this, arguments);
+  try { var v = await call('boardHandicapsLoaded'), t = txt(v); if (t && S.cur === 'handicaps' && !document.getElementById('hcdLine')) { var app = document.getElementById('app'), h2 = app && app.querySelector('h2'); var p = document.createElement('p'); p.id = 'hcdLine'; p.className = 'muted'; p.style.cssText = 'margin:-4px 0 8px;font-size:16px'; p.textContent = t; if (h2 && h2.parentNode) h2.parentNode.insertBefore(p, h2.nextSibling); else if (app) app.insertBefore(p, app.firstChild); } } catch(x){}
+  return r; }, _h); R.handicaps.__hcd = 1; }
+})();
+</script>

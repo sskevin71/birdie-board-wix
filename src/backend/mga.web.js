@@ -764,6 +764,14 @@ async function requireAdmin(orgId) {
   return m;
 }
 
+/** P4 item 20 (Sterling MGA board plan, Dec 5 2026): the date of the newest handicap load (Handicaps row asOf) and where it
+ *  came from, for the "Handicaps loaded <date>" line on every handicap screen. Read only; a date, no member data. */
+export const handicapsLoaded = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
+  const r = await wixData.query('Handicaps').eq('organizationId', String(orgId || DEFAULT_ORG)).descending('asOf').limit(1).find(SA);
+  const h = r.items[0];
+  return h ? { asOf: h.asOf || h._createdDate || null, source: h.source || '' } : { asOf: null, source: '' };
+});
+
 /** Recompute every member's MGA Competition Handicap from stored eligible scores. */
 export const recalcCompetitionHandicaps = webMethod(Permissions.SiteMember, async (asOf, orgId = DEFAULT_ORG) => { await _vaBlock();
   await requireAdmin(orgId);
