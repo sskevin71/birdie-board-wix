@@ -1,0 +1,63 @@
+<style id="bbs-golive-css">
+/* Kevin, Dec 5 2026: "I hit save and nothing happens. It doesn't come out of draft and go to active." */
+#app .gl-note{flex:1 1 100%;margin:4px 0 0;padding:8px 12px;border-radius:10px;border-left:5px solid #C9A86A;background:#FBF8F1;color:#0B1F33;font-size:16px;line-height:1.35}
+#app .gl-note b{font-weight:800}
+#app .gl-note.gl-live{border-left-color:#1f5d3a;background:#EEF6EF}
+#app .gl-note{padding:4px 10px;margin:0}
+</style>
+<script id="bbs-golive">
+(function(){
+/* Birdie Board Solutions - /board event form (Kevin, Dec 5 2026): a new event starts as a Draft, and Draft events show to
+   members as tentative with no sign-up. The Status box sat among the other fields, so Save kept the event a draft and
+   nothing seemed to happen. Now:
+   - While the event is a Draft, the Save row says so and has two buttons: "Save draft" and "Save and make active"
+     (sets Status to Open and saves). An active event keeps one "Save" button and a green line saying it is live.
+   - Save shows "Saving…", and a failed save shows its reason on the Save row instead of failing silently.
+   Nothing else on the form changes; Status can still be set by hand. */
+if (window.__bbsGoLive) return; window.__bbsGoLive = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function note(t, bad){ var b = document.getElementById('msg'); if (b) { b.innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>'; try { b.scrollIntoView({ block: 'nearest' }); } catch(x){} } }
+/* 1. Save never fails silently */
+if (typeof saveEvent === 'function' && !saveEvent.__gl) {
+  var _save = saveEvent;
+  var wrapped = async function(id){
+    note('Saving…');
+    try { return await _save.apply(this, arguments); }
+    catch (e) { var m = String((e && e.message) || e || 'The event was not saved.'); note('Not saved: ' + m, true); }
+  };
+  try { for (var k in _save) wrapped[k] = _save[k]; } catch(x){}
+  wrapped.__gl = 1;
+  saveEvent = wrapped; try { window.saveEvent = wrapped; } catch(x){}
+}
+/* 2. the Save row on the event form */
+function form(){
+  var st = document.getElementById('f_status'); if (!st || typeof S === 'undefined' || S.cur !== 'events') return;
+  var saveB = document.querySelector('#app > div.row > button[onclick^="saveEvent("]'), row = saveB && saveB.parentNode;
+  if (!row) return;
+  var draft = String(st.value || '').toLowerCase() === 'draft';
+  var oc = saveB.getAttribute('onclick') || '';
+  var go = row.querySelector('#glGo');
+  if (draft) {
+    if (saveB.textContent.trim() !== 'Save draft') saveB.textContent = 'Save draft';
+    if (!saveB.classList.contains('alt')) saveB.classList.add('alt');
+    if (!go) { go = document.createElement('button'); go.type = 'button'; go.id = 'glGo'; go.className = 'btn'; go.textContent = 'Save and make active';
+      go.addEventListener('click', function(){ var s = document.getElementById('f_status'); if (s) { s.value = 'open'; s.dispatchEvent(new Event('change', { bubbles: true })); } var id = (oc.match(/saveEvent\('([^']+)'\)/) || [])[1] || null; saveEvent(id); });
+      row.insertBefore(go, saveB); }
+  } else {
+    if (go) go.remove();
+    if (saveB.textContent.trim() !== 'Save') saveB.textContent = 'Save';
+    if (saveB.classList.contains('alt')) saveB.classList.remove('alt');
+  }
+  var n = document.getElementById('glNote');
+  if (!n) { n = document.createElement('div'); n.id = 'glNote'; n.className = 'gl-note'; row.appendChild(n); }
+  var h = draft ? '<b>Draft:</b> members can\'t sign up yet.'
+    : '<b>Status: ' + E(st.options[st.selectedIndex] ? st.options[st.selectedIndex].text : st.value) + '.</b> ' + (String(st.value) === 'open' ? 'Members can see it' + (document.getElementById('f_onlineSignup') && document.getElementById('f_onlineSignup').checked ? ' and sign up.' : '.') : '');
+  if (n.getAttribute('data-h') !== h) { n.setAttribute('data-h', h); n.innerHTML = h; }
+  n.classList.toggle('gl-live', String(st.value) === 'open');
+}
+document.addEventListener('change', function(e){ if (e.target && e.target.id === 'f_status') form(); });
+function tick(){ try { form(); } catch(x){} }
+try { new MutationObserver(tick).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
+setInterval(tick, 800); tick();
+})();
+</script>

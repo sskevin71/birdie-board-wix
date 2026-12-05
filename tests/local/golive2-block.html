@@ -1,0 +1,39 @@
+<style id="bbs-golive2-css">
+/* Kevin, Dec 5 2026: a new event saved as a draft never went active. */
+.gl2-note{margin:6px 0 4px;padding:8px 12px;border-radius:10px;border-left:5px solid #C9A86A;background:#FBF8F1;color:#0B1F33;font-size:16px;line-height:1.35}
+.gl2-note.gl2-live{border-left-color:#1f5d3a;background:#EEF6EF}
+</style>
+<script id="bbs-golive2">
+(function(){
+/* Birdie Board Solutions - My Event Center, "Add a golf event" and "Edit event" (Kevin, Dec 5 2026): the Status box starts
+   at "draft", and a draft is not shown as an active event, so saving left new events stuck as drafts. Now Add a golf event
+   starts at "open"; on Edit event, while Status is draft, the form says so and has a second button, "Save and make active",
+   which sets Status to "open" and then runs the form's own Save (same checks, same messages). Status can still be set by hand. */
+if (window.__bbsGoLive2) return; window.__bbsGoLive2 = 1;
+var FORMS = [{ sel: '#eS', btn: '#eSave', id: 'gl2E', label: 'Save and make active', what: 'Save' }];
+function tick(){
+  /* Add a golf event: the Status box starts at "open" (active) each time the form opens; draft can still be picked. */
+  var ae = document.getElementById('aeS');
+  if (ae && !ae.getAttribute('data-gl2')) { ae.setAttribute('data-gl2', '1'); if (String(ae.value) === 'draft' && [].some.call(ae.options, function(o){ return o.value === 'open'; })) ae.value = 'open'; }
+  FORMS.forEach(function(F){
+    var st = document.querySelector(F.sel), sv = document.querySelector(F.btn);
+    var go = document.getElementById(F.id), n = document.getElementById(F.id + 'N');
+    if (!st || !sv || !sv.parentNode) { if (go) go.remove(); if (n) n.remove(); return; }
+    var draft = String(st.value || '').toLowerCase() === 'draft';
+    if (draft && !go) {
+      go = document.createElement('button'); go.type = 'button'; go.id = F.id; go.className = sv.className; go.textContent = F.label;
+      go.addEventListener('click', function(){ var s = document.querySelector(F.sel); if (s) { s.value = 'open'; s.dispatchEvent(new Event('change', { bubbles: true })); } var b = document.querySelector(F.btn); if (b) b.click(); });
+      sv.parentNode.insertBefore(go, sv);
+    }
+    if (!draft && go) go.remove();
+    var h = draft ? 'Draft: this event is not active yet. Tap ' + F.label + ' when it is ready.' : 'Status: ' + st.value + '.';
+    if (!n) { n = document.createElement('div'); n.id = F.id + 'N'; n.className = 'gl2-note'; sv.parentNode.parentNode.insertBefore(n, sv.parentNode); }
+    if (n.textContent !== h) n.textContent = h;
+    n.classList.toggle('gl2-live', !draft);
+  });
+}
+document.addEventListener('change', function(e){ if (e.target && (e.target.id === 'aeS' || e.target.id === 'eS')) tick(); });
+try { new MutationObserver(function(){ tick(); }).observe(document.body, { childList: true, subtree: true }); } catch(x){}
+setInterval(tick, 800); tick();
+})();
+</script>

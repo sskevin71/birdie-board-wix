@@ -39,7 +39,7 @@ for (const w of [390, 1280]) {
   await page.fill('#aeFo', 'Sample format'); await page.fill('#aeX', 'Sample details'); await page.selectOption('#aeTee', 'White');
   await page.evaluate(() => { window.__calls.length = 0; }); await page.click('#aeSave'); await page.waitForTimeout(900);
   const sent = await page.evaluate(() => window.__added);
-  ok(sent && sent[0] === 'trip-one' && sent[1].title === 'Sample New Event' && sent[1].courseId === 'c2' && sent[1].tee === 'White' && sent[1].location === 'Sampletown, TX' && sent[1].format === 'Sample format' && sent[1].details === 'Sample details' && sent[1].status === 'draft', w + ' Add form: Save sends every field as before');
+  ok(sent && sent[0] === 'trip-one' && sent[1].title === 'Sample New Event' && sent[1].courseId === 'c2' && sent[1].tee === 'White' && sent[1].location === 'Sampletown, TX' && sent[1].format === 'Sample format' && sent[1].details === 'Sample details' && sent[1].status === 'open', w + ' Add form: Save sends every field as before');
   // ---- trip Rooms card
   await page.evaluate(() => window.go('home')); await page.waitForTimeout(700);
   await page.click('#bbsGroups [data-o="trip-one"]'); await page.waitForTimeout(1000);
