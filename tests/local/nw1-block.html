@@ -1,0 +1,37 @@
+<style id="bbs-nw1-css">
+/* B128 (Dec 6 2026, run 0236): /board News: the Post news form and the Add contact boxes are shut bars. */
+#app details.nw1{margin:0}
+#app details.nw1>.nw1-in{padding-top:6px}
+#app .card.nw1-c{padding-top:8px;padding-bottom:8px}
+</style>
+<script id="bbs-nw1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). News tab: the Post news form (headline,
+   description, PDF link, the two tick boxes, Post) is one bar "📰 Post news", and the four Add contact boxes with
+   their button are one bar "➕ Add a contact" under the Contact Us list. Both start shut; a bar opened stays open
+   while the page is open. Every box is the app's own, moved, not copied, so Post and Add contact send what they did. */
+if (window.__bbsNw1) return; window.__bbsNw1 = 1;
+var busy = false, OPEN = {};
+function bar(id, label, nodes, host, before){
+  var d = document.createElement('details'); d.className = 'nw1'; d.id = id; d.open = !!OPEN[id];
+  var s = document.createElement('summary'); s.textContent = label; d.appendChild(s);
+  var box = document.createElement('div'); box.className = 'nw1-in'; d.appendChild(box);
+  host.insertBefore(d, before); nodes.forEach(function(n){ box.appendChild(n); });
+  d.addEventListener('toggle', function(){ OPEN[id] = d.open; });
+  return d;
+}
+function deco(){ busy = false; try {
+  if (S.cur !== 'news') return;
+  var t = document.getElementById('n_t'), card = t && t.closest('.card');
+  if (card && !document.getElementById('nw1Post')) { card.classList.add('nw1-c'); bar('nw1Post', '📰 Post news', [].slice.call(card.childNodes), card, null); }
+  var cn = document.getElementById('c_n'), g = cn && cn.parentNode, c2 = g && g.closest('.card');
+  if (g && c2 && !document.getElementById('nw1Add')) {
+    var b = c2.querySelector('button[onclick^="addContact("]');
+    bar('nw1Add', '➕ Add a contact', b ? [g, b] : [g], c2, g);
+  }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
