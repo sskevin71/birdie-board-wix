@@ -1,0 +1,48 @@
+<style id="bbs-tr3-css">
+/* B128 (Dec 6 2026, run 0636): /board Treasurer. Once a month's P&L is loaded the "Load a month's P&L" card starts shut
+   (the balance tiles are the summary); its note is one line (tap to read); on a phone its money boxes sit two across. */
+.bbs-tr>.card p.tr3-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.bbs-tr>.card p.tr3-n.tr3-o{white-space:normal}
+@media (max-width:560px){
+.bbs-tr>.card[data-tr3] .g3{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+.bbs-tr>.card[data-tr3] .g3>div:first-child{grid-column:1/-1}
+.bbs-tr .tr-grid>.tr-tile .k{letter-spacing:.02em}
+}
+</style>
+<script id="bbs-tr3">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Treasurer tab only. Adds only: the card and its
+   fields are the app's own, so Save this month is unchanged. The card is shut by tapping its own title (bbs-compact),
+   once per page load, and only while the "Months loaded" card counts at least one month. */
+if (window.__bbsTr3) return; window.__bbsTr3 = 1;
+var busy = false, shutDone = false;
+function title(c){ var t = c.querySelector(':scope > .bbs-cx-sec') || c.firstElementChild; return t ? (t.textContent || '') : ''; }
+var tries = 0;
+function deco(){ busy = false; try {
+  var tr = document.querySelector('#app .bbs-tr'); if (!tr) return;
+  var cards = [].slice.call(tr.querySelectorAll(':scope > .card'));
+  var ld = null, months = 0;
+  cards.forEach(function(c){
+    var t = title(c);
+    if (/Load a month/.test(t)) ld = c;
+    if (/Months loaded/.test(t)) { var m = (c.textContent || "").slice(0, 80).match(/·\s*(\d+)/); if (m) months = +m[1]; }
+  });
+  if (!ld) return;
+  ld.setAttribute("data-tr3", "1");
+  [].forEach.call(ld.querySelectorAll(':scope > p.muted'), function(p){
+    if (p.classList.contains('tr3-n') || (p.textContent || '').length < 70 || p.querySelector('a,button,input,select')) return;
+    p.classList.add('tr3-n'); p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.title = 'Tap to read';
+    var t = function(){ p.classList.toggle('tr3-o'); };
+    p.addEventListener('click', t); p.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+  });
+  /* bbs-compact marks the cards a moment after the tab draws (a class change, which the observer does not see) */
+  if (!shutDone && months > 0 && !/bbs-cx-(open|shut)/.test(ld.className) && tries++ < 20) setTimeout(soon, 250);
+  if (!shutDone && months > 0 && ld.classList.contains('bbs-cx-open') && !ld.querySelector('.err,.ok') && !ld.contains(document.activeElement)) {
+    shutDone = true; var h = ld.querySelector(':scope > .bbs-cx-sec'); if (h) h.click();
+  }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 50); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
