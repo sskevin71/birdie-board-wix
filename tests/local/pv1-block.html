@@ -1,0 +1,58 @@
+<style id="bbs-pv1-css">
+/* B128 (Dec 6 2026, run 0636): /board Scores & results while a results preview shows (#pv has content): the score entry
+   card and "Results by flight" are shut bars (tap to open), so the preview sits near the top. Nothing is removed. */
+[data-pv1="shut"]{display:none!important}
+button.pv1-bar{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:8px 0;text-align:left;justify-content:flex-start}
+button.pv1-bar .pv1-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.pv1-bar .pv1-a{color:#C9A86A;font-weight:800}
+</style>
+<script id="bbs-pv1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Scores tab only, and only while Preview results has
+   drawn something in #pv. The two parts above it get a bar each (a .btn.alt button put before them) and are hidden
+   with an attribute; every box stays on the page, so Save scores sends what it did. Tapping a bar shows its part and
+   is remembered until the preview is cleared or another event is picked. Adds only. */
+if (window.__bbsPv1) return; window.__bbsPv1 = 1;
+var busy = false, open = {}, lastEv = null;
+function vis(el){ return !!el && el.offsetHeight > 0; }
+function pvOn(){ var pv = document.getElementById('pv'); return !!pv && pv.children.length > 0; }
+function entryCard(){ var b = document.querySelector('#app button[onclick="saveScores()"]'); return b ? b.closest('.card') : null; }
+function bar(key, el, label){
+  var id = 'pv1-' + key, b = document.getElementById(id);
+  if (!b) {
+    b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'btn alt pv1-bar';
+    b.addEventListener('click', function(){ open[key] = !open[key]; soon(); });
+  }
+  if (b.nextElementSibling !== el) el.parentNode.insertBefore(b, el);
+  var o = !!open[key];
+  b.innerHTML = '<span class="pv1-t"></span><span class="pv1-a">' + (o ? '▴' : '▾') + '</span>';
+  b.querySelector('.pv1-t').textContent = label;
+  b.setAttribute('aria-expanded', o ? 'true' : 'false');
+  if (o) el.removeAttribute('data-pv1'); else if (el.getAttribute('data-pv1') !== 'shut') el.setAttribute('data-pv1', 'shut');
+}
+function clear(){
+  [].forEach.call(document.querySelectorAll('button.pv1-bar'), function(b){ b.remove(); });
+  [].forEach.call(document.querySelectorAll('[data-pv1]'), function(e){ e.removeAttribute('data-pv1'); });
+}
+function deco(){ busy = false; try {
+  var st = (typeof S !== 'undefined') ? S : null, ev = st ? st.ev : null;
+  if (ev !== lastEv) { open = {}; lastEv = ev; }
+  if (!(st && st.cur === 'scores') || !pvOn()) { if (document.querySelector('button.pv1-bar,[data-pv1]')) clear(); open = {}; return; }
+  var ec = entryCard();
+  if (ec) {
+    var ins = ec.querySelectorAll('[data-g]'), typed = 0; [].forEach.call(ins, function(i){ if (i.value !== '') typed++; });
+    bar('entry', ec, '✏️ Enter scores · ' + typed + ' of ' + ins.length + ' typed');
+  }
+  var fl = document.getElementById('scFlights');
+  if (fl && fl.textContent.trim()) {
+    var t = fl.querySelector('.card > div'), s = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : 'Results by flight';
+    s = s.replace(/^Results by flight\s*/, ''); bar('flights', fl, '📊 Results by flight' + (s ? ' · ' + s : ''));
+  }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(function(ms){
+  for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && t.closest('button.pv1-bar')) continue; return soon(); }
+}).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
