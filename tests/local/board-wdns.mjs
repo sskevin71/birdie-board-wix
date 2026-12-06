@@ -30,6 +30,7 @@ for (const w of [390, 1280]) {
   ok(/WD.*participation points.*No Show.*0 points.*entry fee/.test(s.key), w + ' the key says what WD and No Show mean');
   ok(s.vis && s.h >= 44 && s.side, w + ' buttons are visible, 44 px tall, no sideways scroll (' + s.h + ')');
   ok(s.lit.length === 1 && s.lit[0] === 'WD', w + ' the sample WD player shows WD lit (' + s.lit + ')');
+  if (w === 390) ok(await page.evaluate(() => { const rs = [...document.querySelectorAll('#app input[data-g]')].map(i => i.closest('tr')).filter(r => r.offsetParent); return rs.length > 0 && rs.every(r => { const nm = r.querySelector('.wn-nm'), b = r.querySelector('.wn-b'); if (!nm || !b) return false; const a = nm.getBoundingClientRect(), c = b.getBoundingClientRect(); return c.left >= a.right - 1 && c.top < a.bottom && r.offsetHeight <= 64; }); }), w + ' on a phone each one-player line is one row: name, then WD | No Show beside it (64 px or less)');
   // No Show on the first entered player
   const id = await page.evaluate(() => { const b = [...document.querySelectorAll('#app [data-wn="NS"]')].find(x => x.getAttribute('aria-pressed') !== 'true' && !document.querySelector('#app [data-wn="WD"][data-wid="' + x.getAttribute('data-wid') + '"][aria-pressed="true"]')); b.scrollIntoView(); return b.getAttribute('data-wid'); });
   await page.evaluate(([k, id]) => document.querySelector(`#app [data-wn="${k}"][data-wid="${id}"]`).click(), ["NS", id]); await page.waitForTimeout(1800);
