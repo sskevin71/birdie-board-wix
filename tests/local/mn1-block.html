@@ -1,0 +1,45 @@
+<style id="bbs-mn1-css">
+/* B128 (Dec 6 2026, run 0236): /board Record / Edit minutes form: shorter on a phone. */
+@media (max-width:560px){
+#app .card.mn1 .g2.mn1-g{display:grid!important;grid-template-columns:150px minmax(0,1fr)!important;gap:0 8px!important}
+#app .card.mn1 .g2.mn1-g>*{min-width:0}
+#app .card.mn1 .g2.mn1-g input{width:100%;min-width:0;box-sizing:border-box}
+#mn_actions>.g3{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important}
+#mn_actions>.g3>input{min-width:0;width:100%;box-sizing:border-box;margin:0}
+#mn_actions>.g3>input:first-child{grid-column:1/-1}
+}
+#app .card.mn1 .row.mn1-b{display:grid!important;grid-template-columns:repeat(var(--mn1-k,3),minmax(0,1fr));gap:6px}
+#app .card.mn1 .row.mn1-b>.btn{margin:0!important;min-width:0;padding-left:6px;padding-right:6px}
+#app .card.mn1 .row.mn1-b>.btn:first-child{grid-column:1/-1}
+@media (min-width:700px){#app .card.mn1 .row.mn1-b{grid-template-columns:2fr repeat(var(--mn1-k,3),1fr)}#app .card.mn1 .row.mn1-b>.btn:first-child{grid-column:auto}}
+#app .mn1-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#app .mn1-n.mn1-o{white-space:normal}
+</style>
+<script id="bbs-mn1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Record / Edit minutes (the card holding
+   #mn_notes): on a phone Meeting date | Present share a line, each action item is What on one line and Who | By when
+   under it; the recorder's two notes are one line each (tap to read); Save & email the board is one line with Save,
+   Cancel (and Delete) under it (one line on a wide screen). Every box and button is the app's own. Adds only. */
+if (window.__bbsMn1) return; window.__bbsMn1 = 1;
+var busy = false;
+function note(p){
+  if (!p || p.classList.contains('mn1-n') || (p.textContent || '').length < 60 || p.querySelector('a,button,input,select')) return;
+  p.classList.add('mn1-n'); p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.title = 'Tap to read';
+  var t = function(){ p.classList.toggle('mn1-o'); };
+  p.addEventListener('click', t); p.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+}
+function deco(){ busy = false; try {
+  var n = document.getElementById('mn_notes'), card = n && n.closest('.card'); if (!card) return;
+  if (!card.classList.contains('mn1')) card.classList.add('mn1');
+  var d = document.getElementById('mn_date'), g = d && d.closest('.g2'); if (g && !g.classList.contains('mn1-g')) g.classList.add('mn1-g');
+  var sv = card.querySelector('button[onclick^="minSave("]'), r = sv && sv.parentNode;
+  var k = r ? r.querySelectorAll(':scope > .btn').length : 0;
+  if (r && r.classList.contains('row') && !r.classList.contains('mn1-b') && (k === 3 || k === 4) && k === r.children.length) { r.classList.add('mn1-b'); r.style.setProperty('--mn1-k', String(k - 1)); }
+  var rec = document.getElementById('bbsRec'); if (rec) { note(rec.querySelector(':scope > .muted')); note(document.getElementById('bbsRecTip')); }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
