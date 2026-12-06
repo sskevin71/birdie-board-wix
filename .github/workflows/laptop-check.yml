@@ -1,0 +1,38 @@
+# Laptop check (Kevin, Dec 6 2026): how the live pages look at common laptop window widths, with screenshots.
+# gh api -X POST repos/sskevin71/birdie-board-wix/actions/workflows/laptop-check.yml/dispatches -f ref=main
+name: Laptop check
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        type: string
+        default: https://www.birdieboardsolutions.com
+      pages:
+        type: string
+        default: /dashboard,/members,/board,/scorecards,/golf-trip,/santas-revenge,/cox-classic
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Measure
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          cp tests/laptop/laptop-check.mjs /tmp/pw/laptop-check.cjs
+          cd /tmp/pw && node laptop-check.cjs "${{ inputs.url }}" "${{ inputs.pages }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laptop-check
+          path: |
+            /tmp/pw/laptop-report.txt
+            /tmp/pw/shots/
