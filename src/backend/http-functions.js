@@ -9,6 +9,7 @@ import { getSecret } from 'wix-secrets-backend';
 import { runSync } from 'backend/handicapSync';
 import { joinClubGate } from 'backend/clubList';
 import { sendEmail, orgInfo, tellVerify, alertKevin } from 'backend/messageCenter';
+import { contactRoute, contactRow } from 'backend/contactUs';
 
 export async function post_ghinScore(request) {
   let key = '';
@@ -235,11 +236,14 @@ export async function post_tellKevin(request) {
     const who = p ? p.n : (String(b.name || '').trim().slice(0, 80) || 'A visitor');
     const email = p ? p.e : String(b.email || '').trim().slice(0, 120);
     const line = who + (p && p.b ? ' (' + p.b + ')' : '') + (email ? ' <' + email + '>' : '') + (p ? '' : ' (not signed in)') + ', on ' + page + (url ? ' (' + url + ')' : '') + ': ' + text;
+    // Contact us (Kevin, Dec 6 2026): a Sterling MGA member's note goes to the MGA board's chat; Kevin still gets his alert.
+    const route = contactRoute(p, b);
     try {
-      await wixData.insert('BoardChat', { organizationId: (p && p.o) || 'bbs', memberId: 'feedback', memberName: 'Feedback for Kevin', eventId: null, text: line, fromBoard: false, by: who, at: new Date(), seenByBoard: false, seenByPlayer: true }, { suppressAuth: true });
+      if (route) await wixData.insert('BoardChat', contactRow(route, text, { email: p ? '' : email }), { suppressAuth: true });
+      else await wixData.insert('BoardChat', { organizationId: (p && p.o) || 'bbs', memberId: 'feedback', memberName: 'Feedback for Kevin', eventId: null, text: line, fromBoard: false, by: who, at: new Date(), seenByBoard: false, seenByPlayer: true }, { suppressAuth: true });
     } catch (e) {}
-    const sent = await alertKevin({ who, page, url, text, email, title: p && p.b });
-    return ok({ headers: J, body: { ok: true, sent: sent, who: who, known: !!p } });
+    const sent = await alertKevin({ who, page: route ? 'Contact us (' + route.club + ') · ' + page : page, url, text, email, title: p && p.b });
+    return ok({ headers: J, body: { ok: true, sent: sent, who: who, known: !!p, contact: route ? route.club : null } });
   } catch (e) {
     return badRequest({ headers: J, body: { ok: false, error: String((e && e.message) || e) } });
   }

@@ -1,0 +1,30 @@
+<!-- BBS Contact us (Kevin, Dec 6 2026). Paste in Wix: Settings -> Custom Code -> + Add Custom Code.
+     Name: BBS Contact us · Add code to pages: All pages · Load code: Once · Place code in: Body - end.
+     It sits beside the existing "BBS Tell Kevin button" snippet (leave that one as it is) and changes it only for the Sterling MGA:
+     a signed-in Sterling MGA member, or anyone on the club link (?club=sterling-mga), sees "Contact us"; the note goes to the
+     MGA board's chat on /board (the site's backend decides from the member's own row), and Kevin still gets his alert.
+     Everyone else keeps "Tell Kevin" exactly as today. To undo: delete this snippet. -->
+<script id="bbs-contact-us">
+(function(){
+ if(window.__bbsCu)return;window.__bbsCu=1;
+ var CLUBS={'sterling-mga':'Sterling MGA'};
+ function tokOrg(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('bbsTellTok')>=0){var v=localStorage.getItem(k)||'';try{var j=JSON.parse(v);if(typeof j==='string')v=j;else if(j&&typeof j.value==='string')v=j.value;}catch(e){}
+   if(v&&v.indexOf('.')>0){var b=v.split('.')[0].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var p=JSON.parse(decodeURIComponent(escape(atob(b))));return {signedIn:true,org:p&&p.o||''};}}}}catch(e){}return {signedIn:false,org:''}}
+ function linkClub(){try{var c=(new URLSearchParams(location.search).get('club')||'').toLowerCase();if(CLUBS[c]){sessionStorage.setItem('bbsCuClub',c);return c}return sessionStorage.getItem('bbsCuClub')||''}catch(e){return ''}}
+ function mode(){var t=tokOrg();if(t.signedIn)return CLUBS[t.org]?{club:t.org,name:CLUBS[t.org],signedIn:true}:null;var c=linkClub();return c?{club:c,name:CLUBS[c],signedIn:false}:null}
+ var _f=window.fetch;
+ window.fetch=function(u,o){try{var m=mode();if(m&&typeof u==='string'&&/\/_functions\/tellKevin$/.test(u)&&o&&typeof o.body==='string'){var j=JSON.parse(o.body);j.contact=1;j.club=m.club;o=Object.assign({},o,{body:JSON.stringify(j)})}}catch(e){}return _f.apply(this,[u,o])};
+ function set(el,prop,v){if(el&&el[prop]!==v)el[prop]=v}
+ function apply(){var btn=document.getElementById('bbsTk'),pan=document.getElementById('bbsTkP');if(!btn||!pan)return;var m=mode();
+  var img=btn.querySelector('img');var av=img?img.outerHTML:'';
+  var lab=m?'Contact us':'Tell Kevin';
+  if(btn.getAttribute('data-cu')!==lab){btn.innerHTML=av+' '+lab;btn.setAttribute('data-cu',lab);btn.setAttribute('aria-label',m?'Contact us: send a note to the '+m.name+' board':'Tell Kevin: send a note, problem or idea');
+   var h=pan.querySelector('h3');if(h){var hi=h.querySelector('img');h.innerHTML=(hi?hi.outerHTML:'')+(m?'Contact the '+m.name:'Tell Kevin')}
+   pan.setAttribute('aria-label',m?'Contact us':'Tell Kevin');
+   var p=pan.querySelector('.m');if(p)p.textContent=m?'A question, a problem or an idea? Type it or tap Talk. It goes to the '+m.name+' board'+(m.signedIn?' under your name; their answer comes back in Message the board.':'. Add your name and email or phone so they can answer.'):'Something broken, confusing, or a good idea? Type it or tap Talk. It goes straight to Kevin’s phone with a link to this page.';
+   var s=pan.querySelector('.send');if(s)s.textContent=m?'Send':'Send to Kevin';}
+  var st=pan.querySelector('.st');if(m&&st&&/Kevin will see it/.test(st.textContent))st.textContent='Sent — thanks! The '+m.name+' board will see it.';
+ }
+ setInterval(apply,500);
+})();
+</script>

@@ -221,6 +221,11 @@ for (const [path, markers, noApp] of PAGES) {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       await measure(page, path, width, path);
+      if (/^\/members/.test(path) && width < 500) {
+        // Contact us (Kevin, Dec 6 2026): the site-wide button (Wix Custom Code) reads "Contact us" on the Sterling MGA club link
+        // once the add-on in docs/custom-code/contact-us-addon.html is pasted; everywhere else "Tell Kevin". Reported, not failed.
+        try { const lab = await page.evaluate(() => { const b = document.getElementById('bbsTk'); return b ? b.textContent.trim() : '(no button)'; }); console.log(`note ${path} ${width} site-wide button "${lab}"`); } catch (e) {}
+      }
       if (/[?&]club=/.test(path)) {
         // Club link: report the tab title and what the site's own header shows (the Birdie Board Solutions strip should be hidden).
         try {
