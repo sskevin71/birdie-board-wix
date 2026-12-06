@@ -1,0 +1,43 @@
+<style id="bbs-ce2-css">
+/* B128 (Dec 6 2026, run 1636): /board Club events, Add / Edit club event (go('club', id)). Sign-up link, Details and
+   Flyer are one bar, shut at first: '📎 Link, details & flyer' with what is filled in ('· link, flyer'). Tap to
+   open. The bar takes the app's own bar look (bbs-btn1). Every box keeps its id, so Save sends them as before; a flyer upload works with the bar open. */
+#app>.card:has(#pr_host)>details.ce2{margin:10px 0 6px}
+#app>.card:has(#pr_host)>details.ce2>summary{white-space:nowrap;overflow:hidden}
+#app>.card:has(#pr_host)>details.ce2>summary>.ce2-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#app>.card:has(#pr_host)>details.ce2>summary>.ce2-n{font-weight:400;color:#5b6660;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#app>.card:has(#pr_host)>details.ce2[open]>summary{margin-bottom:8px}
+</style>
+<script id="bbs-ce2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Club event form: puts the Sign-up link, Details and
+   Flyer labels and boxes (the same elements) into one shut details bar; the bar's line says which of them are filled in.
+   Adds only; redrawn forms are wrapped again. */
+if (window.__bbsCe2) return; window.__bbsCe2 = 1;
+var busy = false;
+function filled(){ var f = [];
+  var u = document.getElementById('pr_url'), d = document.getElementById('pr_details'), fl = document.getElementById('pr_fl');
+  if (u && u.value.trim()) f.push('link'); if (d && d.value.trim()) f.push('details'); if (fl && fl.querySelector('a')) f.push('flyer');
+  return f; }
+function label(det){ var n = det.querySelector('.ce2-n'); if (!n) return; var f = filled(); var t = f.length ? '· ' + f.join(', ') : '· none yet'; if (n.textContent !== t) n.textContent = t; }
+function deco(){ busy = false; try {
+  var url = document.getElementById('pr_url'); if (!url) return;
+  var card = url.parentNode; if (!card || card.querySelector(':scope > details.ce2')) { var d0 = card && card.querySelector(':scope > details.ce2'); if (d0) label(d0); return; }
+  if (!document.getElementById('pr_host') || !card.contains(document.getElementById('pr_host'))) return;
+  var first = card.querySelector(':scope > label[for="pr_url"]') || url;
+  var stop = card.querySelector(':scope > label.pick') || card.querySelector(':scope > .row:last-child');
+  var nodes = [], n = first; while (n && n !== stop) { nodes.push(n); n = n.nextSibling; }
+  if (!nodes.length) return;
+  var det = document.createElement('details'); det.className = 'ce2';
+  var sum = document.createElement('summary'); sum.innerHTML = '<span class="ce2-t">📎 Link, details &amp; flyer</span> <span class="ce2-n"></span>';
+  det.appendChild(sum); card.insertBefore(det, first);
+  nodes.forEach(function(x){ det.appendChild(x); });
+  det.addEventListener('input', function(){ label(det); }); det.addEventListener('change', function(){ setTimeout(function(){ label(det); }, 50); });
+  label(det);
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
