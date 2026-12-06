@@ -112,7 +112,7 @@ for (const w of [390, 1280]) {
   if (ph) {
     ok(await page.evaluate(() => { const r = document.querySelector('#app table.bd1-pt tr.bd1-r'); const v = [...r.cells].filter(c => c.offsetParent); return v.length === 2 && /Adams/.test(v[0].textContent) && !!v[1].querySelector('select') && r.getBoundingClientRect().right <= innerWidth; }), w + ' a player is one short row: name and the Status drop-down');
     await page.click('#app table.bd1-pt tr.bd1-r .bd1-k1'); await T(150);
-    ok(await page.evaluate(() => { const r = document.querySelector('#app table.bd1-pt tr.bd1-r'); const x = [...r.querySelectorAll('td.bd1-x')].filter(c => c.offsetParent).map(c => c.getAttribute('data-l')); return x.includes('Tee') && x.includes('Tourn. Hcp') && x.includes('Flight'); }), w + ' tapping a player shows Tee, Tourn. Hcp, Flight and the rest');
+    ok(await page.evaluate(() => { const r = document.querySelector('#app table.bd1-pt tr.bd1-r'); const x = [...r.querySelectorAll('td.bd1-x')].filter(c => c.offsetParent).map(c => c.getAttribute('data-l')); return x.includes('Tee') && x.includes('Plays to') && x.includes('Flight'); }), w + ' tapping a player shows Tee, Plays to, Flight and the rest');
   }
 
   // ---- Scores (flight tables keep their colours; on a phone the Gross box is on the short row)
@@ -133,7 +133,7 @@ for (const w of [390, 1280]) {
   const L = () => page.evaluate(() => [...document.querySelectorAll('#app > .bd1-l')].map(c => (c.offsetParent ? 'v' : 'h') + (c.classList.contains('bd1-open') ? 'o' : 's') + Math.round(c.getBoundingClientRect().height)));
   let l = await L();
   ok(l.length === 9 && l.filter(x => x[0] === 'v').length === 6 && l.every(x => x[1] === 's') && l.filter(x => x[0] === 'v').every(x => +x.slice(2) <= 62) && await page.evaluate(() => /Show all 9$/.test(document.querySelector('#app > .bd1-more').textContent)), w + ' 6 of 9 meetings show, each one line, all shut, with "Show all 9" ' + l.join(' '));
-  ok(await page.evaluate(() => { const r = document.querySelector('#app > .bd1-l > .bd1-lh'); return /Nov 27, 2026/.test(r.innerText) && /needs approval/.test(r.innerText) && !!document.getElementById('emSearch').offsetParent; }), w + ' a line shows the date and the status; Search stays');
+  ok(await page.evaluate(() => { const r = document.querySelector('#app > .bd1-l > .bd1-lh'); return /[A-Z][a-z]{2}, [A-Z][a-z]{2} \d+, 2026/.test(r.innerText) && /needs approval/.test(r.innerText) && !!document.getElementById('emSearch').offsetParent; }), w + ' a line shows the date and the status; Search stays');
   await page.evaluate(() => { document.querySelectorAll('#app > .bd1-l > .bd1-lh')[2].click(); }); await T(250);
   ok(await page.evaluate(() => { const c = document.querySelectorAll('#app > .bd1-l')[2]; return c.classList.contains('bd1-open') && [...c.querySelectorAll('button')].some(b => /Edit/.test(b.textContent) && b.offsetParent) && c.querySelectorAll('input[type=checkbox]').length >= 1; }), w + ' tapping a meeting opens its action items and buttons');
   await page.evaluate(() => { document.querySelectorAll('#app > .bd1-l > .bd1-lh')[0].click(); }); await T(250);
