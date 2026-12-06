@@ -1,0 +1,29 @@
+<style id="bbs-op2-css">
+/* B128 (Dec 6 2026, run 1236): /board owner's board-member page: with 7 or 8 event rows (bbs-compact's own Show all starts
+   at 9) the first 5 show and a 'Show all N' bar opens the rest, so the page fits one screen. */
+#app:has(>#bbsEditPerson)>div.card[data-op2="h"]{display:none}
+#app:has(>#bbsEditPerson)>.op2-more{width:100%;margin:0 0 6px}
+@media print{#app:has(>#bbsEditPerson)>div.card[data-op2="h"]{display:flex}#app .op2-more{display:none}}
+</style>
+<script id="bbs-op2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1236). Owner's board-member page (go('ownerProfile', id),
+   the screen with #bbsEditPerson): when it lists 7 or 8 event rows, rows 6 on hide behind one 'Show all N' bar (a .btn.alt).
+   Opened stays open while that page is on screen. Display only; adds only. */
+if (window.__bbsOp2) return; window.__bbsOp2 = 1;
+var busy = false, open = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a || !a.querySelector(':scope > #bbsEditPerson')) { open = false; return; }
+  if (a.querySelector(':scope > .op2-more') || a.querySelector('.bbs-cx-more, .bd1-more')) return;
+  var rows = [].filter.call(a.querySelectorAll(':scope > div.card'), function(c){ return c.querySelector(':scope > button'); });
+  if (rows.length < 7 || rows.length > 8 || open) return;
+  rows.slice(5).forEach(function(c){ c.setAttribute('data-op2', 'h'); });
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt op2-more'; b.textContent = '📋 Show all ' + rows.length;
+  b.onclick = function(){ open = true; rows.forEach(function(c){ c.removeAttribute('data-op2'); }); b.remove(); };
+  rows[4].after(b);
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); setTimeout(deco, 700); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
