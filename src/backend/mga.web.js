@@ -21,7 +21,7 @@ async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true };
 import { buildSheet } from 'backend/tournamentSheet';
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign } from 'backend/messageCenter';
 import { horseRaceStandings } from 'backend/horserace';
-import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPurse } from 'backend/results';
+import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPot } from 'backend/results';
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
@@ -867,7 +867,9 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
     }
     const unitList = [...units.values()];
     const entrants = unitList.filter(u => ['played', 'WD', 'DQ'].includes(u.status)).length; // prize table by entries (W/D still counts)
-    const prize = prizeFromPurse(ev.details) || prizeForFlightSize(prizeTable, entrants); // Kevin, Dec 5 2026: an amount per flight, 65/35
+    // Kevin, Dec 5 2026: the flight's prize money is its players x the entry fee, half gross and half net, each 65/35.
+    const potPlayers = fe.filter(e => ['entered', 'WD', 'DQ', 'NS'].includes(e.status)).length;
+    const prize = prizeFromPot(ev, potPlayers) || prizeForFlightSize(prizeTable, entrants);
     const res = computeFlightResults(unitList, {
       pointsTable: table, prize, tieRule: fl.tieRule || (org.settings && org.settings.tieRule) || 'playoff', strokeIndex: si,
       moneyPlayoffPlaces: po.money, pointsPlayoffPlaces: po.points, // P4 item 14: board policy Dec 3 2026 (backend/results playoffPlacesFor)

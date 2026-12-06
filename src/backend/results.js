@@ -42,14 +42,19 @@ export function prizeForFlightSize(prizeTable, flightSize) {
   return { gross: rows.map(r => r.gross), net: rows.map(r => r.net) };
 }
 
-/** Kevin, Dec 5 2026: an event can set its prize money as one amount per flight, split between the places (default 65% 1st,
- *  35% 2nd), paid for gross and for net alike. Returns null when the event has no amount, so the prize table is used. */
-export function prizeFromPurse(details) {
-  const d = details || {}, purse = Number(d.flightPurse);
-  if (!(purse > 0)) return null;
+/** Kevin, Dec 5 2026: the prize money in a flight is the entry money of that flight: players x entry fee (10 players at
+ *  $50 = $500). Half goes to gross and half to net (all of it to one when the event pays only one), and each half is split
+ *  65% to 1st and 35% to 2nd (or the event's own split, details.payoutSplit). Returns null when the event has no entry fee,
+ *  so the club's prize table by flight size is used instead. */
+export function prizeFromPot(ev, players) {
+  const fee = Number(ev && ev.entryFee), n = Number(players) || 0, d = (ev && ev.details) || {};
+  if (!(fee > 0) || !(n > 0)) return null;
   const split = (Array.isArray(d.payoutSplit) && d.payoutSplit.length ? d.payoutSplit : [65, 35]).map(Number).filter(x => x > 0);
-  const amt = split.map(pct => Math.round(purse * pct) / 100);
-  return { gross: amt.slice(), net: amt.slice() };
+  const gOn = d.grossPrizes !== false, nOn = d.netPrizes !== false, sides = (gOn ? 1 : 0) + (nOn ? 1 : 0);
+  if (!sides) return null;
+  const side = (n * fee) / sides;
+  const amt = split.map(pct => Math.round(side * pct) / 100);
+  return { gross: gOn ? amt.slice() : [], net: nOn ? amt.slice() : [], pot: n * fee, players: n, fee };
 }
 
 /* ---------------- Flights ---------------- */

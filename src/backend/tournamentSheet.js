@@ -37,7 +37,7 @@ export function competitionLines(ev, d) {
   const kinds = [d.grossPrizes && 'Gross', d.netPrizes && 'Net'].filter(Boolean).join(' and ');
   if (kinds) lines.push(d.flighted ? `Players will compete within their assigned flight for ${kinds} prizes.` : `Players will compete for ${kinds} prizes.`);
   if (kinds && d.moneyPlaces) lines.push(`Prize money for ${placesText(d.moneyPlaces)} ${kinds} will be awarded${d.flighted ? ' in each flight' : ''}.`);
-  const pl = purseLine(d); if (pl) lines.push(pl); // Kevin, Dec 5 2026: an amount per flight, 65/35
+  const pl = purseLine(d, ev); if (pl) lines.push(pl); // Kevin, Dec 5 2026: an amount per flight, 65/35
   if (ev.countsForPOY && d.poyPlaces) lines.push(`Player of the Year Points will be awarded for ${placesText(d.poyPlaces)} place${d.flighted ? ' in each flight' : ''}.`);
   if (d.tieRule === 'split') lines.push('Ties for a prize place will split the prize money and points.');
   else if (d.tieRule === 'playoff') lines.push('Ties will be broken by scorecard playoff.');
@@ -262,14 +262,16 @@ function drivesText(m) {
   return `Minimum ${n} drive${n === 1 ? '' : 's'} per player ${Number(m.per) === 9 ? 'on each 9 holes (front and back)' : 'over 18 holes'}`;
 }
 
-/** Kevin, Dec 5 2026: the prize money line when an event sets an amount per flight and its split (results.js prizeFromPurse pays it) ('' when the event has neither an amount nor a split). */
-export function purseLine(details) {
-  const d = details || {}, purse = Number(d.flightPurse);
-  const split = Array.isArray(d.payoutSplit) && d.payoutSplit.length ? d.payoutSplit.map(Number) : (purse > 0 ? [65, 35] : null);
-  if (!split) return '';
+/** Kevin, Dec 5 2026: the prize money line (results.js prizeFromPot pays it): players x entry fee per flight, half gross and
+ *  half net, each split 65/35 or the event's own split ('' when the event has no entry fee). */
+export function purseLine(details, ev) {
+  const d = details || {}, fee = Number(ev && ev.entryFee);
+  if (!(fee > 0)) return '';
+  const split = Array.isArray(d.payoutSplit) && d.payoutSplit.length ? d.payoutSplit.map(Number) : [65, 35];
   const names = ['1st', '2nd', '3rd', '4th'], parts = split.map((p, i) => `${p}% to ${names[i] || (i + 1) + 'th'}`);
   const pay = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
-  return purse > 0 ? `Prize money is $${purse.toLocaleString('en-US')} per flight for gross and $${purse.toLocaleString('en-US')} per flight for net, paid ${pay}.`
-    : `Prize money in each flight is paid ${pay}, gross and net.`;
+  const g = d.grossPrizes !== false, n = d.netPrizes !== false;
+  const sides = g && n ? 'half to gross and half to net, each' : g ? 'all to gross,' : n ? 'all to net,' : '';
+  if (!sides) return '';
+  return `Prize money in each flight is the entry fees of that flight (players x $${fee}), ${sides} paid ${pay}.`;
 }
-
