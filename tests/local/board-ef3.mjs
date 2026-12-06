@@ -1,5 +1,5 @@
 // B128 (Dec 6 2026, run 1436): /board event form, open Basics on a phone: the six boxes of its two groups are three rows
-// (two across) instead of four (bbs-ef3-css). Shut, nothing shows; from 561 px nothing changes.
+// (two across) instead of four (bbs-ef3-css). Shut, nothing shows; from 561 px nothing changes. The pinned top bar's words are 16 px.
 // usage: node tests/local/board-ef3.mjs <board.html>
 import { open } from './harness.mjs';
 import path from 'path'; import { fileURLToPath } from 'url';
@@ -18,6 +18,7 @@ for (const w of [390, 1280]) {
   if (w < 560) { ok(s.rows === 3, '390 six boxes in three rows (' + s.rows + ')'); ok(s.scr <= 2.21, '390 event form ' + s.scr.toFixed(2) + ' screens (was 2.27)'); }
   else ok(s.rows === 2, '1280 three across as before (' + s.rows + ' rows)');
   ok(s.fit && s.title, w + ' boxes fit the card, Name full width');
+  ok(await page.evaluate(() => [...document.querySelector('#app > .row.ef1-act').querySelectorAll('.btn')].filter(b => b.offsetHeight).every(b => parseFloat(getComputedStyle(b).fontSize) >= 16 && b.scrollWidth <= b.clientWidth + 2)), w + ' top Save / Cancel / Preview tournament sheet words 16 px or more, not cut');
   await page.evaluate(() => document.getElementById('f_title').closest('.ef1-c').querySelector('.ef1-h').click()); await page.waitForTimeout(400);
   ok(await page.evaluate(() => { const c = document.getElementById('f_title').closest('.ef1-c'); return !c.classList.contains('ef1-open') && c.offsetHeight < 70 && ![...c.querySelectorAll('input,select')].some(x => x.offsetHeight); }), w + ' tap Basics: it shuts, no box shows');
   await page.evaluate(() => document.getElementById('f_title').closest('.ef1-c').querySelector('.ef1-h').click()); await page.waitForTimeout(400);

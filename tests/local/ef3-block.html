@@ -3,10 +3,16 @@
    (bbs-ef1 made each group two across), so Course and Entry fee each had a row to themselves: four rows. The card is now
    one two-across grid (the groups take no box of their own), so the six boxes are three rows: Date | Second day,
    Course | Start, Start time | Entry fee. The Basics title, Name and anything else in the card keep a full row. Same boxes,
-   same ids, same order; Save is unchanged. Display only. */
+   same ids, same order; Save is unchanged.
+   The pinned Save / Cancel / Preview tournament sheet bar at the top: bbs-savebar (Nov 25) shrank its words to 14 and 12.5 px
+   to fit three on one row; bbs-ef1 has since put Preview on its own full-width row, so its words are 16 px again (the 16 px
+   rule). Display only. */
 @media screen and (max-width:560px){
  #app .ef1-c.ef1-open:has(>div>#f_title){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:10px;align-items:end}
  #app .ef1-c.ef1-open:has(>div>#f_title)>:not(.g3){grid-column:1/-1}
  #app .ef1-c.ef1-open:has(>div>#f_title)>.g3{display:contents}
+}
+@media screen and (max-width:600px){
+ #app h2+.row.ef1-act[style*="position:sticky"]>.btn{font-size:16px !important}
 }
 </style>
