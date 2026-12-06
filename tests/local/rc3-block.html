@@ -1,0 +1,50 @@
+<style id="bbs-rc3-css">
+/* B128 (Dec 6 2026, run 1636): /board Horse race on a phone (560 px and narrower). The two shut bars at the foot,
+   'Standings so far' and 'Field: top 12 …', sit side by side (each half the width, its title cut with '…'; the whole title
+   is read out and shows when the bar is opened; the title's words are put in a span so they can end in '…'). An opened bar is full width as before. 'Post to members' moves under the
+   two bars (same button). The 'Tap who's knocked out' line sits 6 px closer to the Hole box. On a computer nothing changes. */
+@media screen and (max-width:560px){
+ #app[data-rc2]>.card.bd1-c[data-rc3]:not(.bd1-open){float:left;width:calc(50% - 4px);box-sizing:border-box;overflow:hidden;margin-bottom:8px}
+ #app[data-rc2]>.card.bd1-c[data-rc3].bd1-open,#app[data-rc2]>.row[data-rc3],#app[data-rc2]>.card.bd1-c[data-rc3]~.bbs-foot{clear:both}
+ #app[data-rc2]>.card.bd1-c[data-rc3="1"]:not(.bd1-open){margin-right:8px}
+ #app[data-rc2]>.card.bd1-c[data-rc3]:not(.bd1-open)>b.bd1-h{white-space:nowrap;min-width:0}
+ #app[data-rc2]>.card.bd1-c[data-rc3]:not(.bd1-open)>b.bd1-h>.rc3-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #app[data-rc2]>.card>input#hr_hole~p.muted{margin:4px 0 2px!important}
+ #app[data-rc2]>.card.bd1-c[data-rc3]:not(.bd1-open)>:not(b.bd1-h){display:none!important}
+}
+</style>
+<script id="bbs-rc3">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Horse race tab (data-rc2 from bbs-rc2), phone only:
+   marks the Standings and Field bars (data-rc3 1 and 2) and moves the 'Post to members' row (hrPublish) after the Field
+   bar, so the two bars are next to each other; on a wider screen the row goes back between them. Adds only. */
+if (window.__bbsRc3) return; window.__bbsRc3 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a || !a.hasAttribute('data-rc2')) return;
+  var st = null, fd = null, post = null;
+  [].forEach.call(a.querySelectorAll(':scope > .card.bd1-c'), function(c){ var h = c.querySelector(':scope > b.bd1-h'); var t = h ? (h.getAttribute('data-bd1') || h.textContent || '') : '';
+    if (/^Standings/.test(t)) st = c; else if (/^Field/.test(t)) fd = c; });
+  [].forEach.call(a.querySelectorAll(':scope > .row'), function(r){ if (r.querySelector('button[onclick^="hrPublish"]') && !r.querySelector('input,select')) post = r; });
+  if (!st || !fd) return;
+  var phone = innerWidth <= 560;
+  if (phone) {
+    if (st.getAttribute('data-rc3') !== '1') st.setAttribute('data-rc3', '1');
+    if (fd.getAttribute('data-rc3') !== '2') fd.setAttribute('data-rc3', '2');
+    if (post && st.nextElementSibling === post) { fd.parentNode.insertBefore(post, fd.nextSibling); post.setAttribute('data-rc3', 'moved'); }
+    [st, fd].forEach(function(c){ var h = c.querySelector(':scope > b.bd1-h'); if (!h) return;
+      if (!h.title) h.title = h.getAttribute('data-bd1') || h.textContent;
+      var tn = [].filter.call(h.childNodes, function(n){ return n.nodeType === 3 && n.nodeValue.trim(); });
+      if (tn.length && !h.querySelector(':scope > .rc3-t')) { var sp = document.createElement('span'); sp.className = 'rc3-t'; h.insertBefore(sp, tn[0]); tn.forEach(function(n){ sp.appendChild(n); }); } });
+  } else {
+    st.removeAttribute('data-rc3'); fd.removeAttribute('data-rc3');
+    if (post && post.getAttribute('data-rc3') === 'moved') { st.parentNode.insertBefore(post, fd); post.removeAttribute('data-rc3'); }
+  }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 60); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-rc2', 'class'] }); } catch(e){}
+  addEventListener('resize', soon); soon(); }
+watch();
+})();
+</script>
