@@ -935,6 +935,18 @@ export const chatSend = webMethod(Permissions.SiteMember, async (text, eventId =
       .filter(b => (b.cell || b.phone) && b._id !== member._id && !(b.preferences && b.preferences.chatTexts === false));
     for (const b of board.slice(0, 8)) await sendText(b.cell || b.phone, `MGA chat \u2014 ${name}: ${t.slice(0, 140)}`);
   } catch (e) { /* texting not connected */ }
+  // Sterling queue S-005 (Kevin, Dec 6 2026: "the email should come to me"): each member's Message the board message is
+  // also emailed. To the group's boardInbox when one is set on its Organizations row, else (Sterling MGA) to the email on
+  // Kevin's own member row. Never blocks or fails the message.
+  try {
+    const org = await wixData.get('Organizations', orgId, SA).catch(() => null);
+    let to = org && org.boardInbox ? String(org.boardInbox).trim() : '';
+    if (!to && orgId === 'sterling-mga') { const k = await ownerRow(); to = k && k.email ? String(k.email).trim() : ''; }
+    if (to && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      const body = `${name} sent the board a message on the MGA site:\n\n${t}\n\nReply on the board page: https://www.birdieboardsolutions.com/board (Board chat).`;
+      await mjSendEmail({ email: to, firstName: 'MGA', lastName: 'board' }, `MGA message from ${name}`, body);
+    }
+  } catch (e) { /* email not connected: the message is saved either way */ }
   return { ok: true };
 });
 export const chatMine = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
