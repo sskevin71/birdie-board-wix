@@ -1,0 +1,23 @@
+<style id="bbs-rl1-css">
+/* B128 (Dec 6 2026): /board Board & roles, the first card: its notes are one line each (tap to read it all, tap again to shut).
+   Same pattern as bbs-hc1. The words are the app's own; print shows everything. */
+@media screen{
+ #app>.card.rl1>p:not(.bd1-n){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:4px 0;min-height:24px}
+ #app>.card.rl1>p.rl1-o:not(.bd1-n){white-space:normal}
+}
+</style>
+<script id="bbs-rl1">
+(function(){
+ if (typeof R === 'undefined' || !R.roles || window.__bbsRl1) return; window.__bbsRl1 = 1;
+ function mark(){
+  var c = document.querySelector('#app > h2 + .card'); if (!c || S.cur !== 'roles' || c.classList.contains('rl1') || !/^Who's on the board/.test(c.textContent.trim())) return;
+  c.classList.add('rl1');
+  [].forEach.call(c.querySelectorAll(':scope > p:not(.bd1-n)'), function(p){ p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.setAttribute('aria-expanded', 'false');
+   var t = function(e){ if (e && e.target && e.target.closest && e.target.closest('a,button')) return; var o = p.classList.toggle('rl1-o'); p.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+   p.addEventListener('click', t); p.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); });
+ }
+ var _h = R.roles;
+ R.roles = async function(){ var r = await _h.apply(this, arguments); try { mark(); } catch (e) {} return r; };
+ try { for (var k in _h) R.roles[k] = _h[k]; } catch (e) {}
+})();
+</script>
