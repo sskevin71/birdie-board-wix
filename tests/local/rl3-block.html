@@ -1,0 +1,25 @@
+<style id="bbs-rl3-css">
+/* B128 (Dec 6 2026, run 1436): /board Board & roles. Display only; every button, box and word is the app's own.
+   - 'Show all N' and 'Save roles' share one row under the officers table (a row of two buttons, as elsewhere; widths leave room
+     for the space between the two inline boxes).
+   - Phone (560 px and narrower): the intro card's second note (hover a column ...) shows only once the first line is tapped
+     open (bbs-rl1 opens it); on a phone there is no column to hover.
+   - From 561 px: the officers table no longer scrolls sideways inside its card (it was 21 px wider at 1280): each row's
+     Remove button is its trash icon only (the word stays for screen readers, title 'Remove'), and a member's
+     '✉️ email' line stays on one line. */
+@media screen{
+ #app>.card:has(>table#rl)>.bd1-more:has(+.row){display:inline-flex;vertical-align:top;margin:8px 0 0}
+ #app>.card:has(>table#rl)>.bd1-more+.row{display:inline-flex;vertical-align:top;margin:8px 0 0 6px}
+}
+@media screen and (max-width:560px){
+ #app>.card:has(>table#rl)>.bd1-more:has(+.row){width:calc(50% - 8px);justify-content:center}
+ #app>.card:has(>table#rl)>.bd1-more+.row{width:calc(50% - 8px)}
+ #app>.card:has(>table#rl)>.bd1-more+.row>.btn{width:100%;justify-content:center}
+ #app>.card:has(>table#rl)>.bd1-more:has(+.row),#app>.card:has(>table#rl)>.bd1-more+.row>.btn{white-space:nowrap;padding-left:8px;padding-right:8px;gap:6px}
+ #app>.card.rl1>p:not(.bd1-n):not(.rl1-o)~p.bd1-n{display:none}
+}
+@media screen and (min-width:561px){
+ #app table#rl td:last-child>.btn[title="Remove"]{font-size:0;gap:0;min-width:48px;padding-left:10px;padding-right:10px;justify-content:center}
+ #app table#rl td:first-child>.muted{white-space:nowrap}
+}
+</style>
