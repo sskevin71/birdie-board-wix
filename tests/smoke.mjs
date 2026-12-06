@@ -221,6 +221,22 @@ for (const [path, markers, noApp] of PAGES) {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       await measure(page, path, width, path);
+      if (path === '/members' && width < 500) {
+        // Contact us (Kevin, Dec 6 2026): the site-wide Tell Kevin button lives in Wix Settings -> Custom Code, not in this repo.
+        // Print its button and the script that draws it, so the replacement can be written against the real code. Read only.
+        try {
+          const tk = await page.evaluate(() => {
+            const els = [...document.querySelectorAll('body *')].filter(e => !e.closest('iframe') && e.children.length < 6 && /Tell Kevin/.test(e.textContent || '') && (e.textContent || '').length < 200);
+            const btn = els.length ? els[els.length - 1] : null;
+            const host = btn ? (btn.closest('[id]') || btn) : null;
+            const scripts = [...document.querySelectorAll('script')].filter(s => /Tell Kevin|tellKevin|bbsTellTok/.test(s.textContent || '')).map(s => ({ id: s.id || '', parent: s.parentElement ? s.parentElement.tagName + '#' + (s.parentElement.id || '') : '', len: (s.textContent || '').length, text: s.textContent || '' }));
+            return { btn: btn ? btn.outerHTML.slice(0, 600) : '', host: host ? host.tagName + '#' + host.id : '', scripts };
+          });
+          console.log(`note tellkevin /members button ${tk.host} ${JSON.stringify(tk.btn)}`);
+          tk.scripts.forEach((s, i) => { console.log(`note tellkevin script ${i} id="${s.id}" in ${s.parent} ${s.len} chars`); for (let k = 0; k < s.text.length && k < 24000; k += 1500) console.log(`note tellkevin script ${i} part ${k / 1500} ${JSON.stringify(s.text.slice(k, k + 1500))}`); });
+          if (!tk.scripts.length) console.log('note tellkevin no inline script mentions Tell Kevin');
+        } catch (e) { console.log('note tellkevin check failed', String(e).slice(0, 120)); }
+      }
       if (/[?&]club=/.test(path)) {
         // Club link: report the tab title and what the site's own header shows (the Birdie Board Solutions strip should be hidden).
         try {
