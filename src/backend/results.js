@@ -42,6 +42,16 @@ export function prizeForFlightSize(prizeTable, flightSize) {
   return { gross: rows.map(r => r.gross), net: rows.map(r => r.net) };
 }
 
+/** Kevin, Dec 5 2026: an event can set its prize money as one amount per flight, split between the places (default 65% 1st,
+ *  35% 2nd), paid for gross and for net alike. Returns null when the event has no amount, so the prize table is used. */
+export function prizeFromPurse(details) {
+  const d = details || {}, purse = Number(d.flightPurse);
+  if (!(purse > 0)) return null;
+  const split = (Array.isArray(d.payoutSplit) && d.payoutSplit.length ? d.payoutSplit : [65, 35]).map(Number).filter(x => x > 0);
+  const amt = split.map(pct => Math.round(purse * pct) / 100);
+  return { gross: amt.slice(), net: amt.slice() };
+}
+
 /* ---------------- Flights ---------------- */
 
 /**
