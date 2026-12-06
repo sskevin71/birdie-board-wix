@@ -1,0 +1,23 @@
+<style id="bbs-bc2-css">
+/* B128 (Dec 6 2026, run 0636): /board Board chat, one thread: with 5+ messages the messages scroll inside a box
+   (newest in view), as Message the board does on /members, so the reply box and Send sit near the top. */
+#app #bubbles[data-bc2]{max-height:min(330px,42vh);overflow-y:auto;overscroll-behavior:contain;border:1.5px solid #E6DFCC;border-radius:12px;padding:6px 8px;background:#fff}
+</style>
+<script id="bbs-bc2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Board chat thread (#bubbles): marks it with an
+   attribute when it holds 5 or more messages and keeps the newest in view when it is drawn. Adds only. */
+if (window.__bbsBc2) return; window.__bbsBc2 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var b = document.getElementById('bubbles'); if (!b) return;
+  var n = b.querySelectorAll(':scope > .bub').length;
+  if (n >= 5) { if (!b.hasAttribute('data-bc2')) { b.setAttribute('data-bc2', '1'); b.scrollTop = b.scrollHeight; } }
+  else if (b.hasAttribute('data-bc2')) b.removeAttribute('data-bc2');
+  if (b.hasAttribute('data-bc2') && b.__bc2n !== n) { b.__bc2n = n; b.scrollTop = b.scrollHeight; }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
