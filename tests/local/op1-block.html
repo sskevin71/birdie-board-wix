@@ -1,0 +1,14 @@
+<style id="bbs-op1">
+/* B128 (Dec 6 2026): /board owner's board-member page (go('ownerProfile', id)): First name | Preferred name side by side with
+   Save under them, each event a one-line row (event button on the left, how he did on the right). A long list keeps bbs-compact's own 'Show all' bar. */
+#app:has(>#bbsEditPerson)>#bbsEditPerson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end}
+#app:has(>#bbsEditPerson)>#bbsEditPerson>label{margin:0;min-width:0}
+#app:has(>#bbsEditPerson)>#bbsEditPerson>label>input{width:100%;box-sizing:border-box;min-width:0}
+#app:has(>#bbsEditPerson)>#bbsEditPerson>button,#app:has(>#bbsEditPerson)>#bbsEditPerson>p{grid-column:1/-1;margin:0}
+#app:has(>#bbsEditPerson)>#bbsEditPerson>p:empty{display:none}
+#app:has(>#bbsEditPerson)>h2{margin-bottom:0}
+#app:has(>#bbsEditPerson)>h2+p{margin:2px 0 8px}
+#app:has(>#bbsEditPerson)>div.card{display:flex;align-items:center;gap:8px;padding:4px 10px !important;margin:0 0 6px}
+#app:has(>#bbsEditPerson)>div.card>button{flex:1 1 auto;min-width:0;margin:0;text-align:left;justify-content:flex-start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:44px;padding:6px 12px !important;font-size:16px}
+#app:has(>#bbsEditPerson)>div.card>span{flex:0 1 45%;text-align:right;font-size:15px;color:#5b6660;line-height:1.2}
+</style>
