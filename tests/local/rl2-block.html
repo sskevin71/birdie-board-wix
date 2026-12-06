@@ -1,0 +1,19 @@
+<script id="bbs-rl2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 0836). Board & roles: the Membership requests
+   card (#mem_req) is drawn after the roles cards finish loading and was landing under the page foot (.bbs-foot);
+   it is moved to just above the foot, beside the other bars. Nothing else changes; the bars themselves are bbs-bd1's
+   (on this tab they now all start shut, SHUT in bd-block.html). Adds only. */
+if (window.__bbsRl2) return; window.__bbsRl2 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  if (typeof S === 'undefined' || !S || S.cur !== 'roles') return;
+  var a = document.getElementById('app'), m = document.getElementById('mem_req'), f = a && a.querySelector(':scope > .bbs-foot');
+  if (!a || !m || !f || m.parentNode !== a) return;
+  if (f.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) a.insertBefore(m, f);
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
