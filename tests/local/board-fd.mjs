@@ -9,7 +9,9 @@ for (const w of [390, 1280]) {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.evaluate(() => go('field')); await page.waitForTimeout(2500);
   const r = await page.evaluate(() => { const row = document.querySelector('#ms').parentNode, b = [...row.querySelectorAll('button')]; return { cls: row.classList.contains('fd1-add'), h: row.offsetHeight, n: b.length, y: b.map(x => Math.round(x.getBoundingClientRect().top)) }; });
-  ok(r.cls && r.n === 2 && r.y[0] === r.y[1] && r.h < (w < 700 ? 120 : 70), w + ' Add guest and Download CSV side by side (row ' + r.h + ' px)');
+  // since bbs-fd4 (run 1636 Dec 6): on a phone Download CSV sits beside Show all under the list and the name box shares Add guest's line
+  if (w < 560) ok(r.cls && r.n === 1 && r.h <= 52 && await page.evaluate(() => !!document.querySelector('.bd1-tw > button[onclick="csv()"]')), w + ' name box and Add guest one line, Download CSV under the list (row ' + r.h + ' px)');
+  else ok(r.cls && r.n === 2 && r.y[0] === r.y[1] && r.h < 70, w + ' Add guest and Download CSV side by side (row ' + r.h + ' px)');
   const t = await page.evaluate(() => { const d = document.querySelector('details.fd1-tees'); return d && { open: d.open, n: d.querySelectorAll('button[onclick^="lockAll"]').length, note: /pick their tee/.test(d.textContent) }; });
   ok(t && !t.open && t.n === 2 && t.note, w + ' Tees row is one shut bar with both buttons and the note');
   const card = await page.evaluate(() => document.querySelector('#app .card.bbs-evinfo').offsetHeight);

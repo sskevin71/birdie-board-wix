@@ -1,0 +1,55 @@
+<style id="bbs-fd4-css">
+/* B128 (Dec 6 2026, run 1636): /board Field on a phone (560 px and narrower). Download CSV is a list action, so it moves
+   from under the name box to beside 'Show all N' under the player list (with its download link under it); the name box and
+   Add guest then share one line. The 'Add players from a list' bar loses its extra card padding, and the list's
+   'PLAYER / STATUS' head row is kept for screen readers only (each row is a name and its Status drop-down). Same buttons,
+   same calls. On a computer nothing changes. */
+@media screen and (max-width:560px){
+ #app[data-fd3] .card.bbs-evinfo .fd1-add[data-fd4]{grid-template-columns:minmax(0,1fr) auto}
+ #app[data-fd3] .card.bbs-evinfo .fd1-add[data-fd4]>input{grid-column:auto}
+ #app[data-fd3] .fd1-add[data-fd4]>.btn{padding-left:10px;padding-right:10px}
+ #app[data-fd3] .bd1-tw[data-fd4]>.bd1-more,#app[data-fd3] .bd1-tw[data-fd4]>button[data-fd4]{display:inline-flex;width:calc(50% - 4px);vertical-align:top;box-sizing:border-box;min-height:48px;margin:8px 0 4px;justify-content:center}
+ #app[data-fd3] .bd1-tw[data-fd4]>.bd1-more{margin-right:8px}
+ #app[data-fd3] .bd1-tw[data-fd4]>button[data-fd4]{white-space:nowrap!important;font-size:16px;padding:4px 6px!important;gap:6px}
+ #app[data-fd3] .bd1-tw[data-fd4]>button[data-fd4] .bb-ic{margin-right:0}
+ #app[data-fd3] .bd1-tw[data-fd4]>button[data-fd4="solo"]{width:100%}
+ #app[data-fd3]>details.card[data-fd4]{padding-top:0!important;padding-bottom:0!important}
+ #app[data-fd3] .bd1-tw[data-fd4] tr.bd1-hd{display:block!important;min-height:0!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important;padding:0!important}
+}
+</style>
+<script id="bbs-fd4">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Field tab, phone only: see the CSS above. Moves the
+   Download CSV button and its #csvlink box (the same elements, so csv() still works) after the player list's Show all
+   button; moves them back into the name-box row on a wider screen. Adds only. */
+if (window.__bbsFd4) return; window.__bbsFd4 = 1;
+var busy = false;
+function vis(e){ return !!(e && e.offsetParent !== null && getComputedStyle(e).display !== 'none'); }
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a || !a.hasAttribute('data-fd3')) return;
+  var phone = innerWidth <= 560;
+  var row = a.querySelector('.card.bbs-evinfo .fd1-add');
+  var tw = a.querySelector('.bd1-tw'); if (tw && !tw.querySelector('tr.bd1-r')) tw = null;
+  var btn = a.querySelector('button[onclick="csv()"]'), link = document.getElementById('csvlink');
+  var det = null; [].forEach.call(a.querySelectorAll(':scope > details.card'), function(d){ var s = d.querySelector('summary'); if (s && /Add players from a list/.test(s.textContent)) det = d; });
+  if (det && !det.hasAttribute('data-fd4')) det.setAttribute('data-fd4', '1');
+  if (!row || !btn) return;
+  if (phone && tw) {
+    if (btn.parentNode !== tw) { tw.appendChild(btn); if (link) tw.appendChild(link); }
+    var more = tw.querySelector(':scope > .bd1-more');
+    var st = vis(more) ? '1' : 'solo'; if (btn.getAttribute('data-fd4') !== st) btn.setAttribute('data-fd4', st);
+    if (!tw.hasAttribute('data-fd4')) tw.setAttribute('data-fd4', '1');
+    if (!row.hasAttribute('data-fd4')) row.setAttribute('data-fd4', '1');
+  } else if (btn.parentNode !== row) {
+    row.appendChild(btn); btn.removeAttribute('data-fd4'); row.removeAttribute('data-fd4');
+    if (link) { var card = row.parentNode; card.appendChild(link); }
+    if (tw) tw.removeAttribute('data-fd4');
+  }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 60); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-fd3', 'hidden', 'style', 'class'] }); } catch(e){}
+  addEventListener('resize', soon); soon(); }
+watch();
+})();
+</script>

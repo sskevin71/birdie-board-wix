@@ -8,7 +8,7 @@ for (const w of [390, 1280]) {
   const { browser, page } = await open(process.argv[2], path.join(here, 'board-mocks.js'), w);
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.evaluate(() => go('field')); await page.waitForTimeout(2500);
-  const s = await page.evaluate(() => { const b = [...document.querySelectorAll('.fd1-add > .btn')].map(x => x.offsetHeight); const r = [...document.querySelectorAll('table.bd1-pt tr.bd1-r')].filter(x => x.offsetHeight).map(x => x.offsetHeight);
+  const s = await page.evaluate(() => { const b = [...document.querySelectorAll('.fd1-add > .btn, .bd1-tw > button[onclick="csv()"]')].map(x => x.offsetHeight); const r = [...document.querySelectorAll('table.bd1-pt tr.bd1-r')].filter(x => x.offsetHeight).map(x => x.offsetHeight);
     const all = [...document.querySelectorAll('#app button, #app select')].filter(x => x.offsetHeight && x.closest('table.bd1-pt')).map(x => x.offsetHeight);
     return { mark: document.getElementById('app').hasAttribute('data-fd3'), b, r, min: Math.min(...all), scr: document.documentElement.scrollHeight / innerHeight }; });
   ok(s.mark, w + ' Field tab marked');
