@@ -1,0 +1,33 @@
+<style id="bbs-scp1-css">
+/* B128 (Dec 6 2026, run 0236): /board Scores & results, "Results by flight" card: flight buttons on one row, print buttons behind one bar. */
+#scFlBtns.scp1-f{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+#scFlBtns.scp1-f .btn{margin:0;min-height:44px;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.scp1{margin-top:8px}
+details.scp1>div{padding-top:6px}
+</style>
+<script id="bbs-scp1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Scores & results and Current results:
+   the flight buttons sit on one row ("All flights" reads "All", its aria-label keeps the full name), and the
+   print buttons (Include scorecards, Print flight, Print all flights, Winnings sign-out sheet) are inside one
+   shut bar "🖨️ Print & sign-out sheet". The buttons themselves are the app's own, moved, not copied. Adds only. */
+if (window.__bbsScp1) return; window.__bbsScp1 = 1;
+var busy = false;
+function wrap(id, label){
+  var p = document.getElementById(id); if (!p || (p.parentNode && p.parentNode.classList && p.parentNode.classList.contains('scp1-in'))) return;
+  var d = document.createElement('details'); d.className = 'scp1'; d.id = id + 'Bar';
+  var s = document.createElement('summary'); s.textContent = label; d.appendChild(s);
+  var box = document.createElement('div'); box.className = 'scp1-in'; d.appendChild(box);
+  p.parentNode.insertBefore(d, p); box.appendChild(p);
+}
+function flights(){
+  var b = document.getElementById('scFlBtns'); if (!b) return;
+  if (!b.classList.contains('scp1-f')) b.classList.add('scp1-f');
+  [].forEach.call(b.querySelectorAll('button'), function(x){ if (x.dataset.f === 'all' && x.textContent.trim() === 'All flights') { x.textContent = 'All'; x.setAttribute('aria-label', 'All flights'); } });
+}
+function deco(){ busy = false; try { flights(); wrap('scPrintBtns', '🖨️ Print & sign-out sheet'); wrap('crPrintBtns', '🖨️ Print & sign-out sheet'); } catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
