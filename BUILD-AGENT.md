@@ -27,6 +27,8 @@ Edit this file to change what the agent builds; newest Kevin instruction wins.
 
 RUN 2036 (Dec 5, 8:36 PM Central): S-004 documents part LIVE 39bbacd. (Its note that the agent stops when the TOP PRIORITY list has nothing buildable is withdrawn: see KEEP WORKING below.)
 
+RUN 1236 (Dec 6, 12:36 PM Central): health check 56 ok / 0 FAIL; Sterling queue nothing open; texting still off. SBS queue: SBS-001 (Sheldra's logo out front on /signature-brand-strategies, /hfd-golf-classic, HFD live board) LIVE b997b72; SBS-002 (Contact box multi-line) LIVE 586a1f3; site check now 58 pages. B128: Field warning already one line (no change); ownerProfile rows already 6 px apart (needs a Show-all rule to get under 1.5, not built).
+
 RUN 1036 (Dec 6, 10:36 AM Central): health check 56 ok / 0 FAIL; Sterling queue nothing open; texting still off; TOP PRIORITY nothing buildable now. B128 on /board: event form Saved settings bar, Skins check notes, minutes Record panel, owner Board Members two across, Flights after Suggest, Today P&L notice fold fix (qf1), flight bars 54 px, Skins facts card; see B128 progress. Where it stopped is in the last Drive log of the run.
 
 RUN 0836 (Dec 6, 8:36 AM Central): health check 56 ok / 0 FAIL; Sterling queue nothing open; texting still off; TOP PRIORITY nothing buildable now (P2 is the Dec 12 trial). B128 on /board: Scores (Results by flight a bar), Horse race phone, Board & roles (Membership requests was under the page foot: fixed), Scorecards, Field phone, Skins print row; see B128 progress. Where it stopped is in the last Drive log of the run.

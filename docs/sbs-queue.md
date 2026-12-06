@@ -16,7 +16,8 @@ How it works
 
 ## Open items
 
-- **SBS-001 · Dec 6 2026, 11:35 AM Central · REQUEST, ordered by Kevin (approved, build it) · URGENT · Status: BUILDING (build agent, run 1236 Dec 6)**
+- **SBS-001 · Dec 6 2026, 11:35 AM Central · REQUEST, ordered by Kevin (approved, build it) · URGENT · Status: LIVE b997b72 (build agent, run 1236 Dec 6)**
+  - Built (run 1236): clubBrand answers signature-brand-strategies and hfd-golf-classic (HFD through settings.runBy, one step) only when the row has a logo; new eventBrand(eventId) for /scorecards (SBS/HFD events only); rules in src/backend/clientBrand.js. Page code (src/public/clientBrandPage.js) sets tab title and og tags and hides the header's Birdie Board Solutions logo picture; block bbs-cbrand (tests/local/cbrand-block.html) in HOME_HTML, charityApp.js and captureApp.js draws the logo large at the top in SBS colours (steps aside where the app already shows the same logo: the signed-in home hero, the live board's event header) and 'Powered by Birdie Board Solutions' at the foot. The logo comes from Organizations.logoUrl, which Edit my page saves. Tests client-brand.mjs; site check marker 'Powered by Birdie Board Solutions' on /signature-brand-strategies, /hfd-golf-classic and /scorecards?event=2027-hfd-golf-classic (live 58 ok, 0 FAIL).
   - Who: Kevin Squyres (owner), for Sheldra (Signature Brand Strategies).
   - What he wants: Sheldra's logo out front, the same treatment the Sterling MGA got: the Birdie Board Solutions logos removed or made small so the SBS logo stands out.
   - Today: `clubBrand(orgId)` in src/backend/mga.web.js (line ~158) returns a client's title, logo and two colours, but only answers ids starting `sterling-`. Page code `brandPage()` in src/pages/Members.r4pxi.js hides the site header's Birdie Board Solutions logo picture, sets the tab title and preview picture to the club and shows "Powered by Birdie Board Solutions" small at the foot (blocks `bbs-clubland` on /members, `bbs-clubhead` on /board). The SBS and HFD pages (src/pages/Signature Brand Strategies.emu26.js, src/pages/HFD Golf Classic.qi4gt.js) and the HFD live board (/scorecards, src/pages/Scorecards.h5paf.js) have none of this.
@@ -29,7 +30,8 @@ How it works
   - Done when: signed out on a phone, /signature-brand-strategies and /hfd-golf-classic show the SBS logo large at the top with no Birdie Board Solutions logo picture in the header, the tab title says Signature Brand Strategies, and the foot says "Powered by Birdie Board Solutions"; the Sterling pages are unchanged; other clients' pages are unchanged.
   - Test: a tests/local check for clubBrand (SBS and HFD answer, an unknown id and a row with no logo do not, nothing beyond the four fields is returned), then the "Site check" workflow on both pages and the HFD board.
 
-- **SBS-002 · Dec 6 2026 · BROKEN (found in the Dec 3 compact pass) · NORMAL · Status: BUILDING (build agent, run 1236 Dec 6)**
+- **SBS-002 · Dec 6 2026 · BROKEN (found in the Dec 3 compact pass) · NORMAL · Status: LIVE 586a1f3 (build agent, run 1236 Dec 6)**
+  - Built (run 1236): Contact is a 3-row textarea (#f-contactLine, maxlength 300); the home already shows it with its line breaks (nl()); clientHomeSave keeps \n. Test ho-contact.mjs; live 58 ok, 0 FAIL.
   - What is wrong: the Contact box in the SBS home's "Edit my page" panel (src/public/clientApp.js, HOME_HTML) is one line, so a contact saved with a line break loses the break the next time the page is saved.
   - Plan: make Contact a multi-line box (textarea, 3 rows) and show it on the home with its line breaks kept; Save still sends only what changed.
   - Done when: a contact with two lines saves, reloads and saves again with both lines intact.
