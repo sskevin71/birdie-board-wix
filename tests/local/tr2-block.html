@@ -1,0 +1,31 @@
+<style id="bbs-tr2-css">
+/* B128 (Dec 6 2026, run 0236): /board Treasurer on a phone: the six balance tiles are two across (current balance full width), the intro note is one line (tap to read). */
+@media (max-width:560px){
+.bbs-tr .tr-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+.bbs-tr .tr-grid>.tr-tile{padding:10px 12px}
+.bbs-tr .tr-grid>.tr-tile.main{grid-column:1/-1}
+.bbs-tr .tr-grid>.tr-tile .v{font-size:22px}
+.bbs-tr .tr-grid>.tr-tile .s{font-size:14px}
+}
+.bbs-tr>p.tr2-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.bbs-tr>p.tr2-n.tr2-o{white-space:normal}
+</style>
+<script id="bbs-tr2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Treasurer tab: the grey note under the tabs is
+   one line; tap it to read it all (tap again to fold). The tiles are laid out by the CSS above. Adds only. */
+if (window.__bbsTr2) return; window.__bbsTr2 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  [].forEach.call(document.querySelectorAll('#app .bbs-tr > p.muted'), function(p){
+    if (p.classList.contains('tr2-n') || (p.textContent || '').length < 70 || p.querySelector('a,button,input,select')) return;
+    p.classList.add('tr2-n'); p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.title = 'Tap to read';
+    var t = function(){ p.classList.toggle('tr2-o'); };
+    p.addEventListener('click', t); p.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>

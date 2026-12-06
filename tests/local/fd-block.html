@@ -1,0 +1,35 @@
+<style id="bbs-fd1-css">
+/* B128 (Dec 6 2026, run 0236): /board Field, the "11 entered" card: Add guest and Download CSV two across under the name box, the Tees row is one shut bar. */
+.fd1-add{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.fd1-add>input{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}
+.fd1-add>.btn{margin:0;min-height:44px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px}
+@media (min-width:700px){.fd1-add{grid-template-columns:minmax(0,1fr) auto auto}.fd1-add>input{grid-column:auto}}
+details.fd1-tees{margin-top:8px}
+details.fd1-tees>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px}
+details.fd1-tees>div>.btn{margin:0;min-height:44px}
+</style>
+<script id="bbs-fd1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Field tab: in the "N entered" card the name box
+   is on its own line with Add guest and Download CSV two across under it (one line on a wide screen), and the
+   Tees row (Lock all tees, Unlock all and its note) is one shut bar "🔒 Tees: lock or unlock". The buttons are the
+   app's own, moved, not copied. Adds only. */
+if (window.__bbsFd1) return; window.__bbsFd1 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  if (S.cur !== 'field') return;
+  var ms = document.getElementById('ms'), row = ms && ms.parentNode;
+  if (row && row.classList.contains('row') && !row.classList.contains('fd1-add')) row.classList.add('fd1-add');
+  var lk = document.querySelector('#app button[onclick^="lockAll(true)"]'), tr = lk && lk.parentNode;
+  if (tr && tr.classList.contains('row') && !(tr.parentNode && tr.parentNode.classList.contains('fd1-tees'))) {
+    var d = document.createElement('details'); d.className = 'fd1-tees';
+    var s = document.createElement('summary'); s.textContent = '🔒 Tees: lock or unlock'; d.appendChild(s);
+    tr.parentNode.insertBefore(d, tr); d.appendChild(tr);
+    [].forEach.call(tr.querySelectorAll('span.muted'), function(x){ if (/^Tees:?$/.test(x.textContent.trim())) x.style.display = 'none'; });
+  }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
