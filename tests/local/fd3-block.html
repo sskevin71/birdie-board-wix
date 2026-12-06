@@ -1,0 +1,24 @@
+<style id="bbs-fd3-css">
+/* B128 (Dec 6 2026, run 0836): /board Field on a phone: Add guest | Download CSV are 48 px buttons and a player's
+   row is 4 px shorter (its buttons stay 44 px). */
+@media (max-width:560px){
+#app[data-fd3] .card.bbs-evinfo .fd1-add>.btn{min-height:48px;padding-top:4px;padding-bottom:4px}
+#app[data-fd3] table.bd1-pt tr.bd1-r{padding-top:3px;padding-bottom:3px}
+}
+</style>
+<script id="bbs-fd3">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Field tab only: marks #app (data-fd3) so the phone
+   CSS above applies; leaving the tab takes the mark off. Adds only. */
+if (window.__bbsFd3) return; window.__bbsFd3 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a) return;
+  var on = typeof S !== 'undefined' && S && S.cur === 'field';
+  if (on && !a.hasAttribute('data-fd3')) a.setAttribute('data-fd3', '1'); else if (!on && a.hasAttribute('data-fd3')) a.removeAttribute('data-fd3');
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
