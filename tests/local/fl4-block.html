@@ -1,0 +1,9 @@
+<style id="bbs-fl4-css">
+/* B128 (Dec 6 2026, run 1636): /board Flights & pairings after Suggest flights, on a phone (560 px and narrower): in an
+   open flight the 'Tie rule' and 'Points places' drop-downs sit side by side, each with its words over it (they were
+   two rows of words and drop-down, 104 px; now 72). Same drop-downs and ids. CSS only. */
+@media screen and (max-width:560px){
+ #app>#fl>.card.scp1-pv.scp1-on>.row.muted:has(>select[id^="tr"]):has(>select[id^="pp"]){display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px;row-gap:0;align-items:end;margin:2px 0 4px!important;font-size:16px;line-height:1.25}
+ #app>#fl>.card.scp1-pv.scp1-on>.row.muted:has(>select[id^="tr"]):has(>select[id^="pp"])>select{width:100%!important;min-width:0;max-width:100%;margin:0;box-sizing:border-box}
+}
+</style>
