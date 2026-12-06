@@ -1,0 +1,51 @@
+<style id="bbs-el1-css">
+/* B128 (Dec 6 2026, run 0236): /board Board election settings card on a phone: Title and Seats on one line, the
+   "usually …" hints beside the date labels are hidden (kept as each date box's tooltip), incumbents two across,
+   Hide from members | Archive two across under Save, the long notes one line (tap to read). */
+@media (max-width:560px){
+#app .el1 .g2{display:grid!important;grid-template-columns:minmax(0,1fr) 96px!important;gap:6px 8px!important}
+#app .el1 .g2>label{grid-column:1/-1;min-width:0}
+#app .el1 .g2>label.el1-seats{grid-column:auto}
+#app .el1 .g2>label.el1-title{grid-column:auto}
+#app .el1 .g2>label>span.muted{display:none}
+#app .el1 .g2 input{width:100%;min-width:0;box-sizing:border-box}
+#app .el1 .g3{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0 8px!important}
+#app .el1 .g3>select{min-width:0;width:100%}
+#app .el1 .row.el1-btns{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+#app .el1 .row.el1-btns>.btn{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px}
+#app .el1 .row.el1-btns>.btn:first-child{grid-column:1/-1}
+}
+#app p.el1-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#app p.el1-n.el1-o{white-space:normal}
+</style>
+<script id="bbs-el1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Board election tab: marks the settings card
+   (the one holding #elTitle) so the CSS above lays it out; long grey notes in the election cards are one line, tap to
+   read. Every box and button is the app's own, so Save sends what it did. Adds only. */
+if (window.__bbsEl1) return; window.__bbsEl1 = 1;
+var busy = false;
+function note(p){
+  if (p.classList.contains('el1-n') || (p.textContent || '').length < 70 || p.querySelector('a,button,input,select,table')) return;
+  p.classList.add('el1-n'); p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.title = 'Tap to read';
+  var t = function(){ p.classList.toggle('el1-o'); };
+  p.addEventListener('click', t); p.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+}
+function deco(){ busy = false; try {
+  if (S.cur !== 'election') return;
+  var ti = document.getElementById('elTitle'), card = ti && ti.closest('.card');
+  if (card && !card.classList.contains('el1')) {
+    card.classList.add('el1');
+    var lt = ti.closest('label'); if (lt) lt.classList.add('el1-title');
+    var se = document.getElementById('elSeats'), ls = se && se.closest('label'); if (ls) ls.classList.add('el1-seats');
+    var sv = card.querySelector('button[onclick^="elecSave("]'), r = sv && sv.parentNode; if (r && r.classList.contains('row')) r.classList.add('el1-btns');
+    // the "usually …" hints are hidden on a phone; keep their words as each date box's tooltip
+    [].forEach.call(card.querySelectorAll('.g2 > label > span.muted'), function(s){ var i = s.parentNode.querySelector('input'); if (i && !i.title) i.title = s.textContent.replace(/[()]/g, '').trim(); });
+  }
+  [].forEach.call(document.querySelectorAll('#app .card > p.muted'), note);
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
