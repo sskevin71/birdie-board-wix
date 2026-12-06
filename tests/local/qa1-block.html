@@ -2,29 +2,49 @@
 /* B128 (Dec 6 2026, run 0236): /board Today, the message drafts (sign-up reminder, field reminder, pairings, results, course alert): shorter. */
 #qa .qa1-aud{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 8px}
 #qa .qa1-aud>label.pick{margin:0;min-width:0}
-#qa textarea#q_t.qa1{height:150px;transition:height .15s}
-#qa textarea#q_t.qa1:focus{height:320px}
+#qa textarea.qa1{height:150px;transition:height .15s}
+#qa textarea.qa1:focus{height:320px}
+#qa p.qa1-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#qa p.qa1-n.qa1-o{white-space:normal}
+@media (max-width:560px){
+#qa .g3.qa1-g{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-flow:dense;gap:0 8px!important}
+#qa .g3.qa1-g>*{min-width:0}
+#qa .g3.qa1-g>.qa1-wide{grid-column:1/-1}
+#qa .g3.qa1-g input{width:100%;min-width:0;box-sizing:border-box}
+}
 #qa textarea#q_x.qa1-off{display:none}
 #qa .row.qa1-btns{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
-#qa .row.qa1-btns>.btn{margin:0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qa .row.qa1-btns>.btn{margin:0!important;min-width:0;white-space:normal;line-height:1.2;padding-left:6px;padding-right:6px}
 </style>
 <script id="bbs-qa1">
 (function(){
 /* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Today's message drafts (#qa, drawn by qDraft): the
    "Who gets it" choices sit side by side when they fit, the message box is 150 px (it grows while typing in it),
    the text box shows only while "Also send a text" is ticked (qSend reads it only then), and Send now | Copy
-   message share a line. Every box is the app's own, so Send sends what it did. Adds only. */
+   message share a line. The same for the charge list and pro forms in #qa: a message box of 8+ rows is 150 px
+   (grows while typing), a row of two buttons is one line, a long grey note is one line (tap to read), and on a phone
+   the name / email / cell boxes are two across with the email box full width. Every box is the app's own, so Send
+   sends what it did. Adds only. */
 if (window.__bbsQa1) return; window.__bbsQa1 = 1;
 var busy = false;
-function deco(){ busy = false; try {
-  var t = document.getElementById('q_t'), card = t && t.closest('#qa .card'); if (!card || card.getAttribute('data-qa1')) return;
-  card.setAttribute('data-qa1', '1'); t.classList.add('qa1');
+function note(p){
+  if (p.classList.contains('qa1-n') || (p.textContent || '').length < 70 || p.querySelector('a,button,input,select')) return;
+  p.classList.add('qa1-n'); p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.title = 'Tap to read';
+  var t = function(){ p.classList.toggle('qa1-o'); };
+  p.addEventListener('click', t); p.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+}
+function one(card){
+  if (card.getAttribute('data-qa1')) return; card.setAttribute('data-qa1', '1');
+  [].forEach.call(card.querySelectorAll('textarea'), function(t){ if (t.id !== 'q_x' && Number(t.getAttribute('rows') || 0) >= 8) t.classList.add('qa1'); });
   var picks = [].filter.call(card.children, function(x){ return x.tagName === 'LABEL' && x.classList.contains('pick') && x.querySelector('input[name=qaud]'); });
   if (picks.length > 1) { var g = document.createElement('div'); g.className = 'qa1-aud'; card.insertBefore(g, picks[0]); picks.forEach(function(p){ g.appendChild(p); }); }
   var tx = document.getElementById('q_tx'), x = document.getElementById('q_x');
-  if (tx && x) { var f = function(){ x.classList.toggle('qa1-off', !tx.checked); }; tx.addEventListener('change', f); f(); }
-  var sb = card.querySelector('button[onclick^="qSend("]'), r = sb && sb.parentNode; if (r && r.classList.contains('row')) r.classList.add('qa1-btns');
-} catch(e){} }
+  if (tx && x && card.contains(x)) { var f = function(){ x.classList.toggle('qa1-off', !tx.checked); }; tx.addEventListener('change', f); f(); }
+  [].forEach.call(card.querySelectorAll(':scope > .row'), function(r){ var b = r.querySelectorAll(':scope > .btn'); if (b.length === 2 && r.children.length === 2) r.classList.add('qa1-btns'); });
+  [].forEach.call(card.querySelectorAll(':scope > p.muted'), note);
+  [].forEach.call(card.querySelectorAll(':scope > .g3'), function(g){ if (g.children.length !== 3) return; g.classList.add('qa1-g'); [].forEach.call(g.children, function(c){ if (c.querySelector('input[type=email]') || /email/i.test((c.querySelector('label') || {}).textContent || '')) c.classList.add('qa1-wide'); }); });
+}
+function deco(){ busy = false; try { [].forEach.call(document.querySelectorAll('#qa > .card'), one); } catch(e){} }
 function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
 function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
 watch();

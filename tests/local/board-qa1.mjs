@@ -20,6 +20,12 @@ for (const w of [390, 1280]) {
   await page.evaluate(() => qSend('reminder')); await page.waitForTimeout(500);
   const s = await page.evaluate(() => window.__qs);
   ok(s && s[2] === 'all members' && s[5] === 'Sample text' && /\S/.test(s[4]), w + ' Send sends the picked audience, message and text');
+  // charge list and pro forms
+  await page.evaluate(() => chargeForm()); await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => { const t = document.getElementById('ch_t'); return t && t.classList.contains('qa1') && t.offsetHeight <= 160; }), w + ' charge list message box 150 px');
+  await page.evaluate(() => proForm()); await page.waitForTimeout(1200);
+  const pf = await page.evaluate(() => { const g = document.querySelector('#qa .g3'), n = document.querySelector('#qa .card > p.muted'); return { g: g && g.offsetHeight, n: n && n.offsetHeight }; });
+  ok(pf.n < 30 && (w > 560 || pf.g < 200), w + ' pro form: note one line, name/email/cell ' + pf.g + ' px (was 276 at 390)');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w + ' no sideways scroll');
   ok(!errs.length, w + ' no script errors ' + errs.join(' | '));
   await browser.close();
