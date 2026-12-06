@@ -1,0 +1,62 @@
+<style id="bbs-sr1-css">
+/* B128 (Dec 6 2026, run 0836): /board Scores & results with no results preview: "Results by flight" (flight buttons,
+   print bar and the open flight's table) is one shut bar over the score entry card, its status on the bar (red when a
+   flight does not balance); the WD / No Show key shows when the note above it is opened; on a phone the flight buttons
+   drop their icon so "Flight 1" fits, and Save scores | Preview results are one line each; on a wide screen a player's name and his WD / No Show buttons share a line. Nothing is removed. */
+[data-sr1="shut"]{display:none!important}
+button.sr1-bar{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:8px 0;text-align:left;justify-content:flex-start}
+button.sr1-bar .sr1-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.sr1-bar .sr1-t.sr1-bad{color:#B3261E}
+button.sr1-bar .sr1-a{color:#C9A86A;font-weight:800}
+.card[data-sr1e]:has(>p.bd1-n:not(.wn-key):not(.bd1-n-on))>p.wn-key{display:none}
+@media (max-width:560px){#scFlBtns .btn .bb-ic{display:none!important}
+.card[data-sr1e]>.bd1-f>.btn{font-size:16px;padding:6px 6px;min-height:52px;white-space:nowrap}
+.card[data-sr1e]>.bd1-f>.btn .bb-ic{width:24px;height:24px;flex:0 0 24px}
+.card[data-sr1e] tr.bd1-r{padding-top:2px;padding-bottom:2px}
+.card[data-sr1e]>p.bd1-n{margin-top:2px;margin-bottom:6px}}
+@media (min-width:561px){.card[data-sr1e] .wn-line{display:flex;align-items:center;gap:10px}
+.card[data-sr1e] .wn-line>.wn-nm{display:block;flex:1 1 auto;min-width:0}
+.card[data-sr1e] .wn-line>.wn-wrap .wn-b{margin-top:0;flex-wrap:nowrap}}
+</style>
+<script id="bbs-sr1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Scores tab only, and only while there is NO results
+   preview (bbs-pv1 looks after the screen while there is one). #scFlights gets a .btn.alt bar put before it and is
+   hidden with an attribute; tapping the bar shows it and is remembered until another event is picked or the tab is
+   left. The score entry card gets data-sr1e so the CSS above can fold its WD key into the note above it. Adds only. */
+if (window.__bbsSr1) return; window.__bbsSr1 = 1;
+var busy = false, open = false, lastEv = null;
+function pvOn(){ var pv = document.getElementById('pv'); return !!pv && pv.children.length > 0; }
+function clear(){
+  var b = document.getElementById('sr1-flights'); if (b) b.remove();
+  [].forEach.call(document.querySelectorAll('[data-sr1]'), function(e){ e.removeAttribute('data-sr1'); });
+}
+function deco(){ busy = false; try {
+  var st = (typeof S !== 'undefined') ? S : null, ev = st ? st.ev : null;
+  if (ev !== lastEv) { open = false; lastEv = ev; }
+  if (!(st && st.cur === 'scores')) { open = false; if (document.querySelector('#sr1-flights,[data-sr1]')) clear(); return; }
+  var sv = document.querySelector('#app button[onclick="saveScores()"]'), ec = sv ? sv.closest('.card') : null;
+  if (ec && !ec.hasAttribute('data-sr1e')) ec.setAttribute('data-sr1e', '1');
+  if (pvOn()) { if (document.querySelector('#sr1-flights,[data-sr1]')) clear(); return; }
+  var fl = document.getElementById('scFlights');
+  if (!fl || !fl.textContent.trim() || !fl.querySelector('#scFlBtns')) { if (document.querySelector('#sr1-flights,[data-sr1]')) clear(); return; }
+  var t = fl.querySelector('.card > div'), s = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  s = s.replace(/^Results by flight\s*/, '').replace(/(\d+) flight\(s\) do not balance/, '$1 not balanced');
+  var b = document.getElementById('sr1-flights');
+  if (!b) {
+    b = document.createElement('button'); b.type = 'button'; b.id = 'sr1-flights'; b.className = 'btn alt sr1-bar';
+    b.addEventListener('click', function(){ open = !open; soon(); });
+  }
+  if (b.nextElementSibling !== fl) fl.parentNode.insertBefore(b, fl);
+  var html = '<span class="sr1-t' + (/✗|not balance/.test(s) ? ' sr1-bad' : '') + '"></span><span class="sr1-a">' + (open ? '▴' : '▾') + '</span>';
+  if (b.getAttribute('data-h') !== html + s) { b.innerHTML = html; b.querySelector('.sr1-t').textContent = '📊 Results by flight' + (s ? ' · ' + s : ''); b.setAttribute('data-h', html + s); }
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) fl.removeAttribute('data-sr1'); else if (fl.getAttribute('data-sr1') !== 'shut') fl.setAttribute('data-sr1', 'shut');
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(function(ms){
+  for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && t.closest('#sr1-flights')) continue; if (t && t.nodeType === 1 && t.getAttribute && (ms[i].attributeName)) continue; return soon(); }
+}).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>

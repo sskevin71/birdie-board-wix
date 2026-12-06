@@ -8,6 +8,8 @@ for (const w of [390, 1280]) {
   const { browser, page } = await open(process.argv[2], path.join(here, 'board-mocks.js'), w);
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.evaluate(() => go('scores')); await page.waitForTimeout(2500);
+  // since bbs-sr1 (Dec 6 2026, run 0836) Results by flight starts as a shut bar: open it
+  await page.evaluate(() => { const b = document.getElementById('sr1-flights'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }); await page.waitForTimeout(400);
   const fb = await page.evaluate(() => { const b = document.querySelector('#scFlBtns'); return { h: b.offsetHeight, n: b.querySelectorAll('button').length, all: !!b.querySelector('button[aria-label="All flights"]') }; });
   ok(fb.n >= 3 && fb.h < 60 && fb.all, w + ' flight buttons on one row (' + fb.n + ' buttons, ' + fb.h + ' px)');
   const bar = await page.evaluate(() => { const d = document.querySelector('#scPrintBtnsBar'); return d && { open: d.open, inside: !!d.querySelector('#scPrintBtns'), t: d.querySelector('#scPrintBtns').textContent }; });

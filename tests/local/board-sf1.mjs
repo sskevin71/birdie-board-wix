@@ -7,6 +7,8 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if
 for (const w of [390, 1280]) {
   const { browser, page, errs } = await open(process.argv[2], path.join(here, 'board-mocks.js'), w);
   await page.evaluate(() => go('scores')); await page.waitForTimeout(2500);
+  // since bbs-sr1 (Dec 6 2026, run 0836) Results by flight starts as a shut bar: open it
+  await page.evaluate(() => { const b = document.getElementById('sr1-flights'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }); await page.waitForTimeout(400);
   const bx = () => page.evaluate(() => [...document.querySelectorAll('#scFlOut > .card > div:nth-child(2)')].map(b => ({ h: b.offsetHeight, ok: /^\s*✓/.test(b.firstElementChild.textContent), open: b.classList.contains('sf1-open'), role: b.getAttribute('role'), t: b.textContent })));
   let s = await bx();
   ok(s.length >= 1 && s.every(b => /Money/.test(b.t) && /Points/.test(b.t)), w + ' every flight has its balance box with money and points (' + s.length + ')');
