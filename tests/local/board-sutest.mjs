@@ -8,8 +8,8 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if
 const f = '/tmp/board-sutest-mocks.js';
 fs.writeFileSync(f, fs.readFileSync(path.join(here, 'board-mocks.js'), 'utf8') + `
 MOCK.boardSignupTest = function (id) { window.__sut = id; return { event: { _id: id, title: 'Sample Event' }, stored: true,
-  samples: [{ name: 'Sample Golfer One', tee: 'White', handicap: 14, entered: 'You are signed up from the White tees \\u2014 your tournament handicap is 14.', waitlist: 'The field is full. You are #1 on the waitlist.', money: 'Charged: Skins $20. Payment collection: not connected yet.', moneyWait: 'You are on the waitlist, so nothing is charged yet.' },
-            { name: 'Sample Golfer Two', tee: 'Gold', handicap: 21, entered: 'You are signed up from the Gold tees \\u2014 your tournament handicap is 21.', waitlist: 'The field is full. You are #2 on the waitlist.', money: '', moneyWait: '' }],
+  samples: [{ name: 'Sample Golfer One', tee: 'White', handicap: 14, entered: 'You are signed up from the White tees \\u2014 you play to 14.', waitlist: 'The field is full. You are #1 on the waitlist.', money: 'Charged: Skins $20. Payment collection: not connected yet.', moneyWait: 'You are on the waitlist, so nothing is charged yet.' },
+            { name: 'Sample Golfer Two', tee: 'Gold', handicap: 21, entered: 'You are signed up from the Gold tees \\u2014 you play to 21.', waitlist: 'The field is full. You are #2 on the waitlist.', money: '', moneyWait: '' }],
   messages: [{ kind: 'announce', audience: 'all members', sendAt: '2027-01-10T06:00:00Z', status: 'suggested', subject: 'Sign up is open', text: 'Line one\\nLine two', sms: null, perPlayer: false },
              { kind: 'handicap', audience: 'each player entered', sendAt: '2027-02-10T18:00:00Z', status: 'approved', subject: 'Your handicap: 14', text: 'Sample,\\nYou will play to: 14', sms: 'Sterling MGA: you play to 14', perPlayer: true }] }; };
 `);

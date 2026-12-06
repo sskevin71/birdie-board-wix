@@ -558,7 +558,7 @@ export const boardFieldCsv = webMethod(Permissions.SiteMember, async (eventId) =
         for (const h of hcps)
             if (!latest.has(h.memberId)) latest.set(h.memberId, h);
         const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-        const head = ['Player', 'Guest', 'Status', 'Signed up', 'Tee', 'Tee locked', 'GHIN Index', 'Course Hcp', 'MGA Competition', 'Tournament Hcp', 'Handicap from', 'Fee charged', 'Team', 'Flight', 'Tee time / hole'];
+        const head = ['Player', 'Guest', 'Status', 'Signed up', 'Tee', 'Tee locked', 'GHIN Index', 'Course Hcp', 'MGA Tournament Hcp', 'Plays to', 'Handicap from', 'Fee charged', 'Team', 'Flight', 'Tee time / hole'];
         const lines = [head.map(q).join(',')].concat(entries.filter(e => e.status !== 'cancelled').map(e => {
             const h = latest.get(e.memberId) || {};
             return [e.playerName || e.guestName, e.isGuest ? 'yes' : '', e.status, e.signedUpAt ? new Date(e.signedUpAt).toLocaleString('en-US', { timeZone: 'America/Chicago' }) : '', e.teeChoice || '', e.teeLocked ? 'yes' : '',
@@ -1402,7 +1402,7 @@ async function findHandicaps(q) {
         const n = white ? handicapOnTee(h.index ?? null, h.competitionHandicap ?? null, h.adjustment || 0, white, baseTee(tees, m.chosenTee, 'sterling')) : { ch: null, comp: h.competitionHandicap ?? null, play: null };
         return [lastFirst(m), hcpTxt(h.index) ?? '–', hcpTxt(n.ch) ?? '–', hcpTxt(n.comp) ?? '–', hcpTxt(n.play) ?? '–', h.asOf ? new Date(h.asOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''];
     });
-    return [tbl(`Current handicaps${f.length ? ` — “${q.rest}”` : ''} (${rows.length})`, ['Player', 'GHIN Index', 'Course hcp (White)', 'MGA Competition (White)', 'Plays to (White)', 'As of'], rows, { note: 'All on the White tee. Plays to = the lower of the course handicap and the MGA Competition Handicap, plus any board adjustment. Each player’s own tee may differ.' })];
+    return [tbl(`Current handicaps${f.length ? ` — “${q.rest}”` : ''} (${rows.length})`, ['Player', 'GHIN Index', 'Course hcp (White)', 'MGA Tournament (White)', 'Plays to (White)', 'As of'], rows, { note: 'All on the White tee. Plays to = the lower of the course handicap and the MGA Tournament Handicap, plus any board adjustment. Each player’s own tee may differ.' })];
 }
 async function findPlayer(q, events) {
     const w = q.rest.split(' ').filter(Boolean);

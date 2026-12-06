@@ -62,7 +62,7 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 /* Birdie Board Solutions - Sterling queue S-003 (Kevin, Dec 5 2026; the Sterling MGA president's notes). For a signed-in
    Sterling MGA member the home shows, top to bottom: All 2027 events, Welcome with the newest 3 news items open, Upcoming
    Event (the next MGA event, or two in the same week) with Sign Up, My Handicap (GHIN index, MGA Tournament Handicap,
-   MGA Competition Handicap, and "My MGA Tournament Scores") beside My Season (POY points and place, points behind 1st,
+   MGA Tournament Handicap, and "My MGA Tournament Scores") beside My Season (POY points and place, points behind 1st,
    Horse Race qualifying, Hole-in-One pot and the member's Hole-in-One Club status); then the icon tiles without Calendar,
    News and Help. My Event Center (and the owner's Clients and Log out) live in a ☰ menu in the header; board members also get two
    tiles at the top, MGA HOME (this page) and MGA ADMIN (/board).
@@ -103,7 +103,7 @@ function evHtml(ev){
     + (line || desc ? '<p>' + e(desc || line) + (desc && line ? '<br><small class="muted">' + e(line) + '</small>' : '') + '</p>' : '') + act + '</div>';
 }
 function hcNums(d){
-  /* P1 item 2 (Dec 5 2026): GHIN index, Course Handicap, MGA Tournament and MGA Competition Handicap, the last three on
+  /* P1 item 2 (Dec 5 2026): GHIN index, Course Handicap, MGA Tournament and MGA Tournament Handicap, the last three on
      the member's own tee at the home course (backend handicapOnTee), so Tournament is never above Competition; plus the
      date of the last handicap load. A minus number is a plus handicap. */
   var hc = d.handicapCard || {}, mine = (hc.tees || []).filter(function(t){ return t.mine; })[0] || null;
@@ -111,7 +111,11 @@ function hcNums(d){
   var comp = mine && mine.comp !== undefined ? mine.comp : hc.competition;
   var asOf = hc.asOf ? new Date(hc.asOf) : null;
   var sub = (mine ? e(mine.tee) + ' tees' + (mine.course ? ' · ' + e(mine.course) : '') : '') + (asOf && !isNaN(asOf) ? (mine ? ' · ' : '') + 'Handicaps loaded ' + e(asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : '');
-  return '<div class="sh-nums"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.ch) + '</b><span>Course Handicap</span></div><div><b>' + f(mine && mine.play) + '</b><span>MGA Tournament Handicap</span></div><div><b>' + f(comp) + '</b><span>MGA Competition Handicap</span></div></div>'
+  /* Kevin, Dec 6 2026: names swapped. MGA Tournament Handicap = best 2 of the last 5 MGA scores (field comp/competition);
+     Plays to = the lower of the Course Handicap and the MGA Tournament Handicap (field play/tournamentHandicap). */
+  var why = mine && mine.play != null && mine.ch != null && comp != null ? 'Plays to ' + f(mine.play) + ' (the lower of Course ' + f(mine.ch) + ' and MGA Tournament ' + f(comp) + (Number(mine.play) !== Math.min(Number(mine.ch), Number(comp)) ? ', with the board adjustment' : '') + ')' : '';
+  if (why) sub = why + (sub ? ' · ' + sub : '');
+  return '<div class="sh-nums"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.ch) + '</b><span>Course Handicap</span></div><div><b>' + f(comp) + '</b><span>MGA Tournament Handicap</span></div><div><b>' + f(mine && mine.play) + '</b><span>Plays to</span></div></div>'
     + (sub ? '<div class="muted sh-hcsub" style="font-size:14px;text-align:center;margin-top:4px">' + sub + '</div>' : '');
 }
 function seasonHtml(d){

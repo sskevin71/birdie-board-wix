@@ -50,7 +50,7 @@ for (const w of [390, 1280]) {
   ok(await page.evaluate(() => /Index 4\.7/.test(document.querySelectorAll('.r1-t')[1].textContent)), w + ' handicaps: the index is on the line');
   fits(s, 1.15, phone ? '2.6' : '1.8', 'handicaps');
   await page.click('.r1-t >> nth=1'); await page.waitForTimeout(200); s = await q();
-  ok(s.open === 1 && s.exp === 1 && /MGA Competition 3\.5/.test(s.openText) && /White 13/.test(s.openText), w + ' handicaps: a tap opens the card (index, competition, tees)');
+  ok(s.open === 1 && s.exp === 1 && /MGA Tournament 3\.5/.test(s.openText) && /White 13/.test(s.openText), w + ' handicaps: a tap opens the card (index, competition, tees)');
   await page.click('.r1-t >> nth=3'); await page.waitForTimeout(200); s = await q();
   ok(s.open === 1 && /Player 4, Sample/.test(s.openText), w + ' handicaps: one open at a time');
   await page.click('.r1-t >> nth=3'); await page.waitForTimeout(200); s = await q(); ok(s.open === 0 && s.exp === 0, w + ' handicaps: tapping the open one shuts it');

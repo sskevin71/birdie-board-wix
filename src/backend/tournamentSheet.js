@@ -243,7 +243,7 @@ export function reminderEmail(ev, opts = {}) {
   if (ev.entryFee != null && ev.entryFee !== '') facts.push(`${money(ev.entryFee)} entry fee`);
   if (facts.length && kind === 'announce') lines.push(facts.join(' · '), '');
   if (ev.deadline) lines.push(`Signups close ${longWhen(ev.deadline)}. All players must register through the ${short} website. Email, text, and verbal signup requests cannot be accepted.`, '');
-  lines.push(`The current ${short} Competition Handicaps are posted under ${short} News on the website. Your tournament handicap will be the lower of your GHIN handicap and your ${short} Competition Handicap.`, '');
+  lines.push(`The current ${short} Tournament Handicaps are posted under ${short} News on the website. You will play to the lower of your GHIN Course Handicap and your ${short} Tournament Handicap.`, '');
   if (opts.teeNote !== false) lines.push('When you sign up, pick the tee you will play — your course handicap is figured from that tee.', '');
   lines.push(`See you ${dayName || 'there'}!`, '');
   if (opts.newsLink && opts.newsLink.url) lines.push(`${opts.newsLink.title || 'Click here'}: ${opts.newsLink.url}`, '');

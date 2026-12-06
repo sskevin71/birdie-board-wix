@@ -433,7 +433,7 @@ export const changeMyTee = webMethod(Permissions.SiteMember, async (eventId, tee
   mine.teeChoice = tee.title; mine.courseHandicapUsed = ch;
   if (!mine.handicapLocked) mine.tournamentHandicap = tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? h.adjustment || 0 : 0, tee, baseTee(await tees(), member.chosenTee));
   await wixData.update('Entries', mine, SA);
-  return { ok: true, message: `You're now playing the ${tee.title} tees${mine.tournamentHandicap != null ? ` \u2014 tournament handicap ${mine.tournamentHandicap}` : ''}${mine.handicapLocked ? ' (handicap already locked for this event)' : ''}.` };
+  return { ok: true, message: `You're now playing the ${tee.title} tees${mine.tournamentHandicap != null ? ` \u2014 you play to ${mine.tournamentHandicap}` : ''}${mine.handicapLocked ? ' (handicap already locked for this event)' : ''}.` };
 });
 
 /** A player joins or leaves the skins game (until sign up closes). */
@@ -774,7 +774,7 @@ export const handicapsLoaded = webMethod(Permissions.SiteMember, async (orgId = 
   return h ? { asOf: h.asOf || h._createdDate || null, source: h.source || '' } : { asOf: null, source: '' };
 });
 
-/** Recompute every member's MGA Competition Handicap from stored eligible scores. */
+/** Recompute every member's MGA Tournament Handicap from stored eligible scores. */
 export const recalcCompetitionHandicaps = webMethod(Permissions.SiteMember, async (asOf, orgId = DEFAULT_ORG) => { await _vaBlock();
   await requireAdmin(orgId);
   const date = asOf ? new Date(asOf) : new Date();

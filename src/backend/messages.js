@@ -110,7 +110,7 @@ export function handicapTemplate(ev, o = {}) {
     `Here are your numbers for the ${ev.title} on ${when}:`, '',
     'Tee: {tee}{teeRatingSlope}',
     'GHIN Index: {index}  →  Course Handicap from that tee: {courseHandicap}',
-    'MGA Competition Handicap: {competition}',
+    'MGA Tournament Handicap: {competition}',
     'You will play to: {playsTo} (the lower of the two)', '',
     '{lockedLine}',
     'Questions? Contact a board member \u2014 please don\u2019t reply to this email.', '',
@@ -118,7 +118,7 @@ export function handicapTemplate(ev, o = {}) {
   ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
 }
 export function smsTemplate(ev, o = {}) {
-  return `${o.orgShort || 'Sterling MGA'} ${ev.title} ${shortDate(ev.startDate)}: you play to {playsTo} from the {tee} tees (Course hcp {courseHandicap}, MGA {competition}).${o.siteUrl ? ` ${o.siteUrl}` : ''} Questions? Contact a board member.`;
+  return `${o.orgShort || 'Sterling MGA'} ${ev.title} ${shortDate(ev.startDate)}: you play to {playsTo} from the {tee} tees (Course hcp {courseHandicap}, MGA Tournament {competition}).${o.siteUrl ? ` ${o.siteUrl}` : ''} Questions? Contact a board member.`;
 }
 
 /** Fill a per-player template. p: {firstName, tee, rating, slope, index, courseHandicap, competition, playsTo, locked} */
@@ -219,5 +219,5 @@ export function chargeListMessage(ev, entries, o = {}) {
  * shows the same words). full: waitlisted; waitPos: his place on the waitlist; tee: tee title; handicap: tournament handicap. */
 export function signupConfirmText({ full, waitPos, tee, handicap } = {}) {
   return full ? `The field is full. You are #${waitPos} on the waitlist.`
-    : `You are signed up${tee ? ` from the ${tee} tees` : ''}${handicap != null ? ` — your tournament handicap is ${handicap}` : ''}.`;
+    : `You are signed up${tee ? ` from the ${tee} tees` : ''}${handicap != null ? ` — you play to ${handicap}` : ''}.`;
 }
