@@ -1,0 +1,20 @@
+<style id="bbs-ce1">
+/* B128 (Dec 6 2026): /board Club events, Add / Edit club event (go('club', id), block bbs-ce1, file cl1-block.html) on a phone: the six boxes two across
+   (Event across the top, Who's running it | Cost, Date | Register by, Questions to across) and Save | Delete | Cancel on one row. Every field keeps its id. */
+@media(max-width:560px){
+ #app>.card:has(#pr_host)>.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end}
+ #app>.card:has(#pr_host)>.g2>div{min-width:0}
+ #app>.card:has(#pr_host)>.g2 input{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ #app>.card:has(#pr_host)>.g2 input[type=date]{font-size:15px;padding-left:6px;padding-right:4px}
+ #app>.card:has(#pr_host)>.g2 label{line-height:1.2}
+ #app>.card:has(#pr_host)>.g2>div:has(#pr_title){order:1;grid-column:1/-1}
+ #app>.card:has(#pr_host)>.g2>div:has(#pr_host){order:2}
+ #app>.card:has(#pr_host)>.g2>div:has(#pr_price){order:3}
+ #app>.card:has(#pr_host)>.g2>div:has(#pr_date){order:4}
+ #app>.card:has(#pr_host)>.g2>div:has(#pr_by){order:5}
+ #app>.card:has(#pr_host)>.g2>div:has(#pr_contact){order:6;grid-column:1/-1}
+ #app>.card:has(#pr_host)>.row:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #app>.card:has(#pr_host)>.row:last-child>.btn{margin:0;width:100%;min-width:0;padding-left:6px;padding-right:6px;justify-content:center}
+ #app>.card:has(#pr_host)>.row:last-child>.btn>.bb-ic{display:none !important}
+}
+</style>
