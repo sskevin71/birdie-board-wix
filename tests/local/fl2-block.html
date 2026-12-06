@@ -1,0 +1,35 @@
+<style id="bbs-fl2-css">
+/* B128 (Dec 6 2026, run 0636): /board Flights & pairings: Target flight size, its box and Suggest flights on one line;
+   the note under them one line (tap to read); Save & publish flights | Save draft side by side. */
+#app .card[data-fl2="top"]>.row{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px}
+#app .card[data-fl2="top"]>.row>label{white-space:nowrap;flex:0 0 auto}
+#app .card[data-fl2="top"]>.row>#ts{width:64px!important;min-width:0;flex:0 0 64px}
+#app .card[data-fl2="top"]>.row>.btn{flex:1 1 auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .card[data-fl2="top"]>p.fl2-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#app .card[data-fl2="top"]>p.fl2-n.fl2-o{white-space:normal}
+#app #fl>button.btn{display:inline-flex!important;align-items:center;justify-content:center;width:calc(50% - 10px)!important;min-width:0;margin:8px 0 0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px;vertical-align:top}
+#app #fl>button.btn+button.btn{margin-left:8px!important}
+</style>
+<script id="bbs-fl2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Flights & pairings tab: marks the card holding the
+   Target flight size box (#ts) so the CSS above lays it out, and makes its grey note one line (tap to read). Every box
+   and button is the app's own, so Suggest and Save work as before. Adds only. */
+if (window.__bbsFl2) return; window.__bbsFl2 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  if (typeof S === 'undefined' || S.cur !== 'flights') return;
+  var ts = document.getElementById('ts'), card = ts && ts.closest('.card'); if (!card) return;
+  if (card.getAttribute('data-fl2') !== 'top') card.setAttribute('data-fl2', 'top');
+  [].forEach.call(card.querySelectorAll(':scope > p.muted'), function(p){
+    if (p.classList.contains('fl2-n') || (p.textContent || '').length < 70 || p.querySelector('a,button,input,select')) return;
+    p.classList.add('fl2-n'); p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.title = 'Tap to read';
+    var t = function(){ p.classList.toggle('fl2-o'); };
+    p.addEventListener('click', t); p.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
