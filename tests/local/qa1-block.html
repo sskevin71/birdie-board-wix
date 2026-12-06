@@ -1,0 +1,32 @@
+<style id="bbs-qa1-css">
+/* B128 (Dec 6 2026, run 0236): /board Today, the message drafts (sign-up reminder, field reminder, pairings, results, course alert): shorter. */
+#qa .qa1-aud{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 8px}
+#qa .qa1-aud>label.pick{margin:0;min-width:0}
+#qa textarea#q_t.qa1{height:150px;transition:height .15s}
+#qa textarea#q_t.qa1:focus{height:320px}
+#qa textarea#q_x.qa1-off{display:none}
+#qa .row.qa1-btns{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+#qa .row.qa1-btns>.btn{margin:0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script id="bbs-qa1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Today's message drafts (#qa, drawn by qDraft): the
+   "Who gets it" choices sit side by side when they fit, the message box is 150 px (it grows while typing in it),
+   the text box shows only while "Also send a text" is ticked (qSend reads it only then), and Send now | Copy
+   message share a line. Every box is the app's own, so Send sends what it did. Adds only. */
+if (window.__bbsQa1) return; window.__bbsQa1 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var t = document.getElementById('q_t'), card = t && t.closest('#qa .card'); if (!card || card.getAttribute('data-qa1')) return;
+  card.setAttribute('data-qa1', '1'); t.classList.add('qa1');
+  var picks = [].filter.call(card.children, function(x){ return x.tagName === 'LABEL' && x.classList.contains('pick') && x.querySelector('input[name=qaud]'); });
+  if (picks.length > 1) { var g = document.createElement('div'); g.className = 'qa1-aud'; card.insertBefore(g, picks[0]); picks.forEach(function(p){ g.appendChild(p); }); }
+  var tx = document.getElementById('q_tx'), x = document.getElementById('q_x');
+  if (tx && x) { var f = function(){ x.classList.toggle('qa1-off', !tx.checked); }; tx.addEventListener('change', f); f(); }
+  var sb = card.querySelector('button[onclick^="qSend("]'), r = sb && sb.parentNode; if (r && r.classList.contains('row')) r.classList.add('qa1-btns');
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
