@@ -1,0 +1,40 @@
+<style id="bbs-cut1-css">
+/* B128 (Dec 6 2026, run 1436): /board buttons whose words did not fit were cut off on a phone with no '…' (a flex
+   button cannot show one): 'Download CSV' on Field read 'Download CS', 'Suggest flights' read 'Suggest', the Election
+   card's 'Hide from members' and 'Archive (done)' were cut, Skins check's 'Flight 2 ⚠️' lost half its sign. The script
+   below marks such a button (data-cut1) and its words now wrap onto a second line inside the button; if one word is still
+   too wide (data-cut1="2"), its icon steps aside. Fonts differ between devices, so this is measured on the device. Display only. */
+#app [data-cut1]{white-space:normal !important;line-height:1.2 !important;height:auto !important;min-height:44px;text-align:left;overflow-wrap:normal;word-break:normal}
+/* a single word still too wide (wrapping cannot help): the picture icon steps aside and the side padding is smaller */
+#app [data-cut1="2"]{padding-left:6px !important;padding-right:6px !important;justify-content:center}
+#app [data-cut1="2"]>.bb-ic{display:none !important}
+</style>
+<script id="bbs-cut1">
+(function(){
+/* Birdie Board Solutions - /board (B128, Dec 6 2026, run 1436). After each screen draw (and on a width change) every
+   visible button in #app laid out as a flex box (where '…' cannot show) whose words are wider than the button gets
+   data-cut1; the style above lets its words wrap. A marked button that would fit again on a wider screen is unmarked.
+   Bars (summary) and anything laid out to show '…' are left alone. Adds only. */
+if (window.__bbsCut1) return; window.__bbsCut1 = 1;
+var t = 0;
+function over(b){ return b.scrollWidth > b.clientWidth + 2; }
+function mark(b){ b.setAttribute('data-cut1', '1'); if (over(b)) b.setAttribute('data-cut1', '2'); }
+function scan(){ t = 0; try {
+  var a = document.getElementById('app'); if (!a) return;
+  [].forEach.call(a.querySelectorAll('button, .btn'), function(b){
+    if (b.tagName === 'SUMMARY' || b.closest('summary')) return;
+    if (b.hasAttribute('data-cut1')) { // unmark if it fits on one line again
+      b.removeAttribute('data-cut1'); if (b.offsetHeight && over(b)) mark(b);
+      return; }
+    if (!b.offsetHeight) return;
+    var d = getComputedStyle(b).display; if (d.indexOf('flex') < 0 && d.indexOf('grid') < 0) return;
+    if (over(b)) mark(b);
+  });
+} catch(e){} }
+function soon(){ if (!t) t = setTimeout(scan, 120); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  addEventListener('resize', soon); soon(); setTimeout(soon, 1500); }
+watch();
+})();
+</script>
