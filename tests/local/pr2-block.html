@@ -1,0 +1,28 @@
+<style id="bbs-pr2-css">
+/* B128 (Dec 6 2026, run 1334): /board a past event's Posted results (go('postedEvent', id)): the place and number cells stay on one
+   line and the cells are a little closer on a phone, so each result row is one line; from 561 px 'Posted results' and the
+   'Open posted results sheet' link share a line. Display only. */
+@media (max-width:560px){
+  #app[data-pr2] table td,#app[data-pr2] table th{padding:6px 3px}
+  #app[data-pr2] table td:not(:first-child){white-space:nowrap}
+}
+@media (min-width:561px){
+  #app[data-pr2]>h3{display:inline-block;margin:4px 12px 4px 0}
+  #app[data-pr2]>h3+p{display:inline-block;margin:4px 0}
+}
+</style>
+<script id="bbs-pr2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1334). Marks #app with data-pr2 while it shows a past
+   event's Posted results (an h3 'Posted results' straight under #app); the style above does the rest. Adds only. */
+if (window.__bbsPr2) return; window.__bbsPr2 = 1;
+function mark(){ try {
+  var a = document.getElementById('app'); if (!a) return;
+  var on = [].some.call(a.querySelectorAll(':scope > h3'), function(h){ return (h.textContent || '').trim() === 'Posted results'; });
+  if (on && !a.hasAttribute('data-pr2')) a.setAttribute('data-pr2', '1');
+  if (!on && a.hasAttribute('data-pr2')) a.removeAttribute('data-pr2');
+} catch(e){} }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(mark).observe(a, { childList: true }); } catch(e){} mark(); }
+watch();
+})();
+</script>
