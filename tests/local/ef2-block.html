@@ -1,0 +1,53 @@
+<style id="bbs-ef2-css">
+/* /board event form (B128, Dec 6 2026, run 1036): the folded saved-settings cards (Tees, Handicap cutoff, Rules,
+   Event day, Skins …) sit behind one bar; tap it to show them all. Hidden by an ATTRIBUTE, never a class. */
+#app>button.ef2-bar{display:flex;align-items:center;width:100%;min-height:48px;margin:0 0 8px;text-align:left;justify-content:flex-start}
+#app>button.ef2-bar .ef2-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app>button.ef2-bar .ef2-a{flex:0 0 auto;padding-left:8px;color:#C9A86A}
+#app>details.bb-fold[data-ef2="shut"]{display:none !important}
+@media print{#app>details.bb-fold[data-ef2="shut"]{display:block !important}#app>button.ef2-bar{display:none !important}}
+</style>
+<script id="bbs-ef2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1036). Event form: when 2+ folded settings cards
+   (details.bb-fold, drawn shut with "saved settings · click to change") sit straight under #app, one .btn.alt bar
+   "⚙️ Saved settings · Tees, Handicap cutoff, …" goes before the first and the cards are hidden (data-ef2="shut")
+   until it is tapped. Every field stays on the page, so Save sends the same. A card that is open, or that a script
+   opens later, shows them all. The choice is kept while the page is open. Adds only. */
+if (window.__bbsEf2) return; window.__bbsEf2 = 1;
+var st = { open: false }, busy = false;
+function folds(a){ return [].filter.call(a.children, function(x){ return x.tagName === 'DETAILS' && x.classList.contains('bb-fold'); }); }
+function name(d){ var b = d.querySelector('summary b'); return ((b ? b.textContent : (d.querySelector('summary') || d).textContent) || '').replace(/\s+/g, ' ').trim(); }
+function paint(a, bar, fs){
+  var o = st.open || fs.some(function(d){ return d.open; });
+  fs.forEach(function(d){ if (o) d.removeAttribute('data-ef2'); else d.setAttribute('data-ef2', 'shut'); });
+  bar.setAttribute('aria-expanded', o ? 'true' : 'false');
+  bar.querySelector('.ef2-a').textContent = o ? '▴' : '▾';
+}
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a) return;
+  var fs = folds(a), bar = a.querySelector(':scope > button.ef2-bar');
+  if (fs.length < 2) { if (bar) bar.remove(); return; }
+  var names = fs.map(name).filter(Boolean).join(', ');
+  if (!bar || bar.nextElementSibling !== fs[0]) {
+    if (bar) bar.remove();
+    bar = document.createElement('button'); bar.type = 'button'; bar.className = 'btn alt ef2-bar';
+    bar.innerHTML = '<span class="ef2-t"></span><span class="ef2-a" aria-hidden="true">▾</span>';
+    bar.addEventListener('click', function(){ var f = folds(a); st.open = !(bar.getAttribute('aria-expanded') === 'true');
+      if (!st.open) f.forEach(function(d){ d.open = false; }); paint(a, bar, f); });
+    a.insertBefore(bar, fs[0]);
+    fs.forEach(function(d){ if (!d.__ef2) { d.__ef2 = 1; d.addEventListener('toggle', function(){ if (d.open && d.getAttribute('data-ef2')) { st.open = true; soon(); } }); } });
+  }
+  var t = '⚙️ Saved settings · ' + names;
+  var sp = bar.querySelector('.ef2-t'); if (sp.textContent !== t) sp.textContent = t;
+  bar.setAttribute('aria-label', 'Saved settings: ' + names);
+  paint(a, bar, fs);
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 40); }
+var lastCur = null;
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(function(){ var c = (typeof S !== 'undefined' && S) ? S.cur + '|' + (S.evId || S.id || '') : ''; if (c !== lastCur) { lastCur = c; st.open = false; } soon(); }).observe(a, { childList: true }); } catch(e){}
+  soon(); }
+watch();
+})();
+</script>
