@@ -23,7 +23,7 @@ How it works
   - Done when: a board member uploads a statement and turns Show to members on; a signed-in Sterling MGA member sees it under MGA Business; a document left off is not returned by the backend at all; other clients keep their Help tile.
   - Test: tests/local/board-biz.mjs (upload, switch, gate by boardAreas, View As cannot save) and tests/local/mem-biz.mjs (only shown documents, grouped by year). Then the "Site check" workflow.
 
-- **S-005 · Dec 5 2026, 9:36 AM Central · REQUEST, ordered by Kevin · NORMAL · Status: OPEN, needs one thing from Kevin first (see Waiting on Kevin)**
+- **S-005 · Dec 5 2026, 9:36 AM Central · REQUEST, ordered by Kevin · NORMAL · Status: LIVE 6562966 (build agent, Dec 6): Kevin said the email comes to him; chatSend emails each member message to the group's boardInbox when set, else (Sterling MGA) to the email on Kevin's own member row; never blocks the message**
   - Who: the Sterling MGA president, passed on by Kevin Squyres.
   - What they want: every Message the Board message from a member also arrives by email at the Sterling MGA's own club inbox (a Gmail address given in the president's notes).
   - Today: chatSend in src/backend/mga.web.js saves a BoardChat row and tries a text to board members; no email goes out.
@@ -32,7 +32,7 @@ How it works
   - Test: extend the chat test with a mock sendEmail; then one real message from Kevin's own account after the field is set.
 
 ## Waiting on Kevin
-- S-005: the club inbox address must be put on the sterling-mga Organizations row (field boardInbox) before the email can go out. The address is in the president's notes Kevin uploaded on Dec 5; it is kept out of this file and out of commits. Recommendation: Kevin tells the build agent the address in its chat, or sets the field in the Wix CMS.
+- S-005: answered by Kevin Dec 6 ("the email should come to me"); built, see the item.
 - S-003 Tournament / Competition names (president: "switch the Tournament and Competition handicap verbiage"): it is not clear whether he wants the two names swapped everywhere (members page, How did I get this handicap, /board, printed sheets) or only on the home page. The numbers do not change either way. Recommendation: swap the names everywhere so one number has one name; Kevin to confirm with the president.
 - Birthdate and 65th birthday (president, for later in the year, not for go-live): add Birthdate to My Account (the Members row already has a birthdate field), and 20 days before a member turns 65 send him an email offering to "Opt in" to the Gold tees. It sends email to members, so it waits for Kevin. Recommendation: build the Birthdate box now (member's own row only, not shown to others) and the email in the spring, with the board choosing the wording.
 - S-002 follow-up (IDEA): a short address of the club's own, such as a Sterling MGA domain name, pointing at the link in S-002. It costs money and is set in Wix site settings, so only Kevin can choose it. Recommendation: hand out the S-002 link first; buy a domain only if members find the long address awkward. Kevin, Dec 5, 9:13 AM Central: long address for now, no domain. If one is bought later, forward it at the domain company (no masking) to the S-002 link; nothing on the site changes.
