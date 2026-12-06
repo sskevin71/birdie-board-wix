@@ -1,0 +1,19 @@
+<style id="bbs-fd2-css">
+/* B128 (Dec 6 2026): /board Field, the '📷 Skins list from breakfast' card is a shut bar (tap the title to open it).
+   It stays open while it shows a reading or a result (#skListOut not empty). */
+#app>.card:has(#skListIn)>b:first-child{display:flex;align-items:center;min-height:44px;cursor:pointer}
+#app>.card:has(#skListIn)>b:first-child::after{content:'▾';margin-left:auto;padding-left:8px;color:#C9A86A}
+#app>.card:has(#skListIn).fd2-o>b:first-child::after,#app>.card:has(#skListOut:not(:empty))>b:first-child::after{content:'▴'}
+#app>.card:has(#skListIn):not(.fd2-o):not(:has(#skListOut:not(:empty))){padding-top:2px !important;padding-bottom:2px !important}
+#app>.card:has(#skListIn):not(.fd2-o):not(:has(#skListOut:not(:empty)))>:not(b:first-child){display:none !important}
+@media print{#app>.card:has(#skListIn){display:none}}
+</style>
+<script id="bbs-fd2">
+(function(){
+ if (window.__bbsFd2) return; window.__bbsFd2 = 1;
+ function bar(t){ var b = t && t.closest && t.closest('#app > .card > b:first-child'); return b && b.parentNode.querySelector('#skListIn') ? b : null; }
+ document.addEventListener('click', function(e){ var b = bar(e.target); if (!b) return; var o = b.parentNode.classList.toggle('fd2-o'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+ document.addEventListener('keydown', function(e){ if (e.key !== 'Enter' && e.key !== ' ') return; var b = bar(e.target); if (!b) return; e.preventDefault(); b.click(); });
+ setInterval(function(){ var i = document.getElementById('skListIn'); if (!i) return; var b = i.parentNode.querySelector(':scope > b:first-child'); if (b && !b.getAttribute('role')) { b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.setAttribute('aria-expanded', 'false'); } }, 600);
+})();
+</script>
