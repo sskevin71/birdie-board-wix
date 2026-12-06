@@ -1,0 +1,49 @@
+<style id="bbs-el2-css">
+/* B128 (Dec 6 2026, run 0636): /board Board election: once the election has a title, its settings (title, seats, the
+   three dates, who is up for re-election, the note for members) are one bar in the card, tap to open. */
+#app .card.el1>[data-el2="shut"],[data-el2="shut"]{display:none!important}
+button.el2-bar{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:8px 0;text-align:left;justify-content:flex-start}
+button.el2-bar .el2-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.el2-bar .el2-a{color:#C9A86A;font-weight:800}
+</style>
+<script id="bbs-el2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Board election tab only. The settings boxes stay on
+   the page (hidden by an attribute), so Save sends every one of them. Starts shut when #elTitle has a value; a new
+   election (no title) shows them open. The choice is kept while the page is open. Adds only. */
+if (window.__bbsEl2) return; window.__bbsEl2 = 1;
+var busy = false, open = null, tries = 0;
+function v(id){ var e = document.getElementById(id); return e ? (e.value || '').trim() : ''; }
+function d(s){ var m = s.match(/^(\d{4})-(\d\d)-(\d\d)/); if (!m) return s; var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1]; return mo + ' ' + (+m[3]); }
+function deco(){ busy = false; try {
+  if (typeof S === 'undefined' || S.cur !== 'election') return;
+  var ti = document.getElementById('elTitle'), card = ti && ti.closest('.card'); if (!card) return;
+  var g2 = card.querySelector(':scope > .g2'); if (!g2) return;
+  var hide = [g2], n = g2.nextElementSibling;
+  while (n && !(n.classList.contains('row') || n.tagName === 'P' || n.tagName === 'BUTTON')) { hide.push(n); n = n.nextElementSibling; }
+  /* the app fills the boxes a moment after it draws them: wait up to 2 s for a title before calling it a new election */
+  if (open === null) { if (v('elTitle')) open = false; else if (tries++ < 10) { setTimeout(soon, 200); return; } else open = true; }
+  var b = card.querySelector(':scope > button.el2-bar');
+  if (!b) {
+    b = document.createElement('button'); b.type = 'button'; b.className = 'btn alt el2-bar';
+    b.innerHTML = '<span class="el2-t"></span><span class="el2-a"></span>';
+    b.addEventListener('click', function(){ open = !open; soon(); });
+  }
+  if (b.nextElementSibling !== g2) card.insertBefore(b, g2);
+  var parts = [];
+  if (v('elSeats')) parts.push(v('elSeats') + ' seats');
+  if (v('elVoteOpen') || v('elVoteClose')) parts.push('voting ' + d(v('elVoteOpen')) + ' – ' + d(v('elVoteClose')));
+  var t = '⚙️ Settings' + (parts.length ? ' · ' + parts.join(' · ') : '');
+  var ts = b.querySelector('.el2-t'), as = b.querySelector('.el2-a');
+  if (ts.textContent !== t) ts.textContent = t;
+  if (as.textContent !== (open ? '▴' : '▾')) as.textContent = open ? '▴' : '▾';
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  hide.forEach(function(el){ if (open) { if (el.hasAttribute('data-el2')) el.removeAttribute('data-el2'); } else if (el.getAttribute('data-el2') !== 'shut') el.setAttribute('data-el2', 'shut'); });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(function(ms){
+  for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && t.closest('button.el2-bar')) continue; return soon(); }
+}).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
