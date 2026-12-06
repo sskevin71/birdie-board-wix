@@ -1,0 +1,48 @@
+<style id="bbs-qf1-css">
+/* B128 (Dec 6 2026, run 0636): /board Today while a message draft, the charge list or the pro form is open (#qa holds
+   a card): the greeting, the P&L notice, Find and the tile grid fold into one bar over the form. Nothing is removed. */
+[data-qf1="shut"]{display:none!important}
+button.qf1-bar{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:8px 0;text-align:left;justify-content:flex-start}
+button.qf1-bar .qf1-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.qf1-bar .qf1-a{color:#C9A86A;font-weight:800}
+</style>
+<script id="bbs-qf1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Today tab only, and only while #qa shows a form.
+   The parts above the event drop-down and the tile grid get an attribute that hides them, and one .btn.alt bar is put
+   before #qa to show them again. The form, the event drop-down and its facts card are not touched. Adds only. */
+if (window.__bbsQf1) return; window.__bbsQf1 = 1;
+var busy = false, open = false;
+function parts(){
+  var a = document.getElementById('app'); if (!a) return [];
+  return [].filter.call(a.children, function(el){
+    return el.classList.contains('bb-hello') || el.id === 'bb_pnl_notice' || el.classList.contains('findbar') || (el.classList.contains('qa') && el.id !== 'qa');
+  });
+}
+function formOn(){ var q = document.getElementById('qa'); if (!q) return false; for (var i = 0; i < q.children.length; i++) if (q.children[i].offsetHeight > 0) return true; return false; }
+function clear(){
+  var b = document.getElementById('qf1-bar'); if (b) b.remove();
+  [].forEach.call(document.querySelectorAll('[data-qf1]'), function(e){ e.removeAttribute('data-qf1'); });
+}
+function deco(){ busy = false; try {
+  var st = (typeof S !== 'undefined') ? S : null;
+  if (!(st && st.cur === 'home') || !formOn()) { if (document.querySelector('#qf1-bar,[data-qf1]')) clear(); open = false; return; }
+  var ps = parts(); if (!ps.length) return;
+  var q = document.getElementById('qa'), b = document.getElementById('qf1-bar');
+  if (!b) {
+    b = document.createElement('button'); b.type = 'button'; b.id = 'qf1-bar'; b.className = 'btn alt qf1-bar';
+    b.innerHTML = '<span class="qf1-t">🏠 Today: buttons and Find</span><span class="qf1-a"></span>';
+    b.addEventListener('click', function(){ open = !open; soon(); });
+  }
+  if (b.nextElementSibling !== q) q.parentNode.insertBefore(b, q);
+  var a = b.querySelector('.qf1-a'), want = open ? '▴' : '▾'; if (a.textContent !== want) a.textContent = want;
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  ps.forEach(function(el){ if (open) { if (el.hasAttribute('data-qf1')) el.removeAttribute('data-qf1'); } else if (el.getAttribute('data-qf1') !== 'shut') el.setAttribute('data-qf1', 'shut'); });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(function(ms){
+  for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && t.closest('#qf1-bar')) continue; return soon(); }
+}).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
