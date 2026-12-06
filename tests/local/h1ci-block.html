@@ -1,0 +1,104 @@
+<style id="bbs-h1ci-css">
+/* P4 item 15 (Sterling MGA board plan, board decision Dec 3 2026): Hole-in-One Club check-in on /board. */
+#app .h1ci-top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+#app .h1ci-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0;padding:6px 10px}
+#app .h1ci-row .h1ci-n{flex:1 1 160px;min-width:0}
+#app .h1ci-row .h1ci-n b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .h1ci-row .h1ci-n small{color:#5b6660;font-size:14px}
+#app .h1ci-b{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+#app .h1ci-b.paid{background:#E8F5E9;color:#1d7a3e}#app .h1ci-b.owes{background:#FDECEA;color:#9a3b1b}#app .h1ci-b.notin{background:#eee;color:#5b6660}
+#app .h1ci-act{display:flex;gap:6px;flex:0 0 auto}
+#app .h1ci-act .btn,#app .h1ci-act select{min-height:44px;font-size:16px}
+#app .h1ci-act select{width:auto;max-width:150px}
+#app .h1ci-find{display:flex;gap:8px;align-items:center;margin:6px 0}
+#app .h1ci-find input{flex:1;min-height:44px}
+#app .h1ci-go{float:right;min-height:44px;padding:6px 12px;font-size:16px;margin:-8px 0 0 8px}
+#app #h1ciEv{min-height:44px;font-size:16px;max-width:100%;width:100%}
+</style>
+<script id="bbs-h1ci">
+(function(){
+/* Birdie Board Solutions - /board (Sterling MGA board plan P4 item 15, board decision Dec 3 2026).
+   Hole-in-One Club: starts at the Jan 9 2027 tournament, MGA tournaments only, $5 a tournament in 2027, cash collected each
+   morning before the tournament; a member may pay the year up front or pay as he goes. This block adds the check-in:
+   a "⛳ Check-in" button in the pot card of Skins & Hole-in-One $ (Club money), and screen go('h1ci', eventId) (tournament picker, the year's rule):
+   the event's field, one row a player (paid / owes / not in, paid through), "Paid $5" for this event and "Paid ahead" for
+   more events (up to the rest of the year). Backend boardH1CheckIn (view) and boardH1CheckInSave (money area); paid lines
+   are ClubCharges h1_event_fee rows, status collected. Nothing moves money. The payout and year-end drawing are not built
+   (Kurt and Jason are writing the rules). Adds only. */
+if (window.__bbsH1ci) return; window.__bbsH1ci = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
+function $m(v){ v = Math.round(Number(v || 0) * 100) / 100; return '$' + (v % 1 ? v.toFixed(2) : String(v)); }
+function dd(x){ if (!x) return ''; var d = new Date(x); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' }); }
+var H = { d: null, ev: null, q: '', all: false, list: null, year: null };
+function say(t, bad){ var b = document.getElementById('h1ciMsg'); if (b) b.innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>'; }
+/* 1. A button in the pot card of Club money (inside that card, so the Club money screen keeps its bars and height) */
+function evList(){ var d = S.cmd || {}, now = Date.now() - 86400000;
+  var evs = (d.events || []).filter(function(e){ return e.h1Eligible; }).sort(function(a, b){ return new Date(a.startDate) - new Date(b.startDate); });
+  return evs.filter(function(e){ return new Date(e.startDate).getTime() >= now; }).concat(evs.filter(function(e){ return new Date(e.startDate).getTime() < now; }).reverse()); }
+if (R.cmoney && !R.cmoney.__h1ci) { var _c = R.cmoney; R.cmoney = keep(async function(){ var r = await _c.apply(this, arguments);
+  try {
+    if (S.cur !== 'cmoney' || !S.cmd || document.getElementById('h1ciOpen')) return r;
+    var app = document.getElementById('app'), h = app && app.querySelector('h2'), pot = h ? h.nextElementSibling : null;
+    if (!pot || !pot.classList.contains('card')) return r;
+    H.list = evList(); H.year = S.cmd.h1Year || {};
+    var line = pot.lastElementChild || pot;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'h1ciOpen'; b.className = 'btn gold h1ci-go'; b.textContent = '⛳ Check-in';
+    b.setAttribute('aria-label', 'Hole-in-One check-in: who paid cash, for this event or ahead');
+    line.appendChild(b);
+    b.addEventListener('click', function(){ go('h1ci', (H.list[0] || {})._id || ''); });
+  } catch(x){}
+  return r; }, _c); R.cmoney.__h1ci = 1; }
+/* 2. The check-in screen */
+function rowHtml(p, d){
+  var badge = p.status === 'paid' ? '<span class="h1ci-b paid">Paid</span>' : p.status === 'owes' ? '<span class="h1ci-b owes">Owes ' + $m(d.fee) + '</span>' : '<span class="h1ci-b notin">Not in</span>';
+  var sub = p.paidThrough ? 'Paid through ' + E(p.paidThrough.title) : p.paid ? p.paid + ' paid' : '';
+  if (p.owed > 0) sub += (sub ? ' · ' : '') + 'owes ' + $m(p.owed) + ' in all';
+  var ahead = '';
+  if (d.eventsLeft > 1) { ahead = '<select data-h1-ahead="' + E(p.memberId) + '" aria-label="Paid ahead: ' + E(p.name) + '"><option value="">Paid ahead…</option>';
+    for (var n = 2; n <= d.eventsLeft; n++) ahead += '<option value="' + n + '">' + n + ' events · ' + $m(n * d.fee) + (n === d.eventsLeft ? ' (rest of year)' : '') + '</option>';
+    ahead += '</select>'; }
+  return '<div class="h1ci-row" data-h1-row="' + E(p.memberId) + '"><div class="h1ci-n"><b>' + E(p.name) + '</b><small>' + sub + '</small></div>' + badge
+    + '<div class="h1ci-act">' + (p.status === 'paid' ? '' : '<button type="button" class="btn" data-h1-pay="' + E(p.memberId) + '" aria-label="Paid ' + $m(d.fee) + ' cash: ' + E(p.name) + '">Paid ' + $m(d.fee) + '</button>') + ahead + '</div></div>';
+}
+function draw(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'h1ci' || !H.d) return;
+  var d = H.d, q = H.q.toLowerCase();
+  var ps = d.players.filter(function(p){ return !q || String(p.name).toLowerCase().indexOf(q) >= 0; });
+  var paid = d.players.filter(function(p){ return p.status === 'paid'; }).length;
+  var show = H.all || q ? ps : ps.slice(0, 6);
+  var y = H.year || {}, L = H.list || [];
+  var pick = L.length > 1 ? '<select id="h1ciEv" aria-label="Tournament">' + L.map(function(e){ return '<option value="' + E(e._id) + '"' + (e._id === H.ev ? ' selected' : '') + '>' + E(dd(e.startDate)) + ' — ' + E(e.title) + '</option>'; }).join('') + '</select>' : '';
+  app.innerHTML = '<h2>Hole-in-One check-in</h2>' + pick + (y.starts ? '<div class="muted">' + E(y.season) + ': ' + $m(y.fee) + ' a tournament from ' + E(dd(y.starts + 'T18:00:00Z')) + ', MGA tournaments only. Cash before the tournament.</div>' : '') + '<div class="h1ci-top"><b>' + E(d.event.title) + '</b><span class="muted">' + E(dd(d.event.startDate)) + ' · ' + $m(d.fee) + ' a tournament · ' + paid + ' of ' + d.players.length + ' paid · pot ' + $m(d.pot) + ' cash</span></div><div id="h1ciMsg"></div>'
+    + (!d.h1On ? '<p class="muted">The Hole-in-One Club is switched off in Prices and season.</p>' : !d.eligible ? '<p class="muted">This tournament does not count for the Hole-in-One Club' + (d.startsOn ? ' (it starts ' + E(dd(d.startsOn + 'T18:00:00Z')) + ', MGA tournaments only)' : '') + '.</p>'
+      : (d.players.length ? (d.players.length > 6 ? '<div class="h1ci-find"><input id="h1ciQ" placeholder="Find a name" aria-label="Find a name" value="' + E(H.q) + '"></div>' : '') + show.map(function(p){ return rowHtml(p, d); }).join('')
+        + (!H.all && !q && ps.length > 6 ? '<button type="button" class="btn alt" id="h1ciAll">Show all ' + ps.length + '</button>' : '') : '<p class="muted">Nobody is in the field yet.</p>'))
+    + '<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn alt" id="h1ciBack">Back to Club money</button></div>'
+    + '<p class="muted">Paid lines show in the ledger as collected. A wrong tick: void the line in the ledger with a reason. The payout and year-end drawing wait for the board\'s rules.</p>';
+  var qi = document.getElementById('h1ciQ'); if (qi && H.q) { qi.focus(); try { qi.setSelectionRange(H.q.length, H.q.length); } catch(x){} }
+}
+R.h1ci = async function(eventId){
+  if (!H.list && S.cmd) { H.list = evList(); H.year = S.cmd.h1Year || {}; }
+  H.ev = eventId || H.ev; if (!H.ev) { app.innerHTML = '<h2>Hole-in-One check-in</h2><p class="muted">No tournament counts for the Hole-in-One Club yet.</p><button type="button" class="btn alt" id="h1ciBack">Back to Club money</button>'; return; }
+  var d = await call('boardH1CheckIn', H.ev); if (S.cur !== 'h1ci') return;
+  H.d = d; draw();
+};
+async function pay(id, n, btn){
+  var p = (H.d.players || []).filter(function(x){ return x.memberId === id; })[0]; if (!p) return;
+  if (n > 1 && !await bbConfirm(p.name + ' paid ' + $m(n * H.d.fee) + ' cash for ' + n + ' events?')) { draw(); return; }
+  if (btn) btn.disabled = true;
+  try { var r = await call('boardH1CheckInSave', H.ev, id, n); var msgT = r.message; H.d = await call('boardH1CheckIn', H.ev); draw(); say(msgT, !r.ok); }
+  catch(x){ if (btn) btn.disabled = false; say(String(x.message || x), true); }
+}
+document.addEventListener('input', function(e){ if (typeof S === 'undefined' || S.cur !== 'h1ci' || !e.target || e.target.id !== 'h1ciQ') return; H.q = e.target.value; draw(); });
+document.addEventListener('change', function(e){ if (typeof S === 'undefined' || S.cur !== 'h1ci' || !e.target || !e.target.getAttribute) return;
+  if (e.target.id === 'h1ciEv') { H.q = ''; H.all = false; go('h1ci', e.target.value); return; } var id = e.target.getAttribute('data-h1-ahead'); if (id && e.target.value) pay(id, Number(e.target.value), null); });
+document.addEventListener('click', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'h1ci') return;
+  var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.id === 'h1ciBack') { go('cmoney'); return; }
+  if (t.id === 'h1ciAll') { H.all = true; draw(); return; }
+  var id = t.getAttribute('data-h1-pay'); if (id) pay(id, 1, t);
+});
+})();
+</script>

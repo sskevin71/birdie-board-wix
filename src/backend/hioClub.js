@@ -1,0 +1,105 @@
+// Birdie Board Solutions — MGA Hole-in-One Club ledger rules (pure functions, no Wix imports).
+// P4 item 15 of the Sterling MGA board plan (board decision Dec 3 2026, replaces the old "skip HIO" rule):
+//   starts at the Jan 9 2027 tournament; MGA tournaments only (not the club's own events: Club Championship,
+//   Senior Club Championship, Member-Guest); $5 per tournament in 2027; cash collected each morning before the
+//   tournament; a member may pay the year up front or pay as he goes. Only the ledger is built: a board member at
+//   check-in ticks who paid and for how many events, each member sees paid-through and what he owes, and the pot
+//   shows on the Sterling MGA home. No online payment. The payout, split and year-end drawing rules are not built
+//   (Kurt and Jason are writing them).
+
+export const STERLING_HIO = { starts: '2027-01-09', fee: { 2027: 5 } };
+
+const CLUB_EVENT = /club\s*championship|member[\s-]*guest/i;
+const HORSE = /horse\s*race/i;
+const PRACTICE = /^\s*practice\b/i;
+
+/** The board's rule for an organization; settings (ClubMoneySettings row) may set h1Starts and h1FeeBySeason. */
+export function hioRule(orgId, row) {
+  const r = row || {};
+  const sterling = /^sterling-mga/.test(String(orgId || ''));
+  const starts = r.h1Starts || (sterling ? STERLING_HIO.starts : null);
+  const fees = Object.assign({}, sterling ? STERLING_HIO.fee : {}, r.h1FeeBySeason || {});
+  return { starts: starts ? String(starts).slice(0, 10) : null, fees, mgaOnly: sterling || r.h1MgaOnly === true };
+}
+
+function dayOf(d) { if (!d) return ''; const x = new Date(d); return isNaN(x.getTime()) ? '' : x.toISOString().slice(0, 10); }
+export function seasonOf(ev) { return String(new Date((ev && ev.startDate) || Date.now()).getFullYear()); }
+
+/** The fee for an event: the season's fee from the rule, else the club's general fee. */
+export function hioFee(ev, rule, generalFee) {
+  const f = rule && rule.fees ? rule.fees[seasonOf(ev)] : undefined;
+  return f != null && f !== '' && !isNaN(Number(f)) ? Number(f) : Number(generalFee) || 0;
+}
+
+/** Does this event count for the Hole-in-One Club? An explicit h1Eligible on the event wins (the board's switch). */
+export function hioEligible(ev, rule) {
+  if (!ev || ev.status === 'cancelled') return false;
+  if (ev.h1Eligible === false) return false;
+  if (ev.h1Eligible === true) return true;
+  const d = ev.details || {};
+  if (d.horseRace || HORSE.test(String(ev.format || '')) || HORSE.test(String(ev.title || ''))) return false;
+  if (PRACTICE.test(String(ev.title || ''))) return false;
+  if (rule && rule.starts && dayOf(ev.startDate) && dayOf(ev.startDate) < rule.starts) return false;
+  if (rule && rule.mgaOnly && CLUB_EVENT.test(String(ev.title || ''))) return false;
+  return true;
+}
+
+/** The season's Hole-in-One events in date order (drafts too: the 2027 schedule is still in draft). */
+export function hioSeasonEvents(events, season, rule) {
+  return (events || []).filter(e => seasonOf(e) === String(season) && hioEligible(e, rule))
+    .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+}
+
+const PAID = s => s === 'collected' || s === 'paid_out';
+
+/**
+ * A member's year: which events are paid, which are charged and not paid, paid-through (the last event of the unbroken run of
+ * paid events from his first paid one), what he owes now, and what a whole year costs.
+ * @param lines ClubCharges rows of this member (any status)
+ * @param seasonEvents hioSeasonEvents(...)
+ */
+export function hioMemberYear(lines, seasonEvents, rule, generalFee, now = new Date()) {
+  const h1 = (lines || []).filter(l => /^h1_/.test(l.type) && l.status !== 'void');
+  const byEv = new Map();
+  for (const l of h1) { const k = l.forEventId; const was = byEv.get(k); if (!was || PAID(l.status)) byEv.set(k, l); }
+  const evs = seasonEvents || [];
+  const paidIds = evs.filter(e => byEv.has(e._id) && PAID(byEv.get(e._id).status)).map(e => e._id);
+  let paidThrough = null;
+  const first = evs.findIndex(e => paidIds.includes(e._id));
+  if (first >= 0) { for (let i = first; i < evs.length && paidIds.includes(evs[i]._id); i++) paidThrough = evs[i]; }
+  const owedLines = h1.filter(l => l.status === 'open');
+  const yearFee = evs.reduce((t, e) => t + hioFee(e, rule, generalFee), 0);
+  const left = evs.filter(e => new Date(e.endDate || e.startDate) >= new Date(new Date(now).toISOString().slice(0, 10) + 'T00:00:00Z'));
+  const leftUnpaid = left.filter(e => !paidIds.includes(e._id));
+  return {
+    events: evs.length, yearFee, paid: paidIds.length,
+    paidThrough: paidThrough ? { _id: paidThrough._id, title: paidThrough.title, startDate: paidThrough.startDate } : null,
+    owed: Math.round(owedLines.reduce((t, l) => t + (Number(l.amount) || 0), 0) * 100) / 100,
+    owedEvents: owedLines.length,
+    restOfYear: { events: leftUnpaid.length, amount: leftUnpaid.reduce((t, e) => t + hioFee(e, rule, generalFee), 0) },
+  };
+}
+
+/**
+ * Check-in: the member pays cash for `count` events starting at `fromEvent` (this morning's tournament).
+ * Returns what to do: lines to mark collected (already charged, open) and lines to add (status collected).
+ * Events already paid are skipped and do not use up the count.
+ */
+export function hioCheckInPlan(memberLines, seasonEvents, fromEventId, count, rule, generalFee) {
+  const evs = seasonEvents || [];
+  const at = evs.findIndex(e => e._id === fromEventId);
+  if (at < 0) throw new Error('This event does not count for the Hole-in-One Club.');
+  const n = Math.max(1, Math.min(evs.length - at, Math.round(Number(count) || 1)));
+  const live = (memberLines || []).filter(l => /^h1_/.test(l.type) && l.status !== 'void');
+  const mark = [], add = [], skip = [];
+  for (const e of evs.slice(at)) {
+    if (mark.length + add.length >= n) break;
+    const mine = live.filter(l => l.forEventId === e._id);
+    if (mine.some(l => PAID(l.status))) { skip.push(e._id); continue; }
+    const open = mine.find(l => l.status === 'open');
+    if (open) mark.push(open._id);
+    else { const fee = hioFee(e, rule, generalFee); add.push({ type: 'h1_event_fee', qty: 1, rate: fee, amount: fee, forEventId: e._id, forEventTitle: e.title, label: (e._id === fromEventId ? 'This event: ' : 'Paid ahead: ') + e.title }); }
+  }
+  const total = add.reduce((t, l) => t + l.amount, 0) + live.filter(l => mark.includes(l._id)).reduce((t, l) => t + (Number(l.amount) || 0), 0);
+  return { mark, add, skip, events: mark.length + add.length, total: Math.round(total * 100) / 100 };
+}

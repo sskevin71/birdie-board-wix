@@ -23,6 +23,7 @@ import { horseRaceStandings } from 'backend/horserace';
 import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor } from 'backend/results';
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
+import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
 const hcpTxt = x => { if (x === null || x === undefined || x === '') return x; const n = Number(x); return isFinite(n) && n < 0 ? '+' + Math.abs(n) : x; };
@@ -2324,8 +2325,10 @@ async function _cmSettings(orgId) {
   if (row.h1Fee != null && row.h1Fee !== '') out.h1Fee = Number(row.h1Fee) || 0;
   if (row.h1On === false) out.h1On = false;
   if (row.seasonStart) out.seasonStart = row.seasonStart;
+  out.rule = hioRule(orgId, row); // P4 item 15: start date, MGA tournaments only, fee by season
   return out;
 }
+function _cmFee(ev, s) { return hioFee(ev, s && s.rule, s ? s.h1Fee : 0); }
 function _cmMoney(n) { n = Math.round(Number(n || 0) * 100) / 100; return '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2)); }
 function _cmDays(ev) {
   const d = ev.details || {};
@@ -2338,7 +2341,8 @@ function _cmDays(ev) {
   return 1;
 }
 function _cmSkinsOffered(ev) { const d = (ev && ev.details) || {}; return !!ev && d.skins !== 'none' && !hrOn(ev); }
-function _cmH1Eligible(ev) {
+function _cmH1Eligible(ev, s) {
+  if (s && s.rule) return hioEligible(ev, s.rule); // P4 item 15 (Sterling MGA board, Dec 3 2026)
   if (!ev || ev.status === 'cancelled') return false;
   if (ev.h1Eligible === false) return false;
   if (ev.h1Eligible === true) return true;
@@ -2363,16 +2367,17 @@ async function _cmQuote(ev, member, wantSkins, wantH1, orgId, s) {
   const lines = [];
   const parts = [];
   let skinsAmt = 0, backPay = 0, h1This = 0, missed = 0, h1Already = false;
-  if (wantH1 && s.h1On !== false && _cmH1Eligible(ev) && Number(s.h1Fee) > 0) {
-    const fee = Number(s.h1Fee);
+  if (wantH1 && s.h1On !== false && _cmH1Eligible(ev, s) && _cmFee(ev, s) > 0) {
+    const fee = _cmFee(ev, s);
     const start = _cmSeasonStart(ev, s);
     const evStart = new Date(ev.startDate || Date.now());
     const evs = await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', start).lt('startDate', evStart).ne('status', 'draft').ascending('startDate'));
     const covered = new Set(active.filter(c => /^h1_/.test(c.type)).map(c => c.forEventId));
     for (const e of evs) {
-      if (e._id === ev._id || !_cmH1Eligible(e) || covered.has(e._id)) continue;
-      missed++; backPay += fee;
-      lines.push({ type: 'h1_back_pay', qty: 1, rate: fee, amount: fee, forEventId: e._id, forEventTitle: e.title, label: 'Back pay: ' + e.title });
+      if (e._id === ev._id || !_cmH1Eligible(e, s) || covered.has(e._id)) continue;
+      const bf = _cmFee(e, s);
+      missed++; backPay += bf;
+      lines.push({ type: 'h1_back_pay', qty: 1, rate: bf, amount: bf, forEventId: e._id, forEventTitle: e.title, label: 'Back pay: ' + e.title });
     }
     if (covered.has(ev._id)) h1Already = true;
     else { h1This = fee; lines.push({ type: 'h1_event_fee', qty: 1, rate: fee, amount: fee, forEventId: ev._id, forEventTitle: ev.title, label: 'This event: ' + ev.title }); }
@@ -2454,7 +2459,7 @@ export const clubMoneyQuote = webMethod(Permissions.SiteMember, async (eventId, 
   const q = await _cmQuote(ev, member, !!skins, !!h1, orgId, s);
   delete q.lines;
   return Object.assign(q, { skinsOffered: _cmSkinsOffered(ev) && _cmSkinsRate(ev, s) > 0, skinsRate: _cmSkinsRate(ev, s), days: _cmDays(ev),
-    h1Offered: s.h1On !== false && _cmH1Eligible(ev) && Number(s.h1Fee) > 0, h1Fee: Number(s.h1Fee) || 0, payment: _CM_PAY });
+    h1Offered: s.h1On !== false && _cmH1Eligible(ev, s) && _cmFee(ev, s) > 0, h1Fee: _cmFee(ev, s), payment: _CM_PAY });
 });
 
 /** After sign-up and before the deadline: turn skins or the Hole-in-One Club on or off for this event. */
@@ -2491,12 +2496,22 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
   const potCollected = h1Pot.filter(c => c.status === 'collected').reduce((t, c) => t + (Number(c.amount) || 0), 0);
   const nextEv = nextList.find(e => !hrOn(e)) || null;
   const skinsPool = nextEv ? orgLines.filter(c => c.type === 'skins' && c.eventId === nextEv._id).reduce((t, c) => t + (Number(c.amount) || 0), 0) : 0;
-  const nextH1 = nextList.find(e => _cmH1Eligible(e)) || null;
+  const nextH1 = nextList.find(e => _cmH1Eligible(e, s)) || null;
   let rejoin = null;
-  if (nextH1 && s.h1On !== false && Number(s.h1Fee) > 0) { const q = await _cmQuote(nextH1, member, false, true, orgId, s); rejoin = { eventId: nextH1._id, eventTitle: nextH1.title, missed: q.missed, backPay: q.backPay, thisEvent: q.h1This, total: q.total, text: q.text }; }
+  if (nextH1 && s.h1On !== false && _cmFee(nextH1, s) > 0) { const q = await _cmQuote(nextH1, member, false, true, orgId, s); rejoin = { eventId: nextH1._id, eventTitle: nextH1.title, missed: q.missed, backPay: q.backPay, thisEvent: q.h1This, total: q.total, text: q.text }; }
   const covered = new Set(h1Mine.map(c => c.forEventId));
+  // P4 item 15: the member's Hole-in-One year (paid through, owed, what the year costs). Drafts count: the 2027 schedule is still in draft.
+  let year = null;
+  try {
+    const all = await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getFullYear(), 0, 1)).ne('status', 'cancelled'));
+    const up = all.filter(e => _cmH1Eligible(e, s) && new Date(e.endDate || e.startDate) >= new Date(now.getTime() - 86400000)).sort((a, b) => new Date(a.startDate) - new Date(b.startDate))[0];
+    const ys = up ? hioSeason(up) : String(now.getFullYear());
+    const evs = hioSeasonEvents(all, ys, s.rule);
+    if (evs.length) year = Object.assign(hioMemberYear(mine, evs, s.rule, s.h1Fee, now), { season: ys, fee: _cmFee(evs[0], s), startsOn: s.rule && s.rule.starts, first: { title: evs[0].title, startDate: evs[0].startDate } });
+  } catch (e) { year = null; }
   return {
-    h1On: s.h1On !== false, h1Fee: Number(s.h1Fee) || 0, skinsPerDay: Number(s.skinsPerDay) || 0,
+    year, potCash: potCollected,
+    h1On: s.h1On !== false, h1Fee: nextH1 ? _cmFee(nextH1, s) : (year ? year.fee : Number(s.h1Fee) || 0), skinsPerDay: Number(s.skinsPerDay) || 0,
     inClub: !!(nextH1 && covered.has(nextH1._id)) || (!!h1Mine.length && !(rejoin && rejoin.missed)),
     eventsCharged: covered.size, eventsPaid: new Set(h1Mine.filter(c => c.status === 'collected' || c.status === 'paid_out').map(c => c.forEventId)).size,
     owed: live.filter(c => c.status === 'open').reduce((t, c) => t + (Number(c.amount) || 0), 0),
