@@ -1,0 +1,13 @@
+<style id="bbs-sk2">
+/* B128 (Dec 6 2026): /board Skins check (go('skinsReview')): the flight buttons and Print share one row; Print is a 🖨️ square
+   (its words stay for screen readers); the Event label over the drop-down is for screen readers only on this screen. */
+#app .skchips{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:4px 0 8px}
+#app .skchips>button{margin:0 !important;flex:1 0 88px;min-width:0;min-height:48px;padding:4px 8px;white-space:nowrap}
+#app .skchips>button[onclick="skPrint()"]{flex:0 0 52px;width:52px;padding:0;font-size:0;line-height:0;display:flex;align-items:center;justify-content:center}
+#app .skchips>button[onclick="skPrint()"]::before{content:'🖨️';font-size:22px;line-height:1}
+#app .skchips>button[onclick="skPrint()"]>.bb-ic{display:none !important}
+@media(max-width:560px){#app .skchips>button>.bb-ic{display:none !important}}
+@media(min-width:700px){#app .skchips>button{flex:0 1 auto}}
+#app:has(>.skchips)>.bbs-evlabel{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{#app .skchips{display:none}}
+</style>
