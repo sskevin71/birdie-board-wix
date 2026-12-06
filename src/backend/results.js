@@ -53,7 +53,7 @@ export function prizeFromPot(ev, players) {
   const gOn = d.grossPrizes !== false, nOn = d.netPrizes !== false, sides = (gOn ? 1 : 0) + (nOn ? 1 : 0);
   if (!sides) return null;
   const side = (n * fee) / sides;
-  const amt = split.map(pct => Math.round(side * pct) / 100);
+  const amt = split.map(pct => Math.ceil(Math.round(side * pct) / 100 - 1e-9)); // Kevin, Dec 6 2026: rounded up to the dollar, no cents
   return { gross: gOn ? amt.slice() : [], net: nOn ? amt.slice() : [], pot: n * fee, players: n, fee };
 }
 
