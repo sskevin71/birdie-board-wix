@@ -275,3 +275,12 @@ export function get_bbsApp(request) {
   if (!html) return notFound({ body: 'Not found' });
   return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }, body: html });
 }
+
+// Kevin, Dec 6 2026 (texting): the build agent's site check asks whether texting is set up. Yes or no only: never the
+// secret, its parts or a phone number. /_functions/bbsDelivery
+import { deliveryStatus } from 'backend/messageCenter';
+export async function get_bbsDelivery() {
+  let s = { email: false, text: false };
+  try { const d = await deliveryStatus(); s = { email: !!d.email, text: !!d.text }; } catch (e) {}
+  return ok({ headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }, body: JSON.stringify(s) });
+}

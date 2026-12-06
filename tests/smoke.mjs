@@ -130,6 +130,14 @@ let origin, query = '';
 
 // A page path may carry its own query (the club link): a preview's query is added after it with '&'.
 const pageUrl = (p) => origin + (query && p.includes('?') ? p + '&' + query.slice(1) : p + query);
+// Kevin, Dec 6 2026 (texting): is the MGA_SMS secret in place? /_functions/bbsDelivery says only yes or no (never the secret).
+try {
+  const ctx = await browser.newContext(); const p = await ctx.newPage();
+  const r = await p.goto(origin + '/_functions/bbsDelivery' + query, { timeout: 60000 });
+  const j = r && r.ok() ? JSON.parse(await r.text()) : null;
+  console.log(j ? `note texting ${j.text ? 'ON (MGA_SMS secret found)' : 'off (no MGA_SMS secret yet)'} · email ${j.email ? 'on' : 'off'}` : `note texting status not available (HTTP ${r ? r.status() : '?'})`);
+  await ctx.close();
+} catch (e) { console.log('note texting status not available', String(e).slice(0, 100)); }
 const rows = [];
 let failed = 0;
 const links = new Map(); // site path -> first page that links to it
