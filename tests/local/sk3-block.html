@@ -1,0 +1,30 @@
+<style id="bbs-sk3-css">
+/* B128 (Dec 6 2026, run 1036): /board Skins check (go('skinsReview')): the title is one line; inside the flight cards the
+   grey notes (colour key, what Send does) and the yellow warning are one line each, tap to read. */
+#app:has(>.skchips)>h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .skwrap .card>[data-sk3]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#app .skwrap .card>[data-sk3="o"]{white-space:normal}
+@media print{#app .skwrap .card>[data-sk3]{white-space:normal}}
+</style>
+<script id="bbs-sk3">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1036). Skins check: marks the long grey notes
+   (div.muted) and yellow warnings (.msg.err) straight inside the flight's cards so the CSS above makes each one line;
+   tap (or Enter) toggles it. The title gets its full words as a tooltip. Nothing else changes. Adds only. */
+if (window.__bbsSk3) return; window.__bbsSk3 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a || !a.querySelector(':scope > .skchips')) return;
+  var h = a.querySelector(':scope > h2'); if (h && !h.title) h.title = (h.textContent || '').trim();
+  [].forEach.call(a.querySelectorAll('.skwrap .card > div.muted, .skwrap .card > .msg.err'), function(m){
+    if (m.hasAttribute('data-sk3') || (m.textContent || '').trim().length < 40 || m.querySelector('a,button,input,select,textarea')) return;
+    m.setAttribute('data-sk3', '1'); m.setAttribute('role', 'button'); m.setAttribute('tabindex', '0'); m.title = 'Tap to read';
+    var t = function(){ m.setAttribute('data-sk3', m.getAttribute('data-sk3') === 'o' ? '1' : 'o'); };
+    m.addEventListener('click', t); m.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); setTimeout(deco, 700); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
