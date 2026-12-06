@@ -1,0 +1,11 @@
+<style id="bbs-qa3-css">
+/* B128 (Dec 6 2026, run 1636): /board Today message drafts, charge list and pro forms (#qa) on a phone (560 px and
+   narrower): the buttons under a form (Send now | Copy message, Send to the pro shop …) are 52 px with 16 px words (in a
+   row of two the small icon drops out of the second button so its words fit one line), and the message box is 112 px (four lines) until it has
+   the cursor (it still grows to 320 px while typing). Same buttons and boxes. CSS only. */
+@media screen and (max-width:560px){
+ #qa .card>.row>.btn{min-height:52px!important;font-size:16px!important;padding-top:4px!important;padding-bottom:4px!important;justify-content:center}
+ #qa .row.qa1-btns>.btn.alt>.bb-ic{display:none!important}
+ #qa textarea.qa1:not(:focus){height:112px}
+}
+</style>
