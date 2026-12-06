@@ -52,6 +52,30 @@ export function prizeFromPurse(details) {
   return { gross: amt.slice(), net: amt.slice() };
 }
 
+/**
+ * Kevin, Dec 6 2026 (Sterling MGA: Santa's Revenge, Jan 9 2-Man Pinehurst): prize money is a pot per flight of
+ * perPlayer dollars for every man signed up in the flight (entered, WD, DQ and no-shows, who still owe the fee),
+ * shared between gross and net (grossShare %, default 50) and paid firstPct % to 1st and the rest to 2nd (default 65/35).
+ * Returns prize amounts "each" (per player, as the prize table does: a team's prize is split among its players by
+ * teamSize) plus the words for the flight note. pool: { perPlayer, firstPct?, grossShare? }; null when not set.
+ */
+export function poolPrize(pool, players, teamSize = 1) {
+  const per = Number(pool && pool.perPlayer);
+  if (!pool || !(per > 0) || !(players > 0)) return null;
+  const first = pool.firstPct == null || pool.firstPct === '' ? 65 : Number(pool.firstPct);
+  const gs = pool.grossShare == null || pool.grossShare === '' ? 50 : Number(pool.grossShare);
+  const ts = Math.max(1, Number(teamSize) || 1);
+  const total = per * players, g = total * gs / 100, n = total - g;
+  const each = x => Math.round(x / ts * 100) / 100;
+  const amounts = pot => [each(pot * first / 100), each(pot * (100 - first) / 100)];
+  const $ = x => '$' + (Math.round(x * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const team = ts > 1 ? ` (a team's prize shared by its ${ts} players)` : '';
+  return {
+    gross: gs > 0 ? amounts(g) : [], net: gs < 100 ? amounts(n) : [], total,
+    note: `Prize money: ${$(per)} × ${players} signed up = ${$(total)}; gross ${$(g)} (1st ${$(g * first / 100)}, 2nd ${$(g * (100 - first) / 100)}), net ${$(n)} (1st ${$(n * first / 100)}, 2nd ${$(n * (100 - first) / 100)})${team}.`
+  };
+}
+
 /* ---------------- Flights ---------------- */
 
 /**

@@ -21,7 +21,7 @@ async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true };
 import { buildSheet } from 'backend/tournamentSheet';
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign } from 'backend/messageCenter';
 import { horseRaceStandings } from 'backend/horserace';
-import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPurse } from 'backend/results';
+import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPurse, poolPrize } from 'backend/results';
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
@@ -867,7 +867,11 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
     }
     const unitList = [...units.values()];
     const entrants = unitList.filter(u => ['played', 'WD', 'DQ'].includes(u.status)).length; // prize table by entries (W/D still counts)
-    const prize = prizeFromPurse(ev.details) || prizeForFlightSize(prizeTable, entrants); // Kevin, Dec 5 2026: an amount per flight, 65/35
+    // Kevin, Dec 6 2026: an event with a prize pot ($ per man signed up in the flight, 65/35) pays from it; else an amount
+    // per flight (Dec 5, prizeFromPurse); else the club's prize table by flight size.
+    const poolPlayers = fe.filter(e => ['entered', 'WD', 'DQ', 'NS'].includes(e.status)).length;
+    const pp = poolPrize(ev.prizePool, poolPlayers, Number(ev.teamSize) || 1);
+    const prize = pp ? { gross: pp.gross, net: pp.net } : (prizeFromPurse(ev.details) || prizeForFlightSize(prizeTable, entrants));
     const res = computeFlightResults(unitList, {
       pointsTable: table, prize, tieRule: fl.tieRule || (org.settings && org.settings.tieRule) || 'playoff', strokeIndex: si,
       moneyPlayoffPlaces: po.money, pointsPlayoffPlaces: po.points, // P4 item 14: board policy Dec 3 2026 (backend/results playoffPlacesFor)
@@ -876,7 +880,7 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
       grossMoneyPlaces: fl.grossMoneyPlaces || 2, netMoneyPlaces: fl.netMoneyPlaces || 2,
       finishPoints: table.some(x => x > 0),
     });
-    out.push({ flight: fnum, size: res.flightSize, places: res.places, balance: res.balance, rows: res.rows, notes: res.notes || [] });
+    out.push({ flight: fnum, size: res.flightSize, places: res.places, balance: res.balance, rows: res.rows, notes: (pp ? [pp.note] : []).concat(res.notes || []) });
   }
 
   if (!preview) {
@@ -933,6 +937,18 @@ export const chatSend = webMethod(Permissions.SiteMember, async (text, eventId =
       .filter(b => (b.cell || b.phone) && b._id !== member._id && !(b.preferences && b.preferences.chatTexts === false));
     for (const b of board.slice(0, 8)) await sendText(b.cell || b.phone, `MGA chat \u2014 ${name}: ${t.slice(0, 140)}`);
   } catch (e) { /* texting not connected */ }
+  // Sterling queue S-005 (Kevin, Dec 6 2026: "the email should come to me"): each member's Message the board message is
+  // also emailed. To the group's boardInbox when one is set on its Organizations row, else (Sterling MGA) to the email on
+  // Kevin's own member row. Never blocks or fails the message.
+  try {
+    const org = await wixData.get('Organizations', orgId, SA).catch(() => null);
+    let to = org && org.boardInbox ? String(org.boardInbox).trim() : '';
+    if (!to && orgId === 'sterling-mga') { const k = await ownerRow(); to = k && k.email ? String(k.email).trim() : ''; }
+    if (to && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      const body = `${name} sent the board a message on the MGA site:\n\n${t}\n\nReply on the board page: https://www.birdieboardsolutions.com/board (Board chat).`;
+      await mjSendEmail({ email: to, firstName: 'MGA', lastName: 'board' }, `MGA message from ${name}`, body);
+    }
+  } catch (e) { /* email not connected: the message is saved either way */ }
   return { ok: true };
 });
 export const chatMine = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
