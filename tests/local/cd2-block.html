@@ -1,0 +1,36 @@
+<style id="bbs-cd2-css">
+/* B128 (Dec 6 2026, run 0836): /board Scorecards: the Event label is for screen readers only (as on the other tabs);
+   a notice over the cards (no tee time …) is one line, tap to read; the Card size bar, and "2 cards per … sheet ·
+   2 sheets to print", are one line; the Print button is 52 px. Same boxes and buttons. */
+#app[data-cd2] label.bbs-evlabel{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app[data-cd2]>.msg.err[data-cd2]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding-top:8px;padding-bottom:8px}
+#app[data-cd2]>.msg.err[data-cd2="o"]{white-space:normal}
+#app[data-cd2] #c_set:not([open])>#c_sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:48px;box-sizing:border-box}
+#app[data-cd2] #c_fit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app[data-cd2] #c_which+.btn.big{min-height:52px;padding-top:6px;padding-bottom:6px}
+</style>
+<script id="bbs-cd2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Scorecards tab only: marks #app (data-cd2), gives the
+   event drop-down its label as aria-label, and makes a notice straight under #app tap-to-read. Leaving the tab takes
+   the mark off. Adds only. */
+if (window.__bbsCd2) return; window.__bbsCd2 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a) return;
+  var on = typeof S !== 'undefined' && S && S.cur === 'cards';
+  if (!on) { if (a.hasAttribute('data-cd2')) a.removeAttribute('data-cd2'); return; }
+  if (!a.hasAttribute('data-cd2')) a.setAttribute('data-cd2', '1');
+  var sel = document.getElementById('evSel'); if (sel && !sel.getAttribute('aria-label')) sel.setAttribute('aria-label', 'Event');
+  [].forEach.call(a.querySelectorAll(':scope > .msg.err'), function(m){
+    if (m.hasAttribute('data-cd2') || m.querySelector('a,button,input,select')) return;
+    m.setAttribute('data-cd2', '1'); m.setAttribute('role', 'button'); m.setAttribute('tabindex', '0'); m.title = 'Tap to read';
+    var t = function(){ m.setAttribute('data-cd2', m.getAttribute('data-cd2') === 'o' ? '1' : 'o'); };
+    m.addEventListener('click', t); m.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
