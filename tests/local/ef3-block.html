@@ -1,0 +1,12 @@
+<style id="bbs-ef3-css">
+/* B128 (Dec 6 2026, run 1436): /board event form, the open Basics bar on a phone. Its six boxes sat in two groups of three
+   (bbs-ef1 made each group two across), so Course and Entry fee each had a row to themselves: four rows. The card is now
+   one two-across grid (the groups take no box of their own), so the six boxes are three rows: Date | Second day,
+   Course | Start, Start time | Entry fee. The Basics title, Name and anything else in the card keep a full row. Same boxes,
+   same ids, same order; Save is unchanged. Display only. */
+@media screen and (max-width:560px){
+ #app .ef1-c.ef1-open:has(>div>#f_title){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:10px;align-items:end}
+ #app .ef1-c.ef1-open:has(>div>#f_title)>:not(.g3){grid-column:1/-1}
+ #app .ef1-c.ef1-open:has(>div>#f_title)>.g3{display:contents}
+}
+</style>
