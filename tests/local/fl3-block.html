@@ -1,0 +1,13 @@
+<style id="bbs-fl3-css">
+/* B128 (Dec 6 2026, run 1036): /board Flights & pairings after Suggest flights (#fl holds the flight bars of bbs-scp1):
+   the Event label is for screen readers only (as on the other tabs), a shut flight bar has less padding, and on a phone
+   Save & publish flights | Save draft share one row. CSS only. */
+#app:has(>#fl>.scp1-pv)>.bbs-evlabel{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+#app>#fl>.card.scp1-pv:not(.scp1-on){padding-top:4px !important;padding-bottom:4px !important;margin-bottom:8px}
+@media screen and (max-width:560px){
+ #app>#fl:has(>.scp1-pv){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}
+ #app>#fl:has(>.scp1-pv)>:not(button){grid-column:1/-1}
+ #app>#fl:has(>.scp1-pv)>button.btn{width:100% !important;min-width:0;max-width:none;margin:8px 0 0 !important;justify-content:center;text-align:center;white-space:normal;line-height:1.2;padding-left:6px;padding-right:6px}
+ #app>#fl:has(>.scp1-pv)>button.btn>.bb-ic{display:none !important}
+}
+</style>
