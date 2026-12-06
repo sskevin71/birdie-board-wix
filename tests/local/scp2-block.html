@@ -1,0 +1,8 @@
+<style id="bbs-scp2-css">
+/* B128 (Dec 6 2026, run 1036): /board flight bars of bbs-scp1 (Scores preview #pv, Results by flight, Flights after
+   Suggest): a shut flight bar has 4 px padding, not 16; the shut "Posted results sheets & handbook" bar on Scores is one
+   line. CSS only. */
+#app .card.scp1-pv:not(.scp1-on){padding-top:4px !important;padding-bottom:4px !important;margin-bottom:8px}
+#app details#sheetsBox:not([open])>summary{display:block;white-space:nowrap;min-height:44px;line-height:44px;padding:0;overflow:hidden;text-overflow:ellipsis}
+#app details#sheetsBox:not([open])>summary *{display:inline;white-space:nowrap}
+</style>
