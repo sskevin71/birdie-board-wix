@@ -24,6 +24,7 @@ import { horseRaceStandings } from 'backend/horserace';
 import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPot, perPlayerPrize } from 'backend/results';
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
+import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
@@ -98,6 +99,18 @@ async function latestHandicaps(orgId) {
 
 async function tees() {
   return ALL(wixData.query('Tees').ascending('sortOrder'));
+}
+
+/* Birdie Mania (Kevin, Dec 6 2026; backend/birdieMania.js): what a score needs to be moved to the White tee — the tees,
+   the member's Handicaps rows (index on the day) and his entry (tee played). Loaded only when a counting Birdie Mania exists. */
+async function _bmContext(orgId, evList) {
+  const bm = (evList || []).filter(birdieManiaCounts);
+  if (!bm.length) return { forScore: () => ({}) };
+  const [allTees, hrows, entries] = await Promise.all([tees(), ALL(wixData.query('Handicaps').eq('organizationId', orgId)),
+    ALL(wixData.query('Entries').hasSome('eventId', bm.map(e => e._id)))]);
+  const hBy = new Map(); for (const h of hrows) { if (!hBy.has(h.memberId)) hBy.set(h.memberId, []); hBy.get(h.memberId).push(h); }
+  const eBy = new Map(entries.map(e => [e._id, e])), eByMem = new Map(entries.filter(e => e.memberId).map(e => [e.eventId + '|' + e.memberId, e]));
+  return { forScore: (s) => ({ tees: allTees, handicapRows: hBy.get(s.memberId) || [], entry: eBy.get(s.entryId) || eByMem.get(s.eventId + '|' + s.memberId) || null }) };
 }
 
 function signupState(ev, entry, now = new Date()) {
@@ -649,6 +662,20 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
     const p = String(r.playerName || '').split(',');
     out.push({ eventId: r.eventId, event: r.eventName || '', date: r.eventDate || null, memberId: r.memberId || null, name: p.length > 1 ? (p[1].trim() + ' ' + p[0].trim()) : String(r.playerName || ''), gross: r.gross ?? null, net: r.net ?? null, mine: !!(r.memberId && r.memberId === member._id) });
   }
+  // Kevin, Dec 6 2026: a 2027+ Birdie Mania score shows its gross and what it "counts as" toward the MGA Tournament
+  // Handicap (moved to the White tee, backend/birdieMania.js).
+  const bmIds = [...new Set(out.filter(x => x.gross != null && isBirdieMania({ title: x.event })).map(x => x.eventId))];
+  if (bmIds.length) {
+    const bmEvs = (await ALL(wixData.query('Events').hasSome('_id', bmIds))).filter(birdieManiaCounts);
+    if (bmEvs.length) {
+      const ctx = await _bmContext(orgId, bmEvs), byId = new Map(bmEvs.map(e => [e._id, e]));
+      for (const x of out) {
+        const ev = byId.get(x.eventId); if (!ev || x.gross == null || !x.memberId) continue;
+        const v = scoreForHandicap(ev, { memberId: x.memberId, eventId: x.eventId }, Number(x.gross), ctx.forScore({ memberId: x.memberId, eventId: x.eventId }));
+        if (!v.skip && v.countsAs != null) { x.countsAs = v.countsAs; x.countsNote = 'moved to the White tee'; }
+      }
+    }
+  }
   out.sort((a, b) => (new Date(b.date || 0) - new Date(a.date || 0)) || String(a.event).localeCompare(String(b.event)) || String(a.name).localeCompare(String(b.name)));
   const events = [...evs.values()].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   return { season: s, since: last12 ? since : null, myId: member._id, rows: out, events };
@@ -780,13 +807,15 @@ export const recalcCompetitionHandicaps = webMethod(Permissions.SiteMember, asyn
   const date = asOf ? new Date(asOf) : new Date();
   const [scores, hmap] = await Promise.all([ALL(wixData.query('Scores').eq('organizationId', orgId)), latestHandicaps(orgId)]);
   const events = new Map((await ALL(wixData.query('Events').eq('organizationId', orgId))).map(e => [e._id, e]));
+  const bmCtx = await _bmContext(orgId, [...events.values()]); // Kevin, Dec 6 2026: 2027+ Birdie Mania counts, moved to the White tee
   const byMember = new Map();
   for (const s of scores) {
     if (!s.memberId || s.adjustedGross == null) continue;
     const ev = events.get(s.eventId);
-    if (ev && (ev.countsForHandicap === false || /birdie\s*-?\s*mania/i.test(ev.title || ''))) continue;
+    const v = ev ? scoreForHandicap(ev, s, s.adjustedGross, bmCtx.forScore(s)) : { value: s.adjustedGross };
+    if (v.skip) continue;
     if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
-    byMember.get(s.memberId).push({ date: ev ? ev.startDate : s._createdDate, adjustedGross: s.adjustedGross, format: s.format || (ev && ev.format) });
+    byMember.get(s.memberId).push({ date: ev ? ev.startDate : s._createdDate, adjustedGross: v.value, format: s.format || (ev && ev.format) });
   }
   let updated = 0;
   for (const [memberId, rounds] of byMember) {

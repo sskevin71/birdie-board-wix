@@ -8,6 +8,7 @@ import * as XLSX from 'xlsx';
 import { parseWorkbook } from 'backend/workbookImport';
 import { poyStandings } from 'backend/results';
 import { competitionHandicap } from 'backend/handicaps';
+import { scoreForHandicap, birdieManiaCounts } from 'backend/birdieMania';
 import { mediaManager } from 'wix-media-backend';
 
 const SA = { suppressAuth: true };
@@ -111,11 +112,18 @@ export const recalcHandicapsBylaws = webMethod(Permissions.Admin, async (asOfDat
   const [scores, events, hcps] = await Promise.all([all(wixData.query('Scores').isNotEmpty('adjustedGross')), all(wixData.query('Events')), all(wixData.query('Handicaps'))]);
   const evById = new Map(events.map(e => [e._id, e]));
   const dayDate = (ev, day) => { const d = new Date(ev.startDate); d.setDate(d.getDate() + (day || 1) - 1); return d; };
+  // Kevin, Dec 6 2026 (backend/birdieMania.js): a 2027+ Birdie Mania score counts, moved to the White tee; older ones do not.
+  const bmIds = events.filter(birdieManiaCounts).map(e => e._id);
+  const [allTees, bmEntries] = bmIds.length ? await Promise.all([all(wixData.query('Tees')), all(wixData.query('Entries').hasSome('eventId', bmIds))]) : [[], []];
+  const hBy = new Map(); for (const h of hcps) { if (!hBy.has(h.memberId)) hBy.set(h.memberId, []); hBy.get(h.memberId).push(h); }
+  const enById = new Map(bmEntries.map(e => [e._id, e])), enByMem = new Map(bmEntries.filter(e => e.memberId).map(e => [e.eventId + '|' + e.memberId, e]));
   const byMember = new Map();
   for (const s of scores) {
-    const ev = evById.get(s.eventId); if (!ev || ev.countsForHandicap === false || /birdie\s*-?\s*mania/i.test(ev.title || '')) continue;
+    const ev = evById.get(s.eventId); if (!ev) continue;
+    const v = scoreForHandicap(ev, s, s.adjustedGross, { tees: allTees, handicapRows: hBy.get(s.memberId) || [], entry: enById.get(s.entryId) || enByMem.get(s.eventId + '|' + s.memberId) || null });
+    if (v.skip) continue;
     if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
-    byMember.get(s.memberId).push({ date: dayDate(ev, s.day), adjustedGross: s.adjustedGross, format: s.format || ev.format });
+    byMember.get(s.memberId).push({ date: dayDate(ev, s.day), adjustedGross: v.value, format: s.format || ev.format });
   }
   let changed = 0; const sample = [];
   for (const h of hcps) {

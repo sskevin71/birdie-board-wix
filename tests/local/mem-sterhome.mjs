@@ -12,7 +12,7 @@ MOCK.poy = { myId: 'm1', cutoff: 24, list: [{ memberId: 'x1', name: 'Lead Sample
 MOCK.clubMoneyMine = { h1On: true, h1Fee: 5, pot: 1234.5, potMembers: 40, inClub: true, lines: [], eventsCharged: 3, eventsPaid: 3, owed: 0, note: 'n', payment: 'p' };
 MOCK.myLinks = { board: true };
 DASH.nextEvents[1].startDate = iso(13); DASH.nextEvents[1].description = 'Two-man scramble, skins, Hole-in-One Club, lunch after. Counts toward the MGA handicap.';
-MOCK.tournamentScores = function (y) { var r = []; for (var i = 0; i < 14; i++) r.push({ eventId: 'e' + (i % 3), event: 'Sample Tournament ' + (i % 3), date: iso(-10 - (i % 3) * 20), memberId: i < 3 ? 'm1' : 'o' + i, name: i < 3 ? 'Sample Member' : 'Other Player ' + i, gross: 80 + i, net: 70 + i, mine: i < 3 }); window.__scY = y; return { season: y, since: iso(-365), myId: 'm1', rows: r, events: [0, 1, 2, 3].map(function (k) { return { eventId: 'e' + k, event: 'Sample Tournament ' + k, date: iso(k === 3 ? -5 : -10 - k * 20) }; }) }; };
+MOCK.tournamentScores = function (y) { var r = []; for (var i = 0; i < 14; i++) r.push({ eventId: 'e' + (i % 3), event: 'Sample Tournament ' + (i % 3), date: iso(-10 - (i % 3) * 20), memberId: i < 3 ? 'm1' : 'o' + i, name: i < 3 ? 'Sample Member' : 'Other Player ' + i, gross: 80 + i, net: 70 + i, mine: i < 3, countsAs: i === 0 ? 86 : undefined }); window.__scY = y; return { season: y, since: iso(-365), myId: 'm1', rows: r, events: [0, 1, 2, 3].map(function (k) { return { eventId: 'e' + k, event: 'Sample Tournament ' + k, date: iso(k === 3 ? -5 : -10 - k * 20) }; }) }; };
 window.__signed = null; window.__nav = [];
 addEventListener('message', function (e) { var m = e.data || {}; if (m.bb && m.type === 'nav') window.__nav.push(m.to); });
 `;
@@ -75,6 +75,7 @@ for (const w of [390, 1280]) {
   await page.click('#shScoresBtn'); await page.waitForTimeout(1200);
   let r = await page.evaluate(() => ({ h: (document.querySelector('#app h2') || {}).textContent, rows: document.querySelectorAll('#shList .sh-row').length, t: (document.querySelector('#shList') || {}).innerText || '' }));
   ok(/My MGA Tournament Scores/.test(r.h) && r.rows === 4 && /Gross 80/.test(r.t), w + ' My scores: my three rows with Gross and Net and one missed event (' + r.rows + ')');
+  ok(/Gross 80\s*Counts as 86/.test(r.t) && (r.t.match(/Counts as/g) || []).length === 1, w + ' Kevin Dec 6: a Birdie Mania score shows gross and "Counts as" (moved to the White tee); others do not');
   r = await page.evaluate(() => ({ y: window.__scY, sub: (document.querySelector('#app h2 + p') || {}).textContent || '', first: ((document.querySelector('#shList .sh-row') || {}).innerText || '').replace(/\s+/g, ' ') }));
   ok(r.y === 'last12' && /Last 12 months/.test(r.sub) && /3 of 4 MGA events played/.test(r.sub), w + ' P1 item 3: last 12 months, "3 of 4 MGA events played" (' + r.sub + ')');
   ok(/Sample Tournament 3/.test(r.first) && /did not play/.test(r.first), w + ' P1 item 3: the missed event is in date order as "did not play" (' + r.first + ')');

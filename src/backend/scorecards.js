@@ -1,4 +1,5 @@
 import { courseHandicap as __ch, competitionHandicap as __comp, tournamentHandicap as __th, baseTee as __baseTee, isEligibleFormat as __elig } from 'backend/handicaps';
+import { scoreForHandicap as __bmScore, birdieManiaCounts as __bmCounts, isBirdieMania as __isBM } from 'backend/birdieMania';
 import { fetch as __fetch } from 'wix-fetch';
 import { getSecret as __getSecret } from 'wix-secrets-backend';
 import { mediaManager as __media } from 'wix-media-backend';
@@ -214,7 +215,11 @@ export async function auditEventHandicaps(eventId, apply) {
   ]);
   const mems = await __all(__wixData.query('Members').eq('organizationId', ev.organizationId));
   const memTee = new Map(mems.map(x => [x._id, x.chosenTee]));
-  const evFmt = new Map(events.map(e => [e._id, { format: e.format, date: e.startDate }]));
+  const evFmt = new Map(events.map(e => [e._id, { format: e.format, date: e.startDate, ev: e }]));
+  // Kevin, Dec 6 2026 (backend/birdieMania.js): Birdie Mania counts only from 2027, moved to the White tee (as the recalcs do).
+  const __hBy = new Map(); for (const h of hcs) { if (!__hBy.has(h.memberId)) __hBy.set(h.memberId, []); __hBy.get(h.memberId).push(h); }
+  const __bmIds = events.filter(__bmCounts).map(e => e._id);
+  const __bmEntries = __bmIds.length ? await __all(__wixData.query('Entries').hasSome('eventId', __bmIds)) : [];
   const asOf = new Date(ev.startDate);
   const memberIds = [...new Set(entries.map(e => e.memberId).filter(Boolean))];
   let scores = [];
@@ -229,7 +234,13 @@ export async function auditEventHandicaps(eventId, apply) {
     const suspicious = s.handicapUsed === 0 && s.net === s.gross;
     if (suspicious && eligible) flagged.push({ memberId: s.memberId, eventId: s.eventId, gross: s.gross });
     if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
-    byMember.get(s.memberId).push({ date: e.date, adjustedGross: Number(s.gross), format: e.format, eligible: eligible && !suspicious, eventId: s.eventId, day: s.day });
+    let __g = Number(s.gross);
+    if (__isBM(e.ev)) {
+      const v = __bmScore(e.ev, s, __g, { tees, handicapRows: __hBy.get(s.memberId) || [], entry: __bmEntries.find(x => x._id === s.entryId) || __bmEntries.find(x => x.eventId === s.eventId && x.memberId === s.memberId) || null });
+      if (v.skip) { byMember.get(s.memberId).push({ date: e.date, adjustedGross: __g, format: e.format, eligible: false, eventId: s.eventId, day: s.day }); continue; }
+      __g = v.value;
+    }
+    byMember.get(s.memberId).push({ date: e.date, adjustedGross: __g, format: e.format, eligible: eligible && !suspicious, eventId: s.eventId, day: s.day });
   }
   const latestHc = new Map();
   for (const h of hcs) { const cur = latestHc.get(h.memberId); if (!cur || new Date(h.asOf || 0) > new Date(cur.asOf || 0)) latestHc.set(h.memberId, h); }
