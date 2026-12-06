@@ -1,0 +1,36 @@
+<style id="bbs-rc2-css">
+/* B128 (Dec 6 2026, run 0836): /board Horse race on a phone: the Release card's title is one line and its button a
+   normal 52 px button; "8 still in of 12 · Not posted to members yet" is one line; Knock out & next hole | Undo last hole
+   and Post to members are 52 px buttons with 16 px text; the Field bar title is one line. Same buttons and boxes. */
+@media (max-width:560px){
+#app[data-rc2]>.card.bbs-evinfo>b:first-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;line-height:1.3}
+#app[data-rc2]>.card.bbs-evinfo .btn.big{min-height:52px;font-size:16px;padding:6px 10px}
+#app[data-rc2]>.card[data-rc2="in"]{display:flex;align-items:baseline;gap:6px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+#app[data-rc2]>.card[data-rc2="in"]>div.muted{margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#app[data-rc2]>.card[data-rc2="in"]>div.muted::before{content:'· '}
+#app[data-rc2]>.card>.row.bd1-f>.btn,#app[data-rc2]>.row>.btn.big{min-height:52px;font-size:16px;padding:6px 8px}
+#app[data-rc2]>.card>.row.bd1-f>.btn .bb-ic,#app[data-rc2]>.row>.btn.big .bb-ic{width:24px;height:24px;flex:0 0 24px}
+#app[data-rc2]>.card.bd1-c>b.bd1-h{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
+<script id="bbs-rc2">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Horse race tab only: marks #app (data-rc2) and the
+   "N still in" card so the phone CSS above applies; leaving the tab takes the marks off. Adds only. */
+if (window.__bbsRc2) return; window.__bbsRc2 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a) return;
+  var on = typeof S !== 'undefined' && S && S.cur === 'race';
+  if (!on) { if (a.hasAttribute('data-rc2')) a.removeAttribute('data-rc2'); return; }
+  if (!a.hasAttribute('data-rc2')) a.setAttribute('data-rc2', '1');
+  [].forEach.call(a.querySelectorAll(':scope > .card'), function(c){
+    var b = c.firstElementChild;
+    if (b && b.tagName === 'B' && /^\d+ still in$/.test((b.textContent || '').trim()) && !c.querySelector('input,button,select,table') && c.getAttribute('data-rc2') !== 'in') c.setAttribute('data-rc2', 'in');
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
