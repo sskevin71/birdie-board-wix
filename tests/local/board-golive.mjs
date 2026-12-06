@@ -28,6 +28,7 @@ for (const w of [390, 1280]) {
   ok(/Not saved: Sample save problem/.test(await page.evaluate(() => document.getElementById('msg').textContent)), w + ' a failed save shows its reason');
   await page.evaluate(() => { window.__fail = false; });
   // choosing Draft by hand brings the two buttons back
+  await page.evaluate(() => { const b = document.querySelector('#app > .ef1-su:not(.ef1-open) > .ef1-h'); if (b) b.click(); }); // Status is in the Sign-up & field bar (bbs-ef1, Dec 6 2026)
   await page.selectOption('#f_status', 'draft'); await page.waitForTimeout(500);
   ok(await page.evaluate(() => !!document.getElementById('glGo')), w + ' setting Status back to Draft shows Save and make active again');
   ok(errs.filter(e => !/no mock/.test(e)).length === 0, w + ' no script errors ' + errs.slice(0, 2).join(' | '));

@@ -9,10 +9,15 @@
 #app .ef1-sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app details.ef1-d:not([open])>summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:44px;line-height:44px;padding:0}
 #app details.ef1-d:not([open])>summary *{display:inline;white-space:nowrap}
+ /* shut bars are one 48 px line each, not 78 */
+#app>.card.ef1-c:not(.ef1-open){padding-top:0 !important;padding-bottom:0 !important;margin-bottom:8px}
+#app>details.card.ef1-d:not([open]){padding-top:2px !important;padding-bottom:2px !important;margin-bottom:8px}
 @media(max-width:700px){
  #app .ef1-act{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
  #app .ef1-act>.btn{margin:0 !important;width:100% !important;max-width:none !important;min-width:0}
  #app .ef1-act>.ef1-w,#app .ef1-act>#msg,#app .ef1-act>div{grid-column:1/-1;order:2}
+ /* Dec 6 2026 (B128): with four buttons (a draft) Preview sits beside Cancel, so the top Save row is two button rows */
+ #app .ef1-act:has(>button:nth-of-type(4))>.ef1-w{grid-column:auto;order:0}
  #app .ef1-c .g3,#app details.ef1-d .g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
  #app .ef1-c .g3>*,#app details.ef1-d .g3>*{min-width:0}
  #app .ef1-c .g3 input,#app .ef1-c .g3 select,#app details.ef1-d .g3 input,#app details.ef1-d .g3 select{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
@@ -31,6 +36,19 @@
  if(typeof R==='undefined'||!R.events)return;
  var ST={},mo=null,busy=false;
  function key(){return String(S.evId||S.arg||'')}
+ /* Dec 6 2026 (B128): Basics was 15 fields (991 px at 390). Team size, field size, fee note, status, sign-up dates and the two
+    switches move, unchanged and with their ids, into a bar of their own, 'Sign-up & field', right under Basics. */
+ function split(app){
+  if(app.querySelector(':scope > .ef1-su'))return;
+  var cs=[].filter.call(app.querySelectorAll(':scope > div.card'),function(c){var h=c.firstElementChild;return h&&/^B$/.test(h.tagName)&&/^Basics/.test(h.textContent.trim())});
+  if(cs.length!==1)return;var b=cs[0];
+  var mv=['f_teamSize','f_status','f_onlineSignup'].map(function(id){var el=document.getElementById(id);if(!el||!b.contains(el))return null;while(el.parentNode&&el.parentNode!==b)el=el.parentNode;return el.parentNode===b?el:null});
+  if(mv.some(function(x){return !x}))return;
+  var first=mv[0],kids=[].slice.call(b.children),i0=kids.indexOf(first);if(i0<1)return;
+  var nc=document.createElement('div');nc.className='card ef1-su';var h=document.createElement('b');h.textContent='Sign-up & field';nc.appendChild(h);
+  kids.slice(i0).forEach(function(k){nc.appendChild(k)});
+  b.parentNode.insertBefore(nc,b.nextSibling);
+ }
  function title(h){return String(h.textContent||'').replace(/\s+/g,' ').trim().slice(0,40)}
  function run(){
   if(busy)return;var app=document.getElementById('app');
@@ -39,6 +57,7 @@
    var st=ST[run.id]=ST[run.id]||{open:'Basics',ly:false};
    [].forEach.call(app.querySelectorAll(':scope > div.row'),function(r){if(r.classList.contains('ef1-act'))return;var bs=r.querySelectorAll(':scope > button');if(bs.length<2||!/^Save/.test(bs[0].textContent.trim()))return;r.classList.add('ef1-act');
     [].forEach.call(bs,function(b){if(/Preview/i.test(b.textContent))b.classList.add('ef1-w')})});
+   split(app);
    [].forEach.call(app.querySelectorAll(':scope > div.card'),function(c){if(c.classList.contains('ef1-c'))return;var h=c.firstElementChild;if(!h||!/^(B|LABEL)$/.test(h.tagName)||c.children.length<2)return;
     var t=title(h);c.classList.add('ef1-c');h.classList.add('ef1-h');h.setAttribute('role','button');h.setAttribute('tabindex','0');
     var set=function(){var o=c.classList.contains('ef1-open');h.setAttribute('aria-expanded',o?'true':'false')};
