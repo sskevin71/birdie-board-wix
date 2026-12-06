@@ -1,0 +1,32 @@
+<style id="bbs-h2t-css">
+/* B128 (Dec 6 2026, run 1636): /board on a phone. Every tab's heading (h2 'Field', 'Horse race', 'Scorecards' …) said the
+   same as the page bar right above it ('☰ Field ▼'), 34 px of every screen. On a phone (560 px and narrower) a heading that
+   only repeats the page bar's name is kept for screen readers only. A heading with a button, link or box in it, Today's
+   heading and every heading on a computer stay as they are. The page bar always shows which page is open. Display only. */
+@media screen and (max-width:560px){
+ #app>h2[data-h2t]{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+ #app>h2[data-h2t]+*{margin-top:0}
+}
+</style>
+<script id="bbs-h2t">
+(function(){
+  function key(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
+  function mark(){
+    var app=document.getElementById('app');if(!app)return;
+    var bar=document.querySelector('#bbsMenuBtn .bbsCur');var b=key(bar&&bar.textContent);
+    var hs=app.querySelectorAll(':scope > h2');
+    for(var i=0;i<hs.length;i++){var h=hs[i];
+      var k=key(h.textContent),ok=false;
+      if(b&&k&&b!=='today'&&k!=='today'&&!h.querySelector('button,a,input,select,textarea,label')&&(k.indexOf(b)>=0||b.indexOf(k)>=0))ok=true;
+      if(ok){if(!h.hasAttribute('data-h2t'))h.setAttribute('data-h2t','1')}else if(h.hasAttribute('data-h2t'))h.removeAttribute('data-h2t');
+    }
+  }
+  var t=0;function soon(){clearTimeout(t);t=setTimeout(mark,30)}
+  function start(){var app=document.getElementById('app');if(!app){setTimeout(start,200);return}
+    new MutationObserver(soon).observe(app,{childList:true});
+    var mb=document.getElementById('bbsMenuBtn');if(mb)new MutationObserver(soon).observe(mb,{childList:true,subtree:true,characterData:true});
+    else setTimeout(function(){var m=document.getElementById('bbsMenuBtn');if(m)new MutationObserver(soon).observe(m,{childList:true,subtree:true,characterData:true});soon()},1500);
+    mark()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
