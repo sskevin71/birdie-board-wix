@@ -1,7 +1,7 @@
 <style id="bbs-qf1-css">
 /* B128 (Dec 6 2026, run 0636): /board Today while a message draft, the charge list or the pro form is open (#qa holds
    a card): the greeting, the P&L notice, Find and the tile grid fold into one bar over the form. Nothing is removed. */
-[data-qf1="shut"]{display:none!important}
+[data-qf1="shut"],#app>[data-qf1="shut"].td1-c{display:none!important} /* run 1036: #app .td1-c (bbs-td1) set display:block !important, so the P&L notice stayed on screen */
 button.qf1-bar{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:8px 0;text-align:left;justify-content:flex-start}
 button.qf1-bar .qf1-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button.qf1-bar .qf1-a{color:#C9A86A;font-weight:800}

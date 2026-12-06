@@ -14,10 +14,11 @@ for (const w of [390, 1280]) {
   for (const f of Object.keys(was)) {
     await page.evaluate(f); await page.waitForTimeout(1200);
     const s = await page.evaluate(() => ({ bar: !!document.getElementById('qf1-bar') && document.getElementById('qf1-bar').nextElementSibling === document.getElementById('qa'),
-      tiles: document.querySelector('#app > div.qa').offsetHeight, hello: (document.querySelector('#app > .bb-hello') || { offsetHeight: 0 }).offsetHeight,
+      tiles: document.querySelector('#app > div.qa').offsetHeight, hello: (document.querySelector('#app > .bb-hello') || { offsetHeight: 0 }).offsetHeight, pnl: (document.getElementById('bb_pnl_notice') || { offsetHeight: 0 }).offsetHeight, hasPnl: !!document.getElementById('bb_pnl_notice'),
       ev: document.getElementById('evSel').offsetHeight, form: document.getElementById('qa').offsetHeight, scr: document.documentElement.scrollHeight / innerHeight }));
     ok(s.bar && s.tiles === 0 && s.hello === 0 && s.ev > 0 && s.form > 200, w + ' ' + f + ': Today folds into a bar over the form; event drop-down stays');
-    if (w < 560) ok(s.scr <= 1.7, w + ' ' + f + ' ' + s.scr.toFixed(2) + ' screens (was ' + was[f] + ')');
+    ok(s.hasPnl && s.pnl === 0, w + ' ' + f + ': the P&L notice folds too (run 1036 fix)');
+    if (w < 560) ok(s.scr <= 1.6, w + ' ' + f + ' ' + s.scr.toFixed(2) + ' screens (was ' + was[f] + ')');
   }
   await page.click('#qf1-bar'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => document.querySelector('#app > div.qa').offsetHeight > 100 && document.getElementById('qf1-bar').getAttribute('aria-expanded') === 'true'), w + ' tap the bar: tiles and Find show');
