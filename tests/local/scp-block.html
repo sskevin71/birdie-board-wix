@@ -4,10 +4,10 @@
 #scFlBtns.scp1-f .btn{margin:0;min-height:44px;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 details.scp1{margin-top:8px}
 details.scp1>div{padding-top:6px}
-#pv>.card.scp1-pv>.scp1-h{cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;flex-wrap:wrap}
-#pv>.card.scp1-pv>.scp1-h::after{content:'▾';margin-left:auto;color:#C9A86A;font-weight:800}
-#pv>.card.scp1-pv.scp1-on>.scp1-h::after{content:'▴'}
-#pv>.card.scp1-pv:not(.scp1-on)>:not(.scp1-h){display:none}
+.scp1-pv>.scp1-h{cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;flex-wrap:wrap}
+.scp1-pv>.scp1-h::after{content:'▾';margin-left:auto;color:#C9A86A;font-weight:800}
+.scp1-pv.scp1-on>.scp1-h::after{content:'▴'}
+.scp1-pv:not(.scp1-on)>:not(.scp1-h){display:none}
 #pv>span.muted.scp1-n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
 </style>
 <script id="bbs-scp1">
@@ -16,8 +16,10 @@ details.scp1>div{padding-top:6px}
    the flight buttons sit on one row ("All flights" reads "All", its aria-label keeps the full name), and the
    print buttons (Include scorecards, Print flight, Print all flights, Winnings sign-out sheet) are inside one
    shut bar "🖨️ Print & sign-out sheet". The buttons themselves are the app's own, moved, not copied.
-   Preview results (#pv): with 2+ flight cards each card is a bar (its own title line: flight, players, Balanced or
-   what is short), one open at a time: the first that does not balance, else the first. Print areas are not touched.
+   Preview results (#pv) and Flights & pairings after Suggest flights (#fl): with 2+ flight cards each card is a bar
+   (its own title line: flight, players or handicaps, and what is wrong), one open at a time: the one opened last
+   while the page is open, else the first that shows a problem, else the first. Every box stays on the page, so
+   Save sends what it did. Print areas are not touched.
    Adds only. */
 if (window.__bbsScp1) return; window.__bbsScp1 = 1;
 var busy = false;
@@ -33,22 +35,29 @@ function flights(){
   if (!b.classList.contains('scp1-f')) b.classList.add('scp1-f');
   [].forEach.call(b.querySelectorAll('button'), function(x){ if (x.dataset.f === 'all' && x.textContent.trim() === 'All flights') { x.textContent = 'All'; x.setAttribute('aria-label', 'All flights'); } });
 }
-function pv(){
-  var box = document.getElementById('pv'); if (!box) return;
+var OPEN = {};
+function bars(boxId){
+  var box = document.getElementById(boxId); if (!box) return;
   var cards = [].filter.call(box.children, function(c){ return c.classList.contains('card') && c.querySelector(':scope > table'); });
   if (cards.length < 2 || cards.every(function(c){ return c.classList.contains('scp1-pv'); })) return;
+  var key = function(c){ var b = c.querySelector('.scp1-h b'); return b ? b.textContent.trim() : ''; };
   cards.forEach(function(c){
     if (c.classList.contains('scp1-pv')) return;
-    var t = c.querySelector(':scope > table'), h = document.createElement('div'); h.className = 'scp1-h'; h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
-    while (c.firstChild && c.firstChild !== t) h.appendChild(c.firstChild);
-    c.insertBefore(h, t); c.classList.add('scp1-pv');
-    var tog = function(){ var on = !c.classList.contains('scp1-on'); cards.forEach(function(x){ x.classList.remove('scp1-on'); x.firstChild.setAttribute('aria-expanded', 'false'); }); if (on) { c.classList.add('scp1-on'); h.setAttribute('aria-expanded', 'true'); } };
+    var h = document.createElement('div'); h.className = 'scp1-h'; h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
+    var stop = [].filter.call(c.children, function(x){ return x.tagName === 'DIV' || x.tagName === 'TABLE'; })[0];
+    while (c.firstChild && c.firstChild !== stop) h.appendChild(c.firstChild);
+    c.insertBefore(h, stop); c.classList.add('scp1-pv');
+    var tog = function(){ var on = !c.classList.contains('scp1-on'); cards.forEach(function(x){ x.classList.remove('scp1-on'); x.firstChild.setAttribute('aria-expanded', 'false'); }); if (on) { c.classList.add('scp1-on'); h.setAttribute('aria-expanded', 'true'); } OPEN[boxId] = on ? key(c) : '-'; };
     h.addEventListener('click', tog); h.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
     h.setAttribute('aria-expanded', 'false');
   });
-  var first = cards.filter(function(c){ return c.querySelector('.scp1-h .bad'); })[0] || cards[0];
+  if (OPEN[boxId] === '-') return;
+  var first = (OPEN[boxId] && cards.filter(function(c){ return key(c) === OPEN[boxId]; })[0]) || cards.filter(function(c){ return c.querySelector('.scp1-h .bad'); })[0] || cards[0];
   first.classList.add('scp1-on'); first.firstChild.setAttribute('aria-expanded', 'true');
-  [].forEach.call(box.querySelectorAll(':scope > span.muted'), function(n){ if (!n.classList.contains('scp1-n')) { n.classList.add('scp1-n'); n.title = n.textContent; } });
+}
+function pv(){
+  bars('pv'); bars('fl');
+  [].forEach.call(document.querySelectorAll('#pv > span.muted'), function(n){ if (!n.classList.contains('scp1-n')) { n.classList.add('scp1-n'); n.title = n.textContent; } });
 }
 function deco(){ busy = false; try { flights(); pv(); wrap('scPrintBtns', '🖨️ Print & sign-out sheet'); wrap('crPrintBtns', '🖨️ Print & sign-out sheet'); } catch(e){} }
 function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); }
