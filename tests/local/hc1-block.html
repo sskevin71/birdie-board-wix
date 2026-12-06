@@ -1,0 +1,28 @@
+<style id="bbs-hc1-css">
+/* B128 (Dec 6 2026): /board Handicaps, the GHIN card: each note is one line (tap to read it all, tap again to shut);
+   the pull buttons two across on a phone. The words are the app's own; print shows everything. */
+@media screen{
+ #app>.card.hc1>p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:4px 0;min-height:24px}
+ #app>.card.hc1>p.hc1-o{white-space:normal}
+}
+@media screen and (max-width:560px){
+ #app>.card.hc1>.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ #app>.card.hc1>.row>.btn{margin:0;width:100%;min-width:0;padding-left:8px;padding-right:8px}
+ #app>.card.hc1>.row>.btn:nth-child(odd):last-child{grid-column:1/-1}
+}
+</style>
+<script id="bbs-hc1">
+(function(){
+ if (typeof R === 'undefined' || !R.handicaps || window.__bbsHc1) return; window.__bbsHc1 = 1;
+ function mark(){
+  var c = document.querySelector('#app > h2 + .card'); if (!c || S.cur !== 'handicaps' || c.classList.contains('hc1') || !/^GHIN/.test((c.firstElementChild || {}).textContent || '')) return;
+  c.classList.add('hc1');
+  [].forEach.call(c.querySelectorAll(':scope > p'), function(p){ p.setAttribute('role', 'button'); p.setAttribute('tabindex', '0'); p.setAttribute('aria-expanded', 'false');
+   var t = function(e){ if (e && e.target && e.target.closest && e.target.closest('a,button')) return; var o = p.classList.toggle('hc1-o'); p.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+   p.addEventListener('click', t); p.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); });
+ }
+ var _h = R.handicaps;
+ R.handicaps = async function(){ var r = await _h.apply(this, arguments); try { mark(); } catch (e) {} return r; };
+ try { for (var k in _h) R.handicaps[k] = _h[k]; } catch (e) {}
+})();
+</script>
