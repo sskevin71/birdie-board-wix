@@ -1,0 +1,43 @@
+<style id="bbs-cd3-css">
+/* B128 (Dec 6 2026, run 1636): /board Scorecards on a phone (560 px and narrower). The 'Which cards' label is for screen
+   readers only (the drop-down says 'All 3 groups' / 'Hole 1A — …' and carries the label as its aria-label), and the
+   preview sheet is at most half the screen's height (it was as wide as the screen, about 500 px at 390). Printing is not
+   touched. On a computer nothing changes. */
+@media screen and (max-width:560px){
+ #app[data-cd2] label[data-cd3]{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+}
+</style>
+<script id="bbs-cd3">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Scorecards tab (data-cd2 from bbs-cd2), phone only:
+   marks the 'Which cards' label (data-cd3) and scales each preview sheet in #c_prev down to half the window height
+   (same picture, smaller; the wrapper's height follows). A redraw of the preview is scaled again. Adds only. */
+if (window.__bbsCd3) return; window.__bbsCd3 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a || !a.hasAttribute('data-cd2')) return;
+  var phone = innerWidth <= 560;
+  var sel = document.getElementById('c_which'), lab = null;
+  if (sel) { var p = sel.parentNode; [].forEach.call(a.querySelectorAll('label'), function(l){ if (!lab && /^\s*Which cards\s*$/.test(l.textContent) && (l.htmlFor === 'c_which' || l.parentNode === p || l.nextElementSibling === p || l.nextElementSibling === sel)) lab = l; }); }
+  if (lab) { if (phone) { if (!lab.hasAttribute('data-cd3')) lab.setAttribute('data-cd3', '1'); if (sel && !sel.getAttribute('aria-label')) sel.setAttribute('aria-label', 'Which cards'); } else if (lab.hasAttribute('data-cd3')) lab.removeAttribute('data-cd3'); }
+  var pv = document.getElementById('c_prev'); if (!pv) return;
+  [].forEach.call(pv.children, function(w){
+    var inner = w.firstElementChild; if (!inner || !inner.querySelector(':scope > .sheet')) return;
+    var m = /scale\(([\d.]+)\)/.exec(inner.style.transform || ''); if (!m) return;
+    var s0 = w.getAttribute('data-cd3s') ? parseFloat(w.getAttribute('data-cd3s')) : parseFloat(m[1]);
+    var h0 = w.getAttribute('data-cd3h') ? parseFloat(w.getAttribute('data-cd3h')) : parseFloat(w.style.height);
+    if (!s0 || !h0) return;
+    if (!w.hasAttribute('data-cd3s')) { w.setAttribute('data-cd3s', String(s0)); w.setAttribute('data-cd3h', String(h0)); }
+    var k = phone ? Math.min(1, (innerHeight * 0.5) / Math.max(1, h0 - 12)) : 1;
+    var s = (s0 * k).toFixed(4), h = ((h0 - 12) * k + 12).toFixed(0) + 'px';
+    if (inner.style.transform !== 'scale(' + s + ')') inner.style.transform = 'scale(' + s + ')';
+    if (w.style.height !== h) w.style.height = h;
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 40); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cd2'] }); } catch(e){}
+  addEventListener('resize', soon); soon(); }
+watch();
+})();
+</script>
