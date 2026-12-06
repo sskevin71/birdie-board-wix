@@ -1,0 +1,11 @@
+<style id="bbs-mt1-css">
+/* B128 (Dec 6 2026, run 1436): /board page bar (#bbsMenuBtn: ☰, the open page's icon and name, 'All pages' ▼). On a phone
+   the longer page names (Scores & Results, Skins & Hole-in-One $, News & Contacts, Food & beverage, Club events at 360 px)
+   wrapped to two or three lines, making the bar 76-105 px instead of 48 and pushing every screen down. On a phone the name
+   is now one line at 18 px; a name still too long ends in '…' (the button still reads the whole name to a screen reader,
+   and the ▼ list shows every name in full). Display only. */
+@media screen and (max-width:560px){
+ #bbsMenuBtn .bbsCur{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;line-height:1.35}
+ #bbsMenuBtn .bbsCur>.bb-ic,#bbsMenuBtn .bbsCur>img{vertical-align:middle;margin-right:8px}
+}
+</style>
