@@ -1,0 +1,22 @@
+<style id="bbs-sf1-css">
+/* B128 (Dec 6 2026): /board Scores & results, each flight's balance box (✓ Balanced / money / points) is one line on a phone;
+   tap it to read it all (tap again to shut). A flight that does not balance starts open. The words and colours are the app's own; print shows everything. */
+@media screen and (max-width:560px){
+ #scFlOut>.card>div:nth-child(2):has(>b+div){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:6px 10px !important;margin:4px 0 6px !important;min-height:32px;line-height:20px}
+ #scFlOut>.card>div:nth-child(2):has(>b+div)>div{display:inline !important;margin:0 0 0 6px !important}
+ #scFlOut>.card>div:nth-child(2):has(>b+div)>div>span{margin-right:10px}
+ #scFlOut>.card>div:nth-child(2).sf1-open{white-space:normal}
+ #scFlOut>.card>div:nth-child(2).sf1-open>div{display:flex !important;margin:4px 0 0 !important}
+}
+</style>
+<script id="bbs-sf1">
+(function(){
+ if (window.__bbsSf1) return; window.__bbsSf1 = 1;
+ function box(t){ var b = t && t.closest && t.closest('#scFlOut > .card > div:nth-child(2)'); return b && b.querySelector(':scope > b + div') ? b : null; }
+ document.addEventListener('click', function(e){ if (!matchMedia('(max-width:560px)').matches) return; var b = box(e.target); if (!b) return;
+  var o = b.classList.toggle('sf1-open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+ /* say it is a button for screen readers, once per box the app draws */
+ setInterval(function(){ var o = document.getElementById('scFlOut'); if (!o) return; [].forEach.call(o.querySelectorAll(':scope > .card > div:nth-child(2)'), function(b){ if (b.getAttribute('role') || !box(b)) return; b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); var bad = !/^\s*✓/.test(b.firstElementChild.textContent); if (bad) b.classList.add('sf1-open'); b.setAttribute('aria-expanded', bad ? 'true' : 'false');
+  b.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }); }); }, 700);
+})();
+</script>
