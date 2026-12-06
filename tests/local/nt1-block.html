@@ -1,0 +1,29 @@
+<style id="bbs-nt1-css">
+/* B128 (Dec 6 2026, run 0636): /board Field: the yellow "came with no GHIN handicap" notice is one line (tap to read);
+   Record / Edit minutes: the notes box is 150 px and grows to 320 px while it has the cursor. */
+#app .card>.msg.err[data-nt1]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#app .card>.msg.err[data-nt1="o"]{white-space:normal}
+#app .card.mn1 textarea#mn_notes{height:150px;min-height:0;transition:height .15s}
+#app .card.mn1 textarea#mn_notes:focus{height:320px}
+</style>
+<script id="bbs-nt1">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026). Field tab: marks the long yellow notice in the
+   event card (no GHIN handicap, default 36) so the CSS above makes it one line; tap toggles it. The minutes notes box
+   is CSS only. Adds only. */
+if (window.__bbsNt1) return; window.__bbsNt1 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  if (typeof S === 'undefined' || S.cur !== 'field') return;
+  [].forEach.call(document.querySelectorAll('#app .card > .msg.err'), function(m){
+    if (m.hasAttribute('data-nt1') || (m.textContent || '').length < 70 || m.querySelector('a,button,input,select')) return;
+    m.setAttribute('data-nt1', '1'); m.setAttribute('role', 'button'); m.setAttribute('tabindex', '0'); m.title = 'Tap to read';
+    var t = function(){ m.setAttribute('data-nt1', m.getAttribute('data-nt1') === 'o' ? '1' : 'o'); };
+    m.addEventListener('click', t); m.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); setTimeout(deco, 700); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
