@@ -1,0 +1,31 @@
+<style id="bbs-sk4-css">
+/* B128 (Dec 6 2026, run 1036): /board Skins tab: the skins facts card under the Event drop-down ("Gross and net skins ·
+   $10 a game · …" and "9 in the skins · 7 full cards in") is one line; tap to read it all. */
+#app>.card.bbs-evinfo[data-sk4]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding-top:12px;padding-bottom:12px}
+#app>.card.bbs-evinfo[data-sk4]>div{display:inline}
+#app>.card.bbs-evinfo[data-sk4]>div::before{content:' · '}
+#app>.card.bbs-evinfo[data-sk4="o"]{white-space:normal}
+#app>.card.bbs-evinfo[data-sk4="o"]>div{display:block}
+#app>.card.bbs-evinfo[data-sk4="o"]>div::before{content:none}
+@media print{#app>.card.bbs-evinfo[data-sk4]{white-space:normal}}
+</style>
+<script id="bbs-sk4">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1036). Skins tab only: marks the facts card
+   (.bbs-evinfo straight under #app, no buttons or fields in it) so the CSS above makes it one line; tap or Enter opens
+   and shuts it. Adds only. */
+if (window.__bbsSk4) return; window.__bbsSk4 = 1;
+var busy = false, open = false;
+function deco(){ busy = false; try {
+  if (typeof S === 'undefined' || !S || S.cur !== 'skins') return;
+  var c = document.querySelector('#app > .card.bbs-evinfo'); if (!c || c.hasAttribute('data-sk4')) return;
+  if ((c.textContent || '').trim().length < 50 || c.querySelector('a,button,input,select,textarea')) return;
+  c.setAttribute('data-sk4', open ? 'o' : '1'); c.setAttribute('role', 'button'); c.setAttribute('tabindex', '0'); c.title = 'Tap to read';
+  var t = function(){ open = c.getAttribute('data-sk4') !== 'o'; c.setAttribute('data-sk4', open ? 'o' : '1'); };
+  c.addEventListener('click', t); c.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 0); setTimeout(deco, 700); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
