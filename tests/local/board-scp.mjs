@@ -23,6 +23,14 @@ for (const w of [390, 1280]) {
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w + ' no sideways scroll');
   ok(!errs.length, w + ' no script errors ' + errs.join(' | '));
   console.log('     screens ' + (await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toFixed(2));
+  // Preview results: each flight a bar, one open (the one that does not balance first)
+  await page.evaluate(() => preview()); await page.waitForTimeout(1500);
+  const pv = await page.evaluate(() => { const c = [...document.querySelectorAll('#pv > .card.scp1-pv')]; return { n: c.length, on: c.filter(x => x.classList.contains('scp1-on')).map(x => x.querySelector('.scp1-h').textContent.trim()), tables: c.map(x => x.querySelector('table').offsetParent !== null) }; });
+  ok(pv.n >= 2 && pv.on.length === 1 && /short|not|do not/.test(pv.on[0]) && pv.tables.filter(Boolean).length === 1, w + ' preview: ' + pv.n + ' flight bars, open: ' + pv.on.join(''));
+  await page.click('#pv > .card.scp1-pv .scp1-h >> nth=0'); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => { const c = [...document.querySelectorAll('#pv > .card.scp1-pv')]; return c[0].classList.contains('scp1-on') && c.filter(x => x.classList.contains('scp1-on')).length === 1; }), w + ' tapping Flight 1 opens it and shuts the other');
+  ok(await page.evaluate(() => !!document.querySelector('#pv button[onclick="publishNow()"]') && document.querySelector('#pv button[onclick="publishNow()"]').offsetParent !== null), w + ' Publish results still in view');
+  console.log('     preview screens ' + (await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toFixed(2));
   await browser.close();
 }
 console.log(bad ? 'FAIL ' + bad : 'all ok'); process.exit(bad ? 1 : 0);
