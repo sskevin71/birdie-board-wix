@@ -124,7 +124,7 @@ export function rankWithTies(units, kind, tieRule, strokeIndex) {
         let m = k;
         while (m + 1 < seqs.length && compareSeq(seqs[m + 1].seq, seqs[k].seq) === 0) m++;
         const sub = seqs.slice(k, m + 1).map(x => x.u);
-        groups.push({ start: p, end: p + sub.length - 1, units: sub, playoff: true });
+        groups.push({ start: p, end: p + sub.length - 1, units: sub, playoff: sub.length < tied.length }); // identical cards (or no hole scores): not a playoff
         p += sub.length;
         k = m + 1;
       }
@@ -155,6 +155,7 @@ function shareOf(table, start, end, count) {
  */
 function placeTrack(units, cfg, strokeIndex) {
   const placed = new Map();
+  const unbroken = [];
   const taken = { Gross: new Set(), Net: new Set() };
   const limit = { Gross: cfg.grossPlaces, Net: cfg.netPlaces };
   const score = (u, kind) => (kind === 'Gross' ? u.gross : u.net);
@@ -186,9 +187,13 @@ function placeTrack(units, cfg, strokeIndex) {
     }
     const n = members.length;
     for (let p = k; p < k + n; p++) taken[kind].add(p);
+    // P4 item 14 (Dec 2026): a tie the playoff should break but cannot (no hole-by-hole scores, or identical cards) is noted for the board
+    const wanted = n > 1 && cfg.tieRule === 'playoff' && k <= (cfg.playoffPlaces || 1);
+    const noHoles = wanted && (!strokeIndex || !strokeIndex.length || members.some(u => !Array.isArray(u.holes) || u.holes.filter(x => x != null && x !== '').length < (strokeIndex ? strokeIndex.length : 18)));
+    if (wanted) unbroken.push({ kind, place: k, names: members.map(u => u.name || u.id), reason: noHoles ? 'no-holes' : 'same-card' });
     for (const u of members) placed.set(u.id, { kind, start: k, end: k + n - 1, tiedCount: n, playoff: !!g.playoff });
   }
-  return { placed };
+  return { placed, unbroken };
 }
 
 /**
@@ -219,9 +224,13 @@ export function computeFlightResults(units, cfg) {
   // Track A (everyone incl. guests) decides places and money; Track B (no guests) decides points.
   const exclusionPlaces = Math.max(gpp, gmp);
   const moneyPlaces = { Gross: prize.gross.length ? gmp : 0, Net: prize.net.length ? nmp : 0 };
-  const trackA = placeTrack(scored, { tieRule, grossPlaces: exclusionPlaces, netPlaces: Math.max(npp, nmp), moneyPlaces, playoffPlaces: cfg.playoffPlaces }, si);
+  // P4 item 14 (Sterling MGA board, Dec 3 2026): money and points can play off a different number of places
+  // (money: 1st and 2nd; POY points: 1st to 4th). Without them both use playoffPlaces (default 1st only).
+  const moneyPO = cfg.moneyPlayoffPlaces ?? cfg.playoffPlaces;
+  const pointsPO = cfg.pointsPlayoffPlaces ?? cfg.playoffPlaces;
+  const trackA = placeTrack(scored, { tieRule, grossPlaces: exclusionPlaces, netPlaces: Math.max(npp, nmp), moneyPlaces, playoffPlaces: moneyPO }, si);
   const nonGuests = scored.filter(u => !isGuestUnit(u));
-  const trackB = placeTrack(nonGuests, { tieRule, grossPlaces: exclusionPlaces, netPlaces: Math.max(npp, nmp), moneyPlaces, playoffPlaces: cfg.playoffPlaces }, si);
+  const trackB = placeTrack(nonGuests, { tieRule, grossPlaces: exclusionPlaces, netPlaces: Math.max(npp, nmp), moneyPlaces, playoffPlaces: pointsPO }, si);
 
   const rows = [];
   for (const u of units) {
@@ -259,6 +268,10 @@ export function computeFlightResults(units, cfg) {
         tied: place ? place.tiedCount > 1 : false,
         decidedByPlayoff: place ? place.playoff : false,
         placeText,
+        pointsPlaceKind: b ? b.kind : null,
+        pointsPlace: b ? b.start : null,
+        pointsTied: b ? b.tiedCount > 1 : false,
+        pointsByPlayoff: b ? b.playoff : false,
         finishPoints: round2(fin),
         participationPoints: participation,
         points: round2(fin + participation),
@@ -273,8 +286,39 @@ export function computeFlightResults(units, cfg) {
     flightSize,
     places: { grossPoints: gpp, netPoints: npp, grossMoney: gmp, netMoney: nmp },
     rows,
+    notes: playoffNotes(trackA.unbroken, trackB.unbroken, rows),
     balance: balanceCheck(units, rows, { table, gpp, npp, prize, gmp, nmp, cfg, nonGuests, scored, members, exclusionPlaces }),
   };
+}
+
+/** One line per tie the scorecard playoff should have broken but could not, and one per tie it did break. */
+function playoffNotes(moneyTies, pointsTies, rows) {
+  const out = [];
+  const seen = new Set();
+  const say = (t, what) => {
+    const key = `${t.kind}|${t.place}|${t.names.join('/')}`;
+    if (seen.has(key)) return; seen.add(key);
+    const why = t.reason === 'no-holes' ? 'no hole-by-hole scores to play off' : 'the cards are the same hole by hole';
+    out.push(`Tie for ${ordinal(t.place)} ${t.kind} (${what}): ${t.names.join(', ')} — not played off, ${why}. They tie and split.`);
+  };
+  moneyTies.forEach(t => say(t, 'money'));
+  pointsTies.forEach(t => say(t, 'points'));
+  const po = rows.filter(r => r.decidedByPlayoff || r.pointsByPlayoff);
+  if (po.length) out.push(`Decided by scorecard playoff (hardest handicap hole first): ${[...new Set(po.map(r => r.unitName || r.name))].join(', ')}.`);
+  return out;
+}
+
+/** Sterling MGA board policy of Dec 3 2026 (P4 item 14): scorecard playoff for 1st and 2nd money, gross and net, per flight;
+ * POY points ties for 1st to 4th by scorecard playoff. For Sterling MGA events from Dec 4 2026 on, unless the event or club says otherwise. */
+export const STERLING_PLAYOFF_FROM = '2026-12-04';
+export function playoffPlacesFor(orgId, eventDate, details = {}, settings = {}) {
+  const n = v => (v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v));
+  const d = details || {}, s = settings || {};
+  const policy = /^sterling-mga/.test(String(orgId || '')) && eventDate && new Date(eventDate) >= new Date(STERLING_PLAYOFF_FROM + 'T00:00:00-06:00');
+  const base = n(d.playoffPlaces) ?? n(s.playoffPlaces);
+  const money = n(d.moneyPlayoffPlaces) ?? base ?? (policy ? 2 : 1);
+  const points = n(d.pointsPlayoffPlaces) ?? n(s.pointsPlayoffPlaces) ?? (policy ? 4 : base ?? 1);
+  return { money, points, policy: !!policy };
 }
 
 function balanceCheck(units, rows, ctx) {

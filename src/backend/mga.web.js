@@ -20,7 +20,7 @@ async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true };
 import { buildSheet } from 'backend/tournamentSheet';
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign } from 'backend/messageCenter';
 import { horseRaceStandings } from 'backend/horserace';
-import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize } from 'backend/results';
+import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor } from 'backend/results';
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 
@@ -842,6 +842,7 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
   const scoreBy = new Map(scores.map(s => [s.teamId || s.entryId || s.memberId, s]));
 
   const out = [];
+  const po = playoffPlacesFor(orgId, ev.startDate, ev.details, org.settings);
   const flightNumbers = flights.length ? flights.map(f => f.number) : [...new Set(entries.map(e => e.flightNumber || 1))];
   /* Nov 24 2026: flights come back from the query in no set order; show and print them as Flight 1, 2, 3 … */
   flightNumbers.sort((a, b) => (Number(a) || 0) - (Number(b) || 0));
@@ -867,13 +868,13 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
     const prize = prizeForFlightSize(prizeTable, entrants);
     const res = computeFlightResults(unitList, {
       pointsTable: table, prize, tieRule: fl.tieRule || (org.settings && org.settings.tieRule) || 'playoff', strokeIndex: si,
-      playoffPlaces: Number((ev.details && ev.details.playoffPlaces) || (org.settings && org.settings.playoffPlaces) || 1),
+      moneyPlayoffPlaces: po.money, pointsPlayoffPlaces: po.points, // P4 item 14: board policy Dec 3 2026 (backend/results playoffPlacesFor)
       participation: ev.participationPoints != null ? ev.participationPoints : 2, countsForPOY: ev.countsForPOY !== false,
       grossPointsPlaces: fl.grossPointsPlaces || undefined, netPointsPlaces: fl.netPointsPlaces || undefined,
       grossMoneyPlaces: fl.grossMoneyPlaces || 2, netMoneyPlaces: fl.netMoneyPlaces || 2,
       finishPoints: table.some(x => x > 0),
     });
-    out.push({ flight: fnum, size: res.flightSize, places: res.places, balance: res.balance, rows: res.rows });
+    out.push({ flight: fnum, size: res.flightSize, places: res.places, balance: res.balance, rows: res.rows, notes: res.notes || [] });
   }
 
   if (!preview) {
@@ -885,7 +886,7 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
     for (const f of out) for (const r of f.rows) rows.push({
       organizationId: orgId, eventId, eventName: ev.title, eventDate: ev.startDate, season, flightNumber: f.flight,
       unitId: r.unitId, unitName: r.unitName, memberId: r.memberId, playerName: r.name, isGuest: r.isGuest, status: r.status,
-      gross: r.gross, net: r.net, placeKind: r.placeKind, place: r.place, tied: r.tied, placeText: r.placeText, playoff: r.decidedByPlayoff,
+      gross: r.gross, net: r.net, placeKind: r.placeKind, place: r.place, tied: r.tied, placeText: r.placeText, playoff: r.decidedByPlayoff, pointsPlayoff: r.pointsByPlayoff,
       finishPoints: r.finishPoints, participationPoints: r.participationPoints, points: r.points, prize: r.money,
     });
     for (let i = 0; i < rows.length; i += 900) await wixData.bulkInsert('Results', rows.slice(i, i + 900), SA);
@@ -896,7 +897,7 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
       await wixData.insert('NoShowLog', { organizationId: orgId, memberId: e.memberId, eventId, date: ev.startDate, kind: 'no-show' }, SA);
     }
   }
-  return { preview, flights: out.map(f => ({ flight: f.flight, size: f.size, places: f.places, balance: f.balance, rows: preview ? f.rows : undefined })) };
+  return { preview, playoff: po, flights: out.map(f => ({ flight: f.flight, size: f.size, places: f.places, balance: f.balance, notes: f.notes, rows: preview ? f.rows : undefined })) };
 });
 
 /** Index values import (CSV rows from the Pro Shop): [{ghin, index}] as of the Tuesday before an event. */
