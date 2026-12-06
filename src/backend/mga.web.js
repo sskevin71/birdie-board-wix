@@ -10,6 +10,7 @@ import { mediaManager as _bbsMedia } from 'wix-media-backend';
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
+import { BIZ_KIND, shownBizDocs, membersBizView, finalMinutesText } from 'backend/bizDocs';
 import { signupConfirmText } from 'backend/messages';
 import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
@@ -2528,11 +2529,19 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
 // "Show to members" on (/board → Treasurer → Budget). The detailed monthly statement stays board-only. Sterling MGA only.
 export const mgaBusiness = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
   await requireMe(orgId);
-  if (orgId !== 'sterling-mga') return { budgets: [] };
+  if (orgId !== 'sterling-mga') return { budgets: [], docs: [] };
   const mb = (kind) => ALL(wixData.query('MoneyBook').eq('organizationId', orgId).eq('kind', kind).descending('_createdDate')).catch(() => []);
-  const [budgets, shows, pnl] = await Promise.all([mb('budget'), mb('budget-show'), mb('pnl')]);
+  const [budgets, shows, pnl, bizRows] = await Promise.all([mb('budget'), mb('budget-show'), mb('pnl'), mb(BIZ_KIND)]);
   const on = shownYears(shows);
-  return { budgets: latestBudgets(budgets).filter(b => on[b.year]).sort((a, b) => b.year - a.year).map(b => memberBudget(b, pnl)) };
+  // Sterling queue S-004: documents the board switched "Show to members" on (never the others: they do not leave here).
+  const shown = shownBizDocs(bizRows, orgId), opened = new Map();
+  await Promise.all(shown.map(async r => {
+    if (r.minutesId) { const mr = await wixData.get('Minutes', r.minutesId, SA).catch(() => null); const t = mr && mr.organizationId === orgId ? finalMinutesText(mr.notes) : ''; if (t) { opened.set(r._id, { text: t }); return; } }
+    if (r.fileUrl) { try { opened.set(r._id, { url: await _bbsMedia.getDownloadUrl(r.fileUrl, 600, r.fileName || undefined) }); return; } catch (e) { /* fall through to the link */ } }
+    if (r.url) opened.set(r._id, { url: r.url });
+  }));
+  return { budgets: latestBudgets(budgets).filter(b => on[b.year]).sort((a, b) => b.year - a.year).map(b => memberBudget(b, pnl)),
+    docs: membersBizView(shown, r => opened.get(r._id) || null) };
 });
 
 // ---- P1 item 9 (Sterling MGA board plan, Dec 5 2026): test sign-up messages with sample members (board only) ----

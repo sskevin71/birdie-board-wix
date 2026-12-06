@@ -17,6 +17,7 @@ import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/
 import { parseFieldText, matchRows } from 'backend/fieldImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
 import { shownYears } from 'backend/budgetView';
+import { BIZ_KIND, BIZ_SECTIONS, bizArea, bizSection, cleanBizDoc, finalMinutesText } from 'backend/bizDocs';
 import { normDrives } from 'backend/drives';
 import { ctpFromText, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
@@ -49,7 +50,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck',
+    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
@@ -4086,6 +4087,87 @@ export const boardBudgetShow = webMethod(Permissions.SiteMember, async (year, on
     await wixData.insert('MoneyBook', { organizationId: ORG, kind: 'budget-show', year, on: !!on, by: g.name, at: new Date() }, SA);
     if (g.own) await ownerAudit('Treasurer: budget ' + (on ? 'shown to' : 'hidden from') + ' members', ORG, String(year), '');
     return { ok: true, year, show: !!on };
+});
+
+// ---- Sterling queue S-004 (Dec 5 2026): MGA Business documents (statements, agendas, minutes, other papers) ----
+// MoneyBook rows of kind 'bizdoc'. Statements are filed by the money area, the rest by the minutes area (boardAreas, as
+// for the Treasurer and Minutes pages). Every document starts hidden from members; "Show to members" switches it.
+// Take down hides it for good from both lists; nothing is deleted. Members read it through mgaBusiness (mga.web.js).
+async function _bizGate(section) {
+    const m = await admin(); _vaNoWrite(m);
+    const area = bizArea(section);
+    if (!canDo(m, area)) throw new Error(`🔒 ${m.boardTitle || 'Your board role'} can't change ${AREA_LABEL[area] || 'this'}. Kurt can change what each officer handles on the Board & roles page.`);
+    return { m, name: `${m.firstName || ''} ${m.lastName || ''}`.trim(), own: _OWN_ROWS.has(m) };
+}
+async function _bizUrl(r) {
+    if (!r.fileUrl) return r.url || '';
+    try { return await mediaManager.getDownloadUrl(r.fileUrl, 600, r.fileName || undefined); } catch (e) { return r.url || ''; }
+}
+const _bizOut = async r => ({ _id: r._id, section: bizSection(r.section), title: r.title, date: r.date, year: r.year, note: r.note || '', fileName: r.fileName || '', hasFile: !!r.fileUrl, link: r.fileUrl ? '' : (r.url || ''), open: await _bizUrl(r), minutesId: r.minutesId || '', show: r.show === true, by: r.by || '', at: r.at || null, showBy: r.showBy || '', showAt: r.showAt || null });
+async function _bizRow(id) {
+    const r = await wixData.get('MoneyBook', String(id || ''), SA).catch(() => null);
+    if (!r || r.kind !== BIZ_KIND || r.organizationId !== ORG || r.removed) throw new Error('That document is not there any more.');
+    return r;
+}
+/** The board's MGA Business list (read only, any board officer). */
+export const boardBizDocs = webMethod(Permissions.SiteMember, async () => {
+    const m = await admin('boardBizDocs');
+    const [rows, minutes, shows] = await Promise.all([
+        ALL(wixData.query('MoneyBook').eq('organizationId', ORG).eq('kind', BIZ_KIND).descending('date')).catch(() => []),
+        ALL(wixData.query('Minutes').eq('organizationId', ORG).descending('meetingDate')).catch(() => []),
+        ALL(wixData.query('MoneyBook').eq('organizationId', ORG).eq('kind', 'budget-show').descending('_createdDate')).catch(() => [])
+    ]);
+    const docs = await Promise.all(rows.filter(r => !r.removed).map(_bizOut));
+    const meetings = minutes.filter(x => finalMinutesText(x.notes)).slice(0, 40).map(x => ({ _id: x._id, title: x.title || 'Board meeting', date: x.meetingDate ? new Date(x.meetingDate).toISOString().slice(0, 10) : '' }));
+    const on = shownYears(shows);
+    return { sections: BIZ_SECTIONS.map(s => ({ key: s.key, label: s.label, canEdit: !_VA_ROWS.has(m) && canDo(m, s.area) })), docs, meetings, budgetsShown: Object.keys(on).filter(y => on[y]).map(Number).sort((a, b) => b - a) };
+});
+/** Upload one document file (PDF, Word, Excel, CSV, text or a picture), up to 12 MB. Returns { fileUrl, name } for boardBizDocSave. */
+export const boardBizFile = webMethod(Permissions.SiteMember, async (section, name, mime, base64) => {
+    await _bizGate(section);
+    mime = String(mime || '');
+    if (!/^(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet)|application\/vnd\.ms-excel|text\/(plain|csv)|image\/(jpeg|png|webp|gif))$/.test(mime)) throw new Error('Use a PDF, Word, Excel, CSV or text file, or a picture.');
+    const buf = Buffer.from(String(base64 || ''), 'base64');
+    if (!buf.length) throw new Error('That file is empty.');
+    if (buf.length > 12e6) throw new Error('That file is over 12 MB. Paste a link to it instead.');
+    const clean = String(name || 'file').replace(/[^\w.-]+/g, '-');
+    const up = await mediaManager.upload('/MGA business', buf, clean, { mediaOptions: { mimeType: mime, mediaType: /^image\//.test(mime) ? 'image' : 'document' }, metadataOptions: { isPrivate: false, isVisitorUpload: false } });
+    return { fileUrl: up.fileUrl, name: String(name || clean).slice(0, 160) };
+});
+/** File a new document or change one (d._id). It starts hidden from members. */
+export const boardBizDocSave = webMethod(Permissions.SiteMember, async (d) => {
+    d = d || {};
+    const c = cleanBizDoc(d);
+    const g = await _bizGate(c.section);
+    if (c.minutesId) { const mr = await wixData.get('Minutes', c.minutesId, SA).catch(() => null); if (!mr || mr.organizationId !== ORG || !finalMinutesText(mr.notes)) throw new Error('That meeting has no final minutes yet (build them on its Minutes page first).'); }
+    let row;
+    if (d._id) {
+        const r = await _bizRow(d._id);
+        if (bizArea(r.section) !== bizArea(c.section)) await _bizGate(r.section);
+        Object.assign(r, c, { editedBy: g.name, editedAt: new Date() });
+        row = await wixData.update('MoneyBook', r, SA);
+    } else row = await wixData.insert('MoneyBook', Object.assign({ organizationId: ORG, kind: BIZ_KIND, show: false, removed: false, by: g.name, at: new Date() }, c), SA);
+    if (g.own) await ownerAudit('MGA Business: document ' + (d._id ? 'changed' : 'filed'), ORG, c.title, '');
+    return { ok: true, doc: await _bizOut(row) };
+});
+/** "Show to members" on or off for one document. */
+export const boardBizDocShow = webMethod(Permissions.SiteMember, async (id, on) => {
+    const r = await _bizRow(id);
+    const g = await _bizGate(r.section);
+    r.show = !!on; r.showBy = g.name; r.showAt = new Date();
+    r.log = [].concat(r.log || []).slice(-40).concat([{ show: !!on, by: g.name, at: new Date() }]);
+    const row = await wixData.update('MoneyBook', r, SA);
+    if (g.own) await ownerAudit('MGA Business: document ' + (on ? 'shown to' : 'hidden from') + ' members', ORG, r.title, '');
+    return { ok: true, doc: await _bizOut(row) };
+});
+/** Take a document down: hidden from members and from this list. The row and the file are kept. */
+export const boardBizDocTakeDown = webMethod(Permissions.SiteMember, async (id) => {
+    const r = await _bizRow(id);
+    const g = await _bizGate(r.section);
+    r.removed = true; r.show = false; r.removedBy = g.name; r.removedAt = new Date();
+    await wixData.update('MoneyBook', r, SA);
+    if (g.own) await ownerAudit('MGA Business: document taken down', ORG, r.title, '');
+    return { ok: true };
 });
 
 // ---- Last year's same event beside each draft (Kevin, Dec 3 2026: the board fills in the blanks of the 2027 drafts) ----

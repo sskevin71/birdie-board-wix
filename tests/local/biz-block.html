@@ -10,6 +10,11 @@
 #app .bz-t td small{display:block;color:#5a6470;font-size:14px}
 #app .bz-in details{margin-top:10px}
 #app .bz-in summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+#app .bz-y{font-weight:800;margin:10px 0 2px;color:#0B1F33}
+#app .bz-d{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #e3ddcf;font-size:16px}
+#app .bz-d small{display:block;color:#5a6470;font-size:14px}
+#app .bz-d a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border:2px solid #0B1F33;border-radius:8px;color:#0B1F33;font-weight:700;text-decoration:none;white-space:nowrap}
+#app .bz-min pre{white-space:pre-wrap;font:inherit;font-size:15px;background:#fff;border:1px solid #e3ddcf;border-radius:8px;padding:8px;max-height:50vh;overflow:auto}
 </style>
 <script id="bbs-biz">
 (function(){
@@ -56,17 +61,32 @@ function yearHtml(b){
   }
   return h + '</div>';
 }
+/* Sterling queue S-004: documents the board switched on (statements, agendas, minutes, other), one bar a section */
+var dOpen = null;
+function day(s){ try { var a = String(s).split('-'); return new Date(Date.UTC(+a[0], +a[1] - 1, +a[2], 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch(x){ return s; } }
+function docHtml(d){
+  if (d.text) return '<details class="bz-min bz-d" style="display:block"><summary>' + E(d.title) + ' <small>' + E(day(d.date)) + ' · final minutes</small></summary><pre>' + E(d.text) + '</pre></details>';
+  return '<div class="bz-d"><span>' + E(d.title) + '<small>' + E(day(d.date)) + (d.note ? ' · ' + E(d.note) : '') + '</small></span><a href="' + E(d.url) + '" target="_blank" rel="noopener">Open</a></div>';
+}
+function secHtml(s){
+  var on = dOpen === s.key;
+  return '<div class="bz-card"><button type="button" class="bz-bar bb-noic" data-bzs="' + E(s.key) + '" aria-expanded="' + on + '"><span>' + ({ statement: '🧾 ', agenda: '📋 ', minutes: '📝 ' }[s.key] || '📄 ') + E(s.label) + ' (' + s.count + ')</span><span aria-hidden="true">' + (on ? '▴' : '▾') + '</span></button>'
+    + (on ? '<div class="bz-in">' + s.years.map(function(y){ return '<div class="bz-y">' + y.year + '</div>' + y.docs.map(docHtml).join(''); }).join('') + '</div>' : '') + '</div>';
+}
 var data = null;
 function draw(){
   var app = document.getElementById('app'); if (!app) return;
-  var list = (data && data.budgets) || [];
+  var list = (data && data.budgets) || [], docs = (data && data.docs) || [];
   if (open == null && list.length) open = list[0].year;
-  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>MGA Business</h2><p class="muted">What the board shares with members about the MGA\'s money. Questions go to the board through Message the board.</p>'
-    + (list.length ? list.map(yearHtml).join('') : '<div class="card"><p>The board has not shared a budget here yet.</p></div>')
+  if (open == null && !list.length && dOpen == null && docs.length) dOpen = docs[0].key;
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>MGA Business</h2><p class="muted">What the board shares with members: the budget, statements, agendas and minutes. Questions go to the board through Message the board.</p>'
+    + list.map(yearHtml).join('') + docs.map(secHtml).join('')
+    + (list.length || docs.length ? '' : '<div class="card"><p>The board has not shared anything here yet.</p></div>')
     + '<div class="row"><button type="button" class="big alt" onclick="go(\'chat\')">💬 Message the board</button></div>';
 }
-if (typeof routes !== 'undefined') routes.shBiz = async function(){ data = await call('mgaBusiness'); open = null; draw(); };
-document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('[data-bz]') : null; if (!t) return; var y = +t.getAttribute('data-bz'); open = open === y ? -1 : y; draw(); });
+if (typeof routes !== 'undefined') routes.shBiz = async function(){ data = await call('mgaBusiness'); open = null; dOpen = null; draw(); };
+document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('[data-bz]') : null; if (!t) return; var y = +t.getAttribute('data-bz'); open = open === y ? -1 : y; if (open === y) dOpen = ''; draw(); });
+document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('[data-bzs]') : null; if (!t) return; var k = t.getAttribute('data-bzs'); dOpen = dOpen === k ? '' : k; if (dOpen === k) open = -1; draw(); });
 tile();
 })();
 </script>

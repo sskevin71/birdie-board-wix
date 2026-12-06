@@ -1,0 +1,107 @@
+<style id="bbs-bizdoc-css">
+/* Sterling queue S-004 (Dec 5 2026): MGA Business documents on /board. */
+#app .bzd-g{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0}
+#app .bzd-g>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:16px;cursor:pointer}
+#app .bzd-g>summary b{font-weight:800;margin-left:auto;padding-left:10px;white-space:nowrap}
+#app .bzd-g>summary>span{flex:1 1 auto}
+#app .bzd-list{max-height:46vh;overflow:auto;padding:0 12px 8px}
+#app .bzd-r{padding:8px 0;border-top:1px solid #eee;font-size:16px}
+#app .bzd-r:first-child{border-top:0}
+#app .bzd-r .bzd-t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#app .bzd-r small{color:#5a6470;font-size:15px}
+#app .bzd-badge{font-size:14px;font-weight:700;border-radius:10px;padding:1px 8px;white-space:nowrap;background:#eee;color:#444}
+#app .bzd-badge.on{background:#e3f3e6;color:#1d5e2b}
+#app .bzd-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+#app .bzd-btns .btn,#app .bzd-btns a.btn{min-height:44px;display:inline-flex;align-items:center}
+#app .bzd-form{border:2px solid #0B1F33;border-radius:12px;background:#F8F6EF;padding:10px 12px;margin:8px 0}
+#app .bzd-form label{display:block;font-weight:700;margin:8px 0 2px}
+#app .bzd-form input,#app .bzd-form select{width:100%;min-height:44px;font-size:16px;box-sizing:border-box}
+#app .bzd-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+<script id="bbs-bizdoc">
+(function(){
+/* Birdie Board Solutions - /board (Sterling queue S-004, Dec 5 2026). MGA Business documents: monthly statements,
+   meeting agendas, meeting minutes and other papers the board files so nothing lives on a memory stick. Each document is
+   a file (PDF, Word, Excel, CSV, text, picture), a link, or (minutes) a meeting whose final minutes are built. Every
+   document starts hidden: "Show to members" puts it under MGA Business on the members' Sterling MGA home; "Take down"
+   hides it for good (nothing is deleted). Statements are filed by the money area, the rest by the minutes area.
+   Budgets are still shown from Treasurer → Budget. Opened from the ☰ menu ("🏛️ MGA Business"), screen go('bizdocs').
+   Backend boardBizDocs (view), boardBizFile, boardBizDocSave, boardBizDocShow, boardBizDocTakeDown. Adds only. */
+if (window.__bbsBizdoc) return; window.__bbsBizdoc = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function day(s){ try { var a = String(s).split('-'); return new Date(Date.UTC(+a[0], +a[1] - 1, +a[2], 12)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch(x){ return s; } }
+var B = { d: null, open: null, form: false, msg: null };
+function say(t, bad){ B.msg = { t: t, bad: !!bad }; var b = document.getElementById('bzdMsg'); if (b) b.innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>'; }
+function canAny(){ return ((B.d && B.d.sections) || []).some(function(s){ return s.canEdit; }); }
+function row(x, can){
+  return '<div class="bzd-r" data-bzd-id="' + E(x._id) + '"><div class="bzd-t"><span><b>' + E(x.title) + '</b><br><small>' + E(day(x.date)) + (x.fileName ? ' · ' + E(x.fileName) : x.minutesId ? ' · final minutes' : x.link ? ' · link' : '') + (x.note ? ' · ' + E(x.note) : '') + '</small></span>'
+    + '<span class="bzd-badge' + (x.show ? ' on' : '') + '">' + (x.show ? 'Shown to members' : 'Hidden') + '</span></div>'
+    + '<div class="bzd-btns">' + (x.open ? '<a class="btn alt" href="' + E(x.open) + '" target="_blank" rel="noopener">Open</a>' : '')
+    + (can ? '<button type="button" class="btn' + (x.show ? ' alt' : '') + '" data-bzd-show="' + (x.show ? 0 : 1) + '">' + (x.show ? 'Hide from members' : 'Show to members') + '</button><button type="button" class="btn alt" data-bzd-down="1">Take down</button>' : '') + '</div></div>';
+}
+function form(){
+  var secs = B.d.sections.filter(function(s){ return s.canEdit; }), today = new Date().toISOString().slice(0, 10);
+  return '<div class="bzd-form" id="bzdForm"><b>File a document</b><p class="muted">It starts hidden from members.</p>'
+    + '<div class="bzd-two"><div><label for="bzdSec">Section</label><select id="bzdSec">' + secs.map(function(s){ return '<option value="' + s.key + '">' + E(s.label) + '</option>'; }).join('') + '</select></div>'
+    + '<div><label for="bzdDate">Date</label><input id="bzdDate" type="date" value="' + today + '"></div></div>'
+    + '<label for="bzdTitle">Title</label><input id="bzdTitle" maxlength="140" placeholder="e.g. November 2026 statement">'
+    + '<label for="bzdFile">File (PDF, Word, Excel, CSV, text or a picture; up to 12 MB)</label><input id="bzdFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,image/*">'
+    + '<label for="bzdUrl">or a link (https://…)</label><input id="bzdUrl" type="url" inputmode="url" placeholder="https://">'
+    + '<div id="bzdMeetWrap"' + (secs.length && secs[0].key === 'minutes' ? '' : ' hidden') + '><label for="bzdMeet">or a meeting\'s final minutes</label><select id="bzdMeet"><option value="">Pick a meeting</option>' + (B.d.meetings || []).map(function(m){ return '<option value="' + E(m._id) + '">' + E(m.title) + (m.date ? ' · ' + E(day(m.date)) : '') + '</option>'; }).join('') + '</select></div>'
+    + '<label for="bzdNote">Note (optional)</label><input id="bzdNote" maxlength="300">'
+    + '<div class="bzd-btns"><button type="button" class="btn" id="bzdSave">Save document</button><button type="button" class="btn alt" id="bzdCancel">Cancel</button></div></div>';
+}
+function draw(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'bizdocs' || !B.d) return;
+  var d = B.d;
+  app.innerHTML = '<h2>MGA Business</h2><p class="muted">What members can read under MGA Business on the MGA home. Each document starts hidden: tap Show to members when it is ready.</p><div id="bzdMsg">' + (B.msg ? '<div class="msg ' + (B.msg.bad ? 'err' : 'ok') + '">' + E(B.msg.t) + '</div>' : '') + '</div>'
+    + '<p class="muted">📊 Budgets shown to members: ' + (d.budgetsShown.length ? d.budgetsShown.join(', ') : 'none') + ' (Treasurer → Budget).</p>'
+    + (B.form ? form() : (canAny() ? '<div class="bzd-btns"><button type="button" class="btn" id="bzdNew">➕ File a document</button></div>' : ''))
+    + d.sections.map(function(s){ var L = d.docs.filter(function(x){ return x.section === s.key; }), shown = L.filter(function(x){ return x.show; }).length;
+      return '<details class="bzd-g" data-bzd="' + s.key + '"' + (B.open === s.key ? ' open' : '') + '><summary><span>' + E(s.label) + '</span><b>' + L.length + (L.length ? ' · ' + shown + ' shown' : '') + '</b></summary><div class="bzd-list">'
+        + (L.length ? L.map(function(x){ return row(x, s.canEdit); }).join('') : '<p class="muted">None filed yet.</p>') + '</div></details>'; }).join('');
+}
+R.bizdocs = async function(){ B.d = await call('boardBizDocs'); if (S.cur !== 'bizdocs') return; draw(); };
+function load(){ return call('boardBizDocs').then(function(d){ B.d = d; draw(); }); }
+function fileB64(f){ return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ ok(String(r.result).split(',')[1] || ''); }; r.onerror = function(){ no(new Error('Could not read that file.')); }; r.readAsDataURL(f); }); }
+document.addEventListener('toggle', function(e){ var t = e.target; if (!t || !t.classList || !t.classList.contains('bzd-g')) return; if (t.open) { B.open = t.getAttribute('data-bzd'); document.querySelectorAll('#app details.bzd-g[open]').forEach(function(o){ if (o !== t) o.open = false; }); } else if (B.open === t.getAttribute('data-bzd')) B.open = null; }, true);
+document.addEventListener('change', function(e){ if (typeof S === 'undefined' || S.cur !== 'bizdocs' || !e.target || e.target.id !== 'bzdSec') return; var w = document.getElementById('bzdMeetWrap'); if (w) w.hidden = e.target.value !== 'minutes'; });
+document.addEventListener('click', async function(e){
+  if (typeof S === 'undefined' || S.cur !== 'bizdocs') return;
+  var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.id === 'bzdNew') { B.form = true; B.msg = null; draw(); var i = document.getElementById('bzdTitle'); if (i) i.focus(); return; }
+  if (t.id === 'bzdCancel') { B.form = false; draw(); return; }
+  if (t.id === 'bzdSave') {
+    var v = function(id){ var x = document.getElementById(id); return x ? x.value : ''; }, fi = document.getElementById('bzdFile'), f = fi && fi.files && fi.files[0];
+    var doc = { section: v('bzdSec'), title: v('bzdTitle').trim(), date: v('bzdDate'), url: v('bzdUrl').trim(), minutesId: v('bzdSec') === 'minutes' ? v('bzdMeet') : '', note: v('bzdNote').trim() };
+    if (!doc.title) { say('Give the document a title.', true); return; }
+    if (!f && !doc.url && !doc.minutesId) { say(doc.section === 'minutes' ? 'Choose a file, paste a link or pick a meeting.' : 'Choose a file or paste a link.', true); return; }
+    t.disabled = true; say(f ? 'Uploading ' + f.name + '…' : 'Saving…');
+    try {
+      if (f) { if (f.size > 12e6) throw new Error('That file is over 12 MB. Paste a link to it instead.'); var up = await call('boardBizFile', doc.section, f.name, f.type || '', await fileB64(f)); doc.fileUrl = up.fileUrl; doc.fileName = up.name; doc.url = ''; }
+      var r = await call('boardBizDocSave', doc);
+      B.form = false; B.open = r.doc.section; B.msg = { t: 'Filed "' + r.doc.title + '". It is hidden from members until you tap Show to members.', bad: false }; await load();
+    } catch(x){ t.disabled = false; say(String(x.message || x), true); }
+    return;
+  }
+  var rw = t.closest('[data-bzd-id]'); if (!rw) return; var id = rw.getAttribute('data-bzd-id');
+  if (t.hasAttribute('data-bzd-show')) {
+    var on = t.getAttribute('data-bzd-show') === '1'; t.disabled = true;
+    try { var s = await call('boardBizDocShow', id, on); B.msg = { t: '"' + s.doc.title + '" is ' + (on ? 'now shown to members under MGA Business.' : 'hidden from members.'), bad: false }; await load(); }
+    catch(x){ t.disabled = false; say(String(x.message || x), true); }
+    return;
+  }
+  if (t.hasAttribute('data-bzd-down')) {
+    if (!confirm('Take this document down? Members will no longer see it and it leaves this list. The file is kept.')) return;
+    t.disabled = true;
+    try { await call('boardBizDocTakeDown', id); B.msg = { t: 'Taken down.', bad: false }; await load(); }
+    catch(x){ t.disabled = false; say(String(x.message || x), true); }
+  }
+});
+/* In the ☰ menu (bbs-clubhead): Sterling only, no screen gets taller. */
+setInterval(function(){ try { var m = document.getElementById('chMenu'); if (!m || m.querySelector('[data-bzd-m]')) return;
+  var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = 'bb-noic'; b.setAttribute('data-bzd-m', '1'); b.textContent = '🏛️ MGA Business'; m.appendChild(b); } catch(x){} }, 600);
+document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('[data-bzd-m]') : null; if (!t) return; e.preventDefault();
+  var m = document.getElementById('chMenu'), mb = document.getElementById('chMenuBtn'); if (m) m.hidden = true; if (mb) mb.setAttribute('aria-expanded', 'false'); document.body.classList.remove('ch-menu'); B.msg = null; B.form = false; go('bizdocs'); });
+})();
+</script>
