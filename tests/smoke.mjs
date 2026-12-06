@@ -16,19 +16,20 @@ const PAGES = [
   ['/dashboard', ['My Event Center']],
   ['/board', ['MGA Board', 'Board only']],
   ['/scorecards', []],
+  ['/scorecards?event=2027-hfd-golf-classic', ['Powered by Birdie Board Solutions']], // SBS-001: the HFD live board carries Sheldra's logo and the small credit at the foot
   // client pages (HTML from src/public/*App.js through the embed loader)
   ['/cox-classic', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
   ['/willett-2man', []],
   ['/le-triomphe-club', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
   ['/barnett-classic', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
-  ['/signature-brand-strategies', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
+  ['/signature-brand-strategies', ['Powered by Birdie Board Solutions']], // SBS-001 (Dec 6 2026): the page code sends SBS's brand (logo at the top, this credit at the foot); proves the page-code handshake finished
   ['/ryder-cup', []],
   ['/santas-revenge', []],
   ['/member-guest', []],
   ['/golf-trip', []],
   ['/group-game-day', []],
   ['/bill-henrys-rack', []],
-  ['/hfd-golf-classic', []],
+  ['/hfd-golf-classic', ['Powered by Birdie Board Solutions']], // SBS-001: SBS logo at the top, credit at the foot
   ['/my-subscription', []],
   // marketing and info pages
   ['/how-it-works', [], NOAPP],
@@ -49,11 +50,11 @@ const BLOCKS = {
   '/members?club=sterling-mga': ['bbs-clubland', 'bbs-lhelp'], // Sterling queue S-002 club link; P3 item 13 Log-in help
   '/dashboard': ['bbs-clients', 'bbs-golive2', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1', 'bbs-drives'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
   '/cox-classic': ['bbs-cc1'], '/barnett-classic': ['bbs-cc1'], '/le-triomphe-club': ['bbs-cc1'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
-  '/signature-brand-strategies': ['bbs-ho1'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
+  '/signature-brand-strategies': ['bbs-ho1', 'bbs-cbrand'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
   '/golf-trip': ['bbs-pe1', 'bbs-pe2'], '/group-game-day': ['bbs-pe1', 'bbs-pe2'], '/willett-2man': ['bbs-pe1', 'bbs-pe2'], '/ryder-cup': ['bbs-pe1', 'bbs-pe2'], '/santas-revenge': ['bbs-pe1', 'bbs-pe2'], '/member-guest': ['bbs-pe1', 'bbs-pe2'], // the six big event apps: one short top with a Tools button (pe1) and compact screens (pe2) (B128, Dec 3 2026)
   '/bill-henrys-rack': ['bbs-rk1'], // Bill Henry's Weekend Rack: compact screens (B128, Dec 3 2026)
-  '/scorecards': ['bbs-sc1', 'bbs-wide-css'], // the scorecards app's compact screens: a bar per tee group, short live board, one player open on Check the scores (B128, Dec 3 2026)
-  '/hfd-golf-classic': ['bbs-ch1'], // the charity event app's compact screens (B128, Dec 3 2026)
+  '/scorecards': ['bbs-sc1', 'bbs-wide-css', 'bbs-cbrand'], '/scorecards?event=2027-hfd-golf-classic': ['bbs-cbrand'], // the scorecards app's compact screens: a bar per tee group, short live board, one player open on Check the scores (B128, Dec 3 2026)
+  '/hfd-golf-classic': ['bbs-ch1', 'bbs-cbrand'], // the charity event app's compact screens (B128, Dec 3 2026)
   '/board': ['bbs-fb', 'bbs-golive', 'bbs-clubhead', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact', 'bbs-evmin', 'bbs-budget', 'bbs-btn1', 'bbs-ly1', 'bbs-va', 'bbs-club1', 'bbs-ev2', 'bbs-ef1', 'bbs-td1', 'bbs-bd1', 'bbs-wdns', 'bbs-adsu', 'bbs-wide-css', 'bbs-gold', 'bbs-sutest', 'bbs-drives', 'bbs-fb2', 'bbs-instr', 'bbs-hcdate', 'bbs-ctp', 'bbs-rchk', 'bbs-h1ci', 'bbs-bizdoc', 'bbs-scp1', 'bbs-fd1', 'bbs-tr2', 'bbs-el1', 'bbs-qa1', 'bbs-nw1', 'bbs-mn1', 'bbs-sk2', 'bbs-sf1', 'bbs-ske', 'bbs-op1', 'bbs-ce1', 'bbs-hc1', 'bbs-rl1', 'bbs-fd2', 'bbs-rc1', 'bbs-bc1', 'bbs-tr3', 'bbs-pv1', 'bbs-qf1', 'bbs-el2', 'bbs-fl2', 'bbs-bc2', 'bbs-nt1', 'bbs-sr1', 'bbs-rc2', 'bbs-rl2', 'bbs-cd2', 'bbs-fd3', 'bbs-skp-css', 'bbs-ef2', 'bbs-sk3', 'bbs-mn2-css', 'bbs-or1-css', 'bbs-fl3-css', 'bbs-scp2-css', 'bbs-sk4'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];

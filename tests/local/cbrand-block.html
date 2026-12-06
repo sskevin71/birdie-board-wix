@@ -1,0 +1,50 @@
+<style id="bbs-cbrand-css">
+/* SBS-001 (Kevin, Dec 6 2026): a client's own logo out front. Shown only after the page code sends {type:'bbs-brand'}. */
+#bbsCB{background:var(--cb-p,#0B1F33);border-bottom:3px solid var(--cb-a,#C9A86A);text-align:center;padding:12px 12px 10px}
+#bbsCB img{display:block;margin:0 auto;height:96px;max-width:80%;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+#bbsCB[hidden]{display:none}
+#bbsCBfoot{text-align:center;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#5b6672;padding:16px 12px 92px;opacity:.9}
+@media (max-width:420px){#bbsCB img{height:80px}}
+</style>
+<script id="bbs-cbrand">
+(function(){
+/* SBS-001 (Kevin, Dec 6 2026): on a client page that has its own brand (Signature Brand Strategies and the HFD Golf Classic),
+   the client's logo sits large at the top in the client's colours, the app's "Birdie Board Solutions" header words give way
+   to the client's name, and a small "Powered by Birdie Board Solutions" line sits at the foot. Nothing changes until the
+   page code sends {type:'bbs-brand', brand:{title, logoUrl, primaryColor, accentColor}}; with no logo nothing changes. */
+if(window.__bbsCB)return;window.__bbsCB=1;
+var B=null;
+function okUrl(u){u=String(u||'').trim();return /^https:\/\/[^\s"'<>()]+$/i.test(u)?u:''}
+function okCol(c){c=String(c||'').trim();return /^#[0-9a-fA-F]{6}$/.test(c)?c:''}
+function txt(el){return String(el&&el.textContent||'').trim()}
+function apply(){
+ if(!B||!document.body)return;
+ try{
+  var root=document.documentElement.style;
+  if(B.p)root.setProperty('--cb-p',B.p);if(B.a)root.setProperty('--cb-a',B.a);
+  var cb=document.getElementById('bbsCB');
+  if(!cb){cb=document.createElement('div');cb.id='bbsCB';cb.setAttribute('role','banner');var im=document.createElement('img');im.alt=B.title+' logo';im.src=B.logo;im.onerror=function(){cb.hidden=true;B.bad=1};cb.appendChild(im);document.body.insertBefore(cb,document.body.firstChild)}
+  else if(cb!==document.body.firstElementChild)document.body.insertBefore(cb,document.body.firstChild);
+  // the client home app shows the logo in its own hero once signed in: no second copy then
+  // (and the scorecards app's event header already shows the same logo when the event carries it)
+  var evl=document.querySelector('.top .bbsEvLogo');
+  cb.hidden=!!B.bad||!!document.querySelector('#hero .hlogo')||!!(evl&&evl.getAttribute('src')===B.logo);
+  var t1=document.querySelector('.top .t1');if(t1&&txt(t1)==='Birdie Board Solutions')t1.style.display='none';
+  var t2=document.getElementById('t2');if(t2&&/^Loading/.test(txt(t2)))t2.textContent=B.title;
+  var bd=document.getElementById('badge');if(bd&&!bd.querySelector('img')&&!B.bad){bd.innerHTML='';var bi=document.createElement('img');bi.alt='';bi.src=B.logo;bd.appendChild(bi)}
+  var br=document.querySelector('.top .brand');if(br&&txt(br)==='Birdie Board Solutions')br.textContent=B.title;
+  var tg=document.querySelector('.top .tag');if(tg&&txt(tg)==='A Higher Game')tg.style.display='none';
+  var tvb=document.querySelector('#bbsTv .tvb');if(tvb&&txt(tvb)==='Birdie Board Solutions')tvb.textContent=B.title;
+  var ft=document.getElementById('bbsCBfoot');
+  if(!ft){ft=document.createElement('div');ft.id='bbsCBfoot';ft.textContent='Powered by Birdie Board Solutions'}
+  if(ft!==document.body.lastElementChild)document.body.appendChild(ft);
+ }catch(e){}
+}
+window.addEventListener('message',function(e){var m=e.data||{};if(m.type!=='bbs-brand')return;var b=m.brand||{};var logo=okUrl(b.logoUrl);
+ if(!logo||B)return;B={title:String(b.title||'').slice(0,120),logo:logo,p:okCol(b.primaryColor),a:okCol(b.accentColor)};
+ try{document.title=B.title}catch(x){}apply()});
+function ask(){if(B)return;try{window.parent.postMessage({type:'bbs-brandq'},'*')}catch(e){}}
+ask();setTimeout(ask,1500);setTimeout(ask,5000);
+setInterval(apply,800);
+})();
+</script>

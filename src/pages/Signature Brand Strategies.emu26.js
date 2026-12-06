@@ -3,15 +3,20 @@
 import { clientHome, clientHomeSave } from 'backend/clients.web';
 import { HOME_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
+import { clubBrand } from 'backend/mga.web';
+import { clientBrandPage } from 'public/clientBrandPage';
 
 const ORG = 'signature-brand-strategies';
 
 $w.onReady(function () {
   const frame = $w('#html1');
+  // SBS-001 (Kevin, Dec 6 2026): Sheldra's logo out front (tab title, link picture, header logo hidden, logo in the app).
+  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG));
   let data = null;
   let loading = null;
   frame.onMessage(async (event) => {
     const m = event.data || {};
+    if (brandMsg(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
     if (m.type === 'bbs-loader') {

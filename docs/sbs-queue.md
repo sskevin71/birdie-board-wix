@@ -16,7 +16,7 @@ How it works
 
 ## Open items
 
-- **SBS-001 · Dec 6 2026, 11:35 AM Central · REQUEST, ordered by Kevin (approved, build it) · URGENT · Status: OPEN**
+- **SBS-001 · Dec 6 2026, 11:35 AM Central · REQUEST, ordered by Kevin (approved, build it) · URGENT · Status: BUILDING (build agent, run 1236 Dec 6)**
   - Who: Kevin Squyres (owner), for Sheldra (Signature Brand Strategies).
   - What he wants: Sheldra's logo out front, the same treatment the Sterling MGA got: the Birdie Board Solutions logos removed or made small so the SBS logo stands out.
   - Today: `clubBrand(orgId)` in src/backend/mga.web.js (line ~158) returns a client's title, logo and two colours, but only answers ids starting `sterling-`. Page code `brandPage()` in src/pages/Members.r4pxi.js hides the site header's Birdie Board Solutions logo picture, sets the tab title and preview picture to the club and shows "Powered by Birdie Board Solutions" small at the foot (blocks `bbs-clubland` on /members, `bbs-clubhead` on /board). The SBS and HFD pages (src/pages/Signature Brand Strategies.emu26.js, src/pages/HFD Golf Classic.qi4gt.js) and the HFD live board (/scorecards, src/pages/Scorecards.h5paf.js) have none of this.

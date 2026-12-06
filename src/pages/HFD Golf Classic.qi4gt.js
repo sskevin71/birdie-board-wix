@@ -5,14 +5,19 @@
 import { charityGet, charitySave, storeSterlingLookup } from 'backend/clients.web';
 import { CHARITY_HTML } from 'public/charityApp';
 import wixLocation from 'wix-location';
+import { clubBrand } from 'backend/mga.web';
+import { clientBrandPage } from 'public/clientBrandPage';
 
 const FNS = { charityGet, charitySave, storeSterlingLookup };
 const clean = (v) => String(v || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60);
 
 $w.onReady(function () {
   const frame = $w('#html1');
+  // SBS-001 (Kevin, Dec 6 2026): the HFD page carries Signature Brand Strategies' logo (HFD is run by SBS and has no logo of its own).
+  const brandMsg = clientBrandPage($w, frame, clubBrand('hfd-golf-classic'));
   frame.onMessage(async (event) => {
     const m = event.data || {};
+    if (brandMsg(m)) return;
     if (m.bb && m.type === 'call') {
       const fn = FNS[m.fn];
       if (!fn) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: 'Unknown action' }); return; }

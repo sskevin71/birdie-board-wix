@@ -26,6 +26,7 @@ import { electionForMember, electionNominate, electionRespond, electionVote } fr
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
+import { brandFor, eventBrandFor } from 'backend/clientBrand';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
 const hcpTxt = x => { if (x === null || x === undefined || x === '') return x; const n = Number(x); return isFinite(n) && n < 0 ? '+' + Math.abs(n) : x; };
@@ -154,14 +155,12 @@ export const rosterLogin = webMethod(Permissions.Anyone, async (lastName, ghin, 
 /* ---------- club landing link (Sterling queue S-002, Kevin Dec 5 2026) ----------
    /members?club=sterling-mga shows the club's own name and logo, signed in or out. Public and read only: it returns
    the club's title, logo address and two colours, nothing else. Only club ids starting "sterling-" are answered. */
-const _clubImg = (u) => { const s = String(u || '').trim(); if (/^https:\/\//i.test(s)) return s; const m = /^wix:image:\/\/v1\/([^/#?]+)/.exec(s); return m ? 'https://static.wixstatic.com/media/' + m[1] : ''; };
-export const clubBrand = webMethod(Permissions.Anyone, async (orgId) => {
-  const id = String(orgId || '').trim().toLowerCase();
-  if (!/^sterling-[a-z0-9-]{1,40}$/.test(id)) return null;
-  const org = await wixData.get('Organizations', id, SA).catch(() => null);
-  if (!org) return null;
-  return { id, title: String(org.title || ''), logoUrl: _clubImg(org.logoUrl) || null, primaryColor: org.primaryColor || null, accentColor: org.accentColor || null };
-});
+// SBS-001 (Kevin, Dec 6 2026): also Signature Brand Strategies and the HFD Golf Classic (run by SBS), when the row has a logo.
+// The rules live in backend/clientBrand.js (test tests/local/client-brand.mjs).
+const _orgGet = (id) => wixData.get('Organizations', id, SA).catch(() => null);
+export const clubBrand = webMethod(Permissions.Anyone, async (orgId) => brandFor(orgId, _orgGet));
+/** The brand of the client that owns an event (the HFD live board on /scorecards). Sterling and other clubs: null. */
+export const eventBrand = webMethod(Permissions.Anyone, async (eventId) => eventBrandFor(eventId, (id) => wixData.get('Events', id, SA).catch(() => null), _orgGet));
 
 export const submitHelp = webMethod(Permissions.Anyone, async (form) => {
   await wixData.insert('HelpRequests', { organizationId: form.orgId || DEFAULT_ORG, title: form.name, email: form.email, phone: form.phone, message: form.message, status: 'new' }, SA);
