@@ -29,7 +29,7 @@ How it works
   - Done when: signed out on a phone, /signature-brand-strategies and /hfd-golf-classic show the SBS logo large at the top with no Birdie Board Solutions logo picture in the header, the tab title says Signature Brand Strategies, and the foot says "Powered by Birdie Board Solutions"; the Sterling pages are unchanged; other clients' pages are unchanged.
   - Test: a tests/local check for clubBrand (SBS and HFD answer, an unknown id and a row with no logo do not, nothing beyond the four fields is returned), then the "Site check" workflow on both pages and the HFD board.
 
-- **SBS-002 · Dec 6 2026 · BROKEN (found in the Dec 3 compact pass) · NORMAL · Status: OPEN**
+- **SBS-002 · Dec 6 2026 · BROKEN (found in the Dec 3 compact pass) · NORMAL · Status: BUILDING (build agent, run 1236 Dec 6)**
   - What is wrong: the Contact box in the SBS home's "Edit my page" panel (src/public/clientApp.js, HOME_HTML) is one line, so a contact saved with a line break loses the break the next time the page is saved.
   - Plan: make Contact a multi-line box (textarea, 3 rows) and show it on the home with its line breaks kept; Save still sends only what changed.
   - Done when: a contact with two lines saves, reloads and saves again with both lines intact.
