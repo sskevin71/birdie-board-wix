@@ -1,0 +1,9 @@
+<style id="bbs-rc1">
+/* B128 (Dec 6 2026): /board Horse race, the hole card: 'Hole' and its box on one line, 'Note (optional)' and its box on one line
+   (the card is 441 -> about 370 px on a phone). Same boxes and ids, so Knock out sends what it did. */
+#app>.card:has(>.qa):has(>b:first-child+input)>b:first-child{display:inline-block;margin:0 10px 0 0;vertical-align:middle}
+#app>.card:has(>.qa):has(>b:first-child+input)>b:first-child+input{display:inline-block;width:96px;max-width:40%;vertical-align:middle;margin:0}
+#app>.card:has(>.qa):has(>b:first-child+input)>label{display:inline-block;margin:0 8px 0 0;vertical-align:middle;white-space:nowrap}
+#app>.card:has(>.qa):has(>b:first-child+input)>label+input{display:inline-block;width:calc(100% - 150px);min-width:120px;vertical-align:middle;margin:6px 0 0;box-sizing:border-box}
+#app>.card:has(>.qa):has(>b:first-child+input)>p.muted{margin:8px 0 4px}
+</style>
