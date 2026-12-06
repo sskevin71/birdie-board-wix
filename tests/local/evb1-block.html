@@ -1,0 +1,8 @@
+<style id="bbs-evb1-css">
+/* B128 (Dec 6 2026, run 1436): /board event facts card (.bbs-evinfo). bbs-v3 makes the card's first bold word 24 px
+   (`.bbs-evinfo b:first-of-type`, meant for the card's own big number, '11 entered'), but :first-of-type also caught the
+   first bold word inside a note, a notice or a bar in the card: 'Not playing' in the Horse race note, '36' in Field's
+   no-GHIN notice, and the 'Posted results sheets & handbook' bar on Scores showed in 24 px green heavy type (that rule is !important, so this one is too). Bold words inside a
+   note, notice or bar now keep the size and colour of the words around them. The card's own big number is unchanged. Display only. */
+#app .bbs-evinfo :is(p,.msg,summary) b{font-size:inherit !important;line-height:inherit;color:inherit !important}
+</style>
