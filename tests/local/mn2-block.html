@@ -1,0 +1,11 @@
+<style id="bbs-mn2-css">
+/* B128 (Dec 6 2026, run 1036): /board Record / Edit minutes (card .mn1). The "Record the meeting" heading is for screen
+   readers only (the Record button says the same); the empty live-words and error lines take no room; the tip under the
+   Record button shows while recording and after (its "Done." text), not before; the label over the notes box is one line
+   and reads in full while the box has the cursor. CSS only; every box and button is the same. */
+#app .card.mn1 #bbsRec>h3{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+#app .card.mn1 #bbsRecLive:empty,#app .card.mn1 #bbsRecErr:empty{display:none}
+#app .card.mn1 #bbsRec:has(#bbsRecTime[style*="none"]) #bbsRecTip:not(:has(b)){display:none}
+#app .card.mn1>label:has(+#mn_notes){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .card.mn1:has(#mn_notes:focus)>label:has(+#mn_notes){white-space:normal}
+</style>
