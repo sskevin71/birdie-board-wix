@@ -1,0 +1,11 @@
+<style id="bbs-wide-css">
+/* Dec 6 2026 (Kevin: "I got a tablet view on my laptop, it's all small. Make it the computer screen."). Measured on the live
+   site: at every laptop width Wix shows its desktop layout and the app box spans the screen, so the narrow 760-820 px
+   phone column was the app's own. From 1000 px wide the event page uses the screen; phones and tablets are unchanged. */
+@media (min-width:1000px){
+.gt-main>*,.sr-main>*,.ig-main>*,.wl-main>*,.rc-main>*,.mg-main>*,.sbt-main>*,.ch-main>*,.rk-main>*{max-width:1180px}
+.pe1-grid{max-width:1180px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+[data-pe2sc]>.pe2-chrow,[data-pe2sc]>select:not(.pe2-rs),[data-pe2sc]>[class*="-acts"]{max-width:1180px!important}
+.brc-body,.bch-feed,.bch-comp-in,.bct-body,.bdn-body,.bcn-body,.bhc-body,.btv-pan>div{max-width:1100px}
+}
+</style>
