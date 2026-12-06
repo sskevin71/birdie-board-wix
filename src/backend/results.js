@@ -57,6 +57,16 @@ export function prizeFromPot(ev, players) {
   return { gross: gOn ? amt.slice() : [], net: nOn ? amt.slice() : [], pot: n * fee, players: n, fee };
 }
 
+/** Dec 6 2026: a team's prize is kept on each of its players' rows ("each": the winnings sheet adds every row), so a
+ *  prize worked out for the team (prizeFromPot) is shared by its players: each gets team amount / team size, rounded up
+ *  to the dollar. A 3-man team that wins $488 gets $163 each. One-man events are unchanged. */
+export function perPlayerPrize(prize, teamSize) {
+  const ts = Math.max(1, Math.floor(Number(teamSize) || 1));
+  if (!prize || ts === 1) return prize;
+  const each = a => Math.ceil(Number(a) / ts - 1e-9);
+  return Object.assign({}, prize, { gross: (prize.gross || []).map(each), net: (prize.net || []).map(each), teamAmounts: { gross: prize.gross, net: prize.net }, teamSize: ts });
+}
+
 /* ---------------- Flights ---------------- */
 
 /**
