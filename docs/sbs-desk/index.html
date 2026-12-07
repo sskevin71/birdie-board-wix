@@ -40,6 +40,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo{flex:none;width:40px;height:40px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 1rem var(--display);overflow:hidden}
 .logo.img{width:auto;padding:0 4px;background:#fdf9f4}
 .logo img{height:100%;width:auto;max-width:96px;object-fit:contain}
+/* DESK-001: the consultancy's full logo out front on a light chip; nothing shown before the brand record loads */
+.logo.wait{background:var(--accent);opacity:.35}
+.logo.full{width:auto;height:44px;max-width:180px;padding:4px 8px;background:#fdf9f4}
+.logo.full img{height:36px;max-width:164px}
+.bar.hasfull .bname b,.bar.hasfull .bname span{display:none}
+@media(min-width:640px){.logo.full{height:52px;max-width:240px}.logo.full img{height:44px;max-width:224px}.bar.hasfull .bname span{display:block}}
+#foot .pw{display:block;font-size:.8125rem;color:var(--muted);margin-bottom:2px}
 .bname{min-width:0}
 .bname b{display:block;font:700 1.08rem/1.15 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bname span{display:block;font-size:.8125rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -390,8 +397,8 @@ body.tvon{overflow:hidden}
 
 <header class="top">
   <div class="bar">
-    <div class="logo" id="bLogo" aria-hidden="true">YC</div>
-    <div class="bname"><b id="bName">Your consulting company</b><span id="bTag">Charity golf tournaments, start to finish</span></div>
+    <div class="logo wait" id="bLogo" aria-hidden="true"></div>
+    <div class="bname"><b id="bName"></b><span id="bTag"></span></div>
     <div class="grow"></div>
     <div class="who" id="whoBox"><b>Guest</b>Viewing</div>
   </div>
@@ -399,7 +406,7 @@ body.tvon{overflow:hidden}
 </header>
 <div class="rolebar" id="roleBar" hidden></div>
 <main id="view"></main>
-<footer id="foot">Event technology by <b>Birdie Board Solutions</b>. Private preview. Nothing on this site is sent to anyone.</footer>
+<footer id="foot"><span class="pw">Powered by Birdie Board Solutions</span>Private preview. Nothing on this site is sent to anyone.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <button id="akBtn" type="button" aria-haspopup="dialog">💬 Ask Kevin</button>
@@ -488,11 +495,21 @@ function applyBrand(){
   const b=S.brand, r=document.documentElement.style;
   if(hexOK(b.brand)){r.setProperty("--brand",b.brand);r.setProperty("--brand-ink",inkFor(b.brand));}
   if(hexOK(b.accent)){r.setProperty("--accent",b.accent);r.setProperty("--accent-ink",inkFor(b.accent));}
+  const L=$("#bLogo"), bar=L.parentNode;
+  /* until desk/brand has answered (or there is no database), show an empty brand-coloured box, no placeholder name */
+  if(!S.brandReady){ L.textContent=""; L.className="logo wait"; bar.classList.remove("hasfull"); $("#bName").textContent=""; $("#bTag").textContent=""; return; }
   $("#bName").textContent=b.name||DEFAULT_BRAND.name;
   $("#bTag").textContent=b.tagline||"";
-  const L=$("#bLogo"); L.textContent="";
-  L.classList.toggle("img",!!(b.markUrl||b.logoUrl));
-  if(b.markUrl||b.logoUrl){const i=document.createElement("img");i.src=b.markUrl||b.logoUrl;i.alt="";L.appendChild(i);} else L.textContent=initials(b.name||DEFAULT_BRAND.name);
+  L.textContent=""; L.className="logo";
+  const src=b.fullLogoUrl||b.markUrl||b.logoUrl, full=!!b.fullLogoUrl;
+  bar.classList.toggle("hasfull",full);
+  L.setAttribute("aria-hidden",full?"false":"true");
+  if(src){
+    L.classList.add("img"); if(full) L.classList.add("full");
+    const i=document.createElement("img"); i.src=src; i.alt=full?(b.name||"")+" logo":"";
+    i.onerror=()=>{ if(full&&b.markUrl&&i.dataset.f!=="1"){ i.dataset.f="1"; i.src=b.markUrl; i.alt=""; L.classList.remove("full"); bar.classList.remove("hasfull"); L.setAttribute("aria-hidden","true"); } };
+    L.appendChild(i);
+  } else L.textContent=initials(b.name||DEFAULT_BRAND.name);
 }
 
 /* ============ navigation ============ */
@@ -2913,9 +2930,10 @@ function watchSignups(){
     else if(known||(S.me&&S.me.canEdit)) S.role="consultant";
     else S.role="guest";
   } else S.role="guest";
-  if(!db){ S.dbState="none"; render(); renderAsk(); return; }
+  if(!db){ S.dbState="none"; S.brandReady=true; applyBrand(); render(); renderAsk(); return; }
   const slow=setTimeout(()=>{ if(S.dbState==="loading"){S.dbState="slow";softRender();} },10000);
-  try{ db.doc("desk/brand").onSnapshot(d=>{ if(d.exists) S.brand={...DEFAULT_BRAND,...d.data()}; applyBrand(); softRender(); },()=>{}); }catch(e){}
+  try{ db.doc("desk/brand").onSnapshot(d=>{ if(d.exists) S.brand={...DEFAULT_BRAND,...d.data()}; S.brandReady=true; applyBrand(); softRender(); },()=>{ S.brandReady=true; applyBrand(); }); }catch(e){ S.brandReady=true; applyBrand(); }
+  setTimeout(()=>{ if(!S.brandReady){ S.brandReady=true; applyBrand(); } },10000);
   try{ db.collection("events").limit(500).onSnapshot(s=>{clearTimeout(slow);S.dbState="ok";S.events=snapRows(s).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));S.eventsLoaded=true;resolveRole();syncTallies();syncChecked();softRender();},()=>{clearTimeout(slow);S.eventsLoaded=true;resolveRole();softRender();}); }catch(e){}
   try{ db.doc("desk/packets").onSnapshot(d=>{ S.packets=d.exists?d.data():null; if(route()==="packets") softRender(); },()=>{}); }catch(e){}
   watchSignups();
