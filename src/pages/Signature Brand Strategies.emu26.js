@@ -1,6 +1,6 @@
 // Birdie Board Solutions client home: signature-brand-strategies. The embed #html1 shows the client home app (HOME_HTML in public/clientApp.js);
 // data and admin-only saves come from backend/clients.web.js (clientHome, clientHomeSave).
-import { clientHome, clientHomeSave, consultantHome } from 'backend/clients.web';
+import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent } from 'backend/clients.web';
 import { HOME_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { clubBrand } from 'backend/mga.web';
@@ -44,6 +44,19 @@ $w.onReady(function () {
       // SBS-004: a consultant's event opens in My Event Center (its group page, that event); Clients / desk tiles to their screens
       const org = String(m.org || ''), ev = String(m.event || '');
       if (/^[a-z0-9-]+$/i.test(org)) wixLocation.to('/dashboard?view=' + encodeURIComponent('g~' + org + '~' + (/^[a-z0-9-]+$/i.test(ev) ? ev : '')));
+    } else if (m.type === 'bbs-cons-client') {
+      // SBS-005 piece 2: a client's own screen inside the desk (backend checks she is a consultant of that client)
+      const org = String(m.org || '');
+      let r; try { r = await consultantClient(org); } catch (e) { r = { ok: false, error: 'Could not open this client. Please try again.' }; }
+      frame.postMessage({ type: 'bbs-cons-client', org, data: r || { ok: false, error: 'Could not open this client.' } });
+    } else if (m.type === 'bbs-cons-add' || m.type === 'bbs-cons-copy') {
+      const org = String(m.org || ''), copy = m.type === 'bbs-cons-copy';
+      let r; try { r = copy ? await consultantClientCopyEvent(org, String(m.event || ''), String(m.date || '')) : await consultantClientAddEvent(org, m.patch || {}); } catch (e) { r = { ok: false, error: 'Could not save. Please try again.' }; }
+      data = null; // the desk counts change: reload them on the next visit
+      frame.postMessage({ type: 'bbs-cons-done', what: copy ? 'copy' : 'add', ok: !!(r && r.ok), error: r && r.error, eventId: r && r.eventId });
+    } else if (m.type === 'bbs-cons-page') {
+      const pg = String(m.page || '');
+      if (/^\/[a-z0-9-]+$/i.test(pg)) wixLocation.to(pg);
     } else if (m.type === 'bbs-manage') {
       wixLocation.to('/dashboard?view=' + encodeURIComponent('g~' + ORG + '~'));
     } else if (m.type === 'bbs-back') {

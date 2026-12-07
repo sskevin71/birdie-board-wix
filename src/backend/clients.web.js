@@ -3,7 +3,7 @@
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
-import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit } from 'backend/owner';
+import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit, requireConsultantFor } from 'backend/owner';
 import { consultantClients } from 'backend/consultant';
 import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
 
@@ -562,4 +562,56 @@ export const consultantDesk = webMethod(Permissions.SiteMember, async () => {
   if (!path) return null;
   const org = await wixData.get('Organizations', id, OPTS).catch(() => null);
   return { id, title: (org && org.title) || v.consultancy.name || id, logoUrl: (org && (org.logoUrl || org.logo)) || '', path };
+});
+
+// SBS-005 piece 2 (Dec 7 2026): a client's own screen inside the consultant desk. Owner or a consultant of that client only
+// (requireConsultantFor); never the consultancy's own row. What it gives: the client's brand, status word, page (if any),
+// admins' names only (never emails), and every event of the client (title, date, course, status, newest first) with
+// canCopy (Copy to a new date is the group copy, which charity events do not use: they use Set up / edit event).
+// Writes go through the existing group calls (groupAddEvent / groupCopyEvent, which already accept a consultant, SBS-003)
+// and each one adds a consultant line to Kevin's owner log (consultantAudit) when the writer is a consultant.
+import { groupAddEvent, groupCopyEvent } from 'backend/board.web';
+const _isCharityOrg = o => !!o && (/charity/i.test(String(o.type || '')) || (o.settings || {}).kind === 'charity');
+async function _consClientCheck(orgId) {
+  const id = String(orgId || '');
+  if (!/^[a-z0-9-]{1,80}$/i.test(id)) throw new Error('Client not found.');
+  const v = await viewer();
+  if (!v.loggedIn) throw new Error('Please log in.');
+  await requireConsultantFor(id); // throws 'Consultants of this client only.'
+  const org = await wixData.get('Organizations', id, OPTS).catch(() => null);
+  if (!org) throw new Error('Client not found.');
+  if (Array.isArray((org.settings || {}).consultants)) throw new Error('This is your own company, not a client.');
+  return { v, org };
+}
+export const consultantClient = webMethod(Permissions.SiteMember, async (orgId) => {
+  try {
+    const { v, org } = await _consClientCheck(orgId);
+    const st = org.settings || {};
+    let evs = [];
+    try { evs = (await wixData.query('Events').eq('organizationId', org._id).limit(1000).find(OPTS)).items; } catch (e) { evs = []; }
+    const t = d => { const x = new Date(d && d.$date ? d.$date : d); return isNaN(x) ? 0 : x.getTime(); };
+    const charity = _isCharityOrg(org);
+    const events = evs.slice().sort((a, b) => (t(b.startDate) || 9e15) - (t(a.startDate) || 9e15)).slice(0, 80)
+      .map(e => ({ id: e._id, title: e.title || '', startDate: e.startDate || null, course: e.courseName || '', status: e.status || '', canCopy: !charity }));
+    const flags = []; if (org.status) flags.push(String(org.status)); if (st.hidden) flags.push('hidden');
+    const admins = (Array.isArray(st.adminList) && st.adminList.length ? st.adminList.map(a => a && a.name) : (st.admins || [])).filter(Boolean).map(String).slice(0, 20);
+    return { ok: true, owner: !!v.owner, org: { id: org._id, title: org.title || org._id, logoUrl: org.logoUrl || org.logo || '', status: flags.join(' · ') || 'active', charity, page: CONS_CLIENT_PAGES[org._id] || '' }, admins, events };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});
+export const consultantClientAddEvent = webMethod(Permissions.SiteMember, async (orgId, patch) => {
+  try {
+    const { v, org } = await _consClientCheck(orgId);
+    const p = patch || {};
+    const r = await groupAddEvent(org._id, { title: p.title, startDate: p.startDate || '', course: p.course || '', status: 'draft' });
+    await _consAudit('Added event', org, String(p.title || '').slice(0, 120), v);
+    return { ok: true, eventId: r && r.eventId };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});
+export const consultantClientCopyEvent = webMethod(Permissions.SiteMember, async (orgId, eventId, newDate) => {
+  try {
+    const { v, org } = await _consClientCheck(orgId);
+    const r = await groupCopyEvent(org._id, String(eventId || ''), String(newDate || ''));
+    await _consAudit('Copied event', org, String(eventId || '') + ' to ' + String(newDate || ''), v);
+    return { ok: true, eventId: r && r.eventId };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });

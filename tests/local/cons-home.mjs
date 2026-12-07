@@ -12,6 +12,8 @@ const cons = (owner) => ({ ok: true, owner, name: 'Sample consultant', brand: { 
   next: [EV(1, 'Spring Charity Golf Day', '2027-04-10T15:00:00Z', 'hfd', 'Sample charity')],
   events: [1, 2, 3, 4, 5, 6, 7, 8].map(i => EV(i, 'Sample event ' + i, '2027-0' + (i % 9 + 1) + '-10T15:00:00Z', i % 2 ? 'hfd' : 'third', i % 2 ? 'Sample charity' : 'Third client')), help: 2,
   clients: [{ id: 'hfd', title: 'Sample charity', logoUrl: '', next: EV(1, 'Spring Charity Golf Day', '2027-04-10T15:00:00Z', 'hfd', 'Sample charity'), eventCount: 4, status: 'active', admins: ['A'], page: '/hfd-golf-classic' }, { id: 'third', title: 'Third client', logoUrl: '', next: null, eventCount: 4, status: '1 draft event', admins: [], page: '' }] });
+const CLIENT = { ok: true, owner: false, org: { id: 'hfd', title: 'Sample charity', logoUrl: '', status: 'active', charity: false, page: '/hfd-golf-classic' }, admins: ['Pat Sample', 'Lee Sample'],
+  events: [{ id: 'h1', title: 'Spring Charity Golf Day', startDate: '2027-04-10T15:00:00Z', course: 'Sample Course', status: 'open', canCopy: false }, { id: 'h2', title: 'Fall Scramble', startDate: '2026-10-03T15:00:00Z', course: 'Sample Course', status: 'complete', canCopy: true }, { id: 'h3', title: 'Board outing', startDate: null, course: '', status: 'draft', canCopy: false }] };
 function mocks(which, c) { const f = path.join(os.tmpdir(), 'cons-mocks-' + which + '.js'); fs.writeFileSync(f, base + `\nCLIENT.${which} = JSON.parse(JSON.stringify(CLIENT.home)); CLIENT.${which}.cons = ${JSON.stringify(c)};\n`); return f; }
 const cases = [['consultant', cons(false)], ['owner', cons(true)], ['visitor', null]];
 for (const [who, c] of cases) for (const w of [390, 1280]) {
@@ -42,10 +44,43 @@ for (const [who, c] of cases) for (const w of [390, 1280]) {
     const ct = await page.evaluate(() => { const g = document.getElementById('csClients'); return { n: g ? g.querySelectorAll('.cs-ct').length : 0, rows: document.querySelectorAll('#bbsCons .cs-row').length, txt: g ? g.textContent : '', side: document.documentElement.scrollWidth > innerWidth + 1, low: g ? [...g.querySelectorAll('.cs-ct')].filter(b => b.getBoundingClientRect().height < 44).length : 9 }; });
     ok(ct.n === 2 && ct.rows === 0 && /Sample charity/.test(ct.txt) && /Next: Apr 10, 2027/.test(ct.txt) && /No event dated yet/.test(ct.txt) && /1 draft event/.test(ct.txt) && /ST|TC/.test(ct.txt), tag + ': My Clients shows 2 client tiles (initials, next date, status), Events list shut');
     ok(!ct.side && !ct.low, tag + ': client tiles fit, 44 px or more');
-    await page.evaluate(() => { window.__go = null; });
-    await page.click('#csClients .cs-ct'); await page.waitForTimeout(200);
-    const g2 = await page.evaluate(() => window.__go);
-    ok(g2 && g2.org === 'hfd' && g2.event === '', tag + ': a client tile opens that client (' + JSON.stringify(g2) + ')');
+    // SBS-005 piece 2: the tile opens the client's own screen inside the desk (the page answers bbs-cons-client)
+    await page.evaluate((CL) => { window.__go = null; window.__cm = []; addEventListener('message', e => { const m = e.data || {};
+      if (m.type === 'bbs-cons-client') { if (m.data) return; window.__cm.push(m); const d = m.org === 'hfd' ? CL : { ok: false, error: 'Consultants of this client only.' }; setTimeout(() => postMessage({ type: 'bbs-cons-client', org: m.org, data: JSON.parse(JSON.stringify(d)) }, '*'), 50); }
+      else if (m.type === 'bbs-cons-add' || m.type === 'bbs-cons-copy') { window.__cm.push(m); setTimeout(() => postMessage({ type: 'bbs-cons-done', what: m.type === 'bbs-cons-copy' ? 'copy' : 'add', ok: !(m.patch && m.patch.title === 'Dup'), error: 'This group already has an event with that name and date.' }, '*'), 50); }
+      else if (m.type === 'bbs-cons-page') window.__cm.push(m); }); }, CLIENT);
+    await page.click('#csClients .cs-ct'); await page.waitForTimeout(300);
+    const cs = await page.evaluate(() => { const el = document.getElementById('bbsCons'); return { go: window.__go, asked: window.__cm.map(m => m.type + ':' + m.org), txt: el.textContent, rows: el.querySelectorAll('.cs-er .cs-row').length, copy: el.querySelectorAll('[data-csy]').length, side: document.documentElement.scrollWidth > innerWidth + 1, low: [...el.querySelectorAll('button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.textContent.trim()) }; });
+    ok(!cs.go && cs.asked[0] === 'bbs-cons-client:hfd', tag + ': a client tile opens it inside the desk (asks bbs-cons-client hfd)');
+    ok(/Sample charity/.test(cs.txt) && /Open in My Event Center/.test(cs.txt) && /Open its page/.test(cs.txt) && /Events \(3\)/.test(cs.txt) && cs.rows === 3 && /Admins/.test(cs.txt) && /Pat Sample, Lee Sample/.test(cs.txt) && !/@/.test(cs.txt), tag + ': client screen: name, Open buttons, 3 events, admins names only (no emails)');
+    ok(cs.copy === 1 && /\+ New event/.test(cs.txt), tag + ': Copy only on the non-charity event (1), + New event');
+    ok(!cs.side && !cs.low.length, tag + ': client screen fits, taps 44 px or more ' + cs.low.join(','));
+    await page.click('#bbsCons .cs-er .cs-row'); await page.waitForTimeout(150);
+    const g3 = await page.evaluate(() => window.__go);
+    ok(g3 && g3.org === 'hfd' && g3.event === 'h1', tag + ': an event row opens it in My Event Center (' + JSON.stringify(g3) + ')');
+    await page.click('#bbsCons [data-csp]'); await page.waitForTimeout(100);
+    ok(await page.evaluate(() => window.__cm.some(m => m.type === 'bbs-cons-page' && m.page === '/hfd-golf-classic')), tag + ': Open its page asks for /hfd-golf-classic');
+    await page.click('#bbsCons [data-cs="add1"]'); await page.waitForTimeout(100);
+    await page.click('#bbsCons [data-cs="addsave"]'); await page.waitForTimeout(100);
+    ok(/Give the event a name/.test(await page.textContent('#bbsCons')) && !(await page.evaluate(() => window.__cm.some(m => m.type === 'bbs-cons-add'))), tag + ': Add with no name: asks for a name, nothing sent');
+    await page.fill('#csAddT', 'Fall Gala Golf'); await page.fill('#csAddD', '2027-10-02'); await page.fill('#csAddC', 'Sample Course');
+    await page.click('#bbsCons [data-cs="addsave"]'); await page.waitForTimeout(400);
+    const ad = await page.evaluate(() => ({ m: window.__cm.filter(m => m.type === 'bbs-cons-add').pop(), n: window.__cm.filter(m => m.type === 'bbs-cons-client').length, txt: document.getElementById('bbsCons').textContent }));
+    ok(ad.m && ad.m.org === 'hfd' && ad.m.patch.title === 'Fall Gala Golf' && ad.m.patch.startDate === '2027-10-02' && ad.m.patch.course === 'Sample Course', tag + ': Add event sends bbs-cons-add with name, date, course');
+    ok(ad.n === 2 && /Event added as a draft/.test(ad.txt), tag + ': after the save the client reloads and says Event added as a draft');
+    await page.click('#bbsCons [data-cs="add1"]'); await page.fill('#csAddT', 'Dup'); await page.click('#bbsCons [data-cs="addsave"]'); await page.waitForTimeout(300);
+    ok(/already has an event with that name and date/.test(await page.textContent('#bbsCons')), tag + ': a refused save shows the backend reason');
+    await page.click('#bbsCons [data-cs="cancel"]'); await page.click('#bbsCons [data-csy]'); await page.waitForTimeout(100);
+    await page.click('#bbsCons [data-cs="copysave"]'); await page.waitForTimeout(100);
+    ok(/Pick the new date/.test(await page.textContent('#bbsCons')), tag + ': Copy with no date: asks for the date');
+    await page.fill('#csCpDate', '2027-11-06'); await page.click('#bbsCons [data-cs="copysave"]'); await page.waitForTimeout(400);
+    const cp = await page.evaluate(() => ({ m: window.__cm.filter(m => m.type === 'bbs-cons-copy').pop(), txt: document.getElementById('bbsCons').textContent }));
+    ok(cp.m && cp.m.org === 'hfd' && cp.m.event === 'h2' && cp.m.date === '2027-11-06' && /Copied as a draft/.test(cp.txt), tag + ': Copy sends event h2 and the date, says Copied as a draft');
+    await page.click('#bbsCons [data-cs="clients"]'); await page.waitForTimeout(150);
+    ok((await page.$$eval('#csClients .cs-ct', r => r.length)) === 2, tag + ': ← My Clients goes back to the client tiles');
+    await page.click('#csClients .cs-ct:nth-child(2)'); await page.waitForTimeout(300);
+    ok(/Consultants of this client only/.test(await page.textContent('#bbsCons')), tag + ': a client the backend refuses shows its reason');
+    await page.click('#bbsCons [data-cs="clients"]'); await page.waitForTimeout(150);
     const ev = await page.$$('.evcard'); if (ev.length) { await ev[0].click(); await page.waitForTimeout(300);
       ok(await page.evaluate(() => { const el = document.getElementById('bbsCons'); return !el || el.hidden; }), tag + ': bar hidden on an event screen'); }
   }

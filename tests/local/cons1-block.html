@@ -28,6 +28,18 @@
 #bbsCons .cs-cs{color:var(--muted)}
 #bbsCons .cs-pill{font-size:16px;padding:1px 8px;border-radius:999px;background:#e4f1e7;color:var(--good)}
 #bbsCons .cs-pill.warn{background:#fdf1d8;color:#6b4e00}
+#bbsCons .cs-back{min-height:44px;font-size:16px;margin:0 0 8px}
+#bbsCons .cs-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#bbsCons .cs-acts .btn{min-height:44px;font-size:16px}
+#bbsCons .cs-sh{font-family:var(--head-font);font-size:1.05rem;color:var(--navy);margin:12px 0 6px}
+#bbsCons .cs-er{display:flex;gap:6px;align-items:stretch;margin:0 0 6px}
+#bbsCons .cs-er .cs-row{margin:0;flex:1;min-width:0}
+#bbsCons .cs-er .cs-cp{flex:none;min-height:44px;min-width:64px;font-size:16px}
+#bbsCons .cs-form{background:var(--ivory);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px}
+#bbsCons .cs-form label{display:block;font-size:16px;color:var(--ink);margin:0 0 8px}
+#bbsCons .cs-form input{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;margin:4px 0 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+#bbsCons .cs-msg{font-size:16px;margin:8px 0 0;color:var(--navy)}
+#bbsCons .cs-msg.err{color:#a3261b}
 #bbsCons .cs-foot{margin:10px 0 0;text-align:center;color:var(--muted);font-size:16px}
 </style>
 <script id="bbs-cons1">
@@ -36,7 +48,8 @@
    My Events (her clients' events, newest first; each opens it in My Event Center), Library (DESK-004), Tell Kevin.
    Drawn above the home screen only (a screen with a crumb back link is not home). */
 (function(){
-var C = null, open = '', all = false; // open: '' | 'events' | 'clients' (one panel at a time)
+var C = null, open = '', all = false; // open: '' | 'events' | 'clients' | 'client' (one panel at a time)
+var cl = '', CD = null, form = '', copyId = '', msg = '', err = false, busy = false; // SBS-005 piece 2: the client open inside the desk
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function okUrl(u){ u = String(u || ''); return /^https:\/\//i.test(u) ? u : ''; }
 function day(d){ var x = new Date(d && d.$date ? d.$date : d); return (d && !isNaN(x)) ? x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) : 'Date to set'; }
@@ -56,8 +69,9 @@ function html(){
     /* SBS-005 piece 1: one tile per client; a tile opens that client in My Event Center (its events, Set up / edit event,
        admins), or its own page when it has one (HFD Golf Classic). */
     h += '<div class="cs-cgrid" id="csClients">' + cl.map(function(x){ var ini = String(x.title || '?').split(/\s+/).map(function(w){ return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), lg = okUrl(x.logoUrl);
-      return '<button type="button" class="cs-ct" data-cso="' + esc(x.id) + '" data-cse="" aria-label="Open ' + esc(x.title) + '">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '<span class="cs-ini" aria-hidden="true">' + esc(ini) + '</span>') + '<span class="cs-cn">' + esc(x.title) + '</span><span class="cs-cs">' + (x.next ? 'Next: ' + esc(day(x.next.startDate)) : 'No event dated yet') + '</span><span class="cs-pill' + (x.status === 'active' ? '' : ' warn') + '">' + esc(x.status) + '</span></button>'; }).join('') + '</div>';
+      return '<button type="button" class="cs-ct" data-csc="' + esc(x.id) + '" aria-label="Open ' + esc(x.title) + '">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '<span class="cs-ini" aria-hidden="true">' + esc(ini) + '</span>') + '<span class="cs-cn">' + esc(x.title) + '</span><span class="cs-cs">' + (x.next ? 'Next: ' + esc(day(x.next.startDate)) : 'No event dated yet') + '</span><span class="cs-pill' + (x.status === 'active' ? '' : ' warn') + '">' + esc(x.status) + '</span></button>'; }).join('') + '</div>';
   }
+  if (open === 'client') h += clientHtml();
   if (open === 'events') {
     var show = all ? evs : evs.slice(0, 6);
     h += '<div class="cs-list" id="csList">' + (show.length ? show.map(function(e){ return '<button type="button" class="cs-row" data-cse="' + esc(e.id) + '" data-cso="' + esc(e.orgId) + '"><span class="r1">' + esc(e.title) + (e.client ? ' · ' + esc(e.client) : '') + '</span><span class="r2">' + esc(day(e.startDate)) + '</span></button>'; }).join('') : '<p class="cs-s">No events for your clients yet.</p>')
@@ -65,6 +79,28 @@ function html(){
   }
   return h + '<p class="cs-foot">Powered by Birdie Board Solutions</p>';
 }
+/* SBS-005 piece 2: the client's own screen inside the desk: open it in My Event Center or its page, its events (each opens
+   in My Event Center, where Set up / edit event, Sponsors, Who's signed up and Money are), + New event, Copy to a new date
+   (not for charity events: they use Set up / edit event), and its admins' names. Saves go to the page code (bbs-cons-add /
+   bbs-cons-copy) and the backend checks she is a consultant of that client. */
+function clientHtml(){
+  var h = '<button type="button" class="btn ghost cs-back" data-cs="clients">← My Clients</button>';
+  if (!CD) return h + '<p class="cs-s" role="status">Loading…</p>';
+  if (!CD.ok) return h + '<p class="cs-msg err" role="alert">' + esc(CD.error || 'Could not open this client.') + '</p>';
+  var o = CD.org || {}, lg = okUrl(o.logoUrl), ini = String(o.title || '?').split(/\s+/).map(function(w){ return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), evs = CD.events || [];
+  h += '<div class="cs-h">' + (lg ? '<img class="cs-logo" src="' + esc(lg) + '" alt="' + esc(o.title) + ' logo">' : '<span class="cs-ini" aria-hidden="true">' + esc(ini) + '</span>') + '<div><p class="cs-t">' + esc(o.title) + '</p><p class="cs-s"><span class="cs-pill' + (o.status === 'active' ? '' : ' warn') + '">' + esc(o.status) + '</span></p></div></div>';
+  h += '<div class="cs-acts"><button type="button" class="btn" data-cso="' + esc(o.id) + '" data-cse="">Open in My Event Center</button>' + (o.page ? '<button type="button" class="btn ghost" data-csp="' + esc(o.page) + '">Open its page</button>' : '') + '</div>';
+  h += '<h3 class="cs-sh">Events (' + evs.length + ')</h3>';
+  h += evs.length ? evs.map(function(e){ return '<div class="cs-er"><button type="button" class="cs-row" data-cso="' + esc(o.id) + '" data-cse="' + esc(e.id) + '" aria-label="Set up ' + esc(e.title) + '"><span class="r1">' + esc(e.title) + (e.status ? ' · ' + esc(e.status) : '') + '</span><span class="r2">' + esc(day(e.startDate)) + '</span></button>' + (e.canCopy ? '<button type="button" class="btn ghost cs-cp" data-csy="' + esc(e.id) + '" aria-label="Copy ' + esc(e.title) + ' to a new date">Copy</button>' : '') + '</div>'
+      + (copyId === e.id ? '<div class="cs-form"><label>New date<input type="date" id="csCpDate"></label><button type="button" class="btn" data-cs="copysave"' + (busy ? ' disabled' : '') + '>Copy to this date</button> <button type="button" class="btn ghost" data-cs="cancel">Cancel</button></div>' : ''); }).join('') : '<p class="cs-s">No events yet.</p>';
+  if (form === 'add') h += '<div class="cs-form"><label>Event name<input type="text" id="csAddT" maxlength="120" autocomplete="off"></label><label>Date (if you know it)<input type="date" id="csAddD"></label><label>Course (if you know it)<input type="text" id="csAddC" maxlength="120" autocomplete="off"></label><button type="button" class="btn" data-cs="addsave"' + (busy ? ' disabled' : '') + '>Add event</button> <button type="button" class="btn ghost" data-cs="cancel">Cancel</button><p class="cs-s">It starts as a draft. Set it up in My Event Center.</p></div>';
+  else h += '<button type="button" class="btn cs-more" data-cs="add1">+ New event</button>';
+  if (msg) h += '<p class="cs-msg' + (err ? ' err' : '') + '" role="' + (err ? 'alert' : 'status') + '">' + esc(msg) + '</p>';
+  var ad = CD.admins || [];
+  h += '<h3 class="cs-sh">Admins</h3><p class="cs-s">' + (ad.length ? ad.map(esc).join(', ') : 'No admins yet.') + ' Add or remove admins in My Event Center.</p>';
+  return h;
+}
+function loadClient(){ CD = null; send({ type: 'bbs-cons-client', org: cl }); }
 function isHome(){ var m = document.getElementById('main'); return !!m && !m.querySelector('.crumb') && !m.querySelector('.empty'); }
 function place(){
   if (!C || !C.ok) return;
@@ -74,16 +110,31 @@ function place(){
   if (!el) { el = document.createElement('section'); el.id = 'bbsCons'; el.setAttribute('aria-label', 'Consultant desk'); }
   if (el.parentNode !== m.parentNode || el.nextSibling !== m) m.parentNode.insertBefore(el, m);
   el.hidden = false;
-  if (el.getAttribute('data-v') !== String(open) + all) { el.innerHTML = html(); el.setAttribute('data-v', String(open) + all); }
+  var key = String(open) + all + (open === 'client' ? '|' + cl + '|' + (CD ? 1 : 0) : '');
+  if (el.getAttribute('data-v') !== key) { el.innerHTML = html(); el.setAttribute('data-v', key); }
 }
 function redraw(){ var el = document.getElementById('bbsCons'); if (el) el.removeAttribute('data-v'); place(); }
-window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type === 'bbs-data' && m.data && m.data.ok && !C) { C = m.data.cons || null; redraw(); } });
+window.addEventListener('message', function(e){ var m = e.data || {};
+  if (m.type === 'bbs-data' && m.data && m.data.ok && !C) { C = m.data.cons || null; redraw(); }
+  else if (m.type === 'bbs-cons-client' && m.data && open === 'client' && (!m.org || m.org === cl)) { CD = m.data; redraw(); }
+  else if (m.type === 'bbs-cons-done' && open === 'client') { busy = false; err = !m.ok; msg = m.ok ? (m.what === 'copy' ? 'Copied as a draft.' : 'Event added as a draft.') : (m.error || 'Could not save.'); if (m.ok) { form = ''; copyId = ''; loadClient(); } redraw(); } });
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#bbsCons')) return;
+  var c = t.closest('[data-csc]'); if (c) { e.preventDefault(); open = 'client'; cl = c.getAttribute('data-csc'); form = ''; copyId = ''; msg = ''; loadClient(); redraw(); return; }
+  var pg = t.closest('[data-csp]'); if (pg) { e.preventDefault(); send({ type: 'bbs-cons-page', page: pg.getAttribute('data-csp') }); return; }
+  var cy = t.closest('[data-csy]'); if (cy) { e.preventDefault(); copyId = copyId === cy.getAttribute('data-csy') ? '' : cy.getAttribute('data-csy'); form = ''; msg = ''; redraw(); return; }
   var r = t.closest('[data-cso]'); if (r) { e.preventDefault(); send({ type: 'bbs-cons-go', org: r.getAttribute('data-cso'), event: r.getAttribute('data-cse') || '' }); return; }
   var b = t.closest('[data-cs]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
   var k = b.getAttribute('data-cs'); e.preventDefault();
-  if (k === 'events' || k === 'clients') { open = open === k ? '' : k; all = false; redraw(); }
+  if (k === 'clients' && open === 'client') { open = 'clients'; cl = ''; CD = null; redraw(); }
+  else if (k === 'events' || k === 'clients') { open = open === k ? '' : k; all = false; redraw(); }
+  else if (k === 'add1') { form = 'add'; copyId = ''; msg = ''; redraw(); var ti = document.getElementById('csAddT'); if (ti) ti.focus(); }
+  else if (k === 'cancel') { form = ''; copyId = ''; msg = ''; redraw(); }
+  else if (k === 'addsave' && !busy) { var tt = (document.getElementById('csAddT') || {}).value || ''; if (!tt.trim()) { msg = 'Give the event a name.'; err = true; redraw(); return; }
+    busy = true; msg = 'Saving…'; err = false; var pa = { title: tt.trim(), startDate: (document.getElementById('csAddD') || {}).value || '', course: ((document.getElementById('csAddC') || {}).value || '').trim() };
+    redraw(); send({ type: 'bbs-cons-add', org: cl, patch: pa }); }
+  else if (k === 'copysave' && !busy) { var dd = (document.getElementById('csCpDate') || {}).value || ''; if (!/^\d{4}-\d{2}-\d{2}$/.test(dd)) { msg = 'Pick the new date.'; err = true; redraw(); return; }
+    busy = true; msg = 'Saving…'; err = false; var ce = copyId; redraw(); send({ type: 'bbs-cons-copy', org: cl, event: ce, date: dd }); }
   else if (k === 'all') { all = true; redraw(); }
   else if (k === 'tell') send({ type: 'bbs-tell', page: 'consultant desk' });
 });
