@@ -1,0 +1,13 @@
+<style id="bbs-pe3-css">
+/* Dec 1 list B121 (run 2236 Dec 6 2026): no text under 16 px in the six event apps (Kevin's design rule: 16 px minimum).
+   The site check's a11y lines listed: tab labels 12 px, the header line 13 px, counter chips 13 px, 'Sample …' badges
+   12-14 px, home tile labels 15 px with a 12 px line under them, tile notes 14 px. 'html body' outranks the
+   !important rules of bbs-pe1 / bbs-pe2 that set the smaller sizes; one-line ellipsis there is kept. */
+html body [role=tab]>span{font-size:16px!important;line-height:1.1}
+html body.pe1 [data-pe1s]>[class$="-top"] h1 small,html body [class$="-top"] h1 small,html body [class$="-top"] h2 small{font-size:16px!important}
+html body .pe1-tb .n,html body span.n{font-size:16px!important}
+html body [data-pe2]>[class$="-hero"]>[class$="-sample"],html body [class$="-sample"]{font-size:16px!important}
+html body [class$="-pill"],html body [class*="-pill "]{font-size:16px!important}
+html body [data-pe2]>[class$="-tiles"]>button,html body [data-pe2]>[class$="-tiles"]>button small{font-size:16px!important}
+html body [class$="-tile"] small,html body [class$="-row"] .nm small{font-size:16px!important}
+</style>

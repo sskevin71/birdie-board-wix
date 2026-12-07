@@ -28,7 +28,7 @@ for (const w of [390, 1280]) {
   ok(shell.chips === shell.src && shell.chips >= 1, w + ' counter chips ' + shell.chips + '/' + shell.src);
   ok(shell.tools >= 5 && shell.panHidden, w + ' Tools count ' + shell.tools);
   ok(shell.tabsSide <= 1, w + ' tabs do not scroll sideways');
-  ok(shell.top <= (w < 700 ? 240 : 190), w + ' content starts at ' + shell.top);
+  ok(shell.top <= (w < 700 ? 262 : 190), w + ' content starts at ' + shell.top); // 240 until B121 (run 2236 Dec 6): 16 px tab labels add about 18 px
   // Tools: opens, one tile per button, a tile presses the app's own button (Rules opens the rules sheet)
   await page.click('#pe1Btn'); await page.waitForTimeout(300);
   const tiles = await page.evaluate(() => [...document.querySelectorAll('#pe1Pan .pe1-t')].map(t => t.innerText.replace(/\n/g, ' ')));

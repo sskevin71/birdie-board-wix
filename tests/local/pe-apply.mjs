@@ -4,7 +4,7 @@
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const APPS = ['trip', 'groups', 'willett', 'ryder', 'santa', 'mg'];
-const BLOCKS = ['shell', 'body'].filter(n => fs.existsSync(path.join(here, `pe-${n}.html`)));
+const BLOCKS = ['shell', 'body', 'a11y'].filter(n => fs.existsSync(path.join(here, `pe-${n}.html`)));
 for (const a of APPS) {
   const file = path.join(here, '../../src/public', a + 'App.js');
   const src = fs.readFileSync(file, 'utf8');
