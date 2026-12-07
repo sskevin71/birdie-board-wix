@@ -27,7 +27,7 @@ import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
-import { hcpMathView } from 'backend/hcpMath';
+import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
 
@@ -310,6 +310,9 @@ async function _openGuests(list, room, eventId, orgId) {
       if (Number.isNaN(typed)) return { error: 'Type ' + fullName(c) + '\u2019s Handicap Index as a number, like 12.4, or leave it empty.' };
       out.push({ name: fullName(c), clubId: c._id, hci: onFile !== null ? onFile : typed, hciTyped: onFile === null && typed !== null, from: 'Sterling member (not MGA)' });
     } else {
+      // Sterling queue S-010 (Kurt Lilley, Dec 7 2026): only MGA members and Sterling members play in MGA tournaments, so a
+      // Sterling group never takes a typed-in player from another club (checked here too, so it cannot be sent around the screen).
+      if (usesClubList(orgId)) return { error: 'Only MGA members and Sterling members can play in MGA tournaments.' };
       const name = String(g.name || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
       const hci = _openHci(g.hci);
       if (name.length < 3) return { error: 'Type the player\u2019s first and last name.' };
@@ -324,14 +327,14 @@ export const openPartnerOptions = webMethod(Permissions.SiteMember, async (event
   await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   if (!ev || !ev.guestsAllowed || !((ev.teamSize || 1) > 1)) return { open: false, club: [] };
-  if (!usesClubList(orgId) || (ev.organizationId && ev.organizationId !== orgId)) return { open: true, club: [] };
+  if (!usesClubList(orgId) || (ev.organizationId && ev.organizationId !== orgId)) return { open: true, club: [], typed: true };
   const [club, entries, inGroup] = await Promise.all([
     ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG).ne('active', false).ascending('lastName')),
     ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist'])),
     rosterMatcher(orgId)
   ]);
   const taken = new Set(entries.map(e => e.guestClubMemberId).filter(Boolean));
-  return { open: true, askIndex: true, club: club.filter(c => !taken.has(c._id) && !inGroup(c)).map(c => ({ _id: c._id, label: lastFirst(c) + (c.index !== undefined && c.index !== null && c.index !== '' ? ' \u2014 Index ' + c.index : '') })) };
+  return { open: true, askIndex: true, typed: false, club: club.filter(c => !taken.has(c._id) && !inGroup(c)).map(c => ({ _id: c._id, label: lastFirst(c) + (c.index !== undefined && c.index !== null && c.index !== '' ? ' \u2014 Index ' + c.index : '') })) };
 });
 
 /** Tees the event offers (all tees of its course unless the board narrowed them) and the default tee for a member. */
@@ -746,6 +749,19 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
   const events = [...evs.values()].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   let math = null;
   if (last12) { try { math = await _myHcpMath(member._id); } catch (e) { math = null; } }
+  // Sterling queue S-007 (Kurt Lilley, Dec 7 2026): the number shown is the one ON FILE, on his own tee, worked out exactly
+  // as the home tile (getDashboard handicapCard: baseTee + handicapOnTee), so both screens match; the scores' working stays under it.
+  if (math) {
+    try {
+      const [org, hmap, allTees] = await Promise.all([getOrg(orgId), latestHandicaps(orgId), tees()]);
+      const h = hmap.get(member._id) || null;
+      const base = baseTee(allTees, member.chosenTee, org && org.homeCourse);
+      const n = h && base ? handicapOnTee(h.index, h.competitionHandicap, h.adjustment || 0, base, base) : null;
+      const onFile = h ? { own: h.competitionHandicap ?? null, comp: n ? n.comp : (h.competitionHandicap ?? null), tee: base ? base.title : null, asOf: h.competitionAsOf || h.asOf || null } : null;
+      const f = hcpOnFile(math, onFile);
+      math = Object.assign(math, { onFile, shown: f.shown, live: f.live, same: f.same, head: f.head, lines: f.lines });
+    } catch (e) { /* keep the working without the on-file line */ }
+  }
   return { season: s, since: last12 ? since : null, myId: member._id, rows: out, events, math };
 });
 

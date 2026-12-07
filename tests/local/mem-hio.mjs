@@ -8,6 +8,10 @@ const base = { h1On: true, h1Fee: 5, pot: 300, potCash: 120, potMembers: 24, inC
 const cases = [
   ['before Jan 9', { ...base, year: { season: '2027', fee: 5, yearFee: 60, events: 12, paid: 0, paidThrough: null, owed: 0, first: { title: '2-Man Modified Pinehurst', startDate: '2027-01-09T12:00:00Z' } } }, /\$5(\.00)? a tournament · \$60(\.00)? for 2027 · starts Jan 9/, null],
   ['paid ahead', { ...base, year: { season: '2027', fee: 5, yearFee: 60, events: 12, paid: 4, paidThrough: { title: 'MGA Masters', startDate: '2027-04-10T12:00:00Z' }, owed: 5, first: { title: 'x', startDate: '2027-01-09T12:00:00Z' } } }, /✅ Paid through MGA Masters/, /Hole-in-One I owe\$5/],
+  // S-009 (Kurt Lilley, Dec 7 2026)
+  ['S-009 Kurt example', { ...base, inClub: true, year: { season: '2027', fee: 5, yearFee: 60, events: 12, paid: 3, next: 5, behind: 1, balance: 10, owed: 5, first: { title: 'x', startDate: '2027-01-09T12:00:00Z' } } }, /My Hole-in-One ClubEligible tournament # 5 of 12 · Paid - 3 · Behind - 1 · Balance to continue participation - \$10(\.00)?$/, null],
+  ['S-009 paid up', { ...base, inClub: true, year: { season: '2027', fee: 5, yearFee: 60, events: 12, paid: 5, next: 5, behind: 0, balance: 0, owed: 0, first: { title: 'x', startDate: '2027-01-09T12:00:00Z' } } }, /Eligible tournament # 5 of 12 · Paid - 5 · Behind - 0 · Balance to continue participation - \$0(\.00)? · you're paid up/, null],
+  ['S-009 not in the club', { ...base, year: { season: '2027', fee: 5, yearFee: 60, events: 12, paid: 0, next: 1, behind: 0, balance: 5, owed: 0, first: { title: '2-Man Modified Pinehurst', startDate: '2027-01-09T12:00:00Z' } } }, /Not in yet \(tick it at Sign Up\) · \$5(\.00)? a tournament/, null],
   ['old shape (no year)', { ...base }, /Not in yet \(tick it at Sign Up\)/, null],
 ];
 for (const [name, cm, want, owe] of cases) {

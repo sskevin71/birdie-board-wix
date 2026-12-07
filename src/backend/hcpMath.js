@@ -7,6 +7,8 @@
 const roundHalfUp = (x) => Math.sign(x) * Math.floor(Math.abs(x) + 0.5 + 1e-9);
 const n1 = (x) => String(Math.round(x * 10) / 10);
 const dkey = (r) => (r.eventId || '') + '|' + (r.day || 1);
+/** A handicap as golfers write it: a minus number is a plus handicap (-2 -> '+2'). */
+export const hcpTxt = (x) => (x === null || x === undefined || x === '' || isNaN(Number(x)) ? '–' : (Number(x) < 0 ? '+' + Math.abs(Number(x)) : String(Number(x))));
 
 /**
  * @param {{handicap:number|null, used:object[], counted:object[]}} res  competitionHandicap(rounds, { asOf })
@@ -29,7 +31,35 @@ export function hcpMathView(res, opts = {}) {
   else lines.push(`Your last ${recentN} eligible scores are listed; the best ${bestN} count.`);
   if (scores.length > 1) lines.push(`Best ${scores.length}: ${scores.join(' + ')} = ${sum}. Average ${sum} ÷ ${scores.length} = ${n1(average)}.`);
   else lines.push(`Score that counts: ${scores[0]}.`);
-  lines.push(`${n1(average)} − par ${par} = ${n1(average - par)}${n1(average - par) === String(handicap) ? '' : ', rounded = ' + handicap}. MGA Tournament Handicap: ${handicap}.`);
+  lines.push(`${n1(average)} − par ${par} = ${n1(average - par)}${n1(average - par) === String(handicap) ? '' : ', rounded = ' + handicap}. MGA Tournament Handicap: ${hcpTxt(handicap)}.`);
   if (last.some(x => x.how && x.how !== 'on file')) lines.push('Scores marked (site) were scored on this site: each hole is capped at net double bogey (par + 2 + your strokes on that hole); with no hole scores the gross is used.');
   return { handicap, par, rule, last, counted: [...cKeys], sum, average: Math.round(average * 10) / 10, lines, missing };
+}
+
+/**
+ * Sterling queue S-007 (Kurt Lilley, Dec 7 2026: "+2 on My MGA Tournament Scores, +1 on the home page; they must match").
+ * One number, one source: the MGA Tournament Handicap ON FILE (the member's latest Handicaps row, written by the board's
+ * recalculation, used by pairings, sign-up and results) is the number every screen shows, moved to his own tee exactly as
+ * the home tile does. The scores' working stays under it; when the scores give a different number the screen says so and
+ * when the number on file was last worked out (a member screen never writes a handicap).
+ * @param {{handicap:number|null, lines:string[]}} view  hcpMathView(...)
+ * @param {{own:number|null, comp:number|null, tee:string|null, asOf:Date|string|null}|null} onFile  own = the row's number
+ *        as earned; comp = moved to his own tee (the home tile's number)
+ * @returns {{shown:number|null, live:number|null, same:boolean, head:string, lines:string[]}}
+ */
+export function hcpOnFile(view, onFile) {
+  const num = (x) => (x === null || x === undefined || x === '' || isNaN(Number(x)) ? null : Number(x));
+  const live = num(view && view.handicap);
+  const own = num(onFile && onFile.own), comp = onFile && onFile.comp !== undefined ? num(onFile.comp) : own;
+  const lines = ((view && view.lines) || []).slice();
+  const d = onFile && onFile.asOf ? new Date(onFile.asOf) : null;
+  const when = d && !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) : null;
+  if (own === null) {
+    return { shown: live, live, same: true, head: live === null ? '' : `Your MGA Tournament Handicap: ${hcpTxt(live)}`, lines: live === null ? lines : lines.concat('No MGA Tournament Handicap is on file for you yet; the board\'s handicap recalculation puts this number on file.') };
+  }
+  const same = live === own;
+  const out = same ? lines : lines.map(l => l.replace(/MGA Tournament Handicap: (\S+)\.$/, 'These scores give $1.'));
+  if (!same) out.push(`The number on file is ${hcpTxt(own)}${when ? ', last worked out ' + when : ''}. ${live === null ? 'There are no eligible scores in the last 12 months to check it against' : 'The scores above give ' + hcpTxt(live)}; the board\'s next handicap recalculation brings the number on file up to date, and every screen then shows it.`);
+  if (comp !== null && comp !== own) out.push(`Moved to your ${onFile.tee ? onFile.tee + ' ' : 'own '}tees by slope and rating: ${hcpTxt(own)} becomes ${hcpTxt(comp)}.`);
+  return { shown: comp, live, same, head: `Your MGA Tournament Handicap: ${hcpTxt(comp)}${onFile.tee ? ' (' + onFile.tee + ' tees)' : ''}`, lines: out };
 }

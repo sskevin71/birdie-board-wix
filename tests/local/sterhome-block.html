@@ -61,6 +61,7 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 .sh-math .sh-ml{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #E6DFCC}
 .sh-math .sh-ml.on{font-weight:800}
 .sh-math p{margin:8px 0 0;line-height:1.4}
+.sh-math .sh-mhead{margin:0 0 8px;font-size:20px;font-weight:800}
 .sh-math .sh-miss{color:#9a3b1b}
 .sh-row .r small{display:block;font-weight:400;color:#5b6660;font-size:14px}
 .sh-rows{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
@@ -121,10 +122,10 @@ function hcNums(d){
   var asOf = hc.asOf ? new Date(hc.asOf) : null;
   var sub = (mine ? e(mine.tee) + ' tees' + (mine.course ? ' · ' + e(mine.course) : '') : '') + (asOf && !isNaN(asOf) ? (mine ? ' · ' : '') + 'Handicaps loaded ' + e(asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : '');
   /* Kevin, Dec 6 2026: names swapped. MGA Tournament Handicap = best 2 of the last 5 MGA scores (field comp/competition);
-     Plays to = the lower of the Course Handicap and the MGA Tournament Handicap (field play/tournamentHandicap). */
-  var why = mine && mine.play != null && mine.ch != null && comp != null ? 'Plays to ' + f(mine.play) + ' (the lower of Course ' + f(mine.ch) + ' and MGA Tournament ' + f(comp) + (Number(mine.play) !== Math.min(Number(mine.ch), Number(comp)) ? ', with the board adjustment' : '') + ')' : '';
+     Competition Handicap (Kurt Lilley, S-008 Dec 7 2026; was "Plays to") = the lower of the Course Handicap and the MGA Tournament Handicap (field play/tournamentHandicap). */
+  var why = mine && mine.play != null && mine.ch != null && comp != null ? 'Competition Handicap ' + f(mine.play) + ' (the lower of Course ' + f(mine.ch) + ' and MGA Tournament ' + f(comp) + (Number(mine.play) !== Math.min(Number(mine.ch), Number(comp)) ? ', with the board adjustment' : '') + ')' : '';
   if (why) sub = why + (sub ? ' · ' + sub : '');
-  return '<div class="sh-nums"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.ch) + '</b><span>Course Handicap</span></div><div><b>' + f(comp) + '</b><span>MGA Tournament Handicap</span></div><div><b>' + f(mine && mine.play) + '</b><span>Plays to</span></div></div>'
+  return '<div class="sh-nums"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.ch) + '</b><span>Course Handicap</span></div><div><b>' + f(comp) + '</b><span>MGA Tournament Handicap</span></div><div><b>' + f(mine && mine.play) + '</b><span>Competition Handicap</span></div></div>'
     + (sub ? '<div class="muted sh-hcsub" style="font-size:14px;text-align:center;margin-top:4px">' + sub + '</div>' : '');
 }
 function seasonHtml(d){
@@ -142,8 +143,14 @@ function seasonHtml(d){
     var hy = cm.year; /* P4 item 15 (board decision Dec 3 2026): cash ledger, paid through, owed; the pot is the cash collected */
     if (cm.h1On !== false) rows.push(['Hole-in-One pot', M((hy ? cm.potCash : cm.pot) || 0) + (cm.potMembers ? ' · ' + cm.potMembers + ' in the club' : '')]);
     if (hy && cm.h1On !== false) {
-      rows.push(['My Hole-in-One Club', hy.paidThrough ? '✅ Paid through ' + hy.paidThrough.title + ' (' + DY(hy.paidThrough.startDate) + ')' : hy.paid ? '✅ ' + hy.paid + ' of ' + hy.events + ' paid' : M(hy.fee) + ' a tournament · ' + M(hy.yearFee) + ' for ' + hy.season + ' · starts ' + DY(hy.first.startDate)]);
-      if (hy.owed > 0) rows.push(['Hole-in-One I owe', M(hy.owed)]);
+      /* Sterling queue S-009 (Kurt Lilley, Dec 7 2026): one line, worked out by the backend (hioMemberYear next / behind / balance);
+         the old separate "Hole-in-One I owe" row is inside the Balance. A member not in the club keeps "Not in yet". */
+      if ((hy.paid > 0 || cm.inClub) && hy.next != null) rows.push(['My Hole-in-One Club', 'Eligible tournament # ' + hy.next + ' of ' + hy.events + ' · Paid - ' + hy.paid + ' · Behind - ' + (hy.behind || 0) + ' · Balance to continue participation - ' + (Number(hy.balance) > 0 ? M(hy.balance) : M(0) + ' · you\'re paid up')]);
+      else if (hy.next != null) rows.push(['My Hole-in-One Club', 'Not in yet (tick it at Sign Up) · ' + M(hy.fee) + ' a tournament · ' + M(hy.yearFee) + ' for ' + hy.season + ' · starts ' + DY(hy.first.startDate)]);
+      else { /* an older backend without next / behind / balance */
+        rows.push(['My Hole-in-One Club', hy.paidThrough ? '✅ Paid through ' + hy.paidThrough.title + ' (' + DY(hy.paidThrough.startDate) + ')' : hy.paid ? '✅ ' + hy.paid + ' of ' + hy.events + ' paid' : M(hy.fee) + ' a tournament · ' + M(hy.yearFee) + ' for ' + hy.season + ' · starts ' + DY(hy.first.startDate)]);
+        if (hy.owed > 0) rows.push(['Hole-in-One I owe', M(hy.owed)]);
+      }
     } else rows.push(['My Hole-in-One Club', cm.inClub ? '✅ In the club' : 'Not in yet (tick it at Sign Up)']);
   } else rows.push(['Hole-in-One pot', cm === null ? '…' : '–']);
   return rows.map(function(r){ return '<div><span>' + e(r[0]) + '</span><b>' + e(r[1]) + '</b></div>'; }).join('');
@@ -252,7 +259,7 @@ function shDraw(){
   var mathHtml = function(){ if (!M || sc.mode !== 'me') return '';
     var l = (M.last || []).map(function(x){ return '<div class="sh-ml' + (x.counts ? ' on' : '') + '"><span>' + e(DY(x.date)) + ' · ' + e(x.event) + (x.days > 1 ? ' · Day ' + e(x.day) : '') + '</span><span>' + e(x.score) + (x.how && x.how !== 'on file' ? ' (site)' : '') + (x.counts ? ' ✓' : '') + '</span></div>'; }).join('');
     var miss = (M.missing || []).map(function(x){ return e(x.event) + (x.days > 1 ? ' Day ' + e(x.day) : '') + ' (' + e(DY(x.date)) + ', gross ' + e(x.gross) + ')'; });
-    return '<div class="sh-math" id="shMath"><h3>How your MGA Tournament Handicap is worked out</h3>' + (l ? '<div>' + l + '</div>' : '')
+    return '<div class="sh-math" id="shMath"><h3>How your MGA Tournament Handicap is worked out</h3>' + (M.head ? '<p class="sh-mhead" id="shMHead">' + e(M.head) + '</p>' : '') + (l ? '<div>' + l + '</div>' : '')
       + (M.lines || []).map(function(t){ return '<p>' + e(t) + '</p>'; }).join('')
       + (miss.length ? '<p class="sh-miss">Not counted yet, no handicap score on file: ' + miss.join('; ') + '.</p>' : '') + '</div>'; };
   var body = show.map(function(r){ return '<div class="sh-row"><div class="l">' + (sc.mode === 'me' ? '<b>' + evl(r) + '</b>' : '<b>' + e(r.name) + '</b><small>' + evl(r) + '</small>') + '<small>' + e(DY(r.date)) + '</small></div><div class="r">' + sco(r) + '</div></div>'; }).join('');

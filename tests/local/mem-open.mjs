@@ -13,15 +13,27 @@ MOCK.openPartnerOptions = function () { return window.__OPEN; };
 MOCK.signUp = function () { window.__su = [].slice.call(arguments); return { ok: true, message: 'You are signed up.' }; };
 `;
 const f = '/tmp/mem-open-mocks.js'; fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + extra);
-for (const w of [390, 1280]) for (const mode of ['list', 'nolist', 'closed']) {
+for (const w of [390, 1280]) for (const mode of ['list', 'nolist', 'closed', 'sterling', 'sterlingnolist']) {
   const { browser, page, errs } = await open(process.argv[2], f, w); page.setDefaultTimeout(8000);
   await page.waitForTimeout(2500);
-  await page.evaluate((mode) => { window.__OPEN = mode === 'closed' ? { open: false, club: [] } : { open: true, club: mode === 'list' ? [{ _id: 'c1', label: 'Charlie, Sam — Index 9.1' }, { _id: 'c2', label: 'Delta, Sam' }] : [] }; }, mode);
+  await page.evaluate((mode) => { window.__OPEN = mode === 'closed' ? { open: false, club: [] } : /sterling/.test(mode) ? { open: true, typed: false, club: mode === 'sterling' ? [{ _id: 'c1', label: 'Charlie, Sam — Index 9.1' }] : [] } : { open: true, typed: true, club: mode === 'list' ? [{ _id: 'c1', label: 'Charlie, Sam — Index 9.1' }, { _id: 'c2', label: 'Delta, Sam' }] : [] }; }, mode);
   const id = await page.evaluate(() => window.__evId);
   await page.evaluate((id) => window.startSignup(id), id);
   await page.waitForTimeout(1500);
   const n = await page.evaluate(() => ({ slots: document.querySelectorAll('.op-slot').length, sels: document.querySelectorAll('#app select').length, side: document.documentElement.scrollWidth <= innerWidth, small: [...document.querySelectorAll('.op-seg button')].filter(b => b.offsetHeight < 44 || parseFloat(getComputedStyle(b).fontSize) < 16).length }));
   if (mode === 'closed') { ok(n.slots === 0 && n.sels === 2, w + ' event with no guests: the screen is unchanged (2 MGA lists)'); await browser.close(); continue; }
+  if (/sterling/.test(mode)) { // S-010 (Kurt Lilley, Dec 7 2026): Sterling MGA, no Another club
+    const st = await page.evaluate(() => ({ segs: [...document.querySelectorAll('.op-seg')].map(x => [...x.querySelectorAll('button')].map(b => b.textContent).join('|')), other: document.querySelectorAll('[data-op-pane="other"], [data-op-mode="other"]').length, typedInputs: document.querySelectorAll('.op-slot [data-op-name]').length, txt: document.getElementById('app').textContent }));
+    ok(n.slots === 2 && st.segs.every(x => x === 'MGA member|Sterling member') && !st.other && !st.typedInputs && !/another club/i.test(st.txt) && n.side, w + ' ' + mode + ': only MGA member and Sterling member, nowhere to type a name (' + JSON.stringify(st.segs) + ')');
+    if (mode === 'sterling') {
+      await page.click('.op-slot[data-op="1"] [data-op-mode="club"]'); await page.selectOption('.op-slot[data-op="1"] [data-op-club]', 'c1');
+      await page.click('#cmGo'); await page.waitForTimeout(800);
+      const su = await page.evaluate(() => window.__su), g = su && su[4] && su[4].guests;
+      ok(g && g.length === 1 && g[0].clubId === 'c1' && !g[0].name, w + ' sterling: a Sterling member still signs up (' + JSON.stringify(g) + ')');
+    }
+    ok(!errs.length, w + ' ' + mode + ' no page errors ' + JSON.stringify(errs).slice(0, 200));
+    await browser.close(); continue;
+  }
   ok(n.slots === 2 && n.side && !n.small, w + ' ' + mode + ': two spots, each with three choices, no sideways scroll (' + JSON.stringify(n) + ')');
   await page.selectOption('.op-slot[data-op="0"] [data-op-pane="mga"] select', 'mB');
   await page.click('.op-slot[data-op="1"] [data-op-mode="' + (mode === 'list' ? 'club' : 'other') + '"]');

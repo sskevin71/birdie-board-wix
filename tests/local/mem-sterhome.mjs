@@ -34,7 +34,7 @@ for (const w of [390, 1280]) {
     return { order: [top('#shAll27'), top('#shWelcome'), top('#shUpcoming'), top('#shHcp')], hcpL: left('#shHcp'), welL: left('#shWelcome'), upL: left('#shUpcoming'), seaL: left('#shSeason'), seaT: top('#shSeason'), hcpT: top('#shHcp'),
       news: document.querySelectorAll('#shWelcome .sh-news').length, newsOpen: [...document.querySelectorAll('#shWelcome .sh-news p')].every(vis), readMore: !!document.querySelector('#shWelcome [data-sh-more]'),
       events: document.querySelectorAll('#shUpcoming .sh-ev').length, sign: !!document.querySelector('#shUpcoming [data-sh-sign="ev2"]'), youreIn: /You're in · Starting hole 4A/.test(document.getElementById('shUpcoming').innerText),
-      nums: [...document.querySelectorAll('#shHcp .sh-nums b')].map(b => b.textContent), hcsub: (document.querySelector('#shHcp .sh-hcsub') || {}).textContent || '', scoresBtn: vis(document.getElementById('shScoresBtn')),
+      nums: [...document.querySelectorAll('#shHcp .sh-nums b')].map(b => b.textContent), labels: [...document.querySelectorAll('#shHcp .sh-nums span')].map(b => b.textContent).join('|'), hcsub: (document.querySelector('#shHcp .sh-hcsub') || {}).textContent || '', scoresBtn: vis(document.getElementById('shScoresBtn')),
       season: document.getElementById('shSeason').innerText.replace(/\s+/g, ' '),
       ec: shown(/^My Event\s*Center$/i), play: shown(/Play a round now/), hcWhy: shown(/How did I get this handicap/), other: shown(/^Playing somewhere else/), hioCard: vis(document.getElementById('bbsCM')),
       tiles, side: document.documentElement.scrollWidth <= innerWidth, menuBtn: vis(document.getElementById('shMenuBtn')), ev27bar: vis(document.getElementById('bbsEv27Bar')) };
@@ -46,7 +46,7 @@ for (const w of [390, 1280]) {
   ok(s.events === 2 && s.sign && s.youreIn, w + ' Upcoming: two events in the same week, Sign Up on one, You\'re in with the hole on the other');
   ok(JSON.stringify(s.nums) === '["12.4","12","10","10"]' && s.scoresBtn, w + ' My Handicap: GHIN 12.4, Course 12, Tournament 10, Competition 10 (on his own tee, not the 11.8 as earned) and the scores button (' + JSON.stringify(s.nums) + ')');
   ok(Number(s.nums[3]) <= Number(s.nums[2]) && Number(s.nums[3]) <= Number(s.nums[1]), w + ' P1 item 2: Tournament is the lower of Course and Competition, never the other way round');
-  ok(/Plays to 10 \(the lower of Course 12 and MGA Tournament 10\)/.test(s.hcsub), w + ' Kevin Dec 6: names swapped, the lower one is "Plays to" with why (' + s.hcsub + ')');
+  ok(/Competition Handicap 10 \(the lower of Course 12 and MGA Tournament 10\)/.test(s.hcsub) && !/Plays to/.test(s.hcsub + s.labels), w + ' S-008 (Kurt, Dec 7): the lower one is "Competition Handicap", no "Plays to", with why (' + s.hcsub + ')');
   ok(/White tees/.test(s.hcsub) && /Handicaps loaded/.test(s.hcsub), w + ' tee and the date of the last handicap load under the numbers (' + s.hcsub + ')');
   ok(/412\.5/.test(s.season) && /14th of 120/.test(s.season) && /187\.5/.test(s.season) && /In the field now/.test(s.season) && /\$1,234\.50/.test(s.season) && /In the club/.test(s.season), w + ' My Season: POY points, place, behind 1st, Horse Race, HIO pot and club (' + s.season + ')');
   ok(!s.ec && !s.play && !s.hcWhy && !s.other && !s.hioCard, w + ' no My Event Center, Play a round, How did I get this handicap, Playing somewhere else or HIO card on the home');

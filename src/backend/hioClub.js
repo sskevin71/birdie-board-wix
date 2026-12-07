@@ -71,7 +71,19 @@ export function hioMemberYear(lines, seasonEvents, rule, generalFee, now = new D
   const yearFee = evs.reduce((t, e) => t + hioFee(e, rule, generalFee), 0);
   const left = evs.filter(e => new Date(e.endDate || e.startDate) >= new Date(new Date(now).toISOString().slice(0, 10) + 'T00:00:00Z'));
   const leftUnpaid = left.filter(e => !paidIds.includes(e._id));
+  // Sterling queue S-009 (Kurt Lilley, Dec 7 2026): "Eligible tournament # 5 of 12 · Paid - 3 · Behind - 1 · Balance to continue
+  // participation - $10". next = the number of the next Hole-in-One tournament still to be played (today's counts), in date
+  // order; after the last one, next = the count. behind = tournaments already played (before today) he has not paid.
+  // balance = the fees of those behind + the next tournament's fee when it is not paid yet (nothing for it once the season
+  // is over): with the $5 2027 fee, 1 behind + the next = $10. Worked out here so the screen does no money sums; read only.
+  const nextEv = left[0] || null;
+  const played = nextEv ? evs.slice(0, evs.indexOf(nextEv)) : evs.slice();
+  const behindEvs = played.filter(e => !paidIds.includes(e._id));
+  const nextDue = nextEv && !paidIds.includes(nextEv._id) ? hioFee(nextEv, rule, generalFee) : 0;
+  const balance = Math.round((behindEvs.reduce((t, e) => t + hioFee(e, rule, generalFee), 0) + nextDue) * 100) / 100;
   return {
+    next: nextEv ? evs.indexOf(nextEv) + 1 : evs.length, seasonOver: !nextEv && evs.length > 0,
+    behind: behindEvs.length, balance,
     events: evs.length, yearFee, paid: paidIds.length,
     paidThrough: paidThrough ? { _id: paidThrough._id, title: paidThrough.title, startDate: paidThrough.startDate } : null,
     owed: Math.round(owedLines.reduce((t, l) => t + (Number(l.amount) || 0), 0) * 100) / 100,

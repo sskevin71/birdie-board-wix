@@ -48,4 +48,18 @@ ok(y.owed === 5 && y.owedEvents === 1 && y.yearFee === 60 && y.events === 12, 'o
 ok(y.restOfYear.events === 9 && y.restOfYear.amount === 45, 'rest of the year from Feb 20: 9 unpaid events, $45 ' + JSON.stringify(y.restOfYear));
 y = hioMemberYear([{ type: 'h1_event_fee', forEventId: 'rust', status: 'void', amount: 5 }], Y, R, 3, new Date('2027-01-01'));
 ok(!y.paidThrough && y.owed === 0 && y.paid === 0, 'a void line counts for nothing');
+// S-009 (Kurt Lilley, Dec 7 2026): Eligible tournament # N of M · Paid · Behind · Balance to continue participation
+const L = (ids, st = 'collected') => ids.map(id => ({ type: 'h1_event_fee', forEventId: id, status: st, amount: 5 }));
+let k = hioMemberYear(L(['pine', 'rust', 'stpat']), Y, R, 3, new Date('2027-05-01T15:00:00Z'));
+ok(k.next === 5 && k.events === 12 && k.paid === 3 && k.behind === 1 && k.balance === 10, "Kurt's example: 4 played, 3 paid, $5 fee: # 5 of 12, Paid 3, Behind 1, Balance $10 " + JSON.stringify([k.next, k.paid, k.behind, k.balance]));
+k = hioMemberYear(L(['pine', 'rust', 'stpat', 'masters']), Y, R, 3, new Date('2027-05-01T15:00:00Z'));
+ok(k.next === 5 && k.behind === 0 && k.balance === 5, 'paid up: Behind 0, Balance = the next one $5');
+k = hioMemberYear(L(['pine', 'rust', 'stpat', 'masters', 'bm']), Y, R, 3, new Date('2027-05-01T15:00:00Z'));
+ok(k.behind === 0 && k.balance === 0, 'next one paid ahead: Balance $0');
+k = hioMemberYear([], Y, R, 3, new Date('2027-05-01T15:00:00Z'));
+ok(k.next === 5 && k.paid === 0 && k.behind === 4 && k.balance === 25, 'never paid: Behind 4, Balance $25');
+k = hioMemberYear(L(['pine']), Y, R, 3, new Date('2027-12-20T15:00:00Z'));
+ok(k.next === 12 && k.seasonOver && k.behind === 11 && k.balance === 55, 'season over: # 12 of 12, only what is behind');
+k = hioMemberYear(L(['pine', 'rust', 'stpat']), Y, R, 3, new Date('2027-04-10T13:00:00Z'));
+ok(k.next === 4 && k.behind === 0 && k.balance === 5, "today is a tournament day (Masters Apr 10): today's counts as next " + JSON.stringify([k.next, k.behind, k.balance]));
 console.log(bad ? bad + ' FAILED' : 'all ok'); process.exit(bad ? 1 : 0);

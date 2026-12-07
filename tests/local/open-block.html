@@ -28,23 +28,26 @@ async function enhance(eventId){
   sels=[].slice.call(document.querySelectorAll('#app select')).filter(function(s){return /^p\d+$/.test(s.id)});
   if(!sels.length||document.querySelector('.op-slot'))return;
   cur=eventId;
+  /* Sterling queue S-010 (Kurt Lilley, Dec 7 2026): non-MGA, non-Sterling players are not allowed in MGA tournaments, so a
+     Sterling group (backend says typed:false) gets two choices only, MGA member and Sterling member; the server refuses a typed guest. */
+  var other=o.typed!==false;
   sels.forEach(function(sel,i){
     var lab=document.querySelector('label[for="'+sel.id+'"]');
     var box=document.createElement('div');box.className='op-slot';box.setAttribute('data-op',String(i));box.setAttribute('data-mode','mga');
     box.innerHTML='<b>Player '+(i+2)+'</b><div class="op-seg" role="tablist">'
       +'<button type="button" class="bb-noic on" data-op-mode="mga" role="tab" aria-selected="true">MGA member</button>'
       +'<button type="button" class="bb-noic" data-op-mode="club" role="tab" aria-selected="false">Sterling member</button>'
-      +'<button type="button" class="bb-noic" data-op-mode="other" role="tab" aria-selected="false">Another club</button></div>'
+      +(other?'<button type="button" class="bb-noic" data-op-mode="other" role="tab" aria-selected="false">Another club</button>':'')+'</div>'
       +'<div data-op-pane="mga"></div>'
-      +'<div data-op-pane="club" hidden>'+(o.club.length?'<select data-op-club aria-label="Sterling member, player '+(i+2)+'"><option value="">— Pick a Sterling member —</option>'+o.club.map(function(c){return '<option value="'+E(c._id)+'">'+E(c.label)+'</option>'}).join('')+'</select><input data-op-chci aria-label="Handicap Index, player '+(i+2)+'" inputmode="decimal" placeholder="His Handicap Index, if you know it"><p class="muted" style="margin:4px 0 0">Sterling members who are not in the MGA. Not on the list? Use Another club and type his name.</p>'
-          :'<p class="muted" style="margin:4px 0">The Sterling member list is not loaded yet. Type his name and Handicap Index here.</p><div class="op-two"><input data-op-name aria-label="Name, player '+(i+2)+'" placeholder="First and last name" autocomplete="off"><input data-op-hci aria-label="Handicap Index" inputmode="decimal" placeholder="Index"></div>')+'</div>'
-      +'<div data-op-pane="other" hidden><div class="op-two"><input data-op-name aria-label="Name, player '+(i+2)+'" placeholder="First and last name" autocomplete="off"><input data-op-hci aria-label="Handicap Index" inputmode="decimal" placeholder="Index"></div><input data-op-from aria-label="Home club" placeholder="Home club (optional)" autocomplete="off"><p class="muted" style="margin:4px 0 0">Handicap Index (HCI), like 12.4. Leave it empty if he has none; the board sets it.</p></div>';
+      +'<div data-op-pane="club" hidden>'+(o.club.length?'<select data-op-club aria-label="Sterling member, player '+(i+2)+'"><option value="">— Pick a Sterling member —</option>'+o.club.map(function(c){return '<option value="'+E(c._id)+'">'+E(c.label)+'</option>'}).join('')+'</select><input data-op-chci aria-label="Handicap Index, player '+(i+2)+'" inputmode="decimal" placeholder="His Handicap Index, if you know it"><p class="muted" style="margin:4px 0 0">Sterling members who are not in the MGA.'+(other?' Not on the list? Use Another club and type his name.':' Not on the list? Ask the board.')+'</p>'
+          :(other?'<p class="muted" style="margin:4px 0">The Sterling member list is not loaded yet. Type his name and Handicap Index here.</p><div class="op-two"><input data-op-name aria-label="Name, player '+(i+2)+'" placeholder="First and last name" autocomplete="off"><input data-op-hci aria-label="Handicap Index" inputmode="decimal" placeholder="Index"></div>':'<p class="muted" style="margin:4px 0">The Sterling member list is not loaded yet. Ask the board to load it, or leave this spot empty and add him later.</p>'))+'</div>'
+      +(other?'<div data-op-pane="other" hidden><div class="op-two"><input data-op-name aria-label="Name, player '+(i+2)+'" placeholder="First and last name" autocomplete="off"><input data-op-hci aria-label="Handicap Index" inputmode="decimal" placeholder="Index"></div><input data-op-from aria-label="Home club" placeholder="Home club (optional)" autocomplete="off"><p class="muted" style="margin:4px 0 0">Handicap Index (HCI), like 12.4. Leave it empty if he has none; the board sets it.</p></div>':'');
     sel.parentNode.insertBefore(box,lab||sel);
     var pane=box.querySelector('[data-op-pane="mga"]');if(lab)pane.appendChild(lab);pane.appendChild(sel);
     if(lab)lab.style.display='none';sel.setAttribute('aria-label','MGA member, player '+(i+2));
   });
   var p=[].slice.call(document.querySelectorAll('#app .card p')).filter(function(x){return /^Pick your partner/.test(x.textContent)})[0];
-  if(p)p.innerHTML='This is an open event. Each spot on your team can be an <b>MGA member</b>, a <b>Sterling member</b> who is not in the MGA, or a player from <b>another club</b>. Leave a spot empty to add him later.';
+  if(p)p.innerHTML=other?'This is an open event. Each spot on your team can be an <b>MGA member</b>, a <b>Sterling member</b> who is not in the MGA, or a player from <b>another club</b>. Leave a spot empty to add him later.':'This is an open event. Each spot on your team can be an <b>MGA member</b> or a <b>Sterling member</b> who is not in the MGA. Leave a spot empty to add him later.';
 }
 document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-op-mode]'):null;if(!b)return;
