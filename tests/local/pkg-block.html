@@ -1,0 +1,84 @@
+<style id="bbs-pkg-css">
+/* B114 part 1 (run 0436 Dec 7 2026): sponsor packages. Organizers: Sponsor levels tab, a bar at the end (switch +
+   what's included per level). Visitors: a 'Sponsor packages' card on Event home, only when the switch is on. */
+#pkg-card>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+#pkg-card>summary::-webkit-details-marker{display:none}
+#pkg-card>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:3px solid #C9A86A;border-bottom:3px solid #C9A86A;transform:rotate(45deg)}
+#pkg-card[open]>summary::after{transform:rotate(-135deg)}
+#pkg-card .pkg-on{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}
+#pkg-card .pkg-on input{width:24px;height:24px;flex:none}
+#pkg-card .pkg-l{display:block;font-size:16px;font-weight:700;margin:8px 0 2px}
+#pkg-card textarea{width:100%;box-sizing:border-box;min-height:52px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #9aa6a0;border-radius:10px}
+#pkg-card .pkg-btns{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+#pkg-pub .pkg-r{border-top:1px solid var(--line,#dde3d8);padding:6px 0;font-size:16px;min-height:44px;box-sizing:border-box}
+#pkg-pub .pkg-t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+#pkg-pub .pkg-t b{flex:1;min-width:0}
+#pkg-pub .pkg-so{color:#8a1c1c;font-weight:700}
+#pkg-pub .pkg-i{margin:2px 0 0;color:#33413a;white-space:pre-line}
+</style>
+<script id="bbs-pkg">
+// B114 part 1 (run 0436 Dec 7 2026): see the comment in bbs-pkg-css. Saves charity key 'packages' {show, included:{level: text}};
+// the server sends visitors the packages (publicPackages in clients.web.js) only while show is on. Sponsor sign-up is not built (Waiting on Kevin).
+(function () {
+  var admin = null, evId = '', tiers = [], pkg = { show: false, included: {} }, pub = [], cid = 0, msg = '', busy = false;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function call(fn) { var args = [].slice.call(arguments, 1); return new Promise(function (res, rej) { var id = 'pkg' + (++cid); function on(e) { var m = e.data || {}; if (m.type === 'result' && m.id === id) { removeEventListener('message', on); m.ok ? res(m.data) : rej(new Error(m.error || 'failed')); } } addEventListener('message', on); try { window.parent.postMessage({ bb: 1, type: 'call', id: id, fn: fn, args: args }, '*'); } catch (e) { rej(e); } }); }
+  addEventListener('message', function (e) {
+    var m = e.data || {}, d = m.data;
+    if (m.type !== 'result' || !m.ok || !d || !d.event || !d.charity || typeof d.admin !== 'boolean') return;
+    admin = d.admin; evId = String(d.event.id || '');
+    if (admin) { tiers = d.charity.tiers || []; var p = d.charity.packages || {}; pkg = { show: p.show === true, included: Object.assign({}, p.included || {}) }; }
+    else pub = Array.isArray(d.charity.packages) ? d.charity.packages : [];
+    setTimeout(draw, 30);
+  });
+  function selTab() { var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
+  function orgCard(main) {
+    var inp = main.querySelectorAll('#lv-list input[data-l]'); // the level names as the form shows them now (after Save levels)
+    var levels = (inp.length ? [].map.call(inp, function (x) { return x.value; }) : tiers.map(function (t) { return t && t.level; })).map(function (v) { return String(v || '').trim(); }).filter(Boolean);
+    var c = document.getElementById('pkg-card');
+    if (c && c.parentNode === main && c === main.lastElementChild) return;
+    var open = c ? c.open : false; if (c) c.remove();
+    c = document.createElement('details'); c.className = 'ch-card'; c.id = 'pkg-card'; c.open = open;
+    var h = '<summary>📣 Packages on the event page · <span id="pkg-st">' + (pkg.show ? 'On' : 'Off') + '</span></summary>';
+    h += '<label class="pkg-on"><input type="checkbox" id="pkg-show"' + (pkg.show ? ' checked' : '') + '> Show each level on the event page: its name, your price, what\'s included and how many are left</label>';
+    if (!levels.length) h += '<p class="mut">Add your sponsor levels above first.</p>';
+    levels.forEach(function (l, i) { h += '<label class="pkg-l" for="pkg-i' + i + '">' + esc(l) + ': what\'s included</label><textarea id="pkg-i' + i + '" data-lv="' + esc(l) + '" maxlength="400" rows="2" placeholder="e.g. logo on a hole sign, 4 players, lunch">' + esc(pkg.included[l] || '') + '</textarea>'; });
+    h += '<div class="pkg-btns"><button type="button" class="ch-btn gold" id="pkg-save">💾 Save packages</button><span class="mut" id="pkg-msg" role="status">' + esc(msg) + '</span></div>';
+    c.innerHTML = h; main.appendChild(c);
+  }
+  function pubCard(main) {
+    if (!pub.length) return;
+    var cards = [].filter.call(main.children, function (x) { return x.classList.contains('ch-card'); });
+    var after = cards.filter(function (x) { var h = x.querySelector(':scope>h3'); return h && /Our sponsors/.test(h.textContent || ''); })[0] || cards[cards.length - 1];
+    var c = document.getElementById('pkg-pub');
+    if (c && c.parentNode === main && c.previousElementSibling === after) return;
+    if (c) c.remove();
+    c = document.createElement('div'); c.className = 'ch-card'; c.id = 'pkg-pub';
+    var h = '<h3>Sponsor packages</h3>';
+    pub.forEach(function (p) {
+      h += '<div class="pkg-r"><div class="pkg-t"><b>' + esc(p.level) + '</b>' + (p.price ? '<span>' + money(p.price) + '</span>' : '') + (p.left === 0 ? '<span class="pkg-so">Sold out</span>' : p.left ? '<span class="mut">' + p.left + ' left</span>' : '') + '</div>' + (p.included ? '<p class="pkg-i">' + esc(p.included) + '</p>' : '') + '</div>';
+    });
+    c.innerHTML = h;
+    if (after && after.nextSibling) main.insertBefore(c, after.nextSibling); else main.appendChild(c);
+  }
+  function draw() {
+    var main = document.querySelector('.ch-main'); if (!main || admin === null) return;
+    var t = selTab();
+    if (admin && /^\S*\s*Sponsor levels$/.test(t) && !busy) orgCard(main);
+    if (!admin && /Event home$/.test(t)) pubCard(main);
+  }
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.matches && t.matches('#pkg-card textarea')) pkg.included[t.getAttribute('data-lv')] = t.value; });
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.id === 'pkg-show') pkg.show = !!t.checked; });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#pkg-save'); if (!b || busy) return;
+    var inc = {}; [].forEach.call(document.querySelectorAll('#pkg-card textarea'), function (x) { var v = x.value.trim(); if (v) inc[x.getAttribute('data-lv')] = v.slice(0, 400); });
+    var val = { show: !!(document.getElementById('pkg-show') || {}).checked, included: inc };
+    busy = true; b.disabled = true; document.getElementById('pkg-msg').textContent = 'Saving…';
+    call('charitySave', evId, 'packages', val).then(function () { pkg = val; msg = 'Saved. ' + (val.show ? 'Visitors see the packages on Event home.' : 'Packages are not shown to visitors.'); }, function (er) { msg = 'Not saved: ' + (er.message || er); })
+      .then(function () { busy = false; b.disabled = false; var m = document.getElementById('pkg-msg'); if (m) m.textContent = msg; var st = document.getElementById('pkg-st'); if (st) st.textContent = pkg.show ? 'On' : 'Off'; });
+  });
+  var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(draw, 60); });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>

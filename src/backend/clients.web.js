@@ -406,7 +406,7 @@ export const storeSterlingLookup = webMethod(Permissions.Anyone, async (q) => {
 // The organizer page for a charity scramble (first: Sheldra's 2027 Houston Firefighters Charity Golf Classic).
 // Reads and writes only Events.gameSettings.charity on that one event. Organizers (the event's org admins and the
 // site owner) see and change everything; anyone else sees the event and the sponsor names only.
-const CH_KEYS = ['sponsors', 'tiers', 'teams', 'extras', 'extraSales', 'contests', 'donations', 'teamFee', 'playerFee', 'goal', 'fieldTeams', 'checkIn', 'beneficiary', 'notes'];
+const CH_KEYS = ['sponsors', 'tiers', 'teams', 'extras', 'extraSales', 'contests', 'donations', 'teamFee', 'playerFee', 'goal', 'fieldTeams', 'checkIn', 'beneficiary', 'notes', 'packages'];
 async function _chLoad(eventId) {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(String(eventId || ''))) throw new Error('Not an event');
   const ev = await wixData.get('Events', eventId, OPTS).catch(() => null);
@@ -420,6 +420,22 @@ async function _chAdmin(ev, v) {
   return isOrgAdmin(org, v);
 }
 function _chDate(d) { try { const x = new Date(d && d.$date ? d.$date : d); return isNaN(x) ? '' : x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }); } catch (e) { return ''; } }
+// B114 part 1 (run 0436 Dec 7 2026): sponsor packages on the event page, only when an organizer turned
+// packages.show on (Sponsor levels tab, block bbs-pkg). Each level: name, the charity's own price, what's included
+// (packages.included[level], typed by the organizer) and how many are left (slots - sponsors at that level), or sold out.
+// Nothing else from the setup leaves the server. Off (the default): no packages for visitors.
+function publicPackages(c) {
+  const p = c && c.packages;
+  if (!p || p.show !== true) return [];
+  const inc = (p.included && typeof p.included === 'object') ? p.included : {};
+  return (c.tiers || []).filter(t => t && String(t.level || '').trim()).map(t => {
+    const level = String(t.level).trim().slice(0, 80);
+    const price = Number(t.price); const slots = Number(t.slots);
+    const sold = (c.sponsors || []).filter(s => s && s.company && String(s.level || '').trim() === level).length;
+    return { level, price: Number.isFinite(price) && price > 0 ? price : null, included: String(inc[level] || '').slice(0, 400),
+      left: Number.isFinite(slots) && slots > 0 ? Math.max(0, slots - sold) : null };
+  });
+}
 export const charityGet = webMethod(Permissions.Anyone, async (eventId) => {
   const ev = await _chLoad(eventId);
   const v = await viewer();
@@ -428,7 +444,7 @@ export const charityGet = webMethod(Permissions.Anyone, async (eventId) => {
   const c = ev.gameSettings.charity || {};
   const event = { id: ev._id, title: ev.title, dateText: _chDate(ev.startDate), startTime: ev.startTime || '', courseName: ev.courseName || '', format: ev.format || '', fieldLimit: ev.fieldLimit || null, startType: ev.startType || '' };
   if (admin) return { ok: true, admin: true, event, charity: c };
-  return { ok: true, admin: false, event, charity: { beneficiary: c.beneficiary || '', goal: c.goal || null, sponsors: (c.sponsors || []).filter(s => s && s.company).map(s => ({ company: s.company, level: s.level || '' })) } };
+  return { ok: true, admin: false, event, charity: { beneficiary: c.beneficiary || '', goal: c.goal || null, sponsors: (c.sponsors || []).filter(s => s && s.company).map(s => ({ company: s.company, level: s.level || '' })), packages: publicPackages(c) } };
 });
 // B113 piece 4 (run 0436 Dec 7 2026): the organizers' sponsor views. Adds up the event's SponsorViews rows (kept by
 // /_functions/sponsorViews from the event page, block bbs-spv) per sponsor and placement, with the sponsor report lines
