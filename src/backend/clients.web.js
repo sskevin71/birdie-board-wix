@@ -430,6 +430,21 @@ export const charityGet = webMethod(Permissions.Anyone, async (eventId) => {
   if (admin) return { ok: true, admin: true, event, charity: c };
   return { ok: true, admin: false, event, charity: { beneficiary: c.beneficiary || '', goal: c.goal || null, sponsors: (c.sponsors || []).filter(s => s && s.company).map(s => ({ company: s.company, level: s.level || '' })) } };
 });
+// B113 piece 4 (run 0436 Dec 7 2026): the organizers' sponsor views. Adds up the event's SponsorViews rows (kept by
+// /_functions/sponsorViews from the event page, block bbs-spv) per sponsor and placement, with the sponsor report lines
+// (event, date, field size = players signed up, numbers only; never a price). Organizers of the event only; read only.
+import { sponsorStats, sponsorReport, PLACEMENT_NAMES } from 'backend/sponsorStats';
+export const charitySponsorStats = webMethod(Permissions.Anyone, async (eventId) => {
+  const ev = await _chLoad(eventId);
+  const v = await viewer();
+  if (!(await _chAdmin(ev, v))) throw new Error('Only the event organizers can see sponsor views.');
+  const c = ev.gameSettings.charity || {};
+  const rows = await all('SponsorViews', 'eventId', ev._id).catch(() => []);
+  const stats = sponsorStats(rows, (c.sponsors || []).filter(x => x && x.company));
+  const field = (c.teams || []).reduce((n, t) => n + ((t && Array.isArray(t.players)) ? t.players.filter(p => p && p.name).length : 0), 0);
+  const report = sponsorReport(stats, { title: ev.title, date: _chDate(ev.startDate), field }, '');
+  return { ok: true, stats, report, names: PLACEMENT_NAMES, since: rows.length ? rows.reduce((a, r) => (r.at && (!a || new Date(r.at) < a)) ? new Date(r.at) : a, null) : null };
+});
 export const charitySave = webMethod(Permissions.Anyone, async (eventId, key, value) => {
   const ev = await _chLoad(eventId);
   const v = await viewer();

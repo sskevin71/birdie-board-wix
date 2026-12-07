@@ -2,13 +2,13 @@
 // Charity Golf Classic (Sheldra). The embed #html1 shows the organizer page (public/charityApp): Add sponsor, sponsor levels,
 // who's signed up, fees, extras, contests, donations and money. Data: Events.gameSettings.charity through charityGet / charitySave
 // (organizers only can change anything). Nothing is sent or charged from this page.
-import { charityGet, charitySave, storeSterlingLookup } from 'backend/clients.web';
+import { charityGet, charitySave, storeSterlingLookup, charitySponsorStats } from 'backend/clients.web';
 import { CHARITY_HTML } from 'public/charityApp';
 import wixLocation from 'wix-location';
 import { clubBrand } from 'backend/mga.web';
 import { clientBrandPage } from 'public/clientBrandPage';
 
-const FNS = { charityGet, charitySave, storeSterlingLookup };
+const FNS = { charityGet, charitySave, storeSterlingLookup, charitySponsorStats };
 const clean = (v) => String(v || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60);
 
 $w.onReady(function () {

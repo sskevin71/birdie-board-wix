@@ -15,4 +15,9 @@ var MOCK={charityGet:function(id){var ev={id:id,title:'Sample Charity Classic 20
     if(window.__CHV&&window.__CHV.public)return {ok:true,admin:false,event:ev,charity:{beneficiary:CH.beneficiary,goal:CH.goal,sponsors:CH.sponsors.map(function(s){return {company:s.company,level:s.level}})}};
     return {ok:true,admin:true,event:ev,charity:CH}},
   charitySave:function(id,k,v){window.__saved.push([k,v]);if(k==='__many'){for(var x in v)CH[x]=v[x]}else CH[k]=v;return true},
-  storeSterlingLookup:function(){return []}};
+  storeSterlingLookup:function(){return []},
+  // B113 piece 4: made-up view counts (window.__CHV.noViews gives the empty answer)
+  charitySponsorStats:function(){var none=window.__CHV&&window.__CHV.noViews;var sp=CH.sponsors.map(function(s,i){var v=none?0:120-i*8;return {sponsor:s.company,level:s.level,hasLogo:false,total:{views:v,viewers:Math.round(v/2),clicks:0},by:v?{web:{views:v,viewers:Math.round(v/2),clicks:0}}:{}}});
+    var tv=sp.reduce(function(a,x){return a+x.total.views},0);
+    return {ok:true,stats:{sponsors:sp,totals:{views:tv,viewers:none?0:60,clicks:0},placements:none?[]:['web']},names:{web:'Event web page'},
+      report:sp.map(function(x){return {sponsor:x.sponsor,level:x.level,event:'Sample Charity Classic 2027',date:'Sat, Apr 10, 2027',field:72,lines:x.total.views?[{placement:'Event web page',views:x.total.views,viewers:x.total.viewers,clicks:0}]:[],total:x.total,note:x.total.views?'':'No views counted yet for this sponsor.'}})}}};

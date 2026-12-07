@@ -34,7 +34,7 @@ for (const w of [390, 1280]) {
   // Sponsors: a bar per level, one open; Edit opens the sponsor form
   await tab('Sponsors');
   let r = await page.evaluate(() => ({ bars: document.querySelectorAll('.ch1-bar').length, open: document.querySelectorAll('.ch1-acc:not(.ch1-shut)').length, n: [...document.querySelectorAll('.ch1-n')].map(x => x.textContent).join() }));
-  ok(r.bars === 6 && r.open === 1 && r.n === '1,1,3,3,3,3', w + ' sponsor level bars ' + JSON.stringify(r));
+  ok(r.bars === 7 && r.open === 1 && r.n === '1,1,3,3,3,3', w + ' sponsor level bars (6 levels + Sponsor views, B113) ' + JSON.stringify(r));
   await page.click('.ch1-bar:has-text("Birdie")'); await page.waitForTimeout(300);
   ok(await vis('.ch1-sp') === 3 && await page.evaluate(() => document.querySelectorAll('.ch1-acc:not(.ch1-shut)').length === 1), w + ' Birdie opens with 3 sponsors, the others shut');
   await page.click('.ch1-acc:not(.ch1-shut) button:has-text("Edit") >> nth=0'); await page.waitForTimeout(500);

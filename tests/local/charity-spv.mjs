@@ -35,6 +35,22 @@ for (const w of [390, 1280]) {
   await page.click('[role=tab]:has-text("Sponsors") >> nth=0'); await page.waitForTimeout(500); await hide(page);
   r.batch = await page.evaluate(() => window.__spv.batch);
   ok(!r.pub && r.n === 0 && r.sp && r.batch === null, w + ' organizer: nothing counted, Sponsors tab kept ' + JSON.stringify(r));
+  // B113 piece 4: Sponsor views bar at the end of the Sponsors tab, shut; opens with totals and 6 rows; Show all; report
+  r = await page.evaluate(() => { const c = document.getElementById('spv-card'), m = document.querySelector('.ch-main'); return { at: !!c && m.lastElementChild === c, shut: !!c && c.classList.contains('ch1-shut'), calls: window.__calls.filter(x => x === 'charitySponsorStats').length }; });
+  ok(r.at && r.shut && r.calls === 1, w + ' organizer: Sponsor views bar last and shut, read once ' + JSON.stringify(r));
+  await page.click('#spv-card .ch1-bar'); await page.waitForTimeout(400);
+  r = await page.evaluate(() => ({ sum: document.querySelector('#spv-card .spv-sum').textContent, rows: [...document.querySelectorAll('#spv-card .spv-r:not(.spv-h)')].filter(x => x.offsetHeight).length, first: document.querySelector('#spv-card .spv-r:not(.spv-h) b').textContent, open: document.querySelectorAll('.ch1-acc:not(.ch1-shut)').length, side: document.documentElement.scrollWidth > innerWidth + 1, s: +((document.querySelector('.ch-main').getBoundingClientRect().top + document.querySelector('.ch-main').scrollHeight) / innerHeight).toFixed(2) }));
+  ok(/^952 views · 60 browsers · 0 clicks/.test(r.sum) && r.rows === 6 && r.first === 'Sample Sponsor 1' && r.open === 1 && !r.side && r.s <= 1.5, w + ' open: totals, 6 rows, one bar open, ' + r.s + ' screens ' + JSON.stringify(r));
+  await page.click('#spv-all'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => [...document.querySelectorAll('#spv-card .spv-r:not(.spv-h)')].filter(x => x.offsetHeight).length) === 14, w + ' Show all: 14 sponsors');
+  await page.click('#spv-rep-btn'); await page.waitForTimeout(300);
+  r = await page.evaluate(() => { const d = document.getElementById('spv-rep'); return { n: d.querySelectorAll('section').length, t: d.querySelector('section').innerText, price: /\$/.test(d.innerText), cover: d.getBoundingClientRect().height >= innerHeight - 1 }; });
+  ok(r.n === 14 && /Sample Sponsor 1/.test(r.t) && /Sample Charity Classic 2027/.test(r.t) && /72 players/.test(r.t) && /Event web page\s+120\s+60\s+0/.test(r.t) && !r.price && r.cover, w + ' report: a page per sponsor, event, players, placement line, no price ' + JSON.stringify(r).slice(0, 200));
+  await page.click('#spv-close'); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => !document.getElementById('spv-rep')), w + ' Close shuts the report');
+  // The other tabs carry no bar
+  await page.click('[role=tab]:has-text("Money")'); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => !document.getElementById('spv-card')), w + ' Money tab: no Sponsor views bar');
   ok(!errs.length, w + ' organizer no page errors ' + errs.join(' | '));
   await browser.close();
 }

@@ -2,6 +2,21 @@
 /* B113 piece 3 (run 0436 Dec 7 2026): a visitor (not an organizer) has no Sponsors tab: it showed the organizers' screen
    with every sponsor "Not paid", "No level yet" and an Add sponsor button. Event home already lists the sponsors by level. */
 html[data-spv="pub"] [role=tab][data-spv-tab]{display:none!important}
+/* B113 piece 4: organizers' Sponsor views bar (Sponsors tab) and the printable sponsor report */
+#spv-card .spv-sum{margin:4px 0 6px;font-size:16px}
+#spv-card .spv-r{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;min-height:44px;border-top:1px solid var(--line,#dde3d8);font-size:16px}
+#spv-card .spv-r b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#spv-card .spv-r span{text-align:right;white-space:nowrap}
+#spv-card .spv-h{font-weight:700;min-height:32px;border-top:0}
+#spv-card .spv-x{display:none}
+#spv-card .spv-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#spv-rep{position:fixed;inset:0;z-index:2147483000;background:#fff;color:#0B1F33;overflow:auto;padding:12px 16px 40px;font-size:16px}
+#spv-rep .spv-bar{display:flex;gap:8px;justify-content:flex-end;position:sticky;top:0;background:#fff;padding:4px 0 8px}
+#spv-rep section{max-width:720px;margin:0 auto 18px;border:1px solid #C9A86A;border-radius:12px;padding:12px 14px}
+#spv-rep h2{margin:0 0 4px;font-size:22px}#spv-rep p{margin:2px 0}
+#spv-rep table{width:100%;border-collapse:collapse;margin-top:8px}#spv-rep td,#spv-rep th{text-align:left;padding:6px 4px;border-top:1px solid #ddd}
+#spv-rep td+td,#spv-rep th+th{text-align:right}
+@media print{body>*:not(#spv-rep){display:none!important}#spv-rep{position:static;overflow:visible;padding:0}#spv-rep .spv-bar{display:none}#spv-rep section{break-inside:avoid;page-break-after:always;border:0}}
 </style>
 <script id="bbs-spv">
 // B113 sponsor tracking, piece 3 (run 0436 Dec 7 2026): real view counts from the charity event's public page.
@@ -60,5 +75,63 @@ html[data-spv="pub"] [role=tab][data-spv-tab]{display:none!important}
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') send(); });
   addEventListener('pagehide', send);
+})();
+
+// B113 piece 4 (run 0436 Dec 7 2026): organizers only. On the Sponsors tab, a '📊 Sponsor views' bar at the end of the
+// list (views, browsers and clicks per sponsor, from charitySponsorStats, read when the tab is first opened) and
+// '🖨 Sponsor report': one page per sponsor (event, date, players signed up, a line per placement), Print / Close.
+(function () {
+  var Q = window.__BBS_Q || {}, admin = false, data = null, asked = false, all = false, cid = 0;
+  function call(fn) { var args = [].slice.call(arguments, 1); return new Promise(function (res, rej) { var id = 'spv' + (++cid); function on(e) { var m = e.data || {}; if (m.type === 'result' && m.id === id) { removeEventListener('message', on); m.ok ? res(m.data) : rej(new Error(m.error || 'failed')); } } addEventListener('message', on); try { window.parent.postMessage({ bb: 1, type: 'call', id: id, fn: fn, args: args }, '*'); } catch (e) { rej(e); } }); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nf(n) { return Number(n || 0).toLocaleString('en-US'); }
+  var evId = '';
+  addEventListener('message', function (e) { var m = e.data || {}, d = m.data; if (m.type === 'result' && m.ok && d && d.event && d.charity && typeof d.admin === 'boolean') { admin = d.admin; evId = String(d.event.id || ''); } });
+  function body() {
+    if (!data) return '<p class="spv-sum">Loading…</p>';
+    if (data.err) return '<p class="spv-sum">' + esc(data.err) + '</p>';
+    var st = data.stats || { sponsors: [], totals: {} }, t = st.totals || {}, sp = st.sponsors || [];
+    var h = '<p class="spv-sum"><b>' + nf(t.views) + '</b> views · <b>' + nf(t.viewers) + '</b> browsers · <b>' + nf(t.clicks) + '</b> clicks</p>';
+    if (!t.views && !t.clicks) h += '<p class="spv-sum">No views counted yet. A view is counted each time a visitor opens this event\'s page and a sponsor\'s name shows (organizers are not counted).</p>';
+    h += '<div class="spv-r spv-h"><span style="text-align:left">Sponsor</span><span>Views</span><span>Browsers</span></div>';
+    sp.forEach(function (x, i) { h += '<div class="spv-r' + (!all && i >= 6 ? ' spv-x' : '') + '"><b title="' + esc(x.sponsor) + '">' + esc(x.sponsor) + '</b><span>' + nf(x.total.views) + '</span><span>' + nf(x.total.viewers) + '</span></div>'; });
+    h += '<div class="spv-btns">' + (sp.length > 6 ? '<button type="button" class="ch-btn alt" id="spv-all">' + (all ? 'Show fewer' : 'Show all ' + sp.length) + '</button>' : '') + '<button type="button" class="ch-btn" id="spv-rep-btn">🖨 Sponsor report</button></div>';
+    return h;
+  }
+  function report() {
+    var r = (data && data.report) || [], old = document.getElementById('spv-rep'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'spv-rep'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Sponsor report');
+    var h = '<div class="spv-bar"><button type="button" class="ch-btn" id="spv-print">🖨 Print</button><button type="button" class="ch-btn alt" id="spv-close">Close</button></div>';
+    if (!r.length) h += '<section><p>No sponsors on this event yet.</p></section>';
+    r.forEach(function (x) {
+      h += '<section><h2>' + esc(x.sponsor) + '</h2>' + (x.level ? '<p>' + esc(x.level) + ' sponsor</p>' : '') + '<p><b>' + esc(x.event) + '</b>' + (x.date ? ' · ' + esc(x.date) : '') + (x.field ? ' · ' + nf(x.field) + ' players' : '') + '</p>';
+      h += '<table><tr><th>Where your name showed</th><th>Views</th><th>Browsers</th><th>Clicks</th></tr>';
+      x.lines.forEach(function (l) { h += '<tr><td>' + esc(l.placement) + '</td><td>' + nf(l.views) + '</td><td>' + nf(l.viewers) + '</td><td>' + nf(l.clicks) + '</td></tr>'; });
+      h += '<tr><td><b>Total</b></td><td><b>' + nf(x.total.views) + '</b></td><td><b>' + nf(x.total.viewers) + '</b></td><td><b>' + nf(x.total.clicks) + '</b></td></tr></table>';
+      h += (x.note ? '<p>' + esc(x.note) + '</p>' : '') + '<p style="font-size:14px;margin-top:8px">Counted by the event\'s page: one view each time a visitor\'s page showed your name; browsers = different browsers. Powered by Birdie Board Solutions.</p></section>';
+    });
+    w.innerHTML = h; document.body.appendChild(w);
+    w.querySelector('#spv-print').onclick = function () { window.print(); };
+    w.querySelector('#spv-close').onclick = function () { w.remove(); };
+  }
+  function draw() {
+    if (!admin) return;
+    var tab = document.querySelector('[role=tab][aria-selected=true]'), main = document.querySelector('.ch-main');
+    if (!tab || !main || !/Sponsors\s*$/.test(tab.textContent || '') || /levels/i.test(tab.textContent || '')) return;
+    if (main.querySelector('input,select,textarea')) return; // a sponsor form is open
+    if (!asked) { asked = true; call('charitySponsorStats', evId).then(function (d) { data = d || { err: 'Not available.' }; paint(); }, function (e) { data = { err: 'Sponsor views not available: ' + (e.message || e) }; paint(); }); }
+    var c = document.getElementById('spv-card');
+    if (!c || c.parentNode !== main || c !== main.lastElementChild) { if (c) c.remove(); c = document.createElement('div'); c.className = 'ch-card'; c.id = 'spv-card'; c.innerHTML = '<h3>📊 Sponsor views</h3><div id="spv-body"></div>'; main.appendChild(c); }
+    paint();
+  }
+  function paint() { var b = document.getElementById('spv-body'); if (b) { var h = body(); if (b.__h !== h) { b.innerHTML = h; b.__h = h; } } }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#spv-all')) { all = !all; paint(); return; }
+    if (t.closest('#spv-rep-btn')) { report(); }
+  });
+  var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(draw, 60); });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  window.__spvOrg = { data: function () { return data; } };
 })();
 </script>
