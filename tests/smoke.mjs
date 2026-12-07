@@ -290,6 +290,16 @@ for (const [path, markers, noApp] of PAGES) {
             const inEmbed = f !== page.mainFrame();
             res.push((inEmbed ? 'embed' + (r.over > 2 ? ' (content ' + r.over + ' px taller than its box)' : '') + ': ' : '') + r.out.join(' | '));
           }
+          if (!res.length) { // tell what the FAQ is made of, so the check can learn it
+            for (const f of page.frames()) {
+              try {
+                const d = await f.evaluate(() => { const qs = [...document.querySelectorAll('body *')].filter(e => !e.children.length && /\?\s*$/.test(e.textContent.trim()) && e.textContent.trim().length > 12).slice(0, 3);
+                  return { url: location.host + location.pathname.slice(0, 30), acc: document.querySelectorAll('[class*="ccordion" i],[data-hook*="ccordion" i],[data-testid*="ccordion" i]').length, rb: document.querySelectorAll('[role=button]').length, det: document.querySelectorAll('details').length,
+                    qs: qs.map(e => { const c = []; let x = e; for (let i = 0; i < 4 && x; i++, x = x.parentElement) c.push(x.tagName.toLowerCase() + (x.getAttribute('role') ? '[' + x.getAttribute('role') + ']' : '') + (x.getAttribute('data-hook') ? '{' + x.getAttribute('data-hook') + '}' : '') + '.' + String(x.className || '').slice(0, 24)); return e.textContent.trim().slice(0, 30) + ' <' + c.join(' < '); }) }; });
+                if (d.qs.length || d.acc) console.log(`note ${path} ${w} B110b structure ${JSON.stringify(d)}`);
+              } catch (e) {}
+            }
+          }
           console.log(`note ${path} ${w} B110b FAQ answers: ` + (res.length ? res.join(' || ') : 'no accordion found'));
         };
         try {
