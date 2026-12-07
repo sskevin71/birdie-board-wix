@@ -249,6 +249,10 @@ for (const [path, markers, noApp] of PAGES) {
             return out.join(' · ') + ' | h1 ' + f('h1') + ' | body ' + f('#st');
           });
           console.log(`note ${path} ${width} parts: ${parts.slice(0, 900)}`);
+          // Is the page's own style and script running? (Times New Roman above means its <style> was not applied.)
+          const st = await page.evaluate(() => ({ styles: document.styleSheets.length, rules: [...document.styleSheets].reduce((n, s) => { try { return n + s.cssRules.length; } catch { return n; } }, 0), script: typeof window.demoSim, tags: document.querySelectorAll('style').length + ' style / ' + document.querySelectorAll('script').length + ' script' }));
+          const hr = await page.request.get(page.url()); const hd = hr.headers();
+          console.log(`note ${path} ${width} style/script: ${JSON.stringify(st)} | csp: ${(hd['content-security-policy'] || 'none').slice(0, 300)} | type: ${hd['content-type'] || ''}`);
         } catch (e) {}
       }
       if (/^\/members/.test(path) && width < 500) {
