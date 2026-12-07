@@ -25,6 +25,8 @@ Edit this file to change what the agent builds; newest Kevin instruction wins.
 - Backend web methods: export from the `.web.js` file AND add the name to the page's `ALLOWED` list when the page uses one.
 - CMS data: use the Wix connector (CallWixSiteAPI / ExecuteWixAPI) for reads and for rows a feature needs. Never edit or delete members' rows, results, scores, money or login data. Remove your own test rows.
 
+RUN 1003 Dec 7 (10:03 AM Central, manual fire after Kevin approved the Le Triomphe queue): health check 63 ok / 0 FAIL; LT-001 was already LIVE and CLOSED; LT-002 (The club + calendar by month on /le-triomphe-club) LIVE b31868f, live check 0 FAIL. Another session published hcp-site (2bfe14c) and Sterling S-006 at the same time; this run did not touch them. Next LT item: LT-003 (Cajun Four Ball as a real event). Where it stopped is in the last Drive log of the run.
+
 RUN 0927 Dec 7 (9:27 AM Central, started by Kevin): team handicap pieces 3-4 LIVE 17e6419 (members' card and pairings, /board printed scorecards, My Event Center printed flight sheet and pairings). Where it stopped is in the last Drive log of the run.
 
 RUN 0836 Dec 7 (8:36 AM Central): health check 63 ok / 0 FAIL; Sterling queue nothing open; texting still off. Team handicap pieces 1-2 (HANDICAP ALLOWANCES 2/2b) LIVE dc9264e / a1e284d; LT-001 Le Triomphe logo out front LIVE a1e284d; Kevin's chat fix to My MGA Tournament Scores LIVE a1e284d. Where it stopped is in the last Drive log of the run.
