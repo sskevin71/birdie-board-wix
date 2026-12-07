@@ -10,4 +10,16 @@ html body [data-pe2]>[class$="-hero"]>[class$="-sample"],html body [class$="-sam
 html body [class$="-pill"],html body [class*="-pill "]{font-size:16px!important}
 html body [data-pe2]>[class$="-tiles"]>button,html body [data-pe2]>[class$="-tiles"]>button small{font-size:16px!important}
 html body [class$="-tile"] small,html body [class$="-row"] .nm small{font-size:16px!important}
+/* run 0036 Dec 7 (local probe at 390): Ryder Cup score card 'Blue' / 'Red' and its points line 15 px, Group Game Day
+   header mark 'GG' 15 px, the one-line 'Sample field / players' banner 41 px tall (taps to open, so 44). */
+html body .rc-score>div>span,html body .rc-card p.mut{font-size:16px!important}
+html body [class$="-top"]>[class$="-mark"]{font-size:16px!important}
+html body .pe2-one[class$="-banner"],html body .pe2-one[class*="-banner "]{min-height:44px;box-sizing:border-box}
+/* Golf Trip home counters ('on the trip', 'golfers', 'rounds') 14 px; Willett home: round tracker, glance numbers, tile
+   notes, chips, 'Up next' 14-15 px, the one-line 'N of 14 results in' row 25 px tall (it opens on a tap). */
+html body .gt-nums>div>span,html body .pe2-bar>.pe2-n{font-size:16px!important}
+html body .wl .top>div>span,html body .wl-ahero .chips>.c,html body .wl-track>li>span.t,html body .wl-next>span.k,html body .wl-glance>div>span,html body .wl-main>.wl-h,html body .wl-tiles>.wl-tile>span.s,html body .wl-fold>summary>span{font-size:16px!important}
+html body .wl-next>p.pe2-one{min-height:44px;display:flex;align-items:center;box-sizing:border-box}
+/* The live check read the 'TV' (Clubhouse TV) button at the browser's 13.3 px, 21 px tall, before its own look applied. */
+html body .btv-open{font-size:16px!important;min-height:44px;min-width:44px;box-sizing:border-box}
 </style>
