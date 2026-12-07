@@ -615,3 +615,26 @@ export const consultantClientCopyEvent = webMethod(Permissions.SiteMember, async
     return { ok: true, eventId: r && r.eventId };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });
+
+// SBS-006 (Dec 7 2026): Add client from the consultant desk (block bbs-cons1, Add client tile). Owner or a consultant of
+// consultancyId only. Makes one Organizations row (runBy her consultancy, hidden, status setup, invites held: nothing is
+// sent) and one draft Events row with no date, no prices and no money (rules in backend/addClient.js). Logged to the owner log.
+import { clientRows } from 'backend/addClient';
+export const consultantAddClient = webMethod(Permissions.SiteMember, async (consultancyId, form) => {
+  try {
+    const v = await viewer();
+    if (!v.loggedIn) throw new Error('Please log in.');
+    const id = String(consultancyId || '');
+    const org = /^[a-z0-9-]{1,80}$/i.test(id) ? await wixData.get('Organizations', id, OPTS).catch(() => null) : null;
+    if (!org || !Array.isArray((org.settings || {}).consultants)) throw new Error('Consultants only.');
+    if (!v.owner && !(v.consultancy && v.consultancy.consultancyId === id)) throw new Error('Consultants only.');
+    const orgs = await all('Organizations');
+    const { org: row, event } = clientRows(form, id, orgs.map(o => o._id), { name: v.name, email: v.owner ? '' : v.email }, OWNER_EMAILS[0], new Date());
+    if (orgs.some(o => String(o.title || '').trim().toLowerCase() === row.title.toLowerCase() && String((o.settings || {}).runBy || '') === id)) throw new Error('You already have a client with that name.');
+    const made = await wixData.insert('Organizations', row, OPTS);
+    let ev = null;
+    try { ev = await wixData.insert('Events', event, OPTS); } catch (e) { ev = null; }
+    if (!v.owner) await consultantAudit('Added client', made._id, row.title + (ev ? ' (+ draft event)' : ''), '', { wixMemberId: v.memberId, name: v.name });
+    return { ok: true, id: made._id, title: made.title, eventId: ev ? ev._id : '' };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});

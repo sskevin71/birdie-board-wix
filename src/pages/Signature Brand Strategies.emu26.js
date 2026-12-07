@@ -1,6 +1,6 @@
 // Birdie Board Solutions client home: signature-brand-strategies. The embed #html1 shows the client home app (HOME_HTML in public/clientApp.js);
 // data and admin-only saves come from backend/clients.web.js (clientHome, clientHomeSave).
-import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent } from 'backend/clients.web';
+import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent, consultantAddClient } from 'backend/clients.web';
 import { HOME_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { clubBrand } from 'backend/mga.web';
@@ -54,6 +54,11 @@ $w.onReady(function () {
       let r; try { r = copy ? await consultantClientCopyEvent(org, String(m.event || ''), String(m.date || '')) : await consultantClientAddEvent(org, m.patch || {}); } catch (e) { r = { ok: false, error: 'Could not save. Please try again.' }; }
       data = null; // the desk counts change: reload them on the next visit
       frame.postMessage({ type: 'bbs-cons-done', what: copy ? 'copy' : 'add', ok: !!(r && r.ok), error: r && r.error, eventId: r && r.eventId });
+    } else if (m.type === 'bbs-cons-addclient') {
+      // SBS-006: Add client (backend checks she is a consultant of this consultancy; nothing is sent)
+      let r; try { r = await consultantAddClient(ORG, m.patch || {}); } catch (e) { r = { ok: false, error: 'Could not add the client. Please try again.' }; }
+      data = null;
+      frame.postMessage({ type: 'bbs-cons-added', ok: !!(r && r.ok), error: r && r.error, id: r && r.id, title: r && r.title, eventId: r && r.eventId });
     } else if (m.type === 'bbs-cons-page') {
       const pg = String(m.page || '');
       if (/^\/[a-z0-9-]+$/i.test(pg)) wixLocation.to(pg);

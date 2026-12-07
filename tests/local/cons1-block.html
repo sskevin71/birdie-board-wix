@@ -38,6 +38,9 @@
 #bbsCons .cs-form{background:var(--ivory);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px}
 #bbsCons .cs-form label{display:block;font-size:16px;color:var(--ink);margin:0 0 8px}
 #bbsCons .cs-form input{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;margin:4px 0 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+#bbsCons .cs-form select{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;margin:4px 0 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#bbsCons .cs-adr{display:grid;grid-template-columns:1fr;gap:0 8px}
+@media (min-width:700px){#bbsCons .cs-adr{grid-template-columns:1fr 1fr}}
 #bbsCons .cs-msg{font-size:16px;margin:8px 0 0;color:var(--navy)}
 #bbsCons .cs-msg.err{color:#a3261b}
 #bbsCons .cs-foot{margin:10px 0 0;text-align:center;color:var(--muted);font-size:16px}
@@ -49,6 +52,7 @@
    Drawn above the home screen only (a screen with a crumb back link is not home). */
 (function(){
 var C = null, open = '', all = false; // open: '' | 'events' | 'clients' | 'client' (one panel at a time)
+var nAd = 2; // SBS-006: admin rows on the Add client form
 var cl = '', CD = null, form = '', copyId = '', msg = '', err = false, busy = false; // SBS-005 piece 2: the client open inside the desk
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function okUrl(u){ u = String(u || ''); return /^https:\/\//i.test(u) ? u : ''; }
@@ -60,7 +64,7 @@ function html(){
   var h = '<div class="cs-h">' + (logo ? '<img class="cs-logo" src="' + esc(logo) + '" alt="' + esc(b.title) + ' logo">' : '') + '<div><p class="cs-t">' + esc(b.title) + ' desk</p><p class="cs-s">' + (C.owner ? 'You are viewing as the owner' : 'Your clients and their events') + '</p></div></div>';
   var cl = C.clients || [];
   h += '<div class="cs-grid">' + tile('clients', '👥', 'My Clients', cl.length + ' client' + (cl.length === 1 ? '' : 's'), !cl.length)
-    + tile('add', '➕', 'Add client', 'coming', true)
+    + tile('add', '➕', 'Add client', '')
     + tile('events', '📅', 'My Events', evs.length + ' event' + (evs.length === 1 ? '' : 's'))
     + tile('library', '📚', 'Library', 'coming', true)
     + tile('tell', '💬', 'Tell Kevin', C.help ? C.help + ' new help request' + (C.help === 1 ? '' : 's') : '') + '</div>';
@@ -72,6 +76,7 @@ function html(){
       return '<button type="button" class="cs-ct" data-csc="' + esc(x.id) + '" aria-label="Open ' + esc(x.title) + '">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '<span class="cs-ini" aria-hidden="true">' + esc(ini) + '</span>') + '<span class="cs-cn">' + esc(x.title) + '</span><span class="cs-cs">' + (x.next ? 'Next: ' + esc(day(x.next.startDate)) : 'No event dated yet') + '</span><span class="cs-pill' + (x.status === 'active' ? '' : ' warn') + '">' + esc(x.status) + '</span></button>'; }).join('') + '</div>';
   }
   if (open === 'client') h += clientHtml();
+  if (open === 'addc') h += addHtml();
   if (open === 'events') {
     var show = all ? evs : evs.slice(0, 6);
     h += '<div class="cs-list" id="csList">' + (show.length ? show.map(function(e){ return '<button type="button" class="cs-row" data-cse="' + esc(e.id) + '" data-cso="' + esc(e.orgId) + '"><span class="r1">' + esc(e.title) + (e.client ? ' · ' + esc(e.client) : '') + '</span><span class="r2">' + esc(day(e.startDate)) + '</span></button>'; }).join('') : '<p class="cs-s">No events for your clients yet.</p>')
@@ -100,6 +105,30 @@ function clientHtml(){
   h += '<h3 class="cs-sh">Admins</h3><p class="cs-s">' + (ad.length ? ad.map(esc).join(', ') : 'No admins yet.') + ' Add or remove admins in My Event Center.</p>';
   return h;
 }
+/* SBS-006: Add client: name, kind, contact name (name only), the client's own admins (name + email, only to match their
+   sign-in; invites are held, nothing is sent). The backend (consultantAddClient) makes the client (hidden from Google,
+   status setup, run by this consultancy) and one draft event with no date and no prices, then the desk opens it. */
+function addHtml(){
+  var h = '<div class="cs-form" id="csAdd"><p class="cs-t">Add a client</p>'
+    + '<label>Client name<input type="text" id="csCN" maxlength="120" autocomplete="off"></label>'
+    + '<label>Kind of client<select id="csCK"><option value="">Pick one</option><option value="charity">Charity tournament</option><option value="corporate">Corporate outing</option><option value="other">Other</option></select></label>'
+    + '<label>Contact name (name only)<input type="text" id="csCC" maxlength="80" autocomplete="off"></label>'
+    + '<p class="cs-sh">Their admins (optional)</p>';
+  for (var i = 0; i < nAd; i++) h += '<div class="cs-adr"><label>Admin ' + (i + 1) + ' name<input type="text" class="csAN" maxlength="80" autocomplete="off"></label><label>Admin ' + (i + 1) + ' email<input type="email" class="csAE" maxlength="120" autocomplete="off"></label></div>';
+  if (nAd < 10) h += '<button type="button" class="btn ghost cs-more" data-cs="admore">+ Another admin</button>';
+  h += '<p class="cs-s">Invites are held: nothing is sent until Kevin says. The client is hidden from Google and starts with one draft event (no date, no prices).</p>'
+    + '<button type="button" class="btn" data-cs="clsave"' + (busy ? ' disabled' : '') + '>Add client</button> <button type="button" class="btn ghost" data-cs="clcancel">Cancel</button>';
+  if (msg) h += '<p class="cs-msg' + (err ? ' err' : '') + '" role="' + (err ? 'alert' : 'status') + '">' + esc(msg) + '</p>';
+  return h + '</div>';
+}
+function addVals(){
+  var g = function(id){ return ((document.getElementById(id) || {}).value || '').trim(); }, ns = document.querySelectorAll('#csAdd .csAN'), es = document.querySelectorAll('#csAdd .csAE'), ad = [];
+  for (var i = 0; i < ns.length; i++) ad.push({ name: (ns[i].value || '').trim(), email: ((es[i] || {}).value || '').trim() });
+  return { name: g('csCN'), type: g('csCK'), contactName: g('csCC'), admins: ad };
+}
+function addFill(v){ if (!v) return; var set = function(id, x){ var el = document.getElementById(id); if (el) el.value = x || ''; }; set('csCN', v.name); set('csCK', v.type); set('csCC', v.contactName);
+  var ns = document.querySelectorAll('#csAdd .csAN'), es = document.querySelectorAll('#csAdd .csAE'); (v.admins || []).forEach(function(a, i){ if (ns[i]) ns[i].value = a.name; if (es[i]) es[i].value = a.email; }); }
+var addKeep = null;
 function loadClient(){ CD = null; send({ type: 'bbs-cons-client', org: cl }); }
 function isHome(){ var m = document.getElementById('main'); return !!m && !m.querySelector('.crumb') && !m.querySelector('.empty'); }
 function place(){
@@ -110,13 +139,17 @@ function place(){
   if (!el) { el = document.createElement('section'); el.id = 'bbsCons'; el.setAttribute('aria-label', 'Consultant desk'); }
   if (el.parentNode !== m.parentNode || el.nextSibling !== m) m.parentNode.insertBefore(el, m);
   el.hidden = false;
-  var key = String(open) + all + (open === 'client' ? '|' + cl + '|' + (CD ? 1 : 0) : '');
+  var key = String(open) + all + (open === 'client' ? '|' + cl + '|' + (CD ? 1 : 0) : '') + (open === 'addc' ? '|' + nAd : '');
   if (el.getAttribute('data-v') !== key) { el.innerHTML = html(); el.setAttribute('data-v', key); }
 }
 function redraw(){ var el = document.getElementById('bbsCons'); if (el) el.removeAttribute('data-v'); place(); }
 window.addEventListener('message', function(e){ var m = e.data || {};
   if (m.type === 'bbs-data' && m.data && m.data.ok && !C) { C = m.data.cons || null; redraw(); }
   else if (m.type === 'bbs-cons-client' && m.data && open === 'client' && (!m.org || m.org === cl)) { CD = m.data; redraw(); }
+  else if (m.type === 'bbs-cons-added' && open === 'addc') { busy = false;
+    if (m.ok && m.id) { (C.clients = C.clients || []).push({ id: m.id, title: m.title || 'New client', logoUrl: '', next: null, eventCount: m.eventId ? 1 : 0, status: 'setup · hidden', admins: [], page: '' });
+      open = 'client'; cl = m.id; form = ''; copyId = ''; addKeep = null; nAd = 2; loadClient(); msg = 'Client added. Set up its event in My Event Center.'; err = false; redraw(); }
+    else { err = true; msg = m.error || 'Could not add the client.'; redraw(); addFill(addKeep); } }
   else if (m.type === 'bbs-cons-done' && open === 'client') { busy = false; err = !m.ok; msg = m.ok ? (m.what === 'copy' ? 'Copied as a draft.' : 'Event added as a draft.') : (m.error || 'Could not save.'); if (m.ok) { form = ''; copyId = ''; loadClient(); } redraw(); } });
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#bbsCons')) return;
@@ -126,6 +159,13 @@ document.addEventListener('click', function(e){
   var r = t.closest('[data-cso]'); if (r) { e.preventDefault(); send({ type: 'bbs-cons-go', org: r.getAttribute('data-cso'), event: r.getAttribute('data-cse') || '' }); return; }
   var b = t.closest('[data-cs]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
   var k = b.getAttribute('data-cs'); e.preventDefault();
+  if (k === 'add') { open = open === 'addc' ? '' : 'addc'; msg = ''; err = false; nAd = 2; addKeep = null; redraw(); var cn = document.getElementById('csCN'); if (cn && open === 'addc') cn.focus(); return; }
+  if (k === 'admore') { addKeep = addVals(); nAd = Math.min(10, nAd + 1); redraw(); addFill(addKeep); return; }
+  if (k === 'clcancel') { open = ''; msg = ''; addKeep = null; redraw(); return; }
+  if (k === 'clsave' && !busy) { var av = addVals(); addKeep = av;
+    if (av.name.length < 2) { err = true; msg = 'Give the client a name.'; redraw(); addFill(av); return; }
+    if (!av.type) { err = true; msg = 'Pick the kind of client.'; redraw(); addFill(av); return; }
+    busy = true; err = false; msg = 'Saving…'; redraw(); addFill(av); send({ type: 'bbs-cons-addclient', patch: av }); return; }
   if (k === 'clients' && open === 'client') { open = 'clients'; cl = ''; CD = null; redraw(); }
   else if (k === 'events' || k === 'clients') { open = open === k ? '' : k; all = false; redraw(); }
   else if (k === 'add1') { form = 'add'; copyId = ''; msg = ''; redraw(); var ti = document.getElementById('csAddT'); if (ti) ti.focus(); }
