@@ -16,6 +16,46 @@ How it works
 
 ## Open items
 
+> **Kurt Lilley (president), relayed by Kevin live Dec 7 2026, about 12:25 PM Central. Kevin: "They are urgent." Build S-007 to S-010 before S-006 and everything else.** Kurt: "The changes look great. A couple of small picky things."
+
+- **S-007 · Dec 7 2026, 12:25 PM Central · BROKEN · URGENT · Status: OPEN**
+  - Who: Kurt Lilley (MGA president), relayed by Kevin.
+  - What he said: on "My MGA Tournament Scores" his tournament handicap is +2; on the Sterling MGA home his Tournament and Competition handicaps show +1. They must match.
+  - What is wrong: two different sums. The home tile (block bbs-sterhome, hcNums in src/public/membersApp.js) shows the stored Handicaps row's competitionHandicap moved to his own tee by slope and rating (backend handicapOnTee, mga.web.js ~line 216 and ~1948: `comp`), and `play`. The scores screen ("How your MGA Tournament Handicap is worked out", backend tournamentScores / _myHcpMath in mga.web.js ~line 661, hcpMath.js) works the number out live from Scores rows (including rounds scored on this site, per day) and shows it NOT moved to the tee. So either the rounds differ (the stored row was carried over at the Dec 7 directory load and may be older than the live Scores) or the tee move differs, or both. A plus handicap makes the gap easy to see.
+  - Plan: one number, one source. (1) With sample data, reproduce a plus-handicap member whose live math and stored row differ. (2) Decide the source in code: the stored Handicaps row is what pairings, sign-up and results use (recalcHandicapsBylaws writes it), so the scores screen must show that row's number and, under it, the live working; if the live working gives a different number, the screen says when the stored number was last worked out and the board's recalculation is the fix (do NOT write handicaps from a member screen). If the difference is only the tee move, show the same tee-moved number on both screens with one line "moved to your <tee> tees". (3) Find why Kurt's stored and live numbers differ (read his rows, read only; no handicap is changed by hand) and write the cause under this item. (4) Same number on /board Handicaps for him.
+  - Done when: for every member, the MGA Tournament Handicap on the home tile, the My handicap card and the My MGA Tournament Scores screen is the same number, and the scores screen's working adds up to it.
+  - Test: tests/local check with a plus-handicap member (+1 stored, live rounds giving +2), a member with fewer than 5 rounds and one with a board adjustment; mem-scores-math.mjs, hcp-math.mjs, mem-sterhome.mjs still pass; then the site check.
+
+- **S-008 · Dec 7 2026, 12:25 PM Central · REQUEST (approved by Kevin, urgent) · URGENT · Status: OPEN**
+  - Who: Kurt Lilley (MGA president), relayed by Kevin.
+  - What he wants: rename "Plays to" to "Competition Handicap".
+  - Where: Sterling MGA home handicap numbers (hcNums in block bbs-sterhome: the 4th box label and the "Plays to N (the lower of ...)" line under it), the /members My handicap card ("Plays to · <tee> tees"), the Handicaps list (`Plays to <b>…`), the "How did I get this handicap?" screen (step 4 "What you play to", "From the other tees" rows), and the same label on /board Handicaps and printed sheets (src/public/mgaBoardApp.js, src/backend/tournamentSheet.js, board.web.js; grep "Plays to"). Only the label changes; the number (the lower of Course Handicap and MGA Tournament Handicap, plus any board adjustment) stays.
+  - Note for S-006: Kurt keeps "MGA Tournament Handicap" for the score average and "Competition Handicap" for the lower number. S-006 step 1 named the lower number "MGA Tournament Handicap"; until Kevin says otherwise, S-006 follows Kurt's names (four numbers: GHIN Handicap Index, Course Handicap, MGA Tournament Handicap, Competition Handicap).
+  - Done when: no member or board screen of the Sterling MGA says "Plays to"; tests that look for "Plays to" are updated to the new words.
+  - Test: grep, mem-sterhome.mjs, mem-tiles.mjs, the members app at 390 and 1280, site check.
+
+- **S-009 · Dec 7 2026, 12:25 PM Central · REQUEST (approved by Kevin, urgent) · URGENT · Status: OPEN**
+  - Who: Kurt Lilley (MGA president), relayed by Kevin.
+  - What he wants, under My Season, "My Hole-in-One Club": `Eligible tournament # 5 of 12 · Paid - 3 · Behind - 1 · Balance to continue participation - $10`.
+  - Today: seasonHtml in block bbs-sterhome shows "Paid through <event> (<date>)" or "N of M paid" or the fee line, and a separate "Hole-in-One I owe" row. Data from backend hioMemberYear (src/backend/hioClub.js): events, paid, paidThrough, owed, restOfYear, fee per event (hioFee).
+  - Plan: replace the My Hole-in-One Club value with Kurt's four parts in one line (wraps on a phone):
+    - Eligible tournament # N of M: M = hioSeasonEvents count; N = the number of the next Hole-in-One tournament still to be played (today's counts as next), in date order; after the last one, N = M.
+    - Paid: number of those events paid (hy.paid).
+    - Behind: eligible events already played (before today) that he has not paid.
+    - Balance to continue participation: (Behind + 1 for the next tournament) x that event's fee (hioFee); $0 shown as "$0 · you're paid up" when nothing is due. Kurt's example (1 behind, $10) fits a $5 fee: confirm against the season's rule in the code and write the formula under this item; if the board's rule says something else, use the rule.
+    - Behind and Balance are worked out by the site, read only. Keep "Hole-in-One pot". Drop the separate "Hole-in-One I owe" row (its money is inside the Balance). Only for a member who is in the club or has paid at least once; otherwise keep "Not in yet (tick it at Sign Up)".
+  - Backend: hioMemberYear returns `next` (index), `behind` and `balance` (pure, in hioClub.js) so the screen does no money sums. No payments, charges or ledger rows are written.
+  - Done when: a member with 4 events played, 3 paid, $5 fee sees "Eligible tournament # 5 of 12 · Paid - 3 · Behind - 1 · Balance to continue participation - $10".
+  - Test: unit test of the new fields (paid up, 1 behind, never paid, season over, today is a tournament day), mem-sterhome.mjs, site check.
+
+- **S-010 · Dec 7 2026, 12:25 PM Central · REQUEST (approved by Kevin, urgent) · URGENT · Status: OPEN**
+  - Who: Kurt Lilley (MGA president), relayed by Kevin.
+  - What he wants: on tournament Sign Up, remove "Another club". Non-MGA and non-Sterling players are not allowed in MGA tournaments.
+  - Today: on an event that allows guests, each partner spot has three tabs: MGA member, Sterling member, Another club (block in membersApp.js with data-op-mode="other", Dec 3 2026). The backend accepts a typed name + Handicap Index (_openGuests in src/backend/mga.web.js, the branch without clubId, from 'another club').
+  - Plan: for the Sterling MGA (usesClubList(orgId) groups) take the "Another club" tab and pane out, leaving MGA member and Sterling member; and in _openGuests refuse a guest without clubId for those groups ("Only MGA members and Sterling members can play in MGA tournaments."), so it cannot be sent around the screen. Entries already made are left as they are (nothing deleted); list any existing typed-in guests on upcoming Sterling MGA events under this item for Kevin. Other clients' events keep the typed-name option.
+  - Done when: signed in on /members?club=sterling-mga, the Sign Up screen of a guests-allowed event shows only MGA member and Sterling member, and a typed-in guest sent to the server is refused.
+  - Test: local sign-up test for a Sterling MGA guests event (2 tabs, server refuses a typed guest) and a non-Sterling client event (typed guest still works); site check.
+
 - **S-006 · Dec 7 2026, 10:06 AM Central · REQUEST, Kevin's answer to S-003's naming question (approved, build it) · NORMAL · Status: OPEN**
   - Who: Kevin Squyres (owner), answering the president's "switch the Tournament and Competition handicap verbiage".
   - What he wants (his words, in short): the handicap section shows three numbers only: (1) the GHIN Handicap Index, (2) one Course Handicap for the member's course and tee box, (3) the MGA Tournament Handicap. In that section an icon "Explain my handicap" opens the member's MGA tournament recordable scores for the last 12 months and shows how the rule applies: the average of the lowest 2 of the last 5, or the 1 lowest when there are fewer than 5.
