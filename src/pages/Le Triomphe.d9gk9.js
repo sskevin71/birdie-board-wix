@@ -38,6 +38,10 @@ $w.onReady(function () {
       try { r = await clientSave(ORG, m.collection, m.id, m.patch); } catch (e) { r = { ok: false, error: String(e && e.message ? e.message : e) }; }
       data = null;
       frame.postMessage({ type: 'bbs-saved', reqId: m.reqId, ok: !!(r && r.ok), error: r && r.error });
+    } else if (m.type === 'bbs-manage') {
+      // LT-003 (Dec 7 2026): an admin opens a Le Triomphe event (the 2027 Cajun Four Ball, cfb-2027) in My Event Center
+      const ev = String(m.event || '');
+      if (/^[a-z0-9-]+$/i.test(ev)) wixLocation.to('/dashboard?view=' + encodeURIComponent('g~le-triomphe~' + ev));
     } else if (m.type === 'bbs-back') {
       wixLocation.to('/');
     } else if (m.type === 'bbs-tell') {
