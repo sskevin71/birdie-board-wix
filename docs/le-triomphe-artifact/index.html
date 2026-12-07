@@ -1,0 +1,1061 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Le Triomphe — Cajun Four Ball (Birdie Board Solutions)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Almendra:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Le Triomphe palette, taken from letriomphe.com (Clubessential theme) */
+  --green-deep:#002B1D;   /* club text / header */
+  --gold:#A9A277;         /* arch mark + links */
+  --gold-dark:#857d4f;
+  --cream:#FCF8E3;        /* club secondary */
+  --fairway:#87BA45;      /* club primary accent */
+  --ink:#16251f;
+  --muted:#5d6b64;
+  --line:#dcd8c3;
+  --paper:#fffdf6;
+  --bg:#f5f2e6;
+  --cajun-brown:#5a3a22;  /* hand-lettered Cajun Four Ball board colour */
+  --good:#2f7d32; --warn:#a76a00; --bad:#b3261e;
+  --display:"Almendra", Georgia, serif;
+  --body:"Jost", "Brandon Grotesque", "Avenir Next", system-ui, sans-serif;
+  color-scheme: light;
+  /* layout: phone-first single column; sticky club header + scrolling tab bar; admin mode swaps the tab set */
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);}
+img{max-width:100%;display:block}
+a{color:var(--gold-dark)}
+h1,h2,h3{text-wrap:balance;line-height:1.2;margin:0}
+h2{font-size:1.35rem;color:var(--green-deep);font-weight:600;letter-spacing:.01em}
+h3{font-size:1.05rem;color:var(--green-deep);font-weight:600}
+p{margin:.4rem 0}
+.num,table{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--fairway);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--green-deep);color:var(--cream);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1100px;margin:0 auto}
+.brand svg{flex:none}
+.brand .t1{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.brand .t2{font-family:var(--display);font-size:1.35rem;line-height:1.1}
+.brand .spacer{flex:1}
+.who{font-size:.78rem;text-align:right;color:#cfd8d2}
+.who b{color:var(--cream)}
+.modebtn{background:transparent;border:1px solid var(--gold);color:var(--cream);padding:6px 10px;border-radius:2px;cursor:pointer;font-size:.8rem;white-space:nowrap}
+.modebtn:hover{background:rgba(169,162,119,.2)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 12px;max-width:1100px;margin:0 auto;scrollbar-width:none}
+nav.tabs a{color:#cfd8d2;text-decoration:none;padding:9px 12px;font-size:.88rem;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs a[aria-current="page"]{color:var(--cream);border-bottom-color:var(--gold)}
+.adminbar{background:#3b3618;color:var(--cream);font-size:.8rem;text-align:center;padding:4px 12px}
+
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px}
+.card.tight{padding:12px}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dark);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.tbd{display:inline-block;background:#fff4d6;color:#7a5600;border:1px solid #e9cf8a;border-radius:2px;padding:0 6px;font-size:.78rem;font-weight:600}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.75rem;font-weight:600;border:1px solid}
+.chip.ok{color:var(--good);border-color:#9ccc9e;background:#eef7ee}
+.chip.wait{color:var(--warn);border-color:#e7c27a;background:#fff7e6}
+.chip.no{color:#6b6b6b;border-color:#ccc;background:#f3f3f3}
+.chip.gold{color:#5f5730;border-color:var(--gold);background:#f3f0e1}
+
+/* hero */
+.hero{position:relative;border-radius:6px;overflow:hidden;background:var(--green-deep);color:var(--cream)}
+.hero img{width:100%;height:clamp(240px,52vw,440px);object-fit:cover;object-position:center 40%}
+.hero .over{padding:14px 16px 16px;background:var(--green-deep)}
+.wordmark{font-family:var(--display);font-size:clamp(2rem,7vw,3.2rem);line-height:1;color:var(--cream)}
+.wordmark .fdl{color:var(--gold)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:.92rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--green-deep);color:var(--cream);border:1px solid var(--green-deep);padding:9px 14px;border-radius:3px;cursor:pointer;text-decoration:none;font-weight:500}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1d1b0d}
+.btn.ghost{background:transparent;color:var(--green-deep);border-color:var(--green-deep)}
+.btn.sm{padding:5px 10px;font-size:.84rem}
+.btn:hover{filter:brightness(1.08)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right}
+td.c,th.c{text-align:center}
+tr.p1 td{background:#f4f0dc}
+.place{font-weight:700;color:var(--green-deep)}
+.team b{display:block}
+.prize{color:var(--good);font-weight:600}
+
+/* leaderboard poster */
+.poster{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.poster h3{background:var(--green-deep);color:var(--cream);padding:10px 14px;font-family:var(--display);font-size:1.4rem;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--green-deep);border-radius:3px;overflow:hidden}
+.seg button{background:#fff;border:0;padding:6px 12px;cursor:pointer;color:var(--green-deep)}
+.seg button[aria-pressed="true"]{background:var(--green-deep);color:var(--cream)}
+
+/* scorecard */
+.sc{border-collapse:collapse;font-size:.8rem;min-width:760px}
+.sc th,.sc td{border:1px solid var(--line);padding:4px 5px;text-align:center}
+.sc th:first-child,.sc td:first-child{text-align:left;white-space:nowrap}
+.sc .hn{background:var(--green-deep);color:var(--cream)}
+.sc .team{background:#f4f0dc;font-weight:700}
+.sc .unc{background:#fff2c9}
+.sc input{width:2.2em;text-align:center;border:1px solid #c9c4a6;border-radius:2px;padding:2px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:12px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+
+/* forms */
+label{display:block;font-size:.84rem;color:var(--muted);margin-bottom:3px}
+.f{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],select,textarea{width:100%;padding:8px 10px;border:1px solid #c9c4a6;border-radius:3px;background:#fff;color:var(--ink)}
+textarea{min-height:120px}
+fieldset{border:1px solid var(--line);border-radius:4px;padding:12px;margin:0}
+legend{font-weight:600;color:var(--green-deep);padding:0 6px}
+.check{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:.92rem}
+.check input{margin-top:4px}
+
+/* messages panel */
+.msg{border-left:4px solid var(--gold);background:#fbf9ef}
+.msg pre{white-space:pre-wrap;font:inherit;font-size:.9rem;background:#fff;border:1px solid var(--line);border-radius:3px;padding:10px;margin:6px 0}
+
+/* gallery */
+.gal{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.gal figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.gal img{width:100%;height:220px;object-fit:cover}
+.gal figcaption{padding:8px 10px;font-size:.84rem;color:var(--muted)}
+
+/* sponsors */
+.sp{display:grid;place-items:center;text-align:center;min-height:120px;border:1px dashed var(--gold);border-radius:6px;padding:12px;background:#fff}
+.sp.bb{border-style:solid;border-color:var(--green-deep);background:linear-gradient(135deg,#fff, #eef5e4)}
+
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--green-deep);color:var(--cream);padding:10px 16px;border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:.9rem;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.qlist li{margin:.45rem 0}
+footer{max-width:1100px;margin:0 auto;padding:20px 16px 40px;color:var(--muted);font-size:.82rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dialog{position:fixed;inset:0;background:rgba(0,20,12,.55);display:none;place-items:center;z-index:40;padding:16px}
+.dialog.on{display:grid}
+.dialog .card{max-width:420px;width:100%}
+
+/* club calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dow{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;padding:2px 0}
+.cal .day{min-height:74px;background:#fff;border:1px solid var(--line);border-radius:3px;padding:3px;display:flex;flex-direction:column;gap:3px}
+.cal .day.out{background:transparent;border-color:transparent}
+.cal .dn{font-size:.72rem;color:var(--muted)}
+.etile{display:flex;align-items:center;gap:5px;text-decoration:none;color:var(--ink);background:#f4f0dc;border:1px solid var(--line);border-left:4px solid var(--c,#A9A277);border-radius:3px;padding:3px 5px;font-size:.74rem;line-height:1.2}
+.etile:hover{background:#ebe5c6}
+.etile.proj{border-style:dashed;border-left-style:solid;background:#fff}
+.etile .ic{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--c,#A9A277);color:#fff;font-size:.62rem;font-weight:700}
+.tilegrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tilegrid .etile{font-size:.88rem;padding:8px}
+.badge{display:inline-block;border-radius:2px;padding:1px 8px;font-size:.76rem;font-weight:600;color:#fff;background:var(--c,#A9A277)}
+.mnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media (max-width:640px){.cal .day{min-height:54px}.cal .etile span.t{display:none}.cal .etile{justify-content:center;padding:2px}}
+
+/* event center */
+.ec-hero{position:relative;border-radius:8px;overflow:hidden;background:var(--green-deep);color:var(--cream)}
+.ec-hero img{width:100%;height:clamp(300px,42vw,420px);object-fit:cover;object-position:40% 75%}
+.ec-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,27,18,.15) 0%,rgba(0,27,18,.55) 55%,rgba(0,27,18,.92) 100%)}
+.ec-hero .copy{position:absolute;left:0;right:0;bottom:0;padding:18px 18px 20px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ec-hero .mark{flex:none;width:clamp(64px,12vw,104px)}
+.ec-hero h1{font-weight:600;font-size:clamp(1.5rem,5vw,2.3rem);letter-spacing:.01em;color:var(--cream)}
+.ec-hero .sub{font-size:.95rem;color:#e7e2c8}
+.ec-hero .kick{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.ecards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.ecard{display:flex;flex-direction:column;gap:8px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--c,#A9A277);border-radius:8px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .15s, box-shadow .15s}
+.ecard:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,43,29,.12)}
+.ecard .etop{display:flex;align-items:center;gap:10px}
+.ecard .ico{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c,#A9A277);color:#fff;font-weight:700;font-size:.85rem}
+.ecard h3{font-size:1.02rem;line-height:1.25}
+.ecard .when{font-size:.84rem;color:var(--muted)}
+.ecard p{font-size:.88rem;margin:0;color:#33433c}
+.ecard .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ecard .go{font-size:.82rem;font-weight:600;color:var(--green-deep)}
+.ecard.feature{background:linear-gradient(160deg,#fffdf6 0%,#f3eed6 100%);border-top-color:var(--green-deep)}
+.ecard.feature .ico{background:var(--green-deep)}
+.cfbmark{font-family:var(--display);font-size:1.25rem;color:var(--cajun-brown);line-height:1}
+.cfbmark .fdl{color:var(--gold-dark)}
+@media (prefers-reduced-motion: reduce){.ecard{transition:none}.ecard:hover{transform:none}}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+@media (max-width:420px){.brand .t2{font-size:1.1rem}.who{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <!-- Arch mark redrawn from the gold arch printed on Le Triomphe's own scorecard -->
+    <svg width="46" height="34" viewBox="0 0 92 68" aria-label="Le Triomphe arch mark" role="img">
+      <g fill="#A9A277">
+        <rect x="16" y="4" width="60" height="8"/>
+        <rect x="13" y="12" width="66" height="4"/>
+        <rect x="17" y="18" width="58" height="3"/>
+        <path d="M18 23h56v38H58V44a12 12 0 0 0-24 0v17H18z"/>
+        <rect x="4" y="62" width="84" height="3"/>
+      </g>
+      <g fill="#002B1D"><rect x="20" y="6" width="52" height="1.6"/><rect x="20" y="9" width="52" height="1.2"/></g>
+    </svg>
+    <div>
+      <div class="t1">Le Triomphe Golf &amp; Country Club</div>
+      <div class="t2">Cajun F<span style="color:var(--gold)">⚜</span>ur Ball</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="who" id="whoBox"></div>
+  </div>
+  <div class="adminbar" id="adminBar" hidden>Admin view: Byron Squyres and Kevin Squyres. Demo data only. Nothing on this page is sent to anyone.</div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+</header>
+
+<div id="myBar" hidden><a class="a1" href="#my-home">🏠 My Event Home</a><a class="a2" href="#home">⛳ Le Triomphe Club</a></div>
+<main id="view"></main>
+
+<footer>
+  <span>Le Triomphe · 100 Club Drive, Broussard, LA 70518 · Office [phone redacted] · Pro Shop [phone redacted]</span>
+  <span>Powered by <b>Birdie Board Solutions</b>. Private preview prepared for Le Triomphe.</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===================== DATA ===================== */
+// Event course setup as printed on the 2026 Cajun Four Ball official scorecard: Blue - Men (70.1/128), 6188 yds, par 72
+const COURSE = [
+ {n:1,name:"Firefox",y:490,p:5,si:12},{n:2,name:"Slider",y:335,p:4,si:18},{n:3,name:"Prayer",y:180,p:3,si:6},
+ {n:4,name:"Escape",y:389,p:4,si:10},{n:5,name:"Bottomnotch",y:517,p:5,si:8},{n:6,name:"Topnotch",y:160,p:3,si:14},
+ {n:7,name:"Needle's Eye",y:495,p:5,si:2},{n:8,name:"Arc's Shadow",y:136,p:3,si:16},{n:9,name:"Bittersweet",y:417,p:4,si:4},
+ {n:10,name:"Camelback",y:349,p:4,si:11},{n:11,name:"Beach",y:126,p:3,si:15},{n:12,name:"Bleeder",y:457,p:5,si:7},
+ {n:13,name:"Gator's Jaw",y:386,p:4,si:1},{n:14,name:"Outback",y:462,p:5,si:13},{n:15,name:"Longfellow",y:407,p:4,si:3},
+ {n:16,name:"Big Sur",y:156,p:3,si:9},{n:17,name:"Slot",y:336,p:4,si:17},{n:18,name:"Triumph",y:390,p:4,si:5}
+];
+const TEES = [["Black",6961],["Gold",6624],["Blue",6150],["White",5717],["Red",5097],["Gold Forward",4146],["Blue Forward",3172]];
+const PRIZES = [1700,1000,700]; // per flight, gift cards in the golf shop (2026 prize sheet)
+
+// 2026 Flight 2 final board (hand-lettered poster)
+const F2_2026 = [
+ {a:"Chris Lapoint",b:"Spence Girouard",r1:78,r2:71},
+ {a:"Dwayne Brown",b:"Ken Alexander",r1:73,r2:72},
+ {a:"Vance Richard",b:"Kyle Hoffpauir",r1:78,r2:76},
+ {a:"Jeffery Landry",b:"Chip Clark",r1:80,r2:83},
+ {a:"Derek Bergeron",b:"Drew Daigle",r1:78,r2:76},
+ {a:"Scotty Derouen",b:"Jim Rivera",r1:83,r2:76},
+ {a:"David Ditch",b:"William Dill",r1:79,r2:77},
+ {a:"Byron Squyres",b:"Kevin Squyres",r1:76,r2:74}
+];
+// 2025 "Flight 5" board (photo Sep 28 2025)
+const F5_2025 = [
+ {a:"Spencer Cobb",b:"Blake Hampton",r1:80,r2:79},
+ {a:"Byron Squyres",b:"Kevin Squyres",r1:78,r2:82},
+ {a:"Brady Stelly",b:"Bob Delahoussaye",r1:76,r2:80},
+ {a:"Jayke Feucht",b:"Caleb Sutter",r1:88,r2:86},
+ {a:"Todd Fogg",b:"Mike Reis",r1:86,r2:84},
+ {a:"Bobby Crockett",b:"Joe Landry",r1:83,r2:88},
+ {a:"Brandon Duhon",b:"Kody Guidry",r1:90,r2:88},
+ {a:"Andre Clemons",b:"Jody Jarrell",r1:83,r2:78},
+ {a:"Tod Darcey",b:"Darrell Young",r1:82,r2:89},
+ {a:"Derek Fontenot",b:"Gerard Patin",r1:82,r2:84}
+];
+// Surnames on the right-hand 2026 poster (first names cut off in the photo), paired as listed
+const RIGHT_2026 = [["Adams","Fooshee"],["Mayard","Meaders"],["Swanson","Badeaux"],["Gravois","Broussard"],["Parr","Durham"],["Wofford","McMurphy"],["Emerson","Moore"],["McDaniel","Huval"],["Fouquier II","Schorr"]];
+
+// Hole-by-hole transcriptions of Kevin's 2026 cards. u = uncertain cell (hard to read)
+const CARDS = [
+ {title:"Squyres / Squyres · Round 1 · Sat 9/19/2026", note:"Team line matches the board: 38 out + 38 in = 76.",
+  rows:[["Kevin Squyres",[7,7,3,6,5,4,6,3,6, 5,5,6,5,6,5,4,4,5],[11]],
+        ["Byron Squyres",[6,4,3,4,6,3,7,3,4, 4,2,5,4,7,5,3,5,5],[5,16]]], team:[6,4,3,4,5,3,6,3,4, 4,2,5,4,6,5,3,4,5], teamU:[], posted:76},
+ {title:"Squyres / Squyres · Round 2 · Sun 9/20/2026", note:"Team line matches the board: 38 out + 36 in = 74.",
+  rows:[["Kevin Squyres",[6,5,3,5,5,4,7,2,4, 4,4,6,4,5,5,4,4,4],[15]],
+        ["Byron Squyres",[6,4,4,5,5,3,6,4,5, 5,3,5,5,5,5,2,5,5],[2,16]]], team:[6,4,3,5,5,3,6,2,4, 4,3,5,4,5,5,2,4,4], teamU:[], posted:74},
+ {title:"Brown / Alexander · Round 2 · Sun 9/20/2026 (marked by Kevin, 9:20 AM off #1)", note:"Committee box shows Previous Total 73 (Round 1). Team line: 35 out + 37 in = 72, matching the board. Hole 4 reads 6/6 for the players but 5 on the team line.",
+  rows:[["Dwayne Brown",[3,5,3,6,5,3,5,5,5, 4,4,5,6,6,5,3,4,4],[3]],
+        ["Ken Alexander",[5,4,4,6,5,2,5,3,5, 5,3,7,5,4,5,3,4,4],[3,11]]], team:[3,4,3,5,5,2,5,3,5, 4,3,5,5,4,5,3,4,4], teamU:[2,3,6], posted:72}
+];
+
+const CLUB_EVENTS = [
+ {name:"Cajun Four Ball", when:"Sept (2027 dates TBD)", kind:"2-man best ball, 36 holes, flighted", status:"Building now"},
+ {name:"Men's Member-Member Championship", when:"2026 edition held", kind:"Member team event", status:"Ready to set up"},
+ {name:"Fall Member-Member Championship", when:"Fall 2026 edition held", kind:"Member team event", status:"Ready to set up"},
+ {name:"Men's Club Championship", when:"2026 champion crowned", kind:"Individual stroke play", status:"Ready to set up"},
+ {name:"Ladies' and Senior events", when:"Ask the golf shop", kind:"Not found online", status:"Ask Byron"},
+ {name:"AJGA Junior All-Star Invitational", when:"Oct 8-11, 2026 (Junior-Am fundraiser)", kind:"Run by the AJGA with 1st Clubs for Kids", status:"Outside group"},
+ {name:"Broussard Chamber · Business on the Green", when:"October, annual since 2013", kind:"Charity scramble", status:"Outside group"},
+ {name:"Chitimacha Louisiana Open", when:"Spring (Korn Ferry Tour)", kind:"Pro event; club host since 1992", status:"Outside group"},
+ {name:"Private golf outings", when:"By inquiry", kind:"Functions office", status:"Ready to set up"}
+];
+
+/* ===================== STATE ===================== */
+const state = {
+  role: "public",        // public | player | admin
+  who: null,
+  lbRound: "total",
+  lbFlight: "2",
+  numFlights: 3,
+  entryFee: "",
+  cashOK: true,
+  dates: "TBD (mid/late September 2027)",
+  teams: [],
+  issued: {},
+  verified: {}
+};
+/* One login: role comes only from the viewer's own Birdie Board Solutions sign-in (see the recognition script below). */
+try{ localStorage.removeItem("ltcfb"); }catch(e){}
+
+// demo field for the flight builder: real 2026 teams (Flight 2 + right-hand poster), handicaps left blank until entered
+function seedTeams(){
+  const t=[];
+  F2_2026.forEach(x=>t.push({a:x.a,b:x.b,idx:null}));
+  RIGHT_2026.forEach(p=>t.push({a:p[0],b:p[1],idx:null}));
+  ["Team A","Team B","Team C","Team D","Team E","Team F","Team G"].forEach(n=>t.push({a:n+" player 1",b:n+" player 2",idx:null,sample:true}));
+  return t;
+}
+state.teams = seedTeams();
+
+/* ===== CLUB CALENDAR (public sources, 2026-11-13 sweep). s: c=confirmed date, p=projected from past years, t=date not published ===== */
+const ETYPES = {
+ sig:{l:"Club invitational",c:"#002B1D",i:"CF"}, charity:{l:"Charity outing",c:"#8a3b2b",i:"CH"},
+ mm:{l:"Member-member",c:"#2f6d3a",i:"MM"}, mg:{l:"Member-guest",c:"#4c7c2a",i:"MG"},
+ cc:{l:"Club championship",c:"#857d4f",i:"CC"}, ladies:{l:"Ladies",c:"#a0466e",i:"L"},
+ junior:{l:"Junior / AJGA / scholastic",c:"#2d5f8a",i:"J"}, pro:{l:"Pro / Louisiana Open",c:"#4b3b7a",i:"P"},
+ outside:{l:"Outside outing",c:"#6b5a3a",i:"O"}, social:{l:"Social / dining",c:"#b07a1e",i:"S"}, member:{l:"Member golf",c:"#3e6b5c",i:"G"}
+};
+let EVENTS = [
+ {id:"mmmi-2026",t:"Mike Maraist Memorial Invitational",y:2026,m:3,d:27,d2:28,k:"charity",s:"c",org:"Maraist Family Foundation; benefits St. Bernadette Community Clinic and Northside HS Health Clinic",src:"maraistfamilyfoundation.org/invitational.html"},
+ {id:"laopen-2026",t:"Chitimacha Louisiana Open",y:2026,m:3,k:"pro",s:"t",org:"Louisiana Open, Inc. (Korn Ferry Tour event at the club from 1992). A KATC story reports the Open dropped Le Triomphe; to confirm",src:"laopen.com; LGA 2026 calendar post; KATC (katc.com)"},
+ {id:"easter-2026",t:"Easter Brunch",y:2026,m:4,d:5,k:"social",s:"p",org:"Club dining",src:"Club new-hire orientation PDF (member events list)"},
+ {id:"lhsaa-2026",t:"LHSAA Girls State Golf Championships (Div. I & II)",y:2026,m:5,d:4,d2:5,k:"junior",s:"c",org:"LHSAA with the Louisiana Golf Association",src:"lafayettetravel.com; golfgenius.com 2026 LHSAA Girls State"},
+ {id:"mday-2026",t:"Mother's Day Brunch",y:2026,m:5,d:10,k:"social",s:"p",org:"Club dining",src:"Club orientation PDF"},
+ {id:"mm-2026",t:"Men's Member-Member Championship",y:2026,k:"mm",s:"t",org:"Golf shop",src:"Club Facebook (2026 champions post)"},
+ {id:"lcs-2026",t:"Ladies Cajun Scramble",y:2026,m:6,k:"ladies",s:"t",org:"Golf shop; members and invited guests",src:"Club Facebook/Instagram (June post)"},
+ {id:"jul4-2026",t:"4th of July Pool Party",y:2026,m:7,d:4,k:"social",s:"p",org:"Club (pool renovation underway in 2026)",src:"Club orientation PDF"},
+ {id:"labor-2026",t:"Labor Day Golf Games",y:2026,m:9,d:7,k:"member",s:"p",org:"Golf shop",src:"Club orientation PDF"},
+ {id:"mg-2026",t:"Member-Guest",y:2026,k:"mg",s:"t",org:"Golf shop",src:"Club Facebook (Member-Guest weekend video)"},
+ {id:"cfb-2026",t:"Cajun Four Ball",y:2026,m:9,d:19,d2:20,k:"sig",s:"c",org:"Le Triomphe golf shop",src:"2026 official scorecards; club Facebook",built:true},
+ {id:"fmm-2026",t:"Fall Member-Member Championship",y:2026,k:"mm",s:"t",org:"Golf shop",src:"Facebook post, 2026"},
+ {id:"cc-2026",t:"Men's Club Championship",y:2026,k:"cc",s:"t",org:"Golf shop",src:"Club Facebook (2026 Men's Tournament Champion post)"},
+ {id:"ajga-2026",t:"AJGA Junior All-Star Invitational + Junior-Am",y:2026,m:10,d:8,d2:11,k:"junior",s:"c",org:"AJGA with 1st Clubs for Kids Foundation",src:"ajga.org/tournaments/2026145"},
+ {id:"chamber-2026",t:"Broussard Chamber Golf Tournament",y:2026,m:10,d:12,k:"charity",s:"c",org:"Broussard Chamber of Commerce (Business on the Green, since 2013)",src:"Instagram sponsor post (Mon Oct 12); one snippet says Oct 26"},
+ {id:"dfc-2026",t:"Drives for Change Memorial Golf Tournament",y:2026,m:10,d:26,k:"charity",s:"c",org:"Simmons 3 Foundation (2nd annual)",src:"simmons3.com/golf-tournament; GiveSmart"},
+ {id:"thx-2026",t:"Thanksgiving Take-Out",y:2026,m:11,d:26,k:"social",s:"p",org:"Club dining",src:"Club orientation PDF"},
+ {id:"nye-2026",t:"New Year's Eve Party",y:2026,m:12,d:31,k:"social",s:"p",org:"Club",src:"Club orientation PDF"},
+ {id:"cuvee-2026",t:"Cuvée Wine Dinner",y:2026,k:"social",s:"t",org:"Cuvée Wine Club",src:"Club Facebook (wine dinner post)"},
+
+ {id:"mmmi-2027",t:"Mike Maraist Memorial Invitational",y:2027,m:3,d:26,d2:27,k:"charity",s:"p",org:"Maraist Family Foundation",src:"Projected from Mar 27-28, 2026"},
+ {id:"laopen-2027",t:"Chitimacha Louisiana Open",y:2027,m:3,k:"pro",s:"t",org:"Louisiana Open, Inc. (KATC reports the Open left the club; to confirm)",src:"Typical month: March"},
+ {id:"easter-2027",t:"Easter Brunch",y:2027,m:3,d:28,k:"social",s:"p",org:"Club dining",src:"Easter 2027"},
+ {id:"lhsaa-2027",t:"LHSAA Girls State Golf Championships",y:2027,m:5,k:"junior",s:"t",org:"LHSAA / LGA (2027 host not announced)",src:"Typical month: early May"},
+ {id:"mday-2027",t:"Mother's Day Brunch",y:2027,m:5,d:9,k:"social",s:"p",org:"Club dining",src:"Mother's Day 2027"},
+ {id:"mm-2027",t:"Men's Member-Member Championship",y:2027,k:"mm",s:"t",org:"Golf shop",src:"Annual; date not published"},
+ {id:"lcs-2027",t:"Ladies Cajun Scramble",y:2027,m:6,k:"ladies",s:"p",org:"Golf shop",src:"Typical month: June"},
+ {id:"jul4-2027",t:"4th of July Pool Party",y:2027,m:7,d:4,k:"social",s:"p",org:"Club",src:"Holiday"},
+ {id:"labor-2027",t:"Labor Day Golf Games",y:2027,m:9,d:6,k:"member",s:"p",org:"Golf shop",src:"Labor Day 2027"},
+ {id:"mg-2027",t:"Member-Guest",y:2027,k:"mg",s:"t",org:"Golf shop",src:"Annual; date not published"},
+ {id:"cfb-2027",t:"Cajun Four Ball",y:2027,m:9,k:"sig",s:"p",org:"Le Triomphe golf shop",src:"Mid/late September every year (2013: Sept 27-29; 2018: 22-23; 2026: 19-20)",built:true},
+ {id:"fmm-2027",t:"Fall Member-Member Championship",y:2027,k:"mm",s:"t",org:"Golf shop",src:"Fall; date not published"},
+ {id:"cc-2027",t:"Men's Club Championship",y:2027,k:"cc",s:"t",org:"Golf shop",src:"Annual; date not published"},
+ {id:"ajga-2027",t:"AJGA Junior All-Star Invitational",y:2027,m:10,k:"junior",s:"p",org:"AJGA with 1st Clubs for Kids",src:"Projected: early-mid October (2025: Oct 10-12; 2026: Oct 8-11)"},
+ {id:"chamber-2027",t:"Broussard Chamber Golf Tournament",y:2027,m:10,k:"charity",s:"p",org:"Broussard Chamber of Commerce",src:"Projected: a Monday in October"},
+ {id:"dfc-2027",t:"Drives for Change Memorial Golf Tournament",y:2027,m:10,k:"charity",s:"p",org:"Simmons 3 Foundation (3rd annual)",src:"Projected: late October"},
+ {id:"thx-2027",t:"Thanksgiving Take-Out",y:2027,m:11,d:25,k:"social",s:"p",org:"Club dining",src:"Thanksgiving 2027"},
+ {id:"nye-2027",t:"New Year's Eve Party",y:2027,m:12,d:31,k:"social",s:"p",org:"Club",src:"Holiday"},
+ {id:"cuvee-2027",t:"Cuvée Wine Dinner",y:2027,k:"social",s:"t",org:"Cuvée Wine Club",src:"Dates not published"}
+];
+state.calYear = 2027; state.calMonth = 9; state.calView = "month";
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SLABEL={c:"Confirmed",p:"Projected",t:"Date TBD"};
+function etile(e){ const T=ETYPES[e.k]; return `<a class="etile ${e.s!=="c"?"proj":""}" style="--c:${T.c}" href="#event-${e.id}" title="${esc(e.t)}"><span class="ic" aria-hidden="true">${T.i}</span><span class="t">${esc(e.t)}</span></a>`; }
+function fmtDate(e){ if(!e.m) return "Date TBD"; if(!e.d) return MONTHS[e.m-1]+" "+e.y+" (day TBD)"; return MONTHS[e.m-1]+" "+e.d+(e.d2?"-"+e.d2:"")+", "+e.y; }
+function calendarBlock(admin){
+  const y=state.calYear, m=state.calMonth, list=EVENTS.filter(e=>e.y===y);
+  const ctrl=`<div class="mnav">
+    <div class="seg" role="group" aria-label="Year">${[2026,2027].map(v=>`<button type="button" data-cy="${v}" aria-pressed="${y===v}">${v}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="View">${[["month","Month"],["list","List"]].map(([k,l])=>`<button type="button" data-cv="${k}" aria-pressed="${state.calView===k}">${l}</button>`).join("")}</div>
+    ${state.calView==="month"?`<button class="btn sm ghost" type="button" data-cm="-1" aria-label="Previous month">‹</button><b style="min-width:9em;text-align:center">${MONTHS[m-1]} ${y}</b><button class="btn sm ghost" type="button" data-cm="1" aria-label="Next month">›</button>`:""}
+  </div>
+  <div class="legend" style="margin-top:8px">${Object.values(ETYPES).map(T=>`<span><span class="sw" style="background:${T.c}"></span>${T.l}</span>`).join("")}<span><span class="sw" style="border-style:dashed"></span>Projected or TBD</span></div>`;
+  let body="";
+  if(state.calView==="month"){
+    const first=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate();
+    let cells=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d}</div>`).join("");
+    for(let i=0;i<first;i++) cells+=`<div class="day out"></div>`;
+    for(let d=1;d<=days;d++){ const ev=list.filter(e=>e.m===m&&e.d&&d>=e.d&&d<=(e.d2||e.d)); cells+=`<div class="day"><span class="dn">${d}</span>${ev.map(etile).join("")}</div>`; }
+    const undated=list.filter(e=>e.m===m&&!e.d);
+    body=`<div class="tw"><div class="cal" style="min-width:320px">${cells}</div></div>
+      ${undated.length?`<h3 style="margin-top:12px;font-size:.95rem">${MONTHS[m-1]}, day TBD</h3><div class="tilegrid">${undated.map(etile).join("")}</div>`:""}`;
+  } else {
+    const byM={}; list.forEach(e=>{ (byM[e.m||0]=byM[e.m||0]||[]).push(e); });
+    body=Object.keys(byM).map(Number).sort((a,b)=>(a||99)-(b||99)).map(k=>`<h3 style="margin-top:12px;font-size:.95rem">${k?MONTHS[k-1]:"Date not published yet"}</h3><div class="tilegrid">${byM[k].sort((a,b)=>(a.d||40)-(b.d||40)).map(etile).join("")}</div>`).join("");
+  }
+  const noMonth=list.filter(e=>!e.m);
+  return `${ctrl}<div style="margin-top:10px">${body}</div>
+   ${state.calView==="month"&&noMonth.length?`<h3 style="margin-top:12px;font-size:.95rem">${y}, date not published yet</h3><div class="tilegrid">${noMonth.map(etile).join("")}</div>`:""}`;
+}
+
+
+/* ===================== HELPERS ===================== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = n=>"$"+n.toLocaleString("en-US");
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),2200);}
+function copy(text){ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>toast("Copied. Paste it into your text or email app."),()=>toast("Copy was blocked. Select the text and copy it.")); } else toast("Select the text and copy it."); }
+function rank(rows,key){
+  const s=[...rows].sort((x,y)=>x[key]-y[key]);
+  let place=0, last=null, i=0;
+  s.forEach(r=>{ i++; if(r[key]!==last){place=i;last=r[key];} r.place=place; });
+  s.forEach(r=>{ r.tie = s.filter(o=>o.place===r.place).length>1; });
+  return s;
+}
+function withTotals(list){ return list.map(t=>({...t,total:t.r1+t.r2})); }
+const ord = n=>n+(["th","st","nd","rd"][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]||"th");
+
+/* ===================== MESSAGES (every admin page) ===================== */
+function msgPanel(page){
+  const D = {
+    setup:{aud:"All past Cajun Four Ball players",sms:"Save the date: the 2027 Cajun Four Ball at Le Triomphe is set for [DATES]. Grab your partner. Sign-up opens [OPEN DATE]. Reply STOP to opt out.",subj:"Save the date: 2027 Cajun Four Ball",email:"Hello,\n\nThe 2027 Cajun Four Ball returns to Le Triomphe on [DATES]. It is 36 holes of two-man best ball, flighted so every team plays for prizes.\n\nSign-up opens [OPEN DATE]. Enter your team online with both GHIN numbers and pay by card or cash at the golf shop.\n\nSee you in September,\nLe Triomphe Golf Shop · [phone redacted]"},
+    roster:{aud:"Teams missing a GHIN number or payment",sms:"Cajun Four Ball: your team entry still needs [MISSING ITEM]. Finish it on the event page or call the golf shop at [phone redacted].",subj:"Your Cajun Four Ball entry needs one more thing",email:"Hello [PLAYER],\n\nYour team entry for the Cajun Four Ball is almost complete. We still need: [MISSING ITEM].\n\nYou can finish it on the event page, or stop by the golf shop.\n\nThank you,\nLe Triomphe Golf Shop"},
+    flights:{aud:"All entered teams",sms:"Cajun Four Ball flights are posted. You and [PARTNER] are in Flight [N]. Check the event page for your start time.",subj:"Cajun Four Ball flights are posted",email:"Hello,\n\nFlights for the Cajun Four Ball are set from final team handicaps. Your team is in Flight [N] with [COUNT] teams.\n\nPrizes in every flight: 1st $1,700, 2nd $1,000, 3rd $700 in golf shop gift cards.\n\nLe Triomphe Golf Shop"},
+    starts:{aud:"All entered teams",sms:"Cajun Four Ball Round 1: your group goes off #[HOLE] at [TIME] on Saturday. Your group marks the other team's card.",subj:"Your Cajun Four Ball start times",email:"Hello,\n\nRound 1, Saturday: Hole #[HOLE], [TIME].\nRound 2, Sunday: Hole #[HOLE], [TIME].\n\nYou will keep score for the other team in your group, and they will keep yours. Both cards are entered and attested on your phone before you leave the course.\n\nLe Triomphe Golf Shop"},
+    scores:{aud:"Teams with a card not yet attested",sms:"Cajun Four Ball: your Round [R] card still needs [MARKER/COMPETITOR] attest. Open the event page and tap Attest before you leave.",subj:"Please attest your Cajun Four Ball card",email:"Hello,\n\nYour Round [R] card is entered but still needs attest from [MARKER/COMPETITOR]. Open the event page, check the scores, and tap Attest. The committee verifies cards after both sides attest.\n\nLe Triomphe Golf Shop"},
+    payouts:{aud:"Prize winners",sms:"Congratulations! You and [PARTNER] finished [PLACE] in Flight [N] of the Cajun Four Ball. Your [AMOUNT] gift card is ready at the golf shop.",subj:"Your Cajun Four Ball prize is ready",email:"Congratulations,\n\nYou finished [PLACE] in Flight [N] at the Cajun Four Ball. Your team prize of [AMOUNT] is a gift card in the golf shop, ready for pickup.\n\nThank you for playing,\nLe Triomphe Golf Shop"},
+    messages:{aud:"Everyone in the event",sms:"Cajun Four Ball update: [MESSAGE]",subj:"Cajun Four Ball update",email:"Hello,\n\n[MESSAGE]\n\nLe Triomphe Golf Shop · [phone redacted]"},
+    events:{aud:"All members",sms:"Le Triomphe: sign-up is open for [EVENT] on [DATE]. Enter on the club event page.",subj:"Sign-up open: [EVENT]",email:"Hello,\n\nSign-up is now open for [EVENT] on [DATE]. Enter on the club event page, where you will also find pairings, live scores and results.\n\nLe Triomphe Golf Shop"},
+    questions:{aud:"Kevin (internal)",sms:"Byron here. Answers on the Cajun Four Ball setup: [ANSWERS]",subj:"Cajun Four Ball setup answers",email:"Kevin,\n\nHere are my answers on the open setup questions:\n\n[ANSWERS]\n\nByron"}
+  }[page];
+  return `<section class="card msg" aria-labelledby="m-${page}">
+    <div class="eyebrow">Group text and email</div>
+    <h3 id="m-${page}">Auto-drafted message</h3>
+    <p class="small muted">To: ${esc(D.aud)}. Edit the brackets, then copy. Nothing is sent from this preview.</p>
+    <div class="grid2">
+      <div><label for="sms-${page}">Text message</label><textarea id="sms-${page}" style="min-height:96px">${esc(D.sms)}</textarea>
+        <button class="btn sm" type="button" data-copy="sms-${page}">Copy text</button></div>
+      <div><label for="em-${page}">Email</label><input id="ems-${page}" type="text" value="${esc(D.subj)}" aria-label="Email subject" style="margin-bottom:6px"><textarea id="em-${page}">${esc(D.email)}</textarea>
+        <button class="btn sm" type="button" data-copy="em-${page}" data-subj="ems-${page}">Copy email</button></div>
+    </div></section>`;
+}
+
+/* ===================== VIEWS ===================== */
+const PUBLIC_TABS=[["home","Event Center"],["cfb","Cajun Four Ball"],["format","Format"],["register","Enter a team"],["flights","Flights"],["leaderboard","Leaderboard"],["scorecard","Scorecard"],["results","Past results"],["gallery","Photos"],["sponsors","Sponsors"],["calendar","Club calendar"],["club","The club"]];
+const ADMIN_TABS=[["admin-setup","Event setup"],["admin-roster","Teams"],["admin-flights","Flight builder"],["admin-starts","Start sheet"],["admin-scores","Scores"],["admin-payouts","Prizes"],["admin-messages","Messages"],["admin-events","Club calendar"],["admin-questions","Questions for Byron"],["home","Player view"]];
+
+const V = {};
+
+const FEATURED = [
+ {id:"cfb-2027",when:"September 2027 · dates TBD",desc:"Two-man best ball, 36 holes, flighted. The hottest four ball in the South."},
+ {id:"mg-2027",when:"2027 · date TBD",desc:"The club's member and guest team weekend."},
+ {id:"mm-2027",when:"2027 · date TBD",desc:"Member teams compete for the club's member-member title."},
+ {id:"lcs-2027",when:"June 2027 · date TBD",desc:"A morning scramble for lady members and invited guests."},
+ {id:"mmmi-2027",when:"Mar 26-27, 2027 (projected)",desc:"Kickoff party and charity scramble honoring Mike Maraist."},
+ {id:"dfc-2027",when:"October 2027 · date TBD",desc:"Simmons 3 Foundation memorial charity tournament."},
+ {id:"chamber-2027",when:"October 2027 · date TBD",desc:"Broussard Chamber of Commerce annual golf outing."}
+];
+V.home = ()=>`
+<section class="ec-hero">
+  <img src="assets/course-clubhouse-view.jpg" alt="Looking down the fairway at Le Triomphe toward the clubhouse">
+  <div class="shade"></div>
+  <div class="copy">
+    <svg class="mark" viewBox="0 0 92 68" role="img" aria-label="Le Triomphe arch mark"><g fill="#A9A277"><rect x="16" y="4" width="60" height="8"/><rect x="13" y="12" width="66" height="4"/><rect x="17" y="18" width="58" height="3"/><path d="M18 23h56v38H58V44a12 12 0 0 0-24 0v17H18z"/><rect x="4" y="62" width="84" height="3"/></g><g fill="#002B1D"><rect x="20" y="6" width="52" height="1.6"/><rect x="20" y="9" width="52" height="1.2"/></g></svg>
+    <div>
+      <div class="kick">Le Triomphe Golf &amp; Country Club · Broussard, Louisiana</div>
+      <h1>Le Triomphe Event Center</h1>
+      <div class="sub">Sign up, tee times, live leaderboards and results for every club event.</div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Featured events</h2><a class="btn sm ghost" href="#calendar">Full club calendar</a></div>
+  <div class="ecards">${FEATURED.map(f=>{const e=EVENTS.find(x=>x.id===f.id)||{}; const T=ETYPES[e.k]; const feat=f.id.startsWith("cfb");
+   return `<a class="ecard ${feat?"feature":""}" style="--c:${T.c}" href="${feat?"#cfb":"#event-"+f.id}">
+    <div class="etop"><span class="ico" aria-hidden="true">${feat?'<svg width="26" height="20" viewBox="0 0 92 68"><g fill="#A9A277"><rect x="16" y="4" width="60" height="8"/><rect x="13" y="12" width="66" height="4"/><path d="M18 23h56v38H58V44a12 12 0 0 0-24 0v17H18z"/><rect x="4" y="62" width="84" height="3"/></g></svg>':T.i}</span>
+      <div>${feat?`<div class="cfbmark">Cajun F<span class="fdl">⚜</span>ur Ball</div>`:`<h3>${esc(e.t)}</h3>`}<div class="when">${esc(f.when)}</div></div></div>
+    <p>${esc(f.desc)}</p>
+    <div class="foot"><span class="badge" style="--c:${T.c}">${T.l}</span><span class="go">${(feat||e.built)?"Open event":"Details soon"} ›</span></div></a>`;}).join("")}</div>
+</section>
+<section class="card row" style="justify-content:space-between">
+  <div><div class="eyebrow">Club calendar</div><h3>Everything on the calendar for 2026 and 2027</h3><p class="small muted">Golf, charity outings and club socials in one place.</p></div>
+  <a class="btn gold" href="#calendar">Open calendar</a>
+</section>
+<section class="gal">
+  <figure><img src="assets/course-tee-view.jpg" alt="Tee box view of the Le Triomphe course"><figcaption>Robert Trent Jones Jr. championship course, since 1986</figcaption></figure>
+  <figure><img src="assets/club-scorecard.jpg" alt="Le Triomphe scorecard with the arch mark"><figcaption>Eighteen named holes, Firefox to Triumph</figcaption></figure>
+  <figure><img src="assets/board-2026-flight2.jpg" alt="2026 Cajun Four Ball results boards"><figcaption>2026 Cajun Four Ball boards, now live on your phone</figcaption></figure>
+</section>`;
+V.calendar = ()=>`<section class="card"><div class="eyebrow">Club calendar</div><h2>Le Triomphe events, 2026 and 2027</h2>
+<p class="small muted">Built from public posts and past years. Dashed tiles are projected or not yet dated. Tap an event to open its page.</p>
+<div style="margin-top:10px">${calendarBlock(false)}</div></section>`;
+V.eventStub = id=>{ const e=EVENTS.find(x=>x.id===id); if(!e) return `<section class="card"><h2>Event not found</h2><a href="#calendar">Back to calendar</a></section>`; const T=ETYPES[e.k];
+  return `<section class="card"><div class="eyebrow"><a href="#calendar">Club calendar</a></div>
+  <h2 style="margin-top:4px">${esc(e.t)}</h2>
+  <p class="row" style="margin-top:8px"><span class="badge" style="--c:${T.c}">${T.l}</span><span class="chip ${e.s==="c"?"ok":"wait"}">${SLABEL[e.s]}</span></p>
+  <table class="small" style="margin-top:8px"><tbody><tr><th>Date</th><td>${fmtDate(e)}</td></tr><tr><th>Host / organizer</th><td>${esc(e.org||"")}</td></tr><tr><th>Source</th><td>${esc(e.src||"")}</td></tr></tbody></table>
+  ${e.built?`<p style="margin-top:10px"><a class="btn gold" href="#cfb">Open the Cajun Four Ball event site</a></p>`:`<p style="margin-top:10px" class="muted">Details coming. Sign-up, pairings, live scores and results will appear here when this event is set up.</p>`}
+  </section>`; };
+
+V.cfb = ()=>`
+<section class="hero">
+  <img src="assets/hero-byron-kevin-tee.jpg" alt="Byron and Kevin Squyres on the tee at Le Triomphe">
+  <div class="over">
+    <div class="eyebrow" style="color:var(--gold)">2027 · Le Triomphe Golf &amp; Country Club</div>
+    <div class="wordmark">Cajun F<span class="fdl">⚜</span>ur Ball</div>
+    <div class="meta"><span>Dates <span class="tbd">TBD</span> mid/late September</span><span>2-man best ball · 36 holes · flighted</span></div>
+  </div>
+</section>
+<div class="grid2">
+  <section class="card">
+    <div class="eyebrow">The hottest four ball in the South</div>
+    <h2>Grab your partner</h2>
+    <p>The Cajun Four Ball is Le Triomphe's September tradition, first played in 2013 on the Robert Trent Jones Jr. championship course. Two-man teams play 36 holes over Saturday and Sunday, and every flight plays for its own prizes.</p>
+    <div class="row" style="margin-top:10px"><a class="btn gold" href="#register">Enter a team</a><a class="btn ghost" href="#leaderboard">Live leaderboard</a></div>
+  </section>
+  <section class="card">
+    <h3>At a glance</h3>
+    <table class="small"><tbody>
+      <tr><th>Dates</th><td><span class="tbd">TBD</span> Sat-Sun, mid/late September 2027</td></tr>
+      <tr><th>Format</th><td>2-man best ball, 18 holes each day</td></tr>
+      <tr><th>Flights</th><td>Built from team handicaps after sign-up closes</td></tr>
+      <tr><th>Tees</th><td>Blue (Men) 70.1 / 128, 6,188 yds, par 72</td></tr>
+      <tr><th>Entry fee</th><td><span class="tbd">TBD</span> card online or cash at the golf shop</td></tr>
+      <tr><th>Prizes</th><td>Per flight: 1st $1,700 · 2nd $1,000 · 3rd $700 (golf shop gift cards, 2026 sheet)</td></tr>
+    </tbody></table>
+  </section>
+</div>
+<section class="card">
+  <h3>2026 Flight 2 final, now on your phone</h3>
+  <p class="small muted">Last year's boards were hand-lettered posters on the clubhouse wall. Here is the same Flight 2 board, posted live.</p>
+  ${board(F2_2026,"total",true)}
+</section>`;
+
+V.format = ()=>`
+<section class="card">
+  <div class="eyebrow">Format and rules</div>
+  <h2>How the Cajun Four Ball is played</h2>
+  <ul>
+    <li>Two-player teams. On every hole the better score of the two partners is the team score.</li>
+    <li>18 holes Saturday, 18 holes Sunday. Team total is Round 1 plus Round 2.</li>
+    <li>Teams are flighted by combined handicap so you compete against teams of similar ability.</li>
+    <li>Groups of two teams. Each team keeps the other team's card. Cards are entered and attested digitally, then verified by the committee.</li>
+    <li>Ties: <span class="tbd">TBD</span> (card-off, playoff or split, set by the committee).</li>
+  </ul>
+  <p class="small"><b>"A total of 4 balls counting over the 2 days."</b> That is how players describe it: two partners, two rounds. The 2026 cards we checked add up as the better gross score per hole each day, summed over both days. The committee confirms the exact counting rule and handicap allowance before sign-up opens. <span class="tbd">To confirm</span></p>
+</section>
+<section class="card">
+  <h3>The course for this event</h3>
+  <p class="small muted">From the 2026 event scorecard: Blue - Men (70.1/128). Stroke index is the event index printed on that card.</p>
+  <div class="tw"><table class="sc"><thead>
+    <tr><th class="hn">Hole</th>${COURSE.map(h=>`<th class="hn">${h.n}</th>`).join("")}<th class="hn">Tot</th></tr></thead><tbody>
+    <tr><td>Name</td>${COURSE.map(h=>`<td class="small">${esc(h.name)}</td>`).join("")}<td></td></tr>
+    <tr><td>Yards</td>${COURSE.map(h=>`<td>${h.y}</td>`).join("")}<td>6188</td></tr>
+    <tr><td>Par</td>${COURSE.map(h=>`<td>${h.p}</td>`).join("")}<td>72</td></tr>
+    <tr><td>Stroke index</td>${COURSE.map(h=>`<td>${h.si}</td>`).join("")}<td></td></tr>
+  </tbody></table></div>
+</section>`;
+
+V.register = ()=>`
+<section class="card">
+  <div class="eyebrow">2027 Cajun Four Ball</div>
+  <h2>Enter your team</h2>
+  <p class="small muted">Preview form. Entries stay on this screen and are not sent anywhere.</p>
+  <form id="regForm" class="grid2" style="margin-top:12px">
+    ${[1,2].map(i=>`<fieldset><legend>Player ${i}${i===1?" (team captain)":""}</legend>
+      <div class="f">
+        <div><label for="p${i}n">Full name</label><input id="p${i}n" type="text" required></div>
+        <div><label for="p${i}g">GHIN number</label><input id="p${i}g" type="text" inputmode="numeric"></div>
+        <div><label for="p${i}i">Handicap Index</label><input id="p${i}i" type="number" step="0.1" placeholder="from GHIN"></div>
+        <div><label for="p${i}e">Email</label><input id="p${i}e" type="email"></div>
+        <div><label for="p${i}p">Mobile</label><input id="p${i}p" type="tel"></div>
+        <div><label for="p${i}m">Le Triomphe member?</label><select id="p${i}m"><option>Member</option><option>Guest</option></select></div>
+      </div></fieldset>`).join("")}
+    <fieldset><legend>Payment</legend>
+      <p class="small">Entry fee: <span class="tbd">TBD</span> per team</p>
+      <label class="check"><input type="radio" name="pay" id="payCard" checked> Pay by card now</label>
+      <label class="check"><input type="radio" name="pay" id="payCash"> Pay cash or check at the golf shop</label>
+      <label class="check"><input type="radio" name="pay" id="payAcct"> Charge to member account <span class="tbd">confirm</span></label>
+    </fieldset>
+    <fieldset><legend>Extras</legend>
+      <label class="check"><input type="checkbox" id="xTee"> Tee time request (we do our best)</label>
+      <label for="xNote">Note to the committee</label><textarea id="xNote" style="min-height:70px"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn gold" type="submit">Submit team entry</button></div>
+      <p class="small muted" id="regOut" aria-live="polite"></p>
+    </fieldset>
+  </form>
+</section>`;
+
+V.flights = ()=>{
+  const fl = buildFlights(state.teams.filter(t=>t.idx!=null), state.numFlights);
+  return `<section class="card"><div class="eyebrow">Flights</div><h2>Flights for 2027</h2>
+  <p class="small muted">Flights are built from combined team handicaps once sign-up closes, ${state.numFlights} flights in this preview (the admin sets the count). 2026 used at least 3 flights; 2025 had at least 5.</p></section>
+  ${fl.length?`<div class="grid3">${fl.map((f,i)=>`<section class="poster"><h3>Flight ${i+1}</h3><div class="tw"><table><thead><tr><th>Team</th><th class="r">Team index</th></tr></thead><tbody>${f.map(t=>`<tr><td>${esc(t.a)} / ${esc(t.b)}</td><td class="r">${t.idx.toFixed(1)}</td></tr>`).join("")}</tbody></table></div></section>`).join("")}</div>`
+  :`<section class="card"><p>Flights post here after sign-up closes. <span class="chip wait">Waiting on team handicaps</span></p><p class="small muted">Admins: build them in Flight builder.</p></section>`}`;
+};
+
+function board(list, mode, compact){
+  const rows = rank(withTotals(list), mode==="r1"?"r1":mode==="r2"?"r2":"total");
+  return `<div class="tw"><table><thead><tr><th>Pos</th><th>Team</th><th class="r">R1</th><th class="r">R2</th><th class="r">Total</th>${compact?"":"<th class=\"r\">Prize</th>"}</tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${r.place===1?"p1":""}"><td class="place">${r.tie?"T":""}${r.place}</td><td class="team"><b>${esc(r.a)}</b>${esc(r.b)}</td><td class="r">${r.r1}</td><td class="r">${r.r2}</td><td class="r"><b>${r.total}</b></td>${compact?"":`<td class="r prize">${mode==="total"&&r.place<=3&&!r.tie?money(PRIZES[r.place-1]):mode==="total"&&r.place<=3?"tie: committee":""}</td>`}</tr>`).join("")}
+  </tbody></table></div>`;
+}
+
+V.leaderboard = ()=>`
+<section class="card">
+  <div class="eyebrow">Live leaderboard</div>
+  <h2>Leaderboard by flight</h2>
+  <p class="small muted">Preview replays the 2026 Flight 2 final so you can see how the board works. Scores post as cards are attested; places and prize amounts update on their own.</p>
+  <div class="row" style="margin-top:8px">
+    <div class="seg" role="group" aria-label="Flight">${["1","2","3"].map(f=>`<button type="button" data-flight="${f}" aria-pressed="${state.lbFlight===f}">Flight ${f}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Round">${[["r1","Round 1"],["r2","Round 2"],["total","Total"]].map(([k,l])=>`<button type="button" data-round="${k}" aria-pressed="${state.lbRound===k}">${l}</button>`).join("")}</div>
+  </div>
+</section>
+<section class="poster">
+  <h3>Flight ${state.lbFlight}</h3>
+  ${state.lbFlight==="2"?board(F2_2026,state.lbRound,false):`<p style="padding:14px" class="muted">No scores posted for Flight ${state.lbFlight} in this preview.</p>`}
+  <p class="small muted" style="padding:8px 12px">Prize breakdown per flight: 1st team $1,700 · 2nd $1,000 · 3rd $700. Prizes are gift cards in the golf shop.</p>
+</section>`;
+
+function cardTable(c, editable){
+  const out = c.team.slice(0,9).reduce((a,b)=>a+b,0), inn = c.team.slice(9).reduce((a,b)=>a+b,0);
+  const sumP = arr=>[arr.slice(0,9).reduce((a,b)=>a+b,0),arr.slice(9).reduce((a,b)=>a+b,0)];
+  return `<div class="tw"><table class="sc"><thead><tr><th class="hn">Hole</th>${COURSE.slice(0,9).map(h=>`<th class="hn">${h.n}</th>`).join("")}<th class="hn">Out</th>${COURSE.slice(9).map(h=>`<th class="hn">${h.n}</th>`).join("")}<th class="hn">In</th><th class="hn">Tot</th></tr></thead><tbody>
+  <tr><td>Par</td>${COURSE.slice(0,9).map(h=>`<td>${h.p}</td>`).join("")}<td>36</td>${COURSE.slice(9).map(h=>`<td>${h.p}</td>`).join("")}<td>36</td><td>72</td></tr>
+  ${c.rows.map(([n,s,u])=>{const [o,i]=sumP(s);return `<tr><td>${esc(n)}</td>${s.slice(0,9).map((v,k)=>`<td class="${u.includes(k)?"unc":""}">${v}</td>`).join("")}<td>${o}</td>${s.slice(9).map((v,k)=>`<td class="${u.includes(k+9)?"unc":""}">${v}</td>`).join("")}<td>${i}</td><td>${o+i}</td></tr>`}).join("")}
+  <tr class="team"><td class="team">Team best ball</td>${c.team.slice(0,9).map((v,k)=>`<td class="team ${c.teamU.includes(k)?"unc":""}">${v}</td>`).join("")}<td class="team">${out}</td>${c.team.slice(9).map((v,k)=>`<td class="team ${c.teamU.includes(k+9)?"unc":""}">${v}</td>`).join("")}<td class="team">${inn}</td><td class="team">${out+inn}</td></tr>
+  </tbody></table></div>
+  <p class="small muted">Board posted: <b>${c.posted}</b>. ${esc(c.note)}</p>`;
+}
+
+V.scorecard = ()=>`
+<section class="card">
+  <div class="eyebrow">Digital scorecard</div>
+  <h2>Keep score for the other team</h2>
+  <p class="small muted">Enter each player's score hole by hole. The team score fills in as the better of the two. When the round ends, the marker attests, the competitor attests, and the card goes to the committee.</p>
+  <div class="row small" style="margin:8px 0"><label for="liveSel" style="margin:0">Team you are marking</label>
+    <select id="liveSel" style="max-width:260px">${F2_2026.map((t,i)=>`<option value="${i}">${esc(t.a)} / ${esc(t.b)}</option>`).join("")}</select></div>
+  <div class="tw"><table class="sc" id="live"><thead><tr><th class="hn">Hole</th>${COURSE.map(h=>`<th class="hn">${h.n}</th>`).join("")}<th class="hn">Tot</th></tr></thead>
+  <tbody>
+   <tr><td>Par</td>${COURSE.map(h=>`<td>${h.p}</td>`).join("")}<td>72</td></tr>
+   ${["A","B"].map(p=>`<tr><td id="lname${p}">Player ${p}</td>${COURSE.map((h,k)=>`<td><input aria-label="Player ${p} hole ${h.n}" data-p="${p}" data-h="${k}" inputmode="numeric" maxlength="2"></td>`).join("")}<td id="ltot${p}">0</td></tr>`).join("")}
+   <tr class="team"><td class="team">Team</td>${COURSE.map((h,k)=>`<td class="team" id="lt${k}"></td>`).join("")}<td class="team" id="ltT">0</td></tr>
+  </tbody></table></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" type="button" id="attM">Marker attest</button>
+    <button class="btn" type="button" id="attC">Competitor attest</button>
+    <span id="attState" class="small"></span>
+  </div>
+</section>
+<section class="card">
+  <h3>2026 cards, transcribed</h3>
+  <p class="small muted">From Kevin's photos of the paper cards. <span class="sw" style="background:#fff2c9"></span>Highlighted cells were hard to read.</p>
+  ${CARDS.map(c=>`<h3 style="margin-top:14px;font-size:.95rem">${esc(c.title)}</h3>${cardTable(c)}`).join("")}
+</section>`;
+
+V.results = ()=>`
+<section class="card"><div class="eyebrow">Results archive</div><h2>Past Cajun Four Ball results</h2>
+<p class="small muted">Seeded from photos of the clubhouse boards. More flights can be added as boards or results are found.</p></section>
+<div class="grid2">
+  <section class="poster"><h3>2026 · Flight 2</h3>${board(F2_2026,"total",false)}<p class="small muted" style="padding:8px 12px">Sat 9/19 and Sun 9/20/2026. Prizes: gift cards in the golf shop.</p></section>
+  <section class="poster"><h3>2025 · Flight 5</h3>${board(F5_2025,"total",true)}<p class="small muted" style="padding:8px 12px">Board photo dated Sep 28, 2025. 2025 prize amounts not on the photo.</p></section>
+</div>
+<section class="card small"><h3>Also on the 2026 wall</h3><p>A third poster listed teams including ${RIGHT_2026.map(p=>p.join(" / ")).join(", ")} (first names cut off in the photo). A board to the left of Flight 2 shows totals of 159, 164, 170, 161, 169, 177, 163 and 177.</p></section>`;
+
+V.gallery = ()=>`
+<section class="card"><div class="eyebrow">Photos</div><h2>Photo gallery</h2><p class="small muted">Players add photos from their phones during the weekend. The club's own course photos can be added here once the club shares the files.</p></section>
+<div class="gal">
+  <figure><img src="assets/hero-byron-kevin-tee.jpg" alt="Byron and Kevin Squyres on a tee box at Le Triomphe"><figcaption>Byron and Kevin Squyres on the tee</figcaption></figure>
+  <figure><img src="assets/byron-kevin-tee-2.jpg" alt="Second tee-box photo of Byron and Kevin Squyres"><figcaption>Father-son team, Flight 2, 3rd place 2026</figcaption></figure>
+  <figure><img src="assets/board-2026-flight2.jpg" alt="Hand-lettered 2026 Flight 2 results board"><figcaption>2026 boards on the clubhouse wall</figcaption></figure>
+  <figure><img src="assets/board-2025-flight5.jpg" alt="Hand-lettered 2025 Cajun Four Ball flight 5 board"><figcaption>2025 Flight 5 board</figcaption></figure>
+  <figure><img src="assets/club-scorecard.jpg" alt="Le Triomphe club scorecard with hole names and tees"><figcaption>The club card: Firefox to Triumph</figcaption></figure>
+</div>`;
+
+V.sponsors = ()=>`
+<section class="card"><div class="eyebrow">Sponsors</div><h2>Thank you to our sponsors</h2><p class="small muted">TABASCO® was named presenting sponsor of the first Cajun Four Ball in 2013. Current sponsors to be confirmed by the club.</p></section>
+<div class="grid3">
+  <div class="sp bb"><div><div class="eyebrow">Technology sponsor</div><b style="font-size:1.15rem;color:var(--green-deep)">Birdie Board Solutions</b><p class="small muted">Live scoring, flights and results for this event</p></div></div>
+  <div class="sp"><div><div class="eyebrow">Presenting sponsor</div><b>TABASCO® (2013)</b><p class="small muted">Confirm for 2027</p></div></div>
+  <div class="sp"><div><div class="eyebrow">Leaderboard sponsor</div><b>Available</b><p class="small muted">Name on every flight board</p></div></div>
+  <div class="sp"><div><div class="eyebrow">Hole sponsor</div><b>Available</b><p class="small muted">18 holes, Firefox to Triumph</p></div></div>
+</div>`;
+
+V.club = ()=>`
+<div class="grid2">
+<section class="card"><div class="eyebrow">Since 1986</div><h2>Le Triomphe Golf &amp; Country Club</h2>
+<p>A private club in Broussard, Louisiana, built around a Robert Trent Jones Jr. championship course that USA Today named among the best new courses in the country the year after it opened. Home of the Le Triomphe Golf Academy, an indoor/outdoor teaching facility and Golf Digest Top 100 clubfitter. Managed by Troon Privé since 2024, so members also get Troon Privé privileges.</p>
+<p>Clubhouse: LA Louisiane Dining Room, Chantilly Banquet Room and veranda, full-service golf shop, locker rooms. Also two tennis courts, six pickleball courts and a fitness center.</p>
+<p class="small">Men par 72 · Ladies par 73 · Tees: ${TEES.map(t=>`${t[0]} ${t[1].toLocaleString()}`).join(" · ")}</p></section>
+<section class="card"><h3>Contact</h3>
+<table class="small"><tbody>
+<tr><th>Address</th><td>100 Club Drive, Broussard, LA 70518</td></tr>
+<tr><th>Office</th><td>[phone redacted]</td></tr>
+<tr><th>Golf shop</th><td>[phone redacted]</td></tr>
+<tr><th>Website</th><td><a href="https://www.letriomphe.com/">letriomphe.com</a></td></tr>
+<tr><th>Facebook</th><td><a href="https://www.facebook.com/LeTriompheGolfandCountryClub/">Le Triomphe Golf and Country Club</a></td></tr>
+</tbody></table>
+<h3 style="margin-top:12px">Holes</h3><p class="small">${COURSE.map(h=>`${h.n} ${esc(h.name)}`).join(" · ")}</p></section>
+</div>`;
+
+/* ---------- ADMIN ---------- */
+function adminGate(html,page){
+  if(state.role!=="admin") return `<section class="card"><h2>Admins only</h2><p>Admin pages open on their own when an event admin visits from their Birdie Board Solutions login. There is nothing else to sign in to.</p></section>`;
+  return html + msgPanel(page);
+}
+
+V["admin-setup"] = ()=>adminGate(`
+<section class="card"><div class="eyebrow">Admin · Event setup</div><h2>2027 Cajun Four Ball</h2>
+<form class="f" id="setupForm" style="margin-top:10px">
+  <div><label for="sName">Event name</label><input id="sName" type="text" value="Cajun Four Ball"></div>
+  <div><label for="sDates">Dates</label><input id="sDates" type="text" value="${esc(state.dates)}"></div>
+  <div><label for="sFormat">Format</label><select id="sFormat"><option>2-man best ball (four-ball), 36 holes</option><option>2-man best ball, net</option><option>2-man best ball, gross and net</option></select></div>
+  <div><label for="sTee">Tees</label><select id="sTee"><option>Blue - Men (70.1/128) 6,188 yds</option>${TEES.map(t=>`<option>${t[0]} ${t[1]}</option>`).join("")}</select></div>
+  <div><label for="sAllow">Handicap allowance</label><select id="sAllow"><option>To confirm</option><option>USGA four-ball 85%</option><option>Gross only, flighted by handicap</option><option>Other</option></select></div>
+  <div><label for="sFlights">Number of flights</label><input id="sFlights" type="number" min="1" max="12" value="${state.numFlights}"></div>
+  <div><label for="sCap">Field cap (teams)</label><input id="sCap" type="number" placeholder="TBD"></div>
+  <div><label for="sFee">Entry fee per team</label><input id="sFee" type="text" placeholder="TBD" value="${esc(state.entryFee)}"></div>
+  <div><label for="sStart">Start type</label><select id="sStart"><option>Tee times off #1 (2026 cards: 9:20 and 9:40 AM)</option><option>Split tees #1 and #10</option><option>Shotgun</option></select></div>
+  <div><label class="check"><input type="checkbox" id="sCash" ${state.cashOK?"checked":""}> Allow pay cash at the golf shop</label>
+       <label class="check"><input type="checkbox" checked> Prizes as golf shop gift cards</label></div>
+</form>
+<div class="row" style="margin-top:10px"><button class="btn" type="button" id="saveSetup">Save setup</button><span class="small muted">Status: <span class="chip wait">Draft</span></span></div>
+</section>
+<section class="card"><h3>Admins</h3><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Login</th></tr></thead><tbody>
+<tr><td>Byron Squyres</td><td>[email redacted]</td><td>Event admin (Le Triomphe)</td><td><span class="chip wait">Invite not sent</span></td></tr>
+<tr><td>Kevin Squyres</td><td class="muted">on file</td><td>Admin (Birdie Board Solutions)</td><td><span class="chip ok">Active</span></td></tr>
+<tr><td class="muted">Golf shop staff</td><td class="muted">add</td><td>Score entry</td><td><span class="chip no">Not set</span></td></tr>
+</tbody></table></div><p class="small muted">One login for everyone: each person uses the same Birdie Board Solutions login for every site, and this page recognizes admins on its own. GHIN is only a handicap field on entries.</p></section>`,"setup");
+
+V["admin-roster"] = ()=>adminGate(`
+<section class="card"><div class="eyebrow">Admin · Teams</div><h2>Team roster</h2>
+<p class="small muted">2026 Flight 2 and the right-hand 2026 poster loaded as a starting list, plus sample teams. Index cells are blank until GHIN is pulled or typed in.</p>
+<div class="row" style="margin:8px 0"><button class="btn sm" type="button" id="addTeam">Add team</button><span class="small muted">${state.teams.length} teams · ${state.teams.filter(t=>t.idx!=null).length} with team index</span></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Player 1</th><th>Player 2</th><th class="r">Team index</th><th>Paid</th><th>GHIN</th></tr></thead><tbody>
+${state.teams.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.a)}</td><td>${esc(t.b)}${t.sample?' <span class="chip no">sample</span>':""}</td><td class="r"><input type="number" step="0.1" style="width:80px" data-idx="${i}" value="${t.idx??""}" aria-label="Team index for ${esc(t.a)}"></td><td><select aria-label="Payment" style="width:auto"><option>Not paid</option><option>Card</option><option>Cash</option></select></td><td><span class="chip wait">Needed</span></td></tr>`).join("")}
+</tbody></table></div></section>`,"roster");
+
+function buildFlights(teams,n){
+  if(!teams.length) return [];
+  const s=[...teams].sort((a,b)=>a.idx-b.idx); n=Math.max(1,Math.min(n,s.length));
+  const out=[]; let start=0;
+  for(let f=0;f<n;f++){ const size=Math.floor(s.length/n)+(f<s.length%n?1:0); out.push(s.slice(start,start+size)); start+=size; }
+  return out;
+}
+V["admin-flights"] = ()=>{
+  const ready=state.teams.filter(t=>t.idx!=null);
+  const fl=buildFlights(ready,state.numFlights);
+  return adminGate(`
+<section class="card"><div class="eyebrow">Admin · Flight builder</div><h2>Build flights from team handicaps</h2>
+<p class="small muted">Teams are sorted by combined index (lowest in Flight 1) and split into equal flights. Move a team by changing its flight after building.</p>
+<div class="row" style="margin-top:8px">
+ <label for="nf" style="margin:0">Flights</label><input id="nf" type="number" min="1" max="12" value="${state.numFlights}" style="width:80px">
+ <button class="btn sm" type="button" id="demoIdx">Fill demo indexes</button>
+ <button class="btn sm ghost" type="button" id="clearIdx">Clear indexes</button>
+ <span class="small muted">${ready.length} of ${state.teams.length} teams have an index</span></div>
+<p class="small" style="margin-top:6px"><span class="chip gold">Note</span> Demo indexes are made up to show the builder. They are not anyone's handicap.</p></section>
+${fl.length?`<div class="grid3">${fl.map((f,i)=>`<section class="poster"><h3>Flight ${i+1}</h3><p class="small muted" style="padding:6px 12px 0">${f.length} teams · index ${f[0].idx.toFixed(1)} to ${f[f.length-1].idx.toFixed(1)} · prizes ${money(PRIZES.reduce((a,b)=>a+b,0))}</p><div class="tw"><table><tbody>${f.map(t=>`<tr><td>${esc(t.a)} / ${esc(t.b)}</td><td class="r">${t.idx.toFixed(1)}</td></tr>`).join("")}</tbody></table></div></section>`).join("")}</div>`:`<section class="card"><p>Enter team indexes on the Teams page, or fill demo indexes to try it.</p></section>`}`,"flights");
+};
+
+V["admin-starts"] = ()=>{
+  const ready=state.teams.filter(t=>t.idx!=null);
+  const fl=buildFlights(ready.length?ready:state.teams.map((t,i)=>({...t,idx:i})),state.numFlights);
+  let groups=[]; fl.forEach((f,fi)=>{ for(let i=0;i<f.length;i+=2) groups.push({flight:fi+1,t1:f[i],t2:f[i+1]}); });
+  const first=9*60+20, gap=10;
+  const tm=m=>{let h=Math.floor(m/60),mm=m%60,ap=h>=12?"PM":"AM";h=h>12?h-12:h;return `${h}:${String(mm).padStart(2,"0")} ${ap}`;};
+  return adminGate(`
+<section class="card"><div class="eyebrow">Admin · Start sheet</div><h2>Pairings and start times</h2>
+<p class="small muted">Two teams per group, paired within the flight. Each team marks the other team's card. First time 9:20 AM off #1, 10-minute gaps (the 2026 cards show 9:20 and 9:40 AM groups off #1; set the real interval in Event setup).</p>
+<div class="tw"><table><thead><tr><th>Time</th><th>Hole</th><th>Flight</th><th>Team A</th><th>Team B (marks A)</th></tr></thead><tbody>
+${groups.map((g,i)=>`<tr><td>${tm(first+i*gap)}</td><td>#1</td><td>${g.flight}</td><td>${esc(g.t1.a)} / ${esc(g.t1.b)}</td><td>${g.t2?esc(g.t2.a)+" / "+esc(g.t2.b):'<span class="chip wait">Single, add a team</span>'}</td></tr>`).join("")}
+</tbody></table></div></section>`,"starts");
+};
+
+V["admin-scores"] = ()=>{
+  const rows=withTotals(F2_2026);
+  return adminGate(`
+<section class="card"><div class="eyebrow">Admin · Scores</div><h2>Score entry and committee verification</h2>
+<p class="small muted">Same columns as the "For Committee Use" box on the paper card: previous total, this round, new total, verified. Shown with 2026 Flight 2 numbers.</p>
+<div class="tw"><table><thead><tr><th>Team</th><th class="r">Previous total (R1)</th><th class="r">This round (R2)</th><th class="r">New total</th><th>Marker</th><th>Competitor</th><th>Committee</th></tr></thead><tbody>
+${rows.map((r,i)=>`<tr><td>${esc(r.a)} / ${esc(r.b)}</td><td class="r">${r.r1}</td><td class="r"><input type="number" style="width:70px" value="${r.r2}" aria-label="Round 2 for ${esc(r.a)}"></td><td class="r"><b>${r.total}</b></td><td><span class="chip ok">Attested</span></td><td><span class="chip ok">Attested</span></td><td>${state.verified[i]?'<span class="chip ok">Verified</span>':`<button class="btn sm" type="button" data-verify="${i}">Verify</button>`}</td></tr>`).join("")}
+</tbody></table></div></section>`,"scores");
+};
+
+V["admin-payouts"] = ()=>{
+  const r=rank(withTotals(F2_2026),"total");
+  const perFlight=PRIZES.reduce((a,b)=>a+b,0);
+  return adminGate(`
+<section class="card"><div class="eyebrow">Admin · Prizes</div><h2>Prize payouts</h2>
+<div class="grid3" style="margin:8px 0">
+ <div class="card tight"><div class="eyebrow">Per flight</div><div class="num" style="font-size:1.6rem;font-weight:600">${money(perFlight)}</div><div class="small muted">1st $1,700 · 2nd $1,000 · 3rd $700</div></div>
+ <div class="card tight"><div class="eyebrow">${state.numFlights} flights</div><div class="num" style="font-size:1.6rem;font-weight:600">${money(perFlight*state.numFlights)}</div><div class="small muted">Gift cards in the golf shop</div></div>
+</div>
+<h3>Flight 2 (2026 final)</h3>
+<div class="tw"><table><thead><tr><th>Place</th><th>Team</th><th class="r">Total</th><th class="r">Gift card</th><th>Issued</th></tr></thead><tbody>
+${r.filter(x=>x.place<=3).map((x,i)=>`<tr><td>${ord(x.place)}</td><td>${esc(x.a)} / ${esc(x.b)}</td><td class="r">${x.total}</td><td class="r prize">${money(PRIZES[x.place-1])}</td><td><label class="check"><input type="checkbox" data-issue="${i}" ${state.issued[i]?"checked":""}> Issued</label></td></tr>`).join("")}
+</tbody></table></div></section>`,"payouts");
+};
+
+V["admin-messages"] = ()=>adminGate(`
+<section class="card"><div class="eyebrow">Admin · Messages</div><h2>Group text and email</h2>
+<p class="small muted">Every admin page has its own drafted message. This page is for one-off updates (weather delay, pin sheet, awards time).</p>
+<div class="f"><div><label for="aud">Send to</label><select id="aud"><option>All players</option><option>One flight</option><option>Teams not yet paid</option><option>Teams missing an attest</option><option>Admins only</option></select></div></div>
+</section>`,"messages");
+
+V["admin-events"] = ()=>adminGate(`
+<section class="card"><div class="eyebrow">Admin · Club calendar</div><h2>Club calendar</h2>
+<p class="small muted">The same calendar players see. Add events below; each one gets its own page and can be fully set up later (sign-up, flights, live board, results).</p>
+<div style="margin-top:10px">${calendarBlock(true)}</div></section>
+<section class="card"><h3>Add an event</h3>
+<form class="f" id="addEv" style="margin-top:8px">
+ <div><label for="aeT">Title</label><input id="aeT" type="text" required></div>
+ <div><label for="aeD">Date</label><input id="aeD" type="text" placeholder="YYYY-MM-DD, or leave blank if TBD"></div>
+ <div><label for="aeK">Type</label><select id="aeK">${Object.entries(ETYPES).map(([k,T])=>`<option value="${k}">${T.l}</option>`).join("")}</select></div>
+ <div><label for="aeO">Host / organizer</label><input id="aeO" type="text"></div>
+ <div style="align-self:end"><button class="btn" type="submit">Add to calendar</button></div>
+</form><p class="small muted" id="aeOut" aria-live="polite"></p></section>`,"events");
+
+V["admin-questions"] = ()=>adminGate(`
+<section class="card"><div class="eyebrow">Admin · Questions for Byron</div><h2>What we need to finish setup</h2>
+<ol class="qlist">
+ <li><b>How many flights?</b> Kevin remembers about 3 equal flights. The 2026 wall showed at least 3 posters of about 8 teams, but the 2025 board is labeled <b>Flight 5</b>, so 2025 had at least 5.</li>
+ <li><b>Exact scoring rule.</b> "4 balls counting over 2 days." The 2026 cards add up as better gross score per hole each day (Squyres 38+38 = 76, 38+36 = 74). Is it gross, net, or gross with handicap flights?</li>
+ <li><b>Handicap allowance</b> and how team index is figured (sum of both indexes, course handicaps, cap per player?).</li>
+ <li><b>Entry fee</b> per team, and what it includes (meals, Friday social, range balls).</li>
+ <li><b>Field size</b>: maximum teams, member-only or guests allowed, waitlist.</li>
+ <li><b>Golf Genius</b>: the 2026 cards carry GGID codes (GW3H8S, TXXG59). Does the shop set up pairings in Golf Genius, and should Birdie Board import from it?</li>
+ <li><b>2027 dates</b>: past years were the last or second-to-last weekend of September (2013 Sept 27-29, 2018 Sept 22-23, 2025 about Sept 27-28, 2026 Sept 19-20).</li>
+ <li><b>Prize structure</b>: is it $1,700 / $1,000 / $700 in every flight? How are ties split? Any overall or low-gross prize?</li>
+ <li><b>Tees</b>: the event card shows Blue 6,188 yds with its own stroke index, different from the club card (Blue 6,150, men's handicap row). Which is right for 2027?</li>
+ <li><b>Who runs it at the club?</b> Is the head golf professional the right contact, and who else needs an admin login?</li>
+</ol>
+<label for="ans">Byron's answers</label><textarea id="ans" placeholder="Type answers here, then use the drafted message below to send them to Kevin."></textarea>
+</section>`,"questions");
+
+/* ===================== RENDER ===================== */
+function render(){
+  let h=(location.hash||"#home").slice(1);
+  let evId=null; if(h.startsWith("event-")){ evId=h.slice(6); }
+  else if(!V[h]) h="home";
+  const isAdminPage=h.startsWith("admin-");
+  const tabs = state.role==="admin" && (isAdminPage||h==="home"&&false) ? ADMIN_TABS : (state.role==="admin"?[...PUBLIC_TABS,["admin-setup","Admin"]]:PUBLIC_TABS);
+  const useTabs = isAdminPage && state.role==="admin" ? ADMIN_TABS : tabs;
+  $("#tabs").innerHTML = useTabs.map(([k,l])=>`<a href="#${k}" ${k===h?'aria-current="page"':""}>${l}</a>`).join("");
+  $("#adminBar").hidden = !(state.role==="admin");
+  $("#whoBox").innerHTML = state.who?`Signed in<br><b>${esc(state.who)}</b>`:"";
+  $("#view").innerHTML = evId? V.eventStub(evId) : V[h]();
+  wire(h);
+  const cur=document.querySelector('nav.tabs a[aria-current="page"]'); if(cur&&cur.scrollIntoView) cur.scrollIntoView({block:"nearest",inline:"center"});
+}
+
+function wire(h){
+  document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{
+    const t=document.getElementById(b.dataset.copy).value; const s=b.dataset.subj?("Subject: "+document.getElementById(b.dataset.subj).value+"\n\n"):""; copy(s+t);}));
+  document.querySelectorAll("[data-flight]").forEach(b=>b.addEventListener("click",()=>{state.lbFlight=b.dataset.flight;render();}));
+  document.querySelectorAll("[data-round]").forEach(b=>b.addEventListener("click",()=>{state.lbRound=b.dataset.round;render();}));
+  document.querySelectorAll("[data-cy]").forEach(b=>b.addEventListener("click",()=>{state.calYear=+b.dataset.cy;render();}));
+  document.querySelectorAll("[data-cv]").forEach(b=>b.addEventListener("click",()=>{state.calView=b.dataset.cv;render();}));
+  document.querySelectorAll("[data-cm]").forEach(b=>b.addEventListener("click",()=>{let m=state.calMonth+ +b.dataset.cm, y=state.calYear; if(m<1){m=12;y--;} if(m>12){m=1;y++;} if(y<2026){y=2026;m=1;} if(y>2027){y=2027;m=12;} state.calMonth=m; state.calYear=y; render();}));
+  if(h==="admin-events"&&state.role==="admin"){ $("#addEv").addEventListener("submit",e=>{e.preventDefault(); const t=$("#aeT").value.trim(); if(!t) return; const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec($("#aeD").value.trim());
+    const ev={id:"new-"+Date.now(),t,y:dm?+dm[1]:state.calYear,m:dm?+dm[2]:undefined,d:dm?+dm[3]:undefined,k:$("#aeK").value,s:dm?"c":"t",org:$("#aeO").value,src:"Added by admin"}; EVENTS.push(ev); if(ev.m){state.calYear=ev.y;state.calMonth=ev.m;} render(); toast("Event added on this screen."); }); }
+  if(h==="register"){ $("#regForm").addEventListener("submit",e=>{e.preventDefault(); const a=$("#p1n").value||"Player 1", b=$("#p2n").value||"Player 2"; const i1=parseFloat($("#p1i").value), i2=parseFloat($("#p2i").value);
+    const idx=(isNaN(i1)||isNaN(i2))?null:+(i1+i2).toFixed(1); state.teams.push({a,b,idx}); const pay=$("#payCash").checked?"Pay cash at the golf shop":"Card";
+    $("#regOut").textContent=`Preview only: ${a} / ${b} added to this screen's team list${idx!=null?` with team index ${idx}`:""}. Payment: ${pay}. Nothing was sent.`; });}
+  if(h==="scorecard"){
+    const sel=$("#liveSel"); const setNames=()=>{const t=F2_2026[sel.value]; $("#lnameA").textContent=t.a; $("#lnameB").textContent=t.b;};
+    setNames(); sel.addEventListener("change",()=>{setNames(); $("#attState").textContent="";});
+    const calc=()=>{ let ta=0,tb=0,tt=0; COURSE.forEach((c,k)=>{ const a=parseInt(document.querySelector(`input[data-p="A"][data-h="${k}"]`).value), b=parseInt(document.querySelector(`input[data-p="B"][data-h="${k}"]`).value);
+      if(!isNaN(a))ta+=a; if(!isNaN(b))tb+=b; const best=[a,b].filter(x=>!isNaN(x)); const v=best.length?Math.min(...best):""; $("#lt"+k).textContent=v; if(v!=="")tt+=v; });
+      $("#ltotA").textContent=ta; $("#ltotB").textContent=tb; $("#ltT").textContent=tt; };
+    document.querySelectorAll("#live input").forEach(i=>i.addEventListener("input",calc));
+    let m=false,c=false; const st=()=>{$("#attState").innerHTML=`${m?'<span class="chip ok">Marker attested</span>':'<span class="chip wait">Marker</span>'} ${c?'<span class="chip ok">Competitor attested</span>':'<span class="chip wait">Competitor</span>'} ${m&&c?'<span class="chip gold">Sent to committee</span>':""}`;};
+    $("#attM").addEventListener("click",()=>{m=true;st();}); $("#attC").addEventListener("click",()=>{c=true;st();}); st();
+  }
+  if(h==="admin-setup"&&state.role==="admin"){ $("#saveSetup").addEventListener("click",()=>{ state.numFlights=Math.max(1,parseInt($("#sFlights").value)||3); state.entryFee=$("#sFee").value; state.dates=$("#sDates").value; state.cashOK=$("#sCash").checked; toast("Setup saved on this screen."); }); }
+  if(h==="admin-roster"&&state.role==="admin"){
+    document.querySelectorAll("[data-idx]").forEach(i=>i.addEventListener("change",()=>{const v=parseFloat(i.value); state.teams[i.dataset.idx].idx=isNaN(v)?null:v;}));
+    $("#addTeam").addEventListener("click",()=>{state.teams.push({a:"New player 1",b:"New player 2",idx:null}); render();});
+  }
+  if(h==="admin-flights"&&state.role==="admin"){
+    $("#nf").addEventListener("change",e=>{state.numFlights=Math.max(1,parseInt(e.target.value)||1);render();});
+    $("#demoIdx").addEventListener("click",()=>{ let seed=7; const r=()=>{seed=(seed*9301+49297)%233280;return seed/233280;}; state.teams.forEach(t=>{ if(t.idx==null) t.idx=+(4+r()*36).toFixed(1); }); render(); });
+    $("#clearIdx").addEventListener("click",()=>{state.teams.forEach(t=>t.idx=null);render();});
+  }
+  if(h==="admin-scores"&&state.role==="admin"){ document.querySelectorAll("[data-verify]").forEach(b=>b.addEventListener("click",()=>{state.verified[b.dataset.verify]=true;render();})); }
+  if(h==="admin-payouts"&&state.role==="admin"){ document.querySelectorAll("[data-issue]").forEach(b=>b.addEventListener("change",()=>{state.issued[b.dataset.issue]=b.checked;})); }
+}
+
+window.addEventListener("hashchange",render);
+render();
+</script>
+<!-- One login: no separate password; the viewer is recognized from their own sign-in and lands on their Event Home. -->
+<style>
+#myBar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#002B1D;border-bottom:2px solid #A9A277}
+#myBar[hidden]{display:none}
+#myBar a{flex:1;min-width:140px;text-align:center;text-decoration:none;font:800 15px Jost,system-ui,sans-serif;border-radius:10px;padding:11px 10px;min-height:44px;box-sizing:border-box}
+#myBar a.a1{background:#A9A277;color:#002B1D}
+#myBar a.a2{background:#FCF8E3;color:#002B1D}
+#myBar a[aria-current="page"]{outline:3px solid #87BA45;outline-offset:1px}
+.mh-hero{background:#002B1D url('assets/course-tee-view.jpg') center/cover;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.mh-hero div{background:linear-gradient(90deg,rgba(0,43,29,.92),rgba(0,43,29,.4));padding:22px 18px;color:#FCF8E3}
+.mh-hero .k{color:#A9A277;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.mh-hero h2{margin:4px 0;color:#FCF8E3;font-size:26px}
+.mh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mh-card{display:flex;flex-direction:column;gap:6px;background:#fffdf6;border:1px solid #dcd8c3;border-radius:14px;padding:14px 16px;text-decoration:none;color:#16251f;min-height:118px}
+.mh-card.main{background:#002B1D;color:#FCF8E3;border:2px solid #A9A277}
+.mh-card .ic{font-size:26px}
+.mh-card b{font:800 18px Jost,system-ui,sans-serif}
+.mh-card span{font-size:14px;opacity:.85}
+.mh-card .cta{margin-top:auto;font-weight:800;color:#002B1D}
+.mh-card.main .cta{color:#A9A277}
+</style>
+<script>
+/* One login: the viewer's own sign-in (the same account they use for every Birdie Board Solutions site) identifies them.
+   No separate password. Owner = Kevin (admin); invited emails in ROSTER get their role; everyone else sees the club pages. */
+(function(){
+  const ROSTER={"[email redacted]":{name:"Byron Squyres",first:"Byron",role:"admin",title:"Event admin"}};
+  const KEVIN={name:"Kevin Squyres",first:"Kevin",role:"admin",title:"Event admin · Birdie Board Solutions"};
+  const $=s=>document.querySelector(s);
+  const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let me=null;
+  function apply(p){
+    me=p;
+    if(p){state.role=p.role;state.who=p.name;}else{state.role="public";state.who=null;}
+    $("#myBar").hidden=!p;
+    const mb=$("#modeBtn"); if(mb) mb.hidden=true;
+    render(); mark();
+  }
+  function mark(){const h=(location.hash||"#home");document.querySelectorAll("#myBar a").forEach(a=>a.getAttribute("href")===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));}
+  window.addEventListener("hashchange",()=>{ if(me){state.role=me.role;state.who=me.name;} mark(); });
+
+  V["my-home"]=()=>{
+    if(!me) return `<section class="card"><h2>Your Event Home</h2><p>Open this page from your Birdie Board Solutions login and your Event Home shows here. If you should have access, tap Ask Kevin.</p></section>`;
+    return `<div class="mh-hero"><div><div class="k">Welcome</div><h2>${esc(me.first)}'s Event Home</h2><p>${esc(me.name)} · ${esc(me.title)} · Le Triomphe Golf &amp; Country Club</p></div></div>
+    <div class="mh-grid">
+      <a class="mh-card main" href="#home"><span class="ic">⛳</span><b>Le Triomphe Club</b><span>The club's Event Center: featured events, calendar and club info.</span><span class="cta">Open the club ›</span></a>
+      <a class="mh-card main" href="#cfb"><span class="ic">⚜️</span><b>Cajun Four Ball 2027</b><span>Your flagship event. Teams, flights, leaderboard, scorecards.</span><span class="cta">Open the event ›</span></a>
+      ${me.role==="admin"?`<a class="mh-card" href="#admin-setup"><span class="ic">🛠️</span><b>Admin desk</b><span>Event setup, teams, flight builder, start sheet, scores, prizes, messages.</span><span class="cta">Go to admin ›</span></a>`:""}
+      <a class="mh-card" href="#calendar"><span class="ic">📅</span><b>Club calendar</b><span>Every club event for 2026 and 2027.</span><span class="cta">See the calendar ›</span></a>
+      <a class="mh-card" href="#leaderboard"><span class="ic">🏆</span><b>Leaderboard</b><span>Live standings by flight, with prizes.</span><span class="cta">View ›</span></a>
+      ${me.role==="admin"&&me.first==="Byron"?`<a class="mh-card" href="#admin-questions"><span class="ic">📝</span><b>Questions for Byron</b><span>A few things Kevin needs to finish the setup.</span><span class="cta">Answer ›</span></a>`:""}
+      <a class="mh-card" href="#" id="mhAsk"><span class="ic">💬</span><b>Ask Kevin</b><span>Send a question or idea. Kevin answers right here.</span><span class="cta">Ask ›</span></a>
+    </div>`;
+  };
+  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#mhAsk");if(!t)return;e.preventDefault();const b=$("#akBtn");if(b)b.click();},true);
+
+  (async()=>{
+    let u=null; try{ if(window.claude&&claude.use) u=await claude.use("user"); }catch(e){}
+    let p=null;
+    if(u){
+      try{ if(u.isOwner&&(await u.isOwner())===true) p=KEVIN; }catch(e){}
+      if(!p){ try{ const m=await u.me(); const em=String((m&&(m.email||(m.emails&&m.emails[0])))||"").toLowerCase(); if(ROSTER[em]) p=ROSTER[em]; }catch(e){} }
+    }
+    apply(p);
+    if(p&&(!location.hash||location.hash==="#home")) location.hash="#my-home";
+  })();
+})();
+</script>
+<!-- Ask Kevin: floating button on every page; questions save to the site's shared db (askKevin) so Kevin and Claude can read and answer them. -->
+<style>
+#akBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;background:#A9A277;color:#002B1D;border:2px solid #002B1D;border-radius:999px;padding:12px 18px;font:800 16px/1 Jost,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
+#akBtn:focus-visible{outline:3px solid #87BA45;outline-offset:2px}
+#akDlg{position:fixed;inset:0;z-index:70;background:rgba(0,20,14,.55);display:flex;align-items:flex-end;justify-content:center}
+#akDlg[hidden]{display:none}
+#akDlg .akc{background:#FCF8E3;color:#16251f;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border-top:4px solid #A9A277;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){#akDlg{align-items:center}#akDlg .akc{border-radius:18px}}
+#akDlg h2{margin:0 0 4px;color:#002B1D}
+#akDlg label{display:block;font-weight:700;margin:10px 0 4px}
+#akDlg input,#akDlg textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9c4a6;border-radius:8px;font:16px system-ui,sans-serif;background:#fff}
+#akDlg textarea{min-height:110px}
+#akDlg .akrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#akDlg .akrow button{flex:1;min-height:46px;border-radius:10px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid #002B1D}
+#akSend{background:#002B1D;color:#FCF8E3}
+#akClose{background:#fff;color:#002B1D}
+#akMsg{margin:10px 0 0;font-weight:700}
+#akList{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+#akList li{background:#fff;border:1px solid #dcd8c3;border-radius:10px;padding:10px 12px}
+#akList .q{font-weight:700}
+#akList .m{font-size:12px;color:#5d6b64}
+#akList .a{margin-top:6px;border-left:3px solid #87BA45;padding-left:8px}
+#akList .ans{display:flex;gap:6px;margin-top:6px}
+#akList .ans input{flex:1;padding:8px}
+#akList .ans button{border:2px solid #002B1D;background:#002B1D;color:#FCF8E3;border-radius:8px;font-weight:800;padding:0 12px}
+@media print{#akBtn,#akDlg{display:none}}
+</style>
+<button id="akBtn" type="button" aria-haspopup="dialog">💬 Ask Kevin</button>
+<div id="akDlg" role="dialog" aria-modal="true" aria-labelledby="akT" hidden><div class="akc">
+  <h2 id="akT">Ask Kevin</h2>
+  <p class="small muted" style="margin:0">Question, idea or something to fix? Type it here. It saves to the site for Kevin to answer.</p>
+  <label for="akName">Your name</label><input id="akName" type="text" autocomplete="name">
+  <label for="akQ">Your question</label><textarea id="akQ" placeholder="e.g. Can flights be set by team handicap?"></textarea>
+  <div class="akrow"><button id="akSend" type="button">Send to Kevin</button><button id="akClose" type="button">Close</button></div>
+  <p id="akMsg" role="status" aria-live="polite"></p>
+  <h3 style="margin:16px 0 0;color:#002B1D">Questions so far</h3>
+  <ul id="akList"><li class="m">Loading…</li></ul>
+</div></div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let db=null, sub=null, rows=[];
+  const who=()=>{try{return (typeof state!=="undefined"&&state.who)||""}catch(e){return ""}};
+  const isKevin=()=>/kevin/i.test(who());
+  function render(){
+    const l=$("#akList");
+    if(!db){l.innerHTML='<li class="m">Questions can\'t be saved from this view. Copy your question and text it to Kevin.</li>';return;}
+    if(!rows.length){l.innerHTML='<li class="m">No questions yet.</li>';return;}
+    l.innerHTML=rows.map(r=>`<li><div class="q">${esc(r.q)}</div><div class="m">${esc(r.name||"Someone")} · ${esc(r.page||"")} · ${r.at?new Date(r.at).toLocaleString():""}</div>${r.answer?`<div class="a"><b>Kevin:</b> ${esc(r.answer)}</div>`:'<div class="m">Waiting on Kevin</div>'}${isKevin()?`<div class="ans"><input aria-label="Answer" data-id="${esc(r.id)}" value="${esc(r.answer||"")}" placeholder="Type an answer"><button type="button" data-ans="${esc(r.id)}">Save</button></div>`:""}</li>`).join("");
+    l.querySelectorAll("[data-ans]").forEach(b=>b.onclick=async()=>{
+      const id=b.getAttribute("data-ans"); const v=l.querySelector(`input[data-id="${CSS.escape(id)}"]`).value.trim();
+      try{await db.doc("askKevin/"+id).update({answer:v,answeredAt:Date.now()});$("#akMsg").textContent="Answer saved.";}catch(e){$("#akMsg").textContent="Couldn't save the answer.";}
+    });
+  }
+  function open(){
+    $("#akDlg").hidden=false; if(!$("#akName").value) $("#akName").value=who().replace(/\s*\(.*\)$/,"");
+    $("#akMsg").textContent=""; render(); setTimeout(()=>$("#akQ").focus(),50);
+  }
+  function close(){$("#akDlg").hidden=true;$("#akBtn").focus();}
+  $("#akBtn").onclick=open; $("#akClose").onclick=close;
+  $("#akDlg").addEventListener("click",e=>{if(e.target.id==="akDlg")close();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#akDlg").hidden)close();});
+  $("#akSend").onclick=async()=>{
+    const q=$("#akQ").value.trim(), name=$("#akName").value.trim();
+    if(!q){$("#akMsg").textContent="Type a question first.";return;}
+    if(!db){
+      try{await navigator.clipboard.writeText(q);$("#akMsg").textContent="Saving isn't available here. Your question was copied: text it to Kevin.";}
+      catch(e){$("#akMsg").textContent="Saving isn't available here. Text this question to Kevin.";}
+      return;
+    }
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    $("#akSend").disabled=true;
+    try{await db.doc("askKevin/"+id).set({q,name,page:(location.hash||"#home").slice(1),at:Date.now(),answer:""});$("#akQ").value="";$("#akMsg").textContent="Sent. Kevin will see it and answer here.";}
+    catch(e){$("#akMsg").textContent="Couldn't send. If you only have view access, ask Kevin to give you edit access, or text him.";}
+    $("#akSend").disabled=false;
+  };
+  (async()=>{
+    try{ if(window.claude&&claude.use) db=await claude.use("db"); }catch(e){db=null;}
+    if(!db){render();return;}
+    const t=setTimeout(()=>{if(!rows.length)render();},10000);
+    try{
+      sub=db.collection("askKevin").orderBy("at","desc").limit(50).onSnapshot(s=>{clearTimeout(t);rows=(s.docs||[]).map(d=>({id:d.id,...(d.data?d.data():d)}));render();},()=>{clearTimeout(t);render();});
+    }catch(e){clearTimeout(t);render();}
+  })();
+})();
+</script>
+<script src="assets/events-engine.js"></script>
+<script src="assets/events-engine-2.js"></script>
+<script src="assets/events-engine-3.js"></script>
+<script src="assets/events-engine-4.js"></script>
+<script src="assets/events-engine-5.js"></script>
+<script src="assets/events-engine-6.js"></script>
+<script src="assets/events-engine-7.js"></script>
+<script src="assets/events-engine-8.js"></script>
+<script src="assets/events-engine-9.js"></script>
+</body>
+</html>
+
+</body></html>

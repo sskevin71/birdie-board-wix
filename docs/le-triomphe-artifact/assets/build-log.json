@@ -1,0 +1,126 @@
+{
+  "site": "Le Triomphe Event Center (private preview)",
+  "target": "Presentation-ready by about Nov 27, 2026",
+  "waitingOnKevin": [],
+  "status": [
+    {
+      "event": "Cajun Four Ball 2027",
+      "status": "Built (flagship). Open questions with Byron."
+    },
+    {
+      "event": "Member-Guest 2027",
+      "status": "Built Nov 14: event page, rules, entry, flights, pairings, live board, scorecard, results, sponsors, photos, admin desk. Dates/format to confirm."
+    },
+    {
+      "event": "Men's Member-Member 2027",
+      "status": "Built Nov 14 (same depth as Member-Guest). Dates/format to confirm."
+    },
+    {
+      "event": "Fall Member-Member 2027",
+      "status": "Built Nov 14 (run 2): same depth as Member-Member (event page, rules, entry, flights, pairings, live board, scorecard, results, sponsors, photos, admin desk). Dates/format to confirm."
+    },
+    {
+      "event": "Men's Club Championship 2027",
+      "status": "Built Nov 14 (run 2): individual stroke play, gross Championship flight + net flights, optional match-play bracket, player scorecard with marker + player attest, honor roll, full admin desk. Dates/format to confirm."
+    },
+    {
+      "event": "Ladies Cajun Scramble 2027",
+      "status": "Built Nov 14 (run 3): 4-lady scramble, net divisions by team handicap, shotgun start sheet, live net/gross board, team scorecard with drive-count tracking and marker + captain attest, contests, results, sponsors, photos, full admin desk. Red tee yardages and ladies' par/handicap from the club scorecard. Date/format to confirm."
+    },
+    {
+      "event": "Mike Maraist Memorial Invitational 2027",
+      "status": "Built Nov 14 (run 4): charity scramble at Cajun Four Ball depth with real 2026 facts from the Maraist Family Foundation (36 foursomes, $1,600, Friday kickoff party, sponsor tiers $15,000 to $500 name-a-hole, beneficiaries, $60,000 raised). 2027 dates projected; details to confirm."
+    },
+    {
+      "event": "Drives for Change 2027",
+      "status": "Built Nov 14 (run 5): charity scramble on the charity builder with real 2026 facts from Simmons 3 (Mon Oct 26 2026, 9:00 AM shotgun, $1,000 per team, 1st/2nd/3rd team prizes, putting challenge, Pick-a-Duck, Par Poker, Game Changer add-on, 14 sponsor levels $7,500 to $250 plus $250 hole signs, Beyond the Classroom Initiative). 2027 date projected Mon Oct 25; details to confirm."
+    },
+    {
+      "event": "Broussard Chamber Golf Tournament 2027",
+      "status": "Built Nov 14 (run 5): Business on the Green (14th annual in 2026: Mon Oct 12, presented by Pye Barker & LeBlanc Kia, $700 per team, 9:00 AM registration, 11:00 AM announcements then shotgun). Sponsor package not public: placeholder levels to confirm. 2027 projected Mon Oct 11."
+    },
+    {
+      "event": "Social events (brunches, July 4th, Thanksgiving, NYE, wine dinner)",
+      "status": "Built Nov 14 (run 6): RSVP pages for 2026 and 2027 (Easter Brunch, Mother's Day Brunch, 4th of July Pool Party, Labor Day Golf Games sign-up, Thanksgiving Take-Out pre-order, New Year's Eve Party, Cuvée Wine Dinner). Times, prices, menus and capacity to confirm."
+    },
+    {
+      "event": "All-events admin dashboard",
+      "status": "Built Nov 14 (run 6): #admin-dashboard ('All events' admin tab) with counts, coming-up cards, filters and build/date status for all 38 calendar events."
+    },
+    {
+      "event": "AJGA, LHSAA, Louisiana Open",
+      "status": "Calendar listings only (by design)"
+    },
+    {
+      "event": "Club page + presentation walkthrough",
+      "status": "Built Nov 14 (run 7): full club info page (about, Troon Privé, amenities, tees and holes, hours to confirm, contacts with tap-to-call, plan an outing, event types and coming-up list) and admin 'Walkthrough' (10-stop presentation script, readiness checklist, drafted invite text/email)."
+    },
+    {
+      "event": "Presentation",
+      "status": "Ready to present (Nov 14, run 8). Walkthrough has a presenter bar; header reads 'Event Center' off the flagship pages. Later runs verify only."
+    }
+  ],
+  "entries": [
+    {
+      "time": "2026-11-13 21:45 CT (run 1)",
+      "built": "New assets/events-engine.js: Member-Guest and Men's Member-Member built at Cajun Four Ball depth (event page with type badge, format and rules, team entry with GHIN as a handicap field, card/cash/member-account payment, flights by combined index, pairings, live net better-ball leaderboard, digital scorecard with marker and competitor attest, results, sponsor tiers with Birdie Board Solutions tile, photos; admin setup, teams, flight builder, start sheet, scores/verify, prizes, and drafted text/email on every admin page). Linked from calendar tiles, featured cards and the Event Home. Removed the leftover GHIN/password sign-in dialog and the old login overlay; admin pages now say there is nothing else to sign in to. Questions for Byron gained 8 Member-Guest/Member-Member questions. Louisiana Open listing now notes the KATC report that it left the club (to confirm). This Build log page added (admin).",
+      "next": "Fall Member-Member and Men's Club Championship (add individual stroke play and a match-play bracket).",
+      "credits": "Firecrawl 0 (2 web searches only)"
+    },
+    {
+      "time": "2026-11-14 00:45 CT (run 2)",
+      "built": "Fall Member-Member 2027 added to the team engine (calendar tiles 2026/2027, featured card, Event Home). New assets/events-engine-2.js: Men's Club Championship 2027 at Cajun Four Ball depth for an individual event: event page with type badge, format and rules, individual entry (GHIN as a handicap field), card/cash/member-account payment, Championship flight (gross, 8 lowest indexes) plus net flights, threesome pairings and start times, live gross/net leaderboard by flight, single-player digital scorecard with marker and player attest, optional match-play bracket (seeded 1v8, 4v5, 3v6, 2v7; admins tap winners), results with club champions honor roll, sponsors with Birdie Board Solutions tile, photos. Admin desk: setup (format, rounds, flight sizes, allowance, start type, fee, prizes), players, flight builder, start sheet, scores with verify-all, bracket, prizes, messages, each with drafted text and email (copy only). Questions for Byron gained 6 Club Championship/Fall Member-Member questions.",
+      "next": "Ladies Cajun Scramble (scramble format, ladies + invited guests).",
+      "credits": "Firecrawl 0 (1 web search, nothing new found)"
+    },
+    {
+      "time": "2026-11-14 ~03:00 CT (run 3)",
+      "built": "New assets/events-engine-3.js: Ladies Cajun Scramble 2027 at Cajun Four Ball depth: event page with type badge and at-a-glance; format and rules (scramble, minimum drives, team handicap 25/20/15/10%, ties); course table for the Red or Gold Forward tees with ladies' par 73 and the ladies' handicap row, read from the club scorecard; team entry for members and invited guests (GHIN as a handicap field), card / cash at the shop / member account; divisions by team handicap; shotgun starting holes (A/B teams keep each other's card) or tee times; live leaderboard by division, net or gross; team digital scorecard with whose-drive tracking and marker + captain attest; contests (closest to the pin, longest drive); results; sponsors with Birdie Board Solutions tile; photos. Admin desk: setup, teams, division builder, start sheet, scores with verify-all and drive-minimum check, prizes and contests, messages, each with drafted text and email (copy only). Linked from the June calendar tiles (2026 and 2027), the featured card and the Event Home. 6 new Questions for Byron. Mobile fix for every event page: wide tables now scroll inside their box instead of widening the page (also fixed on Member-Guest and Member-Member scorecards).",
+      "next": "Charity outings, starting with the Mike Maraist Memorial Invitational (sponsor tiers, beneficiary, Birdie Board Solutions technology sponsor tile), then Drives for Change and the Broussard Chamber tournament.",
+      "credits": "Firecrawl 0 (1 web search: no new public details on the scramble; found that Le Triomphe hosted the LGA's 94th Louisiana Women's Amateur in 2022)"
+    },
+    {
+      "time": "2026-11-14 ~06:45 CT (run 4)",
+      "built": "New assets/events-engine-4.js with a reusable charity-outing builder (window.LTCharity) and its first event, the Mike Maraist Memorial Invitational 2027: event page with Charity badge, at-a-glance, beneficiaries and a fundraising bar; format and rules (four-person scramble, shotgun, team handicap, flights, contests); foursome entry (GHIN as a handicap field, shirt sizes) with card / check or cash at the shop / member account and the foundation's gift-receipt note; kickoff party page with party-only tickets; sponsor page with the nine real 2026 tiers (Little Darlin' $15,000 to Contest $1,000) and an 18-hole 'Name a hole in honor of Mike' ($500) board, pledge form; flights, shotgun starting holes, live leaderboard (flights + overall gross), team scorecard with marker + captain attest, contests, results with 2026 summary, sponsors page with Birdie Board Solutions technology tile and the 2026 sponsor wall names, photos. Admin desk: setup, foursomes, sponsor pipeline (prospect/pledged/paid, logo received), party list and head count, flight builder, start sheet, scores with verify-all, prizes and contests, fundraising totals, messages; each page has drafted text + email (copy only). Linked from the March calendar tiles (2026 and 2027), the featured card and the Event Home. 7 new Questions for Byron.",
+      "next": "Drives for Change Memorial Golf Tournament (Simmons 3 Foundation) and the Broussard Chamber tournament using the same charity builder; then social RSVP pages.",
+      "credits": "Firecrawl 1 (one scrape of maraistfamilyfoundation.org/invitational.html)"
+    },
+    {
+      "time": "2026-11-14 ~09:45 CT (run 5)",
+      "built": "Charity builder (assets/events-engine-4.js) now supports outings with no party and no hole-sign board, an optional entry add-on, and its own sponsor-package note. New assets/events-engine-5.js with two outings at the same depth as the Maraist page (event page, rules, entry with GHIN as a handicap field and card / check or cash at the shop / member account, sponsor levels and pledge form, flights, shotgun starting holes, live leaderboard, team scorecard with marker + captain attest, contests, results, sponsors with the Birdie Board Solutions technology tile, photos; admin setup, teams, sponsor pipeline, flight builder, start sheet, scores with verify-all, prizes, fundraising, messages with drafted text + email, copy only): Drives for Change Memorial Golf Tournament 2027 (Simmons 3) and Broussard Chamber Business on the Green 2027. Calendar fixes: Chamber 2026 confirmed Mon Oct 12 (the Oct 26 snippet was wrong); 2027 projected dates added (Chamber Mon Oct 11, Drives for Change Mon Oct 25) on tiles and featured cards. Linked from October calendar tiles (2026 shows the 2027 page with a 2026 summary), featured cards and the Event Home. 12 new Questions for Byron.",
+      "next": "Social events as simple RSVP pages (brunches, July 4th, Labor Day golf games, Thanksgiving take-out, New Year's Eve, Cuvée wine dinner); then an all-events admin dashboard with status.",
+      "credits": "Firecrawl 9 (GiveSmart page 1, simmons3.com 1, sponsorship PDF 6, Town Planner listing 1). Web searches 3."
+    },
+    {
+      "time": "2026-11-14 ~12:45 CT (run 6)",
+      "built": "New assets/events-engine-6.js. Club socials as simple RSVP pages for both 2026 and 2027 (14 pages): Easter Brunch, Mother's Day Brunch, 4th of July Pool Party, Labor Day Golf Games (sign-up with GHIN as an optional handicap field and a wave choice), Thanksgiving Take-Out (pre-order with meal sizes, extras and pickup windows), New Year's Eve Party, Cuvée Wine Dinner. Each has an overview (date, details, 'to confirm' tags, capacity meter, link to the other year), an RSVP/order form (party size, adults/children, seating or pickup, member account / card / pay at the club, dietary notes; preview only), and an admin desk: RSVP list with head counts by seating (kitchen sheet for Thanksgiving), paid and check-in boxes, copy-list button, setup (time, deadline, prices, capacity, payment options) and drafted text + email (copy only). Linked from calendar tiles; Thanksgiving and New Year's Eve 2026 added to the featured cards; Event Home now shows the next three socials and (admins) the new dashboard. New admin 'All events' dashboard (#admin-dashboard): totals, next four events, filters (club golf, charity, socials, listings, date to confirm) and a table of every event with type, date status and build status, plus a drafted 'coming up' message. 9 new Questions for Byron.",
+      "next": "Polish pass: calendar accuracy check, club info page (hours, contacts, Troon Privé), mobile and branding review across all event pages; then a presentation walkthrough for Kevin.",
+      "credits": "Firecrawl 0. Web searches 1 (no public details on club socials)."
+    },
+    {
+      "time": "2026-11-14 ~15:45 CT (run 7)",
+      "built": "New assets/events-engine-7.js (polish pass). 'The club' page rebuilt as a full club info page: hero, about, Troon Privé (selected Sept 2024), amenities grid, tee yardages and all 18 holes with par, hours card (not published; to confirm), contacts with tap-to-call, plan-an-outing note, every event type on the calendar with counts and the next three events; event desk note for admins. New admin 'Walkthrough' tab (#admin-tour): ten-stop presentation script with links and talking points, readiness checklist computed from the calendar (club golf 14/14, charity 6/6, socials 12/12 built; 6 listings by design; 6 of 38 dates confirmed; open questions count), drafted invite text + email (copy only). Event Home (admins) gains Walkthrough and club cards. Calendar: 'This month' button; Chamber and Drives for Change 2026 source notes cleaned up; old club-events status labels updated. 4 new Questions for Byron (hours, pool reopening, who books outings, who should see the walkthrough). Verified all day-of-week math for projected holiday dates.",
+      "next": "Final review run: walk the ten tour stops end to end on a phone viewport (owner, Byron, guest), fix anything found, then write the 'Ready to present' summary and switch later runs to verify-only.",
+      "credits": "Firecrawl 0. Web searches 1 (club hours not public)."
+    },
+    {
+      "time": "2026-11-14 ~18:45 CT (run 8, final review)",
+      "built": "Final review: crawled every reachable page on a 390px phone viewport as Kevin (263 pages), Byron (263) and a guest (122): no script errors, no horizontal scroll, no broken links, no password fields, no stray 'undefined' text, admin pages show 'Admins only' to guests. New assets/events-engine-8.js: (1) Walkthrough presenter bar for admins: 'Start the tour' opens stop 1 and a slim bar (Stop N of 10, Prev / Next, Exit) stays at the top on every page; 'Open this stop' joins the bar at that stop; Done returns to the Walkthrough. (2) Header now reads 'Event Center' on club-wide pages and 'Cajun Four Ball' only on the flagship's pages. 'Ready to present' summary written.",
+      "next": "Verify-only runs from here.",
+      "credits": "Firecrawl 0. Web searches 0."
+    },
+    {
+      "time": "2026-11-19 ~00:45 CT (run 19)",
+      "built": "Kevin's Nov 18 9:12 PM order (team board): an \"Add a golf event\" button on Byron's and Kevin's Event Home. New assets/events-engine-9.js: a 52px full-width \"➕ Add a golf event\" button at the top of #my-home for every viewer (Kevin, Byron and anyone else). It opens a setup sheet with the type dropdown in Kevin's order (Individual & Groups (<24), Charity Events & Scrambles, Golf Trip, MGA/LGA, Club/League, Fun Golf Association (FGA)), name, date, course and expected players. Admins: the event is added to the calendar on this screen, they are its admin (Kevin stays super-admin), and it shows on their Event Home under 'Events you added' with an '<Event> Admin' chip. Anyone else: saving sends an 'Add-event request' to the Ask Kevin inbox ('Kevin will turn this on for you'); nothing else is written. Tested at 320/390/430 as Kevin, Byron and a guest: no script errors, no sideways scroll, no password fields, Ask Kevin and My Event Home still work.",
+      "next": "Verify only. Le Triomphe in the BBS app's own My events page is still blocked on GitHub access to sskevin71/bb_app-1 and on Kevin naming the app he opens.",
+      "credits": "Firecrawl 0. Web searches 0."
+    }
+  ],
+  "readyToPresent": {
+    "time": "2026-11-14 ~18:45 CT (run 8)",
+    "summary": "Ready to present. Every 2026-2027 club event is built: club golf 14 of 14 (Cajun Four Ball, Member-Guest, Men's Member-Member, Fall Member-Member, Men's Club Championship, Ladies Cajun Scramble), charity outings 6 of 6 (Mike Maraist Memorial Invitational, Drives for Change, Broussard Chamber), club socials 12 of 12 as RSVP pages; AJGA, LHSAA and Louisiana Open stay calendar listings by design. Club page, all-events dashboard, Questions for Byron and a ten-stop Walkthrough with a presenter bar are in place. One login throughout: owner and invited admins are recognized; no password or sign-in form anywhere.",
+    "openItems": "Not build work: 32 of 38 dates are projected or to confirm, and about 62 Questions for Byron are open (fees, tees, hours, flights). Answering them only swaps placeholder details.",
+    "howToPresent": "Open the site from your login, go to Admin > Walkthrough, tap 'Start the tour' and use the Prev / Next bar.",
+    "laterRuns": "Verify only: check the askKevin inbox, recognition for owner/Byron/guest, Event Home and Ask Kevin; no new changes unless something is broken."
+  }
+}
