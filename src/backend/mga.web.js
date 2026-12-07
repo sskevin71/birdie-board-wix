@@ -28,7 +28,7 @@ import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/bird
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
 import { hcpMathView } from 'backend/hcpMath';
-import { isEligibleFormat as _hcpEligible } from 'backend/handicaps';
+import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
@@ -652,6 +652,12 @@ export const playerSeason = webMethod(Permissions.SiteMember, async (memberId, s
    Read only; members of that MGA only (requireMe). */
 /** Kevin, Dec 7 2026: the math behind his MGA Tournament Handicap, from the same rounds as the bylaws recalc
  *  (mgaAdmin.web recalcHandicapsBylaws): one round per event day, adjustedGross, Birdie Mania rule, last 12 months. */
+/** Courses (pars, stroke index) for the events' rounds, by course id; events with no course use 'sterling'. */
+async function _hcpCourses(evs) {
+  const ids = [...new Set((evs || []).map(e => e.courseId || 'sterling'))];
+  const list = ids.length ? await ALL(wixData.query('Courses').hasSome('_id', ids)) : [];
+  return new Map(list.map(c => [c._id, c]));
+}
 async function _myHcpMath(memberId) {
   const scores = await ALL(wixData.query('Scores').eq('memberId', memberId));
   const evIds = [...new Set(scores.map(x => x.eventId).filter(Boolean))];
@@ -660,15 +666,17 @@ async function _myHcpMath(memberId) {
   const bm = await _bmContext(DEFAULT_ORG, evs);
   const nDays = new Map(); for (const x of scores) nDays.set(x.eventId, Math.max(nDays.get(x.eventId) || 1, x.day || 1));
   const asOf = new Date(), cut = new Date(asOf); cut.setMonth(cut.getMonth() - 12);
+  const courses = await _hcpCourses(evs);
   const rounds = [], missing = [];
   for (const x of scores) {
     const ev = byId.get(x.eventId); if (!ev || !ev.startDate) continue;
     const d = new Date(ev.startDate); d.setDate(d.getDate() + (x.day || 1) - 1);
     const base = { eventId: ev._id, event: ev.title || '', day: x.day || 1, days: nDays.get(x.eventId) || 1, date: d, gross: x.gross ?? null, format: x.format || ev.format };
-    if (x.adjustedGross == null) { if (d >= cut && d <= asOf && x.gross != null && !x.teamId && _hcpEligible(base.format) && !isBirdieMania(ev)) missing.push(base); continue; }
-    const v = scoreForHandicap(ev, x, x.adjustedGross, bm.forScore(x));
+    const a = _rAdj(x, courses.get(ev.courseId || 'sterling')); // Kevin, Dec 7 2026: rounds scored on this site count too
+    if (!a) continue;
+    const v = scoreForHandicap(ev, x, a.value, bm.forScore(x));
     if (v.skip) continue;
-    rounds.push(Object.assign(base, { adjustedGross: v.value }));
+    rounds.push(Object.assign(base, { adjustedGross: v.value, how: a.how }));
   }
   const res = competitionHandicap(rounds, { asOf });
   return Object.assign(hcpMathView(res, { missing }), { asOf });
@@ -869,10 +877,13 @@ export const recalcCompetitionHandicaps = webMethod(Permissions.SiteMember, asyn
   const events = new Map((await ALL(wixData.query('Events').eq('organizationId', orgId))).map(e => [e._id, e]));
   const bmCtx = await _bmContext(orgId, [...events.values()]); // Kevin, Dec 6 2026: 2027+ Birdie Mania counts, moved to the White tee
   const byMember = new Map();
+  const courses = await _hcpCourses([...events.values()]);
   for (const s of scores) {
-    if (!s.memberId || s.adjustedGross == null) continue;
+    if (!s.memberId) continue;
     const ev = events.get(s.eventId);
-    const v = ev ? scoreForHandicap(ev, s, s.adjustedGross, bmCtx.forScore(s)) : { value: s.adjustedGross };
+    const a = _rAdj(s, ev ? courses.get(ev.courseId || 'sterling') : null); // Kevin, Dec 7 2026: rounds scored on this site count too
+    if (!a) continue;
+    const v = ev ? scoreForHandicap(ev, s, a.value, bmCtx.forScore(s)) : { value: a.value };
     if (v.skip) continue;
     if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
     byMember.get(s.memberId).push({ date: ev ? ev.startDate : s._createdDate, adjustedGross: v.value, format: s.format || (ev && ev.format) });

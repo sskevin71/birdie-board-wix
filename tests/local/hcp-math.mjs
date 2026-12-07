@@ -1,5 +1,5 @@
 // Checks src/backend/hcpMath.js (Kevin, Dec 7 2026: the math under My MGA Tournament Scores). usage: node tests/local/hcp-math.mjs
-import { competitionHandicap } from '../../src/backend/handicaps.js';
+import { competitionHandicap, roundAdjustedGross } from '../../src/backend/handicaps.js';
 import { hcpMathView } from '../../src/backend/hcpMath.js';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const R = (eventId, event, day, date, adj, gross) => ({ eventId, event, day, days: day > 1 || /Masters/.test(event) ? 2 : 1, date: new Date(date), adjustedGross: adj, gross, format: 'Individual stroke play' });
@@ -18,4 +18,13 @@ v = hcpMathView(competitionHandicap([R('a', 'A', 1, '2026-06-01', 77, 77), R('b'
 ok(v.handicap === 6 && /77\.5 − par 72 = 5\.5, rounded = 6/.test(v.lines[2]), 'rounding .5 up shown ' + v.lines[2]);
 v = hcpMathView(competitionHandicap([], { asOf }), { missing: [{ eventId: 'tt', event: 'Turkey Trot', day: 1, date: new Date('2026-11-14'), gross: 95 }] });
 ok(v.handicap === null && /No eligible/.test(v.lines[0]) && v.missing.length === 1 && v.missing[0].gross === 95, 'no scores: says so; missing adjusted scores listed');
+// rounds scored on this site (Kevin, Dec 7 2026: November counts)
+const C = { holePars: [4,4,3,5,4,4,4,3,5, 4,4,3,5,4,4,4,3,5], mensHoleHandicaps: [1,3,5,7,9,11,13,15,17, 2,4,6,8,10,12,14,16,18] };
+ok(JSON.stringify(roundAdjustedGross({ adjustedGross: 88, gross: 89 }, C)) === '{"value":88,"how":"on file"}', 'adjusted gross on file wins');
+ok(roundAdjustedGross({ gross: 90, teamId: 't1' }, C) === null && roundAdjustedGross({ gross: null }, C) === null, 'team rows and no score: not counted');
+let h = [4,4,3,5,4,4,4,3,5, 4,4,3,5,4,4,4,3,5]; h[0] = 10; // a 10 on the hardest hole, handicap 16 (1 stroke there): capped at 4+2+1 = 7
+ok(JSON.stringify(roundAdjustedGross({ gross: 78, net: 62, holes: h }, C)) === '{"value":75,"how":"net double bogey"}', 'site round with holes: net double bogey (10 on hole 1 counts as 7)');
+ok(JSON.stringify(roundAdjustedGross({ gross: 95, net: 81, holes: h.slice(0, 17) }, C)) === '{"value":95,"how":"gross"}' && roundAdjustedGross({ gross: 95, net: 81, holes: h }, null).how === 'gross', 'no full holes or no course: the gross');
+v = hcpMathView(competitionHandicap([Object.assign(R('tt', 'Veterans Classic', 1, '2026-11-14', 95, 95), { how: 'net double bogey' })], { asOf }));
+ok(v.last[0].how === 'net double bogey' && /\(site\)/.test(v.lines.join(' ')), 'a site round is named in the math');
 console.log(bad ? 'FAILED ' + bad : 'PASS'); process.exit(bad ? 1 : 0);
