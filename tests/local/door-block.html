@@ -1,0 +1,35 @@
+<script id="bbs-door">
+/* Kevin, Dec 7 2026 (BUILD-AGENT.md 'NO BIRDIE BOARD SOLUTIONS FRONT DOOR'): a Sterling MGA board member who opens /board
+   signed out, or signed in with another account, was sent to the plain Members page ('Go to the Members page to log in',
+   'If you used the Log In at the top of the site ...'). The board is the Sterling MGA's only, so the way in is the Sterling
+   MGA site (the club link) with last name + GHIN. Signed out: one button to the club link. Signed in with an account that
+   is not on the board: 'Go to the Sterling MGA site' and 'Log off and log in again' (the page code logs off and opens the
+   club link). Words only, no data changes. */
+(function(){
+  var li=null, CLUB='/members?club=sterling-mga';
+  addEventListener('message',function(e){var m=e.data||{};if(m.bb&&m.type==='init'){li=!!m.loggedIn;fix();}});
+  function post(m){try{parent.postMessage(Object.assign({bb:1},m),'*');}catch(x){}}
+  function fix(){
+    try{
+      if(li===null)return;
+      var a=document.getElementById('app');if(!a)return;
+      var h=a.querySelector('.card h2');if(!h||h.textContent!=='Board only')return;
+      var card=h.parentNode;if(card.getAttribute('data-door')===(li?'in':'out'))return;
+      card.setAttribute('data-door',li?'in':'out');
+      var ps=[].slice.call(card.querySelectorAll(':scope > p'));
+      var first=ps[0], mut=ps.filter(function(p){return p.classList.contains('muted');});
+      if(li&&first)first.textContent='The board pages did not open for this login. They open only for board members who log in on the Sterling MGA site with last name and GHIN number.';
+      if(mut[0])mut[0].textContent=li?'Go to the Sterling MGA site, or log off and log in again with your last name and GHIN number.':'Log in on the Sterling MGA site with your last name and GHIN number, then come back here.';
+      if(mut[1])mut[1].innerHTML='Can’t get in? In the Sterling MGA site’s Log In box tap <b>Having trouble logging in?</b> and tell us what happened. Kevin gets it right away.';
+      var row=card.querySelector('.row');if(!row)return;
+      row.innerHTML='';
+      var b=document.createElement('button');b.className='btn';b.id='doorGo';
+      b.textContent=li?'🏠 Go to the Sterling MGA site':'🔑 Log in on the Sterling MGA site';
+      b.onclick=function(){post({type:'nav',to:CLUB});};row.appendChild(b);
+      if(li){var o=document.createElement('button');o.className='btn alt';o.id='doorOut';o.textContent='🔑 Log off and log in again';o.onclick=function(){post({type:'logout'});};row.appendChild(o);}
+    }catch(e){}
+  }
+  new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});
+  post({type:'ready'}); // the page answers with init (signed in or not); an init sent before this block loaded is missed
+})();
+</script>

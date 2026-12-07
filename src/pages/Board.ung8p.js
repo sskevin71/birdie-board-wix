@@ -28,7 +28,10 @@ $w.onReady(function () {
     if (m.type === 'view') { try { const add = {}, rem = []; [['view', m.view], ['arg', m.arg], ['ev', m.ev]].forEach(([k, v]) => { if (v === undefined || v === null || v === '') rem.push(k); else add[k] = String(v); }); if (Object.keys(add).length) wixLocation.queryParams.add(add); if (rem.length) wixLocation.queryParams.remove(rem); } catch (e) { } return; }
     if (m.type === 'navq') { const q = wixLocation.query || {}; reply({ type: 'navr', view: String(q.view || ''), arg: String(q.arg || ''), ev: String(q.ev || '') }); return; }
     if (m.type === 'ready') return reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
-    if (m.type === 'nav' && ['/dashboard','/members','/dashboard?view=c~list'].includes(m.to)) { wixLocation.to(m.to); return; } // the last one: owner's Clients tile
+    if (m.type === 'nav' && ['/dashboard','/members','/dashboard?view=c~list','/members?club=sterling-mga'].includes(m.to)) { wixLocation.to(m.to); return; } // the last one: owner's Clients tile
+    // Kevin, Dec 7 2026 (no Birdie Board Solutions front door for Sterling MGA members): the board is the Sterling MGA's only,
+    // so 'Log off and log in again' (block bbs-door) logs off and opens the Sterling MGA site (club link), never the home page.
+    if (m.type === 'logout') { try { await authentication.logout(); } catch (e) { } wixLocation.to('/members?club=sterling-mga'); return; }
     // ownerStatus (Dec 1 2026): tells the owner's Clients tile whether to show; it only answers owner yes/no for the signed-in member
     if (m.type !== 'call' || !(/^board[A-Z]/.test(m.fn) || m.fn === 'ownerStatus') || typeof board[m.fn] !== 'function') return;
     try { reply({ type: 'result', id: m.id, ok: true, data: await board[m.fn](...(m.args || [])) }); }

@@ -43,6 +43,7 @@ const prefill = () => ({ ln: String(wixLocation.query.ln || '').slice(0, 40), gh
 const initMsg = () => ({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || ''), club: clubParam() });
 
 let brandDone = false;
+let brandClub = '';
 const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
 const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
 
@@ -66,6 +67,7 @@ $w.onReady(function () {
       // Kevin, Dec 5 2026: a signed-in Sterling MGA member without ?club in the address gets the club look too
       // (the app says so once it knows; only "sterling-…" ids count, as for ?club).
       const c = String(m.club || '').trim().toLowerCase().slice(0, 50);
+      if (/^sterling-[a-z0-9-]+$/.test(c)) brandClub = c; // Dec 7 2026: Log Off brings a Sterling member back to the club link
       if (!brandDone && /^sterling-[a-z0-9-]+$/.test(c)) { brandDone = true; brandPage(c); }
       return;
     }
@@ -106,7 +108,10 @@ else wixLocation.queryParams.remove(['view', 'event']);
       }
     } else if (m.type === 'logout') {
       authentication.logout();
-      wixLocation.to(clubParam() ? '/members?club=' + clubParam() : '/members'); // club link: back to the club's own sign-in
+      // Club link, or a signed-in Sterling MGA member on plain /members (Kevin, Dec 7 2026: never back to a Birdie Board
+      // Solutions page): back to the club's own sign-in.
+      const club = clubParam() || brandClub;
+      wixLocation.to(club ? '/members?club=' + club : '/members');
     }
   });
 });
