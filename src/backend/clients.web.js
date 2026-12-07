@@ -4,6 +4,7 @@ import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit } from 'backend/owner';
+import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
 
 const OPTS = { suppressAuth: true };
 const OWNER_EMAILS = ['sskevin71@yahoo.com', 'sskevin71@gmail.com'];
@@ -75,7 +76,8 @@ export const clientData = webMethod(Permissions.Anyone, async (orgId) => {
     const [ltEvents, results, questions] = await Promise.all([
       all('LeTriompheEvents'), all('LeTriompheResults'), all('LeTriompheQuestions')
     ]);
-    out.calendar = ltEvents.sort((a, b) => (a.sortKey || 0) - (b.sortKey || 0));
+    out.calendar = mergeLtCalendar(ltEvents); // LT-002: repo calendar (old page) merged with the rows, one entry per event
+    out.club = LT_CLUB; out.types = LT_TYPES;
     out.results = results.sort((a, b) => (b.year || 0) - (a.year || 0) || (a.sortKey || 0) - (b.sortKey || 0));
     out.questions = admin ? questions.sort((a, b) => (a.order || 0) - (b.order || 0)) : [];
   } else if (org.type && /trip/i.test(org.type)) {
