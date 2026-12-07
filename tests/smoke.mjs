@@ -204,6 +204,7 @@ try {
   console.log(`note sponsor counts endpoint ${good ? 'ok' : 'NOT ok'} (empty ${a.status()} ${ta} · unknown event ${b.status()} ${tb})`);
   await ctx.close();
 } catch (e) { console.log('note sponsor counts endpoint not checked', String(e).slice(0, 100)); }
+const LOGIN_PROBE = ['/signature-brand-strategies', '/hfd-golf-classic']; // SBS-008
 const rows = [];
 let failed = 0;
 const links = new Map(); // site path -> first page that links to it
@@ -479,6 +480,29 @@ for (const [path, markers, noApp] of PAGES) {
     if (status === 'FAIL') failed++;
     rows.push(`| ${path} | ${width} | ${status} | ${note.replace(/\|/g, '/')} |`);
     console.log(status, path, width, note);
+    // SBS-008 (Dec 7 2026): does the site header's Log In open Wix's sign-in box? Once at 390 on the SBS and HFD pages: tap
+    // Log In, wait up to 8 s for a visible dialog, print 'ok|FAIL login <page> 390' and any 403 seen, then press Escape.
+    // Never types into it and never taps a button inside it. Reported only: it never fails the site check.
+    if (LOGIN_PROBE.includes(path) && width < 500 && status !== 'FAIL') {
+      try {
+        const before = netBad.length;
+        const btn = page.locator('header button, header [role="button"], header a, #SITE_HEADER button, #SITE_HEADER [role="button"]').filter({ hasText: /^\s*log ?in\s*$/i }).first();
+        if (!(await btn.count())) console.log(`FAIL login ${path} ${width} no Log In in the site header`);
+        else {
+          await btn.click({ timeout: 8000 });
+          const t0 = Date.now(); let seen = '';
+          while (Date.now() - t0 < 8000 && !seen) {
+            seen = await page.evaluate(() => { const v = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 150 && r.height > 150 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+              const d = [...document.querySelectorAll('[role="dialog"], [aria-modal="true"], [id*="memberLoginDialog" i], [id*="signUpDialog" i], [data-testid*="login" i], [data-testid*="signup" i], iframe[src*="login" i], iframe[src*="signup" i]')].find(v);
+              return d ? (d.getAttribute('role') || d.tagName.toLowerCase()) + ' ' + ((d.id || d.getAttribute('data-testid') || '') + ' ' + (d.innerText || '').replace(/\s+/g, ' ').slice(0, 60)).trim() : ''; }).catch(() => '');
+            if (!seen) await page.waitForTimeout(400);
+          }
+          const f403 = [...new Set(netBad.slice(before))].filter(x => /^40[13] /.test(x)).slice(0, 4);
+          console.log(`${seen ? 'ok' : 'FAIL'} login ${path} ${width} ${seen ? 'sign-in box opened (' + seen.slice(0, 90) + ')' : 'no sign-in box within 8 s'}${f403.length ? ' · ' + f403.join(' | ') : ''}`);
+          await page.keyboard.press('Escape').catch(() => {});
+        }
+      } catch (e) { console.log(`FAIL login ${path} ${width} check error ${String(e).slice(0, 120)}`); }
+    }
     await ctx.close();
     await new Promise(r => setTimeout(r, 3000)); // pace page loads so Wix does not rate-limit the check
   }

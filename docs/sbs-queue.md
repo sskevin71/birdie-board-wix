@@ -73,7 +73,7 @@ How it works
   - Done when: with sample data, the consultant views as the HFD organizer and sees exactly what that organizer sees; trying to view as a Sterling board member or a client of another consultancy is refused by the backend; a save while viewing writes the audit row with her as the actor.
   - Test: tests/local/cons-viewas.mjs; site check.
 
-- **SBS-008 · Dec 7 2026, 8:41 AM Central · CHECK (build notes section 5: the Dec 3 sign-in script warning) · NORMAL · Status: OPEN**
+- **SBS-008 · Dec 7 2026, 8:41 AM Central · CHECK (build notes section 5: the Dec 3 sign-in script warning) · NORMAL · Status: BUILDING (run 1435 Dec 7)**
   - What is wrong: unknown. On Dec 3 a Wix sign-in script warning (403) showed on /signature-brand-strategies. The site check opens the page signed out (ok at 390 and 1280 on the Dec 7 8:36 AM run) but never taps the header Log In, so nobody has checked that the log-in box opens.
   - Plan: in tests/smoke.mjs, for /signature-brand-strategies and /hfd-golf-classic at 390 px, tap the site header's "Log In" once, wait up to 8 s for the Wix sign-in dialog (any visible dialog/iframe with a sign-in form), record `ok|FAIL login <page>` and any console 403 lines, then close the dialog (Escape or its close button). Never type into it, never tap a sign-in or sign-up button inside it.
   - Done when: the site check prints `ok login /signature-brand-strategies 390` (or a FAIL the SBS PM turns into a fix item).
