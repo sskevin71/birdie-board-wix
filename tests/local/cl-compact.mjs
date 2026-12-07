@@ -58,8 +58,8 @@ for (const w of [390, 1280]) {
   await o.go('teams'); s = await o.st(); ok(s.rows === 6 && s.h <= vh * 1.2, w + ' Teams: 6 rows; ' + (s.h / vh).toFixed(2) + ' screens');
   ok(!o.errs.length, w + ' 2-Man: no page errors ' + o.errs.join(';')); await o.browser.close();
   // a club with a calendar, leaderboards and questions
-  o = await mk('letriomphe'); s = await o.st(); ok(s.h <= vh * 1.1 && s.shut === 1, w + ' club Home is ' + (s.h / vh).toFixed(2) + ' screens; Featured is a bar');
-  await o.go('calendar'); s = await o.st(); ok(s.rows === 6 && /Show all 14/.test(s.bars) && s.h <= vh * 1.3, w + ' Club Calendar: 6 rows; ' + (s.h / vh).toFixed(2) + ' screens (was ' + (phone ? '1.92' : '1.29') + ')');
+  o = await mk('letriomphe'); s = await o.st(); ok(s.h <= vh * 1.1, w + ' club Home is ' + (s.h / vh).toFixed(2) + ' screens (LT-002: Coming up replaced the Featured bar)');
+  await o.go('calendar'); s = await o.st(); ok(s.h <= vh * 1.3, w + ' Club Calendar (LT-002: month bars) ' + (s.h / vh).toFixed(2) + ' screens (was ' + (phone ? '1.92' : '1.29') + ')');
   await o.go('results'); s = await o.st(); ok(/2026 Sample Four Ball · Championship/.test(s.open) && s.shut === 2 && s.h <= vh * 1.75, w + ' Leaderboards: one flight open, two shut; ' + (s.h / vh).toFixed(2) + ' screens (was ' + (phone ? '3.74' : '1.99') + ')');
   if (phone) { const lr = await o.page.evaluate(() => { const r = [...document.querySelectorAll('tr.cc1-pr')].filter(x => x.offsetParent), c = r[0], vis = e => !!e && !!e.offsetParent; return { n: r.length, h: c.offsetHeight, badge: getComputedStyle(c.querySelector('.cc1-pb')).backgroundColor === 'rgba(0, 0, 0, 0)' ? 'no colour' : c.querySelector('.cc1-pb').textContent, name: vis(c.querySelector('.cc1-pn')), total: c.querySelector('.cc1-pk').textContent, r1: vis(c.querySelector('.cc1-px')), wide: [...document.querySelectorAll('#main .wrap')].some(x => x.scrollWidth > x.clientWidth + 1) }; });
     ok(lr.n === 8 && lr.badge === '1' && lr.name && lr.total === '125' && !lr.r1 && !lr.wide && lr.h <= 80, w + ' a leaderboard row is place badge, team and total (' + lr.h + ' px); nothing scrolls sideways inside the card');
