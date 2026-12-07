@@ -19,15 +19,24 @@
 #bbsCons .cs-row .r1{font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bbsCons .cs-row .r2{color:var(--muted);white-space:nowrap;flex:none}
 #bbsCons .cs-more{min-height:44px;font-size:16px}
+#bbsCons .cs-cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 0}
+@media (min-width:700px){#bbsCons .cs-cgrid{grid-template-columns:repeat(4,1fr)}}
+#bbsCons .cs-ct{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 6px;background:var(--ivory);border:2px solid var(--navy);border-radius:12px;cursor:pointer;color:var(--ink);font-size:16px;text-align:center}
+#bbsCons .cs-ct img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)}
+#bbsCons .cs-ini{width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem}
+#bbsCons .cs-cn{font-weight:700;color:var(--navy)}
+#bbsCons .cs-cs{color:var(--muted)}
+#bbsCons .cs-pill{font-size:16px;padding:1px 8px;border-radius:999px;background:#e4f1e7;color:var(--good)}
+#bbsCons .cs-pill.warn{background:#fdf1d8;color:#6b4e00}
 #bbsCons .cs-foot{margin:10px 0 0;text-align:center;color:var(--muted);font-size:16px}
 </style>
 <script id="bbs-cons1">
 /* SBS-004: the page code adds data.cons (backend consultantHome) for a consultant of this consultancy or the owner;
-   everyone else gets null and the page is exactly as before. Tiles: My Clients (SBS-005), Add client (SBS-006),
+   everyone else gets null and the page is exactly as before. Tiles: My Clients (SBS-005: client tiles, each opens in My Event Center), Add client (SBS-006),
    My Events (her clients' events, newest first; each opens it in My Event Center), Library (DESK-004), Tell Kevin.
    Drawn above the home screen only (a screen with a crumb back link is not home). */
 (function(){
-var C = null, open = false, all = false;
+var C = null, open = '', all = false; // open: '' | 'events' | 'clients' (one panel at a time)
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function okUrl(u){ u = String(u || ''); return /^https:\/\//i.test(u) ? u : ''; }
 function day(d){ var x = new Date(d && d.$date ? d.$date : d); return (d && !isNaN(x)) ? x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) : 'Date to set'; }
@@ -36,13 +45,20 @@ function tile(id, ic, label, badge, off){ return '<button type="button" class="c
 function html(){
   var b = C.brand || {}, logo = okUrl(b.logoUrl), evs = C.events || [], n = C.next || [];
   var h = '<div class="cs-h">' + (logo ? '<img class="cs-logo" src="' + esc(logo) + '" alt="' + esc(b.title) + ' logo">' : '') + '<div><p class="cs-t">' + esc(b.title) + ' desk</p><p class="cs-s">' + (C.owner ? 'You are viewing as the owner' : 'Your clients and their events') + '</p></div></div>';
-  h += '<div class="cs-grid">' + tile('clients', '👥', 'My Clients', (C.clientCount || 0) + ' client' + (C.clientCount === 1 ? '' : 's') + ' · coming', true)
+  var cl = C.clients || [];
+  h += '<div class="cs-grid">' + tile('clients', '👥', 'My Clients', cl.length + ' client' + (cl.length === 1 ? '' : 's'), !cl.length)
     + tile('add', '➕', 'Add client', 'coming', true)
     + tile('events', '📅', 'My Events', evs.length + ' event' + (evs.length === 1 ? '' : 's'))
     + tile('library', '📚', 'Library', 'coming', true)
     + tile('tell', '💬', 'Tell Kevin', C.help ? C.help + ' new help request' + (C.help === 1 ? '' : 's') : '') + '</div>';
   if (n.length) h += '<p class="cs-next"><b>Coming up:</b> ' + n.map(function(e){ return esc(e.title) + ' · ' + esc(day(e.startDate)); }).join(' &nbsp;|&nbsp; ') + '</p>';
-  if (open) {
+  if (open === 'clients') {
+    /* SBS-005 piece 1: one tile per client; a tile opens that client in My Event Center (its events, Set up / edit event,
+       admins), or its own page when it has one (HFD Golf Classic). */
+    h += '<div class="cs-cgrid" id="csClients">' + cl.map(function(x){ var ini = String(x.title || '?').split(/\s+/).map(function(w){ return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), lg = okUrl(x.logoUrl);
+      return '<button type="button" class="cs-ct" data-cso="' + esc(x.id) + '" data-cse="" aria-label="Open ' + esc(x.title) + '">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '<span class="cs-ini" aria-hidden="true">' + esc(ini) + '</span>') + '<span class="cs-cn">' + esc(x.title) + '</span><span class="cs-cs">' + (x.next ? 'Next: ' + esc(day(x.next.startDate)) : 'No event dated yet') + '</span><span class="cs-pill' + (x.status === 'active' ? '' : ' warn') + '">' + esc(x.status) + '</span></button>'; }).join('') + '</div>';
+  }
+  if (open === 'events') {
     var show = all ? evs : evs.slice(0, 6);
     h += '<div class="cs-list" id="csList">' + (show.length ? show.map(function(e){ return '<button type="button" class="cs-row" data-cse="' + esc(e.id) + '" data-cso="' + esc(e.orgId) + '"><span class="r1">' + esc(e.title) + (e.client ? ' · ' + esc(e.client) : '') + '</span><span class="r2">' + esc(day(e.startDate)) + '</span></button>'; }).join('') : '<p class="cs-s">No events for your clients yet.</p>')
       + (evs.length > 6 && !all ? '<button type="button" class="btn ghost cs-more" data-cs="all">Show all ' + evs.length + '</button>' : '') + '</div>';
@@ -64,10 +80,10 @@ function redraw(){ var el = document.getElementById('bbsCons'); if (el) el.remov
 window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type === 'bbs-data' && m.data && m.data.ok && !C) { C = m.data.cons || null; redraw(); } });
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#bbsCons')) return;
-  var r = t.closest('[data-cse]'); if (r) { e.preventDefault(); send({ type: 'bbs-cons-go', org: r.getAttribute('data-cso'), event: r.getAttribute('data-cse') }); return; }
+  var r = t.closest('[data-cso]'); if (r) { e.preventDefault(); send({ type: 'bbs-cons-go', org: r.getAttribute('data-cso'), event: r.getAttribute('data-cse') || '' }); return; }
   var b = t.closest('[data-cs]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
   var k = b.getAttribute('data-cs'); e.preventDefault();
-  if (k === 'events') { open = !open; all = false; redraw(); }
+  if (k === 'events' || k === 'clients') { open = open === k ? '' : k; all = false; redraw(); }
   else if (k === 'all') { all = true; redraw(); }
   else if (k === 'tell') send({ type: 'bbs-tell', page: 'consultant desk' });
 });

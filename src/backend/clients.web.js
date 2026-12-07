@@ -512,6 +512,7 @@ export const charitySave = webMethod(Permissions.Anyone, async (eventId, key, va
 // gets null and the page stays exactly as today. Brand (same four fields clubBrand gives), how many clients, the next three
 // events across her clients (title, date, course, status only), her clients' events for My Events (newest first), and how
 // many help requests are new for her clients. Nothing about members, money or other clients.
+const CONS_CLIENT_PAGES = { 'hfd-golf-classic': '/hfd-golf-classic' }; // client pages a consultant's client may have
 export const consultantHome = webMethod(Permissions.SiteMember, async (orgId) => {
   const v = await viewer();
   if (!v.loggedIn) return null;
@@ -535,10 +536,20 @@ export const consultantHome = webMethod(Permissions.SiteMember, async (orgId) =>
   const events = evs.slice().sort((a, b) => (t(b.startDate) || 9e15) - (t(a.startDate) || 9e15)).slice(0, 60).map(one);
   let help = 0;
   try { help = (await wixData.query('HelpRequests').hasSome('organizationId', ids).eq('status', 'new').limit(1000).find(OPTS)).items.length; } catch (e) { help = 0; }
+  // SBS-005 piece 1: one row per client (not the consultancy itself): logo, name, next event, events count, a status word
+  // (same flags as the owner's Clients screen) and admins' names only (never emails). Sorted by next event, undated last.
+  const clients = orgs.filter(o => ids.includes(o._id) && o._id !== id).map(o => {
+    const mine = evs.filter(e => e.organizationId === o._id), st = o.settings || {};
+    const nx = mine.filter(e => t(e.startDate) >= now && !/complete|cancel/i.test(String(e.status || ''))).sort((a, b) => t(a.startDate) - t(b.startDate))[0] || null;
+    const flags = []; if (o.status) flags.push(String(o.status)); if (st.hidden) flags.push('hidden');
+    const drafts = mine.filter(e => /draft|hidden|private/i.test(String(e.status || ''))).length; if (drafts) flags.push(drafts + ' draft event' + (drafts === 1 ? '' : 's'));
+    const admins = (Array.isArray(st.adminList) && st.adminList.length ? st.adminList.map(a => a && a.name) : (st.admins || [])).filter(Boolean).map(String).slice(0, 12);
+    return { id: o._id, title: o.title || o._id, logoUrl: o.logoUrl || o.logo || '', next: nx ? one(nx) : null, eventCount: mine.length, status: flags.join(' · ') || 'active', admins, page: CONS_CLIENT_PAGES[o._id] || '' };
+  }).sort((a, b) => (a.next ? t(a.next.startDate) : 9e15) - (b.next ? t(b.next.startDate) : 9e15) || String(a.title).localeCompare(String(b.title)));
   return {
     ok: true, owner: !!v.owner, name: v.name || '',
     brand: { title: org.title || id, logoUrl: org.logoUrl || org.logo || '', primaryColor: org.primaryColor || '', accentColor: org.accentColor || '' },
-    clientCount: ids.filter(x => x !== id).length, next, events, help
+    clientCount: ids.filter(x => x !== id).length, next, events, help, clients
   };
 });
 

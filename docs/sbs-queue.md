@@ -41,7 +41,7 @@ How it works
   - Done when: with sample data, a consultant sees the five tiles in SBS colours with the SBS logo large and "Powered by Birdie Board Solutions" at the foot; signed out and as a non-consultant the page is unchanged; Kevin sees the same tiles.
   - Test: tests/local/cons-home.mjs (block in an iframe with mock answers for consultant, owner, signed out; 390 and 1280 px, no sideways scroll); site check on /signature-brand-strategies and /dashboard.
 
-- **SBS-005 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · HIGH · Status: OPEN (after SBS-004)**
+- **SBS-005 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · HIGH · Status: BUILDING (run 1435 Dec 7: piece 1 = consultantHome returns her clients (logo, next event, events count, status, admin names only); My Clients tile in bbs-cons1 shows a tile per client that opens it in My Event Center, or its own page (HFD). Next: the client screen inside the desk (Events + New event / Copy, Sponsors, Who's signed up, Money, Admins))**
   - What is wanted: her client icons, and inside each one that client's event setup and management.
   - Today: Kevin's Clients screen (`ownerSites` in board.web.js, block `bbs-cl1` in eventCenterApp.js) shows every client with logo, next event, status, admins and View as, owner only. Charity event setup exists (`drawCharityEdit`, block `bbs-ched1`), plus `groupAddEvent` and `groupCopyEvent`.
   - Plan:
