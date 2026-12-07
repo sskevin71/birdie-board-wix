@@ -1812,6 +1812,12 @@ export const organizerSaveGroupAdmins = webMethod(Permissions.SiteMember, async 
 });
 
 /* Printable flight sheet / pairings for the morning handout (pro shop): flights in columns, names only, like the club's pairing printout. */
+function _bbsPrintTeams(ev, entries, firstLast, nm) {
+    if (!isTeamEvent(ev)) return null;
+    const by = new Map(); for (const e of entries) if (e.teamId) { if (!by.has(e.teamId)) by.set(e.teamId, []); by.get(e.teamId).push(e); }
+    return [...by.values()].map(list => { const th = teamHandicap(list.map(e => e.tournamentHandicap), ev); return { names: list.map(e => firstLast(nm(e))), value: th.value, text: th.text }; })
+        .sort((a, b) => String(a.names[0] || '').localeCompare(String(b.names[0] || '')));
+}
 export const organizerPrintSheet = webMethod(Permissions.SiteMember, async (eventId) => {
     const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
     if (!ev) throw new Error('Event not found.');
@@ -1839,6 +1845,7 @@ export const organizerPrintSheet = webMethod(Permissions.SiteMember, async (even
         ...(await _bbsPrintSubs(ev)),
         ...(_bbsPrintHcps(ev, entries)),
         ...(_bbsPrintFroms(entries)),
+        teams: _bbsPrintTeams(ev, entries, firstLast, nm), // Kevin, Dec 7 2026: team handicap on the printed flight sheet and pairings
         count: entries.length,
         printedAt: new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
     };

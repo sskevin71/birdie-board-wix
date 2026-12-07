@@ -1,0 +1,23 @@
+<script id="bbs-thmec">
+(function(){
+/* Birdie Board Solutions - team handicap on My Event Center's printed flight sheet and pairings (Kevin, Dec 7 2026, 2b).
+   On a team event the print data carries teams (backend organizerPrintSheet: names, the team handicap and its working);
+   a 'Team handicaps' block is added after the flights / groups, one line a team. Individual events print as before. */
+if (window.__bbsThmEc) return; window.__bbsThmEc = 1;
+if (typeof window.printSheet !== 'function') return;
+var prev = window.printSheet;
+var w = function(kind, s){
+  try {
+    if (s && s.teams && s.teams.length && !s.__thm) {
+      var lines = s.teams.map(function(t){ return t.names.join(' / ') + ' — ' + (t.value == null ? 'team needs a handicap' : 'team handicap ' + t.value + ' (' + t.text + ')'); });
+      s = Object.assign({}, s, { __thm: 1 });
+      if (kind === 'flights') s.flights = (s.flights || []).concat([{ label: 'Team handicaps', players: lines }]);
+      else s.groups = (s.groups || []).concat([{ display: 'Team handicaps', teeTime: '', hole: '', flight: '', players: lines }]);
+    }
+  } catch(x){}
+  return prev.apply(this, [kind, s]);
+};
+try { printSheet = w; } catch(x){}
+window.printSheet = w;
+})();
+</script>
