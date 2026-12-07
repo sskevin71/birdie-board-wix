@@ -235,6 +235,20 @@ for (const [path, markers, noApp] of PAGES) {
         // once the add-on in docs/custom-code/contact-us-addon.html is pasted; everywhere else "Tell Kevin". Reported, not failed.
         try { const lab = await page.evaluate(() => { const b = document.getElementById('bbsTk'); return b ? b.textContent.trim() : '(no button)'; }); console.log(`note ${path} ${width} site-wide button "${lab}"`); } catch (e) {}
       }
+      if (path === '/' && width > 1000) {
+        // Dec 1 list B106c / B106b (reported, not failed): old text of the 7 hidden Home sections still in the server HTML, and the H2 headings
+        // the server sends as text versus those drawn only inside embeds.
+        try {
+          const raw = await (await page.request.get(url)).text();
+          const OLD = ["Run your whole golf event from players", 'Sterling CC MGA', 'Willett 2-Man Challenge', 'Cox Classic 13', 'iPhone', 'Android', 'Every logo placement is tracked'];
+          const vis = await page.evaluate((OLD) => OLD.map(s => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n, seen = false, shown = false;
+            while ((n = w.nextNode())) { if (!n.textContent.includes(s.slice(0, 20))) continue; seen = true; const e = n.parentElement, r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden') shown = true; }
+            return seen ? (shown ? 'shown' : 'hidden') : 'not in page'; }), OLD);
+          console.log(`note / ${width} B106c old Home text: ` + OLD.map((s, i) => `"${s.slice(0, 24)}" server ${raw.includes(s) ? 'yes' : 'no'}/${vis[i]}`).join(' | '));
+          const h2s = [...raw.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => m[1].replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+          console.log(`note / ${width} B106b server H2s (${h2s.length}): ` + h2s.slice(0, 20).map(t => '"' + t.slice(0, 40) + '"').join(', '));
+        } catch (e) { console.log('note / home text check failed', String(e).slice(0, 120)); }
+      }
       if (/[?&]club=/.test(path)) {
         // Club link: report the tab title and what the site's own header shows (the Birdie Board Solutions strip should be hidden).
         try {
