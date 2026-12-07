@@ -1,0 +1,23 @@
+{
+  "_source": "Facts of the 2027 Fall Member-Member Championship from the old Le Triomphe page (docs/le-triomphe-artifact/assets/events-engine.js, config fmm-2027: its 'facts' line only; its blurb and assumed format are not confirmed), as on the live Events row fmm-2027 made Dec 7 2026. No contact details, no GHIN numbers.",
+  "organizationId": "le-triomphe",
+  "eventId": "fmm-2027",
+  "row": {
+    "_id": "fmm-2027",
+    "title": "Fall Member-Member Championship",
+    "organizationId": "le-triomphe",
+    "season": 2027,
+    "status": "draft",
+    "courseName": "Le Triomphe Golf & Country Club",
+    "format": "Two-person teams, both Le Triomphe members (format to confirm)",
+    "description": "The fall edition of the club's member-member; the club posted about its 2026 Fall Member-Member Championship (club Facebook). Fall 2027, date to confirm.\n\nTo confirm with the golf shop: dates; how it differs from the Men's Member-Member (format, rounds, field); net or gross, and the handicap allowance; entry fee per team; prizes per flight and overall; 2026 fall champions."
+  },
+  "toConfirm": [
+    "dates",
+    "how it differs from the Men's Member-Member (format, rounds, field)",
+    "net or gross, and the handicap allowance",
+    "entry fee per team",
+    "prizes per flight and overall",
+    "2026 fall champions"
+  ]
+}

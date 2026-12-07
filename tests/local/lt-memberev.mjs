@@ -15,7 +15,7 @@ for (const admin of [true, false]) for (const w of [390, 1280]) {
   const { browser, page, errs } = await openClient(html, f, admin ? 'admin' : 'player', w);
   await page.evaluate(() => { window.__sent = []; addEventListener('message', e => { if ((e.data || {}).type === 'bbs-manage') window.__sent.push(e.data.event); }); });
   const tl = await page.$$eval('#main .tile', t => t.map(x => x.getAttribute('data-go')));
-  ok(tl.indexOf('memberev') === tl.indexOf('cajun') + 1, (admin ? 'admin ' : 'golfer ') + w + ': home tile Member-Guest & Member-Member after Cajun Four Ball');
+  ok(tl.indexOf('memberev') === tl.indexOf('cajun') + 1 && tl.indexOf('clubchamp') === tl.indexOf('memberev') + 1, (admin ? 'admin ' : 'golfer ') + w + ': home tile Member-Guest & Member-Member after Cajun Four Ball');
   await page.click('#main .tile[data-go="memberev"]');
   await page.waitForTimeout(400);
   const s = await page.evaluate(() => { const g = document.getElementById('ltMgFmt'), m = document.getElementById('ltMmFmt'), a = document.getElementById('ltMgAdm');
@@ -24,14 +24,24 @@ for (const admin of [true, false]) for (const w of [390, 1280]) {
   ok(/one Le Triomphe member and one guest/.test(s.g) && /2027 date to confirm/.test(s.g) && /To confirm with the golf shop/.test(s.g), tag + ': Member-Guest facts and to confirm');
   ok(/Two Le Triomphe members/.test(s.m) && /To confirm with the golf shop/.test(s.m), tag + ': Member-Member facts and to confirm');
   ok(!/\$\d/.test(s.all) && !/better ball|net of handicap|flighted by/i.test(s.all), tag + ': no prices, no unconfirmed format words');
-  ok(/On the club calendar/.test(s.all) && /Member-Guest/.test(s.all) && !/Fall Member-Member/.test(s.all), tag + ': calendar entries listed (not the Fall one)');
+  ok(/On the club calendar/.test(s.all) && /Member-Guest/.test(s.all), tag + ': calendar entries listed');
+  ok(/Two Le Triomphe members/.test(await page.evaluate(() => (document.getElementById('ltFmmFmt') || {}).textContent || '')) && /Each fall; 2027 date to confirm/.test(s.all), tag + ': LT-005 Fall Member-Member card');
   ok(s.adm === admin, tag + ': admin card ' + (admin ? 'shown' : 'hidden'));
-  if (admin) { await page.click('#ltMgAdm h3'); await page.waitForTimeout(200); for (const id of ['mg-2027', 'mm-2027']) await page.click('[data-mgmanage="' + id + '"]'); await page.waitForTimeout(200); ok((await page.evaluate(() => window.__sent)).join() === 'mg-2027,mm-2027', tag + ': each button asks the page to open its event in My Event Center'); }
+  if (admin) { await page.click('#ltMgAdm h3'); await page.waitForTimeout(200); for (const id of ['mg-2027', 'mm-2027', 'fmm-2027']) await page.click('[data-mgmanage="' + id + '"]'); await page.waitForTimeout(200); ok((await page.evaluate(() => window.__sent)).join() === 'mg-2027,mm-2027,fmm-2027', tag + ': each button asks the page to open its event in My Event Center'); }
+  // LT-005: Club Championship screen
+  await page.reload(); await page.waitForTimeout(1500);
+  await page.evaluate(() => { window.__sent = []; addEventListener('message', e => { if ((e.data || {}).type === 'bbs-manage') window.__sent.push(e.data.event); }); });
+  if (!(await page.$('#main .tile[data-go="clubchamp"]'))) { const h = await page.$('[data-go="home"]'); if (h) { await h.click(); await page.waitForTimeout(300); } }
+  await page.click('#main .tile[data-go="clubchamp"]'); await page.waitForTimeout(400);
+  const cc = await page.evaluate(() => ({ f: (document.getElementById('ltCcFmt') || {}).textContent || '', a: !!document.getElementById('ltCcAdm'), all: (document.getElementById('main') || {}).textContent || '', side: document.documentElement.scrollWidth > innerWidth + 1 }));
+  ok(/Individual: the club's men's title/.test(cc.f) && /2027 date to confirm/.test(cc.f) && /To confirm with the golf shop/.test(cc.f) && !/\$\d|36 holes|low gross/i.test(cc.all), tag + ': Club Championship facts only, the rest to confirm');
+  ok(cc.a === admin && !cc.side, tag + ': Club Championship admin card ' + (admin ? 'shown' : 'hidden') + ', no sideways scroll');
+  if (admin) { await page.click('#ltCcAdm h3'); await page.waitForTimeout(200); await page.click('[data-mgmanage="cc-2027"]'); await page.waitForTimeout(200); ok((await page.evaluate(() => window.__sent)).join() === 'cc-2027', tag + ': Set up opens cc-2027'); }
   ok(!s.side, tag + ': no sideways scroll');
   ok(!errs.length, tag + ': no page errors ' + errs.join(' | '));
   await browser.close();
 }
 const pc = fs.readFileSync(path.join(here, '../../src/pages/Le Triomphe.d9gk9.js'), 'utf8');
 ok(/m\.type === 'bbs-manage'[\s\S]*g~le-triomphe~/.test(pc), 'page code opens /dashboard?view=g~le-triomphe~<event>');
-const cal = mergeLtCalendar([]); ok(['mg-2026', 'mm-2026', 'mg-2027', 'mm-2027'].every(k => (cal.find(e => e.eventKey === k) || {}).page === 'memberev') && (cal.find(e => e.eventKey === 'fmm-2027') || {}).page === '', 'calendar: Member-Guest / Member-Member open the screen (Fall one not yet)');
+const cal = mergeLtCalendar([]); ok(['mg-2026', 'mm-2026', 'mg-2027', 'mm-2027', 'fmm-2026', 'fmm-2027'].every(k => (cal.find(e => e.eventKey === k) || {}).page === 'memberev') && ['cc-2026', 'cc-2027'].every(k => (cal.find(e => e.eventKey === k) || {}).page === 'clubchamp'), 'calendar: Member-Guest / Member-Member / Fall open memberev, Club Championship opens clubchamp');
 console.log(bad ? bad + ' FAILED' : 'PASS'); process.exit(bad ? 1 : 0);

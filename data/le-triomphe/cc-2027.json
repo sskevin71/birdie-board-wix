@@ -1,0 +1,27 @@
+{
+  "_source": "Facts of the 2027 Men's Club Championship from the old Le Triomphe page (docs/le-triomphe-artifact/assets/events-engine-2.js, config cc-2027: its 'facts' line only; its blurb and assumed format are not confirmed), as on the live Events row cc-2027 made Dec 7 2026. No contact details, no GHIN numbers.",
+  "organizationId": "le-triomphe",
+  "eventId": "cc-2027",
+  "row": {
+    "_id": "cc-2027",
+    "title": "Men's Club Championship",
+    "organizationId": "le-triomphe",
+    "season": 2027,
+    "status": "draft",
+    "courseName": "Le Triomphe Golf & Country Club",
+    "format": "Individual (format to confirm)",
+    "description": "The club's individual men's title; the club posted its 2026 Men's Tournament Champion (club Facebook). 2027 date to confirm.\n\nTo confirm with the golf shop: dates; stroke play, match play, or a stroke-play qualifier into match play; number of rounds; tees for each flight; handicap limit for the Championship flight and how many players it takes; net flights and the handicap allowance; senior division; entry fee and prizes; 2026 champion's name for the honor roll; tie rule for the title."
+  },
+  "toConfirm": [
+    "dates",
+    "stroke play, match play, or a stroke-play qualifier into match play",
+    "number of rounds",
+    "tees for each flight",
+    "handicap limit for the Championship flight and how many players it takes",
+    "net flights and the handicap allowance",
+    "senior division",
+    "entry fee and prizes",
+    "2026 champion's name for the honor roll",
+    "tie rule for the title"
+  ]
+}
