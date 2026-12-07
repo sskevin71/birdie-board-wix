@@ -78,27 +78,6 @@ How it works
   - Done when: the site check prints `ok login /signature-brand-strategies 390` (or a FAIL the SBS PM turns into a fix item).
   - Test: the site check on demand with `#only=/signature-brand-strategies`.
 
-- **DESK-001 · Dec 7 2026, 8:41 AM Central · REQUEST, ordered by Kevin (same logo treatment as SBS-001, on the desk) · URGENT · Status: OPEN (built by the SBS PM)**
-  - What is wanted: the Consulting Desk shows SBS's own logo and colours out front, with Birdie Board Solutions small at the foot.
-  - Today (desk version 1795714850-12d0, copy in docs/sbs-desk/index.html): the header is a 40 px box (`#bLogo`) that shows "YC" and "Your consulting company" until the database loads, then the SBS mark from desk/brand (`markUrl`); the full logo (`fullLogoUrl`) is only on the Brand tab. Colours already come from desk/brand (#0b2e1c and #c49a52 through `applyBrand`). The foot reads "Event technology by Birdie Board Solutions. Private preview. Nothing on this site is sent to anyone."
-  - Plan (one file, docs/sbs-desk/index.html): in `applyBrand()` show `fullLogoUrl` in the header (height 44 px on a phone, 52 px from 640 px, max width 180/240 px, on a light chip so the dark green does not swallow it), falling back to `markUrl`, then `logoUrl`, then initials; hide the name line when the full logo (which carries the name) is shown, keep the tagline from 640 px; no "YC / Your consulting company" before load (header shows an empty brand-coloured box until desk/brand arrives). Foot: "Powered by Birdie Board Solutions" small (0.8125 rem, muted), then the existing "Private preview. Nothing on this site is sent to anyone." Nothing else changed.
-  - Done when: published desk shows the SBS logo in the header in SBS green and gold on every tab, light and dark, 390 and 1280 px, and the foot credit reads "Powered by Birdie Board Solutions".
-  - Test: local headless browser (390/1280, light/dark, mock db with the desk/brand record shape): no page errors, no sideways scroll, every tab opens; then publish_files with base_version 1795714850-12d0.
-
-- **DESK-002 · Dec 7 2026, 8:41 AM Central · CHECK (build notes section 5: the Nov 19 sprint claims) · NORMAL · Status: OPEN (code check done; working check comes with the DESK-001 test run)**
-  - Code check against desk version 1795714850-12d0 (each claim has its own view in the page code):
-    - Sponsor packets and sign-up: present (`V.packets`, `V.packet`, `V.sponsor`; packet library in desk/packets, 19 default tiers). Overlaps the live HFD organizer page (sponsor levels, sponsors) and the charity Set up / edit event Levels and Sponsors tiles.
-    - Payments placeholder: present (`V.connect`; card online "not connected yet", or the client's own Zelle/Venmo/Cash App/PayPal/check). Live site: nothing sent or charged; payments wait on Kevin.
-    - Registration with prepaid extras and donation meter: present (`V.register`, `V.donate`). Overlaps the live HFD Extras and Donations tabs (charityApp.js, charityRaised.js).
-    - Check-in, teams: present (`V.day`). Live site has check-in for its event apps; the charity page has a check-in list.
-    - Leaderboard and results, scorecard: present (`V.board`, `V.card`, `V.results`). Overlaps the live /scorecards?event=2027-hfd-golf-classic board (the live one is the one golfers use).
-    - Photo recaps and thank-you drafts: present (`V.photos`, `V.recap`). Not on the live charity page.
-    - Proposals and money board: present (`V.proposal`, `V.money`, run-of-show checklist on each client). Not on the live site.
-    - Clubhouse TV mode: present (`V.tv`). The live event apps have a TV mode; the charity page does not.
-    - Research Library: present (`V.library`, desk only, lib/* records: 1,783 clubs, 2,026 courses, 1,310 events, 362 sponsors, 2,854 people). Not on the live site.
-    - Also on the desk, not in the claims: pipeline (`V.pipeline`, 8 stages), New client intake (`V.intake`), event chat and help desk (`V.chat`, `V.help`, `V.helpdesk`), Ask Kevin (13 questions, all answered by Kevin Nov 18-19).
-  - Still to do (SBS PM): open each view in the local test harness with mock data and mark which work; then sharpen DESK-004.
-
 - **DESK-003 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · NORMAL · Status: OPEN (planned by the SBS PM, built by the build agent)**
   - What is wanted: the SBS brand and the full HFD packet move from the desk onto the live site, keeping the richer desk version where the two differ.
   - Source (desk database, read by the SBS PM): desk/brand (name, tagline "Strategic communications · Public relations · Events", colours #0b2e1c / #c49a52, full logo and mark files); events/hfd-2027 (about, cause, course, date and date note, edition, extras, features, field size, format, goal, inclusions, last year, sponsor intro, sponsors, sponsors note, tiers and tier note, sources); clients/hfd (stage, next step, key dates, notes; no contact details move). The desk says the 2027 date is Mon May 17 2027 at Sterling Country Club (Kevin, Nov 18); the build notes guessed Pine Forest. Fire Outreach of Houston, a 501(c)(3), hosts; proceeds go to the Houston Firefighters Protection Fund.
@@ -131,6 +110,9 @@ How it works
 
 ## Closed
 
+- **DESK-005** (NORMAL, built by the SBS PM) · CLOSED Dec 7 2026 · published as desk version 1796655244-c901 (repo 6bb2880): in dark mode the gold link buttons ("+ New client call" and the rest) were gold text on gold; they now keep dark text (about 7:1 contrast) in light and dark. Found during the DESK-001 test run; tested the same way.
+- **DESK-001** (URGENT, built by the SBS PM) · CLOSED Dec 7 2026 · published as desk version 1796655139-0946 (repo de2b8d1): the desk header shows Signature Brand Strategies' full logo from desk/brand (mark as fallback) on a light chip in SBS green and gold, with no "Your consulting company" placeholder before it loads; the foot reads "Powered by Birdie Board Solutions". Tested 390/1280, light/dark, owner/guest/no database, all 28 routes: no errors, no sideways scroll.
+- **DESK-002** (NORMAL, check) · CLOSED Dec 7 2026 by the SBS PM: every Nov 19 sprint claim is present in the desk code (sponsor packets and sign-up, payments placeholder, registration with prepaid extras and donation meter, check-in and teams, leaderboard, scorecard and results, photos and recap with thank-you drafts, proposals, money board, Clubhouse TV, research Library), and each view opened without errors in the local harness with sample data (owner, guest, no database; 390/1280; light/dark). Overlaps with the live site: sponsor levels and sponsors, Extras and Donations, check-in, and the live board are already on the HFD pages; photos and recap, proposals, money board, TV mode, pipeline and the Library are desk only. DESK-004's order (Library, sponsor packets and outreach, proposals, pipeline) stands; photos/recap and TV mode for charity events are left for later (not in Kevin's plan). One display bug found: DESK-005.
 - **SBS-001** (URGENT, LIVE b997b72) · CLOSED Dec 7 2026 by the SBS PM: SBS logo large at the top and "Powered by Birdie Board Solutions" at the foot on /signature-brand-strategies, /hfd-golf-classic and the HFD live board (clientBrand.js, block bbs-cbrand); the Dec 7 8:36 AM site check passes all three (the credit is a required marker).
 - **SBS-002** (NORMAL, LIVE 586a1f3) · CLOSED Dec 7 2026 by the SBS PM: Contact on Edit my page is a 3-row box and the home keeps its line breaks (clientApp.js #f-contactLine; test ho-contact.mjs).
 
@@ -147,5 +129,6 @@ How it works
 
 ## Handled rows
 
+- Run Dec 7 2026, 8:47 AM Central: HelpRequests, BoardChat feedback and Outbox tellKevin since Dec 4: none (newest rows Nov 24). Desk comments: none. Desk version unchanged before publish (1795714850-12d0).
 - Run Dec 7 2026, 8:41 AM Central: HelpRequests, BoardChat feedback and Outbox tellKevin since Dec 4: none from Sheldra, SBS, HFD or their pages. Desk comments: none.
 
