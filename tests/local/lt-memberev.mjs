@@ -1,0 +1,37 @@
+// LT-004 piece 1 (Le Triomphe queue, Dec 7 2026): Member-Guest & Member-Member screen on /le-triomphe-club: the club's published facts,
+// the rest 'to confirm', and for admins one button per 2027 draft event (mg-2027, mm-2027) to open it in My Event Center.
+// usage: node tests/local/codec2.mjs dec src/public/clientApp.js APP_HTML /tmp/client.html && node tests/local/lt-memberev.mjs /tmp/client.html
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
+import { LT_CLUB, LT_TYPES, mergeLtCalendar } from '../../src/backend/leTriompheData.js';
+import { openClient } from './client-harness.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url));
+let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
+const html = process.argv[2]; if (!html) throw new Error('usage: lt-memberev.mjs <client.html>');
+const mk = (admin) => ({ ok: true, kind: 'letriomphe', org: { _id: 'le-triomphe', title: 'Le Triomphe Golf & Country Club' }, viewer: { loggedIn: true, admin, name: 'Sample Member' }, events: [],
+  calendar: mergeLtCalendar([]), club: LT_CLUB, types: LT_TYPES, results: [{ _id: 'x1', year: 2026, event: 'Cajun Four Ball', flight: 'Flight 2', place: 1, placeLabel: '1', title: 'Sample A / Sample B', round1: 70, round2: 71, total: 141 }], questions: [] });
+const f = path.join(os.tmpdir(), 'lt-mg-mocks.js');
+fs.writeFileSync(f, 'var CLIENT = { admin: ' + JSON.stringify(mk(true)) + ', player: ' + JSON.stringify(mk(false)) + ' };');
+for (const admin of [true, false]) for (const w of [390, 1280]) {
+  const { browser, page, errs } = await openClient(html, f, admin ? 'admin' : 'player', w);
+  await page.evaluate(() => { window.__sent = []; addEventListener('message', e => { if ((e.data || {}).type === 'bbs-manage') window.__sent.push(e.data.event); }); });
+  const tl = await page.$$eval('#main .tile', t => t.map(x => x.getAttribute('data-go')));
+  ok(tl.indexOf('memberev') === tl.indexOf('cajun') + 1, (admin ? 'admin ' : 'golfer ') + w + ': home tile Member-Guest & Member-Member after Cajun Four Ball');
+  await page.click('#main .tile[data-go="memberev"]');
+  await page.waitForTimeout(400);
+  const s = await page.evaluate(() => { const g = document.getElementById('ltMgFmt'), m = document.getElementById('ltMmFmt'), a = document.getElementById('ltMgAdm');
+    return { g: g ? g.textContent : '', m: m ? m.textContent : '', all: document.getElementById('main').textContent, adm: !!a, side: document.documentElement.scrollWidth > innerWidth + 1 }; });
+  const tag = (admin ? 'admin ' : 'golfer ') + w;
+  ok(/one Le Triomphe member and one guest/.test(s.g) && /2027 date to confirm/.test(s.g) && /To confirm with the golf shop/.test(s.g), tag + ': Member-Guest facts and to confirm');
+  ok(/Two Le Triomphe members/.test(s.m) && /To confirm with the golf shop/.test(s.m), tag + ': Member-Member facts and to confirm');
+  ok(!/\$\d/.test(s.all) && !/better ball|net of handicap|flighted by/i.test(s.all), tag + ': no prices, no unconfirmed format words');
+  ok(/On the club calendar/.test(s.all) && /Member-Guest/.test(s.all) && !/Fall Member-Member/.test(s.all), tag + ': calendar entries listed (not the Fall one)');
+  ok(s.adm === admin, tag + ': admin card ' + (admin ? 'shown' : 'hidden'));
+  if (admin) { await page.click('#ltMgAdm h3'); await page.waitForTimeout(200); for (const id of ['mg-2027', 'mm-2027']) await page.click('[data-mgmanage="' + id + '"]'); await page.waitForTimeout(200); ok((await page.evaluate(() => window.__sent)).join() === 'mg-2027,mm-2027', tag + ': each button asks the page to open its event in My Event Center'); }
+  ok(!s.side, tag + ': no sideways scroll');
+  ok(!errs.length, tag + ': no page errors ' + errs.join(' | '));
+  await browser.close();
+}
+const pc = fs.readFileSync(path.join(here, '../../src/pages/Le Triomphe.d9gk9.js'), 'utf8');
+ok(/m\.type === 'bbs-manage'[\s\S]*g~le-triomphe~/.test(pc), 'page code opens /dashboard?view=g~le-triomphe~<event>');
+const cal = mergeLtCalendar([]); ok(['mg-2026', 'mm-2026', 'mg-2027', 'mm-2027'].every(k => (cal.find(e => e.eventKey === k) || {}).page === 'memberev') && (cal.find(e => e.eventKey === 'fmm-2027') || {}).page === '', 'calendar: Member-Guest / Member-Member open the screen (Fall one not yet)');
+console.log(bad ? bad + ' FAILED' : 'PASS'); process.exit(bad ? 1 : 0);

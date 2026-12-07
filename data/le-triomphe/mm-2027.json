@@ -1,0 +1,25 @@
+{
+  "_source": "Facts of the 2027 Men's Member-Member Championship from the old Le Triomphe page (docs/le-triomphe-artifact/assets/events-engine.js, config mm-2027: its 'facts' line and team make-up only; its draft format lines are not confirmed), as on the live Events row mm-2027 made Dec 7 2026. No contact details, no GHIN numbers.",
+  "organizationId": "le-triomphe",
+  "eventId": "mm-2027",
+  "row": {
+    "_id": "mm-2027",
+    "title": "Men's Member-Member Championship",
+    "organizationId": "le-triomphe",
+    "season": 2027,
+    "status": "draft",
+    "courseName": "Le Triomphe Golf & Country Club",
+    "format": "Two-person teams, both Le Triomphe members (format to confirm)",
+    "description": "Two Le Triomphe members team up for the club's member-member title; the club posted its 2026 champions (club Facebook). 2027 date to confirm.\n\nTo confirm with the golf shop: dates; number of rounds and days; net or gross (or both), and the handicap allowance; who can play; entry fee per team; prizes per flight and for the overall title; tie rule (card-off or playoff); how the Fall Member-Member differs."
+  },
+  "toConfirm": [
+    "dates",
+    "number of rounds and days",
+    "net or gross (or both), and the handicap allowance",
+    "who can play",
+    "entry fee per team",
+    "prizes per flight and for the overall title",
+    "tie rule (card-off or playoff)",
+    "how the Fall Member-Member differs"
+  ]
+}
