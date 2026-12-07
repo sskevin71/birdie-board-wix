@@ -1,0 +1,129 @@
+<style id="bbs-prt-css">
+/* B116 piece 1 (run 0636 Dec 7 2026): printables for a charity event. Organizers, Who's signed up tab, a bar at the end:
+   'Cart signs' (a US Letter page per team: logo, event, team name, players, a starting hole line, a QR code to the live
+   board) and 'QR poster' (registration table: QR to the live board and to the event page). Print / Close; print shows only them. */
+#prt-card>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+#prt-card>summary::-webkit-details-marker{display:none}
+#prt-card>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:3px solid #C9A86A;border-bottom:3px solid #C9A86A;transform:rotate(45deg)}
+#prt-card[open]>summary::after{transform:rotate(-135deg)}
+#prt-card .prt-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#prt-rep{position:fixed;inset:0;z-index:2147483000;background:#fff;overflow:auto;padding:10px;color:#0B1F33;font-family:inherit}
+#prt-rep .prt-bar{display:flex;gap:8px;justify-content:flex-end;position:sticky;top:0;background:#fff;padding:4px 0 8px;z-index:1}
+#prt-rep section{max-width:7.5in;margin:0 auto 18px;border:1px solid #C9A86A;border-radius:12px;padding:18px;text-align:center;box-sizing:border-box}
+#prt-rep .prt-logo{max-height:1.1in;max-width:3in;display:block;margin:0 auto 8px}
+#prt-rep .prt-ev{font-size:18px;margin:0}#prt-rep .prt-sub{font-size:16px;margin:2px 0 10px;color:#33413a}
+#prt-rep h2{font-size:40px;margin:6px 0 10px;line-height:1.1}
+#prt-rep .prt-pl{font-size:24px;line-height:1.4;margin:0 0 10px}
+#prt-rep .prt-hole{font-size:24px;margin:10px 0 14px}
+#prt-rep .prt-qr svg{width:2.2in;height:2.2in;display:block;margin:0 auto}
+#prt-rep .prt-qr.big svg{width:3.6in;height:3.6in}
+#prt-rep .prt-qr p{font-size:18px;margin:6px 0 0;font-weight:700}#prt-rep .prt-u{font-size:13px;word-break:break-all;color:#33413a;font-weight:400}
+#prt-rep .prt-two{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#prt-rep .prt-foot{font-size:13px;color:#555;margin-top:12px}
+@media print{@page{size:letter;margin:0.5in}body>*:not(#prt-rep){display:none!important}#prt-rep{position:static;overflow:visible;padding:0}#prt-rep .prt-bar{display:none}#prt-rep section{break-inside:avoid;page-break-after:always;border:0;max-width:none}}
+</style>
+<script id="bbs-prt">
+// B116 piece 1 (run 0636 Dec 7 2026): see the comment in bbs-prt-css. Teams have no starting hole on file, so the sign has a
+// line to write it on. QR codes are drawn in the page (encoder copied from My Event Center's bbs-qr); nothing is sent anywhere.
+(function () {
+/* ---- QR drawing: byte mode, versions 1-10, error correction M (L when the link is long) ---- */
+var TB={M:[0,[10,1,16,0],[16,1,28,0],[26,1,44,0],[18,2,32,0],[24,2,43,0],[16,4,27,0],[18,4,31,0],[22,2,38,2],[22,3,36,2],[26,4,43,1]],
+L:[0,[7,1,19,0],[10,1,34,0],[15,1,55,0],[20,1,80,0],[26,1,108,0],[18,2,68,0],[20,2,78,0],[24,2,97,0],[30,2,116,0],[18,2,68,2]]};
+var AL=[[],[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+function matrix(text){
+var B=[],i,j,s=unescape(encodeURIComponent(String(text)));for(i=0;i<s.length;i++)B.push(s.charCodeAt(i));
+var n=B.length,lv=null,ver=0,spec=null,dc=0,lvs=['M','L'],a,v;
+for(a=0;a<2&&!spec;a++)for(v=1;v<=10;v++){var sp=TB[lvs[a]][v],d=sp[1]*sp[2]+sp[3]*(sp[2]+1);if(4+(v>9?16:8)+8*n<=d*8){lv=lvs[a];ver=v;spec=sp;dc=d;break}}
+if(!spec)return null;
+var bits=[];function put(val,len){for(var k=len-1;k>=0;k--)bits.push((val>>>k)&1)}
+put(4,4);put(n,ver>9?16:8);for(i=0;i<n;i++)put(B[i],8);
+for(i=0;i<4&&bits.length<dc*8;i++)bits.push(0);while(bits.length%8)bits.push(0);
+var cw=[];for(i=0;i<bits.length;i+=8){var b=0;for(j=0;j<8;j++)b=(b<<1)|bits[i+j];cw.push(b)}
+for(i=0;cw.length<dc;i++)cw.push(i%2?17:236);
+var EXP=[],LOG=[],x=1;for(i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=285}for(i=255;i<512;i++)EXP[i]=EXP[i-255];
+function mul(p,q){return p&&q?EXP[LOG[p]+LOG[q]]:0}
+var ec=spec[0],gen=[1];for(i=0;i<ec;i++){var g2=[];for(j=0;j<=gen.length;j++)g2[j]=(j<gen.length?gen[j]:0)^(j>0?mul(gen[j-1],EXP[i]):0);gen=g2}
+function rs(dat){var rem=[],k,q;for(k=0;k<ec;k++)rem.push(0);for(k=0;k<dat.length;k++){var f=dat[k]^rem[0];rem.shift();rem.push(0);for(q=0;q<ec;q++)rem[q]^=mul(gen[q+1],f)}return rem}
+var blocks=[],p=0;for(i=0;i<spec[1]+spec[3];i++){var len=spec[2]+(i>=spec[1]?1:0),dat=cw.slice(p,p+len);p+=len;blocks.push({d:dat,e:rs(dat)})}
+var out=[];for(i=0;i<=spec[2];i++)for(j=0;j<blocks.length;j++)if(i<blocks[j].d.length)out.push(blocks[j].d[i]);
+for(i=0;i<ec;i++)for(j=0;j<blocks.length;j++)out.push(blocks[j].e[i]);
+var N=17+4*ver,M=[],F=[],r,c;for(r=0;r<N;r++){M.push([]);F.push([]);for(c=0;c<N;c++){M[r].push(0);F[r].push(0)}}
+function set(rr,cc,on){M[rr][cc]=on?1:0;F[rr][cc]=1}
+function finder(r0,c0){for(var fr=-1;fr<=7;fr++)for(var fc=-1;fc<=7;fc++){var rr=r0+fr,cc=c0+fc;if(rr<0||cc<0||rr>=N||cc>=N)continue;set(rr,cc,fr>=0&&fr<=6&&fc>=0&&fc<=6&&(fr===0||fr===6||fc===0||fc===6||(fr>=2&&fr<=4&&fc>=2&&fc<=4)))}}
+finder(0,0);finder(0,N-7);finder(N-7,0);
+AL[ver].forEach(function(ar){AL[ver].forEach(function(ac){if(F[ar][ac])return;for(var dr=-2;dr<=2;dr++)for(var dk=-2;dk<=2;dk++)set(ar+dr,ac+dk,Math.max(Math.abs(dr),Math.abs(dk))!==1)})});
+for(i=8;i<N-8;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+set(N-8,8,1);
+for(i=0;i<9;i++){F[8][i]=1;F[i][8]=1}for(i=0;i<8;i++){F[8][N-1-i]=1;F[N-1-i][8]=1}
+if(ver>=7){var vr=ver;for(i=0;i<12;i++)vr=(vr<<1)^((vr>>>11)*0x1F25);var vb=(ver<<12)|vr;for(i=0;i<18;i++){var va=N-11+i%3,vc=Math.floor(i/3),vbit=(vb>>>i)&1;set(va,vc,vbit);set(vc,va,vbit)}}
+var k=0,up=true;for(var right=N-1;right>=1;right-=2){if(right===6)right=5;for(var vert=0;vert<N;vert++)for(j=0;j<2;j++){c=right-j;r=up?N-1-vert:vert;if(!F[r][c]){M[r][c]=k<out.length*8?(out[k>>>3]>>>(7-(k&7)))&1:0;k++}}up=!up}
+function mk(m,rr,cc){switch(m){case 0:return (rr+cc)%2===0;case 1:return rr%2===0;case 2:return cc%3===0;case 3:return (rr+cc)%3===0;case 4:return (Math.floor(rr/2)+Math.floor(cc/3))%2===0;case 5:return (rr*cc)%2+(rr*cc)%3===0;case 6:return ((rr*cc)%2+(rr*cc)%3)%2===0;default:return ((rr+cc)%2+(rr*cc)%3)%2===0}}
+function build(m){var G=[],rr,cc,q;for(rr=0;rr<N;rr++){G.push([]);for(cc=0;cc<N;cc++)G[rr].push(F[rr][cc]?M[rr][cc]:(M[rr][cc]^(mk(m,rr,cc)?1:0)))}
+var dat=((lv==='L'?1:0)<<3)|m,rem=dat;for(q=0;q<10;q++)rem=(rem<<1)^((rem>>>9)*0x537);var fb=((dat<<10)|rem)^0x5412;function bit(q2){return (fb>>>q2)&1}
+for(q=0;q<=5;q++)G[q][8]=bit(q);G[7][8]=bit(6);G[8][8]=bit(7);G[8][7]=bit(8);for(q=9;q<15;q++)G[8][14-q]=bit(q);
+for(q=0;q<8;q++)G[8][N-1-q]=bit(q);for(q=8;q<15;q++)G[N-15+q][8]=bit(q);G[N-8][8]=1;return G}
+function score(G){var pen=0,rr,cc,run,dark=0,o;
+for(o=0;o<2;o++)for(rr=0;rr<N;rr++){run=1;var hist='';for(cc=0;cc<N;cc++){var cur=o?G[cc][rr]:G[rr][cc];hist+=cur;if(cc>0){var prev=o?G[cc-1][rr]:G[rr][cc-1];if(cur===prev){run++;if(run===5)pen+=3;else if(run>5)pen++}else run=1}}
+var at=-1;while((at=hist.indexOf('1011101',at+1))>=0){var bef=hist.slice(Math.max(0,at-4),at),aft=hist.slice(at+7,at+11);if((bef.length===4&&bef==='0000')||(aft.length===4&&aft==='0000'))pen+=40}}
+for(rr=0;rr<N-1;rr++)for(cc=0;cc<N-1;cc++){var t=G[rr][cc];if(t===G[rr][cc+1]&&t===G[rr+1][cc]&&t===G[rr+1][cc+1])pen+=3}
+for(rr=0;rr<N;rr++)for(cc=0;cc<N;cc++)dark+=G[rr][cc];
+pen+=(Math.ceil(Math.abs(dark*20-N*N*10)/(N*N))-1)*10;return pen}
+var best=null,bs=0;for(i=0;i<8;i++){var g=build(i),sc=score(g);if(!best||sc<bs){best=g;bs=sc}}
+return best}
+function svg(text){var G=matrix(text);if(!G)return '';var N=G.length,d='',r,c,st;
+for(r=0;r<N;r++)for(c=0;c<N;c++){if(!G[r][c])continue;st=c;while(c+1<N&&G[r][c+1])c++;d+='M'+(st+4)+' '+(r+4)+'h'+(c-st+1)+'v1h-'+(c-st+1)+'z'}
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(N+8)+' '+(N+8)+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
+window.__bbsQRsvg=window.__bbsQRsvg||svg;
+
+  var SITE = 'https://www.birdieboardsolutions.com', Q = window.__BBS_Q || {}, admin = null, d = null;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  addEventListener('message', function (e) {
+    var m = e.data || {}, x = m.data;
+    if (m.type !== 'result' || !m.ok || !x || !x.event || !x.charity || typeof x.admin !== 'boolean') return;
+    admin = x.admin; d = x; setTimeout(draw, 30);
+  });
+  function boardUrl() { return SITE + '/scorecards?event=' + encodeURIComponent(String(d.event.id || '')); }
+  function pageUrl() { var p = String(Q.page || ''); return /^\/[A-Za-z0-9_\-\/]{1,80}$/.test(p) ? SITE + p + (p === '/hfd-golf-classic' ? '' : '?event=' + encodeURIComponent(String(d.event.id || ''))) : ''; }
+  function qr(u, label, big) { var s = window.__bbsQRsvg ? window.__bbsQRsvg(u) : ''; return s ? '<div class="prt-qr' + (big ? ' big' : '') + '">' + s + '<p>' + esc(label) + '</p><div class="prt-u">' + esc(u.replace(/^https:\/\//, '')) + '</div></div>' : ''; }
+  function head() {
+    var ev = d.event || {}, im = document.querySelector('#bbsCB img'), logo = im && !document.getElementById('bbsCB').hidden ? im.getAttribute('src') : '';
+    return (logo ? '<img class="prt-logo" alt="" src="' + esc(logo) + '">' : '') + '<p class="prt-ev"><b>' + esc(ev.title) + '</b></p><p class="prt-sub">' + esc([ev.dateText, ev.startTime, ev.courseName].filter(Boolean).join(' · ')) + '</p>';
+  }
+  function teams() { return ((d.charity && d.charity.teams) || []).filter(function (t) { return t && String(t.name || '').trim(); }); }
+  function show(kind) {
+    var old = document.getElementById('prt-rep'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'prt-rep'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', kind === 'cart' ? 'Cart signs' : 'QR poster');
+    var h = '<div class="prt-bar"><button type="button" class="ch-btn" id="prt-print">🖨 Print</button><button type="button" class="ch-btn alt" id="prt-close">Close</button></div>', top = head(), code = qr(boardUrl(), 'Scan for your scorecard and the live leaderboard');
+    if (kind === 'cart') {
+      var ts = teams(); if (!ts.length) h += '<section><p>No teams signed up yet.</p></section>';
+      ts.forEach(function (t) {
+        var ps = (t.players || []).map(function (p) { return String((p && p.name) || p || '').trim(); }).filter(Boolean);
+        if (!ps.length && t.captain) ps = [String(t.captain)];
+        h += '<section class="prt-cart">' + top + '<h2>' + esc(t.name) + '</h2>' + (ps.length ? '<p class="prt-pl">' + ps.map(esc).join('<br>') + '</p>' : '') + '<p class="prt-hole">Starting hole: ________</p>' + code + '<p class="prt-foot">Powered by Birdie Board Solutions</p></section>';
+      });
+    } else {
+      var pu = pageUrl();
+      h += '<section class="prt-poster">' + top + '<h2>Welcome, golfers!</h2><div class="prt-two">' + qr(boardUrl(), 'Scorecards and the live leaderboard', true) + (pu ? qr(pu, 'Event page: sponsors and details') : '') + '</div><p class="prt-foot">Powered by Birdie Board Solutions</p></section>';
+    }
+    w.innerHTML = h; document.body.appendChild(w);
+    w.querySelector('#prt-print').onclick = function () { window.print(); };
+    w.querySelector('#prt-close').onclick = function () { w.remove(); };
+  }
+  function draw() {
+    var main = document.querySelector('.ch-main'), tab = document.querySelector('[role=tab][aria-selected=true]');
+    if (!admin || !main || !tab || !/signed up\s*$/.test(tab.textContent || '')) return;
+    var c = document.getElementById('prt-card');
+    if (c && c.parentNode === main && c === main.lastElementChild) return;
+    var open = c ? c.open : false; if (c) c.remove();
+    c = document.createElement('details'); c.className = 'ch-card'; c.id = 'prt-card'; c.open = open;
+    c.innerHTML = '<summary>🖨 Printables</summary><p class="mut">US Letter. The QR code opens the event&#39;s scorecards and live leaderboard.</p><div class="prt-btns"><button type="button" class="ch-btn" id="prt-cart">🖨 Cart signs (' + teams().length + ')</button><button type="button" class="ch-btn alt" id="prt-poster">🖨 QR poster</button></div>';
+    main.appendChild(c);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#prt-cart,#prt-poster'); if (!b || !d) return;
+    show(b.id === 'prt-cart' ? 'cart' : 'poster');
+  });
+  var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(draw, 60); });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
