@@ -5,7 +5,7 @@
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import * as XLSX from 'xlsx';
-import { parseWorkbook } from 'backend/workbookImport';
+import { parseWorkbook, parseEventWorkbook, eventIdForFile } from 'backend/workbookImport';
 import { poyStandings } from 'backend/results';
 import { competitionHandicap, roundAdjustedGross } from 'backend/handicaps';
 import { scoreForHandicap, birdieManiaCounts } from 'backend/birdieMania';
@@ -73,6 +73,59 @@ async function runImport(url, opts) {
   }
   return { dryRun: !!opts.dryRun, seconds: Math.round((Date.now() - started) / 100) / 10, counts, saved, notes: out.report.notes, differences: out.report.differences.length, nameReview: out.report.nameReview.length };
 }
+
+/* ---------- one event's own results workbook (Kevin, Dec 7 2026: exact accuracy) ---------- */
+const allRows = async (q) => { let r = await q.limit(1000).find(SA), items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
+
+async function runEventImport(urlOrName, opts) {
+  opts = opts || {};
+  const wb = await load(urlOrName);
+  const fileName = opts.fileName || String(urlOrName).split('/').pop();
+  const eventId = opts.eventId || eventIdForFile(fileName);
+  if (!eventId) throw new Error(`Which event is "${fileName}"? Pass the event id.`);
+  const [members, aliases] = await Promise.all([
+    allRows(wixData.query('Members').eq('organizationId', 'sterling-mga')),
+    allRows(wixData.query('NameAliases').eq('organizationId', 'sterling-mga')),
+  ]);
+  // newer workbooks (newest first) are read only for this event's adjusted gross copies
+  const agsBooks = [];
+  for (const n of opts.agsFrom || []) agsBooks.push({ fileName: String(n).split('/').pop(), wb: await load(n) });
+  const out = parseEventWorkbook(XLSX, wb, { eventId, fileName, members, aliases, agsBooks });
+  const r = out.report;
+  const summary = { eventId, fileName, rows: out.rows.length, sidePrizes: out.sidePrizes.length, matchedBy: r.matchedBy,
+    unmatched: r.unmatched, notImported: r.notImported, contradictions: r.contradictions, notes: r.notes, saved: null };
+  if (opts.dryRun) return summary;
+  const ev = await wixData.get('Events', eventId, SA);
+  if (!ev) throw new Error(`No event ${eventId} on the site`);
+  const byId = new Map(members.map(m => [m._id, m]));
+  const saved = {};
+  for (const coll of ['Entries', 'Scores', 'Results', 'SidePrizes']) {
+    let rows = out.collections[coll];
+    if (coll === 'Results') rows = rows.map(x => Object.assign(x, { eventName: ev.title, eventDate: ev.startDate, season: ev.season, isGuest: false, override: true },
+      byId.get(x.memberId) ? { playerName: `${byId.get(x.memberId).lastName}, ${byId.get(x.memberId).firstName}` } : {}));
+    // merge onto what is stored: a value the workbook does not give is left as it is, never blanked
+    const merged = [];
+    for (const x of rows) { const old = await wixData.get(coll, x._id, SA); merged.push(Object.assign(old || {}, x)); }
+    let inserted = 0, updated = 0, errors = [];
+    for (let i = 0; i < merged.length; i += 500) {
+      const res = await wixData.bulkSave(coll, merged.slice(i, i + 500), SA);
+      inserted += res.inserted; updated += res.updated; errors = errors.concat((res.errors || []).slice(0, 3).map(e => String(e.message || e)));
+    }
+    saved[coll] = { inserted, updated, errors: errors.length, sampleErrors: errors.slice(0, 3) };
+  }
+  await wixData.save('Imports', { _id: 'import-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-'), organizationId: 'sterling-mga', title: fileName, date: new Date(),
+    differences: r.unmatched.map(u => ({ kind: 'unmatched name', member: u.name, source: u.where, note: u.reason }))
+      .concat(r.notImported.map(u => ({ kind: 'not imported', member: u.name, source: u.where, note: u.reason })))
+      .concat(r.contradictions.map(u => ({ kind: 'contradiction', member: u.name || '', source: u.where, note: u.issue }))),
+    status: 'complete', report: { eventId, notes: r.notes, matchedBy: r.matchedBy, saved } }, SA);
+  return Object.assign(summary, { saved });
+}
+
+/** Preview one event's results workbook: what would be imported, and every unmatched name / contradiction. Saves nothing. */
+export const previewEventWorkbook = webMethod(Permissions.Admin, async (urlOrName, eventId, agsFrom) => JSON.stringify(await runEventImport(urlOrName, { eventId, agsFrom, dryRun: true })));
+
+/** Import one event's results workbook (newest revision). Unmatched names and contradictions are reported, not imported. */
+export const importEventWorkbook = webMethod(Permissions.Admin, async (urlOrName, eventId, agsFrom) => JSON.stringify(await runEventImport(urlOrName, { eventId, agsFrom })));
 
 /** Row counts per collection (check an import). */
 export const importStatus = webMethod(Permissions.Admin, async () => {
