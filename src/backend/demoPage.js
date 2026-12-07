@@ -133,8 +133,8 @@ function page(o) {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + o.title + '</title><meta name="description" content="' + demoEsc(o.desc) + '"><meta name="robots" content="' + o.robots + '">' +
     '<link rel="canonical" href="' + o.canon + '"><meta property="og:title" content="' + demoEsc(o.title) + '"><meta property="og:description" content="' + demoEsc(o.desc) + '">' +
-    (o.ext ? '<link rel="stylesheet" href="/_functions/demoCss">' : '<style>' + CSS + '</style>') + '</head><body' + (o.tv ? ' class="tv"' : '') + (o.fp ? ' data-fp="' + o.fp + '"' : '') + '>' + o.body +
-    (o.ext ? '<script src="/_functions/demoJs' + (o.tv ? '?view=tv' : '') + '" defer></script>' : '<script>' + o.js + '</script>') + '</body></html>';
+    (o.ext ? '<link rel="stylesheet" href="/_functions/demoCss' + (o.keep ? '?' + o.keep : '') + '">' : '<style>' + CSS + '</style>') + '</head><body' + (o.tv ? ' class="tv"' : '') + (o.fp ? ' data-fp="' + o.fp + '"' : '') + '>' + o.body +
+    (o.ext ? '<script src="/_functions/demoJs' + ((o.tv || o.keep) ? '?' + [o.tv ? 'view=tv' : '', o.keep || ''].filter(Boolean).join('&amp;') : '') + '" defer></script>' : '<script>' + o.js + '</script>') + '</body></html>';
 }
 
 export function demoHtml(opts) {
@@ -156,7 +156,7 @@ export function demoHtml(opts) {
     const js = '' + shared + '\nvar mode="gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode,1)}' +
       'setInterval(tick,10000);setInterval(function(){mode=mode==="gross"?"net":"gross";tick()},20000);';
     if (opts.jsOnly) return js;
-    return page({ ext: opts.ext, js, title: 'Clubhouse TV demo | Birdie Board Solutions', desc: 'Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).', robots: 'noindex,follow', canon: url, tv: 1, body });
+    return page({ ext: opts.ext, keep: opts.keep, js, title: 'Clubhouse TV demo | Birdie Board Solutions', desc: 'Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).', robots: 'noindex,follow', canon: url, tv: 1, body });
   }
   const body = '<header class="top"><div class="wrap"><a class="brand" href="' + origin + '/">BIRDIE BOARD SOLUTIONS</a><h1>Live demo: Demo Charity Scramble</h1>' +
     '<span class="tag">Demo · made-up teams, always in play</span><p class="sub">What golfers, organizers and the clubhouse see during an event. A new round every 30 minutes.</p></div></header>' +
@@ -187,7 +187,7 @@ export function demoHtml(opts) {
     'document.getElementById("hp").onclick=function(){H=(H+17)%18;drawTs()};document.getElementById("hx").onclick=function(){H=(H+1)%18;drawTs()};' +
     'document.getElementById("tsBtn").onclick=function(){var t=document.getElementById("ts"),on=!t.classList.contains("on");t.classList.toggle("on",on);this.setAttribute("aria-expanded",on);if(on){drawTs();t.scrollIntoView({block:"start",behavior:"smooth"})}};';
   if (opts.jsOnly) return js;
-  return page({ ext: opts.ext, js, fp, title: 'Live golf event demo: leaderboard, scoring and clubhouse TV | Birdie Board Solutions', desc: 'See a golf scramble run on Birdie Board Solutions: a live leaderboard by flight (gross and net), clubhouse TV view, QR code to follow, and a score card to try. Made-up teams.', robots: 'index,follow', canon: url, body });
+  return page({ ext: opts.ext, keep: opts.keep, js, fp, title: 'Live golf event demo: leaderboard, scoring and clubhouse TV | Birdie Board Solutions', desc: 'See a golf scramble run on Birdie Board Solutions: a live leaderboard by flight (gross and net), clubhouse TV view, QR code to follow, and a score card to try. Made-up teams.', robots: 'index,follow', canon: url, body });
 }
 
 // The page's style and script as their own files (/_functions/demoCss, /_functions/demoJs): Wix serves http-function

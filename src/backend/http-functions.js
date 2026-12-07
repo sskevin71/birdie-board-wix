@@ -288,15 +288,17 @@ export async function get_bbsDelivery() {
 // Dec 1 list B112 (run 2036 Dec 6 2026): always-on public demo event, https://www.birdieboardsolutions.com/_functions/demo
 // (?view=tv for the clubhouse TV board). Made-up teams; the board is worked out from the clock, nothing is stored.
 // Run 2236 Dec 6: Wix adds "Content-Security-Policy: default-src 'self'; script-src 'nonce-…'" to these responses, which
-// blocked the page's inline style and script (the live page showed as plain text). The style and script are now their
-// own same-site files below; the page's own policy header asks for them, and without the script the page still works
-// (Gross / Net and Flight are links the server answers).
+// blocked the page's inline style and script (the live page showed as plain text). The style is now its own same-site
+// file (default-src 'self' allows it). The script is its own file too, but Wix's script-src allows only its own nonce, so
+// on the live site it does not run (a header of our own is replaced by Wix's): the page works without it (Gross / Net
+// and Flight are links the server answers; Try scoring and Copy link are hidden).
 import { demoHtml, demoCss, demoJs } from 'backend/demoPage';
-const DEMO_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:";
+// Any other query values (a preview link's own) go on the style and script addresses too, so a preview loads its own files.
+const demoKeep = (q) => Object.keys(q).filter(k => !/^(view|mode|fp)$/.test(k) && /^[\w.-]{1,40}$/.test(k)).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(String(q[k]).slice(0, 200))).join('&amp;');
 export function get_demo(request) {
   const q = (request && request.query) || {};
-  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'Content-Security-Policy': DEMO_CSP },
-    body: demoHtml({ view: q.view === 'tv' ? 'tv' : '', mode: q.mode, fp: q.fp, ext: 1 }) });
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' },
+    body: demoHtml({ view: q.view === 'tv' ? 'tv' : '', mode: q.mode, fp: q.fp, ext: 1, keep: demoKeep(q) }) });
 }
 export function get_demoCss() {
   return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: demoCss() });
