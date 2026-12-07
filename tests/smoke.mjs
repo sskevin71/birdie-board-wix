@@ -98,6 +98,56 @@ const screenHeight = async (page) => {
   }
   return { h, app };
 };
+// Dec 1 list B121 (run 2236 Dec 6): phone and accessibility check of every page, reported, never failed.
+// At 390 px, in the page and in each app frame: text under 16 px, tap targets under 44 px (links inside a sentence
+// are left out, as WCAG allows), buttons / links / boxes with no name a screen reader can read, and text whose
+// colour against its background is under WCAG AA (4.5:1, or 3:1 for large text). Lines "a11y <page> <part> …".
+const a11yRows = [];
+const A11Y_PROBE = () => {
+  const vis = (e) => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0 && !(cs.position === 'absolute' && cs.clip === 'rect(0px, 0px, 0px, 0px)') && !(r.width <= 1 && r.height <= 1); };
+  const say = (e) => (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || e.getAttribute('placeholder') || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 30);
+  const out = { small: [], taps: [], names: [], contrast: [] };
+  const own = (e) => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1);
+  const rgb = (c) => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+  const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const bgOf = (e) => { let base = { r: 255, g: 255, b: 255 }; const layers = []; for (let x = e; x; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.backgroundImage && cs.backgroundImage !== 'none') return null; const c = rgb(cs.backgroundColor); if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; } } let col = base; for (const c of layers.reverse()) col = { r: c.r * c.a + col.r * (1 - c.a), g: c.g * c.a + col.g * (1 - c.a), b: c.b * c.a + col.b * (1 - c.a) }; return col; };
+  for (const e of document.body ? document.body.querySelectorAll('*') : []) {
+    if (/^(SCRIPT|STYLE|NOSCRIPT|SVG|PATH|OPTION|BR)$/i.test(e.tagName)) continue;
+    if (!own(e) || !vis(e)) continue;
+    const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize);
+    if (fs < 15.5) out.small.push(fs + 'px "' + say(e) + '"');
+    const fg = rgb(cs.color), bg = bgOf(e);
+    if (fg && bg && fg.a > 0.5) { const a = lum(fg), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), large = fs >= 24 || (fs >= 18.6 && +cs.fontWeight >= 700); if (ratio < (large ? 3 : 4.5)) out.contrast.push(ratio.toFixed(1) + ':1 "' + say(e) + '"'); }
+  }
+  for (const e of document.body ? document.body.querySelectorAll('button,a[href],[role=button],input:not([type=hidden]),select,textarea,summary') : []) {
+    if (!vis(e)) continue;
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    const inSentence = e.tagName === 'A' && cs.display === 'inline' && e.parentElement && own(e.parentElement);
+    if (!inSentence && !/^(checkbox|radio)$/.test(e.type || '') && (r.height < 43.5 || r.width < 24)) out.taps.push(Math.round(r.width) + 'x' + Math.round(r.height) + ' "' + say(e) + '"');
+    let name = (e.getAttribute('aria-label') || '').trim() || (e.getAttribute('title') || '').trim();
+    if (!name && e.getAttribute('aria-labelledby')) name = e.getAttribute('aria-labelledby').split(' ').map(i => (document.getElementById(i) || {}).textContent || '').join(' ').trim();
+    if (!name && /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)) { if (e.id) { const l = document.querySelector('label[for="' + CSS.escape(e.id) + '"]'); if (l) name = l.textContent.trim(); } if (!name && e.closest('label')) name = e.closest('label').textContent.trim(); if (!name && /^(button|submit|reset)$/.test(e.type)) name = e.value; }
+    else if (!name) name = (e.innerText || e.textContent || '').trim() || [...e.querySelectorAll('img[alt]')].map(i => i.alt).join(' ').trim() || ((e.querySelector('svg title') || {}).textContent || '').trim();
+    if (!name) out.names.push(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''));
+  }
+  return out;
+};
+const a11yCheck = async (page, path, width) => {
+  const parts = [];
+  for (const f of page.frames()) {
+    let r = null; try { r = await f.evaluate(A11Y_PROBE); } catch {}
+    if (!r || (f !== page.mainFrame() && !(r.small.length + r.taps.length + r.names.length + r.contrast.length) && !(await f.evaluate(() => (document.body ? document.body.innerText.trim().length : 0)).catch(() => 0)))) continue;
+    const part = f === page.mainFrame() ? 'page' : 'app';
+    if (part === 'app' && !(await f.evaluate(() => innerWidth > 100 && innerHeight > 100).catch(() => false))) continue;
+    parts.push([part, r]);
+  }
+  for (const [part, r] of parts) {
+    const n = (a) => a.length, ex = (a) => a.length ? ' (' + [...new Set(a)].slice(0, 4).join('; ') + ')' : '';
+    const msg = `small text ${n(r.small)}${ex(r.small)} · small taps ${n(r.taps)}${ex(r.taps)} · no name ${n(r.names)}${ex(r.names)} · low contrast ${n(r.contrast)}${ex(r.contrast)}`;
+    console.log(`a11y ${path} ${width} ${part}: ${msg.slice(0, 700)}`);
+    a11yRows.push(`| ${path} | ${part} | ${n(r.small)} | ${n(r.taps)} | ${n(r.names)} | ${n(r.contrast)} |`);
+  }
+};
 let longScreens = 0;
 const heightRows = [];
 const measure = async (page, path, width, name) => {
@@ -233,6 +283,7 @@ for (const [path, markers, noApp] of PAGES) {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       await measure(page, path, width, path);
+      if (width < 500 && !LONG_ALLOWED.includes(path)) await a11yCheck(page, path, width);
       if (path === '/_functions/demo') {
         // B112 demo: GitHub's browser measured it taller than a local browser (1416 px vs about 1100 at 390). List what
         // takes the room (each part of the page and its height) and the fonts in use, so the next change aims at the right part.
@@ -706,7 +757,9 @@ await browser.close();
 const report = [`# Site check — ${new Date().toISOString()}`, '', `Base: ${origin}${query ? ' (preview ' + query + ')' : ''}`, '',
   '| Page | Width | Result | Note |', '|---|---|---|---|', ...rows, '', failed ? `**${failed} failed**` : '**All passed**', '',
   `## Screen heights (compact-screen rule: over ${LONG} screens is a long screen) — ${longScreens} long`, '',
-  '| Screen | Width | Screens | Height px | App content px | Embed px | Result |', '|---|---|---|---|---|---|---|', ...heightRows].join('\n');
+  '| Screen | Width | Screens | Height px | App content px | Embed px | Result |', '|---|---|---|---|---|---|---|', ...heightRows, '',
+  '## Phone and accessibility (B121, 390 px; reported, never failed)', '', 'Small text = under 16 px; small taps = under 44 px tall (links inside a sentence left out); no name = nothing a screen reader can read; low contrast = under WCAG AA.', '',
+  '| Page | Part | Small text | Small taps | No name | Low contrast |', '|---|---|---|---|---|---|', ...a11yRows].join('\n');
 console.log(`long screens: ${longScreens} of ${heightRows.length} measured`);
 fs.writeFileSync('smoke-report.md', report);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');

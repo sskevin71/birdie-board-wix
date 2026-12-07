@@ -41,13 +41,13 @@ for (const [w, hgt, view] of [[390, 844, ''], [1280, 800, ''], [1920, 1080, 'tv'
   const p = await b.newPage({ viewport: { width: w, height: hgt } }); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.setContent(demoHtml({ now: Date.now(), view })); await p.waitForTimeout(500);
   const r = await p.evaluate(() => ({ side: document.documentElement.scrollWidth - innerWidth, fl: document.querySelectorAll('.fl').length, rows: document.querySelectorAll('.fl tbody tr').length,
-    small: [...document.querySelectorAll('body *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.tagName + ':' + e.textContent.trim().slice(0, 20)),
+    small: [...document.querySelectorAll('body *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(e).fontSize) < 15.5).map(e => e.tagName + ':' + e.textContent.trim().slice(0, 20)),
     taps: [...document.querySelectorAll('button,a.btn')].filter(e => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim().slice(0, 20)) }));
   const tag = w + (view ? ' tv' : '');
   ok(r.side <= 1, tag + ' no sideways scroll (' + r.side + ')');
   ok(r.fl === 3 && r.rows === 18, tag + ' three flights, 18 teams');
   ok(!r.taps.length, tag + ' tap targets 44 px+ ' + r.taps.join(','));
-  ok(!r.small.length || view, tag + ' no text under 13 px ' + r.small.slice(0, 3).join(','));
+  ok(!r.small.length || view, tag + ' no text under 16 px (B121) ' + r.small.slice(0, 3).join(','));
   if (!view) {
     const vis = () => p.evaluate(() => [...document.querySelectorAll('.fl')].filter(f => f.offsetHeight > 0).map(f => f.querySelector('h3').textContent.slice(0, 8)));
     ok(JSON.stringify(await vis()) === (w < 800 ? '["Flight A"]' : '["Flight A","Flight B","Flight C"]'), tag + ' flights shown ' + JSON.stringify(await vis()));
