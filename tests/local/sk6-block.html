@@ -1,0 +1,50 @@
+<style id="bbs-sk6-css">
+/* B128 (Dec 6 2026, run 1836): /board Skins check (go('skinsReview')) on a phone (560 px and narrower).
+   (1) A flight card's heading ('Flight 1 — Pot $40.00 · 4 in skins · 12 skins at $3.33 each') is one line, cut with '…';
+       tap it (or Enter) to read it all.
+   (2) Payouts table rows 5 px top and bottom (were 6 + 8 px sides and taller rows); words stay 16 px.
+   (3) 'Send skin results': the card's bold title is read out only when the button under it says the same words.
+   (4) Flight chips 16 px words (were 18) and one line each (6 px side padding, no wrap) when they fit; bbs-cut1 still wraps one that does not.
+   On a computer nothing changes. */
+@media screen and (max-width:560px){
+ #app .skwrap .skmain>.card>b:first-child[data-sk6]{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+ #app .skwrap .skmain>.card>b:first-child[data-sk6]>span.muted{display:inline}
+ #app .skwrap .skmain>.card>b:first-child[data-sk6="o"]{white-space:normal}
+ #app .skwrap .skt th,#app .skwrap .skt td{padding:5px 6px;line-height:1.25}
+ #app #skSend>b[data-sk6]{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ #app>.skchips>button{font-size:16px}
+ #app>.skchips>button:not([data-cut1]){padding-left:6px;padding-right:6px;white-space:nowrap}
+}
+@media print{#app .skwrap .skmain>.card>b:first-child[data-sk6]{white-space:normal}}
+</style>
+<script id="bbs-sk6">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1836). Skins check only (#app has .skchips):
+   (1) in each flight card whose first child is a bold heading followed by a grey span (the pot line), moves that span
+   into the heading so the two are one line (data-sk6, tap or Enter opens / shuts it); (3) marks the Send card's title
+   data-sk6 when a button in the card has the same words. Phone look only (CSS above); adds only. */
+if (window.__bbsSk6) return; window.__bbsSk6 = 1;
+var busy = false;
+var words = function(e){ return (e && e.textContent || '').replace(/[^A-Za-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); };
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a || !a.querySelector(':scope > .skchips')) return;
+  [].forEach.call(a.querySelectorAll('.skwrap .skmain > .card'), function(c){
+    var b = c.firstElementChild; if (!b || b.tagName !== 'B' || b.hasAttribute('data-sk6') || c.id === 'skSend') return;
+    var sp = b.nextElementSibling; if (!sp || sp.tagName !== 'SPAN' || !sp.classList.contains('muted')) return;
+    var gap = b.nextSibling; b.appendChild(document.createTextNode(' ')); b.appendChild(sp);
+    if (gap && gap.nodeType === 3 && !gap.nodeValue.trim()) gap.parentNode.removeChild(gap);
+    b.setAttribute('data-sk6', '1'); b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.title = (b.textContent || '').trim();
+    var t = function(){ b.setAttribute('data-sk6', b.getAttribute('data-sk6') === 'o' ? '1' : 'o'); };
+    b.addEventListener('click', t); b.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+  });
+  var s = document.getElementById('skSend');
+  if (s) { var h = s.querySelector(':scope > b'), same = h && [].some.call(s.querySelectorAll('button'), function(x){ return words(x) === words(h); });
+    if (h) { if (same && !h.hasAttribute('data-sk6')) h.setAttribute('data-sk6', 'same'); else if (!same && h.hasAttribute('data-sk6')) h.removeAttribute('data-sk6'); } }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 40); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  soon(); }
+watch();
+})();
+</script>

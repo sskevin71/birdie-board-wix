@@ -24,7 +24,8 @@ for (const w of [360, 390, 1280]) {
     const dn = await page.$('#bb_dlg_no'); if (dn) await dn.click().catch(() => 0);
   }
   ok(!cut.length, w + ' no button has its words cut off ' + cut.join(' | '));
-  if (w < 560) ok(marked.some(m => /Download CSV/.test(m)) && marked.some(m => /Suggest flights/.test(m)), w + ' Download CSV and Suggest flights wrap (' + marked.length + ' screens with a wrapped button)');
+  // Since bbs-fd4 (run 1636) Download CSV sits beside 'Show all' and fits, so only Suggest flights is sure to need wrapping.
+  if (w < 560) ok(marked.some(m => /Suggest flights/.test(m)), w + ' Suggest flights wraps (' + marked.length + ' screens with a wrapped button)');
   else ok(!marked.length, w + ' nothing needs wrapping on a desktop ' + marked.join(' | '));
   await page.evaluate(() => go('flights')); await page.waitForTimeout(1500);
   const before = await page.evaluate(() => document.getElementById('app').innerText.length);
