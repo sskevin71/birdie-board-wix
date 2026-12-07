@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 const NOAPP = true;
+const NOAPP_PATHS = [];
 const PAGES = [
   // path, text the page's app must show when signed out (any one of them); [] = any real app content.
   // A third value NOAPP marks pages with no app embed (native text only): checked for HTTP, errors and sideways scroll.
@@ -42,6 +43,7 @@ const PAGES = [
   ['/privacy', [], NOAPP],
   ['/terms', [], NOAPP],
 ];
+PAGES.forEach(p => { if (p[2] === NOAPP) NOAPP_PATHS.push(p[0]); });
 // Feature blocks an app must carry (script ids inside the embed). These features show only to signed-in people
 // (the owner, board members), so the check cannot see their screens; it proves the live page serves the app
 // from this repo with the feature in it, not an older copy.
@@ -248,6 +250,27 @@ for (const [path, markers, noApp] of PAGES) {
           const h2s = [...raw.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map(m => m[1].replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
           console.log(`note / ${width} B106b server H2s (${h2s.length}): ` + h2s.slice(0, 20).map(t => '"' + t.slice(0, 40) + '"').join(', '));
         } catch (e) { console.log('note / home text check failed', String(e).slice(0, 120)); }
+      }
+      if (width > 1000 && (path === '/' || NOAPP_PATHS.includes(path)) && !['/privacy', '/terms'].includes(path)) {
+        // Dec 1 list B108b truth check (reported, not failed): claims the site must not make as features, client names and prices,
+        // in the page's own text (shown or hidden) and in its embeds.
+        try {
+          const CLAIMS = /GHIN|USGA|App Store|Google Play|iPhone|Android|pay online|online payment|every logo|fundraising total|raised so far|shot tracking|fairways|putts|merchandise|\$\s?\d|Sterling|Willett|Cox Classic|Le Triomphe|Barnett|Bill Henry|HFD|Signature Brand|email and text members/gi;
+          const hits = [];
+          for (const f of page.frames()) {
+            let items = [];
+            try {
+              items = await f.evaluate((src) => { const re = new RegExp(src, 'gi'), out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+                while ((n = w.nextNode())) { const t = n.textContent; if (!t.trim() || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(n.parentElement.tagName)) continue; re.lastIndex = 0; let m;
+                  while ((m = re.exec(t))) { const e = n.parentElement, r = e.getBoundingClientRect(); const shown = r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
+                    out.push((shown ? 'shown' : 'hidden') + ' "' + t.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, ' ').trim() + '"'); } }
+                return out; }, CLAIMS.source);
+            } catch (e) { continue; }
+            items.forEach(x => hits.push((f === page.mainFrame() ? '' : 'embed ') + x));
+          }
+          const uniq = [...new Set(hits)];
+          console.log(`note ${path} ${width} B108b claims (${uniq.length}): ` + (uniq.length ? uniq.slice(0, 25).join(' | ') : 'none'));
+        } catch (e) { console.log(`note ${path} B108b check failed`, String(e).slice(0, 120)); }
       }
       if (/[?&]club=/.test(path)) {
         // Club link: report the tab title and what the site's own header shows (the Birdie Board Solutions strip should be hidden).
