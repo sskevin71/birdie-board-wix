@@ -178,7 +178,10 @@ export const boardField = webMethod(Permissions.SiteMember, async (eventId) => {
             if (['cancelled'].includes(e.status)) continue;
             if (withDefaultHandicap(e, (h.get(e.memberId) || {}).index ?? null)) await wixData.update('Entries', e, SA);
         }
-        return entries.map(e => ({ ...e, index: (h.get(e.memberId) || {}).index ?? null, competition: (h.get(e.memberId) || {}).competitionHandicap ?? null }));
+        // Team handicap (Kevin, Dec 7 2026): each team entry carries its team's number and working (backend/teamHandicap.js).
+        const ev = await wixData.get('Events', eventId, SA).catch(() => null), th = new Map();
+        if (isTeamEvent(ev)) for (const e of entries) if (e.teamId && !th.has(e.teamId)) th.set(e.teamId, teamHandicap(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD')).map(x => x.tournamentHandicap), ev));
+        return entries.map(e => ({ ...e, index: (h.get(e.memberId) || {}).index ?? null, competition: (h.get(e.memberId) || {}).competitionHandicap ?? null, teamHcp: e.teamId && th.has(e.teamId) ? { value: th.get(e.teamId).value, text: th.get(e.teamId).text } : null }));
     })();
 });
 
@@ -568,11 +571,12 @@ export const boardFieldCsv = webMethod(Permissions.SiteMember, async (eventId) =
         for (const h of hcps)
             if (!latest.has(h.memberId)) latest.set(h.memberId, h);
         const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-        const head = ['Player', 'Guest', 'Status', 'Signed up', 'Tee', 'Tee locked', 'GHIN Index', 'Course Hcp', 'MGA Tournament Hcp', 'Plays to', 'Handicap from', 'Fee charged', 'Team', 'Flight', 'Tee time / hole'];
+        const thm = new Map(), teamCol = e => { if (!e.teamId || !isTeamEvent(ev)) return ''; if (!thm.has(e.teamId)) thm.set(e.teamId, teamHandicap(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD')).map(x => x.tournamentHandicap), ev)); const t = thm.get(e.teamId); return t.value == null ? 'needs a handicap' : t.value; }; // Kevin, Dec 7 2026
+        const head = ['Player', 'Guest', 'Status', 'Signed up', 'Tee', 'Tee locked', 'GHIN Index', 'Course Hcp', 'MGA Tournament Hcp', 'Plays to', 'Handicap from', 'Fee charged', 'Team', 'Team hcp', 'Flight', 'Tee time / hole'];
         const lines = [head.map(q).join(',')].concat(entries.filter(e => e.status !== 'cancelled').map(e => {
             const h = latest.get(e.memberId) || {};
             return [e.playerName || e.guestName, e.isGuest ? 'yes' : '', e.status, e.signedUpAt ? new Date(e.signedUpAt).toLocaleString('en-US', { timeZone: 'America/Chicago' }) : '', e.teeChoice || '', e.teeLocked ? 'yes' : '',
-                e.indexUsed ?? h.index ?? '', e.courseHandicapUsed ?? '', h.competitionHandicap ?? '', e.tournamentHandicap ?? '', e.handicapSource || '', e.feeCharged ? 'yes' : 'no', e.teamId ? e.teamId.slice(-6) : '', e.flightNumber || '', e.startingHole || e.teeTime || ''
+                e.indexUsed ?? h.index ?? '', e.courseHandicapUsed ?? '', h.competitionHandicap ?? '', e.tournamentHandicap ?? '', e.handicapSource || '', e.feeCharged ? 'yes' : 'no', e.teamId ? e.teamId.slice(-6) : '', teamCol(e), e.flightNumber || '', e.startingHole || e.teeTime || ''
             ].map(q).join(',');
         }));
         const name = `${(ev.title || 'event').replace(/[^\w]+/g, '-')}-field-${new Date().toISOString().slice(0, 10)}.csv`;

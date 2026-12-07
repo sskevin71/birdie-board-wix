@@ -14,10 +14,10 @@
    Hcp column shows the team's number. Event form: 'Team handicap' choice beside the allowance, saved as details.teamHcpMethod. */
 if (window.__bbsThm) return; window.__bbsThm = 1;
 function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-var last = null;
+var last = null, lastField = null;
 if (typeof call === 'function' && !call.__thm) {
   var _call = call;
-  var wc = async function(fn){ var r = await _call.apply(this, arguments); if (fn === 'boardScores' && Array.isArray(r)) last = r; return r; };
+  var wc = async function(fn){ var r = await _call.apply(this, arguments); if (fn === 'boardScores' && Array.isArray(r)) last = r; if (fn === 'boardField' && Array.isArray(r)) lastField = r; return r; };
   try { for (var k0 in _call) wc[k0] = _call[k0]; } catch(x){}
   wc.__thm = 1; call = wc; try { window.call = wc; } catch(x){}
 }
@@ -33,6 +33,19 @@ function drawScores(){
     box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(u.teamHcp.value)) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(u.teamHcp.text) + ' · net = gross − ' + E(u.teamHcp.value));
     cells[1].appendChild(box);
     var hc = cells[2]; if (hc && hc.classList.contains('n')) hc.textContent = need ? '–' : String(u.teamHcp.value);
+  });
+}
+/* Field: the box under the first listed player of each team (rows are per player; the status drop-down carries the entry id). */
+function drawField(){
+  if (!lastField) return; var seen = {};
+  lastField.forEach(function(r){
+    if (!r.teamHcp || !r.teamId || seen[r.teamId] || r.status === 'cancelled') return;
+    var sel = document.querySelector('#app select[onchange*="upd(\'' + r._id + '\',{status"]'); if (!sel) return;
+    seen[r.teamId] = 1;
+    var tr = sel.closest('tr'); if (!tr || tr.querySelector('.thm-box')) return;
+    var need = r.teamHcp.value == null, box = document.createElement('span'); box.className = 'thm-box' + (need ? ' thm-need' : '');
+    box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(r.teamHcp.value)) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(r.teamHcp.text));
+    (tr.children[0] || tr).appendChild(box);
   });
 }
 function drawForm(){
@@ -54,7 +67,7 @@ if (typeof collectEvent === 'function' && !collectEvent.__thm) {
   try { for (var k1 in _ce) ce[k1] = _ce[k1]; } catch(x){}
   ce.__thm = 1; collectEvent = ce; try { window.collectEvent = ce; } catch(x){}
 }
-function draw(){ try { drawScores(); } catch(x){} try { drawForm(); } catch(x){} }
+function draw(){ try { drawScores(); } catch(x){} try { drawField(); } catch(x){} try { drawForm(); } catch(x){} }
 try { new MutationObserver(draw).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
 })();
 </script>
