@@ -1,5 +1,7 @@
 <style id="bbs-pe2-css">
 [data-pe2sc]>h2:first-of-type,[data-pe2sc]>label.pe2-lab{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0);white-space:nowrap;border:0!important}
+[data-pe2] .pe2-find:has(+.pe2-more){display:inline-block!important;width:calc(100% - 156px)!important;vertical-align:top}[data-pe2] .pe2-find+.pe2-more{display:inline-flex!important;width:150px!important;margin-left:6px!important;vertical-align:top}[data-pe2] div[class*="-note"]>label.f:has(+select){display:inline-block!important;margin:0 8px 0 0!important;vertical-align:middle}[data-pe2] div[class*="-note"]>label.f+select{display:inline-block!important;width:auto!important;min-width:110px;max-width:calc(100% - 150px)!important;vertical-align:middle}
+@media (max-width:560px){[data-pe2]>h2[data-pe2h],[data-pe2] .lb-tools .lb-f>span[data-pe2l]{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0);white-space:nowrap;border:0!important}[data-pe2] .lb-tools{align-items:end}}
 [data-pe2sc] table[class*="-holes"] td,[data-pe2sc] table[class*="-holes"] th{padding-top:2px!important;padding-bottom:2px!important}
 [data-pe2sc] table[class*="-holes"] input,[data-pe2sc] table[class*="-holes"] select{height:44px!important;min-height:44px!important;padding-top:4px!important;padding-bottom:4px!important;margin-top:0!important;margin-bottom:0!important}
 @media(max-width:799px){
@@ -194,7 +196,7 @@ table.pe2-pt tr.pe2-det b{font-weight:800}
     // a long grey note line in the screen or straight inside a card: one line (tap to read)
     [].forEach.call(main.querySelectorAll('p.mut'),function(p){
       if(p.classList.contains('pe2-one')||p.querySelector('button,a,input,select'))return;
-      var par=p.parentNode;if(par!==main&&!(isCard(par)&&par.parentNode===main))return;
+      var par=p.parentNode;if(par!==main&&!(isCard(par)&&par.parentNode===main)&&!(par.tagName==='DIV'&&!par.className&&par.parentNode===main))return; // a plain holder: the live board's score summary
       var t=txt(p);if(t.length<70)return;
       var sw=par===main&&!p.classList.contains('pe2-sidec')&&t.match(/^Scroll sideways[^.]*\.\s*/i);
       if(sw){ // the bracket no longer scrolls sideways on a phone: show the rest of the note there
@@ -495,6 +497,22 @@ table.pe2-pt tr.pe2-det b{font-weight:800}
       }
     });
   }
+  function words(t){return (t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(function(w){return w.length>1})}
+  function heads(main,tk){
+    // a lone h2 heading straight under the screen whose words only repeat the chosen tab's name (Results & money / Results & prize money) and that holds no control:
+    // on a phone it is kept for screen readers only (data-pe2h); the live board's Find and Sort labels become the boxes' aria-labels the same way
+    var hs=[].filter.call(main.children,function(c){return c.tagName==='H2'}),tw=words(tk);
+    hs.forEach(function(h){
+      var hw=words(txt(h)),on=hs.length===1&&tw.length>0&&hw.length>0&&!h.querySelector('button,a,input,select,textarea')&&
+        (tw.every(function(w){return hw.indexOf(w)>=0})||hw.every(function(w){return tw.indexOf(w)>=0}));
+      if(h.hasAttribute('data-pe2h')!==on){if(on)h.setAttribute('data-pe2h','');else h.removeAttribute('data-pe2h')}
+    });
+    [].forEach.call(main.querySelectorAll('.lb-tools .lb-f>span:first-child'),function(sp){
+      var c=sp.parentNode.querySelector('input,select');if(!c)return;
+      if(!c.getAttribute('aria-label'))c.setAttribute('aria-label',txt(sp));
+      if(!sp.hasAttribute('data-pe2l'))sp.setAttribute('data-pe2l','');
+    });
+  }
   function run(){
     if(busy)return;var s=shell();if(!s)return;
     var main=s.querySelector(':scope>[class$="-main"]');
@@ -503,7 +521,7 @@ table.pe2-pt tr.pe2-det b{font-weight:800}
       main.setAttribute('data-pe2','');
       var tk=tabKey(s),S=state(tk);S.tab=tk;
       var tabs=s.querySelectorAll('[role=tab]'),first=tabs.length&&tabs[0].getAttribute('aria-selected')==='true';
-      used={};score(main,tk);oneLine(main);extras(main);chips(main);forms(main);sections(main,S);blocks(main,S);genBlocks(main,S);mainSections(main,S);accordion(main,S,first);lists(main,S);bracket(main,S);mainSections(main,S);
+      used={};score(main,tk);heads(main,tk);oneLine(main);extras(main);chips(main);forms(main);sections(main,S);blocks(main,S);genBlocks(main,S);mainSections(main,S);accordion(main,S,first);lists(main,S);bracket(main,S);mainSections(main,S);
       main.querySelectorAll('.pe2-more,.pe2-find').forEach(function(o){if(!used[o.getAttribute('data-k')])o.remove()});
     }catch(e){window.__pe2err=String(e&&e.stack||e)}
     if(obs)obs.takeRecords();
