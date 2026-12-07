@@ -112,7 +112,7 @@ for (const w of [390, 1280]) {
   if (ph) {
     ok(await page.evaluate(() => { const r = document.querySelector('#app table.bd1-pt tr.bd1-r'); const v = [...r.cells].filter(c => c.offsetParent); return v.length === 2 && /Adams/.test(v[0].textContent) && !!v[1].querySelector('select') && r.getBoundingClientRect().right <= innerWidth; }), w + ' a player is one short row: name and the Status drop-down');
     await page.click('#app table.bd1-pt tr.bd1-r .bd1-k1'); await T(150);
-    ok(await page.evaluate(() => { const r = document.querySelector('#app table.bd1-pt tr.bd1-r'); const x = [...r.querySelectorAll('td.bd1-x')].filter(c => c.offsetParent).map(c => c.getAttribute('data-l')); return x.includes('Tee') && x.includes('MGA Tournament Hcp') && x.includes('Flight'); }), w + ' tapping a player shows Tee, MGA Tournament Hcp, Flight and the rest');
+    ok(await page.evaluate(() => { const r = document.querySelector('#app table.bd1-pt tr.bd1-r'); const x = [...r.querySelectorAll('td.bd1-x')].filter(c => c.offsetParent).map(c => c.getAttribute('data-l')); return x.includes('Tee') && x.includes('Plays to') && x.includes('Flight'); }), w + ' tapping a player shows Tee, Plays to, Flight and the rest');
   }
 
   // ---- Scores (flight tables keep their colours; on a phone the Gross box is on the short row)
