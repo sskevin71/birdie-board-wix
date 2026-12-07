@@ -1,0 +1,38 @@
+<style id="bbs-mn3-css">
+/* B128 (Dec 6 2026, run 1836): /board Record / Edit minutes (go('minutes', id)).
+   All widths: '+ Add action item' sits on the 'Action items' line, at its right (was a row of its own under the list).
+   Phone (560 px and narrower): the notes box is 112 px until it has the cursor (then 320 px as before, bbs-nt1); the Save
+   buttons under the form are 52 px (Save & email the board 56 px), words stay 16 px. */
+#app .mn3-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px}
+#app .mn3-h>b{flex:1 1 auto;min-width:0}
+#app .mn3-h>button{margin:0;flex:0 0 auto}
+@media screen and (max-width:560px){
+ #app .card #mn_notes:not(:focus){height:112px!important}
+ #app .mn3-h>button{min-height:48px;padding-top:6px;padding-bottom:6px}
+ #app .card.mn1 .row.mn1-b>button{min-height:52px!important;padding-top:6px!important;padding-bottom:6px!important;font-size:16px}
+ #app .card.mn1 .row.mn1-b>button.big{min-height:56px!important}
+}
+</style>
+<script id="bbs-mn3">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1836). Minutes form: puts the bold 'Action items'
+   title and the '+ Add action item' button (same button, same onclick) together in one div.mn3-h above the action list.
+   Adds only. */
+if (window.__bbsMn3) return; window.__bbsMn3 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var list = document.getElementById('mn_actions'); if (!list || list.parentNode.querySelector(':scope > .mn3-h')) return;
+  var b = list.previousElementSibling; if (!b || b.tagName !== 'B' || !/^Action items/.test((b.textContent || '').trim())) return;
+  var btn = null, x = list.nextElementSibling;
+  while (x && !btn) { if (x.tagName === 'BUTTON' && /Add action item/.test(x.textContent || '')) btn = x; else if (x.tagName === 'BUTTON' || x.classList.contains('row')) break; x = x.nextElementSibling; }
+  if (!btn) return;
+  var h = document.createElement('div'); h.className = 'mn3-h';
+  list.parentNode.insertBefore(h, b); h.appendChild(b); h.appendChild(btn);
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 40); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  soon(); }
+watch();
+})();
+</script>
