@@ -1344,11 +1344,20 @@ export const myTeeTimes = webMethod(Permissions.SiteMember, async (orgId = DEFAU
     const meP = myGroup ? myGroup.players.find(p => p.me) : null;
     const flights = {};
     groups.forEach(g => g.players.forEach(p => { if (p.flight) (flights[p.flight] = flights[p.flight] || []).push({ name: p.name, handicap: p.handicap, me: p.me }); }));
+    // Team handicap (Kevin, Dec 7 2026, 2b): on a team event, his team's number and working, and every team's for the pairings page.
+    let teams = null, myTeam = null;
+    if (_isTeamEv(ev)) {
+      const ents = await ALL(wixData.query('Entries').eq('eventId', ev._id).hasSome('status', ['entered', 'WD']));
+      const by = new Map(); for (const en of ents) if (en.teamId) { if (!by.has(en.teamId)) by.set(en.teamId, []); by.get(en.teamId).push(en); }
+      teams = [...by.entries()].map(([tid, list]) => { const th = _teamHcp(list.map(x => x.tournamentHandicap), ev); return { teamId: tid, names: list.map(x => x.playerName || x.guestName || ''), value: th.value, text: th.text, mine: tid === mine.teamId }; })
+        .sort((a, b) => String(a.names[0] || '').localeCompare(String(b.names[0] || '')));
+      myTeam = teams.find(t => t.mine) || null;
+    }
     out.push({
       eventId: ev._id, title: ev.title, startDate: ev.startDate, startTime: ev.startTime || '', startType: ev.startType || '',
       venue: _bbsVenue(ev),
-      mine: myGroup ? { tee: myGroup.label, start: myGroup.start, flight: meP && meP.flight, teeBox: (meP && meP.tee) || mine.teeChoice || null, handicap: meP ? meP.handicap : mine.tournamentHandicap, group: myGroup.players } : null,
-      groups, flights
+      mine: myGroup ? { tee: myGroup.label, start: myGroup.start, flight: meP && meP.flight, teeBox: (meP && meP.tee) || mine.teeChoice || null, handicap: meP ? meP.handicap : mine.tournamentHandicap, group: myGroup.players, teamHcp: myTeam ? { value: myTeam.value, text: myTeam.text } : null } : null,
+      groups, flights, teams
     });
   }
   return { ok: true, events: out };

@@ -67,6 +67,17 @@ if (typeof collectEvent === 'function' && !collectEvent.__thm) {
   try { for (var k1 in _ce) ce[k1] = _ce[k1]; } catch(x){}
   ce.__thm = 1; collectEvent = ce; try { window.collectEvent = ce; } catch(x){}
 }
+/* Printed scorecards: under the card's heading, each team on the card with its team handicap. */
+if (typeof window.cardHtml === 'function' && !window.cardHtml.__thm) {
+  var _ch = window.cardHtml;
+  var chw = function(c){ var h = _ch.apply(this, arguments);
+    try { if (!c || !c.teams || !c.teams.length) return h;
+      var t = c.teams.map(function(x){ return '<div class="thm-card" style="font-size:.9em;line-height:1.25">Team handicap <b>' + (x.value == null ? 'needs a handicap' : E(x.value)) + '</b> · ' + E(x.names.join(' / ')) + (x.value == null ? '' : ' (' + E(x.text) + ')') + '</div>'; }).join('');
+      var i = h.indexOf('<div class="hd">'); if (i < 0) return h; var j = h.indexOf('</div>', i); if (j < 0) return h;
+      return h.slice(0, j) + t + h.slice(j); } catch(x){ return h; } };
+  try { for (var k2 in _ch) chw[k2] = _ch[k2]; } catch(x){}
+  chw.__thm = 1; window.cardHtml = chw; try { cardHtml = chw; } catch(x){}
+}
 function draw(){ try { drawScores(); } catch(x){} try { drawField(); } catch(x){} try { drawForm(); } catch(x){} }
 try { new MutationObserver(draw).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
 })();

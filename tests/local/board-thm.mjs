@@ -9,6 +9,7 @@ const f = '/tmp/board-thm-mocks.js';
 fs.writeFileSync(f, fs.readFileSync(path.join(here, 'board-mocks.js'), 'utf8') + `
 window.__saves = []; var _bse = MOCK.boardSaveEvent; MOCK.boardSaveEvent = function (ev) { window.__saves.push(JSON.parse(JSON.stringify(ev))); return _bse(ev); };
 var _bf = MOCK.boardField; MOCK.boardField = function (id) { var r = _bf(id); r = (r || []).map(function (x, i) { return Object.assign({}, x, i < 3 ? { teamId: 'tA', teamHcp: { value: 13, text: '25% of team total 52 = 13' } } : i < 5 ? { teamId: 'tB', teamHcp: { value: null, text: 'needs a handicap' } } : {}); }); window.__field = r; return r; };
+var _bsc = MOCK.boardScorecards; MOCK.boardScorecards = function (id) { var r = _bsc(id); if (r && r.cards && r.cards[0]) r.cards[0].teams = [{ names: ['Able, A', 'Baker, B', 'Cole, C'], value: 13, text: '25% of team total 52 = 13' }]; return r; };
 MOCK.boardScores = function () { return [
   { key: 't1', entryId: 'e1', flight: 1, status: 'entered', names: ['Able, A', 'Baker, B', 'Cole, C'], players: [{ entryId: 'e1', name: 'Able, A', status: 'entered', hcp: 10 }, { entryId: 'e2', name: 'Baker, B', status: 'entered', hcp: 18 }, { entryId: 'e3', name: 'Cole, C', status: 'entered', hcp: 24 }], handicap: 10, gross: 62, net: 49, teamHcp: { value: 13, total: 52, method: 'pct', text: '25% of team total 52 = 13' } },
   { key: 't2', entryId: 'e4', flight: 1, status: 'entered', names: ['Dunn, D', 'Eads, E', 'Fox, F'], players: [{ entryId: 'e4', name: 'Dunn, D', status: 'entered', hcp: 8 }, { entryId: 'e5', name: 'Eads, E', status: 'entered', hcp: null }, { entryId: 'e6', name: 'Fox, F', status: 'entered', hcp: 20 }], handicap: 8, gross: null, net: null, teamHcp: { value: null, total: null, method: 'pct', text: 'needs a handicap' } },
@@ -29,6 +30,10 @@ for (const w of [390, 1280]) {
   await page.evaluate(() => go('field')); await page.waitForTimeout(2500);
   s = await page.evaluate(() => [...document.querySelectorAll('#app .thm-box')].map(b => b.textContent));
   ok(s.length === 2 && s[0] === 'Team handicap 13 · 25% of team total 52 = 13' && /needs a handicap/.test(s[1]), w + ' Field: one box per team, on its first player ' + JSON.stringify(s));
+  // printed scorecards
+  await page.evaluate(() => go('cards')); await page.waitForTimeout(2500);
+  s = await page.evaluate(() => [...document.querySelectorAll('.thm-card')].map(x => x.textContent));
+  ok(s.length >= 1 && s[0] === 'Team handicap 13 · Able, A / Baker, B / Cole, C (25% of team total 52 = 13)', w + ' printed card: team handicap under the heading ' + JSON.stringify(s.slice(0, 2)));
   // event form
   await page.evaluate(() => { go('events', 'ev2'); }); await page.waitForTimeout(2200);
   const openCard = () => page.evaluate(() => { const a = document.getElementById('f_handicapAllowance'); if (a.offsetHeight) return; const h = a.closest('.card').querySelector('.ef1-h'); if (h) h.click(); });

@@ -1,0 +1,46 @@
+<style id="bbs-thmm-css">
+/* Kevin, Dec 7 2026: team handicap on the members' tee time card and pairings page (HANDICAP ALLOWANCES 2b) */
+.thm-box{display:block;margin:6px 0;padding:6px 10px;border:1px solid #C9A86A;border-radius:10px;background:#FBF8F1;font-size:16px;line-height:1.35;color:#0B1F33}
+.thm-box.thm-need{border-color:#9a3b1b;color:#9a3b1b}
+details.thm-teams{margin:0 0 10px;border:1px solid #e3dccb;border-radius:14px;background:#fff}
+details.thm-teams>summary{min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:17px;font-weight:800;color:#0B1F33;cursor:pointer}
+details.thm-teams .thm-t{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;font-size:16px;border-top:1px solid #efe9da}
+details.thm-teams .thm-t.me{background:#FFF1C9;font-weight:800}
+details.thm-teams .thm-t small{display:block;color:#5b6660;font-size:15px}
+</style>
+<script id="bbs-thmm">
+(function(){
+/* Birdie Board Solutions - team handicap for members (Kevin, Dec 7 2026). On a team event (scramble, shamble, best ball,
+   Pinehurst) the 'Where & when you play' card shows "Your team handicap 13 · 25% of team total 52 = 13", and See all pairings &
+   flights has a 'Team handicaps (N)' bar with every team, yours marked. Worked out by the site (backend/teamHandicap.js). */
+if (window.__bbsThmm) return; window.__bbsThmm = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function nm(s){ s = String(s||''); if (s.indexOf(',') > 0) { var p = s.split(','); s = (p[1]||'').trim() + ' ' + (p[0]||'').trim(); } return s.trim(); }
+var evs = {};
+if (typeof call === 'function' && !call.__thmm) {
+  var _call = call;
+  var wc = async function(fn){ var r = await _call.apply(this, arguments); if (fn === 'myTeeTimes' && r && r.events) r.events.forEach(function(x){ evs[x.eventId] = x; }); return r; };
+  try { for (var k in _call) wc[k] = _call[k]; } catch(x){}
+  wc.__thmm = 1; call = wc; try { window.call = wc; } catch(x){}
+}
+function line(t, mine){ var need = t.value == null; return '<b>' + (mine ? 'Your team handicap' : 'Team handicap') + (need ? '' : ' ' + E(t.value)) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(t.text)); }
+function draw(){
+  document.querySelectorAll('#app .bbs-tee[data-ev]').forEach(function(c){
+    var x = evs[c.getAttribute('data-ev')]; if (!x || !x.mine || !x.mine.teamHcp || c.querySelector('.thm-box')) return;
+    var b = document.createElement('div'); b.className = 'thm-box' + (x.mine.teamHcp.value == null ? ' thm-need' : ''); b.innerHTML = line(x.mine.teamHcp, true);
+    var g = c.querySelector('.grp'); if (g) g.parentNode.insertBefore(b, g.nextSibling); else c.appendChild(b);
+  });
+  var pl = document.querySelector('#app .bbs-pl'); if (!pl || pl.querySelector('details.thm-teams')) return;
+  var ids = Object.keys(evs), x = null;
+  var h = pl.querySelector('h2'); var title = h ? h.textContent : '';
+  ids.forEach(function(id){ if (!x && evs[id].teams && title.indexOf(evs[id].title) >= 0) x = evs[id]; });
+  if (!x) ids.forEach(function(id){ if (!x && evs[id].teams) x = evs[id]; });
+  if (!x || !x.teams || !x.teams.length) return;
+  var d = document.createElement('details'); d.className = 'thm-teams';
+  d.innerHTML = '<summary>Team handicaps (' + x.teams.length + ')</summary>' + x.teams.map(function(t){
+    return '<div class="thm-t' + (t.mine ? ' me' : '') + '"><span>' + E(t.names.map(nm).join(' / ')) + (t.mine ? ' (your team)' : '') + (t.value == null ? '' : '<small>' + E(t.text) + '</small>') + '</span><b>' + (t.value == null ? 'needs a handicap' : E(t.value)) + '</b></div>'; }).join('');
+  var tabs = pl.querySelector('.tabs'); if (tabs) tabs.parentNode.insertBefore(d, tabs); else pl.appendChild(d);
+}
+try { new MutationObserver(function(){ try { draw(); } catch(x){} }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
+})();
+</script>

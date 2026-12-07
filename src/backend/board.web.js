@@ -648,6 +648,17 @@ export const boardMessagePreview = webMethod(Permissions.SiteMember, async (id) 
 });
 export const boardSendMessageNow = webMethod(Permissions.SiteMember, async (id) => { await admin('boardSendMessageNow'); return (async () => sendMessage(await wixData.get('EventMessages', id, SA)))(); });
 
+/** Team handicap on each printed card (Kevin, Dec 7 2026, 2b): every team with a player on the card, its number and working. */
+function withTeamHcps(built, ev, entries) {
+    if (!isTeamEvent(ev) || !built || !built.cards) return built;
+    const tOf = new Map(entries.map(e => [e._id, e.teamId || null]));
+    for (const c of built.cards) {
+        const ids = [...new Set(c.players.map(p => tOf.get(p.entryId)).filter(Boolean))];
+        c.teams = ids.map(t => { const list = entries.filter(e => e.teamId === t && (e.status === 'entered' || e.status === 'WD')); const th = teamHandicap(list.map(e => e.tournamentHandicap), ev);
+            return { names: list.map(e => e.playerName || e.guestName || ''), value: th.value, text: th.text }; });
+    }
+    return built;
+}
 /* ---------------- Printed scorecards: one card per group, any card size, Letter or Legal paper ---------------- */
 export const boardScorecards = webMethod(Permissions.SiteMember, async (eventId) => {
     await admin('boardScorecards');
@@ -662,7 +673,7 @@ export const boardScorecards = webMethod(Permissions.SiteMember, async (eventId)
             orgTitle: (org && org.title) || 'Sterling Country Club MGA',
             papers: PAPERS,
             prefs: (org && org.settings && org.settings.scorecard) || null,
-            ...buildCards(ev, course, tees, entries)
+            ...withTeamHcps(buildCards(ev, course, tees, entries), ev, entries)
         };
     })();
 });
