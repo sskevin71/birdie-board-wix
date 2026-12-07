@@ -251,6 +251,55 @@ for (const [path, markers, noApp] of PAGES) {
           console.log(`note / ${width} B106b server H2s (${h2s.length}): ` + h2s.slice(0, 20).map(t => '"' + t.slice(0, 40) + '"').join(', '));
         } catch (e) { console.log('note / home text check failed', String(e).slice(0, 120)); }
       }
+      if (width < 500 && (path === '/' || path === '/faq')) {
+        // Dec 1 list B110b (reported, not failed): open each FAQ answer (aria-expanded toggles and <details>, in the page and its embeds)
+        // at 390 and 768 px; an answer is 'cut' when its box clips it or the embed's box is shorter than the content, 'covered' when
+        // something else lies over its last line.
+        const faqPass = async (w) => {
+          const res = [];
+          for (const f of page.frames()) {
+            let r = null;
+            try {
+              r = await f.evaluate(async () => {
+                const vis = e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+                const tg = [...document.querySelectorAll('[aria-expanded="false"]:not(nav *):not(header *), details:not([open]) > summary')].filter(vis).filter(e => e.tagName !== 'A' && !e.closest('a,[role=dialog]')).filter(e => !/menu|navigation|cookie/i.test((e.getAttribute('aria-label') || '') + ' ' + e.className)).slice(0, 12);
+                const out = [];
+                for (const t of tg) {
+                  const q = (t.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 34);
+                  t.scrollIntoView({ block: 'start' }); t.click(); await new Promise(z => setTimeout(z, 800));
+                  let reg = t.getAttribute('aria-controls') && document.getElementById(t.getAttribute('aria-controls'));
+                  if (!reg && t.tagName === 'SUMMARY') reg = t.parentElement;
+                  if (!reg) reg = t.nextElementSibling || t.parentElement.nextElementSibling;
+                  let st = 'ok';
+                  if (!reg || !vis(reg)) st = 'did not open';
+                  else {
+                    const b = reg.getBoundingClientRect();
+                    if (reg.scrollHeight > reg.clientHeight + 2 && /hidden|clip/.test(getComputedStyle(reg).overflowY)) st = 'cut (' + (reg.scrollHeight - reg.clientHeight) + ' px)';
+                    reg.scrollIntoView({ block: 'end' }); const b2 = reg.getBoundingClientRect();
+                    const y = Math.min(innerHeight - 2, b2.bottom - 6), x = b2.left + Math.min(40, b2.width / 2);
+                    const hit = document.elementFromPoint(x, y);
+                    if (st === 'ok' && hit && !reg.contains(hit) && !t.contains(hit) && !hit.contains(reg)) st = 'covered by ' + hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : '');
+                  }
+                  out.push(q + ': ' + st);
+                  t.click(); await new Promise(z => setTimeout(z, 300));
+                }
+                return { out, over: Math.max(0, document.documentElement.scrollHeight - innerHeight) };
+              });
+            } catch (e) { continue; }
+            if (!r || !r.out.length) continue;
+            const inEmbed = f !== page.mainFrame();
+            res.push((inEmbed ? 'embed' + (r.over > 2 ? ' (content ' + r.over + ' px taller than its box)' : '') + ': ' : '') + r.out.join(' | '));
+          }
+          console.log(`note ${path} ${w} B110b FAQ answers: ` + (res.length ? res.join(' || ') : 'no accordion found'));
+        };
+        try {
+          const vp = page.viewportSize();
+          await faqPass(vp.width);
+          await page.setViewportSize({ width: 768, height: 1024 }); await page.waitForTimeout(1500);
+          await faqPass(768);
+          await page.setViewportSize(vp); await page.waitForTimeout(1000);
+        } catch (e) { console.log(`note ${path} B110b check failed`, String(e).slice(0, 120)); }
+      }
       if (width > 1000 && (path === '/' || NOAPP_PATHS.includes(path)) && !['/privacy', '/terms'].includes(path)) {
         // Dec 1 list B108b truth check (reported, not failed): claims the site must not make as features, client names and prices,
         // in the page's own text (shown or hidden) and in its embeds.
