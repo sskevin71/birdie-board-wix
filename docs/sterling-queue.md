@@ -26,12 +26,11 @@ How it works
   - Done when: for every member, the MGA Tournament Handicap on the home tile, the My handicap card and the My MGA Tournament Scores screen is the same number, and the scores screen's working adds up to it.
   - Test: tests/local check with a plus-handicap member (+1 stored, live rounds giving +2), a member with fewer than 5 rounds and one with a board adjustment; mem-scores-math.mjs, hcp-math.mjs, mem-sterhome.mjs still pass; then the site check.
 
-- **S-008 · Dec 7 2026, 12:25 PM Central · REQUEST (approved by Kevin, urgent) · URGENT · Status: OPEN**
-  - Who: Kurt Lilley (MGA president), relayed by Kevin.
-  - What he wants: rename "Plays to" to "Competition Handicap".
-  - Where: Sterling MGA home handicap numbers (hcNums in block bbs-sterhome: the 4th box label and the "Plays to N (the lower of ...)" line under it), the /members My handicap card ("Plays to · <tee> tees"), the Handicaps list (`Plays to <b>…`), the "How did I get this handicap?" screen (step 4 "What you play to", "From the other tees" rows), and the same label on /board Handicaps and printed sheets (src/public/mgaBoardApp.js, src/backend/tournamentSheet.js, board.web.js; grep "Plays to"). Only the label changes; the number (the lower of Course Handicap and MGA Tournament Handicap, plus any board adjustment) stays.
-  - Note for S-006: Kurt keeps "MGA Tournament Handicap" for the score average and "Competition Handicap" for the lower number. S-006 step 1 named the lower number "MGA Tournament Handicap"; until Kevin says otherwise, S-006 follows Kurt's names (four numbers: GHIN Handicap Index, Course Handicap, MGA Tournament Handicap, Competition Handicap).
-  - Done when: no member or board screen of the Sterling MGA says "Plays to"; tests that look for "Plays to" are updated to the new words.
+- **S-008 · Dec 7 2026, 12:25 PM Central · REQUEST, CHANGED BY KEVIN · URGENT · Status: OPEN**
+  - Who: Kurt Lilley (MGA president) asked to rename "Plays to" to "Competition Handicap". **Kevin, Dec 7 2026, about 12:40 PM Central: "Ignore Kurt on that, 3 numbers as planned." Do NOT use the name "Competition Handicap" anywhere.**
+  - What to build instead (S-006's names): the handicap section shows three numbers only: "GHIN Handicap Index", "Course Handicap", "MGA Tournament Handicap", where MGA Tournament Handicap is the lower of the Course Handicap and the score average (best 2 of the last 5, or the lowest 1), plus any board adjustment (today's "Plays to" number). "Plays to" goes away on every member and board screen and printed sheet (hcNums 4th box and its "Plays to N (the lower of ...)" line in bbs-sterhome, My handicap card, Handicaps list, "How did I get this handicap?" step 4 and "From the other tees", /board Handicaps, mgaBoardApp.js, tournamentSheet.js, board.web.js; grep "Plays to"). The score average is no longer a headline number; it appears only inside "Explain my handicap" (S-006 step 2) as the working, labelled "Score average (best 2 of your last 5)".
+  - Do this with S-006 step 1 (same card), ahead of S-006's other steps. S-007's "one number, one source" applies to this MGA Tournament Handicap.
+  - Done when: no Sterling MGA screen says "Plays to" or "Competition Handicap"; home tile, My handicap card, Handicaps list, /board and the scores screen show the same three names and the same MGA Tournament Handicap.
   - Test: grep, mem-sterhome.mjs, mem-tiles.mjs, the members app at 390 and 1280, site check.
 
 - **S-009 · Dec 7 2026, 12:25 PM Central · REQUEST (approved by Kevin, urgent) · URGENT · Status: OPEN**
