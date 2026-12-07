@@ -3,11 +3,11 @@ import fs from 'fs'; import os from 'os'; import path from 'path'; import { file
 import { chromium } from 'playwright';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const tmp = path.join(os.tmpdir(), 'demoPage.mjs'); fs.copyFileSync(path.join(here, '../../src/backend/demoPage.js'), tmp); // the repo is not an ES module package
-const { demoHtml } = await import(tmp + '?' + Date.now());
+const { demoHtml, demoCss, demoJs } = await import(tmp + '?' + Date.now());
 let bad = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) bad++; };
 const T0 = Date.UTC(2026, 11, 7, 3, 0); // start of a loop
 // the simulation: nobody has played at the start, everyone part way at 12 min, all 18 at 24+, final shown, new round after 30
-const sim = new Function(demoHtml({ now: T0 }).match(/<script>([\s\S]*?)\nvar mode/)[1] + ';return demoSim')();
+const sim = new Function(demoJs('tv').split('\nvar mode')[0] + ';return demoSim')();
 const th = m => sim(T0 + m * 60000).flights.flatMap(f => f.teams.map(t => t.thru));
 ok(th(0).every(x => x === 0), 'start of a loop: nobody has a score');
 ok(th(12).some(x => x > 0 && x < 18), 'mid-round: teams part way ' + th(12).join(','));
@@ -18,7 +18,25 @@ ok(/<meta name="robots" content="index,follow">/.test(h) && /rel="canonical" hre
 ok(/\/contact"/.test(h) && /Demo · made-up/.test(h) && !/\$\s?\d/.test(h.replace(/<script>[\s\S]*<\/script>/, '')), 'links to /contact, says made-up, no prices');
 ok(!/Sterling|Willett|Cox Classic|Le Triomphe|Barnett|Bill Henry|HFD|Signature Brand/.test(h), 'no client names');
 ok((h.match(/<tr>/g) || []).length >= 21 && /Pelican Point/.test(h), 'server HTML carries the board (paints at once)');
+// Run 2236 Dec 6: Wix's Content-Security-Policy blocks inline <style>/<script> on http-function pages, so the served
+// page links /_functions/demoCss and /_functions/demoJs and carries no inline style or script.
+const hx = demoHtml({ now: T0 + 12 * 60000, ext: 1 }), hxt = demoHtml({ now: T0, view: 'tv', ext: 1 });
+ok(/<link rel="stylesheet" href="\/_functions\/demoCss">/.test(hx) && /<script src="\/_functions\/demoJs" defer><\/script>/.test(hx) && !/<style>|<script>/.test(hx), 'served page: style and script are their own files, nothing inline');
+ok(/<script src="\/_functions\/demoJs\?view=tv" defer>/.test(hxt) && !/<style>|<script>/.test(hxt), 'served TV page: same');
+ok(demoCss().includes('.seg') && /^document\.documentElement\.classList\.add\("js"\)/.test(demoJs('')) && !/<\/?script/.test(demoJs('') + demoJs('tv')), 'demoCss / demoJs give the bare style and script');
+ok(/href="https:\/\/www.birdieboardsolutions.com\/_functions\/demo\?mode=net&fp=1"/.test(demoHtml({ now: T0, fp: 1, ext: 1 })) && /data-fp="2"/.test(demoHtml({ now: T0, fp: '2', ext: 1 })), 'Net and Flight are links the server answers (?mode=net&fp=1)');
 const b = await chromium.launch();
+{ // no script (what a blocked script looks like): the style alone still gives one flight on a phone, the asked-for mode, no dead buttons
+  const ctx = await b.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
+  await p.setContent(demoHtml({ now: T0 + 12 * 60000, mode: 'net', fp: '1' }).replace(/<script>[\s\S]*<\/script>/, ''));
+  const r = await p.evaluate(() => ({ fl: [...document.querySelectorAll('.fl')].filter(f => f.offsetHeight > 0).map(f => f.querySelector('h3').textContent), ts: document.getElementById('tsBtn').offsetHeight, cp: document.getElementById('cp').offsetHeight,
+    nojs: document.querySelector('.nojs').offsetHeight, pressed: [...document.querySelectorAll('[aria-pressed=true]')].map(x => x.textContent), h: document.documentElement.scrollHeight / innerHeight }));
+  ok(r.fl.length === 1 && /Flight B Net/.test(r.fl[0]), 'no script: Flight B, Net shown ' + JSON.stringify(r.fl));
+  ok(!r.ts && !r.cp && r.nojs > 0, 'no script: Try scoring and Copy hidden, "Show the latest scores" link shown');
+  ok(JSON.stringify(r.pressed) === '["Net","Flight B"]', 'no script: Net and Flight B marked ' + JSON.stringify(r.pressed));
+  ok(r.h <= 1.5, 'no script: page height ' + r.h.toFixed(2) + ' screens');
+  await ctx.close();
+}
 for (const [w, hgt, view] of [[390, 844, ''], [1280, 800, ''], [1920, 1080, 'tv'], [390, 844, 'tv']]) {
   const p = await b.newPage({ viewport: { width: w, height: hgt } }); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.setContent(demoHtml({ now: Date.now(), view })); await p.waitForTimeout(500);
@@ -33,7 +51,7 @@ for (const [w, hgt, view] of [[390, 844, ''], [1280, 800, ''], [1920, 1080, 'tv'
   if (!view) {
     const vis = () => p.evaluate(() => [...document.querySelectorAll('.fl')].filter(f => f.offsetHeight > 0).map(f => f.querySelector('h3').textContent.slice(0, 8)));
     ok(JSON.stringify(await vis()) === (w < 800 ? '["Flight A"]' : '["Flight A","Flight B","Flight C"]'), tag + ' flights shown ' + JSON.stringify(await vis()));
-    if (w < 800) { await p.click('#fp button[data-fp="1"]'); await p.waitForTimeout(150); ok(JSON.stringify(await vis()) === '["Flight B"]', tag + ' Flight B button shows Flight B'); await p.click('#fp button[data-fp="0"]'); }
+    if (w < 800) { await p.click('#fp [data-fp="1"]'); await p.waitForTimeout(150); ok(JSON.stringify(await vis()) === '["Flight B"]', tag + ' Flight B button shows Flight B'); await p.click('#fp [data-fp="0"]'); }
     ok(await p.evaluate((w) => document.getElementById('fw').open === (w >= 800), w), tag + ' follow card ' + (w < 800 ? 'a shut bar' : 'open'));
     const scr = await p.evaluate(() => document.documentElement.scrollHeight / innerHeight); ok(scr <= 1.5, tag + ' page height ' + scr.toFixed(2) + ' screens');
     await p.click('#mN'); await p.waitForTimeout(200);

@@ -109,7 +109,8 @@ h1{font:700 30px/1.2 Georgia,serif;margin:6px 0 4px}.tag{display:inline-block;ba
 .sub{margin:0;color:#e9e4d6;font-size:16px}main{padding:14px 16px 30px}.status{font-weight:700;color:var(--green);margin:4px 0 10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--gold);background:var(--navy);color:var(--ivory);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .btn.alt{background:var(--ivory);color:var(--navy);border:2px solid var(--navy)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.seg{display:inline-flex;border:2px solid var(--navy);border-radius:12px;overflow:hidden}.seg button{min-height:44px;min-width:84px;border:0;background:var(--ivory);color:var(--navy);font:inherit;font-weight:700;cursor:pointer}.seg button[aria-pressed=true]{background:var(--navy);color:var(--ivory)}
+.seg{display:inline-flex;border:2px solid var(--navy);border-radius:12px;overflow:hidden}.seg button,.seg a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:84px;border:0;background:var(--ivory);color:var(--navy);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.seg [aria-pressed=true]{background:var(--navy);color:var(--ivory)}
+html:not(.js) .needjs{display:none}html.js .nojs{display:none}.nojs{margin:-6px 0 8px}
 .board{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:800px){.board{grid-template-columns:repeat(3,1fr)}#fp{display:none}}@media(max-width:799px){body:not(.tv) .fl{display:none}body:not(.tv):not([data-fp]) .fl[data-f="0"],body[data-fp="0"] .fl[data-f="0"],body[data-fp="1"] .fl[data-f="1"],body[data-fp="2"] .fl[data-f="2"]{display:block}.follow>.ways:last-child{grid-column:1/-1}}#fp{margin:0 0 8px}
 .fl{background:#fff;border:1px solid #d9d3c2;border-radius:14px;padding:8px 10px}.fl h3{margin:2px 0 6px;font:700 20px Georgia,serif;color:var(--navy)}.fl h3 span{font:600 15px sans-serif;color:var(--mut)}
 table{width:100%;border-collapse:collapse}th{font-size:14px;color:var(--mut);text-align:left;padding:2px 4px;border-bottom:1px solid #e2dccb}td{padding:6px 4px;border-bottom:1px solid #eee9db;vertical-align:top}
@@ -122,7 +123,7 @@ td small{display:block;color:var(--mut);font-size:14px}.n{text-align:right;white
 .big{min-width:56px;min-height:56px;font-size:28px;border-radius:14px;border:2px solid var(--navy);background:var(--ivory);color:var(--navy);font-weight:800;cursor:pointer}.big.plus{background:var(--navy);color:var(--ivory);border-color:var(--gold)}
 .sv{min-width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
 .sv.b{border:2px solid #2e8b57;border-radius:50%;background:#d9f2df}.sv.e{border:3px double #b5a300;border-radius:50%;background:#f4ff6b}.sv.bo{border:2px solid #b55;background:#f6dede}.sv.db{border:3px double #8b2323;background:#eec}
-footer{padding:16px;color:var(--mut);font-size:15px;text-align:center}@media(max-width:599px){header.top{padding:10px 16px 12px}h1{font-size:24px}.sub{display:none}.tag{font-size:13px}.row{gap:6px}.seg button{min-width:62px}.row .btn{padding:10px 12px}.btn .lg{display:none}footer{padding:10px 16px}}
+footer{padding:16px;color:var(--mut);font-size:15px;text-align:center}@media(max-width:599px){header.top{padding:10px 16px 12px}h1{font-size:24px}.sub{display:none}.tag{font-size:13px}.row{gap:6px}.seg button,.seg a{min-width:62px}.row .btn{padding:10px 12px}.btn .lg{display:none}footer{padding:10px 16px}}
 body.tv{background:#06121f;color:#fff}body.tv header.top{display:flex;align-items:center;justify-content:space-between;gap:16px}body.tv h1{font-size:40px}
 body.tv .fl{background:#0d2740;border-color:#21476b}body.tv .fl h3{color:var(--gold);font-size:30px}body.tv .fl h3 span{color:#cfd8e3;font-size:20px}body.tv th{color:#cfd8e3;font-size:20px;border-color:#21476b}
 body.tv td{font-size:26px;border-color:#17344f;padding:8px 6px}body.tv .sc.u{color:#8fd3ff}body.tv .sc.o{color:#ff9d9d}body.tv .status{color:#7ee2a8;font-size:22px}
@@ -132,7 +133,8 @@ function page(o) {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + o.title + '</title><meta name="description" content="' + demoEsc(o.desc) + '"><meta name="robots" content="' + o.robots + '">' +
     '<link rel="canonical" href="' + o.canon + '"><meta property="og:title" content="' + demoEsc(o.title) + '"><meta property="og:description" content="' + demoEsc(o.desc) + '">' +
-    '<style>' + CSS + '</style></head><body' + (o.tv ? ' class="tv"' : '') + '>' + o.body + '</body></html>';
+    (o.ext ? '<link rel="stylesheet" href="/_functions/demoCss">' : '<style>' + CSS + '</style>') + '</head><body' + (o.tv ? ' class="tv"' : '') + (o.fp ? ' data-fp="' + o.fp + '"' : '') + '>' + o.body +
+    (o.ext ? '<script src="/_functions/demoJs' + (o.tv ? '?view=tv' : '') + '" defer></script>' : '<script>' + o.js + '</script>') + '</body></html>';
 }
 
 export function demoHtml(opts) {
@@ -141,36 +143,41 @@ export function demoHtml(opts) {
   const url = origin + DEMO_PATH, tvUrl = url + '?view=tv';
   const S = demoSim(opts.now || Date.now());
   const tv = opts.view === 'tv';
+  // Without the page script (Wix sends http-function pages with a Content-Security-Policy that can block it), the
+  // Gross / Net and Flight buttons are plain links the server answers (?mode=net&fp=1); with it they switch in place.
+  const mode = opts.mode === 'net' ? 'net' : 'gross', fp = /^[012]$/.test(String(opts.fp)) ? String(opts.fp) : '';
+  const q = (m, f) => { const a = []; if (m === 'net') a.push('mode=net'); if (f) a.push('fp=' + f); return url + (a.length ? '?' + a.join('&') : ''); };
   const shared = [demoSim, demoToPar, demoEsc, demoBoard, demoStatus].map(f => f.toString()).join('\n');
   if (tv) {
     const body = '<header class="top"><div><div class="brand">BIRDIE BOARD SOLUTIONS · CLUBHOUSE TV</div><h1>Demo Charity Scramble</h1><p class="sub">Made-up event · every name here is invented</p></div>' +
       '<div class="spons" id="spons">Today\'s sponsor: Bluebonnet Bakery<small>Sample sponsor slot (made-up sponsor)</small></div></header>' +
       '<main class="wrap"><p class="status" id="st">' + demoStatus(S) + '</p><div class="board" id="bd">' + demoBoard(S, 'gross', 1) + '</div>' +
-      '<p class="row"><a class="btn alt" href="' + url + '">‹ Back to the demo</a></p></main>' +
-      '<script>' + shared + '\nvar mode="gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode,1)}' +
-      'setInterval(tick,10000);setInterval(function(){mode=mode==="gross"?"net":"gross";tick()},20000);</script>';
-    return page({ title: 'Clubhouse TV demo | Birdie Board Solutions', desc: 'Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).', robots: 'noindex,follow', canon: url, tv: 1, body });
+      '<p class="row"><a class="btn alt" href="' + url + '">‹ Back to the demo</a></p></main>';
+    const js = '' + shared + '\nvar mode="gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode,1)}' +
+      'setInterval(tick,10000);setInterval(function(){mode=mode==="gross"?"net":"gross";tick()},20000);';
+    if (opts.jsOnly) return js;
+    return page({ ext: opts.ext, js, title: 'Clubhouse TV demo | Birdie Board Solutions', desc: 'Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).', robots: 'noindex,follow', canon: url, tv: 1, body });
   }
   const body = '<header class="top"><div class="wrap"><a class="brand" href="' + origin + '/">BIRDIE BOARD SOLUTIONS</a><h1>Live demo: Demo Charity Scramble</h1>' +
     '<span class="tag">Demo · made-up teams, always in play</span><p class="sub">What golfers, organizers and the clubhouse see during an event. A new round every 30 minutes.</p></div></header>' +
-    '<main class="wrap"><p class="status" id="st" aria-live="polite">' + demoStatus(S) + '</p>' +
-    '<div class="row"><div class="seg" role="group" aria-label="Leaderboard"><button type="button" id="mG" aria-pressed="true">Gross</button><button type="button" id="mN" aria-pressed="false">Net</button></div>' +
-    '<a class="btn" href="' + tvUrl + '" aria-label="Clubhouse TV view">📺 <span class="lg">Clubhouse </span>TV</a><button type="button" class="btn alt" id="tsBtn" aria-expanded="false" aria-controls="ts">⛳ Try scoring</button></div>' +
+    '<main class="wrap"><p class="status" id="st" aria-live="polite">' + demoStatus(S) + '</p><p class="nojs"><a href="' + q(mode, fp) + '">↻ Show the latest scores</a></p>' +
+    '<div class="row"><div class="seg" role="group" aria-label="Leaderboard"><a role="button" href="' + q('gross', fp) + '" id="mG" aria-pressed="' + (mode === 'gross') + '">Gross</a><a role="button" href="' + q('net', fp) + '" id="mN" aria-pressed="' + (mode === 'net') + '">Net</a></div>' +
+    '<a class="btn" href="' + tvUrl + '" aria-label="Clubhouse TV view">📺 <span class="lg">Clubhouse </span>TV</a><button type="button" class="btn alt needjs" id="tsBtn" aria-expanded="false" aria-controls="ts">⛳ Try scoring</button></div>' +
     '<section class="card" id="ts" aria-label="Try scoring"><h2>Try scoring</h2><p class="muted">A sample card for four made-up players. Tap − and + to score each hole. Nothing you type is saved: it is gone when you leave this page.</p>' +
     '<div class="hole"><button type="button" class="btn alt" id="hp" aria-label="Previous hole">‹</button><b id="hn">Hole 1 · Par 4</b><button type="button" class="btn alt" id="hx" aria-label="Next hole">›</button></div><div id="pls"></div></section>' +
-    '<div class="seg" id="fp" role="group" aria-label="Flight"><button type="button" data-fp="0" aria-pressed="true">Flight A</button><button type="button" data-fp="1" aria-pressed="false">Flight B</button><button type="button" data-fp="2" aria-pressed="false">Flight C</button></div>' +
-    '<div class="board" id="bd">' + demoBoard(S, 'gross') + '</div>' +
+    '<div class="seg" id="fp" role="group" aria-label="Flight">' + ['Flight A', 'Flight B', 'Flight C'].map((n, i) => '<a role="button" href="' + q(mode, String(i)) + '" data-fp="' + i + '" aria-pressed="' + ((fp || '0') === String(i)) + '">' + n + '</a>').join('') + '</div>' +
+    '<div class="board" id="bd">' + demoBoard(S, mode) + '</div>' +
     '<details class="card" id="fw"><summary><h2>📲 Three ways to follow</h2><span class="muted">QR code · link · clubhouse TV</span></summary><div class="follow"><div class="qr">' + qrSvg(url) + '</div>' +
     '<div class="ways"><p class="muted"><b>1. Scan</b> the QR code on cart signs and the sign-up table: no app to install.</p>' +
-    '<p class="muted"><b>2. Share</b> the link:</p><input class="link" id="lk" readonly value="' + url + '" aria-label="Link to this demo"><button type="button" class="btn alt" id="cp">📋 Copy link</button></div>' +
+    '<p class="muted"><b>2. Share</b> the link:</p><input class="link" id="lk" readonly value="' + url + '" aria-label="Link to this demo"><button type="button" class="btn alt needjs" id="cp">📋 Copy link</button></div>' +
     '<div class="ways"><p class="muted"><b>3. Clubhouse TV:</b> full screen, gross and net in turn, a sponsor slot.</p><a class="btn" href="' + tvUrl + '">📺 Open the TV view</a></div></div></details>' +
     '<section class="card"><h2>Planning an event?</h2><p class="muted">Tell us about your scramble, outing or league.</p><a class="btn" href="' + origin + '/contact">✉️ Contact us</a> <a class="btn alt" href="' + origin + '/how-it-works">How it works</a></section></main>' +
-    '<footer>Birdie Board Solutions · Houston, Texas<br>Every team, player and sponsor name here is made up.</footer>' +
-    '<script>' + shared + '\nvar mode="gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode)}' +
+    '<footer>Birdie Board Solutions · Houston, Texas<br>Every team, player and sponsor name here is made up.</footer>';
+  const js = 'document.documentElement.classList.add("js");' + shared + '\nvar mode=document.getElementById("mN").getAttribute("aria-pressed")==="true"?"net":"gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode)}' +
     'function setMode(m){mode=m;document.getElementById("mG").setAttribute("aria-pressed",m==="gross");document.getElementById("mN").setAttribute("aria-pressed",m==="net");tick()}' +
     'if(innerWidth>=800)document.getElementById("fw").open=true;' +
-    'document.getElementById("fp").onclick=function(e){var b=e.target.closest("button[data-fp]");if(!b)return;var f=b.getAttribute("data-fp");document.body.setAttribute("data-fp",f);[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};' +
-    'document.getElementById("mG").onclick=function(){setMode("gross")};document.getElementById("mN").onclick=function(){setMode("net")};setInterval(tick,10000);' +
+    'document.getElementById("fp").onclick=function(e){var b=e.target.closest("[data-fp]");if(!b)return;e.preventDefault();var f=b.getAttribute("data-fp");document.body.setAttribute("data-fp",f);[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};' +
+    'document.getElementById("mG").onclick=function(e){e.preventDefault();setMode("gross")};document.getElementById("mN").onclick=function(e){e.preventDefault();setMode("net")};setInterval(tick,10000);' +
     'document.getElementById("cp").onclick=function(){var i=document.getElementById("lk");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){try{document.execCommand("copy")}catch(e2){}}this.textContent="✓ Copied"};' +
     'var PAR=demoSim(0).par,P=["Avery Lane","Brook Tate","Casey Moss","Drew Pike"],SC=P.map(function(){return []}),H=0;' +
     'function cls(d){return d<=-2?"e":d===-1?"b":d===1?"bo":d>=2?"db":""}' +
@@ -178,6 +185,12 @@ export function demoHtml(opts) {
     'return "<div class=\\"pl\\"><span class=\\"nm\\">"+n+"<span class=\\"tot\\">"+(thru?demoToPar(tot-par)+" thru "+thru:"No holes yet")+"</span></span><button type=\\"button\\" class=\\"big\\" data-i=\\""+i+"\\" data-d=\\"-1\\" aria-label=\\"One less for "+n+"\\">−</button><span class=\\"sv "+(s?cls(s-PAR[H]):"")+"\\" aria-label=\\""+n+" score\\">"+(s||"–")+"</span><button type=\\"button\\" class=\\"big plus\\" data-i=\\""+i+"\\" data-d=\\"1\\" aria-label=\\"One more for "+n+"\\">+</button></div>"}).join("")}' +
     'document.getElementById("pls").onclick=function(e){var b=e.target.closest("button[data-i]");if(!b)return;var i=+b.getAttribute("data-i"),d=+b.getAttribute("data-d"),s=SC[i][H]||PAR[H]-(d>0?1:-1);SC[i][H]=Math.max(1,Math.min(12,s+d));drawTs()};' +
     'document.getElementById("hp").onclick=function(){H=(H+17)%18;drawTs()};document.getElementById("hx").onclick=function(){H=(H+1)%18;drawTs()};' +
-    'document.getElementById("tsBtn").onclick=function(){var t=document.getElementById("ts"),on=!t.classList.contains("on");t.classList.toggle("on",on);this.setAttribute("aria-expanded",on);if(on){drawTs();t.scrollIntoView({block:"start",behavior:"smooth"})}};</script>';
-  return page({ title: 'Live golf event demo: leaderboard, scoring and clubhouse TV | Birdie Board Solutions', desc: 'See a golf scramble run on Birdie Board Solutions: a live leaderboard by flight (gross and net), clubhouse TV view, QR code to follow, and a score card to try. Made-up teams.', robots: 'index,follow', canon: url, body });
+    'document.getElementById("tsBtn").onclick=function(){var t=document.getElementById("ts"),on=!t.classList.contains("on");t.classList.toggle("on",on);this.setAttribute("aria-expanded",on);if(on){drawTs();t.scrollIntoView({block:"start",behavior:"smooth"})}};';
+  if (opts.jsOnly) return js;
+  return page({ ext: opts.ext, js, fp, title: 'Live golf event demo: leaderboard, scoring and clubhouse TV | Birdie Board Solutions', desc: 'See a golf scramble run on Birdie Board Solutions: a live leaderboard by flight (gross and net), clubhouse TV view, QR code to follow, and a score card to try. Made-up teams.', robots: 'index,follow', canon: url, body });
 }
+
+// The page's style and script as their own files (/_functions/demoCss, /_functions/demoJs): Wix serves http-function
+// pages with a Content-Security-Policy (default-src 'self'; script-src 'nonce-…') that blocks inline <style> and <script>.
+export function demoCss() { return CSS; }
+export function demoJs(view) { return demoHtml({ view, jsOnly: 1 }); }

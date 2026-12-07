@@ -287,8 +287,21 @@ export async function get_bbsDelivery() {
 
 // Dec 1 list B112 (run 2036 Dec 6 2026): always-on public demo event, https://www.birdieboardsolutions.com/_functions/demo
 // (?view=tv for the clubhouse TV board). Made-up teams; the board is worked out from the clock, nothing is stored.
-import { demoHtml } from 'backend/demoPage';
+// Run 2236 Dec 6: Wix adds "Content-Security-Policy: default-src 'self'; script-src 'nonce-…'" to these responses, which
+// blocked the page's inline style and script (the live page showed as plain text). The style and script are now their
+// own same-site files below; the page's own policy header asks for them, and without the script the page still works
+// (Gross / Net and Flight are links the server answers).
+import { demoHtml, demoCss, demoJs } from 'backend/demoPage';
+const DEMO_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:";
 export function get_demo(request) {
   const q = (request && request.query) || {};
-  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' }, body: demoHtml({ view: q.view === 'tv' ? 'tv' : '' }) });
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'Content-Security-Policy': DEMO_CSP },
+    body: demoHtml({ view: q.view === 'tv' ? 'tv' : '', mode: q.mode, fp: q.fp, ext: 1 }) });
+}
+export function get_demoCss() {
+  return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: demoCss() });
+}
+export function get_demoJs(request) {
+  const q = (request && request.query) || {};
+  return ok({ headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: demoJs(q.view === 'tv' ? 'tv' : '') });
 }
