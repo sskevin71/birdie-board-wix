@@ -284,3 +284,11 @@ export async function get_bbsDelivery() {
   try { const d = await deliveryStatus(); s = { email: !!d.email, text: !!d.text }; } catch (e) {}
   return ok({ headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }, body: JSON.stringify(s) });
 }
+
+// Dec 1 list B112 (run 2036 Dec 6 2026): always-on public demo event, https://www.birdieboardsolutions.com/_functions/demo
+// (?view=tv for the clubhouse TV board). Made-up teams; the board is worked out from the clock, nothing is stored.
+import { demoHtml } from 'backend/demoPage';
+export function get_demo(request) {
+  const q = (request && request.query) || {};
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' }, body: demoHtml({ view: q.view === 'tv' ? 'tv' : '' }) });
+}

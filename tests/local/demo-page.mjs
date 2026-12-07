@@ -1,0 +1,49 @@
+// Dec 1 list B112: the public demo page (src/backend/demoPage.js, served at /_functions/demo). node tests/local/demo-page.mjs  (about 40 s)
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
+import { chromium } from 'playwright';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const tmp = path.join(os.tmpdir(), 'demoPage.mjs'); fs.copyFileSync(path.join(here, '../../src/backend/demoPage.js'), tmp); // the repo is not an ES module package
+const { demoHtml } = await import(tmp + '?' + Date.now());
+let bad = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) bad++; };
+const T0 = Date.UTC(2026, 11, 7, 3, 0); // start of a loop
+// the simulation: nobody has played at the start, everyone part way at 12 min, all 18 at 24+, final shown, new round after 30
+const sim = new Function(demoHtml({ now: T0 }).match(/<script>([\s\S]*?)\nvar mode/)[1] + ';return demoSim')();
+const th = m => sim(T0 + m * 60000).flights.flatMap(f => f.teams.map(t => t.thru));
+ok(th(0).every(x => x === 0), 'start of a loop: nobody has a score');
+ok(th(12).some(x => x > 0 && x < 18), 'mid-round: teams part way ' + th(12).join(','));
+ok(th(25).every(x => x === 18) && sim(T0 + 25 * 60000).final, 'after 24 min: all 18 holes, final');
+ok(JSON.stringify(sim(T0 + 31 * 60000).flights[0].teams[0].scores) !== JSON.stringify(sim(T0 + 1 * 60000).flights[0].teams[0].scores), 'the next loop is a new round');
+const h = demoHtml({ now: T0 + 12 * 60000 });
+ok(/<meta name="robots" content="index,follow">/.test(h) && /rel="canonical" href="https:\/\/www.birdieboardsolutions.com\/_functions\/demo"/.test(h), 'indexable, canonical');
+ok(/\/contact"/.test(h) && /Demo · made-up/.test(h) && !/\$\s?\d/.test(h.replace(/<script>[\s\S]*<\/script>/, '')), 'links to /contact, says made-up, no prices');
+ok(!/Sterling|Willett|Cox Classic|Le Triomphe|Barnett|Bill Henry|HFD|Signature Brand/.test(h), 'no client names');
+ok((h.match(/<tr>/g) || []).length >= 21 && /Pelican Point/.test(h), 'server HTML carries the board (paints at once)');
+const b = await chromium.launch();
+for (const [w, hgt, view] of [[390, 844, ''], [1280, 800, ''], [1920, 1080, 'tv'], [390, 844, 'tv']]) {
+  const p = await b.newPage({ viewport: { width: w, height: hgt } }); const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  await p.setContent(demoHtml({ now: Date.now(), view })); await p.waitForTimeout(500);
+  const r = await p.evaluate(() => ({ side: document.documentElement.scrollWidth - innerWidth, fl: document.querySelectorAll('.fl').length, rows: document.querySelectorAll('.fl tbody tr').length,
+    small: [...document.querySelectorAll('body *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.tagName + ':' + e.textContent.trim().slice(0, 20)),
+    taps: [...document.querySelectorAll('button,a.btn')].filter(e => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim().slice(0, 20)) }));
+  const tag = w + (view ? ' tv' : '');
+  ok(r.side <= 1, tag + ' no sideways scroll (' + r.side + ')');
+  ok(r.fl === 3 && r.rows === 18, tag + ' three flights, 18 teams');
+  ok(!r.taps.length, tag + ' tap targets 44 px+ ' + r.taps.join(','));
+  ok(!r.small.length || view, tag + ' no text under 13 px ' + r.small.slice(0, 3).join(','));
+  if (!view) {
+    await p.click('#mN'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => /Net/.test(document.querySelector('.fl h3').textContent) && document.getElementById('mN').getAttribute('aria-pressed') === 'true'), tag + ' Net switch');
+    await p.click('#tsBtn'); await p.waitForTimeout(400);
+    await p.click('#pls button[data-i="0"][data-d="-1"]'); await p.click('#pls button[data-i="0"][data-d="-1"]'); await p.click('#pls button[data-i="1"][data-d="1"]');
+    const ts = await p.evaluate(() => [...document.querySelectorAll('#pls .pl')].map(x => x.innerText.replace(/\s+/g, ' ')));
+    ok(/Avery Lane -1 thru 1/.test(ts[0]) && /Brook Tate E thru 1/.test(ts[1]) && /No holes yet/.test(ts[2]), tag + ' Try scoring: first tap is par, then one less is a birdie ' + ts.slice(0, 2).join(' / '));
+    await p.click('#pls button[data-i="1"][data-d="1"]');
+    ok(await p.evaluate(() => !!(document.querySelector('#pls .sv.b') && document.querySelector('#pls .sv.bo'))), tag + ' score colours (birdie circle, bogey square)');
+    await p.click('#hx'); ok(/Hole 2 · Par 4/.test(await p.textContent('#hn')), tag + ' next hole');
+    ok(await p.evaluate(() => !!document.querySelector('.qr svg path')), tag + ' QR code drawn');
+  }
+  ok(!errs.length, tag + ' no page errors ' + errs.join(' | '));
+  await p.close();
+}
+await b.close();
+console.log(bad ? 'FAIL ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);

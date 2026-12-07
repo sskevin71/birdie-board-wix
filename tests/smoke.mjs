@@ -40,6 +40,7 @@ const PAGES = [
   ['/about', [], NOAPP],
   ['/contact', [], NOAPP],
   ['/faq', [], NOAPP],
+  ['/_functions/demo', [], NOAPP], // Dec 1 list B112: always-on public demo (src/backend/demoPage.js); text checked by demoText below
   ['/privacy', [], NOAPP],
   ['/terms', [], NOAPP],
 ];
