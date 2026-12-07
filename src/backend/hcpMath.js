@@ -17,7 +17,7 @@ export function hcpMathView(res, opts = {}) {
   const par = opts.par ?? 72, recentN = opts.recent ?? 5, bestN = opts.best ?? 2;
   const used = (res && res.used) || [], counted = (res && res.counted) || [];
   const cKeys = new Set(counted.map(dkey));
-  const last = used.map(r => ({ eventId: r.eventId || '', event: r.event || '', day: r.day || 1, days: r.days || 1, date: r.date || null, score: r.adjustedGross, gross: r.gross ?? null, counts: cKeys.has(dkey(r)) }));
+  const last = used.map(r => ({ eventId: r.eventId || '', event: r.event || '', day: r.day || 1, days: r.days || 1, date: r.date || null, score: r.adjustedGross, gross: r.gross ?? null, how: r.how || 'on file', counts: cKeys.has(dkey(r)) }));
   const missing = (opts.missing || []).map(r => ({ eventId: r.eventId || '', event: r.event || '', day: r.day || 1, days: r.days || 1, date: r.date || null, gross: r.gross ?? null }));
   if (!counted.length) return { handicap: null, par, rule: 'none', last, counted: [], sum: null, average: null, lines: ['No eligible MGA tournament scores in the last 12 months, so there is no MGA Tournament Handicap from scores yet.'], missing };
   const fewer = used.length < recentN;
@@ -30,5 +30,6 @@ export function hcpMathView(res, opts = {}) {
   if (scores.length > 1) lines.push(`Best ${scores.length}: ${scores.join(' + ')} = ${sum}. Average ${sum} ÷ ${scores.length} = ${n1(average)}.`);
   else lines.push(`Score that counts: ${scores[0]}.`);
   lines.push(`${n1(average)} − par ${par} = ${n1(average - par)}${n1(average - par) === String(handicap) ? '' : ', rounded = ' + handicap}. MGA Tournament Handicap: ${handicap}.`);
+  if (last.some(x => x.how && x.how !== 'on file')) lines.push('Scores marked (site) were scored on this site: each hole is capped at net double bogey (par + 2 + your strokes on that hole); with no hole scores the gross is used.');
   return { handicap, par, rule, last, counted: [...cKeys], sum, average: Math.round(average * 10) / 10, lines, missing };
 }

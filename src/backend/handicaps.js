@@ -67,6 +67,26 @@ export function adjustedGrossScore(holeScores, pars, strokeIndex, ch) {
   return total;
 }
 
+/**
+ * The score a round counts as for the MGA Tournament Handicap (Kevin, Dec 7 2026: the November individual tournament, scored
+ * on this site, had handicap scores and must count). The adjusted gross on file wins (imported from the club's workbook);
+ * a round scored on this site has none, so: all 18 hole scores + the course's pars and stroke index = net double bogey per
+ * hole (adjustedGrossScore) with the handicap the round was played to (handicapUsed, else gross − net); otherwise the gross.
+ * Team rows (teamId) are not individual scores: null. The format check stays in competitionHandicap.
+ * @returns {{value:number, how:'on file'|'net double bogey'|'gross'}|null}
+ */
+export function roundAdjustedGross(s, course) {
+  if (!s) return null;
+  if (s.adjustedGross !== null && s.adjustedGross !== undefined && s.adjustedGross !== '' && !isNaN(Number(s.adjustedGross))) return { value: Number(s.adjustedGross), how: 'on file' };
+  if (s.teamId || s.gross === null || s.gross === undefined || s.gross === '' || isNaN(Number(s.gross))) return null;
+  const holes = Array.isArray(s.holes) && s.holes.length === 18 && s.holes.every(x => x !== null && x !== undefined && x !== '' && !isNaN(Number(x))) ? s.holes.map(Number) : null;
+  const pars = course && Array.isArray(course.holePars) && course.holePars.length === 18 ? course.holePars.map(Number) : null;
+  const si = course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18 ? course.mensHoleHandicaps.map(Number) : null;
+  const ch = s.handicapUsed !== null && s.handicapUsed !== undefined && s.handicapUsed !== '' ? Number(s.handicapUsed) : (s.net !== null && s.net !== undefined ? Number(s.gross) - Number(s.net) : null);
+  if (holes && pars && si && ch !== null && !isNaN(ch)) return { value: adjustedGrossScore(holes, pars, si, Math.round(ch)), how: 'net double bogey' };
+  return { value: Number(s.gross), how: 'gross' };
+}
+
 const INELIGIBLE_FORMATS = ['scramble', 'shamble', 'pinehurst', 'modified pinehurst', 'match play', 'alternate shot', 'best ball', 'ryder cup', 'member-member', 'abc draft'];
 
 /** Individual own-ball rounds only count toward the MGA Competition Handicap. */
