@@ -83,15 +83,15 @@ function demoToPar(n) { return n === 0 ? 'E' : n > 0 ? '+' + n : String(n); }
 function demoEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function demoBoard(S, mode, big) {
   var key = mode === 'net' ? 'net' : 'gross';
-  return S.flights.map(function (fl) {
+  return S.flights.map(function (fl, fi) {
     var rows = fl.teams.slice().sort(function (a, b) { return (a.thru ? 0 : 1) - (b.thru ? 0 : 1) || a[key] - b[key] || b.thru - a.thru || (a.name < b.name ? -1 : 1); });
     var pos = 0, last = null;
-    return '<section class="fl"><h3>' + demoEsc(fl.name) + ' <span>' + (key === 'net' ? 'Net' : 'Gross') + '</span></h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" class="n">Thru</th><th scope="col" class="n">' + (key === 'net' ? 'Net' : 'Gross') + '</th></tr></thead><tbody>' +
+    return '<section class="fl" data-f="' + fi + '"><h3>' + demoEsc(fl.name) + ' <span>' + (key === 'net' ? 'Net' : 'Gross') + '</span></h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" class="n">Thru</th><th scope="col" class="n">' + (key === 'net' ? 'Net' : 'Gross') + '</th></tr></thead><tbody>' +
       rows.map(function (r, i) {
-        if (!r.thru) return '<tr><td></td><td>' + demoEsc(r.name) + (big ? '' : '<small>Starts on hole ' + r.start + '</small>') + '</td><td class="n">–</td><td class="n">–</td></tr>';
+        if (!r.thru) return '<tr><td></td><td>' + demoEsc(r.name) + '</td><td class="n">–</td><td class="n">–</td></tr>';
         if (last === null || r[key] !== last) pos = i + 1; last = r[key];
         var tie = rows.filter(function (o) { return o.thru && o[key] === r[key]; }).length > 1;
-        return '<tr><td>' + (tie ? 'T' : '') + pos + '</td><td>' + demoEsc(r.name) + (big ? '' : '<small>Team hcp ' + r.hcp + ' · started hole ' + r.start + '</small>') + '</td><td class="n">' + (r.thru === 18 ? 'F' : r.thru) + '</td><td class="n sc' + (r[key] < 0 ? ' u' : r[key] > 0 ? ' o' : '') + '">' + demoToPar(r[key]) + '</td></tr>';
+        return '<tr><td>' + (tie ? 'T' : '') + pos + '</td><td>' + demoEsc(r.name) + '</td><td class="n">' + (r.thru === 18 ? 'F' : r.thru) + '</td><td class="n sc' + (r[key] < 0 ? ' u' : r[key] > 0 ? ' o' : '') + '">' + demoToPar(r[key]) + '</td></tr>';
       }).join('') + '</tbody></table></section>';
   }).join('');
 }
@@ -110,12 +110,12 @@ h1{font:700 30px/1.2 Georgia,serif;margin:6px 0 4px}.tag{display:inline-block;ba
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--gold);background:var(--navy);color:var(--ivory);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .btn.alt{background:var(--ivory);color:var(--navy);border:2px solid var(--navy)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .seg{display:inline-flex;border:2px solid var(--navy);border-radius:12px;overflow:hidden}.seg button{min-height:44px;min-width:84px;border:0;background:var(--ivory);color:var(--navy);font:inherit;font-weight:700;cursor:pointer}.seg button[aria-pressed=true]{background:var(--navy);color:var(--ivory)}
-.board{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:800px){.board{grid-template-columns:repeat(3,1fr)}}
+.board{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:800px){.board{grid-template-columns:repeat(3,1fr)}#fp{display:none}}@media(max-width:799px){body:not(.tv) .fl{display:none}body:not(.tv):not([data-fp]) .fl[data-f="0"],body[data-fp="0"] .fl[data-f="0"],body[data-fp="1"] .fl[data-f="1"],body[data-fp="2"] .fl[data-f="2"]{display:block}.follow>.ways:last-child{grid-column:1/-1}}#fp{margin:0 0 8px}
 .fl{background:#fff;border:1px solid #d9d3c2;border-radius:14px;padding:8px 10px}.fl h3{margin:2px 0 6px;font:700 20px Georgia,serif;color:var(--navy)}.fl h3 span{font:600 15px sans-serif;color:var(--mut)}
 table{width:100%;border-collapse:collapse}th{font-size:14px;color:var(--mut);text-align:left;padding:2px 4px;border-bottom:1px solid #e2dccb}td{padding:6px 4px;border-bottom:1px solid #eee9db;vertical-align:top}
 td small{display:block;color:var(--mut);font-size:14px}.n{text-align:right;white-space:nowrap}.sc{font-weight:800}.sc.u{color:#0b3d91}.sc.o{color:var(--red)}
-.card{background:#fff;border:1px solid #d9d3c2;border-radius:14px;padding:12px 14px;margin:14px 0}.card h2{margin:0 0 6px;font:700 22px Georgia,serif;color:var(--navy)}
-.follow{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:700px){.follow{grid-template-columns:200px 1fr}}.qr svg{width:180px;height:180px;display:block;margin:0 auto;border:1px solid #ddd}
+.card{background:#fff;border:1px solid #d9d3c2;border-radius:14px;padding:12px 14px;margin:14px 0}.card h2{margin:0 0 6px;font:700 22px Georgia,serif;color:var(--navy)}details.card summary{cursor:pointer;list-style:none;min-height:44px}details.card summary::-webkit-details-marker{display:none}details.card summary h2{display:inline;margin-right:8px}details.card summary::after{content:' ▾';color:var(--gold);font-weight:800}details.card[open] summary{margin-bottom:8px}
+.follow{display:grid;gap:10px;grid-template-columns:132px 1fr}.qr svg{width:124px;height:124px;display:block;border:1px solid #ddd}.follow p{margin:0 0 6px}.ways{display:grid;gap:8px}@media(min-width:800px){.follow{grid-template-columns:150px 1fr 1fr}.qr svg{width:140px;height:140px}}
 .muted{color:var(--mut);font-size:16px}input.link{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px;border:1px solid #c9c2ae;border-radius:10px}
 #ts{display:none}#ts.on{display:block}.hole{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.hole b{font-size:22px}
 .pl{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee9db}.pl .nm{font-weight:700}.pl .tot{font-size:15px;color:var(--mut);display:block;font-weight:400}
@@ -152,21 +152,24 @@ export function demoHtml(opts) {
     return page({ title: 'Clubhouse TV demo | Birdie Board Solutions', desc: 'Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).', robots: 'noindex,follow', canon: url, tv: 1, body });
   }
   const body = '<header class="top"><div class="wrap"><a class="brand" href="' + origin + '/">BIRDIE BOARD SOLUTIONS</a><h1>Live demo: Demo Charity Scramble</h1>' +
-    '<span class="tag">Demo · made-up teams, always in play</span><p class="sub">This is what golfers, organizers and the clubhouse see during an event. A new round starts every 30 minutes.</p></div></header>' +
+    '<span class="tag">Demo · made-up teams, always in play</span><p class="sub">What golfers, organizers and the clubhouse see during an event. A new round every 30 minutes.</p></div></header>' +
     '<main class="wrap"><p class="status" id="st" aria-live="polite">' + demoStatus(S) + '</p>' +
     '<div class="row"><div class="seg" role="group" aria-label="Leaderboard"><button type="button" id="mG" aria-pressed="true">Gross</button><button type="button" id="mN" aria-pressed="false">Net</button></div>' +
     '<a class="btn" href="' + tvUrl + '">📺 Clubhouse TV</a><button type="button" class="btn alt" id="tsBtn" aria-expanded="false" aria-controls="ts">⛳ Try scoring</button></div>' +
     '<section class="card" id="ts" aria-label="Try scoring"><h2>Try scoring</h2><p class="muted">A sample card for four made-up players. Tap − and + to score each hole. Nothing you type is saved: it is gone when you leave this page.</p>' +
     '<div class="hole"><button type="button" class="btn alt" id="hp" aria-label="Previous hole">‹</button><b id="hn">Hole 1 · Par 4</b><button type="button" class="btn alt" id="hx" aria-label="Next hole">›</button></div><div id="pls"></div></section>' +
+    '<div class="seg" id="fp" role="group" aria-label="Flight"><button type="button" data-fp="0" aria-pressed="true">Flight A</button><button type="button" data-fp="1" aria-pressed="false">Flight B</button><button type="button" data-fp="2" aria-pressed="false">Flight C</button></div>' +
     '<div class="board" id="bd">' + demoBoard(S, 'gross') + '</div>' +
-    '<section class="card"><h2>Three ways to follow an event</h2><div class="follow"><div class="qr">' + qrSvg(url) + '</div><div>' +
-    '<p><b>1. Scan the QR code.</b> Put it on cart signs and the registration table; a phone opens the live board, no app to install.</p>' +
-    '<p><b>2. Share the link.</b></p><input class="link" id="lk" readonly value="' + url + '" aria-label="Link to this demo"><div class="row"><button type="button" class="btn alt" id="cp">📋 Copy link</button></div>' +
-    '<p><b>3. Put it on the clubhouse TV.</b> The full-screen board switches between gross and net and shows a sponsor slot.</p><a class="btn" href="' + tvUrl + '">📺 Open the TV view</a></div></div></section>' +
-    '<section class="card"><h2>Planning an event?</h2><p>Tell us about your scramble, outing or league and we will show you how your day would run.</p><a class="btn" href="' + origin + '/contact">✉️ Contact us</a> <a class="btn alt" href="' + origin + '/how-it-works">How it works</a></section></main>' +
+    '<details class="card" id="fw"><summary><h2>📲 Three ways to follow</h2><span class="muted">QR code · link · clubhouse TV</span></summary><div class="follow"><div class="qr">' + qrSvg(url) + '</div>' +
+    '<div class="ways"><p class="muted"><b>1. Scan</b> the QR code on cart signs and the sign-up table: no app to install.</p>' +
+    '<p class="muted"><b>2. Share</b> the link:</p><input class="link" id="lk" readonly value="' + url + '" aria-label="Link to this demo"><button type="button" class="btn alt" id="cp">📋 Copy link</button></div>' +
+    '<div class="ways"><p class="muted"><b>3. Clubhouse TV:</b> full screen, gross and net in turn, a sponsor slot.</p><a class="btn" href="' + tvUrl + '">📺 Open the TV view</a></div></div></details>' +
+    '<section class="card"><h2>Planning an event?</h2><p class="muted">Tell us about your scramble, outing or league.</p><a class="btn" href="' + origin + '/contact">✉️ Contact us</a> <a class="btn alt" href="' + origin + '/how-it-works">How it works</a></section></main>' +
     '<footer>Birdie Board Solutions · Houston, Texas · Demo event: every team, player and sponsor name is made up.</footer>' +
     '<script>' + shared + '\nvar mode="gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode)}' +
     'function setMode(m){mode=m;document.getElementById("mG").setAttribute("aria-pressed",m==="gross");document.getElementById("mN").setAttribute("aria-pressed",m==="net");tick()}' +
+    'if(innerWidth>=800)document.getElementById("fw").open=true;' +
+    'document.getElementById("fp").onclick=function(e){var b=e.target.closest("button[data-fp]");if(!b)return;var f=b.getAttribute("data-fp");document.body.setAttribute("data-fp",f);[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};' +
     'document.getElementById("mG").onclick=function(){setMode("gross")};document.getElementById("mN").onclick=function(){setMode("net")};setInterval(tick,10000);' +
     'document.getElementById("cp").onclick=function(){var i=document.getElementById("lk");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){try{document.execCommand("copy")}catch(e2){}}this.textContent="✓ Copied"};' +
     'var PAR=demoSim(0).par,P=["Avery Lane","Brook Tate","Casey Moss","Drew Pike"],SC=P.map(function(){return []}),H=0;' +

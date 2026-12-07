@@ -31,6 +31,11 @@ for (const [w, hgt, view] of [[390, 844, ''], [1280, 800, ''], [1920, 1080, 'tv'
   ok(!r.taps.length, tag + ' tap targets 44 px+ ' + r.taps.join(','));
   ok(!r.small.length || view, tag + ' no text under 13 px ' + r.small.slice(0, 3).join(','));
   if (!view) {
+    const vis = () => p.evaluate(() => [...document.querySelectorAll('.fl')].filter(f => f.offsetHeight > 0).map(f => f.querySelector('h3').textContent.slice(0, 8)));
+    ok(JSON.stringify(await vis()) === (w < 800 ? '["Flight A"]' : '["Flight A","Flight B","Flight C"]'), tag + ' flights shown ' + JSON.stringify(await vis()));
+    if (w < 800) { await p.click('#fp button[data-fp="1"]'); await p.waitForTimeout(150); ok(JSON.stringify(await vis()) === '["Flight B"]', tag + ' Flight B button shows Flight B'); await p.click('#fp button[data-fp="0"]'); }
+    ok(await p.evaluate((w) => document.getElementById('fw').open === (w >= 800), w), tag + ' follow card ' + (w < 800 ? 'a shut bar' : 'open'));
+    const scr = await p.evaluate(() => document.documentElement.scrollHeight / innerHeight); ok(scr <= 1.5, tag + ' page height ' + scr.toFixed(2) + ' screens');
     await p.click('#mN'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => /Net/.test(document.querySelector('.fl h3').textContent) && document.getElementById('mN').getAttribute('aria-pressed') === 'true'), tag + ' Net switch');
     await p.click('#tsBtn'); await p.waitForTimeout(400);
