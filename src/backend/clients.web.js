@@ -3,7 +3,7 @@
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
-import { PLATFORM_OWNER_ID, ownerAudit } from 'backend/owner';
+import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit } from 'backend/owner';
 import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
 
 const OPTS = { suppressAuth: true };
@@ -27,7 +27,10 @@ async function viewer() {
     const siteAdmin = (roles || []).some(r => /admin|owner/i.test(String(r.title || r.name || r._id || '')));
     const email = String((m.loginEmail || (m.contactDetails && m.contactDetails.emails && m.contactDetails.emails[0]) || '')).toLowerCase();
     const name = m.contactDetails ? [m.contactDetails.firstName, m.contactDetails.lastName].filter(Boolean).join(' ') : '';
-    return { loggedIn: true, email, name, siteAdmin, owner: m._id === PLATFORM_OWNER_ID };
+    const owner = m._id === PLATFORM_OWNER_ID;
+    // SBS-003 (Dec 7 2026): the groups this member covers as a consultant (matched on the Wix member id Wix reports)
+    const cons = owner || siteAdmin ? { orgIds: [], consultancy: null } : await consultantScope(m);
+    return { loggedIn: true, email, name, siteAdmin, owner, memberId: m._id, consOrgIds: cons.orgIds, consultancy: cons.consultancy };
   } catch (e) {
     return { loggedIn: false, email: '', name: '', siteAdmin: false };
   }
@@ -37,7 +40,19 @@ function isOrgAdmin(org, v) {
   if (!v.loggedIn) return false;
   if (v.owner || v.siteAdmin) return true; // platform owner keyed on his Wix member ID (build OWN-1)
   const list = (org && org.settings && org.settings.adminList) || [];
-  return list.some(a => String(a.email || '').toLowerCase() === v.email);
+  if (list.some(a => String(a.email || '').toLowerCase() === v.email)) return true;
+  return !!org && (v.consOrgIds || []).includes(org._id); // SBS-003: a consultant of this client (an extra yes only)
+}
+/** SBS-003: true when this viewer is an admin of org ONLY as its consultant (her writes then go to the owner's log). */
+function _consOnly(org, v) {
+  if (!v || !v.loggedIn || v.owner || v.siteAdmin || !org) return false;
+  const list = (org.settings && org.settings.adminList) || [];
+  if (list.some(a => String(a.email || '').toLowerCase() === v.email)) return false;
+  return (v.consOrgIds || []).includes(org._id);
+}
+function _consAudit(action, org, detail, v) {
+  if (!_consOnly(org, v)) return Promise.resolve();
+  return consultantAudit(action, org._id, detail, '', { wixMemberId: v.memberId, name: v.name });
 }
 
 function strip(items, fields) {
@@ -206,6 +221,7 @@ export const clientHomeSave = webMethod(Permissions.Anyone, async (orgId, patch)
   settings.home = home; next.settings = settings;
   const saved = await wixData.update('Organizations', next, OPTS);
   if (v.owner) await ownerAudit('Edited client home', orgId, changed.join(', '), '');
+  await _consAudit('Edited client home', org, changed.join(', '), v);
   return { ok: true, ..._homeView(saved), changed };
 });
 
@@ -485,5 +501,6 @@ export const charitySave = webMethod(Permissions.Anyone, async (eventId, key, va
   fresh.gameSettings = { ...(fresh.gameSettings || {}), charity: { ...((fresh.gameSettings || {}).charity || {}), ...JSON.parse(s) } };
   await wixData.update('Events', fresh, OPTS);
   if (v.owner) { try { await ownerAudit('Charity event setup: ' + Object.keys(patch).join(', '), ev.organizationId || '', eventId, ''); } catch (e) {} }
+  if (!v.owner) { const o = await wixData.get('Organizations', String(ev.organizationId || ''), OPTS).catch(() => null); await _consAudit('Charity event setup: ' + Object.keys(patch).join(', '), o, eventId, v); }
   return true;
 });

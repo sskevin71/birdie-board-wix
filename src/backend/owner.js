@@ -3,6 +3,7 @@
 // in backend code, against the signed-in member Wix itself reports — the browser can't fake it.
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
+import { consultantOf, consultantOrgIds, checkConsultantFor, consultantAuditRow } from 'backend/consultant';
 
 export const OWNER_BUILD = 'OWN-1.1 · Nov 19, 2026';
 export const PLATFORM_OWNER_ID = '9c35bbb3-246f-4857-9698-109a0e9e7af9';
@@ -78,4 +79,34 @@ export async function ownerViewSet(target) {
   else return null;
   await wixData.update('Members', k, SA);
   return k.viewAs;
+}
+
+// SBS-003 (Dec 7 2026): consultant role. Pure rules in backend/consultant.js; here the signed-in member Wix reports.
+async function _allOrgs() {
+  let r = await wixData.query('Organizations').limit(1000).find(SA); const out = r.items.slice();
+  while (r.hasNext()) { r = await r.next(); out.push(...r.items); }
+  return out;
+}
+/** The signed-in member's consultant scope: { wixMemberId, consultancy: {consultancyId,name}|null, orgIds: [...] }. Never throws. */
+export async function consultantScope(wm) {
+  try {
+    const m = wm || await currentMember.getMember().catch(() => null);
+    if (!m || !m._id) return { wixMemberId: '', consultancy: null, orgIds: [] };
+    const orgs = await _allOrgs();
+    return { wixMemberId: m._id, consultancy: consultantOf(orgs, m._id), orgIds: consultantOrgIds(orgs, m._id) };
+  } catch (e) { return { wixMemberId: '', consultancy: null, orgIds: [] }; }
+}
+/** Throws "Consultants of this client only." unless the signed-in member is the owner or a consultant of orgId. */
+export async function requireConsultantFor(orgId) {
+  const m = await currentMember.getMember().catch(() => null);
+  const orgs = m ? await _allOrgs() : [];
+  return checkConsultantFor(orgs, m && m._id, orgId, !!m && m._id === PLATFORM_OWNER_ID);
+}
+/** A consultant's write on a client: one OwnerAudit row with who did it, so Kevin's owner log shows it. Never throws. */
+export async function consultantAudit(action, orgId, detail, viewingAs, actor) {
+  try {
+    let orgTitle = '';
+    if (orgId) { const o = await wixData.get('Organizations', String(orgId), SA).catch(() => null); orgTitle = (o && o.title) || ''; }
+    await wixData.insert('OwnerAudit', consultantAuditRow(action, orgId, orgTitle, detail, viewingAs, actor, PLATFORM_OWNER_ID, PLATFORM_OWNER.name, OWNER_BUILD), SA);
+  } catch (e) { /* the log never blocks the work */ }
 }

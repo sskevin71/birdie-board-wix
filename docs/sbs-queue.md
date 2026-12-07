@@ -16,7 +16,7 @@ How it works
 
 ## Open items
 
-- **SBS-003 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (build notes section 8) · HIGH · Status: OPEN**
+- **SBS-003 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (build notes section 8) · HIGH · Status: BUILDING (run 1435 Dec 7)**
   - Who: Kevin Squyres (owner), for Sheldra (Signature Brand Strategies).
   - What is wanted: a consultant role, so Sheldra (and later anyone else at SBS) can run her own clients without being the platform owner.
   - Today: every owner tool is locked to Kevin's Wix member id (`_ownerOnly` in src/backend/board.web.js ~2608, `PLATFORM_OWNER_ID` / `isPlatformOwner` in src/backend/owner.js). Group admin rights come from `settings.adminList` emails (`_gRole`, `_adminOrgIds`, `organizerGate`). The SBS and HFD rows each list Kevin and Sheldra (Sheldra's invite on hold). HFD has `settings.runBy: signature-brand-strategies`; `_gEventsFor` already shows run-by events under SBS. Neither row has `settings.consultants`.

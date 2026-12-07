@@ -5,7 +5,7 @@ import { alertKevin as _alertKevin } from 'backend/messageCenter';
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
-import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet } from 'backend/owner';
+import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { rosterCheck } from 'backend/rosterCheck';
 import { applyAllowance } from 'backend/handicaps';
@@ -1779,15 +1779,20 @@ async function organizerGate() {
         const email = err && err.viewAs ? String(err.viewAs.email || '') : String(wm.loginEmail || '').toLowerCase(); // view as: that person's groups, not the owner's
         const orgs = email ? await ALL(wixData.query('Organizations')) : [];
         const orgIds = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email)).map(o => o._id);
+        // SBS-003: a consultant's clients too (not while the owner is viewing as someone: that person's own groups only)
+        if (!(err && err.viewAs)) for (const id of (await consultantScope(wm)).orgIds) if (id !== ORG && !orgIds.includes(id)) orgIds.push(id);
         if (!orgIds.length) throw err;
         const c = wm.contactDetails || {};
         return { me: { firstName: c.firstName || (wm.profile && wm.profile.nickname) || email.split('@')[0], lastName: c.lastName || '' }, full: false, orgIds, email };
     }
 }
-async function _adminOrgIds(email) {
+async function _adminOrgIds(email, noCons) {
     if (!email) return [];
     const orgs = await ALL(wixData.query('Organizations'));
-    return orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email)).map(o => o._id);
+    const ids = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email)).map(o => o._id);
+    // SBS-003: a board officer who is also a consultant gets her clients too (matched on the signed-in Wix member id)
+    if (!noCons) for (const id of (await consultantScope()).orgIds) if (id !== ORG && !ids.includes(id)) ids.push(id);
+    return ids;
 }
 async function gateFor(orgId) { const g = await organizerGate(); if ((!g.full || g.sterlingOnly) && !g.orgIds.includes(orgId)) throw new Error('You are not an admin of this group.'); return g; }
 
@@ -2138,6 +2143,9 @@ async function _gEventsFor(org) {
 async function _gRole(org, me) {
     if (me.owner) return 'admin';
     if (_gAdmins(org).some(a => me.emails.has(String(a.email || '').toLowerCase()))) return 'admin';
+    // SBS-003 (Dec 7 2026): a consultant of this group (it is her consultancy or settings.runBy names it) is an admin.
+    // Matched on the Wix member id Wix reports (view-as members have none, so they never get it). An extra yes only.
+    if (me.wm && me.wm._id) { if (!me._cons) me._cons = await consultantScope(me.wm); if (me._cons.orgIds.includes(org._id)) return 'admin'; }
     const evs = await _gEventsFor(org);
     const ids = evs.map(e => e._id);
     if (!ids.length) return null;
@@ -2654,7 +2662,7 @@ function _vaIdent(a) {
 async function _gateAs(as) {
     const rows = as.email ? await ALL(wixData.query('Members').eq('organizationId', ORG).eq('email', as.email)) : [];
     const m = rows.find(x => ['admin', 'board', 'owner'].includes(String(x.role || '').toLowerCase()));
-    if (m) return { me: m, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(as.email), email: as.email }; // same as organizerGate: the owner is never viewed as
+    if (m) return { me: m, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(as.email, true), email: as.email }; // same as organizerGate: the owner is never viewed as
     const orgs = as.email ? await ALL(wixData.query('Organizations')) : [];
     const orgIds = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === as.email)).map(o => o._id);
     if (!orgIds.length) throw new Error('Board admins only.');
