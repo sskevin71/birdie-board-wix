@@ -1,0 +1,304 @@
+{
+  "_source": "Exported from Sheldra's Consulting Desk (desk version 1796655244-c901) by the SBS PM, Dec 7 2026, for DESK-003. No contact details. Desk record versions: events/hfd-2027 v5, clients/hfd v4",
+  "organizationId": "hfd-golf-classic",
+  "eventId": "2027-hfd-golf-classic",
+  "runBy": "signature-brand-strategies",
+  "event": {
+    "about": "The proceeds go directly to the Houston Firefighters Protection Fund (HFPF).\nThe HFPF was created in 2006 to help Houston firefighters and their families with emergency costs from long hospital stays or extensive medical treatment due to injury or illness. It is funded by donations to this tournament and other private gifts.\nMore than 80 golfers, including active and retired firefighters and HFD's community and company supporters, played the 20th annual tournament in 2026.",
+    "cause": "Houston Firefighters Protection Fund",
+    "clientId": "hfd",
+    "course": "Sterling Country Club",
+    "date": "2027-05-17",
+    "dateNote": "",
+    "edition": "21st annual · 2027",
+    "extras": [
+      {
+        "name": "Mulligans",
+        "price": ""
+      },
+      {
+        "name": "Raffle tickets",
+        "price": ""
+      },
+      {
+        "name": "String",
+        "price": ""
+      },
+      {
+        "name": "Putting contest",
+        "price": ""
+      },
+      {
+        "name": "Extras bundle",
+        "price": ""
+      }
+    ],
+    "features": [
+      "Event page",
+      "Foursome registration",
+      "Prepay extras for the whole team",
+      "Sponsors wall",
+      "Donation goal meter",
+      "Mulligans, raffle, string, putting contest, bundles",
+      "Day-of check-in with counters",
+      "Flights, teams and starting holes",
+      "Live leaderboard",
+      "Digital scorecard",
+      "Closest to the pin and long drive",
+      "Results",
+      "Photos (with consent)",
+      "Recap with sponsor thank-yous"
+    ],
+    "fieldSize": 144,
+    "format": "4-person scramble",
+    "goal": "",
+    "inclusions": [
+      "Four-person scramble, shotgun start",
+      "Breakfast, lunch and refreshments",
+      "Goodie bag for every golfer",
+      "Raffle and silent auction",
+      "Hole-in-one, longest drive and closest-to-the-pin challenges"
+    ],
+    "lastYear": {
+      "label": "The 20th annual tournament was held Monday, May 18, 2026 at Pine Forest Country Club."
+    },
+    "name": "Houston Firefighters Charity Golf Classic",
+    "organizerOrg": "Fire Outreach of Houston",
+    "preset": "charity",
+    "presetLabel": "Charity Events & Scrambles",
+    "public": true,
+    "regOpen": true,
+    "route": "A",
+    "sources": [
+      "hfdgolf.com home and Program Details (20th annual, May 18 2026, Pine Forest CC, proceeds to HFPF, HFPF history): https://www.hfdgolf.com/program-details",
+      "hfdgolf.com Sponsorship Information (2026 tiers and prices, title sponsor American Fire Systems Inc.): https://www.hfdgolf.com/sponsorship-information",
+      "2025 sponsor packet PDF (19th annual, Mon May 19 2025, 9:00 AM shotgun; checks payable to Fire Outreach of Houston; card online): https://www.hfdgolf.com/_files/ugd/6f765f_fbaeaedf47584424839e2a7b7180321a.pdf",
+      "hfdgolf.com Our Sponsors (logos; names read from logo files, year not stated): https://www.hfdgolf.com/our-sponsors",
+      "DonationMatch 18th annual listing (breakfast, lunch, refreshments, goodie bag, silent auction): https://my.donationmatch.com/events/18th-annual-houston-firefighters-charity-golf-classic",
+      "HFD media alert May 18 2026 (via vlixx.com): 80+ golfers, 9 a.m. start, awards ~12-1 p.m., American Fire Systems title sponsor for the third year in a row, HFPF funded solely by tournament + private donations: https://vlixx.com/20th-annual-houston-firefighter-charity-golf-classic/",
+      "Kevin (live chat, Nov 18 2026): American Fire Systems is title sponsor every year; Kelsey-Seybold, Whataburger, BB's Tex-Orleans and many others sponsor; 2027 = May 17 at Sterling Country Club."
+    ],
+    "sponsorIntro": "Every sponsor's name or logo and contact information goes in the tournament program given to all golfers on the day.",
+    "sponsors": [
+      {
+        "name": "American Fire Systems, Inc.",
+        "tier": "Title Sponsor (every year)"
+      },
+      {
+        "name": "Kelsey-Seybold Clinic",
+        "tier": "Sponsor"
+      },
+      {
+        "name": "Whataburger",
+        "tier": "Sponsor"
+      },
+      {
+        "name": "BB's Tex-Orleans",
+        "tier": "Sponsor"
+      },
+      {
+        "name": "LION",
+        "tier": "Goodie Bag Sponsor"
+      },
+      {
+        "name": "Texas Mattress Makers",
+        "tier": "Auction Sponsor"
+      },
+      {
+        "name": "TCC Multi Family",
+        "tier": "Auction Sponsor"
+      },
+      {
+        "name": "Cotton Global Disaster Solutions",
+        "tier": "Hole Sponsor"
+      },
+      {
+        "name": "Fireman's Roofing",
+        "tier": "Hole Sponsor"
+      },
+      {
+        "name": "Frazer",
+        "tier": "Hole Sponsor"
+      },
+      {
+        "name": "ProNet",
+        "tier": "Hole Sponsor"
+      },
+      {
+        "name": "Helping Hands",
+        "tier": "Hole Sponsor"
+      },
+      {
+        "name": "C & D",
+        "tier": "Hole Sponsor"
+      },
+      {
+        "name": "Houston Texas Firefighters Federal Credit Union",
+        "tier": "Hole Sponsor"
+      }
+    ],
+    "sponsorsNote": "Past sponsors from hfdgolf.com and Kevin. Tiers for Kelsey-Seybold, Whataburger and BB's Tex-Orleans to confirm; more names to add.",
+    "start": "Shotgun time to confirm (2025: 9:00 AM)",
+    "status": "setup",
+    "teams": 36,
+    "tierNote": "2026 prices · 2027 prices to confirm",
+    "tiers": [
+      {
+        "includes": "Presented-by naming of the tournament\nLogo on all event marketing and signage",
+        "name": "Title Sponsor",
+        "note": "American Fire Systems, Inc. is the title sponsor every year (Kevin); 2026 was its third year in a row (HFD press release)",
+        "price": "",
+        "qty": 1,
+        "status": "Sold out"
+      },
+      {
+        "includes": "Tournament entry for 8 players, 2 drink tickets each\nLogo prominently on the tournament banner and in the program\nPlaque presentation at the tournament\nPremier placement on the event website, marketing and social media\nOption to add marketing materials to player gift bags",
+        "name": "Gold Sponsor",
+        "note": "",
+        "price": 7500,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 4 players, 2 drink tickets each\nLogo prominently on the tournament banner and in the program\nPlaque presentation at the tournament\nRecognition on social media",
+        "name": "Silver Sponsor",
+        "note": "",
+        "price": 5000,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 4 players, 2 drink tickets each\nLogo on the tournament banner and in the program\nPlaque presentation at the tournament\nOption to add marketing materials to player gift bags",
+        "name": "Golf Shirt Sponsor",
+        "note": "",
+        "price": 5000,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 4 players, 2 drink tickets each\nCompany logo on goodie bag items\nLogo on the tournament banner and in the program\nPlaque presentation at the tournament",
+        "name": "Goodie Bag Sponsor",
+        "note": "",
+        "price": 4000,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 2 players\nEvent logo and your logo on the towel every player receives\nRecognition on marketing materials",
+        "name": "Golf Towel Sponsor",
+        "note": "",
+        "price": 3000,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 2 players\nEvent logo and your logo on the sleeve of balls every player receives\nRecognition on marketing materials",
+        "name": "Golf Ball Sponsor",
+        "note": "",
+        "price": 2500,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Funds beverages for the players\nTournament entry for 2 players\nLogo on the cart banner and event banner",
+        "name": "Beverage Cart Sponsor",
+        "note": "",
+        "price": 2000,
+        "qty": 2,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 4 players\nHole sign with your logo, name on the tournament banner\nLogo on marketing materials and the tournament program\nOption to set up at your hole (bring your own tent, tables, chairs)",
+        "name": "Hole Sponsor",
+        "note": "",
+        "price": 1200,
+        "qty": 18,
+        "status": "Available"
+      },
+      {
+        "includes": "Funds snacks for the players\nTournament entry for 2 players\nLogo on the cart banner and event banner",
+        "name": "Snack Cart Sponsor",
+        "note": "",
+        "price": 1000,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Helps buy the top raffle prize\nRecognition in printed materials",
+        "name": "Raffle Prize Sponsor",
+        "note": "",
+        "price": 1000,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 2 players\nLogo on the challenge sign and event banner",
+        "name": "Hole-in-One Challenge",
+        "note": "",
+        "price": 800,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 2 players\nLogo on the challenge sign and event banner",
+        "name": "Longest Drive Challenge",
+        "note": "",
+        "price": 800,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Tournament entry for 2 players\nLogo on the challenge sign and event banner",
+        "name": "Closest to the Pin Challenge",
+        "note": "",
+        "price": 800,
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "highlight": true,
+        "includes": "Logo on the live leaderboard, TV screen, results and recap\nCovers the Birdie Board Solutions event technology fee",
+        "name": "Scoring / Live Leaderboard Sponsor",
+        "note": "New tier, proposed. Price to confirm with Kevin",
+        "price": "",
+        "qty": 1,
+        "status": "Available"
+      },
+      {
+        "includes": "Breakfast items, snacks or drinks for the players",
+        "inkind": true,
+        "name": "Hospitality (in kind)",
+        "note": "",
+        "price": "",
+        "qty": "",
+        "status": "Available"
+      },
+      {
+        "includes": "Donate an item for the raffle or silent auction, the tournament's biggest fundraisers",
+        "inkind": true,
+        "name": "Raffle / Silent Auction Donor",
+        "note": "",
+        "price": "",
+        "qty": "",
+        "status": "Available"
+      }
+    ]
+  },
+  "client": {
+    "org": "Houston Firefighters Charity Golf Classic",
+    "cause": "Houston Firefighters Protection Fund (HFPF)",
+    "is501": "yes",
+    "stage": "setup",
+    "nextStep": "Sheldra: set entry fee, field size, tier prices, extras prices, payment methods and contest holes",
+    "nextDue": "",
+    "keyDates": {},
+    "dates": "Mon May 17 2027 (Kevin, Nov 18). 2026 was the 20th annual at Pine Forest CC on May 18.",
+    "course": "Sterling Country Club (2027, per Kevin). Earlier years: Pine Forest Country Club.",
+    "fieldSize": 144,
+    "format": "4-person scramble",
+    "goal": "",
+    "existingSponsors": "American Fire Systems, Inc. (title, 2026)\nLION (goodie bag)\nTexas Mattress Makers, TCC Multi Family (auction)\nHole: Cotton Global Disaster Solutions, Fireman's Roofing, Frazer, ProNet, Helping Hands, C & D, Houston Texas Firefighters FCU (+ others, names to confirm)",
+    "notes": "First client. Hosted by Fire Outreach of Houston, a 501(c)(3) (Kevin, Nov 19); proceeds to the Houston Firefighters Protection Fund (since 2006). 2026 = 20th annual, Mon May 18, Pine Forest CC. Event details (entry fee, field size, tier prices, sponsors, payment methods, pars, contests, fees) are Sheldra's to fill in when she sets the event up (Kevin, Nov 19).",
+    "route": "A"
+  }
+}
