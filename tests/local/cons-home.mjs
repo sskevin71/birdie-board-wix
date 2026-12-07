@@ -10,7 +10,8 @@ const base = fs.readFileSync(new URL('./cl-mocks.js', import.meta.url), 'utf8');
 const EV = (i, t, d, org, client) => ({ id: 'e' + i, orgId: org, client, title: t, startDate: d, course: 'Sample Course', status: 'open' });
 const cons = (owner) => ({ ok: true, owner, name: 'Sample consultant', brand: { title: 'Sample Brand Company', logoUrl: 'https://static.wixstatic.com/media/sample.png', primaryColor: '#0b2e1c', accentColor: '#c49a52' }, clientCount: 2,
   next: [EV(1, 'Spring Charity Golf Day', '2027-04-10T15:00:00Z', 'hfd', 'Sample charity')],
-  events: [1, 2, 3, 4, 5, 6, 7, 8].map(i => EV(i, 'Sample event ' + i, '2027-0' + (i % 9 + 1) + '-10T15:00:00Z', i % 2 ? 'hfd' : 'third', i % 2 ? 'Sample charity' : 'Third client')), help: 2 });
+  events: [1, 2, 3, 4, 5, 6, 7, 8].map(i => EV(i, 'Sample event ' + i, '2027-0' + (i % 9 + 1) + '-10T15:00:00Z', i % 2 ? 'hfd' : 'third', i % 2 ? 'Sample charity' : 'Third client')), help: 2,
+  clients: [{ id: 'hfd', title: 'Sample charity', logoUrl: '', next: EV(1, 'Spring Charity Golf Day', '2027-04-10T15:00:00Z', 'hfd', 'Sample charity'), eventCount: 4, status: 'active', admins: ['A'], page: '/hfd-golf-classic' }, { id: 'third', title: 'Third client', logoUrl: '', next: null, eventCount: 4, status: '1 draft event', admins: [], page: '' }] });
 function mocks(which, c) { const f = path.join(os.tmpdir(), 'cons-mocks-' + which + '.js'); fs.writeFileSync(f, base + `\nCLIENT.${which} = JSON.parse(JSON.stringify(CLIENT.home)); CLIENT.${which}.cons = ${JSON.stringify(c)};\n`); return f; }
 const cases = [['consultant', cons(false)], ['owner', cons(true)], ['visitor', null]];
 for (const [who, c] of cases) for (const w of [390, 1280]) {
@@ -37,7 +38,14 @@ for (const [who, c] of cases) for (const w of [390, 1280]) {
     await page.click('#bbsCons .cs-row'); await page.waitForTimeout(200);
     const go = await page.evaluate(() => window.__go);
     ok(go && go.org && go.event, tag + ': an event row asks the page to open it in My Event Center (' + JSON.stringify(go) + ')');
-    await page.click('#bbsCons [data-cs="clients"]', { force: true }); await page.waitForTimeout(100);
+    await page.click('#bbsCons [data-cs="clients"]'); await page.waitForTimeout(200);
+    const ct = await page.evaluate(() => { const g = document.getElementById('csClients'); return { n: g ? g.querySelectorAll('.cs-ct').length : 0, rows: document.querySelectorAll('#bbsCons .cs-row').length, txt: g ? g.textContent : '', side: document.documentElement.scrollWidth > innerWidth + 1, low: g ? [...g.querySelectorAll('.cs-ct')].filter(b => b.getBoundingClientRect().height < 44).length : 9 }; });
+    ok(ct.n === 2 && ct.rows === 0 && /Sample charity/.test(ct.txt) && /Next: Apr 10, 2027/.test(ct.txt) && /No event dated yet/.test(ct.txt) && /1 draft event/.test(ct.txt) && /ST|TC/.test(ct.txt), tag + ': My Clients shows 2 client tiles (initials, next date, status), Events list shut');
+    ok(!ct.side && !ct.low, tag + ': client tiles fit, 44 px or more');
+    await page.evaluate(() => { window.__go = null; });
+    await page.click('#csClients .cs-ct'); await page.waitForTimeout(200);
+    const g2 = await page.evaluate(() => window.__go);
+    ok(g2 && g2.org === 'hfd' && g2.event === '', tag + ': a client tile opens that client (' + JSON.stringify(g2) + ')');
     const ev = await page.$$('.evcard'); if (ev.length) { await ev[0].click(); await page.waitForTimeout(300);
       ok(await page.evaluate(() => { const el = document.getElementById('bbsCons'); return !el || el.hidden; }), tag + ': bar hidden on an event screen'); }
   }

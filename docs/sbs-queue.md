@@ -16,7 +16,7 @@ How it works
 
 ## Open items
 
-- **SBS-005 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · HIGH · Status: OPEN (next; SBS-003 and SBS-004 closed Dec 7)**
+- **SBS-005 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · HIGH · Status: BUILDING (run 1435 Dec 7: piece 1 = consultantHome returns her clients (logo, next event, events count, status, admin names only); My Clients tile in bbs-cons1 shows a tile per client that opens it in My Event Center, or its own page (HFD). Next: the client screen inside the desk (Events + New event / Copy, Sponsors, Who's signed up, Money, Admins))**
   - PM note Dec 7 2026, 3:50 PM Central: plan re-checked against the code after SBS-004: `ownerSites`, `_gEv`, `_gMain`, `_orgStatus`, `_orgAdmins`, `groupAddEvent`, `groupCopyEvent`, `organizerSaveGroupAdmins` (board.web.js) and `consultantScope` / `requireConsultantFor` (owner.js) are all there. Two additions: (a) the 'My Clients' tile already drawn by bbs-cons1 on /signature-brand-strategies (and the bbs-consdesk tile in My Event Center) is what opens the new bbs-cons2 screen; (b) use `requireConsultantFor(orgId)` for every client-page call, and `consultantScope(wm).orgIds` for the list, rather than a new check.
   - What is wanted: her client icons, and inside each one that client's event setup and management.
   - Today: Kevin's Clients screen (`ownerSites` in board.web.js, block `bbs-cl1` in eventCenterApp.js) shows every client with logo, next event, status, admins and View as, owner only. Charity event setup exists (`drawCharityEdit`, block `bbs-ched1`), plus `groupAddEvent` and `groupCopyEvent`.
