@@ -541,3 +541,14 @@ export const consultantHome = webMethod(Permissions.SiteMember, async (orgId) =>
     clientCount: ids.filter(x => x !== id).length, next, events, help
   };
 });
+
+// SBS-004 step 3: My Event Center tile "<consultancy> desk" for a consultant (not the owner: his screens are unchanged).
+const CONS_PAGES = { 'signature-brand-strategies': '/signature-brand-strategies' };
+export const consultantDesk = webMethod(Permissions.SiteMember, async () => {
+  const v = await viewer();
+  if (!v.loggedIn || v.owner || !v.consultancy) return null;
+  const id = v.consultancy.consultancyId, path = CONS_PAGES[id];
+  if (!path) return null;
+  const org = await wixData.get('Organizations', id, OPTS).catch(() => null);
+  return { id, title: (org && org.title) || v.consultancy.name || id, logoUrl: (org && (org.logoUrl || org.logo)) || '', path };
+});

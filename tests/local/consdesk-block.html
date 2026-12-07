@@ -1,0 +1,25 @@
+<!--bbs-blk:consdesk--><script id="bbs-consdesk">
+/* SBS-004 step 3 (Dec 7 2026): a consultant (settings.consultants on her consultancy's row; backend consultantDesk, not the
+   owner and not while viewing as) gets a tile "<consultancy> desk" at the top of My Event Center that opens her page.
+   Same tile look and row as the owner's Clients tile (.bbs-t in #bbsMga, else its own .bbs-tiles row under the header). */
+(function(){
+if(window.__bbsCD)return;window.__bbsCD=1;
+var D=null;
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function drop(){var t=document.getElementById('bbsCdT');if(t&&t.parentNode){var p=t.parentNode;p.removeChild(t);if(p.id==='bbsCdRow'&&p.parentNode)p.parentNode.removeChild(p)}}
+function tile(){
+ if(!D||!D.path){drop();return}
+ var t=document.getElementById('bbsCdT'),row=document.getElementById('bbsMga');
+ if(t&&row&&t.parentNode===row)return;
+ if(t&&!row&&t.parentNode&&t.parentNode.id==='bbsCdRow')return;
+ drop();
+ t=document.createElement('button');t.type='button';t.id='bbsCdT';t.className='bbs-t';t.setAttribute('data-path',D.path);
+ t.setAttribute('aria-label',D.title+' desk: your clients and their events');
+ t.innerHTML='<span class="em" aria-hidden="true">💼</span><span>'+E(D.title)+' desk</span>';
+ if(row){row.insertBefore(t,row.firstChild);return}
+ var h=document.querySelector('header');if(!h||!h.parentNode)return;var r=document.createElement('div');r.id='bbsCdRow';r.className='bbs-tiles';r.appendChild(t);h.parentNode.insertBefore(r,h.nextSibling)}
+window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='data')return;var d=(m.ok&&m.data)||{};D=(!d.viewAs&&!d.ownerInfo&&d.consDesk&&d.consDesk.path)?d.consDesk:null;tile()});
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#bbsCdT'):null;if(!t)return;e.preventDefault();try{send({type:'goPath',path:t.getAttribute('data-path')})}catch(x){}});
+setInterval(tile,700);
+})();
+</script><!--/bbs-blk:consdesk-->

@@ -2,6 +2,7 @@
 // to backend/board.web.js organizerHome (board admins only). Owner tools (All sites, View as, owner log) build OWN-1:
 // every owner call is checked on the server against Kevin's Wix member ID; this page only passes messages along.
 import { EVENT_CENTER_HTML } from 'public/eventCenterApp';
+import { consultantDesk } from 'backend/clients.web'; // SBS-004 step 3: consultant desk tile
 import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupCopyEvent,
   ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner,
   ownerClient, ownerBoardCheck } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
@@ -59,9 +60,11 @@ $w.onReady(function () {
       data.myTrips = trips.trips || [];
       data.mga = (trips.me && trips.me.mga) || null;
       data.ownerInfo = ownerInfo;
+      data.consDesk = ownerInfo ? null : await consultantDesk().catch(() => null);
       send({ type: 'data', ok: true, data });
     } catch (e) {
-      return send({ type: 'data', ok: true, data: { me: trips.me, limited: true, traveler: true, myOrgs: [], capture: [], groupAdmins: {}, myTrips: trips.trips, mga: (trips.me && trips.me.mga) || null, ownerInfo } });
+      const consDesk = ownerInfo ? null : await consultantDesk().catch(() => null);
+      return send({ type: 'data', ok: true, data: { me: trips.me, limited: true, traveler: true, myOrgs: [], capture: [], groupAdmins: {}, myTrips: trips.trips, mga: (trips.me && trips.me.mga) || null, ownerInfo, consDesk } });
     }
   };
   const gfn = (fn, args) => {
