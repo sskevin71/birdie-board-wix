@@ -1,6 +1,6 @@
 <style id="bbs-prt-css">
 /* B116 piece 1 (run 0636 Dec 7 2026): printables for a charity event. Organizers, Who's signed up tab, a bar at the end:
-   'Cart signs' (a US Letter page per team: logo, event, team name, players, a starting hole line, a QR code to the live
+   'Rules sheet' (B116 piece 2: format, minimum drives, contests, the event's local rules, QR; no rule text of our own), 'Cart signs' (a US Letter page per team: logo, event, team name, players, a starting hole line, a QR code to the live
    board) and 'QR poster' (registration table: QR to the live board and to the event page). Print / Close; print shows only them. */
 #prt-card>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
 #prt-card>summary::-webkit-details-marker{display:none}
@@ -19,6 +19,7 @@
 #prt-rep .prt-qr.big svg{width:3.6in;height:3.6in}
 #prt-rep .prt-qr p{font-size:18px;margin:6px 0 0;font-weight:700}#prt-rep .prt-u{font-size:13px;word-break:break-all;color:#33413a;font-weight:400}
 #prt-rep .prt-two{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#prt-rep .prt-rules{text-align:left;font-size:17px;line-height:1.45}#prt-rep .prt-rules h3{font-size:20px;margin:14px 0 4px;border-bottom:2px solid #C9A86A}#prt-rep .prt-rules ul{margin:4px 0 0 20px;padding:0}#prt-rep .prt-rules .prt-ln{border-bottom:1px solid #999;height:28px}
 #prt-rep .prt-foot{font-size:13px;color:#555;margin-top:12px}
 @media print{@page{size:letter;margin:0.5in}body>*:not(#prt-rep){display:none!important}#prt-rep{position:static;overflow:visible;padding:0}#prt-rep .prt-bar{display:none}#prt-rep section{break-inside:avoid;page-break-after:always;border:0;max-width:none}}
 </style>
@@ -92,7 +93,7 @@ window.__bbsQRsvg=window.__bbsQRsvg||svg;
   function teams() { return ((d.charity && d.charity.teams) || []).filter(function (t) { return t && String(t.name || '').trim(); }); }
   function show(kind) {
     var old = document.getElementById('prt-rep'); if (old) old.remove();
-    var w = document.createElement('div'); w.id = 'prt-rep'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', kind === 'cart' ? 'Cart signs' : 'QR poster');
+    var w = document.createElement('div'); w.id = 'prt-rep'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', kind === 'cart' ? 'Cart signs' : kind === 'rules' ? 'Rules sheet' : 'QR poster');
     var h = '<div class="prt-bar"><button type="button" class="ch-btn" id="prt-print">🖨 Print</button><button type="button" class="ch-btn alt" id="prt-close">Close</button></div>', top = head(), code = qr(boardUrl(), 'Scan for your scorecard and the live leaderboard');
     if (kind === 'cart') {
       var ts = teams(); if (!ts.length) h += '<section><p>No teams signed up yet.</p></section>';
@@ -101,6 +102,13 @@ window.__bbsQRsvg=window.__bbsQRsvg||svg;
         if (!ps.length && t.captain) ps = [String(t.captain)];
         h += '<section class="prt-cart">' + top + '<h2>' + esc(t.name) + '</h2>' + (ps.length ? '<p class="prt-pl">' + ps.map(esc).join('<br>') + '</p>' : '') + '<p class="prt-hole">Starting hole: ________</p>' + code + '<p class="prt-foot">Powered by Birdie Board Solutions</p></section>';
       });
+    } else if (kind === 'rules') {
+      var ev = d.event || {}, ru = ev.rules || {}, loc = (ru.local || []).filter(Boolean), cts = ((d.charity && d.charity.contests) || []).filter(function (c) { return c && c.type; });
+      h += '<section class="prt-sheet">' + top + '<h2>Rules sheet</h2><div class="prt-rules">';
+      h += '<h3>Format</h3><p>' + esc(ev.format || 'Not set on the event') + (ev.startType ? ' · ' + esc(ev.startType) + ' start' : '') + '</p>' + (ru.drives ? '<p><b>' + esc(ru.drives) + '</b></p>' : '');
+      if (cts.length) h += '<h3>Contests</h3><ul>' + cts.map(function (c) { return '<li>' + esc(c.type) + (c.hole ? ' · hole ' + esc(c.hole) : '') + (c.sponsor ? ' · sponsored by ' + esc(c.sponsor) : '') + '</li>'; }).join('') + '</ul>';
+      h += '<h3>Local rules</h3>' + (loc.length ? '<ul>' + loc.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p>No local rules on file for this event. Ask the committee.</p>');
+      h += '<h3>Notes from the committee</h3><div class="prt-ln"></div><div class="prt-ln"></div><div class="prt-ln"></div></div>' + qr(boardUrl(), 'Scan for your scorecard and the live leaderboard') + '<p class="prt-foot">Powered by Birdie Board Solutions</p></section>';
     } else {
       var pu = pageUrl();
       h += '<section class="prt-poster">' + top + '<h2>Welcome, golfers!</h2><div class="prt-two">' + qr(boardUrl(), 'Scorecards and the live leaderboard', true) + (pu ? qr(pu, 'Event page: sponsors and details') : '') + '</div><p class="prt-foot">Powered by Birdie Board Solutions</p></section>';
@@ -116,12 +124,12 @@ window.__bbsQRsvg=window.__bbsQRsvg||svg;
     if (c && c.parentNode === main && c === main.lastElementChild) return;
     var open = c ? c.open : false; if (c) c.remove();
     c = document.createElement('details'); c.className = 'ch-card'; c.id = 'prt-card'; c.open = open;
-    c.innerHTML = '<summary>🖨 Printables</summary><p class="mut">US Letter. The QR code opens the event&#39;s scorecards and live leaderboard.</p><div class="prt-btns"><button type="button" class="ch-btn" id="prt-cart">🖨 Cart signs (' + teams().length + ')</button><button type="button" class="ch-btn alt" id="prt-poster">🖨 QR poster</button></div>';
+    c.innerHTML = '<summary>🖨 Printables</summary><p class="mut">US Letter. The QR code opens the event&#39;s scorecards and live leaderboard.</p><div class="prt-btns"><button type="button" class="ch-btn" id="prt-cart">🖨 Cart signs (' + teams().length + ')</button><button type="button" class="ch-btn alt" id="prt-poster">🖨 QR poster</button><button type="button" class="ch-btn alt" id="prt-rules">🖨 Rules sheet</button></div>';
     main.appendChild(c);
   }
   document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest && e.target.closest('#prt-cart,#prt-poster'); if (!b || !d) return;
-    show(b.id === 'prt-cart' ? 'cart' : 'poster');
+    var b = e.target && e.target.closest && e.target.closest('#prt-cart,#prt-poster,#prt-rules'); if (!b || !d) return;
+    show(b.id.slice(4));
   });
   var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(draw, 60); });
   mo.observe(document.documentElement, { childList: true, subtree: true });

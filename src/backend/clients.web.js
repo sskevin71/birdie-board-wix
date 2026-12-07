@@ -426,6 +426,8 @@ function _chDate(d) { try { const x = new Date(d && d.$date ? d.$date : d); retu
 // Nothing else from the setup leaves the server. Off (the default): no packages for visitors.
 // B115 (run 0636 Dec 7 2026): raised so far for visitors, only while the organizer's switch showRaised is on.
 import { publicRaised } from 'backend/charityRaised';
+import { drivesText } from 'backend/drives';
+import { ruleLines } from 'backend/tournamentSheet';
 function publicPackages(c) {
   const p = c && c.packages;
   if (!p || p.show !== true) return [];
@@ -445,7 +447,11 @@ export const charityGet = webMethod(Permissions.Anyone, async (eventId) => {
   if (!admin && ev.visibility !== 'public') return { ok: false, error: 'This event is private.' };
   const c = ev.gameSettings.charity || {};
   const event = { id: ev._id, title: ev.title, dateText: _chDate(ev.startDate), startTime: ev.startTime || '', courseName: ev.courseName || '', format: ev.format || '', fieldLimit: ev.fieldLimit || null, startType: ev.startType || '' };
-  if (admin) return { ok: true, admin: true, event, charity: c };
+  if (admin) { // B116 piece 2 (run 0636 Dec 7 2026): the rules sheet's lines, from the event's own settings only
+    let rules = { drives: '', local: [] };
+    try { rules = { drives: drivesText(ev.minDrives), local: ruleLines(ev.details && typeof ev.details === 'object' ? ev.details : {}) }; } catch (e) { /* keep empty */ }
+    return { ok: true, admin: true, event: { ...event, rules }, charity: c };
+  }
   return { ok: true, admin: false, event, charity: { beneficiary: c.beneficiary || '', goal: c.goal || null, sponsors: (c.sponsors || []).filter(s => s && s.company).map(s => ({ company: s.company, level: s.level || '' })), packages: publicPackages(c), raised: publicRaised(c) } };
 });
 // B113 piece 4 (run 0436 Dec 7 2026): the organizers' sponsor views. Adds up the event's SponsorViews rows (kept by
