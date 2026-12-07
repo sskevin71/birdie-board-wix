@@ -452,6 +452,14 @@ for (const [path, markers, noApp] of PAGES) {
         } catch {}
       }
     }
+    // B113 (run 0436 Dec 7 2026): with ?bbscount=1 on the input URL, say what the charity page's sponsor counter did.
+    if (/bbscount=1/.test(input) && path === '/hfd-golf-classic') {
+      await page.waitForTimeout(5000);
+      for (const f of page.frames()) {
+        try { const st = await f.evaluate(() => window.__spv ? JSON.stringify({ q: window.__BBS_Q, pub: document.documentElement.dataset.spv || '', seen: Object.keys(window.__spv.seen), sent: window.__spv.sent(), batch: (window.__spv.batch || '').slice(0, 200), beacon: typeof navigator.sendBeacon }) : ''); if (st) console.log('note spv', width, st); } catch {}
+      }
+      for (const e of consoleErr.slice(0, 5)) console.log('  console', e);
+    }
     const shot = `screenshots/${(path.replace(/\W+/g, '_') || 'home')}_${width}.png`;
     try { await page.screenshot({ path: shot }); } catch {}
     if (status === 'FAIL' && !rateLimited) {
