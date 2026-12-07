@@ -11,6 +11,9 @@ How it works
 - The build agent takes URGENT items before anything else and NORMAL items before the B128 list. IDEA items wait for Kevin.
 - Items under "Waiting on Kevin" are not built until Kevin says so.
 
+## Standing rule (Kevin, Dec 7 2026) — applies to every item and every message
+- Sterling MGA members go straight to the Sterling MGA link (https://www.birdieboardsolutions.com/members?club=sterling-mga), never the Birdie Board Solutions home page, and log in with last name + GHIN number (no email + password). Any plan, help text, email or video for Sterling people follows this. Details: BUILD-AGENT.md, "STERLING MGA: NO BIRDIE BOARD SOLUTIONS FRONT DOOR".
+
 ## Open items
 (none)
 
