@@ -44,9 +44,8 @@ for (const w of [390, 1280]) {
   ok(w < 760 ? s.seaT > s.hcpT : (s.seaL > s.hcpL && Math.abs(s.seaT - s.hcpT) < 4), w + ' My Season ' + (w < 760 ? 'under' : 'beside') + ' My Handicap');
   ok(s.news === 3 && s.newsOpen && s.readMore, w + ' Welcome: 3 news items open, long text has Read more');
   ok(s.events === 2 && s.sign && s.youreIn, w + ' Upcoming: two events in the same week, Sign Up on one, You\'re in with the hole on the other');
-  ok(JSON.stringify(s.nums) === '["12.4","12","10","10"]' && s.scoresBtn, w + ' My Handicap: GHIN 12.4, Course 12, Tournament 10, Competition 10 (on his own tee, not the 11.8 as earned) and the scores button (' + JSON.stringify(s.nums) + ')');
-  ok(Number(s.nums[3]) <= Number(s.nums[2]) && Number(s.nums[3]) <= Number(s.nums[1]), w + ' P1 item 2: Tournament is the lower of Course and Competition, never the other way round');
-  ok(/Competition Handicap 10 \(the lower of Course 12 and MGA Tournament 10\)/.test(s.hcsub) && !/Plays to/.test(s.hcsub + s.labels), w + ' S-008 (Kurt, Dec 7): the lower one is "Competition Handicap", no "Plays to", with why (' + s.hcsub + ')');
+  ok(JSON.stringify(s.nums) === '["12.4","12","10"]' && s.labels === 'GHIN Handicap Index|Course Handicap|MGA Tournament Handicap' && s.scoresBtn, w + ' S-008 (Kevin, Dec 7): three numbers, GHIN 12.4, Course 12, MGA Tournament Handicap 10 (the lower one, on his own tee) and the scores button (' + JSON.stringify(s.nums) + ' ' + s.labels + ')');
+  ok(/MGA Tournament Handicap = the lower of your Course Handicap and your score average/.test(s.hcsub) && !/Plays to|Competition/.test(s.hcsub + s.labels), w + ' S-008: no "Plays to", no "Competition Handicap"; the line says how it is made (' + s.hcsub + ')');
   ok(/White tees/.test(s.hcsub) && /Handicaps loaded/.test(s.hcsub), w + ' tee and the date of the last handicap load under the numbers (' + s.hcsub + ')');
   ok(/412\.5/.test(s.season) && /14th of 120/.test(s.season) && /187\.5/.test(s.season) && /In the field now/.test(s.season) && /\$1,234\.50/.test(s.season) && /In the club/.test(s.season), w + ' My Season: POY points, place, behind 1st, Horse Race, HIO pot and club (' + s.season + ')');
   ok(!s.ec && !s.play && !s.hcWhy && !s.other && !s.hioCard, w + ' no My Event Center, Play a round, How did I get this handicap, Playing somewhere else or HIO card on the home');

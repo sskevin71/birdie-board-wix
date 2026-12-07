@@ -749,15 +749,15 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
   const events = [...evs.values()].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   let math = null;
   if (last12) { try { math = await _myHcpMath(member._id); } catch (e) { math = null; } }
-  // Sterling queue S-007 (Kurt Lilley, Dec 7 2026): the number shown is the one ON FILE, on his own tee, worked out exactly
-  // as the home tile (getDashboard handicapCard: baseTee + handicapOnTee), so both screens match; the scores' working stays under it.
+  // Sterling queue S-007 (Kurt Lilley, Dec 7 2026) + S-008 (Kevin, 12:40 PM): the MGA Tournament Handicap shown is the home tile's,
+  // the one ON FILE on his own tee, worked out exactly as the home tile (getDashboard handicapCard: baseTee + handicapOnTee), so both screens match; the scores' working stays under it.
   if (math) {
     try {
       const [org, hmap, allTees] = await Promise.all([getOrg(orgId), latestHandicaps(orgId), tees()]);
       const h = hmap.get(member._id) || null;
       const base = baseTee(allTees, member.chosenTee, org && org.homeCourse);
       const n = h && base ? handicapOnTee(h.index, h.competitionHandicap, h.adjustment || 0, base, base) : null;
-      const onFile = h ? { own: h.competitionHandicap ?? null, comp: n ? n.comp : (h.competitionHandicap ?? null), tee: base ? base.title : null, asOf: h.competitionAsOf || h.asOf || null } : null;
+      const onFile = h ? { own: h.competitionHandicap ?? null, comp: n ? n.comp : (h.competitionHandicap ?? null), ch: n ? n.ch : null, play: n ? n.play : null, adjustment: h.adjustment || 0, tee: base ? base.title : null, asOf: h.competitionAsOf || h.asOf || null } : null;
       const f = hcpOnFile(math, onFile);
       math = Object.assign(math, { onFile, shown: f.shown, live: f.live, same: f.same, head: f.head, lines: f.lines });
     } catch (e) { /* keep the working without the on-file line */ }

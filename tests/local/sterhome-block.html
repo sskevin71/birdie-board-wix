@@ -26,6 +26,7 @@ body.sh-home #bbsEv27Bar{display:none!important}
 @media(min-width:760px){#shHome .sh-two{grid-template-columns:1fr 1fr}}
 #shHome .sh-nums{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;text-align:center}
 @media (min-width:700px){#shHome .sh-nums{grid-template-columns:repeat(4,1fr)}}
+#shHome .sh-nums.sh-n3{grid-template-columns:repeat(3,1fr)}
 #shHome .sh-nums b{display:block;font-size:30px;line-height:1.1;color:#0B1F33}
 #shHome .sh-nums span{display:block;font-size:14px;color:#5b6660;line-height:1.2}
 #shHome .sh-hc button.big{width:100%;min-height:48px;margin:10px 0 0}
@@ -113,19 +114,20 @@ function evHtml(ev){
     + (line || desc ? '<p>' + e(desc || line) + (desc && line ? '<br><small class="muted">' + e(line) + '</small>' : '') + '</p>' : '') + act + '</div>';
 }
 function hcNums(d){
-  /* P1 item 2 (Dec 5 2026): GHIN index, Course Handicap, MGA Tournament and MGA Tournament Handicap, the last three on
-     the member's own tee at the home course (backend handicapOnTee), so Tournament is never above Competition; plus the
-     date of the last handicap load. A minus number is a plus handicap. */
+  /* Sterling queue S-008 as Kevin set it (Dec 7 2026, 12:40 PM: "Ignore Kurt on that, 3 numbers as planned"): three numbers only,
+     GHIN Handicap Index, Course Handicap and MGA Tournament Handicap, the last two on the member's own tee at the home course
+     (backend handicapOnTee). MGA Tournament Handicap = the lower of the Course Handicap and the score average (best 2 of the
+     last 5, or the lowest 1), plus any board adjustment (field play); the score average itself is only in the working on
+     My MGA Tournament Scores. No "Plays to", no "Competition Handicap". A minus number is a plus handicap. */
   var hc = d.handicapCard || {}, mine = (hc.tees || []).filter(function(t){ return t.mine; })[0] || null;
   var f = function(v){ if (v == null || v === '') return '–'; var n = Number(v); return e(isFinite(n) && n < 0 ? '+' + Math.abs(n) : String(v)); };
   var comp = mine && mine.comp !== undefined ? mine.comp : hc.competition;
+  var play = mine && mine.play != null ? mine.play : (mine && mine.ch != null ? mine.ch : comp);
   var asOf = hc.asOf ? new Date(hc.asOf) : null;
   var sub = (mine ? e(mine.tee) + ' tees' + (mine.course ? ' · ' + e(mine.course) : '') : '') + (asOf && !isNaN(asOf) ? (mine ? ' · ' : '') + 'Handicaps loaded ' + e(asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : '');
-  /* Kevin, Dec 6 2026: names swapped. MGA Tournament Handicap = best 2 of the last 5 MGA scores (field comp/competition);
-     Competition Handicap (Kurt Lilley, S-008 Dec 7 2026; was "Plays to") = the lower of the Course Handicap and the MGA Tournament Handicap (field play/tournamentHandicap). */
-  var why = mine && mine.play != null && mine.ch != null && comp != null ? 'Competition Handicap ' + f(mine.play) + ' (the lower of Course ' + f(mine.ch) + ' and MGA Tournament ' + f(comp) + (Number(mine.play) !== Math.min(Number(mine.ch), Number(comp)) ? ', with the board adjustment' : '') + ')' : '';
+  var why = mine && play != null ? 'MGA Tournament Handicap = the lower of your Course Handicap and your score average' + (mine.ch != null && comp != null && Number(play) !== Math.min(Number(mine.ch), Number(comp)) ? ', with the board adjustment' : '') : '';
   if (why) sub = why + (sub ? ' · ' + sub : '');
-  return '<div class="sh-nums"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.ch) + '</b><span>Course Handicap</span></div><div><b>' + f(comp) + '</b><span>MGA Tournament Handicap</span></div><div><b>' + f(mine && mine.play) + '</b><span>Competition Handicap</span></div></div>'
+  return '<div class="sh-nums sh-n3"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.ch) + '</b><span>Course Handicap</span></div><div><b>' + f(play) + '</b><span>MGA Tournament Handicap</span></div></div>'
     + (sub ? '<div class="muted sh-hcsub" style="font-size:14px;text-align:center;margin-top:4px">' + sub + '</div>' : '');
 }
 function seasonHtml(d){

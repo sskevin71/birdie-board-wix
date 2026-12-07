@@ -68,7 +68,7 @@ for (const w of [390, 1280]) {
   // handicap steps
   await go('hcWhy');
   s = await page.evaluate(() => [...document.querySelectorAll('#app > .card > h3.m1-bar')].map(h => h.textContent.replace(/\s+/g, ' ') + (h.getAttribute('aria-expanded') === 'true' ? '*' : '')).join('|'));
-  ok(/^1\. Your GHIN Handicap Index12\.4\|2\. Your Course Handicap12\|3\. Your MGA Tournament Handicap10\|4\. Your Competition Handicap9\*\|From the other tees$/.test(s), w + ' handicap steps: five bars with the number on each; step 4 open (' + s + ')');
+  ok(/^1\. Your GHIN Handicap Index12\.4\|2\. Your Course Handicap12\|3\. Your score average \(best 2 of your last 5\)10\|4\. Your MGA Tournament Handicap9\*\|From the other tees$/.test(s), w + ' handicap steps: five bars with the number on each; step 4 open (' + s + ')');
   await fits(1.3, phone ? '2.6' : '2.1', 'handicap steps');
   await page.click('#app > .card > h3.m1-bar >> nth=1'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => { const c = [...document.querySelectorAll('#app > .card')].filter(c => c.querySelector('h3.m1-bar') && !c.classList.contains('m1-shut')); return c.length === 1 && /Slope/.test(c[0].innerText); }), w + ' handicap steps: tapping step 2 opens its sum and shuts step 4');

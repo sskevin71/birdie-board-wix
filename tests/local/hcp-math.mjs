@@ -8,7 +8,7 @@ const asOf = new Date('2026-12-07');
 const kev = [R('rb', 'Rust Buster', 1, '2026-02-14', 90, 90), R('sp', "St. Patrick's Day Classic", 1, '2026-03-14', 92, 92), R('m', 'MGA Masters', 1, '2026-04-11', 94, 88), R('m', 'MGA Masters', 2, '2026-04-12', 88, 98), R('fc', 'Fall Classic', 1, '2026-09-26', 88, 89), R('tt', 'Turkey Trot', 1, '2025-11-15', 88, 88)];
 let v = hcpMathView(competitionHandicap(kev, { asOf }));
 ok(v.handicap === 16 && v.last.length === 5 && v.last.filter(x => x.counts).length === 2, 'Kevin: last 5 (Nov 2025 is past 12 months), 2 count, 16 ' + JSON.stringify(v.last.map(x => [x.event, x.day, x.score, x.counts])));
-ok(v.lines.join(' | ') === 'Your last 5 eligible scores are listed; the best 2 count. | Best 2: 88 + 88 = 176. Average 176 ÷ 2 = 88. | 88 − par 72 = 16. MGA Tournament Handicap: 16.', 'lines: ' + v.lines.join(' | '));
+ok(v.lines.join(' | ') === 'Your last 5 eligible scores are listed; the best 2 count. | Best 2: 88 + 88 = 176. Average 176 ÷ 2 = 88. | 88 − par 72 = 16. Score average: 16.', 'lines: ' + v.lines.join(' | '));
 ok(v.last.find(x => x.eventId === 'm' && x.day === 2).counts && !v.last.find(x => x.eventId === 'm' && x.day === 1).counts, 'Masters Day 2 counts, Day 1 does not (each day is its own score)');
 v = hcpMathView(competitionHandicap([R('a', 'A', 1, '2026-06-01', 85, 85)], { asOf }));
 ok(v.handicap === 13 && /one score counts/.test(v.lines[0]) && v.lines[1] === 'Score that counts: 85.', 'one score: that score ' + v.lines.join(' | '));
@@ -27,21 +27,20 @@ ok(JSON.stringify(roundAdjustedGross({ gross: 78, net: 62, holes: h }, C)) === '
 ok(JSON.stringify(roundAdjustedGross({ gross: 95, net: 81, holes: h.slice(0, 17) }, C)) === '{"value":95,"how":"gross"}' && roundAdjustedGross({ gross: 95, net: 81, holes: h }, null).how === 'gross', 'no full holes or no course: the gross');
 v = hcpMathView(competitionHandicap([Object.assign(R('tt', 'Veterans Classic', 1, '2026-11-14', 95, 95), { how: 'net double bogey' })], { asOf }));
 ok(v.last[0].how === 'net double bogey' && /\(site\)/.test(v.lines.join(' ')), 'a site round is named in the math');
-// S-007 (Kurt Lilley, Dec 7 2026): one number on every screen, the one on file, moved to his tee like the home tile
-const plus = [R('a', 'A', 1, '2026-05-01', 70, 70), R('b', 'B', 1, '2026-06-01', 71, 71), R('c', 'C', 1, '2026-07-01', 76, 76), R('d', 'D', 1, '2026-08-01', 77, 77), R('e', 'E', 1, '2026-11-14', 72, 72)];
+// S-007 (Kurt Lilley, Dec 7 2026) + S-008 (Kevin, 12:40 PM): one MGA Tournament Handicap (the home tile's: lower of Course
+// Handicap and score average, plus adjustment); the score average only in the working
+const plus = [R('a', 'A', 1, '2026-05-01', 70, 70), R('b', 'B', 1, '2026-06-01', 71, 71), R('c', 'C', 1, '2026-07-01', 76, 76), R('d', 'D', 1, '2026-08-01', 76, 76), R('e', 'E', 1, '2026-11-14', 72, 72)];
 v = hcpMathView(competitionHandicap(plus, { asOf }));
-ok(v.handicap === -2 && /MGA Tournament Handicap: \+2\.$/.test(v.lines[2]), 'plus handicap written +2 ' + v.lines[2]);
-let o = hcpOnFile(v, { own: -1, comp: -1, tee: 'White', asOf: new Date('2026-09-22T17:00:00Z') });
-ok(o.shown === -1 && o.live === -2 && !o.same && o.head === 'Your MGA Tournament Handicap: +1 (White tees)', 'stored +1, scores +2: shows +1 (same as home) ' + o.head);
-ok(/These scores give \+2\.$/.test(o.lines[2]) && /number on file is \+1, last worked out Sep 22, 2026\. The scores above give \+2; the board's next handicap recalculation/.test(o.lines.join(' ')), 'and says the scores give +2 and when +1 was worked out: ' + o.lines.slice(-1)[0]);
-o = hcpOnFile(v, { own: -2, comp: -2, tee: 'White', asOf: null });
-ok(o.same && o.shown === -2 && o.lines.join('|') === v.lines.join('|'), 'stored = scores: working adds up to the number shown, no extra line');
-o = hcpOnFile(v, { own: -2, comp: -1, tee: 'Gold', asOf: null });
-ok(o.shown === -1 && /Moved to your Gold tees by slope and rating: \+2 becomes \+1\./.test(o.lines.join(' ')) && /\+1 \(Gold tees\)/.test(o.head), 'tee move named, shown number = home tile (moved) ' + o.head);
-const few = hcpMathView(competitionHandicap([R('a', 'A', 1, '2026-06-01', 85, 85), R('b', 'B', 1, '2026-07-01', 81, 81)], { asOf }));
-o = hcpOnFile(few, { own: 9, comp: 9, tee: 'White', asOf: null });
-ok(o.same && o.shown === 9, 'fewer than 5 rounds: lowest one, matches the row');
-o = hcpOnFile(v, null);
-ok(o.shown === -2 && /No MGA Tournament Handicap is on file/.test(o.lines.join(' ')), 'nothing on file: scores number and says so');
+ok(v.handicap === -2 && /Score average: \+2\.$/.test(v.lines[2]), "Kurt's five scores: 70.5 - 72 = -1.5, rounds to -2, written +2 " + v.lines[2]);
+let o = hcpOnFile(v, { own: -1, comp: -1, ch: 0, play: -1, adjustment: 0, tee: 'White', asOf: new Date('2026-11-14T23:00:00Z') });
+ok(o.shown === -1 && o.live === -2 && !o.same && o.head === 'Your MGA Tournament Handicap: +1 (White tees)', 'on file +1, scores +2: shows +1, the home tile number ' + o.head);
+ok(/These scores give a score average of \+2\.$/.test(o.lines[2]) && /score average on file is \+1, last worked out Nov 14, 2026\. The scores above give \+2; the board's next handicap recalculation/.test(o.lines.join(' ')), 'says the scores give +2 and when +1 was worked out');
+ok(/MGA Tournament Handicap = the lower of your Course Handicap 0 and your score average \+1 = \+1\.$/.test(o.lines.slice(-1)[0]) && !/Competition|Plays to/.test(o.lines.join(' ') + o.head), 'last line: the lower of the two = the number shown; no Competition / Plays to ' + o.lines.slice(-1)[0]);
+o = hcpOnFile(v, { own: -2, comp: -2, ch: 0, play: -2, adjustment: 0, tee: 'White' });
+ok(o.same && o.shown === -2 && o.lines.length === v.lines.length + 1, 'on file = scores: the working adds up, plus the lower-of line');
+o = hcpOnFile(hcpMathView(competitionHandicap([R('a', 'A', 1, '2026-06-01', 85, 85), R('b', 'B', 1, '2026-07-01', 81, 81)], { asOf })), { own: 9, comp: 9, ch: 12, play: 7, adjustment: -2, tee: 'White' });
+ok(o.same && o.shown === 7 && /score average 9 = 9, with the board adjustment −2 = 7\./.test(o.lines.slice(-1)[0]), 'fewer than 5 (lowest one) and a board adjustment ' + o.lines.slice(-1)[0]);
+o = hcpOnFile(v, { own: -2, comp: -1, ch: 3, play: -1, adjustment: 0, tee: 'Gold' });
+ok(o.shown === -1 && /Score average moved to your Gold tees by slope and rating: \+2 becomes \+1\./.test(o.lines.join(' ')) && /\+1 \(Gold tees\)/.test(o.head), 'tee move named, shown number = home tile');
 ok(hcpTxt(-1) === '+1' && hcpTxt(0) === '0' && hcpTxt(12) === '12' && hcpTxt(null) === '–', 'hcpTxt');
 console.log(bad ? 'FAILED ' + bad : 'PASS'); process.exit(bad ? 1 : 0);
