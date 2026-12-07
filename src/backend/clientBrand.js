@@ -1,7 +1,13 @@
 // Client brand for a page's top (Sterling queue S-002 for "sterling-…" clubs; SBS queue SBS-001, Kevin Dec 6 2026, for
 // Signature Brand Strategies and the HFD Golf Classic). Pure: the caller passes a getter for Organizations rows.
 // Answers only the club / client ids below, and only title, logo address and two colours (plus the id).
-export const CLIENT_BRANDS = ['signature-brand-strategies', 'hfd-golf-classic'];
+export const CLIENT_BRANDS = ['signature-brand-strategies', 'hfd-golf-classic', 'le-triomphe'];
+// LT-001 (Kevin, Dec 6 2026): Le Triomphe's brand out front. The Organizations row wins field by field; any field it leaves empty
+// comes from this repo default (the club's arch mark from the old page, served by /_functions/ltLogo, and its green and gold).
+// A real logo file from the club replaces the default once it is on the row's logoUrl.
+export const BRAND_DEFAULTS = {
+  'le-triomphe': { title: 'Le Triomphe Golf & Country Club', logoUrl: 'https://www.birdieboardsolutions.com/_functions/ltLogo', primaryColor: '#002B1D', accentColor: '#A9A277' },
+};
 
 export const brandImg = (u) => { const s = String(u || '').trim(); if (/^https:\/\//i.test(s)) return s; const m = /^wix:image:\/\/v1\/([^/#?]+)/.exec(s); return m ? 'https://static.wixstatic.com/media/' + m[1] : ''; };
 const col = (c) => { const s = String(c || '').trim(); return /^#[0-9a-fA-F]{6}$/.test(s) ? s : null; };
@@ -12,8 +18,10 @@ export async function brandFor(orgId, getOrg, hop = 0) {
   const id = String(orgId || '').trim().toLowerCase();
   const sterling = /^sterling-[a-z0-9-]{1,40}$/.test(id);
   if (!sterling && !CLIENT_BRANDS.includes(id)) return null;
-  const org = await Promise.resolve(getOrg(id)).catch(() => null);
+  const def = BRAND_DEFAULTS[id];
+  const org = (await Promise.resolve(getOrg(id)).catch(() => null)) || (def ? {} : null);
   if (!org) return null;
+  if (def) return { id, title: String(org.title || '') || def.title, logoUrl: brandImg(org.logoUrl || org.logo) || def.logoUrl, primaryColor: col(org.primaryColor) || def.primaryColor, accentColor: col(org.accentColor) || def.accentColor };
   if (sterling) return { id, title: String(org.title || ''), logoUrl: brandImg(org.logoUrl) || null, primaryColor: org.primaryColor || null, accentColor: org.accentColor || null };
   const logo = brandImg(org.logoUrl || org.logo);
   if (!logo) {

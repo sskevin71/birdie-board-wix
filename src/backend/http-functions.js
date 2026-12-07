@@ -10,6 +10,7 @@ import { runSync } from 'backend/handicapSync';
 import { joinClubGate } from 'backend/clubList';
 import { sendEmail, orgInfo, tellVerify, alertKevin } from 'backend/messageCenter';
 import { contactRoute, contactRow } from 'backend/contactUs';
+import { LT_MARK_SVG } from 'backend/ltLogo';
 
 export async function post_ghinScore(request) {
   let key = '';
@@ -299,6 +300,10 @@ export function get_demo(request) {
   const q = (request && request.query) || {};
   return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' },
     body: demoHtml({ view: q.view === 'tv' ? 'tv' : '', mode: q.mode, fp: q.fp, ext: 1, keep: demoKeep(q) }) });
+}
+// LT-001 (Kevin, Dec 6 2026): Le Triomphe's arch mark as a picture (the client brand's default logo until the club sends a file).
+export function get_ltLogo() {
+  return ok({ headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, body: LT_MARK_SVG });
 }
 export function get_demoCss() {
   return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: demoCss() });
