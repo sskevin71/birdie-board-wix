@@ -27,6 +27,8 @@ import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
+import { hcpMathView } from 'backend/hcpMath';
+import { isEligibleFormat as _hcpEligible } from 'backend/handicaps';
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
@@ -648,6 +650,29 @@ export const playerSeason = webMethod(Permissions.SiteMember, async (memberId, s
 /* Sterling queue S-003 (Kevin, Dec 5 2026): "My MGA Tournament Scores" on the Sterling MGA home. Every member's posted
    tournament scores (gross and net) for one season of the member's own MGA, newest event first; guests are left out.
    Read only; members of that MGA only (requireMe). */
+/** Kevin, Dec 7 2026: the math behind his MGA Tournament Handicap, from the same rounds as the bylaws recalc
+ *  (mgaAdmin.web recalcHandicapsBylaws): one round per event day, adjustedGross, Birdie Mania rule, last 12 months. */
+async function _myHcpMath(memberId) {
+  const scores = await ALL(wixData.query('Scores').eq('memberId', memberId));
+  const evIds = [...new Set(scores.map(x => x.eventId).filter(Boolean))];
+  const evs = evIds.length ? await ALL(wixData.query('Events').hasSome('_id', evIds)) : [];
+  const byId = new Map(evs.map(e => [e._id, e]));
+  const bm = await _bmContext(DEFAULT_ORG, evs);
+  const nDays = new Map(); for (const x of scores) nDays.set(x.eventId, Math.max(nDays.get(x.eventId) || 1, x.day || 1));
+  const asOf = new Date(), cut = new Date(asOf); cut.setMonth(cut.getMonth() - 12);
+  const rounds = [], missing = [];
+  for (const x of scores) {
+    const ev = byId.get(x.eventId); if (!ev || !ev.startDate) continue;
+    const d = new Date(ev.startDate); d.setDate(d.getDate() + (x.day || 1) - 1);
+    const base = { eventId: ev._id, event: ev.title || '', day: x.day || 1, days: nDays.get(x.eventId) || 1, date: d, gross: x.gross ?? null, format: x.format || ev.format };
+    if (x.adjustedGross == null) { if (d >= cut && d <= asOf && x.gross != null && !x.teamId && _hcpEligible(base.format) && !isBirdieMania(ev)) missing.push(base); continue; }
+    const v = scoreForHandicap(ev, x, x.adjustedGross, bm.forScore(x));
+    if (v.skip) continue;
+    rounds.push(Object.assign(base, { adjustedGross: v.value }));
+  }
+  const res = competitionHandicap(rounds, { asOf });
+  return Object.assign(hcpMathView(res, { missing }), { asOf });
+}
 export const tournamentScores = webMethod(Permissions.SiteMember, async (season, orgId = DEFAULT_ORG) => {
   const member = await requireMe(orgId);
   // P1 item 3 (Dec 5 2026): season 'last12' = the 12 months to today, with `events` (every MGA event with results in
@@ -664,6 +689,11 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
     if (own && r.gross == null && r.net == null && /^(WD|NS|DQ|no.?show)/i.test(String(r.status || ''))) { // his WD / no-show line, no score
       const k0 = r.eventId + '|' + r.memberId;
       if (!seen.has(k0)) { seen.add(k0); out.push({ eventId: r.eventId, event: r.eventName || '', date: r.eventDate || null, memberId: r.memberId, name: '', gross: null, net: null, status: /^WD/i.test(r.status) ? 'WD' : /^DQ/i.test(r.status) ? 'DQ' : 'No show', mine: true }); }
+      continue;
+    }
+    if (own && r.gross == null && r.net == null && !r.isGuest) { // Kevin, Dec 7 2026: he played (Ryder Cup match play, or no stroke score on file) - never "did not play"
+      const k1 = r.eventId + '|' + r.memberId;
+      if (!seen.has(k1)) { seen.add(k1); out.push({ eventId: r.eventId, event: r.eventName || '', date: r.eventDate || null, memberId: r.memberId, name: '', gross: null, net: null, noScore: true, mine: true }); }
       continue;
     }
     if (r.isGuest || (r.gross == null && r.net == null)) continue;
@@ -687,9 +717,28 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
       }
     }
   }
-  out.sort((a, b) => (new Date(b.date || 0) - new Date(a.date || 0)) || String(a.event).localeCompare(String(b.event)) || String(a.name).localeCompare(String(b.name)));
+  // Kevin, Dec 7 2026: a 2-day event (MGA Masters, Member-Member, Club Championship) is two scores, Day 1 and Day 2, as the
+  // handicap counts them, not the 2-day total of the results.
+  const evIds = [...new Set(out.filter(x => x.gross != null).map(x => x.eventId))];
+  const d2 = evIds.length ? await ALL(wixData.query('Scores').hasSome('eventId', evIds).eq('day', 2)) : [];
+  const twoDay = [...new Set(d2.map(x => x.eventId))];
+  if (twoDay.length) {
+    const days = (await ALL(wixData.query('Scores').hasSome('eventId', twoDay))).filter(x => x.memberId && (x.gross != null || x.adjustedGross != null));
+    const byKey = new Map(); for (const x of days) { const k = x.eventId + '|' + x.memberId; if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(x); }
+    const exp = [];
+    for (const x of out) {
+      const ds = twoDay.includes(x.eventId) && x.memberId && x.gross != null ? (byKey.get(x.eventId + '|' + x.memberId) || []).sort((a, b) => (a.day || 1) - (b.day || 1)) : [];
+      if (ds.length < 2) { exp.push(x); continue; }
+      for (const d of ds) { const dd = x.date ? new Date(x.date) : null; if (dd) dd.setDate(dd.getDate() + (d.day || 1) - 1 - (ds.length - 1)); // results are dated on the last day
+        exp.push(Object.assign({}, x, { day: d.day || 1, days: ds.length, date: dd || x.date, gross: d.gross ?? d.adjustedGross ?? null, net: d.net ?? null, used: d.adjustedGross ?? null, total: x.gross })); }
+    }
+    out.length = 0; out.push(...exp);
+  }
+  out.sort((a, b) => (new Date(b.date || 0) - new Date(a.date || 0)) || String(a.event).localeCompare(String(b.event)) || String(a.name).localeCompare(String(b.name)) || (b.day || 0) - (a.day || 0));
   const events = [...evs.values()].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-  return { season: s, since: last12 ? since : null, myId: member._id, rows: out, events };
+  let math = null;
+  if (last12) { try { math = await _myHcpMath(member._id); } catch (e) { math = null; } }
+  return { season: s, since: last12 ? since : null, myId: member._id, rows: out, events, math };
 });
 
 /* ---------- handicaps & directory ---------- */
