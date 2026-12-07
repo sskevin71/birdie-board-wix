@@ -1,0 +1,47 @@
+<style id="bbs-ef4-css">
+/* B128 (Dec 6 2026, run 1836): /board Events -> an event (the event form) on a phone (560 px and narrower). The shut
+   bars of the form (Sign-up & field, Format & prizes, Horse race?, Messages to players, Notes for the board, Event logo)
+   sit two to a row, each half the width, title cut with '…' (the whole title is read out and shows when the bar is
+   opened). In a run of an odd number of bars the first stays full width (Basics). An opened bar is full width. The
+   '⚙️ Saved settings' bar and everything else are as before. On a computer nothing changes. */
+@media screen and (max-width:560px){
+ #app>.card.ef1-c[data-ef4]:not(.ef1-open){float:left;width:calc(50% - 4px);box-sizing:border-box;overflow:hidden}
+ #app>.card.ef1-c[data-ef4="1"]:not(.ef1-open){margin-right:8px}
+ #app[data-ef4]>:not(.card.ef1-c),#app[data-ef4]>.card.ef1-c:not([data-ef4]),#app[data-ef4]>.card.ef1-c.ef1-open{clear:both}
+ #app>.card.ef1-c[data-ef4]:not(.ef1-open)>.ef1-h{white-space:nowrap;min-width:0}
+ #app>.card.ef1-c[data-ef4]:not(.ef1-open)>.ef1-h>.ef4-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+</style>
+<script id="bbs-ef4">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1836). Event form only (#app holds a .card.ef1-c):
+   marks #app data-ef4 and each run of form bars straight under #app (.card.ef1-c with an .ef1-h title) 1, 2, 1, 2 …,
+   the first of an odd run left unmarked; wraps each title's words in span.ef4-t so they can end in '…'. Phone look only
+   (CSS above). Adds only. */
+if (window.__bbsEf4) return; window.__bbsEf4 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a) return;
+  if (!a.querySelector(':scope > .card.ef1-c > .ef1-h')) { if (a.hasAttribute('data-ef4')) a.removeAttribute('data-ef4'); return; }
+  if (!a.hasAttribute('data-ef4')) a.setAttribute('data-ef4', '');
+  var runs = [], run = [];
+  [].forEach.call(a.children, function(c){
+    var h = c.classList.contains('card') && c.classList.contains('ef1-c') && c.firstElementChild && c.firstElementChild.classList.contains('ef1-h') ? c.firstElementChild : null;
+    if (!h) { if (run.length) runs.push(run); run = []; return; }
+    run.push(c);
+    if (!h.title) h.title = (h.textContent || '').trim();
+    var tn = [].filter.call(h.childNodes, function(x){ return x.nodeType === 3 && x.nodeValue.trim(); });
+    if (tn.length && !h.querySelector(':scope > .ef4-t')) { var sp = document.createElement('span'); sp.className = 'ef4-t'; h.insertBefore(sp, tn[0]); tn.forEach(function(x){ sp.appendChild(x); }); }
+  });
+  if (run.length) runs.push(run);
+  runs.forEach(function(r){ var odd = r.length % 2; r.forEach(function(c, i){
+    var v = odd && i === 0 ? '' : ((i - odd) % 2 ? '2' : '1');
+    if (v) { if (c.getAttribute('data-ef4') !== v) c.setAttribute('data-ef4', v); } else if (c.hasAttribute('data-ef4')) c.removeAttribute('data-ef4'); }); });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 40); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  soon(); }
+watch();
+})();
+</script>
