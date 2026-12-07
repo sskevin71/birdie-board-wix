@@ -12,7 +12,7 @@ var CH={beneficiary:'Sample Youth Fund',goal:40000,teamFee:600,playerFee:150,fie
   donations:[0,1,2,3,4,5,6,7,8,9].map(function(i){return {id:'d'+i,name:'Sample Donor '+(i+1),amount:50+i*25,note:i%2?'In memory of a friend':''}})};
 window.__saved=[];
 var MOCK={charityGet:function(id){var ev={id:id,title:'Sample Charity Classic 2027',dateText:'Sat, Apr 10, 2027',startTime:'8:30 AM',courseName:'Sample Golf Club',format:'4-man scramble',fieldLimit:144,startType:'Shotgun'};
-    if(window.__CHV&&window.__CHV.public)return {ok:true,admin:false,event:ev,charity:{beneficiary:CH.beneficiary,goal:CH.goal,sponsors:CH.sponsors.map(function(s){return {company:s.company,level:s.level}}),packages:window.__CHV.pkg?[{level:'Title',price:5000,included:'Name on the banner\nFour players',left:0},{level:'Eagle',price:4550,included:'',left:1},{level:'Birdie',price:4100,included:'Hole sign',left:3},{level:'In kind',price:null,included:'',left:null}]:[]}};
+    if(window.__CHV&&window.__CHV.public)return {ok:true,admin:false,event:ev,charity:{beneficiary:CH.beneficiary,goal:CH.goal,sponsors:CH.sponsors.map(function(s){return {company:s.company,level:s.level}}),packages:window.__CHV.pkg?[{level:'Title',price:5000,included:'Name on the banner\nFour players',left:0},{level:'Eagle',price:4550,included:'',left:1},{level:'Birdie',price:4100,included:'Hole sign',left:3},{level:'In kind',price:null,included:'',left:null}]:[],raised:window.__CHV.raised!=null?window.__CHV.raised:null}};
     return {ok:true,admin:true,event:ev,charity:CH}},
   charitySave:function(id,k,v){window.__saved.push([k,v]);if(k==='__many'){for(var x in v)CH[x]=v[x]}else CH[k]=v;return true},
   storeSterlingLookup:function(){return []},
