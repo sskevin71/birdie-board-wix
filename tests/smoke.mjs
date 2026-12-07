@@ -233,6 +233,24 @@ for (const [path, markers, noApp] of PAGES) {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       await measure(page, path, width, path);
+      if (path === '/_functions/demo') {
+        // B112 demo: GitHub's browser measured it taller than a local browser (1416 px vs about 1100 at 390). List what
+        // takes the room (each part of the page and its height) and the fonts in use, so the next change aims at the right part.
+        try {
+          const parts = await page.evaluate(() => {
+            const out = [];
+            const name = (c) => c.tagName.toLowerCase() + (c.id ? '#' + c.id : '') + (c.className && typeof c.className === 'string' ? '.' + c.className.split(' ')[0] : '');
+            for (const c of document.body.children) {
+              const h = Math.round(c.getBoundingClientRect().height); if (h < 20) continue;
+              const kids = [...c.querySelectorAll(':scope > *, :scope > .wrap > *')].map(k => [k, Math.round(k.getBoundingClientRect().height)]).filter(x => x[1] >= 30).map(x => name(x[0]) + ' ' + x[1]);
+              out.push(name(c) + ' ' + h + (kids.length ? ' [' + kids.join(', ') + ']' : ''));
+            }
+            const f = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).fontFamily.slice(0, 40) + ' ' + Math.round(e.getBoundingClientRect().height) + 'px' : '-'; };
+            return out.join(' · ') + ' | h1 ' + f('h1') + ' | body ' + f('#st');
+          });
+          console.log(`note ${path} ${width} parts: ${parts.slice(0, 900)}`);
+        } catch (e) {}
+      }
       if (/^\/members/.test(path) && width < 500) {
         // Contact us (Kevin, Dec 6 2026): the site-wide button (Wix Custom Code) reads "Contact us" on the Sterling MGA club link
         // once the add-on in docs/custom-code/contact-us-addon.html is pasted; everywhere else "Tell Kevin". Reported, not failed.
