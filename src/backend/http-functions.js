@@ -307,3 +307,27 @@ export function get_demoJs(request) {
   const q = (request && request.query) || {};
   return ok({ headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: demoJs(q.view === 'tv' ? 'tv' : '') });
 }
+
+// Dec 1 list B113 sponsor tracking, piece 2 (run 0236 Dec 7 2026): a page that shows sponsors posts one small batch of
+// counts to /_functions/sponsorViews: { eventId, viewer, placement, items: [{ sponsor, views, clicks }] } (viewer = a random
+// id the browser keeps; no name, email or member id). Checked by cleanBatch, kept only for an event that exists, at most
+// RATE_MAX batches per viewer and event in RATE_MINUTES, one insert-only row per batch in SponsorViews (backend only).
+// Nothing is sent anywhere and no page calls it yet (next piece: the counters in the charity app).
+import { cleanBatch, rateOk, viewRow, RATE_MINUTES } from 'backend/sponsorStats';
+export async function post_sponsorViews(request) {
+  const J = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  try {
+    let body = null; try { body = await request.body.json(); } catch (e) { body = null; }
+    const b = cleanBatch(body);
+    if (!b) return badRequest({ headers: J, body: { ok: false, error: 'Nothing to count.' } });
+    const ev = await wixData.get('Events', b.eventId, { suppressAuth: true }).catch(() => null);
+    if (!ev) return notFound({ headers: J, body: { ok: false, error: 'No such event.' } });
+    const since = new Date(Date.now() - RATE_MINUTES * 60000);
+    const recent = await wixData.query('SponsorViews').eq('viewer', b.viewer).eq('eventId', b.eventId).ge('at', since).count({ suppressAuth: true }).catch(() => 0);
+    if (!rateOk(recent)) return ok({ headers: J, body: { ok: true, kept: false } });
+    await wixData.insert('SponsorViews', viewRow(b, new Date()), { suppressAuth: true });
+    return ok({ headers: J, body: { ok: true, kept: true } });
+  } catch (e) {
+    return badRequest({ headers: J, body: { ok: false, error: 'Not kept.' } });
+  }
+}

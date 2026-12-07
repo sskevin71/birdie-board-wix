@@ -1,7 +1,7 @@
 // Checks src/backend/sponsorStats.js (Dec 1 list B113, sponsor tracking): batches checked, counts added per sponsor
 // and placement, unique viewers, name-only sponsors, the report lines.
 // usage: node tests/local/sponsor-stats.mjs
-import { cleanBatch, sponsorStats, sponsorReport, sponsorKey, PLACEMENTS } from '../../src/backend/sponsorStats.js';
+import { cleanBatch, sponsorStats, sponsorReport, sponsorKey, PLACEMENTS, rateOk, viewRow, RATE_MAX } from '../../src/backend/sponsorStats.js';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const V1 = 'viewer-aaaa1111', V2 = 'viewer-bbbb2222', V3 = 'viewer-cccc3333';
 ok(cleanBatch({ eventId: 'ev', viewer: 'short', placement: 'tv', items: [{ sponsor: 'A', views: 1 }] }) === null, 'viewer id too short: dropped');
@@ -33,4 +33,9 @@ const rep = sponsorReport(st, { title: 'Demo Charity Scramble', date: 'Sat, Apr 
 ok(rep.length === 1 && rep[0].event === 'Demo Charity Scramble' && rep[0].field === 72 && rep[0].lines.map(l => l.placement).join() === 'Leaderboard,Clubhouse TV', 'report for one sponsor: event, field size, a line per placement ' + JSON.stringify(rep[0]));
 const all = sponsorReport(st, { title: 'X' });
 ok(all.length === 4 && all.find(r => r.sponsor === 'Quiet Co').note === 'No views counted yet for this sponsor.' && !JSON.stringify(all).includes('$'), 'report for every sponsor; zero sponsor says so; no prices');
+// piece 2: rate limit and the stored row
+ok(rateOk(0) && rateOk(RATE_MAX - 1) && !rateOk(RATE_MAX), 'a viewer may send ' + RATE_MAX + ' batches per event in the window, not more');
+{ const bb = cleanBatch({ eventId: 'ev', viewer: V1, placement: 'tv', items: [{ sponsor: 'Acme Golf', views: 3, clicks: 1, extra: 'x' }], email: 'a@b.c' });
+  const row = viewRow(bb, new Date('2026-12-07T09:00:00Z'));
+  ok(JSON.stringify(Object.keys(row)) === '["eventId","viewer","placement","items","at"]' && !('extra' in row.items[0]) && row.items[0].views === 3 && row.at.toISOString() === '2026-12-07T09:00:00.000Z', 'stored row keeps only event, viewer id, placement, counts and time ' + JSON.stringify(row)); }
 console.log(bad ? 'FAILED ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);

@@ -101,3 +101,13 @@ export function sponsorReport(stats, event, only) {
     note: x.total.views ? '' : 'No views counted yet for this sponsor.'
   }));
 }
+
+// B113 piece 2 (run 0236 Dec 7 2026): storing a batch. One browser (viewer id) may send at most RATE_MAX batches for one
+// event in RATE_MINUTES (a page sends one per load and placement, and a TV every few minutes), so a script cannot flood it.
+export const RATE_MINUTES = 10, RATE_MAX = 12;
+export const rateOk = (recentFromThisViewer) => Number(recentFromThisViewer) < RATE_MAX;
+/** The row kept in the SponsorViews collection (insert only; backend-only permissions) for a cleaned batch. */
+export function viewRow(batch, now) {
+  return { eventId: batch.eventId, viewer: batch.viewer, placement: batch.placement,
+    items: batch.items.map(i => ({ sponsor: i.sponsor, views: i.views, clicks: i.clicks })), at: now instanceof Date ? now : new Date() };
+}
