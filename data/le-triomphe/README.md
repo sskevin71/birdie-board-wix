@@ -1,0 +1,8 @@
+# Le Triomphe data (LT items, docs/le-triomphe-queue.md)
+
+Kevin's Dec 6 rule 1: facts for Le Triomphe events live in this repo first; the live CMS rows are synced from these files.
+
+- cfb-2027.json: the 2027 Cajun Four Ball (Events row cfb-2027). `row` is exactly what the live row holds (system fields left out); `toConfirm` lists what the golf shop has not confirmed.
+
+Rules: no contact details, GHIN numbers or prices that were not confirmed. Sync: the build agent writes `row` to the Events row with the Wix connector, filling empty fields only (never overwriting what an admin entered on the site). Check a live row against its file with
+`node tests/local/lt-data.mjs data/le-triomphe/cfb-2027.json <row.json saved from the Wix connector>` (prints each field: same / differs / only on the site).

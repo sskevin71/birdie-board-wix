@@ -1,0 +1,16 @@
+{
+  "_source": "Facts of the 2027 Cajun Four Ball from the old Le Triomphe page (docs/le-triomphe-artifact), as on the live Events row cfb-2027 on Dec 7 2026. No contact details, no GHIN numbers. Anything not confirmed by the golf shop is listed under toConfirm, never guessed.",
+  "organizationId": "le-triomphe",
+  "eventId": "cfb-2027",
+  "row": {
+    "_id": "cfb-2027",
+    "organizationId": "le-triomphe",
+    "title": "Cajun Four Ball",
+    "season": 2027,
+    "status": "draft",
+    "courseName": "Le Triomphe Golf & Country Club",
+    "format": "Two-man best ball · 36 holes (18 each day) · flighted",
+    "description": "The club's two-man best ball: 36 holes, 18 each day, flighted so every team plays for prizes. September 2027 (dates to confirm).\n\nTo confirm with the golf shop: dates; number of flights; scoring (gross, net, or gross with handicap flights); handicap allowance and team handicap; entry fee per team and what it includes; field size, members only or guests, waitlist; prizes per flight, ties, any overall prize; tees."
+  },
+  "toConfirm": ["dates", "number of flights", "scoring (gross, net, or gross with handicap flights)", "handicap allowance and team handicap", "entry fee per team and what it includes", "field size, members only or guests, waitlist", "prizes per flight, ties, any overall prize", "tees"]
+}
