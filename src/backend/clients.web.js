@@ -4,6 +4,7 @@ import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit } from 'backend/owner';
+import { consultantClients } from 'backend/consultant';
 import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
 
 const OPTS = { suppressAuth: true };
@@ -503,4 +504,40 @@ export const charitySave = webMethod(Permissions.Anyone, async (eventId, key, va
   if (v.owner) { try { await ownerAudit('Charity event setup: ' + Object.keys(patch).join(', '), ev.organizationId || '', eventId, ''); } catch (e) {} }
   if (!v.owner) { const o = await wixData.get('Organizations', String(ev.organizationId || ''), OPTS).catch(() => null); await _consAudit('Charity event setup: ' + Object.keys(patch).join(', '), o, eventId, v); }
   return true;
+});
+
+
+// SBS-004 (Dec 7 2026): the consultant's own home on her consultancy's page (/signature-brand-strategies).
+// Answers only the owner (Kevin) or a consultant of orgId (settings.consultants, matched on the Wix member id); anyone else
+// gets null and the page stays exactly as today. Brand (same four fields clubBrand gives), how many clients, the next three
+// events across her clients (title, date, course, status only), her clients' events for My Events (newest first), and how
+// many help requests are new for her clients. Nothing about members, money or other clients.
+export const consultantHome = webMethod(Permissions.SiteMember, async (orgId) => {
+  const v = await viewer();
+  if (!v.loggedIn) return null;
+  const id = String(orgId || '');
+  const org = id ? await wixData.get('Organizations', id, OPTS).catch(() => null) : null;
+  if (!org || !Array.isArray((org.settings || {}).consultants)) return null;
+  const isCons = !!(v.consultancy && v.consultancy.consultancyId === id);
+  if (!v.owner && !isCons) return null;
+  const orgs = await all('Organizations');
+  const ids = consultantClients(orgs, id);
+  const names = {}; orgs.forEach(o => { if (ids.includes(o._id)) names[o._id] = o.title || o._id; });
+  let evs = [];
+  try { evs = (await wixData.query('Events').hasSome('organizationId', ids).limit(1000).find(OPTS)).items; } catch (e) { evs = []; }
+  const linked = Array.isArray((org.settings || {}).events) ? org.settings.events.map(String) : [];
+  const missing = linked.filter(x => !evs.some(e => e._id === x));
+  if (missing.length) { try { evs = evs.concat((await wixData.query('Events').hasSome('_id', missing).find(OPTS)).items); } catch (e) {} }
+  const t = d => { const x = new Date(d && d.$date ? d.$date : d); return isNaN(x) ? 0 : x.getTime(); };
+  const one = e => ({ id: e._id, orgId: e.organizationId || id, client: names[e.organizationId] || '', title: e.title || '', startDate: e.startDate || null, course: e.courseName || '', status: e.status || '' });
+  const now = Date.now() - 864e5;
+  const next = evs.filter(e => t(e.startDate) >= now && !/complete|cancel/i.test(String(e.status || ''))).sort((a, b) => t(a.startDate) - t(b.startDate)).slice(0, 3).map(one);
+  const events = evs.slice().sort((a, b) => (t(b.startDate) || 9e15) - (t(a.startDate) || 9e15)).slice(0, 60).map(one);
+  let help = 0;
+  try { help = (await wixData.query('HelpRequests').hasSome('organizationId', ids).eq('status', 'new').limit(1000).find(OPTS)).items.length; } catch (e) { help = 0; }
+  return {
+    ok: true, owner: !!v.owner, name: v.name || '',
+    brand: { title: org.title || id, logoUrl: org.logoUrl || org.logo || '', primaryColor: org.primaryColor || '', accentColor: org.accentColor || '' },
+    clientCount: ids.filter(x => x !== id).length, next, events, help
+  };
 });

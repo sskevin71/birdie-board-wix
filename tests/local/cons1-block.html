@@ -1,0 +1,76 @@
+<!--bbs-blk:cons1--><style id="bbs-cons1-css">
+/* SBS-004 (Dec 7 2026): consultant bar on the consultancy's own page, only for a consultant (or the owner). */
+#bbsCons{margin:0 0 16px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:14px}
+#bbsCons .cs-h{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+#bbsCons .cs-logo{width:64px;height:64px;border-radius:12px;border:2px solid var(--gold);background:#fff;object-fit:contain;flex:none}
+#bbsCons .cs-t{font-family:var(--head-font);font-weight:700;font-size:1.15rem;color:var(--navy);margin:0}
+#bbsCons .cs-s{color:var(--muted);font-size:16px;margin:2px 0 0}
+#bbsCons .cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (min-width:700px){#bbsCons .cs-grid{grid-template-columns:repeat(5,1fr)}}
+#bbsCons .cs-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:8px 4px;background:var(--navy);color:var(--on);border:1.5px solid var(--gold);border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;text-align:center;line-height:1.15}
+#bbsCons .cs-tile .ic{font-size:1.6rem;line-height:1}
+#bbsCons .cs-tile .bd{font-size:16px;font-weight:600;color:var(--gold)}
+#bbsCons .cs-tile[aria-disabled="true"]{background:var(--ivory);color:var(--navy);border:2px solid var(--navy);cursor:default}
+#bbsCons .cs-tile[aria-disabled="true"] .bd{color:var(--muted)}
+#bbsCons .cs-next{margin:10px 0 0;font-size:16px;color:var(--ink)}
+#bbsCons .cs-next b{color:var(--navy)}
+#bbsCons .cs-list{margin:10px 0 0}
+#bbsCons .cs-row{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:44px;align-items:center;text-align:left;background:var(--ivory);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:16px;color:var(--ink);cursor:pointer}
+#bbsCons .cs-row .r1{font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bbsCons .cs-row .r2{color:var(--muted);white-space:nowrap;flex:none}
+#bbsCons .cs-more{min-height:44px;font-size:16px}
+#bbsCons .cs-foot{margin:10px 0 0;text-align:center;color:var(--muted);font-size:16px}
+</style>
+<script id="bbs-cons1">
+/* SBS-004: the page code adds data.cons (backend consultantHome) for a consultant of this consultancy or the owner;
+   everyone else gets null and the page is exactly as before. Tiles: My Clients (SBS-005), Add client (SBS-006),
+   My Events (her clients' events, newest first; each opens it in My Event Center), Library (DESK-004), Tell Kevin.
+   Drawn above the home screen only (a screen with a crumb back link is not home). */
+(function(){
+var C = null, open = false, all = false;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function okUrl(u){ u = String(u || ''); return /^https:\/\//i.test(u) ? u : ''; }
+function day(d){ var x = new Date(d && d.$date ? d.$date : d); return (d && !isNaN(x)) ? x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) : 'Date to set'; }
+function send(m){ try { window.parent.postMessage(m, '*'); } catch (e) {} }
+function tile(id, ic, label, badge, off){ return '<button type="button" class="cs-tile" data-cs="' + id + '"' + (off ? ' aria-disabled="true"' : '') + '><span class="ic" aria-hidden="true">' + ic + '</span><span>' + esc(label) + '</span>' + (badge ? '<span class="bd">' + esc(badge) + '</span>' : '') + '</button>'; }
+function html(){
+  var b = C.brand || {}, logo = okUrl(b.logoUrl), evs = C.events || [], n = C.next || [];
+  var h = '<div class="cs-h">' + (logo ? '<img class="cs-logo" src="' + esc(logo) + '" alt="' + esc(b.title) + ' logo">' : '') + '<div><p class="cs-t">' + esc(b.title) + ' desk</p><p class="cs-s">' + (C.owner ? 'You are viewing as the owner' : 'Your clients and their events') + '</p></div></div>';
+  h += '<div class="cs-grid">' + tile('clients', '👥', 'My Clients', (C.clientCount || 0) + ' client' + (C.clientCount === 1 ? '' : 's') + ' · coming', true)
+    + tile('add', '➕', 'Add client', 'coming', true)
+    + tile('events', '📅', 'My Events', evs.length + ' event' + (evs.length === 1 ? '' : 's'))
+    + tile('library', '📚', 'Library', 'coming', true)
+    + tile('tell', '💬', 'Tell Kevin', C.help ? C.help + ' new help request' + (C.help === 1 ? '' : 's') : '') + '</div>';
+  if (n.length) h += '<p class="cs-next"><b>Coming up:</b> ' + n.map(function(e){ return esc(e.title) + ' · ' + esc(day(e.startDate)); }).join(' &nbsp;|&nbsp; ') + '</p>';
+  if (open) {
+    var show = all ? evs : evs.slice(0, 6);
+    h += '<div class="cs-list" id="csList">' + (show.length ? show.map(function(e){ return '<button type="button" class="cs-row" data-cse="' + esc(e.id) + '" data-cso="' + esc(e.orgId) + '"><span class="r1">' + esc(e.title) + (e.client ? ' · ' + esc(e.client) : '') + '</span><span class="r2">' + esc(day(e.startDate)) + '</span></button>'; }).join('') : '<p class="cs-s">No events for your clients yet.</p>')
+      + (evs.length > 6 && !all ? '<button type="button" class="btn ghost cs-more" data-cs="all">Show all ' + evs.length + '</button>' : '') + '</div>';
+  }
+  return h + '<p class="cs-foot">Powered by Birdie Board Solutions</p>';
+}
+function isHome(){ var m = document.getElementById('main'); return !!m && !m.querySelector('.crumb') && !m.querySelector('.empty'); }
+function place(){
+  if (!C || !C.ok) return;
+  var m = document.getElementById('main'); if (!m) return;
+  var el = document.getElementById('bbsCons');
+  if (!isHome()) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('section'); el.id = 'bbsCons'; el.setAttribute('aria-label', 'Consultant desk'); }
+  if (el.parentNode !== m.parentNode || el.nextSibling !== m) m.parentNode.insertBefore(el, m);
+  el.hidden = false;
+  if (el.getAttribute('data-v') !== String(open) + all) { el.innerHTML = html(); el.setAttribute('data-v', String(open) + all); }
+}
+function redraw(){ var el = document.getElementById('bbsCons'); if (el) el.removeAttribute('data-v'); place(); }
+window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type === 'bbs-data' && m.data && m.data.ok && !C) { C = m.data.cons || null; redraw(); } });
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#bbsCons')) return;
+  var r = t.closest('[data-cse]'); if (r) { e.preventDefault(); send({ type: 'bbs-cons-go', org: r.getAttribute('data-cso'), event: r.getAttribute('data-cse') }); return; }
+  var b = t.closest('[data-cs]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+  var k = b.getAttribute('data-cs'); e.preventDefault();
+  if (k === 'events') { open = !open; all = false; redraw(); }
+  else if (k === 'all') { all = true; redraw(); }
+  else if (k === 'tell') send({ type: 'bbs-tell', page: 'consultant desk' });
+});
+new MutationObserver(function(){ place(); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script><!--/bbs-blk:cons1-->

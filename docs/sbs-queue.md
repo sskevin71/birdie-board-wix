@@ -29,7 +29,7 @@ How it works
   - Done when: with sample data, a member listed in SBS `settings.consultants` gets 'admin' on SBS and HFD and nothing on Sterling MGA, Cox Classic, Willett 2-Man or Le Triomphe; a member not listed gets exactly what they get today; Kevin gets exactly what he gets today.
   - Test: tests/local/consultant-scope.mjs (mock wix-data rows: SBS with one consultant, HFD runBy SBS, a third client runBy SBS, Sterling MGA, Cox Classic; check `_gRole`, `_adminOrgIds`, `requireConsultantFor`, clientHomeSave and charitySave for owner, consultant, plain SBS admin, Sterling board member, stranger). Then the site check (signed-out pages unchanged).
 
-- **SBS-004 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · HIGH · Status: OPEN (after SBS-003)**
+- **SBS-004 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · HIGH · Status: BUILDING (run 1435 Dec 7: piece 1 = steps 1-2, backend consultantHome + bar bbs-cons1)**
   - What is wanted: Sheldra signs in and lands on her own SBS home, set up like Kevin's owner view but for her clients only.
   - Today: /signature-brand-strategies shows the SBS client home (HOME_HTML in src/public/clientApp.js, page src/pages/Signature Brand Strategies.emu26.js) with the SBS logo out front (SBS-001). My Event Center (/dashboard, src/public/eventCenterApp.js) is where a signed-in admin lands; the home page's Log In routing is in Wix custom code, not the repo.
   - Plan:
