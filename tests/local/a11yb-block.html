@@ -1,0 +1,17 @@
+<style id="bbs-a11y-b">
+/* Dec 1 list B121 (run 2236 Dec 6 2026): /board - no text under 16 px, taps 44 px tall (the site check's a11y lines):
+   Tell Kevin 38 px / 15 px, the header tiles' words 12-15 px, floating Back 39 px, the foot 14-15 px.
+   Not changed: the two one-line rows on Today you tap to read in full (your role; results / skins) stay 21-23 px tall,
+   because at 44 px Today goes from 1.48 to 1.52 screens (see BUILD-AGENT.md, B121). */
+html body .bb-tell-fab.bb-tell-fab.b1-ok,html body .bb-tell-fab{min-height:44px!important;font-size:16px!important}
+html body .bbs-t span,html body .bbs-t .ph,html body .bbs-t .lb{font-size:16px!important}
+html body #bbsBack2{min-height:44px!important;font-size:16px!important}
+html body .bbs-foot b,html body .bbs-foot span{font-size:16px!important}
+html body .bb-myrole[role=button]{font-size:16px!important}
+</style>
+<script id="bbs-a11y-b-js">
+/* B121: boxes with no name a screen reader can read get one from their own hint text (the Find box on Today). */
+(function(){var t=0;function name(){t=0;var l=document.querySelectorAll('input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])');
+for(var i=0;i<l.length;i++){var e=l[i];if(e.labels&&e.labels.length)continue;if(e.closest('label'))continue;var p=e.getAttribute('placeholder')||e.getAttribute('title');if(p)e.setAttribute('aria-label',p.replace(/….*$/,'').trim()||p)}}
+name();new MutationObserver(function(){if(!t)t=setTimeout(name,400)}).observe(document.body,{childList:true,subtree:true})})();
+</script>
