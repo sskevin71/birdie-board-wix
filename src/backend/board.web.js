@@ -9,7 +9,7 @@ import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwne
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { rosterCheck } from 'backend/rosterCheck';
 import { applyAllowance } from 'backend/handicaps';
-import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview } from 'backend/mga.web';
+import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
 import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
@@ -19,6 +19,7 @@ import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'back
 import { shownYears } from 'backend/budgetView';
 import { BIZ_KIND, BIZ_SECTIONS, bizArea, bizSection, cleanBizDoc, finalMinutesText } from 'backend/bizDocs';
 import { normDrives } from 'backend/drives';
+import { teamHandicap, isTeamEvent, normTeamHcpMethod } from 'backend/teamHandicap';
 import { ctpFromText, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
@@ -127,9 +128,12 @@ export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
     await admin('boardSaveEvent');
     return (async () => {
         const row = ev._id ? await wixData.get('Events', ev._id, SA) : { organizationId: ORG, feeHandling: 'club account' };
+        const thmWas = row.details && typeof row.details === 'object' ? row.details.teamHcpMethod : undefined; // kept when a form sends details without it
         for (const k of EVENT_FIELDS)
             if (k in ev) row[k] = ev[k];
         if ('minDrives' in ev) row.minDrives = normDrives(ev.minDrives); // Kevin, Dec 5 2026: minimum drives per player
+        if (thmWas && !('teamHcpMethod' in ev) && row.details && typeof row.details === 'object' && !('teamHcpMethod' in row.details)) row.details = Object.assign({}, row.details, { teamHcpMethod: thmWas });
+        if ('teamHcpMethod' in ev) row.details = Object.assign({}, (row.details && typeof row.details === 'object') ? row.details : {}, { teamHcpMethod: normTeamHcpMethod(ev.teamHcpMethod) }); // Kevin, Dec 7 2026: team handicap method
         // Event logo (Kevin's design rule: a logo per event; no logo = the club logo). Same check as groupSaveEvent.
         if (ev.logoUrl !== undefined) { const lu = String(ev.logoUrl || '').trim(); if (lu && !/^https:\/\/static\.wixstatic\.com\/media\//.test(lu)) throw new Error('Upload the logo picture first.'); row.logo = lu.slice(0, 500); row.logoUrl = row.logo; }
         for (const k of ['startDate', 'endDate', 'signupOpens', 'deadline', 'handicapLockDate'])
@@ -264,15 +268,18 @@ export const boardMemberSearch = webMethod(Permissions.SiteMember, async (q) => 
 export const boardScores = webMethod(Permissions.SiteMember, async (eventId) => {
     await admin('boardScores');
     return (async () => {
-        const [entries, scores] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'WD', 'DQ', 'NS'])), ALL(wixData.query('Scores').eq('eventId', eventId))]);
+        const [entries, scores, ev] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'WD', 'DQ', 'NS'])), ALL(wixData.query('Scores').eq('eventId', eventId)), wixData.get('Events', eventId, SA).catch(() => null)]);
         const units = new Map();
         for (const e of entries) {
             const key = e.teamId || e._id;
             if (!units.has(key)) { const s = scores.find(x => (x.teamId || x.entryId) === key || x.entryId === e._id);
                 units.set(key, { key, entryId: e._id, names: [], players: [], flight: e.flightNumber, status: e.status, handicap: e.tournamentHandicap, gross: s ? s.gross : null, net: s ? s.net : null }); }
             units.get(key).names.push(e.playerName || e.guestName);
-            units.get(key).players.push({ entryId: e._id, name: e.playerName || e.guestName || '', status: e.status }); // P1 item 4 (Dec 5 2026): WD / No Show per player
+            units.get(key).players.push({ entryId: e._id, name: e.playerName || e.guestName || '', status: e.status, hcp: e.tournamentHandicap }); // P1 item 4 (Dec 5 2026): WD / No Show per player
         }
+        // Team handicap box (Kevin, Dec 7 2026): worked out by the site, shown beside the team's Gross box (net = gross − team handicap).
+        if (isTeamEvent(ev)) for (const u of units.values()) { if (!entries.some(x => x.teamId && x.teamId === u.key)) continue;
+            const th = teamHandicap(u.players.filter(p => p.status === 'entered' || p.status === 'WD').map(p => p.hcp), ev); u.teamHcp = { value: th.value, text: th.text, total: th.total, method: th.method }; }
         return [...units.values()].sort((a, b) => (a.flight || 0) - (b.flight || 0) || String(a.names[0]).localeCompare(String(b.names[0])));
     })();
 });
@@ -287,7 +294,9 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
         for (const r of rows) {
             if (r.gross === null || r.gross === '' || r.gross === undefined) continue;
             const e = await wixData.get('Entries', r.entryId, SA);
-            const hcp = ev.handicapAllowance ? applyAllowance(e.tournamentHandicap, ev.handicapAllowance) : e.tournamentHandicap;
+            // Team events (Kevin, Dec 7 2026): the TEAM's handicap (e.g. Santa's Revenge 25% of the team total), not one player's x the allowance.
+            const th = await teamHcpRow(ev, e);
+            const hcp = th ? th.value : (ev.handicapAllowance ? applyAllowance(e.tournamentHandicap, ev.handicapAllowance) : e.tournamentHandicap);
             const gross = Number(r.gross);
             const id = `${eventId}-d1-${e.teamId || e._id}`;
             await wixData.save('Scores', {
@@ -300,8 +309,9 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
                 memberId: e.teamId ? null : e.memberId,
                 flightNumber: e.flightNumber,
                 gross,
-                net: hcp == null ? gross : Math.round((gross - hcp) * 10) / 10,
+                net: hcp == null ? (th ? null : gross) : Math.round((gross - hcp) * 10) / 10,
                 handicapUsed: hcp,
+                teamHandicap: teamHcpSaved(th),
                 holes: r.holes || null,
                 format: ev.format,
                 enteredBy: `${me.firstName} ${me.lastName}`,

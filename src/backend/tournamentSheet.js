@@ -42,7 +42,11 @@ export function competitionLines(ev, d) {
   if (d.tieRule === 'split') lines.push('Ties for a prize place will split the prize money and points.');
   else if (d.tieRule === 'playoff') lines.push('Ties will be broken by scorecard playoff.');
   if (d.maxHandicap != null && d.maxHandicap !== '') lines.push(`Maximum handicap: ${d.maxHandicap}.`);
-  if (ev.handicapAllowance && Number(ev.handicapAllowance) !== 100) lines.push(`Handicap allowance: ${ev.handicapAllowance}%.`);
+  // Team events (Kevin, Dec 7 2026): the team handicap method names itself (own copy of teamHcpWords in backend/teamHandicap.js; this file has no imports).
+  const team = Number(ev.teamSize) >= 2 || String(ev.unit || '').toLowerCase() === 'team';
+  if (team && d.teamHcpMethod === 'usga') lines.push('Team handicap: USGA scramble split by player (4 players 25/20/15/10%, 3 players 30/20/10%, 2 players 35/15%, lowest handicap first).');
+  else if (team) lines.push(`Team handicap: ${ev.handicapAllowance && Number(ev.handicapAllowance) > 0 ? Number(ev.handicapAllowance) : 100}% of the team's total handicap.`);
+  else if (ev.handicapAllowance && Number(ev.handicapAllowance) !== 100) lines.push(`Handicap allowance: ${ev.handicapAllowance}%.`);
   return lines;
 }
 

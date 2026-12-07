@@ -1,0 +1,60 @@
+<style id="bbs-thm-css">
+/* Kevin, Dec 7 2026: team handicap box (HANDICAP ALLOWANCES 2 and 2b) */
+.thm-box{display:block;margin-top:4px;padding:4px 8px;border:1px solid #C9A86A;border-radius:8px;background:#FBF8F1;font-size:16px;line-height:1.35;color:#0B1F33}
+.thm-box b{font-weight:800}
+.thm-box.thm-need{border-color:#9a3b1b;color:#9a3b1b}
+.thm-f select{min-height:44px;font-size:16px;max-width:100%}
+.thm-f .thm-hint{font-size:16px;color:#5b6660;margin-top:2px}
+</style>
+<script id="bbs-thm">
+(function(){
+/* Birdie Board Solutions - team handicap (Kevin, Dec 7 2026). The site works out each team's handicap from each player's Plays-to
+   handicap and the event's method (backend/teamHandicap.js): '% of team total' (the allowance box, e.g. Santa's Revenge 25%) or
+   'USGA scramble split by player'. Scores & results: a 'Team handicap' box under each team's names (net = gross − team handicap);
+   Hcp column shows the team's number. Event form: 'Team handicap' choice beside the allowance, saved as details.teamHcpMethod. */
+if (window.__bbsThm) return; window.__bbsThm = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var last = null;
+if (typeof call === 'function' && !call.__thm) {
+  var _call = call;
+  var wc = async function(fn){ var r = await _call.apply(this, arguments); if (fn === 'boardScores' && Array.isArray(r)) last = r; return r; };
+  try { for (var k0 in _call) wc[k0] = _call[k0]; } catch(x){}
+  wc.__thm = 1; call = wc; try { window.call = wc; } catch(x){}
+}
+function drawScores(){
+  if (!last) return;
+  last.forEach(function(u){
+    if (!u.teamHcp) return;
+    var inp = document.querySelector('#app input[data-g="' + (window.CSS && CSS.escape ? CSS.escape(u.entryId) : u.entryId) + '"]'); if (!inp) return;
+    var tr = inp.closest('tr'); if (!tr || tr.querySelector('.thm-box')) return;
+    var cells = tr.children; if (cells.length < 3) return;
+    var need = u.teamHcp.value == null;
+    var box = document.createElement('span'); box.className = 'thm-box' + (need ? ' thm-need' : '');
+    box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(u.teamHcp.value)) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(u.teamHcp.text) + ' · net = gross − ' + E(u.teamHcp.value));
+    cells[1].appendChild(box);
+    var hc = cells[2]; if (hc && hc.classList.contains('n')) hc.textContent = need ? '–' : String(u.teamHcp.value);
+  });
+}
+function drawForm(){
+  var a = document.getElementById('f_handicapAllowance'); if (!a || document.getElementById('f_teamHcpMethod')) return;
+  var row = a.closest('.g3') || a.parentNode; if (!row || !row.parentNode) return;
+  var SS = (typeof S !== 'undefined') ? S : null, e = (SS && SS.editing && SS.editing.e) || {}, d = (e.details && typeof e.details === 'object') ? e.details : {}, cur = d.teamHcpMethod === 'usga' ? 'usga' : 'pct';
+  var f = document.createElement('div'); f.className = 'f thm-f';
+  f.innerHTML = '<label for="f_teamHcpMethod">Team handicap (team events)</label><select id="f_teamHcpMethod">'
+    + '<option value="pct"' + (cur === 'pct' ? ' selected' : '') + '>% of team total (the allowance above)</option>'
+    + '<option value="usga"' + (cur === 'usga' ? ' selected' : '') + '>USGA scramble split by player</option></select>'
+    + '<div class="thm-hint">USGA split: 4 players 25/20/15/10%, 3 players 30/20/10%, 2 players 35/15%, lowest handicap first. The site works out each team’s number.</div>';
+  row.parentNode.insertBefore(f, row.nextSibling);
+}
+if (typeof collectEvent === 'function' && !collectEvent.__thm) {
+  var _ce = collectEvent;
+  var ce = function(){ var r = _ce.apply(this, arguments); var s = document.getElementById('f_teamHcpMethod');
+    if (r && s) { r.teamHcpMethod = s.value === 'usga' ? 'usga' : 'pct'; if (r.details && typeof r.details === 'object') r.details.teamHcpMethod = r.teamHcpMethod; }
+    return r; };
+  try { for (var k1 in _ce) ce[k1] = _ce[k1]; } catch(x){}
+  ce.__thm = 1; collectEvent = ce; try { window.collectEvent = ce; } catch(x){}
+}
+function draw(){ try { drawScores(); } catch(x){} try { drawForm(); } catch(x){} }
+try { new MutationObserver(draw).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
+})();
+</script>

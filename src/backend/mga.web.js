@@ -27,6 +27,7 @@ import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
+import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
 const hcpTxt = x => { if (x === null || x === undefined || x === '') return x; const n = Number(x); return isFinite(n) && n < 0 ? '+' + Math.abs(n) : x; };
@@ -35,6 +36,17 @@ const hcpTxt = x => { if (x === null || x === undefined || x === '') return x; c
 const SA = { suppressAuth: true };
 const DEFAULT_ORG = 'sterling-mga';
 const ALL = async (q) => { let r = await q.limit(1000).find(SA); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
+// Team handicap (Kevin, Dec 7 2026, HANDICAP ALLOWANCES 2b): a team entry's Scores row uses the TEAM's handicap (backend/teamHandicap.js),
+// worked out from every player on the team who started (entered or WD) and the event's method. null = not a team row (individual rules as before).
+export async function teamHcpRow(ev, e) {
+  if (!ev || !e || !e.teamId || !_isTeamEv(ev)) return null;
+  const mates = await ALL(wixData.query('Entries').eq('eventId', ev._id).eq('teamId', e.teamId).hasSome('status', ['entered', 'WD']));
+  const th = _teamHcp(mates.map(m => m.tournamentHandicap), ev);
+  return Object.assign(th, { names: mates.map(m => m.playerName || m.guestName || '') });
+}
+/** What a Scores row keeps of it. */
+export function teamHcpSaved(th) { return th ? { value: th.value, total: th.total, method: th.method, pct: th.pct, hcps: th.hcps, text: th.text } : null; }
+export { _teamNet as teamNetOf };
 
 /* ---------- horse race (no sign-up; the board releases the field) ---------- */
 const hrOn = e => !!(e && ((e.details && e.details.horseRace) || /horse\s*race/i.test(String(e.format || '')) || /horse\s*race/i.test(String(e.title || ''))));
@@ -1403,6 +1415,10 @@ export const setEntryHandicap = webMethod(Permissions.SiteMember, async (eventId
     const s = await wixData.get('Scores', ev._id + '-d1-' + e._id, SA).catch(() => null);
     if (s && s.gross != null) { s.handicapUsed = hv; s.net = Math.round((s.gross - hv) * 10) / 10; net = s.net; await wixData.update('Scores', s, SA); }
   }
+  else if (_isTeamEv(ev)) { // team event: the team's handicap moves with his (Kevin, Dec 7 2026)
+    const s = await wixData.get('Scores', ev._id + '-d1-' + e.teamId, SA).catch(() => null);
+    if (s && s.gross != null) { const th = await teamHcpRow(ev, e); s.handicapUsed = th.value; s.teamHandicap = teamHcpSaved(th); s.net = _teamNet(s.gross, th); net = s.net; await wixData.update('Scores', s, SA); }
+  }
   return { ok: true, entryId: e._id, was, hcp: hv, net };
 });
 
@@ -1515,10 +1531,11 @@ export const captureSave = webMethod(Permissions.SiteMember, async (eventId, gro
     await wixData.update('Entries', e, SA);
     if (e.status === 'entered' && holes.every(h => h != null)) {
       const gross = holes.reduce((a, b) => a + b, 0);
-      const hcp = e.tournamentHandicap;
+      const th = await teamHcpRow(ev, e);
+      const hcp = th ? th.value : e.tournamentHandicap;
       await wixData.save('Scores', {
         _id: ev._id + '-d1-' + (e.teamId || e._id), organizationId: ev.organizationId, eventId: ev._id, day: 1, entryId: e._id, teamId: e.teamId || null, memberId: e.teamId ? null : e.memberId,
-        flightNumber: e.flightNumber, gross, net: hcp == null ? null : Math.round((gross - hcp) * 10) / 10, handicapUsed: hcp, holes, format: ev.format,
+        flightNumber: e.flightNumber, gross, net: hcp == null ? null : Math.round((gross - hcp) * 10) / 10, handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes, format: ev.format,
         enteredBy: fullName(meRow) + ' (capture)', postedToGhin: false,
       }, SA);
     } else if (e.status === 'WD' || e.status === 'NS') {
@@ -2078,10 +2095,11 @@ export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, 
       if (cur.holes.every(h => h != null)) {
         full = true;
         const gross = cur.holes.reduce((a, b) => a + b, 0);
-        const hcp = row.tournamentHandicap;
+        const th = await teamHcpRow(c.ev, row);
+        const hcp = th ? th.value : row.tournamentHandicap;
         await wixData.save('Scores', {
           _id: c.ev._id + '-d1-' + (row.teamId || row._id), organizationId: c.ev.organizationId, eventId: c.ev._id, day: 1, entryId: row._id, teamId: row.teamId || null, memberId: row.teamId ? null : row.memberId,
-          flightNumber: row.flightNumber, gross, net: hcp == null ? null : Math.round((gross - hcp) * 10) / 10, handicapUsed: hcp, holes: cur.holes, format: c.ev.format,
+          flightNumber: row.flightNumber, gross, net: hcp == null ? null : Math.round((gross - hcp) * 10) / 10, handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes: cur.holes, format: c.ev.format,
           enteredBy: by, postedToGhin: false,
         }, SA);
       }
