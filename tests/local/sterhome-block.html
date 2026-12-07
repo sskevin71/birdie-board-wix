@@ -53,6 +53,15 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 .sh-row .l{min-width:0;overflow-wrap:anywhere}
 .sh-row .l small{display:block;color:#5b6660;font-size:15px}
 .sh-row .r{flex:none;text-align:right;font-weight:800;color:#0B1F33;white-space:nowrap}
+/* Kevin, Dec 7 2026: which scores count, and the math under the list */
+.sh-row .r small.sh-ct{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#0B1F33;color:#F8F6EF;font-size:15px;font-weight:700}
+.sh-row .r small.sh-used{display:block;font-size:15px;color:#5b6660;font-weight:600}
+.sh-math{margin:12px 0 4px;padding:12px;border:2px solid #C9A86A;border-radius:12px;background:#FBF8F1;font-size:16px;color:#0B1F33}
+.sh-math h3{margin:0 0 8px;font-size:18px}
+.sh-math .sh-ml{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #E6DFCC}
+.sh-math .sh-ml.on{font-weight:800}
+.sh-math p{margin:8px 0 0;line-height:1.4}
+.sh-math .sh-miss{color:#9a3b1b}
 .sh-row .r small{display:block;font-weight:400;color:#5b6660;font-size:14px}
 .sh-rows{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
 .sh-all{width:100%;min-height:48px;margin:10px 0}
@@ -237,13 +246,22 @@ function shDraw(){
   }
   var list = sc.mode === 'me' ? mine : rows.filter(function(r){ var q = sc.q.trim().toLowerCase(); return !q || (r.name + ' ' + r.event).toLowerCase().indexOf(q) >= 0; });
   var show = sc.mode === 'me' || sc.all ? list : list.slice(0, 10);
-  var sco = function(r){ if (r.dnp) return '<span class="muted sh-dnp">did not play</span>'; if (r.status && r.gross == null) return '<span class="muted sh-dnp">' + e(r.status) + '</span>'; return (r.gross != null ? 'Gross ' + e(r.gross) : '') + (r.countsAs != null ? '<small class="sh-ca" title="Birdie Mania: moved to the White tee for the MGA Tournament Handicap">Counts as ' + e(r.countsAs) + '</small>' : '') + (r.net != null ? '<small>Net ' + e(r.net) + '</small>' : ''); };
-  var body = show.map(function(r){ return '<div class="sh-row"><div class="l">' + (sc.mode === 'me' ? '<b>' + e(r.event) + '</b>' : '<b>' + e(r.name) + '</b><small>' + e(r.event) + '</small>') + '<small>' + e(DY(r.date)) + '</small></div><div class="r">' + sco(r) + '</div></div>'; }).join('');
-  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>My MGA Tournament Scores</h2><p class="muted">' + (d.season === 'last12' ? 'Last 12 months' + (d.since ? ' (since ' + e(DY(d.since)) + ')' : '') : e(d.season || '') + ' season') + ' · newest first' + (sc.mode === 'me' && d.events ? ' · ' + mine.filter(function(r){ return !r.dnp && !r.status; }).length + ' of ' + d.events.length + ' MGA events played' : '') + '</p>'
+  var M = d.math || null, cnt = {}; if (M && M.last) M.last.forEach(function(x){ if (x.counts) cnt[x.eventId + '|' + (x.day || 1)] = 1; });
+  var evl = function(r){ return e(r.event) + (r.days > 1 ? ' · Day ' + e(r.day) : ''); };
+  var sco = function(r){ if (r.dnp) return '<span class="muted sh-dnp">did not play</span>'; if (r.noScore) return '<span class="muted sh-dnp">played · no stroke score on file</span>'; if (r.status && r.gross == null) return '<span class="muted sh-dnp">' + e(r.status) + '</span>'; return (r.gross != null ? 'Gross ' + e(r.gross) : '') + (r.countsAs != null ? '<small class="sh-ca" title="Birdie Mania: moved to the White tee for the MGA Tournament Handicap">Counts as ' + e(r.countsAs) + '</small>' : '') + (r.net != null ? '<small>Net ' + e(r.net) + '</small>' : '') + (r.used != null && r.used !== r.gross ? '<small class="sh-used">Handicap score ' + e(r.used) + '</small>' : '') + (sc.mode === 'me' && cnt[r.eventId + '|' + (r.day || 1)] ? '<small class="sh-ct">✓ counts</small>' : ''); };
+  var mathHtml = function(){ if (!M || sc.mode !== 'me') return '';
+    var l = (M.last || []).map(function(x){ return '<div class="sh-ml' + (x.counts ? ' on' : '') + '"><span>' + e(DY(x.date)) + ' · ' + e(x.event) + (x.days > 1 ? ' · Day ' + e(x.day) : '') + '</span><span>' + e(x.score) + (x.counts ? ' ✓' : '') + '</span></div>'; }).join('');
+    var miss = (M.missing || []).map(function(x){ return e(x.event) + (x.days > 1 ? ' Day ' + e(x.day) : '') + ' (' + e(DY(x.date)) + ', gross ' + e(x.gross) + ')'; });
+    return '<div class="sh-math" id="shMath"><h3>How your MGA Tournament Handicap is worked out</h3>' + (l ? '<div>' + l + '</div>' : '')
+      + (M.lines || []).map(function(t){ return '<p>' + e(t) + '</p>'; }).join('')
+      + (miss.length ? '<p class="sh-miss">Not counted yet, no handicap score on file: ' + miss.join('; ') + '.</p>' : '') + '</div>'; };
+  var body = show.map(function(r){ return '<div class="sh-row"><div class="l">' + (sc.mode === 'me' ? '<b>' + evl(r) + '</b>' : '<b>' + e(r.name) + '</b><small>' + evl(r) + '</small>') + '<small>' + e(DY(r.date)) + '</small></div><div class="r">' + sco(r) + '</div></div>'; }).join('');
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>My MGA Tournament Scores</h2><p class="muted">' + (d.season === 'last12' ? 'Last 12 months' + (d.since ? ' (since ' + e(DY(d.since)) + ')' : '') : e(d.season || '') + ' season') + ' · newest first' + (sc.mode === 'me' && d.events ? ' · ' + (function(){ var pl = {}; mine.forEach(function(r){ if (!r.dnp && (!r.status || r.noScore)) pl[r.eventId] = 1; }); return Object.keys(pl).length; })() + ' of ' + d.events.length + ' MGA events played' : '') + '</p>'
     + '<div class="sh-sw" role="group" aria-label="Whose scores"><button type="button" class="bb-noic" data-sh-mode="me" aria-pressed="' + (sc.mode === 'me') + '">My scores</button><button type="button" class="bb-noic" data-sh-mode="all" aria-pressed="' + (sc.mode === 'all') + '">Everyone</button></div>'
     + (sc.mode === 'all' ? '<input class="sh-find" id="shFind" placeholder="Find a name or a tournament" autocomplete="off" value="' + e(sc.q) + '">' : '')
     + '<div id="shList">' + (show.length ? '<div class="sh-rows">' + body + '</div>' : '<p class="muted">' + (sc.mode === 'me' ? 'No MGA tournament scores for you in the last 12 months yet.' : 'No scores found.') + '</p>') + '</div>'
-    + (sc.mode === 'all' && !sc.all && list.length > 10 ? '<button class="big alt sh-all bb-noic" type="button" id="shShowAll">Show all (' + list.length + ')</button>' : '');
+    + (sc.mode === 'all' && !sc.all && list.length > 10 ? '<button class="big alt sh-all bb-noic" type="button" id="shShowAll">Show all (' + list.length + ')</button>' : '')
+    + mathHtml();
   var f = document.getElementById('shFind');
   if (f) { f.addEventListener('input', function(){ sc.q = f.value; sc.all = false; var pos = f.selectionStart; shDraw(); var g = document.getElementById('shFind'); if (g) { g.focus(); try { g.setSelectionRange(pos, pos); } catch(x){} } }); }
 }
