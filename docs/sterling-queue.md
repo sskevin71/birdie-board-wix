@@ -34,6 +34,7 @@ How it works
   - Do this with S-006 step 1 (same card), ahead of S-006's other steps. S-007's "one number, one source" applies to this MGA Tournament Handicap.
   - Done when: no Sterling MGA screen says "Plays to" or "Competition Handicap"; home tile, My handicap card, Handicaps list, /board and the scores screen show the same three names and the same MGA Tournament Handicap.
   - Test: grep, mem-sterhome.mjs, mem-tiles.mjs, the members app at 390 and 1280, site check.
+  - Sterling agent, Dec 7 1:20 PM: published (Publish site d82adab, success) but the newest Site check (ae98a9e) is older than the fix, so S-007 to S-010 stay LIVE until a Site check covers d82adab. Event Center and scorer capture still say "Plays to": now S-011.
   - Build agent, run 1228 Dec 7 (LIVE d82adab; Kurt's 'Competition Handicap' wording was built first in 115e8cf and replaced in d82adab before anything was published, so it never went live): three numbers on the Sterling MGA home (GHIN Handicap Index, Course Handicap, MGA Tournament Handicap = the lower one plus any adjustment); no "Plays to" or "Competition Handicap" on any members or /board screen. The score average is named "Score average" only in the working (scores screen math, handicap steps 3 'Your score average (best 2 of your last 5)' and 4 'Your MGA Tournament Handicap', other tees), the My handicap card's small line, the Handicaps list now 'Index · Course Handicap · MGA Tournament Handicap', sign-up tee list; /board Field column 'MGA Tournament Hcp', notices, handicap settings 'Score average (bylaws)' / 'Recalculate score averages'; Find tables and the Field CSV ('Score average', 'MGA Tournament Hcp'). The rest of S-006 step 1 (per-tee chips off the /members My handicap card) stays with S-006.
 
 - **S-009 · Dec 7 2026, 12:25 PM Central · REQUEST (approved by Kevin, urgent) · URGENT · Status: LIVE d82adab (build run 1228 Dec 7)**
@@ -60,6 +61,13 @@ How it works
   - Test: local sign-up test for a Sterling MGA guests event (2 tabs, server refuses a typed guest) and a non-Sterling client event (typed guest still works); site check.
   - Build agent, run 1228 Dec 7 (LIVE 115e8cf): openPartnerOptions sends typed:false for Sterling groups; the sign-up shows MGA member and Sterling member only (no Another club tab, no name box, 'Not on the list? Ask the board.'); _openGuests refuses a typed guest for Sterling groups. Other clients unchanged (test mem-open.mjs both ways).
   - Existing entries (read only, left as they are): Santa's Revenge 3-Man Scramble (Dec 12) has 15 name-only players added by the board (addedByBoard, not through member sign-up); names in the Drive log of run 1228, not here (public repo). The board's own Add player is not changed by S-010.
+
+- **S-011 · Dec 7 2026, 1:20 PM Central · BROKEN (left over from S-008) · NORMAL · Status: OPEN**
+  - Who: found by the Sterling agent while checking S-008 (Kevin's order Dec 7: "Plays to" goes away on every member and board screen and printed sheet).
+  - What is wrong: two screens outside the members app and /board still say "Plays to": the Event Center (src/public/eventCenterApp.js: the pairings/tee column header "Plays to" and the player line "Plays to N" / "Plays gross (no handicap)") and the scorer capture screen (src/public/captureApp.js: "Plays to N from the <tee> tees", the optional box placeholder "Plays to (handicap, optional)" and its aria-label).
+  - Plan: for Sterling groups (usesClubList(orgId)) say "MGA Tournament Handicap N" (short forms "MGA Tourn. Hcp N" in a narrow column; "No handicap (plays gross)" stays). Other clients keep today's wording. The number is the same one S-007 made one-source; only the words change.
+  - Done when: grep finds no "Plays to" shown on a Sterling MGA screen; the Event Center and capture screen for a Sterling event show "MGA Tournament Handicap"; a non-Sterling event is unchanged.
+  - Test: the Event Center and capture screen locally for a Sterling event and a non-Sterling event, at 390 and 1280; site check.
 
 - **S-006 · Dec 7 2026, 10:06 AM Central · REQUEST, Kevin's answer to S-003's naming question (approved, build it) · NORMAL · Status: OPEN**
   - Who: Kevin Squyres (owner), answering the president's "switch the Tournament and Competition handicap verbiage".
