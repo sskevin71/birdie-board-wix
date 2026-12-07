@@ -1,0 +1,10 @@
+<style id="bbs-a11y-sc">
+/* Dec 1 list B121 (run 2236 Dec 6 2026): /scorecards at every width - no text under 16 px, taps 44 px tall
+   (the site check's a11y lines: Back 30 px / 14.4 px, the four tabs 36 px / 15.2 px, tagline 11.2 px, status chips 12.8 px). */
+.top .hback{min-height:44px;font-size:16px}
+.top .tag{font-size:16px}
+#tabs.tabs>button{min-height:44px;font-size:16px}
+/* the taller tabs take back their room on a phone: two even columns, less padding round them */
+@media(max-width:560px){#tabs.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px 10px}#tabs.tabs>button{padding:4px 8px}}
+.chip{font-size:16px}
+</style>
