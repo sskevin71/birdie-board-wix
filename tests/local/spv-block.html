@@ -60,7 +60,7 @@ html[data-spv="pub"] [role=tab][data-spv-tab]{display:none!important}
       var t = (el[i].textContent || '').replace(/\s+/g, ' ').trim(), k = t.toLowerCase();
       if (names[k] && !seen[k] && el[i].offsetHeight > 0) { seen[k] = names[k]; n++; }
     }
-    if (n && !timer) timer = setTimeout(send, 20000);
+    if (n && !timer) timer = setTimeout(send, force ? 3000 : 20000); // ?bbscount=1: 3 s, so a short test visit sends
   }
   addEventListener('message', function (e) {
     var m = e.data || {}, d = m.data;
