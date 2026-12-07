@@ -3,6 +3,8 @@
 import { clientData, clientSave } from 'backend/clients.web';
 import { APP_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
+import { clubBrand } from 'backend/mga.web';
+import { clientBrandPage } from 'public/clientBrandPage';
 
 const ORG = 'le-triomphe';
 
@@ -10,8 +12,11 @@ $w.onReady(function () {
   const frame = $w('#html1');
   let data = null;
   let loading = null;
+  // LT-001 (Kevin, Dec 6 2026): Le Triomphe's logo out front, as SBS-001 (tab title, link preview, header logo picture hidden, bbs-cbrand).
+  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG));
   frame.onMessage(async (event) => {
     const m = event.data || {};
+    if (brandMsg(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
     if (m.type === 'bbs-loader') {

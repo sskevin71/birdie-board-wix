@@ -1,0 +1,12 @@
+<script id="bbs-cbrand-app">
+(function(){
+/* LT-001 (Kevin, Dec 6 2026): on the shared client app (APP_HTML: /le-triomphe-club) the large logo of bbs-cbrand replaces the
+   app's own small badge and the 'Le Triomphe Golf & Country Club · Birdie Board Solutions' line, so the logo is not shown twice
+   (the title stays in the second line). Nothing changes on a page whose code sends no brand (Cox, Barnett, Willett). */
+setInterval(function(){ try {
+  var cb = document.getElementById('bbsCB'); if (!cb || cb.hidden) return;
+  var bd = document.getElementById('badge'); if (bd && bd.style.display !== 'none') bd.style.display = 'none';
+  var t1 = document.getElementById('t1'); if (t1 && t1.style.display !== 'none' && /Birdie Board Solutions/.test(t1.textContent || '')) t1.style.display = 'none';
+} catch(e){} }, 600);
+})();
+</script>
