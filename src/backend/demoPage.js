@@ -122,7 +122,7 @@ td small{display:block;color:var(--mut);font-size:14px}.n{text-align:right;white
 .big{min-width:56px;min-height:56px;font-size:28px;border-radius:14px;border:2px solid var(--navy);background:var(--ivory);color:var(--navy);font-weight:800;cursor:pointer}.big.plus{background:var(--navy);color:var(--ivory);border-color:var(--gold)}
 .sv{min-width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
 .sv.b{border:2px solid #2e8b57;border-radius:50%;background:#d9f2df}.sv.e{border:3px double #b5a300;border-radius:50%;background:#f4ff6b}.sv.bo{border:2px solid #b55;background:#f6dede}.sv.db{border:3px double #8b2323;background:#eec}
-footer{padding:16px;color:var(--mut);font-size:15px;text-align:center}
+footer{padding:16px;color:var(--mut);font-size:15px;text-align:center}@media(max-width:599px){header.top{padding:10px 16px 12px}h1{font-size:24px}.sub{display:none}.tag{font-size:13px}.row{gap:6px}.seg button{min-width:62px}.row .btn{padding:10px 12px}.btn .lg{display:none}footer{padding:10px 16px}}
 body.tv{background:#06121f;color:#fff}body.tv header.top{display:flex;align-items:center;justify-content:space-between;gap:16px}body.tv h1{font-size:40px}
 body.tv .fl{background:#0d2740;border-color:#21476b}body.tv .fl h3{color:var(--gold);font-size:30px}body.tv .fl h3 span{color:#cfd8e3;font-size:20px}body.tv th{color:#cfd8e3;font-size:20px;border-color:#21476b}
 body.tv td{font-size:26px;border-color:#17344f;padding:8px 6px}body.tv .sc.u{color:#8fd3ff}body.tv .sc.o{color:#ff9d9d}body.tv .status{color:#7ee2a8;font-size:22px}
@@ -155,7 +155,7 @@ export function demoHtml(opts) {
     '<span class="tag">Demo · made-up teams, always in play</span><p class="sub">What golfers, organizers and the clubhouse see during an event. A new round every 30 minutes.</p></div></header>' +
     '<main class="wrap"><p class="status" id="st" aria-live="polite">' + demoStatus(S) + '</p>' +
     '<div class="row"><div class="seg" role="group" aria-label="Leaderboard"><button type="button" id="mG" aria-pressed="true">Gross</button><button type="button" id="mN" aria-pressed="false">Net</button></div>' +
-    '<a class="btn" href="' + tvUrl + '">📺 Clubhouse TV</a><button type="button" class="btn alt" id="tsBtn" aria-expanded="false" aria-controls="ts">⛳ Try scoring</button></div>' +
+    '<a class="btn" href="' + tvUrl + '" aria-label="Clubhouse TV view">📺 <span class="lg">Clubhouse </span>TV</a><button type="button" class="btn alt" id="tsBtn" aria-expanded="false" aria-controls="ts">⛳ Try scoring</button></div>' +
     '<section class="card" id="ts" aria-label="Try scoring"><h2>Try scoring</h2><p class="muted">A sample card for four made-up players. Tap − and + to score each hole. Nothing you type is saved: it is gone when you leave this page.</p>' +
     '<div class="hole"><button type="button" class="btn alt" id="hp" aria-label="Previous hole">‹</button><b id="hn">Hole 1 · Par 4</b><button type="button" class="btn alt" id="hx" aria-label="Next hole">›</button></div><div id="pls"></div></section>' +
     '<div class="seg" id="fp" role="group" aria-label="Flight"><button type="button" data-fp="0" aria-pressed="true">Flight A</button><button type="button" data-fp="1" aria-pressed="false">Flight B</button><button type="button" data-fp="2" aria-pressed="false">Flight C</button></div>' +
@@ -165,7 +165,7 @@ export function demoHtml(opts) {
     '<p class="muted"><b>2. Share</b> the link:</p><input class="link" id="lk" readonly value="' + url + '" aria-label="Link to this demo"><button type="button" class="btn alt" id="cp">📋 Copy link</button></div>' +
     '<div class="ways"><p class="muted"><b>3. Clubhouse TV:</b> full screen, gross and net in turn, a sponsor slot.</p><a class="btn" href="' + tvUrl + '">📺 Open the TV view</a></div></div></details>' +
     '<section class="card"><h2>Planning an event?</h2><p class="muted">Tell us about your scramble, outing or league.</p><a class="btn" href="' + origin + '/contact">✉️ Contact us</a> <a class="btn alt" href="' + origin + '/how-it-works">How it works</a></section></main>' +
-    '<footer>Birdie Board Solutions · Houston, Texas · Demo event: every team, player and sponsor name is made up.</footer>' +
+    '<footer>Birdie Board Solutions · Houston, Texas<br>Every team, player and sponsor name here is made up.</footer>' +
     '<script>' + shared + '\nvar mode="gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode)}' +
     'function setMode(m){mode=m;document.getElementById("mG").setAttribute("aria-pressed",m==="gross");document.getElementById("mN").setAttribute("aria-pressed",m==="net");tick()}' +
     'if(innerWidth>=800)document.getElementById("fw").open=true;' +
