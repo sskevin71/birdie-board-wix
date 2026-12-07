@@ -1,0 +1,76 @@
+<style id="bbs-sk5-css">
+/* B128 (Dec 6 2026, run 1836): /board Skins on a phone (560 px and narrower).
+   (1) Shut bars (Check and send skins, Who paid, Players, Gross skins, Net skins) sit two to a row, each half the width,
+       title cut with '…' (the whole title is read out and shows when the bar is opened); a bar with a pot ('pot $80.00')
+       shows it on a second line. A bar with no partner (a run of one, or the first of an odd run, e.g. Players) stays full width. An opened bar is full width.
+   (2) A player's skins card: the 18 hole boxes are one grid six across (holes 1-6, 7-12, 13-18) instead of two grids of
+       five across; 'Front nine' / 'Back nine' are read out only; hole 10 carries a gold line on its left so the turn shows.
+   On a computer nothing changes. */
+@media screen and (max-width:560px){
+ #app[data-sk5]>.card.bd1-c[data-sk5]:not(.bd1-open){float:left;width:calc(50% - 4px);box-sizing:border-box;overflow:hidden;margin-bottom:8px}
+ #app[data-sk5]>.card.bd1-c[data-sk5="1"]:not(.bd1-open){margin-right:8px}
+ #app[data-sk5]>.card.bd1-c[data-sk5].bd1-open,#app[data-sk5]>:not(.card.bd1-c),#app[data-sk5]>.card.bd1-c:not([data-sk5]){clear:both}
+ #app[data-sk5]>.card.bd1-c[data-sk5]:not(.bd1-open){min-height:var(--sk5h,0)}
+ #app[data-sk5]>.card.bd1-c[data-sk5]:not(.bd1-open)>b.bd1-h{white-space:nowrap;min-width:0}
+ #app[data-sk5]>.card.bd1-c[data-sk5]:not(.bd1-open)>b.bd1-h>.sk5-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #app[data-sk5]>.card.bd1-c[data-sk5]:not(.bd1-open)>b.bd1-h[data-n]{flex-wrap:wrap;row-gap:2px}
+ #app[data-sk5]>.card.bd1-c[data-sk5]:not(.bd1-open)>b.bd1-h[data-n]>.sk5-t{flex:1 1 100%}
+ #app[data-sk5]>.card.bd1-c[data-sk5]:not(.bd1-open)>b.bd1-h[data-n]:after{flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+ #app[data-sk5]>.card.bd1-c[data-sk5]:not(.bd1-open)>:not(b.bd1-h){display:none!important}
+ #skcard .sk5-g{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+ #skcard .sk5-g>.hgrid{display:contents}
+ #skcard .sk5-g>.muted{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ #skcard .sk5-g label[data-sk5="10"] input{box-shadow:-3px 0 0 0 #C9A86A}
+}
+</style>
+<script id="bbs-sk5">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 6 2026, run 1836). Skins tab only (S.cur 'skins'): marks #app
+   data-sk5 and every run of shut-able bars straight under #app (.card.bd1-c) 1, 2, 1, 2 … (in a run of an odd number the
+   first bar is left unmarked and full width, so Gross skins and Net skins share a row) so the CSS above puts two in a
+   row on a phone (the two of a row get the taller one's height, --sk5h); wraps each bar's title words in span.sk5-t so they can end in '…'. In an open skins card it wraps the
+   two nine labels and two hole grids in one div.sk5-g (the boxes keep their ids hs0-hs17, so typing, totals, colours and
+   Save work as before). Adds only. */
+if (window.__bbsSk5) return; window.__bbsSk5 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var a = document.getElementById('app'); if (!a) return;
+  var on = typeof S !== 'undefined' && S && S.cur === 'skins';
+  if (!on) { if (a.hasAttribute('data-sk5')) a.removeAttribute('data-sk5'); return; }
+  if (!a.hasAttribute('data-sk5')) a.setAttribute('data-sk5', '');
+  var runs = [], run = [];
+  [].forEach.call(a.children, function(c){
+    var h = c.classList.contains('card') && c.classList.contains('bd1-c') && c.querySelector(':scope > b.bd1-h');
+    if (!h) { if (run.length) runs.push(run); run = []; return; }
+    run.push(c);
+    if (!h.title) h.title = (h.getAttribute('data-bd1') || h.textContent || '').trim();
+    var tn = [].filter.call(h.childNodes, function(x){ return x.nodeType === 3 && x.nodeValue.trim(); });
+    if (tn.length && !h.querySelector(':scope > .sk5-t')) { var sp = document.createElement('span'); sp.className = 'sk5-t'; h.insertBefore(sp, tn[0]); tn.forEach(function(x){ sp.appendChild(x); }); }
+  });
+  if (run.length) runs.push(run);
+  runs.forEach(function(r){ var odd = r.length % 2; r.forEach(function(c, i){
+    var v = odd && i === 0 ? '' : ((i - odd) % 2 ? '2' : '1');
+    if (v) { if (c.getAttribute('data-sk5') !== v) c.setAttribute('data-sk5', v); } else if (c.hasAttribute('data-sk5')) c.removeAttribute('data-sk5'); }); });
+  [].forEach.call(a.querySelectorAll(':scope > .card.bd1-c[data-sk5="1"]'), function(c){ var d = c.nextElementSibling; if (!d || d.getAttribute('data-sk5') !== '2') return;
+    var nat = function(e){ var h = e.querySelector(':scope > b.bd1-h'), cs = getComputedStyle(e); return (h ? h.offsetHeight : 0) + ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce(function(t, k){ return t + (parseFloat(cs[k]) || 0); }, 0); };
+    var m = Math.ceil(Math.max(nat(c), nat(d))) + 'px';
+    [c, d].forEach(function(e){ if (e.style.getPropertyValue('--sk5h') !== m) e.style.setProperty('--sk5h', m); }); });
+  var card = document.querySelector('#skcard > .card');
+  if (card && !card.querySelector('.sk5-g')) {
+    var g = [].filter.call(card.children, function(x){ return x.classList.contains('hgrid'); });
+    if (g.length === 2) {
+      var first = g[0].previousElementSibling, w = document.createElement('div'); w.className = 'sk5-g';
+      var start = first && first.classList.contains('muted') ? first : g[0];
+      card.insertBefore(w, start);
+      var x = start; while (x) { var nx = x.nextElementSibling; w.appendChild(x); if (x === g[1]) break; x = nx; }
+      var l10 = g[1].querySelector('label'); if (l10) l10.setAttribute('data-sk5', '10');
+    }
+  }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 40); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  soon(); }
+watch();
+})();
+</script>
