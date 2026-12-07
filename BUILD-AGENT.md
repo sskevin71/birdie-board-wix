@@ -196,6 +196,7 @@ Settled (no build): Hole-in-One Club 2027 is 12 MGA tournaments, $60 for the yea
 - Every run, right after the health check, read `docs/le-triomphe-queue.md` as well as the Sterling and SBS queues. Build its OPEN LT-items the same way as Sterling and SBS items, taking turns with them: URGENT, then HIGH, then NORMAL, in queue order. IDEA items and anything under "Waiting on Kevin" are not built.
 - Set an item to BUILDING with your run time when you start it and LIVE with the commit when it is published. Do not close items: the Le Triomphe agent checks and closes them.
 - The old Claude page's copy in `docs/le-triomphe-artifact/` is source material only (never publish it, never write to the old page). The hard rules of this file still apply to LT items.
+- APPROVED (Kevin, Dec 7 2026, 10:02 AM Central, in chat: "yes, build the Le Triomphe queue"): build the Le Triomphe queue's OPEN LT-items, starting with LT-001 (URGENT).
 
 ## Kevin's orders of 2026-12-03, 11:51 AM (do these before the B128 list; item 1 first)
 Kevin presents to the Sterling MGA board tonight at 6:30 PM Central. Kevin, 12:08 PM: "get everything built now. I want to be able to test all of the MGA admin sites by 5 p.m. today." So: build these now, publish each once its local tests and preview check pass, all before 5:00 PM. Nothing publishes from 5:00 PM to 9:00 PM except a fix for something broken on a Sterling page.
