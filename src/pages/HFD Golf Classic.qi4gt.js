@@ -28,7 +28,7 @@ $w.onReady(function () {
     if (m.bb && m.type === 'back') { wixLocation.to('/dashboard'); return; }
     if (m.type === 'bbs-loader') {
       const q = wixLocation.query || {};
-      frame.postMessage({ type: 'bbs-app', html: CHARITY_HTML.replace('"__BBS_Q__"', JSON.stringify({ event: clean(q.event) || '2027-hfd-golf-classic', tab: clean(q.tab) })) });
+      frame.postMessage({ type: 'bbs-app', html: CHARITY_HTML.replace('"__BBS_Q__"', JSON.stringify({ event: clean(q.event) || '2027-hfd-golf-classic', tab: clean(q.tab), count: q.bbscount === '1' ? 1 : undefined })) });
       return;
     }
     if (m.type === 'bbs-scroll') { try { frame.scrollTo(); } catch (e) {} }

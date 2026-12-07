@@ -312,12 +312,13 @@ export function get_demoJs(request) {
 // counts to /_functions/sponsorViews: { eventId, viewer, placement, items: [{ sponsor, views, clicks }] } (viewer = a random
 // id the browser keeps; no name, email or member id). Checked by cleanBatch, kept only for an event that exists, at most
 // RATE_MAX batches per viewer and event in RATE_MINUTES, one insert-only row per batch in SponsorViews (backend only).
-// Nothing is sent anywhere and no page calls it yet (next piece: the counters in the charity app).
+// Called by the charity event page (block bbs-spv in src/public/charityApp.js, piece 3, run 0436 Dec 7) for visitors only.
 import { cleanBatch, rateOk, viewRow, RATE_MINUTES } from 'backend/sponsorStats';
 export async function post_sponsorViews(request) {
   const J = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
   try {
-    let body = null; try { body = await request.body.json(); } catch (e) { body = null; }
+    // The page sends with navigator.sendBeacon as text/plain (a simple request, so no CORS pre-flight is needed): read text.
+    let body = null; try { body = JSON.parse(await request.body.text()); } catch (e) { body = null; }
     const b = cleanBatch(body);
     if (!b) return badRequest({ headers: J, body: { ok: false, error: 'Nothing to count.' } });
     const ev = await wixData.get('Events', b.eventId, { suppressAuth: true }).catch(() => null);

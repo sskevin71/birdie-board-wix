@@ -57,7 +57,7 @@ const BLOCKS = {
   '/golf-trip': ['bbs-pe1', 'bbs-pe2', 'bbs-pe3-css'], '/group-game-day': ['bbs-pe1', 'bbs-pe2', 'bbs-pe3-css'], '/willett-2man': ['bbs-pe1', 'bbs-pe2', 'bbs-pe3-css'], '/ryder-cup': ['bbs-pe1', 'bbs-pe2', 'bbs-pe3-css'], '/santas-revenge': ['bbs-pe1', 'bbs-pe2', 'bbs-pe3-css'], '/member-guest': ['bbs-pe1', 'bbs-pe2', 'bbs-pe3-css'], // the six big event apps: one short top with a Tools button (pe1) and compact screens (pe2) (B128, Dec 3 2026)
   '/bill-henrys-rack': ['bbs-rk1', 'bbs-a11y-rk'], // Bill Henry's Weekend Rack: compact screens (B128, Dec 3 2026)
   '/scorecards': ['bbs-sc1', 'bbs-wide-css', 'bbs-cbrand', 'bbs-a11y-sc'], '/scorecards?event=2027-hfd-golf-classic': ['bbs-cbrand'], // the scorecards app's compact screens: a bar per tee group, short live board, one player open on Check the scores (B128, Dec 3 2026)
-  '/hfd-golf-classic': ['bbs-ch1', 'bbs-cbrand', 'bbs-a11y-ch'], // the charity event app's compact screens (B128, Dec 3 2026)
+  '/hfd-golf-classic': ['bbs-ch1', 'bbs-cbrand', 'bbs-a11y-ch', 'bbs-spv'], // the charity event app's compact screens (B128, Dec 3 2026)
   '/board': ['bbs-fb', 'bbs-golive', 'bbs-clubhead', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact', 'bbs-evmin', 'bbs-budget', 'bbs-btn1', 'bbs-ly1', 'bbs-va', 'bbs-club1', 'bbs-ev2', 'bbs-ef1', 'bbs-td1', 'bbs-bd1', 'bbs-wdns', 'bbs-adsu', 'bbs-wide-css', 'bbs-gold', 'bbs-sutest', 'bbs-drives', 'bbs-fb2', 'bbs-instr', 'bbs-hcdate', 'bbs-ctp', 'bbs-rchk', 'bbs-h1ci', 'bbs-bizdoc', 'bbs-scp1', 'bbs-fd1', 'bbs-tr2', 'bbs-el1', 'bbs-qa1', 'bbs-nw1', 'bbs-mn1', 'bbs-sk2', 'bbs-sf1', 'bbs-ske', 'bbs-op1', 'bbs-ce1', 'bbs-hc1', 'bbs-rl1', 'bbs-fd2', 'bbs-rc1', 'bbs-bc1', 'bbs-tr3', 'bbs-pv1', 'bbs-qf1', 'bbs-el2', 'bbs-fl2', 'bbs-bc2', 'bbs-nt1', 'bbs-sr1', 'bbs-rc2', 'bbs-rl2', 'bbs-cd2', 'bbs-fd3', 'bbs-skp-css', 'bbs-ef2', 'bbs-sk3', 'bbs-mn2-css', 'bbs-or1-css', 'bbs-fl3-css', 'bbs-scp2-css', 'bbs-sk4', 'bbs-op2', 'bbs-pr2', 'bbs-rl3-css', 'bbs-evb1-css', 'bbs-mt1-css', 'bbs-cut1', 'bbs-ef3-css', 'bbs-h2t', 'bbs-fd4', 'bbs-rc3', 'bbs-cd3', 'bbs-ce2', 'bbs-fl4-css', 'bbs-qa3-css', 'bbs-sk5', 'bbs-sk6', 'bbs-mn3', 'bbs-ef4', 'bbs-a11y-b', 'bbs-door'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
 const WIDTHS = [390, 1280];
@@ -192,6 +192,18 @@ try {
   console.log(j ? `note texting ${j.text ? 'ON (MGA_SMS secret found)' : 'off (no MGA_SMS secret yet)'} · email ${j.email ? 'on' : 'off'}` : `note texting status not available (HTTP ${r ? r.status() : '?'})`);
   await ctx.close();
 } catch (e) { console.log('note texting status not available', String(e).slice(0, 100)); }
+// B113 piece 3 (run 0436 Dec 7 2026): the sponsor count endpoint answers (nothing is written: an empty batch and a batch for
+// an event that does not exist are both turned away). Reported, never failed.
+try {
+  const ctx = await browser.newContext();
+  const u = origin + '/_functions/sponsorViews' + query, h = { 'Content-Type': 'text/plain' };
+  const a = await ctx.request.post(u, { data: '{}', headers: h });
+  const b = await ctx.request.post(u, { data: JSON.stringify({ eventId: 'no-such-event-bbs-check', viewer: 'bbscheck0000000000', placement: 'web', items: [{ sponsor: 'Check', views: 1 }] }), headers: h });
+  const ta = (await a.text()).slice(0, 80), tb = (await b.text()).slice(0, 80);
+  const good = a.status() === 400 && /Nothing to count/.test(ta) && b.status() === 404 && /No such event/.test(tb);
+  console.log(`note sponsor counts endpoint ${good ? 'ok' : 'NOT ok'} (empty ${a.status()} ${ta} · unknown event ${b.status()} ${tb})`);
+  await ctx.close();
+} catch (e) { console.log('note sponsor counts endpoint not checked', String(e).slice(0, 100)); }
 const rows = [];
 let failed = 0;
 const links = new Map(); // site path -> first page that links to it
