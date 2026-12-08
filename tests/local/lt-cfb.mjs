@@ -1,4 +1,4 @@
-// LT-003 piece 1 (Le Triomphe queue, Dec 7 2026): the Cajun Four Ball screen on /le-triomphe-club shows Format and rules
+// LT-003 pieces 1-2 (Le Triomphe queue, Dec 7-8 2026): the Cajun Four Ball screen on /le-triomphe-club shows Format and rules
 // (old page facts only, the rest 'to confirm') and, for admins, 'Set up in My Event Center' for the draft event cfb-2027.
 // usage: node tests/local/codec2.mjs dec src/public/clientApp.js APP_HTML /tmp/client.html && node tests/local/lt-cfb.mjs /tmp/client.html
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -24,6 +24,18 @@ for (const admin of [true, false]) for (const w of [390, 1280]) {
   ok(s.adm === admin, tag + ': Set up card ' + (admin ? 'shown' : 'hidden'));
   if (admin) { await page.click('#ltCfbAdm h3'); await page.waitForTimeout(200); await page.click('[data-cfbmanage]'); await page.waitForTimeout(200); ok((await page.evaluate(() => window.__sent)).join() === 'cfb-2027', tag + ': Set up asks the page to open cfb-2027 in My Event Center'); }
   ok(!s.side, tag + ': no sideways scroll');
+  // piece 2: team entry preview (two players, optional index, nothing saved or sent) and the admins' empty entry list
+  const e0 = await page.evaluate(() => { const d = document.getElementById('ltCfbEntry'); return { there: !!d, open: d ? d.open : true, n: d ? d.querySelectorAll('input').length : 0, list: !!document.getElementById('ltCfbList'), lt: (document.getElementById('ltCfbList') || {}).textContent || '' }; });
+  ok(e0.there && !e0.open && e0.n === 4, tag + ': Enter a team bar, shut, two players (name + optional index)');
+  ok(e0.list === admin && (!admin || /0 teams · not open/.test(e0.lt)), tag + ': admin entry list ' + (admin ? 'empty, not open' : 'hidden'));
+  await page.click('#ltCfbEntry summary'); await page.waitForTimeout(150);
+  const nm = await page.$eval('#ltCfbEntry [data-cf="p1"]', i => i.value); ok(nm === 'Sample Member', tag + ': player 1 filled from the signed-in member');
+  const before = await page.evaluate(() => (window.__msgs || []).length + (window.__saves || []).length);
+  await page.click('[data-cfbenter]'); await page.waitForTimeout(200);
+  const r = await page.evaluate(() => { const m = document.querySelector('[data-cfbok]'); const d = document.getElementById('ltCfbEntry'); return { shown: m && !m.hidden, txt: d ? d.textContent : '', n: (window.__msgs || []).length + (window.__saves || []).length, side: document.documentElement.scrollWidth > innerWidth + 1 }; });
+  ok(r.shown && /not saved and not sent/.test(r.txt) && r.n === before, tag + ': Enter team (preview) shows the note and sends nothing to the page');
+  ok(!/\$\d/.test(r.txt) && !/GHIN/i.test(r.txt) && /To confirm with the golf shop/.test(r.txt), tag + ': no fee, no GHIN number asked, to confirm shown');
+  ok(!r.side, tag + ': open form, no sideways scroll');
   ok(!errs.length, tag + ': no page errors ' + errs.join(' | '));
   await browser.close();
 }
