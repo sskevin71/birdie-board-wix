@@ -86,6 +86,8 @@
     busy = true; restore(); busy = false;
     L = l; try { localStorage.setItem(KEY, l); } catch (e) {}
     document.documentElement.lang = l; pass();
+    // B125 piece 4b: blocks that draw words from attributes (CSS content: attr(...)) redraw on this event
+    try { window.dispatchEvent(new Event('bbslang')); } catch (e) {}
   }
   function bar() {
     var b = document.getElementById('bbsLangBtn');
@@ -102,7 +104,9 @@
   new MutationObserver(function () { if (!busy) later(); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
   // the English words of an element (other blocks read tab names and headings in English)
   function en(el) { if (!el) return ''; var s = '', w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) s += (n.__blOut != null && n.__blOut === n.nodeValue) ? n.__blEn : n.nodeValue; return s; }
-  window.bbsLang = { get: function () { return L; }, set: set, refresh: later, en: en };
+  // a whole English string in the chosen language (or as it is): for labels a block draws itself (data-sc1 on /scorecards)
+  function t(x) { x = String(x == null ? '' : x); if (L === 'en' || !on()) return x; var r = tr(x); return r == null ? x : r; }
+  window.bbsLang = { get: function () { return L; }, set: set, refresh: later, en: en, t: t };
   if (L !== 'en') document.documentElement.lang = L;
   later();
 })();

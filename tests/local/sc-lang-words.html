@@ -1,0 +1,95 @@
+<style id="bbs-lang-sc-css">
+/* B125 piece 4b (run 1436 Dec 8 2026): the language button sits at the top right of the event header, across from ‹ Back */
+.top>#bbsLangBtn{position:absolute;right:10px;top:10px;margin:0}
+</style>
+<script id="bbs-lang-sc">
+// B125 piece 4b (run 1436 Dec 8 2026): /scorecards (captureApp) player words: Scorecards (groups, a group, Type scores /
+// Check the scores, colour key), Live board, Hole by hole (pick, scoring, finish), signed out and Play a round.
+// Names, courses, tee names, numbers and scores as entered. The app reads its own words in English (sc-lang-patch.mjs,
+// sc-body.html), so nothing loops. Organizer review words that only admins see stay English.
+(function () {
+  function top() { return document.querySelector('body > .top'); }
+  window.BBS_LANG_ON = function () { return !!top(); };
+  window.BBS_LANG_SPOT = function () { var t = top(); return t ? { parent: t, before: null } : null; };
+  window.BBS_LANG = {
+    es: {
+      exact: { '‹ Back': '‹ Atrás', 'Back': 'Atrás', '📷 Scorecards': '📷 Tarjetas', '🏆 Live board': '🏆 Marcador en vivo', '📺 Clubhouse TV': '📺 TV del club', '⛳ Hole by hole': '⛳ Hoyo por hoyo',
+        'Scorecards': 'Tarjetas', 'Tap': 'Toque', '📷 Capture card': '📷 Fotografiar tarjeta', 'Capture card': 'Fotografiar tarjeta',
+        ', take the picture flat and close up. Check the boxes, fix anything highlighted': ', tome la foto de frente y de cerca. Revise las casillas, corrija lo marcado en',
+        'orange-yellow': 'amarillo anaranjado', ', then post.': ' y luego publique.', 'Posted': 'Publicada', 'Not started': 'Sin empezar',
+        'Tap to read all': 'Toque para leer todo', 'Find a group or a player': 'Buscar un grupo o un jugador', 'No group or player by that name.': 'Ningún grupo ni jugador con ese nombre.',
+        'Whole group on one picture': 'Todo el grupo en una foto', 'Type scores': 'Escribir resultados', 'QR code for this group': 'Código QR de este grupo', 'Score hole by hole': 'Anotar hoyo por hoyo',
+        'Key each hole as you play. You can also track putts, chips and more.': 'Anote cada hoyo mientras juega. También puede llevar putts, chips y más.',
+        'Check the scores': 'Revise los resultados', 'Boxes in': 'Las casillas en', 'need a second look. Tap a box to fix it.': 'necesitan otra mirada. Toque una casilla para corregirla.',
+        'Colour key': 'Clave de colores', 'Looks right — post scores': 'Está bien — publicar resultados', 'Scores show on the live board as soon as you post.': 'Los resultados salen en el marcador en vivo en cuanto publica.',
+        'Cancel': 'Cancelar', 'Par': 'Par', '◯ Birdie': '◯ Birdie', '◎ Eagle': '◎ Eagle', '□ Bogey': '□ Bogey', '⧈ Double': '⧈ Doble', 'Triple': 'Triple', 'Worse': 'Peor',
+        'Live board': 'Marcador en vivo', 'Updates every 20 seconds': 'Se actualiza cada 20 segundos', 'Player': 'Jugador', 'Gross': 'Gross', 'Net': 'Neto', 'Thru': 'Hoyo',
+        'Find a name': 'Buscar un nombre', 'Find a player': 'Buscar un jugador', 'Show fewer groups': 'Ver menos grupos', 'Show fewer players': 'Ver menos jugadores',
+        'Key each hole as you play. Putts, chips and the rest are there if you want them.': 'Anote cada hoyo mientras juega. Putts, chips y lo demás están ahí si los quiere.',
+        'Pick your group': 'Elija su grupo', 'Or tick the players you keep score for': 'O marque los jugadores a quienes les lleva la tarjeta', 'Round so far': 'La vuelta hasta ahora',
+        'Back to scorecards': 'Volver a las tarjetas', 'Up to 6 at a time.': 'Hasta 6 a la vez.', 'Done': 'Terminado', 'you': 'usted',
+        'Tee boxes and handicaps': 'Salidas y hándicaps', 'For the players you ticked. Strokes are worked out from each player’s tee box.': 'Para los jugadores que marcó. Los golpes se calculan desde la salida de cada jugador.',
+        'Index': 'Índice', '💾 Save tee boxes': '💾 Guardar salidas', 'One score for the whole team': 'Un resultado para todo el equipo', '(scramble, alternate shot)': '(scramble, golpe alterno)',
+        'Score only': 'Solo el resultado', 'Putts + tee shot': 'Putts + salida', 'Everything': 'Todo', '⚙️ Options: large text, first tap': '⚙️ Opciones: letra grande, primer toque',
+        'Everyone made par': 'Todos hicieron par', 'Tap + to start at par': 'Toque + para empezar en par', '✋ Picked up': '✋ Levantó la bola', 'Putts': 'Putts', 'Chips': 'Chips',
+        'Sand shots': 'Golpes de búnker', 'Penalty strokes': 'Golpes de penalidad', 'Tee shot': 'Golpe de salida', '✓ Fairway': '✓ Calle', '← Left': '← Izquierda', 'Right →': 'Derecha →',
+        'Change players': 'Cambiar jugadores', 'Each hole is saved as you go.': 'Cada hoyo se guarda sobre la marcha.', 'Previous hole': 'Hoyo anterior', 'Next hole': 'Hoyo siguiente', 'What to track': 'Qué anotar',
+        'All 18 holes are in ✓': 'Los 18 hoyos están anotados ✓', 'Check the totals below. To fix a hole, tap Keep scoring and pick it from the strip.': 'Revise los totales abajo. Para corregir un hoyo, toque Seguir anotando y elíjalo en la tira.',
+        'Finish the round': 'Terminar la vuelta', 'Holes played': 'Hoyos jugados', 'Strokes': 'Golpes', 'Gross to par': 'Gross al par', 'Net to par': 'Neto al par', 'Putts a hole': 'Putts por hoyo',
+        'Fairways hit': 'Calles acertadas', 'Greens in regulation': 'Greens en regulación', 'Double bogeys or worse': 'Dobles bogeys o peor', 'Three-putts': 'Tres putts',
+        'Putts, fairways, greens, chips, sand and penalties count only the holes where you keyed them. A green in regulation is worked out from the score and the putts.': 'Putts, calles, greens, chips, búnker y penalidades cuentan solo los hoyos donde los anotó. El green en regulación se calcula con el resultado y los putts.',
+        'Keep scoring': 'Seguir anotando', 'Add putts and other details': 'Agregar putts y otros detalles',
+        'Playing in this event? Sign in to post your card.': '¿Juega en este evento? Inicie sesión para publicar su tarjeta.', 'Sign in': 'Iniciar sesión', 'Please sign in': 'Inicie sesión, por favor',
+        'Play a round': 'Jugar una vuelta', 'Score hole by hole on your own or with anyone. No event needed. Putts, chips and the rest are there if you want them.': 'Anote hoyo por hoyo solo o con quien quiera. No hace falta un evento. Putts, chips y lo demás están ahí si los quiere.',
+        'Start a new round': 'Empezar una vuelta nueva', 'Your rounds': 'Sus vueltas', 'No rounds yet.': 'Todavía no hay vueltas.', 'Individual stroke play': 'Stroke play individual' },
+      re: [['Hole (\\d+[A-Z]?)', 'Hoyo $1'], ['([^·]+) shotgun', 'salida simultánea $1'], ['(\\d+) of (\\d+) in', '$1 de $2 entregadas'], ['1 player', '1 jugador'], ['(\\d+) players', '$1 jugadores'],
+        ['Gross ([+\\-−]?\\d+|E)', 'Gross $1'], ['Net ([+\\-−]?\\d+|E)', 'Neto $1'], ['(\\d+) to check', '$1 por revisar'], ['Show all (\\d+) groups', 'Ver los $1 grupos'], ['Show all (\\d+) players', 'Ver los $1 jugadores'],
+        ['Show the top (\\d+)', 'Ver los primeros $1'], ['(\\d+) ticked', '$1 marcados'], ['Start scoring \\((\\d+)\\)', 'Empezar a anotar ($1)'], ['Handicap hole (\\d+)', 'Hándicap del hoyo $1'],
+        ['plays to (\\d+)', 'hándicap de juego $1'], ['· plays to (\\d+)', '· hándicap de juego $1'], ['1 stroke here ⓘ', '1 golpe aquí ⓘ'], ['(\\d+) strokes here ⓘ', '$1 golpes aquí ⓘ'],
+        ['Puts down a net double bogey \\((\\d+)\\)\\. In stroke play the hole has to be finished\\.', 'Se anota un doble bogey neto ($1). En stroke play el hoyo debe terminarse.'],
+        ['Save and go to hole (\\d+)', 'Guardar e ir al hoyo $1'], ['Plays to (\\d+) from the (.+)\\.', 'Hándicap de juego $1 desde: $2.'], ['Capture card: (.+)', 'Fotografiar tarjeta: $1'],
+        ['One less for (.+)', 'Uno menos para $1'], ['One more for (.+)', 'Uno más para $1'], ['One less: (.+)', 'Uno menos: $1'], ['One more: (.+)', 'Uno más: $1'],
+        ['Why (.+) gets (\\d+) here', 'Por qué $1 recibe $2 aquí'], ['Tee box for (.+)', 'Salida de $1'], ['Handicap Index for (.+)', 'Índice de hándicap de $1'], ['([^·]+) picked up', '$1 levantó la bola'], ['([^·]+) hole (\\d+)', '$1 hoyo $2']]
+    },
+    fr: {
+      exact: { '‹ Back': '‹ Retour', 'Back': 'Retour', '📷 Scorecards': '📷 Cartes', '🏆 Live board': '🏆 Tableau en direct', '📺 Clubhouse TV': '📺 TV du club-house', '⛳ Hole by hole': '⛳ Trou par trou',
+        'Scorecards': 'Cartes de score', 'Tap': 'Touchez', '📷 Capture card': '📷 Photographier la carte', 'Capture card': 'Photographier la carte',
+        ', take the picture flat and close up. Check the boxes, fix anything highlighted': ', prenez la photo à plat et de près. Vérifiez les cases, corrigez ce qui est surligné en',
+        'orange-yellow': 'jaune orangé', ', then post.': ', puis publiez.', 'Posted': 'Publiée', 'Not started': 'Pas commencé',
+        'Tap to read all': 'Touchez pour tout lire', 'Find a group or a player': 'Chercher un groupe ou un joueur', 'No group or player by that name.': 'Aucun groupe ni joueur à ce nom.',
+        'Whole group on one picture': 'Tout le groupe sur une photo', 'Type scores': 'Saisir les scores', 'QR code for this group': 'Code QR de ce groupe', 'Score hole by hole': 'Scorer trou par trou',
+        'Key each hole as you play. You can also track putts, chips and more.': 'Saisissez chaque trou en jouant. Vous pouvez aussi noter les putts, les chips et plus.',
+        'Check the scores': 'Vérifiez les scores', 'Boxes in': 'Les cases en', 'need a second look. Tap a box to fix it.': 'sont à revoir. Touchez une case pour la corriger.',
+        'Colour key': 'Légende des couleurs', 'Looks right — post scores': 'C’est bon — publier les scores', 'Scores show on the live board as soon as you post.': 'Les scores apparaissent au tableau en direct dès la publication.',
+        'Cancel': 'Annuler', 'Par': 'Par', '◯ Birdie': '◯ Birdie', '◎ Eagle': '◎ Eagle', '□ Bogey': '□ Bogey', '⧈ Double': '⧈ Double', 'Triple': 'Triple', 'Worse': 'Pire',
+        'Live board': 'Tableau en direct', 'Updates every 20 seconds': 'Mis à jour toutes les 20 secondes', 'Player': 'Joueur', 'Gross': 'Brut', 'Net': 'Net', 'Thru': 'Trou',
+        'Find a name': 'Chercher un nom', 'Find a player': 'Chercher un joueur', 'Show fewer groups': 'Moins de groupes', 'Show fewer players': 'Moins de joueurs',
+        'Key each hole as you play. Putts, chips and the rest are there if you want them.': 'Saisissez chaque trou en jouant. Putts, chips et le reste sont là si vous le voulez.',
+        'Pick your group': 'Choisissez votre groupe', 'Or tick the players you keep score for': 'Ou cochez les joueurs dont vous tenez la carte', 'Round so far': 'Le parcours jusqu’ici',
+        'Back to scorecards': 'Retour aux cartes', 'Up to 6 at a time.': 'Jusqu’à 6 à la fois.', 'Done': 'Terminé', 'you': 'vous',
+        'Tee boxes and handicaps': 'Départs et handicaps', 'For the players you ticked. Strokes are worked out from each player’s tee box.': 'Pour les joueurs cochés. Les coups sont calculés selon le départ de chaque joueur.',
+        'Index': 'Index', '💾 Save tee boxes': '💾 Enregistrer les départs', 'One score for the whole team': 'Un score pour toute l’équipe', '(scramble, alternate shot)': '(scramble, coups alternés)',
+        'Score only': 'Score seulement', 'Putts + tee shot': 'Putts + départ', 'Everything': 'Tout', '⚙️ Options: large text, first tap': '⚙️ Options : gros texte, premier appui',
+        'Everyone made par': 'Tout le monde a fait le par', 'Tap + to start at par': 'Touchez + pour partir du par', '✋ Picked up': '✋ Balle relevée', 'Putts': 'Putts', 'Chips': 'Chips',
+        'Sand shots': 'Coups de bunker', 'Penalty strokes': 'Coups de pénalité', 'Tee shot': 'Coup de départ', '✓ Fairway': '✓ Fairway', '← Left': '← Gauche', 'Right →': 'Droite →',
+        'Change players': 'Changer de joueurs', 'Each hole is saved as you go.': 'Chaque trou est enregistré au fur et à mesure.', 'Previous hole': 'Trou précédent', 'Next hole': 'Trou suivant', 'What to track': 'Quoi noter',
+        'All 18 holes are in ✓': 'Les 18 trous sont saisis ✓', 'Check the totals below. To fix a hole, tap Keep scoring and pick it from the strip.': 'Vérifiez les totaux ci-dessous. Pour corriger un trou, touchez Continuer la saisie et choisissez-le dans la bande.',
+        'Finish the round': 'Terminer le parcours', 'Holes played': 'Trous joués', 'Strokes': 'Coups', 'Gross to par': 'Brut par rapport au par', 'Net to par': 'Net par rapport au par', 'Putts a hole': 'Putts par trou',
+        'Fairways hit': 'Fairways touchés', 'Greens in regulation': 'Greens en régulation', 'Double bogeys or worse': 'Doubles bogeys ou pire', 'Three-putts': 'Trois putts',
+        'Putts, fairways, greens, chips, sand and penalties count only the holes where you keyed them. A green in regulation is worked out from the score and the putts.': 'Putts, fairways, greens, chips, bunker et pénalités ne comptent que les trous où vous les avez saisis. Le green en régulation est calculé à partir du score et des putts.',
+        'Keep scoring': 'Continuer la saisie', 'Add putts and other details': 'Ajouter les putts et autres détails',
+        'Playing in this event? Sign in to post your card.': 'Vous jouez dans cet événement ? Connectez-vous pour publier votre carte.', 'Sign in': 'Se connecter', 'Please sign in': 'Veuillez vous connecter',
+        'Play a round': 'Jouer un parcours', 'Score hole by hole on your own or with anyone. No event needed. Putts, chips and the rest are there if you want them.': 'Scorez trou par trou seul ou avec qui vous voulez. Aucun événement nécessaire. Putts, chips et le reste sont là si vous le voulez.',
+        'Start a new round': 'Commencer un nouveau parcours', 'Your rounds': 'Vos parcours', 'No rounds yet.': 'Pas encore de parcours.', 'Individual stroke play': 'Stroke play individuel' },
+      re: [['Hole (\\d+[A-Z]?)', 'Trou $1'], ['([^·]+) shotgun', 'départ simultané $1'], ['(\\d+) of (\\d+) in', '$1 sur $2 rendues'], ['1 player', '1 joueur'], ['(\\d+) players', '$1 joueurs'],
+        ['Gross ([+\\-−]?\\d+|E)', 'Brut $1'], ['Net ([+\\-−]?\\d+|E)', 'Net $1'], ['(\\d+) to check', '$1 à vérifier'], ['Show all (\\d+) groups', 'Voir les $1 groupes'], ['Show all (\\d+) players', 'Voir les $1 joueurs'],
+        ['Show the top (\\d+)', 'Voir les $1 premiers'], ['(\\d+) ticked', '$1 cochés'], ['Start scoring \\((\\d+)\\)', 'Commencer la saisie ($1)'], ['Handicap hole (\\d+)', 'Handicap du trou $1'],
+        ['plays to (\\d+)', 'handicap de jeu $1'], ['· plays to (\\d+)', '· handicap de jeu $1'], ['1 stroke here ⓘ', '1 coup ici ⓘ'], ['(\\d+) strokes here ⓘ', '$1 coups ici ⓘ'],
+        ['Puts down a net double bogey \\((\\d+)\\)\\. In stroke play the hole has to be finished\\.', 'Compte un double bogey net ($1). En stroke play, le trou doit être terminé.'],
+        ['Save and go to hole (\\d+)', 'Enregistrer et aller au trou $1'], ['Plays to (\\d+) from the (.+)\\.', 'Handicap de jeu $1, départ : $2.'], ['Capture card: (.+)', 'Photographier la carte : $1'],
+        ['One less for (.+)', 'Un de moins pour $1'], ['One more for (.+)', 'Un de plus pour $1'], ['One less: (.+)', 'Un de moins : $1'], ['One more: (.+)', 'Un de plus : $1'],
+        ['Why (.+) gets (\\d+) here', 'Pourquoi $1 reçoit $2 ici'], ['Tee box for (.+)', 'Départ de $1'], ['Handicap Index for (.+)', 'Index de handicap de $1'], ['([^·]+) picked up', '$1 a relevé sa balle'], ['([^·]+) hole (\\d+)', '$1 trou $2']]
+    }
+  };
+})();
+</script>
