@@ -2,6 +2,8 @@
 // usage: node tests/local/learn-page.mjs
 import { learnHtml, learnCss, LEARN_SLUGS, learnStrings } from '../../src/backend/learnPage.js';
 import { LEARN_ES } from '../../src/backend/learnEs.js';
+import { LEARN_FR } from '../../src/backend/learnFr.js';
+const TR = { es: LEARN_ES, fr: LEARN_FR };
 // B125 piece 1: every page in English and in Spanish (?lang=es).
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -16,9 +18,15 @@ const es = learnHtml({ slug: 'course', lang: 'es', es: LEARN_ES, keep: 'a=1&amp;
 ok(/<html lang="es">/.test(es) && /<h1>Las partes de un campo de golf<\/h1>/.test(es), 'Spanish page: lang and heading');
 ok(/rel="canonical" href="https:\/\/www.birdieboardsolutions.com\/_functions\/learn\/course\?lang=es"/.test(es) && /hreflang="es"/.test(es), 'Spanish canonical and hreflang');
 ok(/href="\/_functions\/learn\/clubs\?a=1&amp;b=2&amp;lang=es"/.test(es), 'links keep Spanish and the preview query');
-ok(/href="\/_functions\/learn\/course\?a=1&amp;b=2">English/.test(es) && /class="on" lang="es">Español/.test(es), 'language bar: English link, Español current');
-ok(/class="on" lang="en">English/.test(learnHtml({ slug: 'course' })), 'English page: English current');
+ok(/href="\/_functions\/learn\/course\?a=1&amp;b=2"><span class="ln">English/.test(es) && /class="on" lang="es" aria-label="Español"><span class="ln">Español/.test(es), 'language bar: English link, Español current');
+ok(/class="on" lang="en" aria-label="English"><span class="ln">English/.test(learnHtml({ slug: 'course' })), 'English page: English current');
 ok(/<html lang="en">/.test(learnHtml({ slug: 'course', lang: 'es' })), 'no Spanish table = English');
+const missFr = learnStrings().filter(x => !LEARN_FR[x] && !KEEP_EN.includes(x));
+ok(missFr.length === 0, 'every line has French (' + missFr.length + ' missing) ' + missFr.slice(0, 3).join(' | '));
+ok(Object.keys(LEARN_FR).every(k => learnStrings().includes(k)), 'no stale French lines');
+const fr = learnHtml({ slug: 'lingo', lang: 'fr', tr: TR });
+ok(/<html lang="fr">/.test(fr) && /<h1>Dictionnaire du jargon du golf<\/h1>/.test(fr) && /class="on" lang="fr" aria-label="Français"><span class="ln">Français/.test(fr) && /hreflang="fr"/.test(fr), 'French page: lang, heading, bar, hreflang');
+ok(/href="\/_functions\/learn\/course\?lang=fr"/.test(fr), 'French links keep French');
 const pages = [''].concat(LEARN_SLUGS);
 for (const s of pages) {
   const h = learnHtml({ slug: s, keep: 'a=1&amp;b=2' });
@@ -32,9 +40,9 @@ ok(/href="\/_functions\/learn\/clubs\?a=1&amp;b=2"/.test(learnHtml({ slug: 'cour
 ok(/up to 14 clubs/.test(learnHtml({ slug: 'clubs' })), 'clubs: 14-club limit');
 ok(/red or yellow stakes/.test(learnHtml({ slug: 'course' })) && /white stakes/.test(learnHtml({ slug: 'course' })), 'course: penalty area and OB markings');
 const browser = await chromium.launch();
-for (const lg of ['en', 'es']) for (const s of pages) for (const w of [390, 1280]) {
+for (const lg of ['en', 'es', 'fr']) for (const s of pages) for (const w of [390, 1280]) {
   const page = await browser.newPage({ viewport: { width: w, height: w < 500 ? 844 : 800 } });
-  await page.setContent(learnHtml({ slug: s, lang: lg, es: LEARN_ES }).replace(/<link rel="stylesheet"[^>]*>/, '<style>' + learnCss() + '</style>'));
+  await page.setContent(learnHtml({ slug: s, lang: lg, tr: TR }).replace(/<link rel="stylesheet"[^>]*>/, '<style>' + learnCss() + '</style>'));
   const r = await page.evaluate(() => ({
     wide: document.documentElement.scrollWidth > window.innerWidth + 1,
     small: [...document.querySelectorAll('body *')].filter(e => !e.closest('svg') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.tagName + ':' + e.textContent.slice(0, 20)).slice(0, 3),

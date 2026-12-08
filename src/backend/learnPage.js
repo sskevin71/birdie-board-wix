@@ -123,38 +123,41 @@ const PAGES = [
 export const LEARN_SLUGS = PAGES.map(p => p.slug);
 
 // B125 piece 1: Spanish (?lang=es). T() returns the Spanish line when there is one, else the English.
-// The Spanish table (backend/learnEs.js LEARN_ES) is passed in as opts.es by the caller (http-functions.js), so this file imports nothing.
-export const LEARN_LANGS = ['en', 'es'];
-let L = 'en', ES = {};
-const T = (s) => (L === 'es' && ES[s]) || s;
+// B125 piece 2: French too (?lang=fr). The tables (backend/learnEs.js LEARN_ES, backend/learnFr.js LEARN_FR) are passed in as opts.tr by the caller (http-functions.js), so this file imports nothing.
+export const LEARN_LANGS = ['en', 'es', 'fr'];
+const LANG_NAMES = [['en', 'English'], ['es', 'Español'], ['fr', 'Français']];
+let L = 'en', TR = {};
+const T = (s) => (L !== 'en' && TR[s]) || s;
 
 function head(title, desc, canon, keep, alt) {
     return '<!doctype html><html lang="' + L + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
         '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '"><meta name="robots" content="index,follow">' +
         '<link rel="canonical" href="' + canon + '">' +
-        '<link rel="alternate" hreflang="en" href="' + alt + '"><link rel="alternate" hreflang="es" href="' + alt + '?lang=es"><link rel="alternate" hreflang="x-default" href="' + alt + '">' +
+        '<link rel="alternate" hreflang="en" href="' + alt + '"><link rel="alternate" hreflang="es" href="' + alt + '?lang=es"><link rel="alternate" hreflang="fr" href="' + alt + '?lang=fr"><link rel="alternate" hreflang="x-default" href="' + alt + '">' +
         '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + canon + '">' +
         '<link rel="stylesheet" href="/_functions/learnCss' + (keep ? '?' + keep : '') + '"></head><body>';
 }
 const top = (slug, keep) => '<header class="top"><a class="brand" href="' + SITE + '/">Birdie Board Solutions</a>' +
     '<nav class="lang" aria-label="' + esc(T('Language')) + '">' +
-    [['en', 'English'], ['es', 'Español']].map(([c, n]) => c === L ? '<span class="on" lang="' + c + '">' + n + '</span>'
-        : '<a lang="' + c + '" hreflang="' + c + '" href="' + LEARN_PATH + (slug ? '/' + slug : '') + qs(keep, c) + '">' + n + '</a>').join('') + '</nav></header>';
+    LANG_NAMES.map(([c, n]) => { const t = '<span class="ln">' + n + '</span><span class="lc" aria-hidden="true">' + c.toUpperCase() + '</span>';
+        return c === L ? '<span class="on" lang="' + c + '" aria-label="' + n + '">' + t + '</span>'
+            : '<a lang="' + c + '" hreflang="' + c + '" aria-label="' + n + '" href="' + LEARN_PATH + (slug ? '/' + slug : '') + qs(keep, c) + '">' + t + '</a>'; }).join('') + '</nav></header>';
 const foot = '<footer class="ft">© Birdie Board Solutions</footer></body></html>';
-const qs = (keep, lang) => { const q = [keep, lang === 'es' ? 'lang=es' : ''].filter(Boolean).join('&amp;'); return q ? '?' + q : ''; };
+const qs = (keep, lang) => { const q = [keep, lang && lang !== 'en' ? 'lang=' + lang : ''].filter(Boolean).join('&amp;'); return q ? '?' + q : ''; };
 const href = (slug, keep) => LEARN_PATH + (slug ? '/' + slug : '') + qs(keep, L);
 
 function section(icon, title, text, open) {
     return '<details class="sec"' + (open ? ' open' : '') + '><summary>' + (ICON[icon] || '') + '<span>' + esc(T(title)) + '</span></summary><p>' + esc(T(text)) + '</p></details>';
 }
 
-/** slug: one of LEARN_SLUGS, else the list of pages. lang: 'es' for Spanish (with es: LEARN_ES), else English. keep: query string for the style and links (previews). */
+/** slug: one of LEARN_SLUGS, else the list of pages. lang: 'es' or 'fr' (with tr: { es: LEARN_ES, fr: LEARN_FR }), else English. keep: query string for the style and links (previews). */
 export function learnHtml(opts) {
     const o = opts || {};
     const keep = o.keep || '';
-    L = o.lang === 'es' && o.es ? 'es' : 'en'; ES = o.es || {};
+    const tr = o.tr || (o.es ? { es: o.es } : {});
+    L = (o.lang === 'es' || o.lang === 'fr') && tr[o.lang] ? o.lang : 'en'; TR = tr[L] || {};
     const p = PAGES.find(x => x.slug === o.slug);
-    const canon = (slug) => SITE + LEARN_PATH + (slug ? '/' + slug : '') + (L === 'es' ? '?lang=es' : '');
+    const canon = (slug) => SITE + LEARN_PATH + (slug ? '/' + slug : '') + (L !== 'en' ? '?lang=' + L : '');
     const alt = (slug) => SITE + LEARN_PATH + (slug ? '/' + slug : '');
     if (!p) {
         const title = T('Golf basics | Birdie Board Solutions');
@@ -195,6 +198,8 @@ a{color:#0B1F33}
 .lang{display:flex;gap:6px}
 .lang a,.lang .on{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;font-weight:700;color:#F8F6EF;text-decoration:none;border:1.5px solid #C9A86A}
 .lang .on{background:#C9A86A;color:#0B1F33}
+.lang .lc{display:none}
+@media(max-width:519px){.lang .ln{display:none}.lang .lc{display:inline}.lang a,.lang .on{min-width:44px;justify-content:center;padding:0 8px}}
 .top .brand{color:#F8F6EF;font-weight:800;text-decoration:none;font-size:18px;display:inline-block;min-height:44px;line-height:44px}
 .wrap{max-width:900px;margin:0 auto;padding:16px}
 h1{font-size:26px;line-height:1.2;margin:4px 0 6px;color:#0B1F33}
