@@ -1,0 +1,163 @@
+[
+ {
+  "year": 2019,
+  "date": "4/13/19",
+  "name": "MGA Masters",
+  "file": "2019_4-13-19_MGA-Masters.pdf",
+  "path": "/include/hounat/HNMGA/events/2019/041319_4r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "12/13/25",
+  "name": "Christmas Classic",
+  "file": "2025_12-13-25_Christmas-Classic.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/121325_27r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "11/8/25",
+  "name": "The Gobbler",
+  "file": "2025_11-8-25_The-Gobbler.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/110825_24r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "9/27/25",
+  "name": "The Fall Classic",
+  "file": "2025_9-27-25_The-Fall-Classic.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/092725_22r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "9/13/25",
+  "name": "SCC Club Championship",
+  "file": "2025_9-13-25_SCC-Club-Championship.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/091325_20r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "8/9/25",
+  "name": "Hotter than Hell 6/6/6",
+  "file": "2025_8-9-25_Hotter-than-Hell-6-6-6.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/080925_19r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "7/12/25",
+  "name": "Red, White, Blue",
+  "file": "2025_7-12-25_Red-White-Blue.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/071225_18r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "6/28/25",
+  "name": "The Heat Classic",
+  "file": "2025_6-28-25_The-Heat-Classic.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/062825_17r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "6/14/25",
+  "name": "MGA Member-Member Championship",
+  "file": "2025_6-14-25_MGA-Member-Member-Championship.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/061425_15r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "5/10/25",
+  "name": "Birdie Mania",
+  "file": "2025_5-10-25_Birdie-Mania.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/051025_14r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "4/12/25",
+  "name": "MGA Masters",
+  "file": "2025_4-12-25_MGA-Masters.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/041225_10r.pdf"
+ },
+ {
+  "year": 2025,
+  "date": "2/8/25",
+  "name": "Match Play Championship - Qualifier",
+  "file": "2025_2-8-25_Match-Play-Championship-Qualifier.pdf",
+  "path": "/include/hounat/HNMGA/events/2025/020825_3r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "11/14/26",
+  "name": "The Turkey Trot",
+  "file": "2026_11-14-26_The-Turkey-Trot.pdf",
+  "path": "/include/hounat/HNMGA/events/111426_19r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "9/26/26",
+  "name": "The Fall Classic",
+  "file": "2026_9-26-26_The-Fall-Classic.pdf",
+  "path": "/include/hounat/HNMGA/events/092626_17r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "8/8/26",
+  "name": "Sterling MGA Ryder Cup",
+  "file": "2026_8-8-26_Sterling-MGA-Ryder-Cup.pdf",
+  "path": "/include/hounat/HNMGA/events/080826_13r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "7/11/26",
+  "name": "Red, White and Blue 2-man Shamble",
+  "file": "2026_7-11-26_Red-White-and-Blue-2-man-Shamble.pdf",
+  "path": "/include/hounat/HNMGA/events/071126_12r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "6/27/26",
+  "name": "Hotter than Hell 6-6-6",
+  "file": "2026_6-27-26_Hotter-than-Hell-6-6-6.pdf",
+  "path": "/include/hounat/HNMGA/events/062726_11r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "6/13/26",
+  "name": "MGA Member-Member Championship",
+  "file": "2026_6-13-26_MGA-Member-Member-Championship.pdf",
+  "path": "/include/hounat/HNMGA/events/061326_9r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "5/9/26",
+  "name": "Birdie Mania",
+  "file": "2026_5-9-26_Birdie-Mania.pdf",
+  "path": "/include/hounat/HNMGA/events/050926_8r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "4/11/26",
+  "name": "MGA Masters",
+  "file": "2026_4-11-26_MGA-Masters.pdf",
+  "path": "/include/hounat/HNMGA/events/041126_4r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "3/14/26",
+  "name": "St. Patrick Classic",
+  "file": "2026_3-14-26_St-Patrick-Classic.pdf",
+  "path": "/include/hounat/HNMGA/events/031426_3r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "2/14/26",
+  "name": "Rust Buster",
+  "file": "2026_2-14-26_Rust-Buster.pdf",
+  "path": "/include/hounat/HNMGA/events/021426_2r.pdf"
+ },
+ {
+  "year": 2026,
+  "date": "1/10/26",
+  "name": "2-Man Modified Pinehurst",
+  "file": "2026_1-10-26_2-Man-Modified-Pinehurst.pdf",
+  "path": "/include/hounat/HNMGA/events/011026_1r.pdf"
+ }
+]
