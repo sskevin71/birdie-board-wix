@@ -1,0 +1,73 @@
+<script id="bbs-lang-pe">
+// B125 piece 4c (run 1036 Dec 8 2026): the event apps' player words (tabs, home, who's playing, groups, scorecard,
+// live board, results). Organizer screens (Setup, Messages, organizer tools) stay English. Names, courses and numbers
+// as entered. The button sits in the app's top bar, before the ✕ (Close and go back). Shown to everyone on the page.
+(function () {
+  // found by class (the ✕'s aria-label is itself translated): the app's top bar and its ✕, e.g. .ig-top > .ig-x
+  function x() { return document.querySelector('body > [role=dialog] [class$="-top"] > button[class$="-x"]'); }
+  window.BBS_LANG_ON = function () { return !!x(); };
+  window.BBS_LANG_SPOT = function () { var b = x(); return b ? { parent: b.parentNode, before: b } : null; };
+  window.BBS_LANG = {
+    es: {
+      exact: { 'Home': 'Inicio', "Who's playing": 'Quién juega', 'Groups & tee times': 'Grupos y salidas', 'Scorecard': 'Tarjeta', 'Live board': 'Marcador en vivo',
+        'Results & money': 'Resultados y premios', 'Tools': 'Herramientas', 'Rules': 'Reglas', 'Close and go back': 'Cerrar y volver', 'When': 'Cuándo', 'Format': 'Formato',
+        'Field': 'Jugadores', 'Groups': 'Grupos', 'How it works': 'Cómo funciona', 'Find me': 'Buscarme', 'Sample': 'Ejemplo', 'Owes': 'Debe', 'Pay': 'Pagar',
+        'Sponsor': 'Patrocinador', 'Extras': 'Extras', 'QR codes': 'Códigos QR', 'Swap': 'Cambiar',
+        'Money is tracked here, never collected here.': 'Aquí se lleva la cuenta del dinero; aquí nunca se cobra.',
+        'All cards in — ready to post': 'Todas las tarjetas entregadas: listo para publicar',
+        'Cards go in hole by hole (or a gross total); the live board updates as they come in.': 'Las tarjetas se anotan hoyo por hoyo (o un total gross); el marcador en vivo se actualiza al llegar.',
+        'Stroke play: lowest gross and lowest net win; one prize per player.': 'Juego por golpes: ganan el gross más bajo y el neto más bajo; un premio por jugador.',
+        'Results post themselves when every card is in; ties share the money; a tie for 1st goes to a card-off.': 'Los resultados se publican solos cuando están todas las tarjetas; los empates reparten el dinero; un empate por el 1.º se decide por tarjeta.',
+        'Sample players — nobody real is signed up for this round yet. Everything works on the sample, but nothing is saved. Add the first real player on Who\'s playing.': 'Jugadores de ejemplo: aún no hay nadie real inscrito. Todo funciona con el ejemplo, pero no se guarda nada.',
+        'Hole by hole, or a gross total when there\'s no hole-by-hole card. Gold dots = handicap strokes on that hole.': 'Hoyo por hoyo, o un total gross si no hay tarjeta hoyo por hoyo. Puntos dorados = golpes de hándicap en ese hoyo.',
+        'The course card is a sample par-72 card until the organizer types the real pars and stroke index in Setup.': 'La tarjeta del campo es un ejemplo de par 72 hasta que el organizador escriba los pares y el índice de golpes reales.',
+        'Player': 'Jugador', 'Front nine': 'Primeros nueve', 'Back nine': 'Segundos nueve', 'Or a gross total': 'O un total gross', 'Status': 'Estado',
+        'Save (sample — not saved)': 'Guardar (ejemplo: no se guarda)', '1 stroke': '1 golpe', 'Net': 'Neto', 'Gross': 'Gross', 'Find a golfer': 'Buscar un golfista',
+        'Type a name': 'Escriba un nombre', 'Clear the search': 'Borrar la búsqueda', 'Sort by': 'Ordenar por', 'Score shapes': 'Símbolos de resultado',
+        'Eagle or better': 'Eagle o mejor', 'Birdie': 'Birdie', 'Par': 'Par', 'Bogey': 'Bogey', 'Double bogey or worse': 'Doble bogey o peor',
+        'Pos': 'Pos.', 'Golfer': 'Golfista', 'Thru': 'Hoyo', 'To par': 'Al par', 'Board': 'Marcador', 'Live leaderboard': 'Clasificación en vivo',
+        'Prize': 'Premio', 'Gross/Net': 'Gross/Neto', 'Skins': 'Skins', 'Money': 'Dinero', 'Index': 'Índice', 'First name': 'Nombre', 'Last name': 'Apellido',
+        'Position (best score first)': 'Posición (mejor resultado primero)', 'Name (A–Z by last name)': 'Nombre (A–Z por apellido)', 'Holes played (most first)': 'Hoyos jugados (más primero)', 'Position (from the bottom)': 'Posición (desde abajo)',
+        'Repeat check': 'Revisar repeticiones' },
+      re: [['Show all (\\d+)', 'Ver los $1'], ['Showing (\\d+) of (\\d+) golfers', 'Se muestran $1 de $2 golfistas'], ['(\\d+) golfers', '$1 golfistas'], ['(\\d+) of (\\d+)', '$1 de $2'], ['(\\d+) of (\\d+) · (\\d+) spots? left', '$1 de $2 · quedan $3 plazas'],
+        ['Hole (\\d+)', 'Hoyo $1'], ['par (\\d)', 'par $1'], ['Group (\\d+)', 'Grupo $1'], ['Index ([\\d.+-]+)', 'Índice $1'], ['plays (\\d+)', 'juega con $1'],
+        ['Game day · (.+)', 'Día de juego · $1'], ['(.+) · first tee (.+)', '$1 · primera salida $2'], ['Stroke play, gross & net · (\\d+)% of index', 'Juego por golpes, gross y neto · $1% del índice'],
+        ['Total: (\\d+) gross \\(([^)]+)\\) · (\\d+) net \\(([^)]+)\\)', 'Total: $1 gross ($2) · $3 neto ($4)'],
+        ['To par \\(lowest wins\\) · updates every (\\d+) seconds while open\\.', 'Al par (gana el más bajo) · se actualiza cada $1 segundos mientras está abierto.'],
+        ['Gross ([+−-]?\\d+|E)', 'Gross $1'], ['Not on the board: (.+)\\.', 'Fuera del marcador: $1.'], ['One flight · (\\d+) players', 'Una categoría · $1 jugadores'],
+        ['Position (T?\\d+), (.+), To par (.+), thru (.+)\\. Show scorecard\\.', 'Posición $1, $2, al par $3, hoyo $4. Ver tarjeta.'],
+        ['(.+) won the card-off', '$1 ganó el desempate por tarjeta'], ['(\\d+) of (\\d+) in\\. In sign-up order; playing handicap = (\\d+)% of index\\.', '$1 de $2 inscritos. Por orden de inscripción; hándicap de juego = $3% del índice.']]
+    },
+    fr: {
+      exact: { 'Home': 'Accueil', "Who's playing": 'Qui joue', 'Groups & tee times': 'Groupes et départs', 'Scorecard': 'Carte de score', 'Live board': 'Tableau en direct',
+        'Results & money': 'Résultats et gains', 'Tools': 'Outils', 'Rules': 'Règles', 'Close and go back': 'Fermer et revenir', 'When': 'Quand', 'Format': 'Formule',
+        'Field': 'Joueurs', 'Groups': 'Groupes', 'How it works': 'Comment ça marche', 'Find me': 'Me trouver', 'Sample': 'Exemple', 'Owes': 'Doit', 'Pay': 'Payer',
+        'Sponsor': 'Sponsor', 'Extras': 'Extras', 'QR codes': 'Codes QR', 'Swap': 'Échanger',
+        'Money is tracked here, never collected here.': 'L’argent est suivi ici, jamais encaissé ici.',
+        'All cards in — ready to post': 'Toutes les cartes rendues : prêt à publier',
+        'Cards go in hole by hole (or a gross total); the live board updates as they come in.': 'Les cartes se saisissent trou par trou (ou un total brut) ; le tableau en direct se met à jour au fur et à mesure.',
+        'Stroke play: lowest gross and lowest net win; one prize per player.': 'Stroke play : le plus bas brut et le plus bas net gagnent ; un prix par joueur.',
+        'Results post themselves when every card is in; ties share the money; a tie for 1st goes to a card-off.': 'Les résultats se publient seuls quand toutes les cartes sont rendues ; les ex æquo partagent les gains ; une égalité pour la 1re place se départage sur la carte.',
+        'Sample players — nobody real is signed up for this round yet. Everything works on the sample, but nothing is saved. Add the first real player on Who\'s playing.': 'Joueurs d’exemple : personne de réel n’est encore inscrit. Tout fonctionne sur l’exemple, mais rien n’est enregistré.',
+        'Hole by hole, or a gross total when there\'s no hole-by-hole card. Gold dots = handicap strokes on that hole.': 'Trou par trou, ou un total brut s’il n’y a pas de carte trou par trou. Points dorés = coups de handicap sur ce trou.',
+        'The course card is a sample par-72 card until the organizer types the real pars and stroke index in Setup.': 'La carte du parcours est un exemple par 72 jusqu’à ce que l’organisateur saisisse les vrais pars et l’index des trous.',
+        'Player': 'Joueur', 'Front nine': 'Aller', 'Back nine': 'Retour', 'Or a gross total': 'Ou un total brut', 'Status': 'Statut',
+        'Save (sample — not saved)': 'Enregistrer (exemple : non enregistré)', '1 stroke': '1 coup', 'Net': 'Net', 'Gross': 'Brut', 'Find a golfer': 'Trouver un golfeur',
+        'Type a name': 'Tapez un nom', 'Clear the search': 'Effacer la recherche', 'Sort by': 'Trier par', 'Score shapes': 'Symboles de score',
+        'Eagle or better': 'Eagle ou mieux', 'Birdie': 'Birdie', 'Par': 'Par', 'Bogey': 'Bogey', 'Double bogey or worse': 'Double bogey ou pire',
+        'Pos': 'Pos.', 'Golfer': 'Golfeur', 'Thru': 'Trou', 'To par': 'Par rapport au par', 'Board': 'Tableau', 'Live leaderboard': 'Classement en direct',
+        'Prize': 'Prix', 'Gross/Net': 'Brut/Net', 'Skins': 'Skins', 'Money': 'Gains', 'Index': 'Index', 'First name': 'Prénom', 'Last name': 'Nom',
+        'Position (best score first)': 'Position (meilleur score d’abord)', 'Name (A–Z by last name)': 'Nom (A–Z par nom de famille)', 'Holes played (most first)': 'Trous joués (le plus d’abord)', 'Position (from the bottom)': 'Position (depuis le bas)',
+        'Repeat check': 'Vérifier les répétitions' },
+      re: [['Show all (\\d+)', 'Tout voir ($1)'], ['Showing (\\d+) of (\\d+) golfers', '$1 golfeurs affichés sur $2'], ['(\\d+) golfers', '$1 golfeurs'], ['(\\d+) of (\\d+)', '$1 sur $2'], ['(\\d+) of (\\d+) · (\\d+) spots? left', '$1 sur $2 · encore $3 places'],
+        ['Hole (\\d+)', 'Trou $1'], ['par (\\d)', 'par $1'], ['Group (\\d+)', 'Groupe $1'], ['Index ([\\d.+-]+)', 'Index $1'], ['plays (\\d+)', 'joue $1'],
+        ['Game day · (.+)', 'Jour de jeu · $1'], ['(.+) · first tee (.+)', '$1 · premier départ $2'], ['Stroke play, gross & net · (\\d+)% of index', 'Stroke play, brut et net · $1 % de l’index'],
+        ['Total: (\\d+) gross \\(([^)]+)\\) · (\\d+) net \\(([^)]+)\\)', 'Total : $1 brut ($2) · $3 net ($4)'],
+        ['To par \\(lowest wins\\) · updates every (\\d+) seconds while open\\.', 'Par rapport au par (le plus bas gagne) · mise à jour toutes les $1 secondes.'],
+        ['Gross ([+−-]?\\d+|E)', 'Brut $1'], ['Not on the board: (.+)\\.', 'Hors tableau : $1.'], ['One flight · (\\d+) players', 'Une série · $1 joueurs'],
+        ['Position (T?\\d+), (.+), To par (.+), thru (.+)\\. Show scorecard\\.', 'Position $1, $2, par rapport au par $3, trou $4. Voir la carte.'],
+        ['(.+) won the card-off', '$1 a gagné le départage sur la carte'], ['(\\d+) of (\\d+) in\\. In sign-up order; playing handicap = (\\d+)% of index\\.', '$1 sur $2 inscrits. Par ordre d’inscription ; handicap de jeu = $3 % de l’index.']]
+    }
+  };
+})();
+</script>
