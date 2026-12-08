@@ -200,3 +200,64 @@ export function importPlan(rows, existing = [], mode = 'add') {
   const off = mode === 'replace' ? existing.filter(m => !matched.has(m._id)).map(m => ({ id: m._id, name: (m.firstName ? m.firstName + ' ' : '') + m.lastName })) : [];
   return { mode, counts: { add: add.length, same: same.length, change: change.length, off: off.length, repeat: repeat.length, after: mode === 'replace' ? add.length + same.length + change.length : existing.length + add.length }, add, same, change, off, repeat };
 }
+
+// ---------- B120 piece 2 (Dec 8 2026): the preview My Event Center shows. Still pure; nothing is changed by these. ----------
+
+/**
+ * The people already on one event, in the shape importPlan / nearDuplicates read. Built from the event's Entries rows
+ * (cancelled ones left out) and, for entries with a member behind them, that member's row (email, phone).
+ * @param entries Entries rows of the event
+ * @param members Members rows for the entries' memberId values
+ * @returns [{_id, firstName, lastName, email, phone, handicap, guest}]
+ */
+export function eventPeople(entries = [], members = []) {
+  const byId = new Map(members.map(m => [String(m._id), m]));
+  const out = [], seen = new Set();
+  for (const e of entries) {
+    if (!e || e.status === 'cancelled') continue;
+    const m = e.memberId ? byId.get(String(e.memberId)) : null;
+    const name = String(e.playerName || e.guestName || (m ? ((m.firstName || '') + ' ' + (m.lastName || '')) : '') || '').replace(/\s+/g, ' ').trim();
+    if (!name) continue;
+    const key = norm(name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const sp = m && m.lastName ? { first: String(m.firstName || '').trim(), last: String(m.lastName).trim() } : splitName(name);
+    const none = !!e.guestNoHandicap || e.tournamentHandicap === null || e.tournamentHandicap === undefined || e.tournamentHandicap === '' || isNaN(Number(e.tournamentHandicap));
+    out.push({
+      _id: String(e._id),
+      firstName: sp.first,
+      lastName: sp.last,
+      email: lc(e.guestEmail || (m && m.email) || ''),
+      phone: digits(e.guestPhone || (m && (m.cell || m.phone)) || '').slice(-10),
+      handicap: none ? null : Number(e.tournamentHandicap),
+      guest: !!e.isGuest && !e.memberId,
+    });
+  }
+  return out;
+}
+
+export const PREVIEW_MAX_TEXT = 400000;
+export const PREVIEW_MAX_ROWS = 600;
+
+/**
+ * Everything the import preview screen shows, worked out from the file's text and the people already on the event.
+ * Nothing is added, changed or removed: the answer only says what an add or a replace WOULD do.
+ * @returns {{ok:boolean, why?:string, mode, columns, missing, header, rows:number, bad, near, counts, add, change, same, off, repeat}}
+ */
+export function importPreview(text, people = [], mode = 'add') {
+  const md = mode === 'replace' ? 'replace' : 'add';
+  const t = String(text == null ? '' : text);
+  if (!t.trim()) return { ok: false, why: 'The list is empty. Choose a file or paste the names.' };
+  if (t.length > PREVIEW_MAX_TEXT) return { ok: false, why: 'That list is too long to read here (more than ' + PREVIEW_MAX_TEXT.toLocaleString('en-US') + ' characters).' };
+  const p = parseRoster(t);
+  if (p.rows.length > PREVIEW_MAX_ROWS) return { ok: false, why: 'That list has ' + p.rows.length + ' people. Up to ' + PREVIEW_MAX_ROWS + ' can be read at once.' };
+  const near = nearDuplicates(p.rows, people);
+  const plan = importPlan(p.rows, people, md);
+  const nm = r => (r.first ? r.first + ' ' + r.last : r.last);
+  const pr = r => ({ line: r.line, name: nm(r), email: r.email, phone: r.phone, hcp: r.hcp != null ? r.hcp : r.index, hcpIs: r.hcp != null ? 'handicap' : (r.index != null ? 'index' : ''), team: r.team || r.partner || '' });
+  return {
+    ok: true, mode: md, columns: p.columns, missing: p.missing, header: p.header, rows: p.rows.length, bad: p.bad, near,
+    counts: Object.assign({ now: people.length, bad: p.bad.length, near: near.length }, plan.counts),
+    add: plan.add.map(pr), change: plan.change, same: plan.same.map(s => ({ line: s.line, name: s.name })), off: plan.off, repeat: plan.repeat,
+  };
+}

@@ -1,0 +1,117 @@
+<style id="bbs-rimp-css">
+/* B120 piece 2 (Dec 8 2026): roster import preview card on a group event (Players tab), after the Guests card. */
+#bbsRI .rin{font-size:16px;color:#5b6470;margin:4px 0 8px}
+#bbsRI label{display:block;font-size:16px;font-weight:700;margin:10px 0 4px}
+#bbsRI input[type=file]{font-size:16px;min-height:44px;max-width:100%}
+#bbsRI textarea{width:100%;box-sizing:border-box;min-height:96px;font-size:16px;padding:8px 10px;border:1.5px solid #cfc7b0;border-radius:10px;font-family:inherit}
+#bbsRI .riseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#bbsRI .rib{min-height:44px;border-radius:10px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit;padding:0 10px}
+#bbsRI .rib[aria-pressed=true]{background:#0B1F33;color:#F8F6EF;border-color:#C9A86A}
+#bbsRI .rib.pri{background:#0B1F33;color:#F8F6EF;border-color:#C9A86A;width:100%}
+#bbsRI .rie{font-size:16px;color:#9b2c22;margin:8px 0}
+#bbsRI .risum{font-size:16px;font-weight:700;color:#0B1F33;margin:10px 0 6px}
+#bbsRI details{border:1.5px solid #e6dfcc;border-radius:12px;background:#fbf9f3;margin:0 0 8px}
+#bbsRI summary{min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:16px;font-weight:800;color:#0B1F33;cursor:pointer}
+#bbsRI details > div{padding:0 12px 10px;font-size:16px}
+#bbsRI .ril{margin:4px 0;line-height:1.35}
+#bbsRI .ril small{color:#5b6470;font-size:16px}
+#bbsRI .rig{color:#1f5e3a}#bbsRI .riq{color:#8a5a00}#bbsRI .rix{color:#5b6470}
+#bbsRI .rifoot{font-size:16px;color:#5b6470;margin:8px 0 0;border-top:1px solid #e6dfcc;padding-top:8px}
+</style>
+<script id="bbs-rimp">
+/* B120 piece 2 (Dec 8 2026, Kevin's Dec 1 list): roster import for any group event, as a PREVIEW. A group admin chooses a list
+   (Excel .xlsx, CSV or text) or pastes it; backend groupImportPreview (read only) answers which columns it found, guessed or is
+   missing, the bad rows and why (never dropped), 'Did you mean' names, and what Add to the field or Replace the field WOULD do,
+   with counts first. Nothing is added, changed or removed here: applying the list is the next piece. Shown only where the Guests
+   card is (the group's admins, not charity events, not Sterling MGA, which loads its field on the Board page). */
+(function(){
+if(window.__bbsRI)return;window.__bbsRI=1;
+var P={},seq=0,S={x:null,req:null,mode:'add',text:'',name:'',busy:false,err:'',r:null,open:{},dirty:true,all:{}};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var FL={name:'Name',last:'Last name',first:'First name',email:'Email',phone:'Phone',hcp:'Handicap',index:'Handicap index',team:'Team',partner:'Partner'};
+function call(fn){var args=[].slice.call(arguments,1),id='ri'+(++seq);return new Promise(function(res,rej){P[id]={res:res,rej:rej};try{window.send({type:'gcall',id:id,fn:fn,args:args})}catch(e){delete P[id];rej(e)}})}
+function hook(){var s=window.send;if(typeof s!=='function'||s.__ri)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage'){S.req=m.id;S.x=null;S.r=null;S.err='';S.text='';S.name='';S.all={};S.dirty=true}}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__ri=1;window.send=w}
+window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='gresult')return;
+ if(P[m.id]){var p=P[m.id];delete P[m.id];if(m.ok)p.res(m.data);else p.rej(new Error(m.error||'Something went wrong'));return}
+ if(m.id===S.req){S.req=null;S.x=m.ok?m.data:null;S.dirty=true}});
+/* Excel: the first sheet as tab-separated lines (the same reader as the Sterling member list screen, bbs-club1). */
+async function zipText(buf,want){var u=new Uint8Array(buf),dv=new DataView(buf),i=u.length-22;while(i>=0&&dv.getUint32(i,true)!==0x06054b50)i--;
+ if(i<0)throw new Error('That does not look like an Excel file.');
+ var n=dv.getUint16(i+10,true),off=dv.getUint32(i+16,true),td=new TextDecoder();
+ for(var k=0;k<n;k++){if(dv.getUint32(off,true)!==0x02014b50)break;
+  var method=dv.getUint16(off+10,true),cs=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true),name=td.decode(u.subarray(off+46,off+46+nl));
+  if(name===want){var st=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true),data=u.subarray(st,st+cs);if(method===0)return td.decode(data);
+   if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot open Excel files here. In Excel choose File, Save As, CSV, then pick the CSV file.');
+   return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+  off+=46+nl+xl+cl}
+ return null}
+function xtxt(s){var d=document.createElement('textarea');d.innerHTML=String(s||'');return d.value}
+async function xlsxLines(buf){var ss=await zipText(buf,'xl/sharedStrings.xml'),sh=await zipText(buf,'xl/worksheets/sheet1.xml');if(!sh)throw new Error('That Excel file has no first sheet to read.');
+ var strs=[];(ss||'').replace(/<si>([\s\S]*?)<\/si>/g,function(_,x){var t='';x.replace(/<t[^>]*>([\s\S]*?)<\/t>/g,function(_,y){t+=y});strs.push(xtxt(t));return ''});
+ var lines=[];sh.replace(/<row[^>]*>([\s\S]*?)<\/row>/g,function(_,row){var c=[];row.replace(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,function(_,at,inner){
+   var r=/r="([A-Z]+)\d+"/.exec(at),n=0;if(r){for(var i=0;i<r[1].length;i++)n=n*26+(r[1].charCodeAt(i)-64);n--}else n=c.length;
+   var ty=/t="(\w+)"/.exec(at),v=/<v>([\s\S]*?)<\/v>/.exec(inner||''),is=/<t[^>]*>([\s\S]*?)<\/t>/.exec(inner||''),val=ty&&ty[1]==='s'?(strs[+(v&&v[1])]||''):ty&&ty[1]==='inlineStr'?xtxt(is&&is[1]):xtxt(v&&v[1]);
+   c[n]=String(val||'').replace(/[\t\r\n]/g,' ');return ''});
+  for(var j=0;j<c.length;j++)if(c[j]===undefined)c[j]='';lines.push(c.join('\t'));return ''});
+ return lines.join('\n')}
+window.__bbsRIxlsx=xlsxLines;
+function check(){if(S.busy)return;var t=S.text;S.r=null;S.all={};
+ if(!t.trim()){S.err='Choose a file or paste the list first.';S.dirty=true;return}
+ S.busy=true;S.err='';S.dirty=true;
+ call('groupImportPreview',S.x.org.id,S.x.event.id,t,S.mode).then(function(r){S.busy=false;if(r&&r.ok===false){S.err=r.why||'That list could not be read.';S.r=null}else{S.r=r;S.open={what:1}}S.dirty=true})
+ .catch(function(e){S.busy=false;S.err=(e&&e.message)||'Something went wrong';S.dirty=true})}
+function pl(n,a,b){return n+' '+(n===1?a:(b||a+'s'))}
+function nmL(p){var b=[];if(p.email)b.push(p.email);if(p.phone)b.push(p.phone.length===10?'('+p.phone.slice(0,3)+') '+p.phone.slice(3,6)+'-'+p.phone.slice(6):p.phone);if(p.hcp!=null&&p.hcp!=='')b.push((p.hcpIs==='index'?'index ':'hcp ')+p.hcp);if(p.team)b.push('team '+p.team);return b.join(' · ')}
+function sec(key,title,body){return '<details data-ri="'+key+'"'+(S.open[key]?' open':'')+'><summary>'+title+'</summary><div>'+body+'</div></details>'}
+function list(key,arr,fn){var lim=S.all[key]?arr.length:8,h='';arr.slice(0,lim).forEach(function(x){h+='<div class="ril">'+fn(x)+'</div>'});if(arr.length>lim)h+='<button type="button" class="rib" data-all="'+key+'">Show all '+arr.length+'</button>';return h}
+function result(){var r=S.r,c=r.counts||{},h='';
+ h+='<div class="risum" role="status">'+E(pl(r.rows,'person','people'))+' read'+(c.bad?' · '+E(pl(c.bad,'bad row'))+' (listed, not dropped)':'')+(c.near?' · '+E(c.near)+' “Did you mean”':'')+'</div>';
+ var w='<div class="ril">'+(r.mode==='replace'?'<b>Replace the field</b> with this list':'<b>Add to the field</b>')+' · on this event now: '+E(c.now)+'</div>';
+ w+='<div class="ril rig">New: '+E(c.add)+'</div><div class="ril">Already on this event: '+E((c.same||0)+(c.change||0))+(c.change?' ('+E(c.change)+' with new email, phone or handicap)':'')+'</div>';
+ if(r.mode==='replace')w+='<div class="ril riq">Coming off: '+E(c.off)+'</div>';
+ if(c.repeat)w+='<div class="ril rix">In the list twice: '+E(c.repeat)+' (counted once)</div>';
+ w+='<div class="ril"><b>Players after: '+E(c.after)+'</b></div>';
+ h+=sec('what','📊 What this would do',w);
+ var col='';(r.columns||[]).forEach(function(k){col+='<div class="ril">'+E(k.header||('Column '+(k.index+1)))+' → '+(k.field?'<b>'+E(FL[k.field]||k.field)+'</b> <small>'+(k.how==='guessed'?'(guessed: check it)':'(found)')+'</small>':'<small>not used</small>')+'</div>'});
+ if(!r.header)col='<div class="ril riq">The list has no heading row, so every column is a guess from what is in it.</div>'+col;
+ col+=(r.missing&&r.missing.length)?'<div class="ril riq">Not in the list: '+E(r.missing.map(function(f){return FL[f]||f}).join(', '))+'</div>':'<div class="ril rig">Every column the site looks for is there.</div>';
+ h+=sec('cols','🧾 Columns · '+E((r.columns||[]).filter(function(k){return k.field}).length)+' used'+(r.missing&&r.missing.length?' · '+E(r.missing.length)+' missing':''),col);
+ if(r.bad&&r.bad.length)h+=sec('bad','⚠️ Bad rows · '+E(r.bad.length),'<div class="ril rix">These lines are kept here so you can fix them in your file and check again.</div>'+list('bad',r.bad,function(b){return 'Line '+E(b.line)+': '+E(b.why)+'<br><small>'+E(b.raw)+'</small>'}));
+ if(r.near&&r.near.length)h+=sec('near','🤔 Did you mean · '+E(r.near.length),list('near',r.near,function(n){return 'Line '+E(n.line)+': <b>'+E(n.name)+'</b> is close to <b>'+E(n.like)+'</b> <small>('+(n.where==='group'?'already on this event':'earlier in the list')+')</small>'}));
+ if(r.add&&r.add.length)h+=sec('add','➕ New · '+E(r.add.length),list('add',r.add,function(p){return '<b>'+E(p.name)+'</b>'+(nmL(p)?'<br><small>'+E(nmL(p))+'</small>':'')}));
+ if(r.change&&r.change.length)h+=sec('chg','✏️ New details · '+E(r.change.length),list('chg',r.change,function(p){return '<b>'+E(p.name)+'</b><br><small>'+E(p.diffs.map(function(d){return (d.field==='handicap'?'handicap':d.field)+' '+(d.from===''||d.from==null?'(none)':d.from)+' → '+d.to}).join(' · '))+'</small>'}));
+ if(r.off&&r.off.length)h+=sec('off','➖ Coming off · '+E(r.off.length),list('off',r.off,function(p){return E(p.name)}));
+ return h}
+function html(){var h='<h3>📥 Import a list of players · preview</h3><div class="rin">Choose your list (Excel .xlsx, .csv or text) or paste it. Columns can be in any order: name (or last and first), email, phone, handicap or index, team or partner. The site checks it against the players already on this event. Nothing is added yet.</div>';
+ h+='<label for="riFile">Choose a file</label><input type="file" id="riFile" accept=".xlsx,.csv,.txt,text/csv,text/plain">';
+ if(S.name)h+='<div class="rin">Read: '+E(S.name)+'</div>';
+ h+='<label for="riTxt">Or paste the list</label><textarea id="riTxt" placeholder="Name, Email, Phone, Handicap, Team" autocomplete="off">'+E(S.text)+'</textarea>';
+ h+='<div class="riseg" role="group" aria-label="What to do with the list"><button type="button" class="rib" data-md="add" aria-pressed="'+(S.mode==='add')+'">➕ Add to the field</button><button type="button" class="rib" data-md="replace" aria-pressed="'+(S.mode==='replace')+'">🔁 Replace the field</button></div>';
+ h+='<button type="button" class="rib pri" id="riGo"'+(S.busy?' disabled':'')+'>🔎 '+(S.busy?'Checking…':'Check the list')+'</button>';
+ if(S.err)h+='<div class="rie" role="alert">'+E(S.err)+'</div>';
+ if(S.r)h+=result();
+ h+='<div class="rifoot">Preview only: nothing has been added, changed or removed. Adding the list to the event is the next step of this tool.</div>';
+ return h}
+function wire(c){var q=function(s){return c.querySelector(s)};
+ var f=q('#riFile'),t=q('#riTxt');
+ if(t)t.oninput=function(){S.text=t.value;S.name=''};
+ if(f)f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;S.err='';
+  var done=function(tx){S.text=String(tx||'');S.name=fl.name;S.r=null;S.dirty=true;if(!S.text.trim()){S.err='No names were found in that file.'}};
+  var fr=new FileReader();
+  if(/\.xlsx$/i.test(fl.name)){fr.onload=function(){xlsxLines(fr.result).then(done).catch(function(e){S.err=(e&&e.message)||String(e);S.dirty=true})};fr.readAsArrayBuffer(fl)}
+  else if(/\.xls$/i.test(fl.name)){S.err='That is an old Excel file (.xls). In Excel choose File, Save As, then Excel Workbook (.xlsx) or CSV.';S.dirty=true}
+  else{fr.onload=function(){done(fr.result)};fr.readAsText(fl)}};
+ [].forEach.call(c.querySelectorAll('[data-md]'),function(b){b.onclick=function(){S.mode=b.getAttribute('data-md');S.dirty=true;if(S.r)check()}});
+ var g=q('#riGo');if(g)g.onclick=check;
+ [].forEach.call(c.querySelectorAll('details[data-ri]'),function(d){d.addEventListener('toggle',function(){S.open[d.getAttribute('data-ri')]=d.open})});
+ [].forEach.call(c.querySelectorAll('[data-all]'),function(b){b.onclick=function(){S.all[b.getAttribute('data-all')]=1;S.dirty=true}})}
+function tick(){hook();var v=document.getElementById('bbsGV'),g=document.getElementById('bbsGG'),c=document.getElementById('bbsRI');
+ var show=!!(v&&g&&g.parentNode===v&&v.style.display==='block'&&S.x&&S.x.role==='admin'&&S.x.event&&S.x.org);
+ if(!show){if(c)c.parentNode.removeChild(c);return}
+ if(!c){c=document.createElement('div');c.className='cd';c.id='bbsRI';S.dirty=true}
+ if(c.parentNode!==v||c.previousElementSibling!==g)v.insertBefore(c,g.nextSibling);
+ if(!S.dirty)return;var a=document.activeElement,keepT=a&&a.id==='riTxt'&&c.contains(a);if(keepT&&!S.busy&&!S.r&&!S.err)return;
+ S.dirty=false;c.innerHTML=html();wire(c);if(keepT){var t=c.querySelector('#riTxt');if(t){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}}}
+hook();setInterval(tick,300);
+})();
+</script>

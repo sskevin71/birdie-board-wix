@@ -109,3 +109,18 @@ var HOST = function (m, post) {
   else if (m.type === 'publicEvents') post({ bb: 1, type: 'publicEvents', ok: true, data: { events: [] } });
   else if (m.type === 'view') window.__view = String(m.view || '');
 };
+// ---- B120 piece 2 (Dec 8 2026): roster import preview. The mock runs the made-up text through a tiny stand-in; the real
+// answer comes from src/backend/rosterImport.js importPreview (tested on its own in roster-import.mjs / rimp-preview.mjs).
+MOCK.groupImportPreview = function (org, ev, text, mode) {
+  window.__rimp = [org, ev, String(text).length, mode];
+  var lines = String(text).split(/\r?\n/).filter(function (l) { return l.trim(); });
+  if (!lines.length) return { ok: false, why: 'The list is empty. Choose a file or paste the names.' };
+  var body = lines.slice(1), bad = [], add = [];
+  body.forEach(function (l, i) { var c = l.split(/,|\t/); if (!c[0].trim()) bad.push({ line: i + 2, raw: l, why: 'no name' }); else add.push({ line: i + 2, name: c[0].trim(), email: (c[1] || '').trim(), phone: '', hcp: c[3] ? Number(c[3]) : null, hcpIs: c[3] ? 'handicap' : '', team: (c[4] || '').trim() }); });
+  var off = mode === 'replace' ? [{ id: 'g1', name: 'Sample Guest 1' }] : [];
+  return { ok: true, mode: mode, header: true, rows: add.length, bad: bad, missing: ['phone'],
+    columns: [{ index: 0, header: 'Player', field: 'name', how: 'found' }, { index: 1, header: 'E-mail', field: 'email', how: 'found' }, { index: 2, header: 'Notes', field: null, how: 'unused' }, { index: 3, header: 'Hdcp', field: 'hcp', how: 'guessed' }, { index: 4, header: 'Team', field: 'team', how: 'found' }],
+    near: [{ line: 3, name: 'Jon Sample', like: 'John Sample', likeId: null, where: 'file' }],
+    counts: { now: 10, bad: bad.length, near: 1, add: add.length, same: 1, change: 1, off: off.length, repeat: 0, after: mode === 'replace' ? add.length + 2 : 10 + add.length },
+    add: add, same: [{ line: 9, name: 'Sample Guest 2' }], change: [{ id: 'g3', name: 'Sample Guest 3', line: 10, diffs: [{ field: 'handicap', from: 13, to: 11 }] }], off: off, repeat: [] };
+};

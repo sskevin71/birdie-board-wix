@@ -16,6 +16,7 @@ import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
 import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/tournamentSheet';
 import { parseFieldText, matchRows } from 'backend/fieldImport';
+import { eventPeople as _riPeople, importPreview as _riPreview } from 'backend/rosterImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
 import { shownYears } from 'backend/budgetView';
 import { BIZ_KIND, BIZ_SECTIONS, bizArea, bizSection, cleanBizDoc, finalMinutesText } from 'backend/bizDocs';
@@ -3399,6 +3400,20 @@ export const groupSetGuestContact = webMethod(Permissions.SiteMember, async (org
   const saved = await wixData.update('Entries', e, SA);
   await auditIfOwner('Changed guest contact details', c.org._id, _ggRow(saved).name + ' · ' + (c.ev.title || c.ev._id), viewingAs);
   return { ok: true, guest: { ..._ggRow(saved), ..._ggContact(saved) } };
+});
+
+// ---- B120 piece 2 (Dec 8 2026): roster import preview on My Event Center. READ ONLY: nothing is added, changed or removed. ----
+// A group admin chooses or pastes a list (an .xlsx is turned into text in the browser first); this answers what the file holds
+// (columns found / guessed / missing, bad rows with why, Did you mean) and what an add or a replace WOULD do against the people
+// already on the event. Same guard as the Guests card: the group's admins, not charity events, not Sterling MGA (Board → Field).
+export const groupImportPreview = webMethod(Permissions.SiteMember, async (orgId, eventId, text, mode) => {
+  const c = await _ggCtx(orgId, eventId);
+  _ggGuard(c);
+  const entries = await ALL(wixData.query('Entries').eq('eventId', c.ev._id)).catch(() => []);
+  const ids = [...new Set(entries.filter(e => e.status !== 'cancelled' && e.memberId).map(e => String(e.memberId)))];
+  let members = [];
+  for (let i = 0; i < ids.length; i += 100) members = members.concat(await ALL(wixData.query('Members').hasSome('_id', ids.slice(i, i + 100))).catch(() => []));
+  return _riPreview(text, _riPeople(entries, members), mode);
 });
 
 
