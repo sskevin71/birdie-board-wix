@@ -315,13 +315,14 @@ export function get_eventsCss() {
   return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsCss() });
 }
 // B126 (Dec 1 list): Golf basics pages, drawn on the server (src/backend/learnPage.js): /_functions/learn and
-// /_functions/learn/<course|clubs|rounds|lingo> (or ?t=<slug>). No data read; style is its own file /_functions/learnCss.
+// /_functions/learn/<course|clubs|rounds|lingo> (or ?t=<slug>); ?lang=es in Spanish (B125 piece 1). No data read; style is its own file /_functions/learnCss.
 import { learnHtml, learnCss } from 'backend/learnPage';
+import { LEARN_ES } from 'backend/learnEs';
 export function get_learn(request) {
   const q = (request && request.query) || {};
   const slug = String(((request && request.path) || [])[0] || q.t || '').toLowerCase().slice(0, 20);
-  const keep = Object.keys(q).filter(k => k !== 't' && /^[\w.-]{1,40}$/.test(k)).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(String(q[k]).slice(0, 200))).join('&amp;');
-  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, body: learnHtml({ slug, keep }) });
+  const keep = Object.keys(q).filter(k => k !== 't' && k !== 'lang' && /^[\w.-]{1,40}$/.test(k)).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(String(q[k]).slice(0, 200))).join('&amp;');
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, body: learnHtml({ slug, keep, lang: q.lang === 'es' ? 'es' : '', es: LEARN_ES }) });
 }
 export function get_learnCss() {
   return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, body: learnCss() });

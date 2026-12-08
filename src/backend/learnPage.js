@@ -122,46 +122,68 @@ const PAGES = [
 ];
 export const LEARN_SLUGS = PAGES.map(p => p.slug);
 
-function head(title, desc, canon, keep) {
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+// B125 piece 1: Spanish (?lang=es). T() returns the Spanish line when there is one, else the English.
+// The Spanish table (backend/learnEs.js LEARN_ES) is passed in as opts.es by the caller (http-functions.js), so this file imports nothing.
+export const LEARN_LANGS = ['en', 'es'];
+let L = 'en', ES = {};
+const T = (s) => (L === 'es' && ES[s]) || s;
+
+function head(title, desc, canon, keep, alt) {
+    return '<!doctype html><html lang="' + L + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
         '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '"><meta name="robots" content="index,follow">' +
-        '<link rel="canonical" href="' + canon + '"><meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + canon + '">' +
+        '<link rel="canonical" href="' + canon + '">' +
+        '<link rel="alternate" hreflang="en" href="' + alt + '"><link rel="alternate" hreflang="es" href="' + alt + '?lang=es"><link rel="alternate" hreflang="x-default" href="' + alt + '">' +
+        '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + canon + '">' +
         '<link rel="stylesheet" href="/_functions/learnCss' + (keep ? '?' + keep : '') + '"></head><body>';
 }
-const top = '<header class="top"><a class="brand" href="' + SITE + '/">Birdie Board Solutions</a></header>';
+const top = (slug, keep) => '<header class="top"><a class="brand" href="' + SITE + '/">Birdie Board Solutions</a>' +
+    '<nav class="lang" aria-label="' + esc(T('Language')) + '">' +
+    [['en', 'English'], ['es', 'Español']].map(([c, n]) => c === L ? '<span class="on" lang="' + c + '">' + n + '</span>'
+        : '<a lang="' + c + '" hreflang="' + c + '" href="' + LEARN_PATH + (slug ? '/' + slug : '') + qs(keep, c) + '">' + n + '</a>').join('') + '</nav></header>';
 const foot = '<footer class="ft">© Birdie Board Solutions</footer></body></html>';
-const href = (slug, keep) => LEARN_PATH + (slug ? '/' + slug : '') + (keep ? '?' + keep : '');
+const qs = (keep, lang) => { const q = [keep, lang === 'es' ? 'lang=es' : ''].filter(Boolean).join('&amp;'); return q ? '?' + q : ''; };
+const href = (slug, keep) => LEARN_PATH + (slug ? '/' + slug : '') + qs(keep, L);
 
 function section(icon, title, text, open) {
-    return '<details class="sec"' + (open ? ' open' : '') + '><summary>' + (ICON[icon] || '') + '<span>' + esc(title) + '</span></summary><p>' + esc(text) + '</p></details>';
+    return '<details class="sec"' + (open ? ' open' : '') + '><summary>' + (ICON[icon] || '') + '<span>' + esc(T(title)) + '</span></summary><p>' + esc(T(text)) + '</p></details>';
 }
 
-/** slug: one of LEARN_SLUGS, else the list of pages. keep: query string for the style and links (previews). */
+/** slug: one of LEARN_SLUGS, else the list of pages. lang: 'es' for Spanish (with es: LEARN_ES), else English. keep: query string for the style and links (previews). */
 export function learnHtml(opts) {
     const o = opts || {};
     const keep = o.keep || '';
+    L = o.lang === 'es' && o.es ? 'es' : 'en'; ES = o.es || {};
     const p = PAGES.find(x => x.slug === o.slug);
+    const canon = (slug) => SITE + LEARN_PATH + (slug ? '/' + slug : '') + (L === 'es' ? '?lang=es' : '');
+    const alt = (slug) => SITE + LEARN_PATH + (slug ? '/' + slug : '');
     if (!p) {
-        const title = 'Golf basics | Birdie Board Solutions';
-        const desc = 'New to golf? Parts of a course, a clubs guide, 9 vs 18 holes vs par-3 courses, and a golf lingo dictionary, in plain English.';
-        return head(title, desc, SITE + LEARN_PATH, keep) + top +
-            '<main class="wrap"><h1>Golf basics</h1><p class="lead">New to golf, or bringing a friend to a scramble? Start here. Plain English, no jargon (well, one page of it).</p>' +
-            '<ul class="tiles">' + PAGES.map(x => '<li><a class="tile" href="' + href(x.slug, keep) + '">' + ICON[x.icon] + '<span>' + esc(x.title) + '</span></a></li>').join('') + '</ul>' +
-            more(keep) + '</main>' + foot;
+        const title = T('Golf basics | Birdie Board Solutions');
+        const desc = T('New to golf? Parts of a course, a clubs guide, 9 vs 18 holes vs par-3 courses, and a golf lingo dictionary, in plain English.');
+        return head(title, desc, canon(''), keep, alt('')) + top('', keep) +
+            '<main class="wrap"><h1>' + esc(T('Golf basics')) + '</h1><p class="lead">' + esc(T('New to golf, or bringing a friend to a scramble? Start here. Plain English, no jargon (well, one page of it).')) + '</p>' +
+            '<ul class="tiles">' + PAGES.map(x => '<li><a class="tile" href="' + href(x.slug, keep) + '">' + ICON[x.icon] + '<span>' + esc(T(x.title)) + '</span></a></li>').join('') + '</ul>' +
+            more() + '</main>' + foot;
     }
-    const title = p.title + ' | Golf basics | Birdie Board Solutions';
+    const title = T(p.title) + ' | ' + T('Golf basics') + ' | Birdie Board Solutions';
     let body = '';
     if (p.sections) body = p.sections.map((s) => section(s[0], s[1], s[2], false)).join('');
-    else body = p.groups.map((g, i) => '<details class="sec"><summary>' + ICON[g[0]] + '<span>' + esc(g[1]) + ' (' + g[2].length + ')</span></summary><dl class="dict">' +
-        g[2].map(t => '<dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd>').join('') + '</dl></details>').join('');
+    else body = p.groups.map((g) => '<details class="sec"><summary>' + ICON[g[0]] + '<span>' + esc(T(g[1])) + ' (' + g[2].length + ')</span></summary><dl class="dict">' +
+        g[2].map(t => '<dt>' + esc(T(t[0])) + '</dt><dd>' + esc(T(t[1])) + '</dd>').join('') + '</dl></details>').join('');
     const others = PAGES.filter(x => x !== p);
-    return head(title, p.intro, SITE + href(p.slug), keep) + top +
-        '<main class="wrap"><p class="crumb"><a href="' + href('', keep) + '">‹ Golf basics</a></p><h1>' + esc(p.title) + '</h1><p class="lead">' + esc(p.intro) + '</p>' + body +
-        '<nav class="next"><h2>More golf basics</h2><ul class="tiles sm">' + others.map(x => '<li><a class="tile" href="' + href(x.slug, keep) + '">' + ICON[x.icon] + '<span>' + esc(x.title) + '</span></a></li>').join('') + '</ul></nav>' +
-        more(keep) + '</main>' + foot;
+    return head(title, T(p.intro), canon(p.slug), keep, alt(p.slug)) + top(p.slug, keep) +
+        '<main class="wrap"><p class="crumb"><a href="' + href('', keep) + '">' + esc(T('‹ Golf basics')) + '</a></p><h1>' + esc(T(p.title)) + '</h1><p class="lead">' + esc(T(p.intro)) + '</p><div class="secs">' + body + '</div>' +
+        '<nav class="next"><h2>' + esc(T('More golf basics')) + '</h2><ul class="tiles sm">' + others.map(x => '<li><a class="tile" href="' + href(x.slug, keep) + '">' + ICON[x.icon] + '<span>' + esc(T(x.title)) + '</span></a></li>').join('') + '</ul></nav>' +
+        more() + '</main>' + foot;
 }
 function more() {
-    return '<p class="links"><a href="' + SITE + '/_functions/events">Golf events you can join ›</a> <a href="' + SITE + '/_functions/demo">See a live demo event ›</a></p>';
+    return '<p class="links"><a href="' + SITE + '/_functions/events">' + esc(T('Golf events you can join ›')) + '</a> <a href="' + SITE + '/_functions/demo">' + esc(T('See a live demo event ›')) + '</a></p>';
+}
+/** Every English line of the pages (for the test: which have no Spanish yet). */
+export function learnStrings() {
+    const out = ['Golf basics', 'Golf basics | Birdie Board Solutions', 'New to golf? Parts of a course, a clubs guide, 9 vs 18 holes vs par-3 courses, and a golf lingo dictionary, in plain English.',
+        'New to golf, or bringing a friend to a scramble? Start here. Plain English, no jargon (well, one page of it).', '‹ Golf basics', 'More golf basics', 'Golf events you can join ›', 'See a live demo event ›', 'Language'];
+    PAGES.forEach(p => { out.push(p.title, p.intro); (p.sections || []).forEach(s => out.push(s[1], s[2])); (p.groups || []).forEach(g => { out.push(g[1]); g[2].forEach(t => out.push(t[0], t[1])); }); });
+    return out;
 }
 
 const CSS = `
@@ -169,6 +191,10 @@ const CSS = `
 body{margin:0;background:#F8F6EF;color:#1B1F24;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 a{color:#0B1F33}
 .top{background:#0B1F33;border-bottom:3px solid #C9A86A;padding:10px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lang{display:flex;gap:6px}
+.lang a,.lang .on{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;font-weight:700;color:#F8F6EF;text-decoration:none;border:1.5px solid #C9A86A}
+.lang .on{background:#C9A86A;color:#0B1F33}
 .top .brand{color:#F8F6EF;font-weight:800;text-decoration:none;font-size:18px;display:inline-block;min-height:44px;line-height:44px}
 .wrap{max-width:900px;margin:0 auto;padding:16px}
 h1{font-size:26px;line-height:1.2;margin:4px 0 6px;color:#0B1F33}
