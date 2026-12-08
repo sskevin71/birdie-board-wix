@@ -1,6 +1,6 @@
 // Birdie Board Solutions client home: signature-brand-strategies. The embed #html1 shows the client home app (HOME_HTML in public/clientApp.js);
 // data and admin-only saves come from backend/clients.web.js (clientHome, clientHomeSave).
-import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent, consultantAddClient } from 'backend/clients.web';
+import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent, consultantAddClient, consultantLibrary } from 'backend/clients.web';
 import { HOME_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { session } from 'wix-storage-frontend';
@@ -60,6 +60,11 @@ $w.onReady(function () {
       let r; try { r = await consultantAddClient(ORG, m.patch || {}); } catch (e) { r = { ok: false, error: 'Could not add the client. Please try again.' }; }
       data = null;
       frame.postMessage({ type: 'bbs-cons-added', ok: !!(r && r.ok), error: r && r.error, id: r && r.id, title: r && r.title, eventId: r && r.eventId });
+    } else if (m.type === 'bbs-cons-lib') {
+      // DESK-004 step 1a (Dec 7 2026): the consultants-only Library (backend checks Kevin or a consultant of this company; read only)
+      const o = m.opts || {};
+      let r; try { r = await consultantLibrary(ORG, { q: String(o.q || '').slice(0, 80), tab: String(o.tab || ''), contact: !!o.contact, type: String(o.type || '').slice(0, 80), ind: String(o.ind || '').slice(0, 80) }); } catch (e) { r = { ok: false, error: 'Could not open the Library. Please try again.' }; }
+      frame.postMessage({ type: 'bbs-cons-lib', data: r || { ok: false, error: 'Could not open the Library.' } });
     } else if (m.type === 'bbs-cons-viewas') {
       // SBS-007 (Dec 7 2026): View as an admin of her client: My Event Center opens as that person (Viewing as bar, Exit).
       // Kept for this browser session only; every My Event Center call re-checks on the server (consultantViewAs).
