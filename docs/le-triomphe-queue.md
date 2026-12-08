@@ -40,7 +40,7 @@ Rules for every LT-item (Kevin's standing rules): one login per person (never a 
   - Fall Member-Member and Men's Club Championship, the same way as LT-004 (assets/events-engine-3.js).
   - PM check, Dec 7 2026, 6:30 PM Central: piece 1 (bcea58e) checked. Live Events rows fmm-2027 and cc-2027 match data/le-triomphe/fmm-2027.json and cc-2027.json; no contact details; lt-memberev.mjs passes (Fall card, Club Championship tile and screen, admin card hidden from golfers); site check for bcea58e passed /le-triomphe-club at 390 and 1280. Plan still fits.
 
-- **LT-006 · Dec 7 2026, 8:20 AM Central · REQUEST (Kevin's Dec 6 order) · NORMAL · Status: OPEN**
+- **LT-006 · Dec 7 2026, 8:20 AM Central · REQUEST (Kevin's Dec 6 order) · NORMAL · Status: BUILDING (run 1836 Dec 7), piece 1: draft Events row lcs-2027 (Ladies Cajun Scramble) for le-triomphe made with the Wix connector, the club's published facts only (June, lady members and invited guests, team scramble), everything else 'to confirm' (the old page's assumed four-lady teams, Red tees and 25/20/15/10 handicap method NOT used); repo copy data/le-triomphe/lcs-2027.json (lt-data.mjs all same); /le-triomphe-club home tile 'Ladies Cajun Scramble' after Club Championship → screen ladies (facts card, calendar entries, admin Set up in My Event Center); calendar entries lcs 2026-2027 open it. Test lt-memberev.mjs.**
   - Ladies Cajun Scramble (a morning scramble for lady members and invited guests, June 2027, date to confirm), the same way as LT-004.
 
 - **LT-007 · Dec 7 2026, 8:20 AM Central · REQUEST (Kevin's Dec 6 order) · NORMAL · Status: OPEN**

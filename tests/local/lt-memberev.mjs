@@ -37,6 +37,17 @@ for (const admin of [true, false]) for (const w of [390, 1280]) {
   ok(/Individual: the club's men's title/.test(cc.f) && /2027 date to confirm/.test(cc.f) && /To confirm with the golf shop/.test(cc.f) && !/\$\d|36 holes|low gross/i.test(cc.all), tag + ': Club Championship facts only, the rest to confirm');
   ok(cc.a === admin && !cc.side, tag + ': Club Championship admin card ' + (admin ? 'shown' : 'hidden') + ', no sideways scroll');
   if (admin) { await page.click('#ltCcAdm h3'); await page.waitForTimeout(200); await page.click('[data-mgmanage="cc-2027"]'); await page.waitForTimeout(200); ok((await page.evaluate(() => window.__sent)).join() === 'cc-2027', tag + ': Set up opens cc-2027'); }
+  // LT-006: Ladies Cajun Scramble screen
+  await page.reload(); await page.waitForTimeout(1500);
+  await page.evaluate(() => { window.__sent = []; addEventListener('message', e => { if ((e.data || {}).type === 'bbs-manage') window.__sent.push(e.data.event); }); });
+  if (!(await page.$('#main .tile[data-go="ladies"]'))) { const h = await page.$('[data-go="home"]'); if (h) { await h.click(); await page.waitForTimeout(300); } }
+  const tl2 = await page.$$eval('#main .tile', t => t.map(x => x.getAttribute('data-go')));
+  ok(tl2.indexOf('ladies') === tl2.indexOf('clubchamp') + 1, tag + ': home tile Ladies Cajun Scramble after Club Championship');
+  await page.click('#main .tile[data-go="ladies"]'); await page.waitForTimeout(400);
+  const lc = await page.evaluate(() => ({ f: (document.getElementById('ltLcsFmt') || {}).textContent || '', a: !!document.getElementById('ltLcsAdm'), all: (document.getElementById('main') || {}).textContent || '', side: document.documentElement.scrollWidth > innerWidth + 1 }));
+  ok(/Team scramble/.test(lc.f) && /Lady members and their invited guests/.test(lc.f) && /Each June; 2027 date to confirm/.test(lc.f) && /To confirm with the golf shop/.test(lc.f) && !/\$\d|four ladies|25\/20|par 73|Red tees/i.test(lc.all), tag + ': Ladies Cajun Scramble facts only, the rest to confirm');
+  ok(/On the club calendar/.test(lc.all) && lc.a === admin && !lc.side, tag + ': Ladies calendar entries, admin card ' + (admin ? 'shown' : 'hidden') + ', no sideways scroll');
+  if (admin) { await page.click('#ltLcsAdm h3'); await page.waitForTimeout(200); await page.click('[data-mgmanage="lcs-2027"]'); await page.waitForTimeout(200); ok((await page.evaluate(() => window.__sent)).join() === 'lcs-2027', tag + ': Set up opens lcs-2027'); }
   ok(!s.side, tag + ': no sideways scroll');
   ok(!errs.length, tag + ': no page errors ' + errs.join(' | '));
   await browser.close();
@@ -44,4 +55,5 @@ for (const admin of [true, false]) for (const w of [390, 1280]) {
 const pc = fs.readFileSync(path.join(here, '../../src/pages/Le Triomphe.d9gk9.js'), 'utf8');
 ok(/m\.type === 'bbs-manage'[\s\S]*g~le-triomphe~/.test(pc), 'page code opens /dashboard?view=g~le-triomphe~<event>');
 const cal = mergeLtCalendar([]); ok(['mg-2026', 'mm-2026', 'mg-2027', 'mm-2027', 'fmm-2026', 'fmm-2027'].every(k => (cal.find(e => e.eventKey === k) || {}).page === 'memberev') && ['cc-2026', 'cc-2027'].every(k => (cal.find(e => e.eventKey === k) || {}).page === 'clubchamp'), 'calendar: Member-Guest / Member-Member / Fall open memberev, Club Championship opens clubchamp');
+ok(['lcs-2026', 'lcs-2027'].every(k => (cal.find(e => e.eventKey === k) || {}).page === 'ladies'), 'calendar: Ladies Cajun Scramble opens ladies');
 console.log(bad ? bad + ' FAILED' : 'PASS'); process.exit(bad ? 1 : 0);

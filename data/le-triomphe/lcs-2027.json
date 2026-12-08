@@ -1,0 +1,27 @@
+{
+  "_source": "Facts of the 2027 Ladies Cajun Scramble from the old Le Triomphe page (docs/le-triomphe-artifact/assets/events-engine-3.js, config lcs-2027: its 'facts' line and its confirm list only; its assumed team size, tees and handicap method are not confirmed), as on the live Events row lcs-2027 made Dec 7 2026. No contact details, no GHIN numbers.",
+  "organizationId": "le-triomphe",
+  "eventId": "lcs-2027",
+  "row": {
+    "_id": "lcs-2027",
+    "title": "Ladies Cajun Scramble",
+    "organizationId": "le-triomphe",
+    "season": 2027,
+    "status": "draft",
+    "courseName": "Le Triomphe Golf & Country Club",
+    "format": "Team scramble for lady members and invited guests (team size and format to confirm)",
+    "description": "The club's ladies' team scramble, promoted each June for lady members and invited guests (club Facebook and Instagram). June 2027, date to confirm.\n\nTo confirm with the golf shop: 2027 date and start time; shotgun or tee times; team size; how many invited guests a member may bring, and whether guests need a GHIN Index; tees; team handicap method; minimum drives per player; entry fee per player and what it includes; prizes per division and contests; 2026 winners."
+  },
+  "toConfirm": [
+    "2027 date and start time",
+    "shotgun or tee times",
+    "team size",
+    "how many invited guests a member may bring, and whether guests need a GHIN Index",
+    "tees",
+    "team handicap method",
+    "minimum drives per player",
+    "entry fee per player and what it includes",
+    "prizes per division and contests",
+    "2026 winners"
+  ]
+}
