@@ -1,0 +1,35 @@
+<style id="bbs-past-css">
+/* DESK-003 step 2 (Dec 7 2026): organizers' Past sponsors bar on the Sponsors tab (from the desk export, names and tier only) */
+#past-card summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:18px;font-weight:700}
+#past-card .past-r{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;min-height:44px;border-top:1px solid var(--line,#dde3d8);font-size:16px}
+#past-card .past-r b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#past-card .past-r span{color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#past-card p{font-size:16px;margin:6px 0}
+</style>
+<script id="bbs-past">
+// DESK-003 step 2 (run 1836 Dec 7 2026): organizers only. On the Sponsors tab, a shut bar '📜 Past sponsors (N)' with the
+// names and tier the desk had (charity.pastSponsors, filled by the desk sync; no contact details), the desk's note, and the
+// sponsor-level price note (charity.tierNote, e.g. '2026 prices · 2027 prices to confirm'). Nothing here is sent or saved.
+(function () {
+  var admin = false, past = [], note = '', tierNote = '';
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  addEventListener('message', function (e) { var m = e.data || {}, d = m.data; if (m.type === 'result' && m.ok && d && d.event && d.charity && typeof d.admin === 'boolean') { admin = d.admin; past = Array.isArray(d.charity.pastSponsors) ? d.charity.pastSponsors : []; note = String(d.charity.pastSponsorsNote || ''); tierNote = String(d.charity.tierNote || ''); } });
+  function draw() {
+    var old = document.getElementById('past-card');
+    var tab = document.querySelector('[role=tab][aria-selected=true]'), main = document.querySelector('.ch-main');
+    var on = admin && past.length && tab && main && /Sponsors\s*$/.test(tab.textContent || '') && !/levels/i.test(tab.textContent || '') && !main.querySelector('input,select,textarea');
+    var onLv = admin && tierNote && tab && main && /levels/i.test(tab.textContent || '');
+    if (onLv) { if (!document.getElementById('past-tn') || document.getElementById('past-tn').parentNode !== main) { var n = document.createElement('p'); n.id = 'past-tn'; n.className = 'mut'; n.textContent = 'Note from the desk: ' + tierNote; main.insertBefore(n, main.firstChild); } }
+    if (!on) { if (old && (!main || old.parentNode !== main || !admin)) old.remove(); return; }
+    if (old && old.parentNode === main) return;
+    var c = document.createElement('div'); c.className = 'ch-card'; c.id = 'past-card';
+    c.innerHTML = '<details><summary>📜 Past sponsors (' + past.length + ')</summary>' + (note ? '<p class="mut">' + esc(note) + '</p>' : '') +
+      past.map(function (s) { return '<div class="past-r"><b title="' + esc(s.company) + '">' + esc(s.company) + '</b><span>' + esc(s.tier || '') + '</span></div>'; }).join('') +
+      '<p class="mut">From the Consulting Desk: who sponsored before, to ask again. Add a 2027 sponsor with Add sponsor.</p></details>';
+    var spv = document.getElementById('spv-card');
+    if (spv && spv.parentNode === main) main.insertBefore(c, spv); else main.appendChild(c);
+  }
+  var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(draw, 80); });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>

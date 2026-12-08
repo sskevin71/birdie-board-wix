@@ -40,7 +40,7 @@ How it works
   - Done when: with sample data, the consultant views as the HFD organizer and sees exactly what that organizer sees; trying to view as a Sterling board member or a client of another consultancy is refused by the backend; a save while viewing writes the audit row with her as the actor.
   - Test: tests/local/cons-viewas.mjs; site check.
 
-- **DESK-003 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · NORMAL · Status: OPEN (step 1 done by the SBS PM Dec 7 2026, 9:49 AM Central; step 2 ready for the build agent)**
+- **DESK-003 · Dec 7 2026, 8:41 AM Central · REQUEST, Kevin's plan (section 8) · NORMAL · Status: BUILDING (run 1836 Dec 7: step 2, merge rules src/backend/deskSync.js + test desk-sync.mjs; organizers' Past sponsors bar and price note in charityApp block bbs-past, test charity-past.mjs; then the live rows are filled with the Wix connector from data/sbs)**
   - What is wanted: the SBS brand and the full HFD packet move from the desk onto the live site, keeping the richer desk version where the two differ.
   - Source (desk database, read by the SBS PM): desk/brand (name, tagline "Strategic communications · Public relations · Events", colours #0b2e1c / #c49a52, full logo and mark files); events/hfd-2027 (about, cause, course, date and date note, edition, extras, features, field size, format, goal, inclusions, last year, sponsor intro, sponsors, sponsors note, tiers and tier note, sources); clients/hfd (stage, next step, key dates, notes; no contact details move). The desk says the 2027 date is Mon May 17 2027 at Sterling Country Club (Kevin, Nov 18); the build notes guessed Pine Forest. Fire Outreach of Houston, a 501(c)(3), hosts; proceeds go to the Houston Firefighters Protection Fund.
   - Plan:
