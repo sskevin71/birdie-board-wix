@@ -8,6 +8,7 @@ import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { rosterCheck } from 'backend/rosterCheck';
+import { consultantViewAsCheck, viewAsOrgIds } from 'backend/consultant';
 import { applyAllowance } from 'backend/handicaps';
 import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
@@ -2407,7 +2408,7 @@ export const groupPickRoommate = webMethod(Permissions.SiteMember, async (orgId,
         who = c.mine.name; }
     if (!c.mem.some((t) => _rmName(t.name) === _rmName(partnerName))) throw new Error('That name is not on this trip.');
     const _res = await _saveRoomPair(c, who, partnerName, c.mine ? c.mine.name : c.me.name);
-    if (c.me.owner) await ownerAudit('Paired a room', c.org._id, who + ' & ' + partnerName, viewingAs);
+    if (c.me.owner) await ownerAudit('Paired a room', c.org._id, who + ' & ' + partnerName, viewingAs); else await auditIfOwner('Paired a room', c.org._id, who + ' & ' + partnerName, viewingAs);
     return _res;
 });
 export const groupUnpairRoom = webMethod(Permissions.SiteMember, async (orgId, eventId, roomName, viewingAs) => {
@@ -2424,7 +2425,7 @@ export const groupUnpairRoom = webMethod(Permissions.SiteMember, async (orgId, e
         for (const t of c.mem.filter((t) => (r.guests || []).some((g) => _rmName(g) === _rmName(t.name)))) { t.room = '';
             t.house = '';
             await wixData.update('TripMembers', t, SA); }
-        if (c.me.owner) await ownerAudit('Undid a room', c.org._id, String(roomName), viewingAs);
+        if (c.me.owner) await ownerAudit('Undid a room', c.org._id, String(roomName), viewingAs); else await auditIfOwner('Undid a room', c.org._id, String(roomName), viewingAs);
         return { ok: true };
     }
     throw new Error('Room not found.');
@@ -2761,6 +2762,51 @@ export const ownerViewAs = webMethod(Permissions.SiteMember, async (a) => {
 export const ownerAsMyGroups = webMethod(Permissions.SiteMember, async (a) => { await _ownerOnly(); return _myGroups(_vaIdent(a)); });
 export const ownerAsGroupPage = webMethod(Permissions.SiteMember, async (a, orgId, eventId) => { await _ownerOnly(); return _groupPage(orgId, eventId, _vaIdent(a)); });
 export const ownerAsTripRooms = webMethod(Permissions.SiteMember, async (a, orgId, eventId) => { await _ownerOnly(); return _tripRooms(orgId, eventId, _vaIdent(a)); });
+
+// ================= SBS-007 (Dec 7 2026): a consultant views as an admin of one of her own clients =================
+// Every call re-checks on the server (nothing is trusted from the page and nothing is kept on any row): the signed-in Wix
+// member must be a consultant covering a.orgId; a.email must be on THAT client's adminList; never the owner, a consultant
+// or anyone on a Sterling roster (consultantViewAsCheck in backend/consultant.js). What she sees is that person's view,
+// limited to her own clients. Anything she saves meanwhile is saved as herself and logged with "viewing as" (auditIfOwner).
+async function _consVa(a) {
+    a = a || {};
+    const wm = await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
+    if (!wm || !wm._id) throw new Error('Please log in.');
+    const orgs = await ALL(wixData.query('Organizations'));
+    const email = String(a.email || '').trim().toLowerCase();
+    const sterling = email ? (await ALL(wixData.query('Members').eq('email', email))).filter(r => /^sterling-/.test(String(r.organizationId || ''))).map(r => email) : [];
+    const consIds = [];
+    for (const o of orgs) for (const c of (((o.settings || {}).consultants) || [])) if (c && c.wixMemberId) consIds.push(String(c.wixMemberId));
+    let consEmails = [];
+    try { if (consIds.length) consEmails = (await wixData.query('Members/PrivateMembersData').hasSome('_id', consIds).limit(100).find(SA)).items.map(x => String(x.loginEmail || '').toLowerCase()); } catch (e) { consEmails = []; }
+    const pick = consultantViewAsCheck({ orgs, wixMemberId: wm._id, orgId: a.orgId, email, ownerEmails: [PLATFORM_OWNER.email, 'sskevin71@yahoo.com'], ownerNames: [PLATFORM_OWNER.name], sterlingEmails: sterling, consultantEmails: consEmails, selfEmail: wm.loginEmail });
+    const scope = await consultantScope(wm);
+    const cd = wm.contactDetails || {};
+    return { as: { email: pick.email, name: pick.name }, orgId: pick.orgId, scopeIds: scope.orgIds, actor: { wixMemberId: wm._id, name: [cd.firstName, cd.lastName].filter(Boolean).join(' ') || String(wm.loginEmail || '') } };
+}
+function _consVaOrg(c, orgId) { if (!viewAsOrgIds([String(orgId || '')], c.scopeIds).length) throw new Error('You can only view as an admin of one of your own clients.'); }
+/** My Event Center exactly as that client admin gets it, limited to the consultant's own clients. */
+export const consultantViewAs = webMethod(Permissions.SiteMember, async (a) => {
+    const c = await _consVa(a);
+    const orgs = await ALL(wixData.query('Organizations'));
+    const theirs = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(x => String(x.email || '').toLowerCase() === c.as.email)).map(o => o._id);
+    const p = c.as.name.split(/\s+/);
+    const gate = { me: { firstName: p[0] || c.as.email.split('@')[0], lastName: p.slice(1).join(' ') }, full: false, orgIds: viewAsOrgIds(theirs, c.scopeIds), email: c.as.email };
+    let data;
+    try { data = await _organizerHome(gate, c.as); }
+    catch (e) { data = { me: { name: c.as.name }, limited: true, myOrgs: [], capture: [], groupAdmins: {}, asOf: new Date() }; }
+    data.myTrips = []; data.mga = null; // their trips and MGA card can belong to groups that are not her clients
+    if (!data.me || !data.me.name) data.me = Object.assign({}, data.me || {}, { name: c.as.name });
+    data.viewAs = { name: c.as.name, email: c.as.email, orgId: c.orgId, consultant: true };
+    await consultantAudit('Viewed as', c.orgId, 'Opened My Event Center as ' + c.as.name, c.as.name, c.actor);
+    return data;
+});
+export const consultantAsMyGroups = webMethod(Permissions.SiteMember, async (a) => {
+    const c = await _consVa(a);
+    return (await _myGroups(c.as)).filter(g => viewAsOrgIds([g.id], c.scopeIds).length);
+});
+export const consultantAsGroupPage = webMethod(Permissions.SiteMember, async (a, orgId, eventId) => { const c = await _consVa(a); _consVaOrg(c, orgId); return _groupPage(orgId, eventId, c.as); });
+export const consultantAsTripRooms = webMethod(Permissions.SiteMember, async (a, orgId, eventId) => { const c = await _consVa(a); _consVaOrg(c, orgId); return _tripRooms(orgId, eventId, c.as); });
 
 /** The owner log, newest first (Kevin only). */
 export const ownerAuditList = webMethod(Permissions.SiteMember, async (orgId) => {

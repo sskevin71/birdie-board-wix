@@ -12,7 +12,7 @@ const cons = (owner) => ({ ok: true, owner, name: 'Sample consultant', brand: { 
   next: [EV(1, 'Spring Charity Golf Day', '2027-04-10T15:00:00Z', 'hfd', 'Sample charity')],
   events: [1, 2, 3, 4, 5, 6, 7, 8].map(i => EV(i, 'Sample event ' + i, '2027-0' + (i % 9 + 1) + '-10T15:00:00Z', i % 2 ? 'hfd' : 'third', i % 2 ? 'Sample charity' : 'Third client')), help: 2,
   clients: [{ id: 'hfd', title: 'Sample charity', logoUrl: '', next: EV(1, 'Spring Charity Golf Day', '2027-04-10T15:00:00Z', 'hfd', 'Sample charity'), eventCount: 4, status: 'active', admins: ['A'], page: '/hfd-golf-classic' }, { id: 'third', title: 'Third client', logoUrl: '', next: null, eventCount: 4, status: '1 draft event', admins: [], page: '' }] });
-const CLIENT = { ok: true, owner: false, org: { id: 'hfd', title: 'Sample charity', logoUrl: '', status: 'active', charity: false, page: '/hfd-golf-classic' }, admins: ['Pat Sample', 'Lee Sample'],
+const CLIENT = { ok: true, owner: false, org: { id: 'hfd', title: 'Sample charity', logoUrl: '', status: 'active', charity: false, page: '/hfd-golf-classic' }, admins: ['Pat Sample', 'Lee Sample'], viewAs: [{ name: 'Pat Sample', email: 'pat@example.com' }, { name: 'Lee Sample', email: 'lee@example.com' }],
   events: [{ id: 'h1', title: 'Spring Charity Golf Day', startDate: '2027-04-10T15:00:00Z', course: 'Sample Course', status: 'open', canCopy: false }, { id: 'h2', title: 'Fall Scramble', startDate: '2026-10-03T15:00:00Z', course: 'Sample Course', status: 'complete', canCopy: true }, { id: 'h3', title: 'Board outing', startDate: null, course: '', status: 'draft', canCopy: false }] };
 function mocks(which, c) { const f = path.join(os.tmpdir(), 'cons-mocks-' + which + '.js'); fs.writeFileSync(f, base + `\nCLIENT.${which} = JSON.parse(JSON.stringify(CLIENT.home)); CLIENT.${which}.cons = ${JSON.stringify(c)};\n`); return f; }
 const cases = [['consultant', cons(false)], ['owner', cons(true)], ['visitor', null]];
@@ -48,7 +48,7 @@ for (const [who, c] of cases) for (const w of [390, 1280]) {
     await page.evaluate((CL) => { window.__go = null; window.__cm = []; addEventListener('message', e => { const m = e.data || {};
       if (m.type === 'bbs-cons-client') { if (m.data) return; window.__cm.push(m); const d = m.org === 'hfd' ? CL : m.org === 'bayou-kids' ? Object.assign({}, CL, { org: Object.assign({}, CL.org, { id: 'bayou-kids', title: 'Bayou Kids', page: '' }), admins: [], events: [] }) : { ok: false, error: 'Consultants of this client only.' }; setTimeout(() => postMessage({ type: 'bbs-cons-client', org: m.org, data: JSON.parse(JSON.stringify(d)) }, '*'), 50); }
       else if (m.type === 'bbs-cons-add' || m.type === 'bbs-cons-copy') { window.__cm.push(m); setTimeout(() => postMessage({ type: 'bbs-cons-done', what: m.type === 'bbs-cons-copy' ? 'copy' : 'add', ok: !(m.patch && m.patch.title === 'Dup'), error: 'This group already has an event with that name and date.' }, '*'), 50); }
-      else if (m.type === 'bbs-cons-page') window.__cm.push(m); }); }, CLIENT);
+      else if (m.type === 'bbs-cons-page' || m.type === 'bbs-cons-viewas') window.__cm.push(m); }); }, CLIENT);
     await page.click('#csClients .cs-ct'); await page.waitForTimeout(300);
     const cs = await page.evaluate(() => { const el = document.getElementById('bbsCons'); return { go: window.__go, asked: window.__cm.map(m => m.type + ':' + m.org), txt: el.textContent, rows: el.querySelectorAll('.cs-er .cs-row').length, copy: el.querySelectorAll('[data-csy]').length, side: document.documentElement.scrollWidth > innerWidth + 1, low: [...el.querySelectorAll('button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.textContent.trim()) }; });
     ok(!cs.go && cs.asked[0] === 'bbs-cons-client:hfd', tag + ': a client tile opens it inside the desk (asks bbs-cons-client hfd)');
@@ -60,6 +60,12 @@ for (const [who, c] of cases) for (const w of [390, 1280]) {
     ok(g3 && g3.org === 'hfd' && g3.event === 'h1', tag + ': an event row opens it in My Event Center (' + JSON.stringify(g3) + ')');
     await page.click('#bbsCons [data-csp]'); await page.waitForTimeout(100);
     ok(await page.evaluate(() => window.__cm.some(m => m.type === 'bbs-cons-page' && m.page === '/hfd-golf-classic')), tag + ': Open its page asks for /hfd-golf-classic');
+    // SBS-007: View as buttons, one per admin with an email; a tap asks the page code to open My Event Center as that admin
+    const vb = await page.evaluate(() => [...document.querySelectorAll('#bbsCons [data-csv]')].map(b => b.textContent.trim()));
+    ok(vb.length === 2 && /View as Pat Sample/.test(vb[0]), tag + ': View as buttons for the two admins (' + vb.join(' | ') + ')');
+    await page.click('#bbsCons [data-csv="1"]'); await page.waitForTimeout(100);
+    const vm = await page.evaluate(() => window.__cm.filter(m => m.type === 'bbs-cons-viewas').pop());
+    ok(vm && vm.org === 'hfd' && vm.email === 'lee@example.com' && vm.name === 'Lee Sample' && vm.owner === false, tag + ': View as Lee asks the page for hfd / lee@example.com (' + JSON.stringify(vm) + ')');
     await page.click('#bbsCons [data-cs="add1"]'); await page.waitForTimeout(100);
     await page.click('#bbsCons [data-cs="addsave"]'); await page.waitForTimeout(100);
     ok(/Give the event a name/.test(await page.textContent('#bbsCons')) && !(await page.evaluate(() => window.__cm.some(m => m.type === 'bbs-cons-add'))), tag + ': Add with no name: asks for a name, nothing sent');

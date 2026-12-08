@@ -5,7 +5,7 @@ import { EVENT_CENTER_HTML } from 'public/eventCenterApp';
 import { consultantDesk } from 'backend/clients.web'; // SBS-004 step 3: consultant desk tile
 import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupCopyEvent,
   ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner,
-  ownerClient, ownerBoardCheck } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
+  ownerClient, ownerBoardCheck, consultantViewAs, consultantAsMyGroups, consultantAsGroupPage, consultantAsTripRooms } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
 import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 import wixData from 'wix-data';
@@ -48,6 +48,10 @@ $w.onReady(function () {
     // MGA admin page (or opening a new tab) is still "viewing as" until he taps Exit.
     let own = await ownerStatus().catch(() => ({ owner: false }));
     if (!va && own && own.viewAs) { va = { name: String(own.viewAs.name || ''), email: String(own.viewAs.email || '') }; try { session.setItem(VA_KEY, JSON.stringify(va)); } catch (e) { } }
+    if (va && va.cons) { // SBS-007: a consultant viewing as an admin of her client (the server checks every call)
+      try { const data = await consultantViewAs(va); return send({ type: 'data', ok: true, data }); }
+      catch (e) { session.removeItem(VA_KEY); va = null; }
+    }
     if (va) {
       try { const data = await ownerViewAs(va); return send({ type: 'data', ok: true, data }); }
       catch (e) { session.removeItem(VA_KEY); own = await ownerStatus({ exit: true }).catch(() => ({ owner: false })); } // not the owner (or the admin is gone): back to his own page
@@ -69,7 +73,12 @@ $w.onReady(function () {
   };
   const gfn = (fn, args) => {
     const va = viewAs();
-    if (va) {
+    if (va && va.cons) {
+      if (fn === 'myGroups') return consultantAsMyGroups(va);
+      if (fn === 'groupPage') return consultantAsGroupPage(va, ...args);
+      if (fn === 'tripRooms') return consultantAsTripRooms(va, ...args);
+      if (VA_ARG[fn] !== undefined) { args = args.slice(0, VA_ARG[fn]); while (args.length < VA_ARG[fn]) args.push(undefined); args.push(va.name || va.email); }
+    } else if (va) {
       if (fn === 'myGroups') return ownerAsMyGroups(va);
       if (fn === 'groupPage') return ownerAsGroupPage(va, ...args);
       if (fn === 'tripRooms') return ownerAsTripRooms(va, ...args);

@@ -2,6 +2,8 @@
 /* SBS-004 (Dec 7 2026): consultant bar on the consultancy's own page, only for a consultant (or the owner). */
 #bbsCons{margin:0 0 16px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:14px}
 #bbsCons .cs-h{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+#bbsCons .cs-va{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+#bbsCons .cs-va .btn{min-height:44px;font-size:16px}
 #bbsCons .cs-logo{width:64px;height:64px;border-radius:12px;border:2px solid var(--gold);background:#fff;object-fit:contain;flex:none}
 #bbsCons .cs-t{font-family:var(--head-font);font-weight:700;font-size:1.15rem;color:var(--navy);margin:0}
 #bbsCons .cs-s{color:var(--muted);font-size:16px;margin:2px 0 0}
@@ -101,8 +103,10 @@ function clientHtml(){
   if (form === 'add') h += '<div class="cs-form"><label>Event name<input type="text" id="csAddT" maxlength="120" autocomplete="off"></label><label>Date (if you know it)<input type="date" id="csAddD"></label><label>Course (if you know it)<input type="text" id="csAddC" maxlength="120" autocomplete="off"></label><button type="button" class="btn" data-cs="addsave"' + (busy ? ' disabled' : '') + '>Add event</button> <button type="button" class="btn ghost" data-cs="cancel">Cancel</button><p class="cs-s">It starts as a draft. Set it up in My Event Center.</p></div>';
   else h += '<button type="button" class="btn cs-more" data-cs="add1">+ New event</button>';
   if (msg) h += '<p class="cs-msg' + (err ? ' err' : '') + '" role="' + (err ? 'alert' : 'status') + '">' + esc(msg) + '</p>';
-  var ad = CD.admins || [];
+  var ad = CD.admins || [], va = CD.viewAs || [];
   h += '<h3 class="cs-sh">Admins</h3><p class="cs-s">' + (ad.length ? ad.map(esc).join(', ') : 'No admins yet.') + ' Add or remove admins in My Event Center.</p>';
+  /* SBS-007 (Dec 7 2026): View as an admin of this client (My Event Center as they see it, until Exit; the server checks each call) */
+  if (va.length) h += '<div class="cs-va">' + va.map(function(a, i){ return '<button type="button" class="btn ghost" data-csv="' + i + '" aria-label="View My Event Center as ' + esc(a.name) + '">👁 View as ' + esc(a.name) + '</button>'; }).join('') + '</div><p class="cs-s">See exactly what they see, to help them live. Anything you change is saved as you and logged.</p>';
   return h;
 }
 /* SBS-006: Add client: name, kind, contact name (name only), the client's own admins (name + email, only to match their
@@ -154,6 +158,7 @@ window.addEventListener('message', function(e){ var m = e.data || {};
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#bbsCons')) return;
   var c = t.closest('[data-csc]'); if (c) { e.preventDefault(); open = 'client'; cl = c.getAttribute('data-csc'); form = ''; copyId = ''; msg = ''; loadClient(); redraw(); return; }
+  var vb = t.closest('[data-csv]'); if (vb && CD && CD.viewAs) { e.preventDefault(); var a = CD.viewAs[+vb.getAttribute('data-csv')]; if (a) send({ type: 'bbs-cons-viewas', org: cl, name: a.name, email: a.email, owner: !!CD.owner }); return; }
   var pg = t.closest('[data-csp]'); if (pg) { e.preventDefault(); send({ type: 'bbs-cons-page', page: pg.getAttribute('data-csp') }); return; }
   var cy = t.closest('[data-csy]'); if (cy) { e.preventDefault(); copyId = copyId === cy.getAttribute('data-csy') ? '' : cy.getAttribute('data-csy'); form = ''; msg = ''; redraw(); return; }
   var r = t.closest('[data-cso]'); if (r) { e.preventDefault(); send({ type: 'bbs-cons-go', org: r.getAttribute('data-cso'), event: r.getAttribute('data-cse') || '' }); return; }

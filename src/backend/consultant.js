@@ -76,3 +76,37 @@ export function consultantAuditRow(action, orgId, orgTitle, detail, viewingAs, a
     actorMemberId: String((actor && actor.wixMemberId) || ''), actorName: String((actor && actor.name) || '').slice(0, 80), actorRole: 'consultant'
   };
 }
+
+// SBS-007 (Dec 7 2026): a consultant can "View as" an admin of one of her own clients, to help them live.
+// Pure rule; the caller (board.web.js consultantViewAs) passes the rows it read on the server and the signed-in member id.
+// Allowed only when: the member is a consultant who covers orgId (never a Sterling group); the email is on THAT client's
+// own adminList (read from the row, never trusted from the page); and the person is not the platform owner, not a
+// consultant (herself or another), and not on any Sterling roster. Returns { orgId, email, name } or throws.
+export const VIEW_AS_REFUSED = 'You can only view as an admin of one of your own clients.';
+export function consultantViewAsCheck(p) {
+  p = p || {};
+  const orgs = p.orgs || [];
+  const orgId = String(p.orgId || '');
+  const email = String(p.email || '').trim().toLowerCase();
+  if (!orgId || !email || !/^[^@\s]+@[^@\s]+$/.test(email)) throw new Error(VIEW_AS_REFUSED);
+  if (NEVER.test(orgId) || !consultantCovers(orgs, p.wixMemberId, orgId)) throw new Error(VIEW_AS_REFUSED);
+  const org = orgs.find(o => o && String(o._id) === orgId);
+  const list = (org && org.settings && Array.isArray(org.settings.adminList)) ? org.settings.adminList : [];
+  const hit = list.find(a => a && String(a.email || '').trim().toLowerCase() === email);
+  if (!hit) throw new Error(VIEW_AS_REFUSED);
+  const low = (xs) => new Set((xs || []).map(x => String(x || '').trim().toLowerCase()).filter(Boolean));
+  const nm = String(hit.name || '').trim().toLowerCase();
+  if (low(p.ownerEmails).has(email) || (nm && low(p.ownerNames).has(nm))) throw new Error(VIEW_AS_REFUSED);
+  if (low(p.sterlingEmails).has(email)) throw new Error(VIEW_AS_REFUSED);
+  if (email === String(p.selfEmail || '').trim().toLowerCase()) throw new Error(VIEW_AS_REFUSED);
+  const consNames = new Set();
+  for (const o of orgs) for (const c of _list(o)) if (c && c.name) consNames.add(String(c.name).trim().toLowerCase());
+  if (low(p.consultantEmails).has(email) || (nm && consNames.has(nm))) throw new Error(VIEW_AS_REFUSED);
+  return { orgId, email, name: String(hit.name || '').trim() || email };
+}
+
+/** The group ids a consultant may see while viewing as someone: that person's admin groups that are also her clients. */
+export function viewAsOrgIds(personOrgIds, consultantOrgIdList) {
+  const mine = new Set((consultantOrgIdList || []).map(String));
+  return (personOrgIds || []).map(String).filter(id => mine.has(id) && !NEVER.test(id));
+}

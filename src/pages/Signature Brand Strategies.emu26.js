@@ -3,6 +3,7 @@
 import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent, consultantAddClient } from 'backend/clients.web';
 import { HOME_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
+import { session } from 'wix-storage-frontend';
 import { clubBrand } from 'backend/mga.web';
 import { clientBrandPage } from 'public/clientBrandPage';
 
@@ -59,6 +60,14 @@ $w.onReady(function () {
       let r; try { r = await consultantAddClient(ORG, m.patch || {}); } catch (e) { r = { ok: false, error: 'Could not add the client. Please try again.' }; }
       data = null;
       frame.postMessage({ type: 'bbs-cons-added', ok: !!(r && r.ok), error: r && r.error, id: r && r.id, title: r && r.title, eventId: r && r.eventId });
+    } else if (m.type === 'bbs-cons-viewas') {
+      // SBS-007 (Dec 7 2026): View as an admin of her client: My Event Center opens as that person (Viewing as bar, Exit).
+      // Kept for this browser session only; every My Event Center call re-checks on the server (consultantViewAs).
+      const org = String(m.org || ''), email = String(m.email || '').trim().toLowerCase();
+      if (/^[a-z0-9-]{1,80}$/i.test(org) && /^[^@\s]{1,100}@[^@\s]{1,100}$/.test(email)) {
+        try { session.setItem('bbsViewAs', JSON.stringify(m.owner ? { name: String(m.name || '').slice(0, 80), email } : { name: String(m.name || '').slice(0, 80), email, orgId: org, cons: 1 })); } catch (e) { }
+        wixLocation.to('/dashboard');
+      }
     } else if (m.type === 'bbs-cons-page') {
       const pg = String(m.page || '');
       if (/^\/[a-z0-9-]+$/i.test(pg)) wixLocation.to(pg);

@@ -41,7 +41,16 @@ export async function ownerAudit(action, orgId, detail, viewingAs) {
 
 /** Log only when the signed-in member is the owner. Use after any write on a client's group. */
 export async function auditIfOwner(action, orgId, detail, viewingAs) {
-  if (await isPlatformOwner()) await ownerAudit(action, orgId, detail, viewingAs);
+  if (await isPlatformOwner()) return ownerAudit(action, orgId, detail, viewingAs);
+  // SBS-007 (Dec 7 2026): a consultant's save on one of her clients is logged too, with who she was viewing as (if anyone).
+  try {
+    const m = await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
+    if (!m || !m._id || !orgId) return;
+    const orgs = await _allOrgs();
+    if (!consultantOrgIds(orgs, m._id).includes(String(orgId))) return;
+    const cd = m.contactDetails || {};
+    await consultantAudit(action, orgId, detail, viewingAs, { wixMemberId: m._id, name: [cd.firstName, cd.lastName].filter(Boolean).join(' ') || String(m.loginEmail || '') });
+  } catch (e) { /* the log never blocks the work */ }
 }
 
 /** Does an org show Kevin's owner badge / log to its own admins? Off unless Kevin turns it on. */

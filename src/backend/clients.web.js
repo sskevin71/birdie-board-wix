@@ -595,7 +595,10 @@ export const consultantClient = webMethod(Permissions.SiteMember, async (orgId) 
       .map(e => ({ id: e._id, title: e.title || '', startDate: e.startDate || null, course: e.courseName || '', status: e.status || '', canCopy: !charity }));
     const flags = []; if (org.status) flags.push(String(org.status)); if (st.hidden) flags.push('hidden');
     const admins = (Array.isArray(st.adminList) && st.adminList.length ? st.adminList.map(a => a && a.name) : (st.admins || [])).filter(Boolean).map(String).slice(0, 20);
-    return { ok: true, owner: !!v.owner, org: { id: org._id, title: org.title || org._id, logoUrl: org.logoUrl || org.logo || '', status: flags.join(' · ') || 'active', charity, page: CONS_CLIENT_PAGES[org._id] || '' }, admins, events };
+    // SBS-007: the admins she can View as (name + the email on this client's own list; the server checks again on every view-as call)
+    const viewAs = (Array.isArray(st.adminList) ? st.adminList : []).filter(a => a && a.email && /^[^@\s]+@[^@\s]+$/.test(String(a.email)) && !/^(sskevin71@gmail\.com|sskevin71@yahoo\.com)$/i.test(String(a.email).trim()) && !/^kevin squyres$/i.test(String(a.name || '').trim()))
+      .slice(0, 20).map(a => ({ name: String(a.name || a.email).slice(0, 80), email: String(a.email).trim().toLowerCase() }));
+    return { ok: true, owner: !!v.owner, org: { id: org._id, title: org.title || org._id, logoUrl: org.logoUrl || org.logo || '', status: flags.join(' · ') || 'active', charity, page: CONS_CLIENT_PAGES[org._id] || '' }, admins, viewAs, events };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });
 export const consultantClientAddEvent = webMethod(Permissions.SiteMember, async (orgId, patch) => {
