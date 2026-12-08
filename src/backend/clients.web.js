@@ -641,3 +641,24 @@ export const consultantAddClient = webMethod(Permissions.SiteMember, async (cons
     return { ok: true, id: made._id, title: made.title, eventId: ev ? ev._id : '' };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });
+
+// DESK-004 step 1a (Dec 7 2026): the consultants-only Library inside her desk. Read only. Answers Kevin and a consultant of
+// this consultancy (orgId must be a consultancy: an Organizations row with settings.consultants); anyone else gets an error.
+// Rows: CMS collection ConsultantLibrary filtered on consultancyId (filled in step 1b, K-SBS-9). If the collection is not
+// there yet or is empty, the answer says empty and the screen shows 'being moved'. Never public, no page, no sitemap.
+import { libraryAccess, libraryAnswer } from 'backend/consLibrary';
+export const consultantLibrary = webMethod(Permissions.SiteMember, async (orgId, opts) => {
+  try {
+    const v = await viewer();
+    const id = String(orgId || '');
+    const org = /^[a-z0-9-]{1,80}$/i.test(id) ? await wixData.get('Organizations', id, OPTS).catch(() => null) : null;
+    libraryAccess({ loggedIn: v.loggedIn, owner: !!v.owner, consultancyId: v.consultancy && v.consultancy.consultancyId }, id, !!org && Array.isArray((org.settings || {}).consultants));
+    let rows = [];
+    try {
+      let res = await wixData.query('ConsultantLibrary').eq('consultancyId', id).limit(1000).find(OPTS);
+      rows = res.items;
+      while (res.hasNext() && rows.length < 10000) { res = await res.next(); rows = rows.concat(res.items); }
+    } catch (e) { rows = []; } // collection not made yet (step 1b)
+    return libraryAnswer(rows, opts || {});
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});

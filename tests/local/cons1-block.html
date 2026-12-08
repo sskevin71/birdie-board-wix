@@ -45,6 +45,18 @@
 @media (min-width:700px){#bbsCons .cs-adr{grid-template-columns:1fr 1fr}}
 #bbsCons .cs-msg{font-size:16px;margin:8px 0 0;color:var(--navy)}
 #bbsCons .cs-msg.err{color:#a3261b}
+#bbsCons .cs-ltabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#bbsCons .cs-ltabs button{min-height:44px;font-size:16px;padding:6px 10px;border-radius:999px;border:2px solid var(--navy);background:var(--ivory);color:var(--navy);font-weight:700;cursor:pointer}
+#bbsCons .cs-ltabs button[aria-selected="true"]{background:var(--navy);color:var(--on,#fff)}
+#bbsCons .cs-lr{background:var(--ivory);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;margin:0 0 6px;font-size:16px}
+#bbsCons .cs-lr summary{cursor:pointer;padding:8px 10px;min-height:44px;box-sizing:border-box;list-style:none}
+#bbsCons .cs-lr summary::-webkit-details-marker{display:none}
+#bbsCons .cs-lr summary b{color:var(--navy);display:block}
+#bbsCons .cs-lr .cs-ld{padding:0 10px 10px;overflow-wrap:anywhere}
+#bbsCons .cs-lkv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
+#bbsCons .cs-lkv dt{color:var(--muted)} #bbsCons .cs-lkv dd{margin:0}
+#bbsCons .cs-lchk{display:flex!important;align-items:center;gap:8px;min-height:44px}
+#bbsCons .cs-lchk input{width:22px!important;min-height:22px!important;margin:0!important}
 #bbsCons .cs-foot{margin:10px 0 0;text-align:center;color:var(--muted);font-size:16px}
 </style>
 <script id="bbs-cons1">
@@ -68,7 +80,7 @@ function html(){
   h += '<div class="cs-grid">' + tile('clients', '👥', 'My Clients', cl.length + ' client' + (cl.length === 1 ? '' : 's'), !cl.length)
     + tile('add', '➕', 'Add client', '')
     + tile('events', '📅', 'My Events', evs.length + ' event' + (evs.length === 1 ? '' : 's'))
-    + tile('library', '📚', 'Library', 'coming', true)
+    + tile('library', '📚', 'Library', 'consultants only')
     + tile('tell', '💬', 'Tell Kevin', C.help ? C.help + ' new help request' + (C.help === 1 ? '' : 's') : '') + '</div>';
   if (n.length) h += '<p class="cs-next"><b>Coming up:</b> ' + n.map(function(e){ return esc(e.title) + ' · ' + esc(day(e.startDate)); }).join(' &nbsp;|&nbsp; ') + '</p>';
   if (open === 'clients') {
@@ -79,6 +91,7 @@ function html(){
   }
   if (open === 'client') h += clientHtml();
   if (open === 'addc') h += addHtml();
+  if (open === 'lib') h += libHtml();
   if (open === 'events') {
     var show = all ? evs : evs.slice(0, 6);
     h += '<div class="cs-list" id="csList">' + (show.length ? show.map(function(e){ return '<button type="button" class="cs-row" data-cse="' + esc(e.id) + '" data-cso="' + esc(e.orgId) + '"><span class="r1">' + esc(e.title) + (e.client ? ' · ' + esc(e.client) : '') + '</span><span class="r2">' + esc(day(e.startDate)) + '</span></button>'; }).join('') : '<p class="cs-s">No events for your clients yet.</p>')
@@ -133,6 +146,49 @@ function addVals(){
 function addFill(v){ if (!v) return; var set = function(id, x){ var el = document.getElementById(id); if (el) el.value = x || ''; }; set('csCN', v.name); set('csCK', v.type); set('csCC', v.contactName);
   var ns = document.querySelectorAll('#csAdd .csAN'), es = document.querySelectorAll('#csAdd .csAE'); (v.admins || []).forEach(function(a, i){ if (ns[i]) ns[i].value = a.name; if (es[i]) es[i].value = a.email; }); }
 var addKeep = null;
+/* DESK-004 step 1a (Dec 7 2026): the Library inside the desk, as the desk's own Library view: search, the four tabs, filters
+   (Has published contact, tournament type, sponsor industry), a row that opens to its details. Read only. The page code
+   asks backend consultantLibrary (Kevin and this company's consultants only). Until the rows are moved from the desk
+   (step 1b) it says the Library is being moved. Nothing here contacts anyone. */
+var LB = null, LF = { q: '', tab: 'clubs', contact: false, type: '', ind: '' }, lT = 0;
+var LTABS = [['clubs', 'Courses & clubs'], ['people', 'Coordinators & staff'], ['events', 'Tournaments'], ['sponsors', 'Sponsors & donors']];
+var LLAB = { a: 'Address', ph: 'Phone', w: 'Website', m: 'Management', o: 'Ownership', ac: 'Access', d: 'From Houston (mi)', r: 'Ring', t: 'Title', org: 'Organization', ev: 'Event', e: 'Email', p: 'Phone', g: 'Area', from: 'Found by', dt: 'Date', crs: 'Course', ty: 'Type', fmt: 'Format', fs: 'Field', fee: 'Entry fee', ben: 'Beneficiary', ind: 'Industry', tier: 'Tier', evs: 'Events', ne: 'Seen at events', route: 'Contact route', fp: 'Forever-partner target' };
+function loadLib(){ send({ type: 'bbs-cons-lib', opts: { q: LF.q, tab: LF.tab, contact: LF.contact, type: LF.type, ind: LF.ind } }); }
+function libHtml(){
+  return '<div class="cs-form" id="csLib"><p class="cs-t">Library</p><p class="cs-s">Courses, people, tournaments and sponsors found for your desk. Consultants only: never put these contacts on an event page, packet or proposal. Nothing here contacts anyone.</p>'
+    + '<label>Search all four tabs<input type="search" id="csLq" maxlength="80" autocomplete="off" placeholder="Club, city, person, event, company…"></label>'
+    + '<label>Tournament type<select id="csLty"><option value="">Any type</option></select></label>'
+    + '<label>Sponsor industry<select id="csLin"><option value="">Any industry</option></select></label>'
+    + '<label class="cs-lchk"><input type="checkbox" id="csLc"> Has published contact</label>'
+    + '<button type="button" class="btn ghost cs-more" data-cs="libclear">Clear filters</button>'
+    + '<div class="cs-ltabs" id="csLtabs" role="tablist" aria-label="Library tabs"></div><div id="csLout" aria-live="polite"><p class="cs-s" role="status">Loading the Library…</p></div></div>';
+}
+function lsrc(u, i){ u = String(u || ''); return /^https:\/\//i.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">source ' + (i + 1) + '</a>' : ''; }
+function lrow(x){
+  var d = x.data || {}, kv = '';
+  Object.keys(LLAB).forEach(function(k){ var v = d[k]; if (v == null || v === '' || typeof v === 'object') return;
+    if (k === 'w' && /^https:\/\//i.test(String(v))) v = '<a href="' + esc(v) + '" target="_blank" rel="noopener nofollow">' + esc(String(v).replace(/^https?:\/\//, '')) + '</a>';
+    else if (k === 'route' && /^https:\/\//i.test(String(v))) v = '<a href="' + esc(v) + '" target="_blank" rel="noopener nofollow">' + esc(String(v).replace(/^https?:\/\//, '')) + '</a>';
+    else v = esc(k === 'd' ? Math.round(Number(v)) : v);
+    kv += '<dt>' + esc(LLAB[k]) + '</dt><dd>' + v + '</dd>'; });
+  var cs = Array.isArray(d.cs) && d.cs.length ? '<p class="cs-s">Courses: ' + d.cs.map(function(c){ return esc((c && c.n) || '') + (c && c.par ? ' (par ' + esc(c.par) + ')' : ''); }).join('; ') + '</p>' : '';
+  var lv = Array.isArray(d.lv) && d.lv.length ? '<p class="cs-s">Sponsor levels: ' + d.lv.map(function(l){ return esc((l && l[0]) || '') + (l && l[1] ? ' ' + esc(l[1]) : ''); }).join('; ') + '</p>' : '';
+  var src = [].concat(d.src || []).map(lsrc).filter(Boolean).join(' · ');
+  var sub = [x.city, x.state].filter(Boolean).join(', ') + (x.kind === 'course' ? ' · course' : '');
+  return '<details class="cs-lr" data-lid="' + esc(x.id) + '"><summary><b>' + esc(x.name) + '</b><span class="cs-s">' + esc(sub) + '</span></summary><div class="cs-ld">' + (kv ? '<dl class="cs-lkv">' + kv + '</dl>' : '') + cs + lv + (src ? '<p class="cs-s">' + src + '</p>' : '') + '</div></details>';
+}
+function renderLib(){
+  var tb = document.getElementById('csLtabs'), out = document.getElementById('csLout'); if (!out) return;
+  if (!LB) { out.innerHTML = '<p class="cs-s" role="status">Loading the Library…</p>'; return; }
+  if (!LB.ok) { if (tb) tb.innerHTML = ''; out.innerHTML = '<p class="cs-msg err" role="alert">' + esc(LB.error || 'Could not open the Library.') + '</p>'; return; }
+  if (LB.empty) { if (tb) tb.innerHTML = ''; out.innerHTML = '<p class="cs-msg" id="csLempty"><b>The Library is being moved from your desk.</b> Until it is here, keep using the Library on your desk.</p>'; return; }
+  var fill = function(id, list){ var el = document.getElementById(id); if (!el || el.options.length > 1) return; (list || []).forEach(function(v){ var o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o); }); };
+  fill('csLty', LB.types); fill('csLin', LB.industries);
+  if (tb) tb.innerHTML = LTABS.map(function(t){ return '<button type="button" role="tab" data-cslt="' + t[0] + '" aria-selected="' + (LB.tab === t[0]) + '">' + esc(t[1]) + ' ' + ((LB.counts || {})[t[0]] || 0) + '</button>'; }).join('');
+  var rows = LB.rows || [];
+  out.innerHTML = rows.length ? rows.map(lrow).join('') + (LB.more ? '<p class="cs-s">' + LB.more + ' more: search to narrow the list.</p>' : '') : '<p class="cs-s">Nothing matches on this tab.</p>';
+  out.addEventListener('toggle', function(ev){ var dd = ev.target; if (dd.open) Array.prototype.forEach.call(out.querySelectorAll('details[open]'), function(o){ if (o !== dd) o.open = false; }); }, true);
+}
 function loadClient(){ CD = null; send({ type: 'bbs-cons-client', org: cl }); }
 function isHome(){ var m = document.getElementById('main'); return !!m && !m.querySelector('.crumb') && !m.querySelector('.empty'); }
 function place(){
@@ -149,6 +205,7 @@ function place(){
 function redraw(){ var el = document.getElementById('bbsCons'); if (el) el.removeAttribute('data-v'); place(); }
 window.addEventListener('message', function(e){ var m = e.data || {};
   if (m.type === 'bbs-data' && m.data && m.data.ok && !C) { C = m.data.cons || null; redraw(); }
+  else if (m.type === 'bbs-cons-lib' && open === 'lib') { LB = m.data || { ok: false }; renderLib(); }
   else if (m.type === 'bbs-cons-client' && m.data && open === 'client' && (!m.org || m.org === cl)) { CD = m.data; redraw(); }
   else if (m.type === 'bbs-cons-added' && open === 'addc') { busy = false;
     if (m.ok && m.id) { (C.clients = C.clients || []).push({ id: m.id, title: m.title || 'New client', logoUrl: '', next: null, eventCount: m.eventId ? 1 : 0, status: 'setup · hidden', admins: [], page: '' });
@@ -157,6 +214,7 @@ window.addEventListener('message', function(e){ var m = e.data || {};
   else if (m.type === 'bbs-cons-done' && open === 'client') { busy = false; err = !m.ok; msg = m.ok ? (m.what === 'copy' ? 'Copied as a draft.' : 'Event added as a draft.') : (m.error || 'Could not save.'); if (m.ok) { form = ''; copyId = ''; loadClient(); } redraw(); } });
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#bbsCons')) return;
+  var lt = t.closest('[data-cslt]'); if (lt) { e.preventDefault(); LF.tab = lt.getAttribute('data-cslt'); loadLib(); return; }
   var c = t.closest('[data-csc]'); if (c) { e.preventDefault(); open = 'client'; cl = c.getAttribute('data-csc'); form = ''; copyId = ''; msg = ''; loadClient(); redraw(); return; }
   var vb = t.closest('[data-csv]'); if (vb && CD && CD.viewAs) { e.preventDefault(); var a = CD.viewAs[+vb.getAttribute('data-csv')]; if (a) send({ type: 'bbs-cons-viewas', org: cl, name: a.name, email: a.email, owner: !!CD.owner }); return; }
   var pg = t.closest('[data-csp]'); if (pg) { e.preventDefault(); send({ type: 'bbs-cons-page', page: pg.getAttribute('data-csp') }); return; }
@@ -171,6 +229,8 @@ document.addEventListener('click', function(e){
     if (av.name.length < 2) { err = true; msg = 'Give the client a name.'; redraw(); addFill(av); return; }
     if (!av.type) { err = true; msg = 'Pick the kind of client.'; redraw(); addFill(av); return; }
     busy = true; err = false; msg = 'Saving…'; redraw(); addFill(av); send({ type: 'bbs-cons-addclient', patch: av }); return; }
+  if (k === 'library') { open = open === 'lib' ? '' : 'lib'; LB = null; LF = { q: '', tab: 'clubs', contact: false, type: '', ind: '' }; redraw(); if (open === 'lib') loadLib(); return; }
+  if (k === 'libclear') { LF = { q: '', tab: LF.tab, contact: false, type: '', ind: '' }; ['csLq', 'csLty', 'csLin'].forEach(function(id){ var el = document.getElementById(id); if (el) el.value = ''; }); var cc = document.getElementById('csLc'); if (cc) cc.checked = false; loadLib(); return; }
   if (k === 'clients' && open === 'client') { open = 'clients'; cl = ''; CD = null; redraw(); }
   else if (k === 'events' || k === 'clients') { open = open === k ? '' : k; all = false; redraw(); }
   else if (k === 'add1') { form = 'add'; copyId = ''; msg = ''; redraw(); var ti = document.getElementById('csAddT'); if (ti) ti.focus(); }
@@ -183,6 +243,8 @@ document.addEventListener('click', function(e){
   else if (k === 'all') { all = true; redraw(); }
   else if (k === 'tell') send({ type: 'bbs-tell', page: 'consultant desk' });
 });
+document.addEventListener('input', function(e){ if (!e.target || e.target.id !== 'csLq') return; LF.q = e.target.value; clearTimeout(lT); lT = setTimeout(loadLib, 250); });
+document.addEventListener('change', function(e){ var id = e.target && e.target.id; if (id === 'csLty') { LF.type = e.target.value; if (LF.type) LF.tab = 'events'; loadLib(); } else if (id === 'csLin') { LF.ind = e.target.value; if (LF.ind) LF.tab = 'sponsors'; loadLib(); } else if (id === 'csLc') { LF.contact = e.target.checked; loadLib(); } });
 new MutationObserver(function(){ place(); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script><!--/bbs-blk:cons1-->
