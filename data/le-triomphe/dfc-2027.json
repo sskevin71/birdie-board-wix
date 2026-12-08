@@ -1,0 +1,24 @@
+{
+  "_source": "Facts of the 2027 Drives for Change Memorial Golf Tournament from the old Le Triomphe page (docs/le-triomphe-artifact/assets/events-engine-5.js, config dfc-2027: its 'facts' line, its 2026 edition notes and its confirm list only; its sample teams, sponsors and projected prices are not used), as on the live Events row dfc-2027 made Dec 7 2026. No contact details, no GHIN numbers.",
+  "organizationId": "le-triomphe",
+  "eventId": "dfc-2027",
+  "row": {
+    "_id": "dfc-2027",
+    "title": "Drives for Change Memorial Golf Tournament",
+    "organizationId": "le-triomphe",
+    "season": 2027,
+    "status": "draft",
+    "courseName": "Le Triomphe Golf & Country Club",
+    "format": "Four-person scramble, 18 holes (2027 details to confirm)",
+    "description": "A charity tournament at Le Triomphe run by Simmons 3; proceeds support Simmons 3's Beyond the Classroom Initiative (school prevention programs). 2027 date projected for late October (Monday, October 25), to confirm.\n\n2026 edition (2nd annual): Monday, October 26; registration 8:00 AM, shotgun 9:00 AM; four-person scramble; $1,000 per team (2026 price), covering four golfers, carts, food, drinks, on-course hospitality and player gifts.\n\nTo confirm with Simmons 3: 2027 date; team price; gross or net prizes, and flights; tees; contest holes; Game Changer package price and rules; player gifts."
+  },
+  "toConfirm": [
+    "2027 date (projected Mon Oct 25)",
+    "Team price",
+    "Gross or net prizes, and flights",
+    "Tees",
+    "Contest holes",
+    "Game Changer package price and rules",
+    "Player gifts"
+  ]
+}

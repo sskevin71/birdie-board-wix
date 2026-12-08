@@ -1,0 +1,25 @@
+{
+  "_source": "Facts of the 2027 Mike Maraist Memorial Invitational from the old Le Triomphe page (docs/le-triomphe-artifact/assets/events-engine-4.js, config mmmi-2027: its 'facts' line, its 2026 edition notes and its confirm list only; its sample teams, sponsors and projected prices are not used), as on the live Events row mmmi-2027 made Dec 7 2026. No contact details, no GHIN numbers.",
+  "organizationId": "le-triomphe",
+  "eventId": "mmmi-2027",
+  "row": {
+    "_id": "mmmi-2027",
+    "title": "Mike Maraist Memorial Invitational",
+    "organizationId": "le-triomphe",
+    "season": 2027,
+    "status": "draft",
+    "courseName": "Le Triomphe Golf & Country Club",
+    "format": "Four-person scramble with a Friday kickoff party (2027 details to confirm)",
+    "description": "A charity weekend at Le Triomphe run by the Maraist Family Foundation: a Friday night kickoff party and a Saturday morning four-person scramble, raising money for a local non-profit. 2027 dates projected Fri Mar 26 (party) and Sat Mar 27 (golf), to confirm.\n\n2026 edition (Maraist Family Foundation): kickoff party Friday, March 27 at 6:00 PM; shotgun the morning of Saturday, March 28; 36 teams of four; $1,600 per foursome (2026 price); $60,000 raised for the St. Bernadette Community Clinic and the Northside High School Health Clinic.\n\nTo confirm with the foundation: 2027 dates; 2027 beneficiary; foursome price; shotgun time; tees; team handicap method, flights and prizes; mulligans or other add-ons; contest holes."
+  },
+  "toConfirm": [
+    "2027 dates (projected Mar 26-27)",
+    "2027 beneficiary",
+    "Foursome price",
+    "Shotgun time",
+    "Tees",
+    "Team handicap method, flights and prizes",
+    "Mulligans or other add-ons",
+    "Contest holes"
+  ]
+}

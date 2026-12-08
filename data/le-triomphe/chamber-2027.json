@@ -1,0 +1,25 @@
+{
+  "_source": "Facts of the 2027 Broussard Chamber Golf Tournament (Business on the Green) from the old Le Triomphe page (docs/le-triomphe-artifact/assets/events-engine-5.js, config chamber-2027: its 'facts' line, its 2026 edition notes and its confirm list only; its sample teams, sponsors and projected prices are not used), as on the live Events row chamber-2027 made Dec 7 2026. No contact details, no GHIN numbers.",
+  "organizationId": "le-triomphe",
+  "eventId": "chamber-2027",
+  "row": {
+    "_id": "chamber-2027",
+    "title": "Broussard Chamber Golf Tournament (Business on the Green)",
+    "organizationId": "le-triomphe",
+    "season": 2027,
+    "status": "draft",
+    "courseName": "Le Triomphe Golf & Country Club",
+    "format": "Four-person teams, shotgun start (format to confirm)",
+    "description": "The Broussard Chamber of Commerce's annual golf tournament, Business on the Green, held at Le Triomphe each October since 2013. 2027 date projected for a Monday in October (October 11), to confirm.\n\n2026 edition (14th annual): Monday, October 12, presented by Pye Barker & LeBlanc Kia; registration 9:00 AM, announcements 11:00 AM, shotgun right after; $700 per four-person team (2026 price).\n\nTo confirm with the Chamber: 2027 date; format (scramble?); team price; lunch and awards; tees; flights and prizes; contests; sponsor package."
+  },
+  "toConfirm": [
+    "2027 date (projected Mon Oct 11)",
+    "Format (scramble?)",
+    "Team price",
+    "Lunch and awards",
+    "Tees",
+    "Flights and prizes",
+    "Contests",
+    "Sponsor package"
+  ]
+}

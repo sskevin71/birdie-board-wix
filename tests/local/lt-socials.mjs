@@ -14,7 +14,7 @@ for (const admin of [true, false]) for (const w of [390, 1280]) {
   const tag = (admin ? 'admin ' : 'golfer ') + w;
   const { browser, page, errs } = await openClient(html, f, admin ? 'admin' : 'player', w);
   const tl = await page.$$eval('#main .tile', t => t.map(x => x.getAttribute('data-go')));
-  ok(tl.indexOf('socials') === tl.indexOf('ladies') + 1, tag + ': home tile Club socials after Ladies Cajun Scramble');
+  ok(tl.indexOf('socials') === tl.indexOf('charity') + 1 && tl.indexOf('charity') === tl.indexOf('ladies') + 1, tag + ': home tile Club socials after Charity outings (LT-007) after Ladies Cajun Scramble');
   await page.click('#main .tile[data-go="socials"]'); await page.waitForTimeout(400);
   const s = await page.evaluate(() => { const w = document.getElementById('ltSoc'); return { n: w ? w.querySelectorAll('details').length : 0, open: w ? w.querySelectorAll('details[open]').length : 9, txt: (document.getElementById('main') || {}).textContent || '', forms: document.querySelectorAll('#main input, #main select, #main textarea').length, adm: !!document.getElementById('ltSocAdm'), side: document.documentElement.scrollWidth > innerWidth + 1, h: +(document.documentElement.scrollHeight / innerHeight).toFixed(2) }; });
   ok(s.n === 7 && s.open === 0, tag + ': seven socials, all shut');
