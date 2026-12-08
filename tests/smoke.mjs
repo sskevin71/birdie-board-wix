@@ -40,6 +40,7 @@ const PAGES = [
   ['/about', [], NOAPP],
   ['/contact', [], NOAPP],
   ['/faq', [], NOAPP],
+  ['/_functions/events', [], NOAPP], // Dec 1 list B127 piece 2: public events page (src/backend/eventsPage.js); style checked below
   ['/_functions/demo', [], NOAPP], // Dec 1 list B112: always-on public demo (src/backend/demoPage.js); text checked by demoText below
   ['/privacy', [], NOAPP],
   ['/terms', [], NOAPP],
@@ -297,6 +298,15 @@ for (const [path, markers, noApp] of PAGES) {
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       await measure(page, path, width, path);
       if (width < 500 && !LONG_ALLOWED.includes(path)) await a11yCheck(page, path, width);
+      if (path === '/_functions/events') {
+        // B127 piece 2: the page's style is its own file (/_functions/eventsCss); no style rules = plain text.
+        try {
+          const st = await page.evaluate(() => ({ rules: [...document.styleSheets].reduce((n, s) => { try { return n + s.cssRules.length; } catch { return n; } }, 0), h1: (document.querySelector('h1') || {}).textContent || '', n: document.querySelectorAll('li.ev').length, robots: (document.querySelector('meta[name=robots]') || {}).content || '' }));
+          console.log(`note ${path} ${width} events listed ${st.n} · robots ${st.robots} · style rules ${st.rules}`);
+          if (!/Golf events you can join/.test(st.h1)) { status = 'FAIL'; note += (note ? '; ' : '') + 'events page heading missing'; }
+          else if (!st.rules) { status = 'FAIL'; note += (note ? '; ' : '') + 'events page has no style (blocked or missing /_functions/eventsCss)'; }
+        } catch (e) {}
+      }
       if (path === '/_functions/demo') {
         // B112 demo: GitHub's browser measured it taller than a local browser (1416 px vs about 1100 at 390). List what
         // takes the room (each part of the page and its height) and the fonts in use, so the next change aims at the right part.

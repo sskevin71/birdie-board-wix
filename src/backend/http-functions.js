@@ -301,6 +301,19 @@ export function get_demo(request) {
   return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' },
     body: demoHtml({ view: q.view === 'tv' ? 'tv' : '', mode: q.mode, fp: q.fp, ext: 1, keep: demoKeep(q) }) });
 }
+// B127 piece 2 (Dec 1 list): public events page, drawn on the server so search engines can read it. Same list as
+// Find golf events (backend/publicEventsData.js): curated rows + events their organizers made public; summary only.
+import { eventsHtml, eventsCss } from 'backend/eventsPage';
+import { loadPublicEvents } from 'backend/publicEventsData';
+export async function get_events(request) {
+  const q = (request && request.query) || {};
+  let events = [];
+  try { events = (await loadPublicEvents()).events || []; } catch (e) { events = []; }
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsHtml({ events, keep: demoKeep(q) }) });
+}
+export function get_eventsCss() {
+  return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsCss() });
+}
 // LT-001 (Kevin, Dec 6 2026): Le Triomphe's arch mark as a picture (the client brand's default logo until the club sends a file).
 export function get_ltLogo() {
   return ok({ headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, body: LT_MARK_SVG });

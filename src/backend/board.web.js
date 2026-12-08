@@ -1,5 +1,6 @@
 import { fetch as __skFetch } from 'wix-fetch';
-import { canList, isListable, publicSummary, mergeListed } from 'backend/publicListing'; // B127 opt-in public event listing
+import { canList } from 'backend/publicListing'; // B127 opt-in public event listing
+import { loadPublicEvents } from 'backend/publicEventsData'; // B127 piece 2
 import { getSecret as __skSecret } from 'wix-secrets-backend';
 import { alertKevin as _alertKevin } from 'backend/messageCenter';
 // Birdie Board Solutions — MGA board admin web methods. Every call checks the signed-in member is a board admin.
@@ -2048,45 +2049,7 @@ function _bbsPrintFroms(entries) {
 }
 
 /** Public events calendar (My Event Center "Find events"): open to anyone, upcoming only. Private lead notes never leave the server. */
-export const publicEvents = webMethod(Permissions.Anyone, async () => {
-    const today = new Date().toISOString().slice(0, 10);
-    const rows = await ALL(wixData.query('PublicEvents').ne('status', 'hidden'));
-    const list = rows.filter(r => String(r.endDate || r.startDate || '') >= today).map(r => ({
-        id: r._id,
-        title: r.title,
-        startDate: r.startDate,
-        endDate: r.endDate || null,
-        startTime: r.startTime || '',
-        type: r.eventType || '',
-        format: r.format || '',
-        organizer: r.organizer || '',
-        venue: r.venue || '',
-        city: r.city || '',
-        state: r.state || '',
-        area: r.area || '',
-        lat: r.lat == null ? null : Number(r.lat),
-        lng: r.lng == null ? null : Number(r.lng),
-        url: r.url || '',
-        price: r.price || '',
-        description: r.description || '',
-        featured: !!r.featured,
-        bbsHosted: !!r.bbsHosted,
-    })).sort((a, b) => (b.featured - a.featured) || String(a.startDate).localeCompare(String(b.startDate)));
-    let listed = []; // B127: events a group admin made public (summary only; see backend/publicListing.js)
-    try {
-        const evs = await ALL(wixData.query('Events').eq('publicListing', true));
-        const orgs = new Map();
-        for (const ev of evs) {
-            const oid = String(ev.organizationId || '');
-            if (!isListable(ev, oid, today)) continue;
-            if (!orgs.has(oid)) orgs.set(oid, await orgOf(oid));
-            listed.push(publicSummary(ev, orgs.get(oid)));
-        }
-    } catch (e) { listed = []; }
-    const all = mergeListed(list, listed);
-    const areas = [...new Set(all.map(e => e.area).filter(Boolean))].sort();
-    return { events: all, areas };
-});
+export const publicEvents = webMethod(Permissions.Anyone, async () => loadPublicEvents()); // B127 piece 2: shared with /_functions/events
 
 // ================= Group pages (Ryder Cup, Willett 2-Man, trips) — additive, does not touch MGA paths =================
 const _BBS_OWNERS = ['sskevin71@gmail.com', 'sskevin71@yahoo.com'];
