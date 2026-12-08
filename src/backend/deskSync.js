@@ -4,6 +4,8 @@
 // on the site; no contact details ever (the packet has none; any contact-looking field is dropped here too).
 
 const CONTACT = /(^|_)(email|phone|contact|address|mobile|cell)/i;
+// Hard rule: no Birdie Board Solutions prices or fees on the site. A desk line about our fee is left out.
+const BBS_FEE = /birdie board solutions[^.;]*\b(fee|price|cost)/i;
 const isEmpty = (v) => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
 const num = (v) => { const n = Number(v); return v === '' || v == null || !Number.isFinite(n) || n <= 0 ? null : n; };
 function clean(o) { const out = {}; for (const k of Object.keys(o || {})) if (!CONTACT.test(k)) out[k] = o[k]; return out; }
@@ -20,7 +22,7 @@ export function deskTiers(desk, liveSponsors) {
   return (desk || []).filter(t => t && String(t.name || '').trim()).map(t => {
     const name = String(t.name).trim();
     const keep = used.find(u => name.toLowerCase() === u.toLowerCase() || name.toLowerCase().startsWith(u.toLowerCase() + ' '));
-    return { level: (keep || name).slice(0, 80), price: num(t.price), slots: num(t.qty), perks: String(t.includes || '').split(/\n+/).map(x => x.trim()).filter(Boolean).join('; ').slice(0, 400) };
+    return { level: (keep || name).slice(0, 80), price: num(t.price), slots: num(t.qty), perks: String(t.includes || '').split(/\n+/).map(x => x.trim()).filter(x => x && !BBS_FEE.test(x)).join('; ').slice(0, 400) };
   });
 }
 

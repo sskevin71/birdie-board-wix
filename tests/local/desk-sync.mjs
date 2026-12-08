@@ -13,6 +13,7 @@ const live = () => ({ _id: '2027-hfd-golf-classic', description: '', format: '4-
 const r = mergeHfd(live(), packet), c = r.gameSettings.charity;
 ok(c.tiers.length === 17 && c.tiers[0].level === 'Title' && c.tiers[1].level === 'Gold Sponsor' && c.tiers[1].price === 7500 && c.tiers[1].slots === 1 && /8 players/.test(c.tiers[1].perks), 'starter levels (no prices) replaced by the desk\'s 17; Title keeps the live name its sponsor uses');
 ok(c.tiers.every(t => t.price === null || t.price > 0) && c.tiers.find(t => /Hospitality/.test(t.level)).price === null, 'blank desk prices stay blank (never 0)');
+ok(!/Birdie Board Solutions/i.test(JSON.stringify(c.tiers)) && /live leaderboard/.test(c.tiers.find(t => /Scoring/.test(t.level)).perks), 'a desk line about the Birdie Board Solutions fee is left out (hard rule)');
 ok(c.tierNote === '2026 prices · 2027 prices to confirm', 'price note kept with the levels');
 ok(c.pastSponsors.length === 14 && c.pastSponsors.every(s => Object.keys(s).join() === 'company,tier'), '14 past sponsors, names and tier only');
 ok(c.extras.length === 5 && c.extras.every(x => x.price === null), '5 extras, no prices');
