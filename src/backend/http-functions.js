@@ -303,13 +303,14 @@ export function get_demo(request) {
 }
 // B127 piece 2 (Dec 1 list): public events page, drawn on the server so search engines can read it. Same list as
 // Find golf events (backend/publicEventsData.js): curated rows + events their organizers made public; summary only.
+// B125 piece 3: ?lang=es Spanish, ?lang=fr French (the page's own words and dates; organizers' text as typed).
 import { eventsHtml, eventsCss } from 'backend/eventsPage';
 import { loadPublicEvents } from 'backend/publicEventsData';
 export async function get_events(request) {
   const q = (request && request.query) || {};
   let events = [];
   try { events = (await loadPublicEvents()).events || []; } catch (e) { events = []; }
-  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsHtml({ events, keep: demoKeep(q) }) });
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsHtml({ events, keep: demoKeep(q).split('&amp;').filter(x => x && !/^lang=/.test(x)).join('&amp;'), lang: q.lang === 'es' || q.lang === 'fr' ? q.lang : '' }) });
 }
 export function get_eventsCss() {
   return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsCss() });

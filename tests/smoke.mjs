@@ -45,6 +45,7 @@ const PAGES = [
   ['/_functions/learn/lingo', [], NOAPP], // B126: golf lingo dictionary (one of the four basics pages)
   ['/_functions/learn/course?lang=es', [], NOAPP], // B125 piece 1: the basics pages in Spanish
   ['/_functions/learn/clubs?lang=fr', [], NOAPP], // B125 piece 2: and in French
+  ['/_functions/events?lang=es', [], NOAPP], // B125 piece 3: public events page in Spanish
   ['/_functions/demo', [], NOAPP], // Dec 1 list B112: always-on public demo (src/backend/demoPage.js); text checked by demoText below
   ['/privacy', [], NOAPP],
   ['/terms', [], NOAPP],
@@ -302,12 +303,12 @@ for (const [path, markers, noApp] of PAGES) {
       if (wide && width < 500) { status = 'FAIL'; note += (note ? '; ' : '') + 'sideways scroll at phone width'; }
       await measure(page, path, width, path);
       if (width < 500 && !LONG_ALLOWED.includes(path)) await a11yCheck(page, path, width);
-      if (path === '/_functions/events') {
+      if (path.startsWith('/_functions/events')) {
         // B127 piece 2: the page's style is its own file (/_functions/eventsCss); no style rules = plain text.
         try {
           const st = await page.evaluate(() => ({ rules: [...document.styleSheets].reduce((n, s) => { try { return n + s.cssRules.length; } catch { return n; } }, 0), h1: (document.querySelector('h1') || {}).textContent || '', n: document.querySelectorAll('li.ev').length, robots: (document.querySelector('meta[name=robots]') || {}).content || '' }));
           console.log(`note ${path} ${width} events listed ${st.n} · robots ${st.robots} · style rules ${st.rules}`);
-          if (!/Golf events you can join/.test(st.h1)) { status = 'FAIL'; note += (note ? '; ' : '') + 'events page heading missing'; }
+          if (!/Golf events you can join|Eventos de golf en los que puede jugar|Tournois de golf ouverts aux joueurs/.test(st.h1)) { status = 'FAIL'; note += (note ? '; ' : '') + 'events page heading missing'; }
           else if (!st.rules) { status = 'FAIL'; note += (note ? '; ' : '') + 'events page has no style (blocked or missing /_functions/eventsCss)'; }
         } catch (e) {}
       }
