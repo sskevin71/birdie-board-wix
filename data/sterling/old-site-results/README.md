@@ -10,4 +10,8 @@ Copied Dec 8 2026 from sterlingmga.org (Results page, `&year=YYYY`), from Kevin'
 
 Rebuild with `python3 scripts/old-site-results/build.py <unzipped capture folder>`.
 
-On the new site, each old event is an Events row with `_id` = the `id` here, `countsForPOY: false` and `oldSite: true`, and its sheet is attached as the results sheet (`resultsPdf`). No Results rows are written, so the official money list, Player of the Year and handicaps are unchanged. Events already on the site (matched by date) are not duplicated. Of those, only the ones with no results get the sheet: 2025 MGA Masters, 2025 Senior Club Championship and 2026 Turkey Trot.
+On the new site (loaded Dec 8 2026 with the Wix connector), only events with results were loaded: the 151 `page` and `pdf` events. Each sheet was imported into Wix Media from this repo, then:
+- 135 events that were not on the site became Events rows. Each has `_id` = the `id` here, `oldSite: true`, `countsForPOY: false`, `participationPoints: 0`, `status: complete`, and the sheet as `resultsPdf` (the same field as the board's results sheet). No Results rows were written, so the official money list, Player of the Year and handicaps are unchanged.
+- 2 events already on the site with no results got the sheet as `resultsPdf`: 2025 MGA Masters (`2025-masters`) and 2026 Turkey Trot (`2026-turkey-trot`).
+- 14 events already on the site with full results (2025 Heat, Club Championship, Fall Classic, Turkey Trot/Gobbler; 2026 Pinehurst through Fall Classic) were left alone.
+The `none` and `not-available` events were not loaded.
