@@ -1,0 +1,42 @@
+<script id="bbs-lang-rk">
+// B125 piece 4g (run 1236 Dec 8 2026): Bill Henry's Weekend Rack (rackApp) player words: This weekend, Who's in,
+// Scores, Results & money, and the tab names. Mr. Bill's screens (Groups tools, Golfers & numbers, Setup) stay
+// English. Names, numbers, handicaps and money as entered. The button sits in the top bar before the ✕ (.rk-x).
+(function () {
+  function x() { return document.querySelector('.rk-top > button.rk-x'); }
+  window.BBS_LANG_ON = function () { return !!x(); };
+  window.BBS_LANG_SPOT = function () { var b = x(); return b ? { parent: b.parentNode, before: b } : null; };
+  window.BBS_LANG = {
+    es: {
+      exact: { 'This weekend': 'Este fin de semana', "Who's in": 'Quién juega', 'Groups': 'Grupos', 'Scores': 'Tarjetas', 'Results & money': 'Resultados y premios',
+        'Golfers & numbers': 'Golfistas y números', 'Close': 'Cerrar', 'Which day': 'Qué día', 'Other day': 'Otro día', 'in': 'juegan',
+        'How the game works': 'Cómo funciona el juego', 'out': 'no juegan', 'no answer': 'sin respuesta', 'Group text (copy only)': 'Texto para el grupo (solo copiar)',
+        'Golfers': 'Golfistas', 'In': 'Juega', 'Out': 'No juega', 'Find a golfer': 'Buscar un golfista', 'Tee time': 'Hora de salida', 'Group': 'Grupo',
+        'Gross score on every hole. Tap a player to enter or fix his card.': 'Resultado gross en cada hoyo. Toque un jugador para anotar o corregir su tarjeta.',
+        'Enter card': 'Anotar tarjeta', 'Team games': 'Juegos por equipos', 'Front 9': 'Primeros 9', 'Back 9': 'Segundos 9', 'Overall low gross': 'Gross más bajo total',
+        'Par 3s': 'Pares 3', 'Skins (gross)': 'Skins (gross)', 'Who collects': 'Quién cobra', 'Who paid the $20': 'Quién pagó los $20',
+        '* counts a drawn player\'s score. A dash means a card is still missing. ✓ = winner (ties split).': '* cuenta el resultado de un jugador sorteado. Un guion indica que falta una tarjeta. ✓ = ganador (los empates se reparten).' },
+      re: [["Who's in — (.+)", 'Quién juega — $1'], ['Groups — (.+)', 'Grupos — $1'], ['Scores — (.+)', 'Tarjetas — $1'], ['Results & money — (.+)', 'Resultados y premios — $1'],
+        ['(\\d+) in', '$1 juegan'], ['(\\d+) out', '$1 no juegan'], ['(\\d+) no answer', '$1 sin respuesta'], ['(\\d+) groups', '$1 grupos'], ['tee times (.+) to (.+)', 'salidas de $1 a $2'],
+        ['(\\d+) thru (\\d+)', '$1 hasta el $2'], ['Show all (\\d+)', 'Ver los $1'], ['Group (\\d+)', 'Grupo $1'], ['(\\d+) players', '$1 jugadores'], ['numbers (\\d+)', 'números $1'],
+        ['(\\d+) golfers', '$1 golfistas'], ['team games (\\$[\\d,.]+) \\((\\$[\\d,.]+) a game\\)', 'juegos por equipos $1 ($2 por juego)'], ['skins (\\$[\\d,.]+)', 'skins $1'],
+        ['(\\$\\d+) buy-in: (\\$\\d+) to the team games \\(Front 9, Back 9, Overall low gross 1 ball, Par 3s\\) and (\\$\\d+) to gross skins\\.', 'Entrada de $1: $2 para los juegos por equipos (primeros 9, segundos 9, gross más bajo total 1 bola, pares 3) y $3 para los skins gross.']]
+    },
+    fr: {
+      exact: { 'This weekend': 'Ce week-end', "Who's in": 'Qui joue', 'Groups': 'Groupes', 'Scores': 'Cartes', 'Results & money': 'Résultats et gains',
+        'Golfers & numbers': 'Golfeurs et numéros', 'Close': 'Fermer', 'Which day': 'Quel jour', 'Other day': 'Autre jour', 'in': 'inscrits',
+        'How the game works': 'Comment se joue la partie', 'out': 'absents', 'no answer': 'sans réponse', 'Group text (copy only)': 'Message de groupe (à copier)',
+        'Golfers': 'Golfeurs', 'In': 'Présent', 'Out': 'Absent', 'Find a golfer': 'Chercher un golfeur', 'Tee time': 'Heure de départ', 'Group': 'Groupe',
+        'Gross score on every hole. Tap a player to enter or fix his card.': 'Score brut à chaque trou. Touchez un joueur pour saisir ou corriger sa carte.',
+        'Enter card': 'Saisir la carte', 'Team games': 'Jeux par équipe', 'Front 9': 'Aller', 'Back 9': 'Retour', 'Overall low gross': 'Meilleur brut total',
+        'Par 3s': 'Par 3', 'Skins (gross)': 'Skins (brut)', 'Who collects': 'Qui encaisse', 'Who paid the $20': 'Qui a payé les 20 $',
+        '* counts a drawn player\'s score. A dash means a card is still missing. ✓ = winner (ties split).': '* compte le score d’un joueur tiré au sort. Un tiret signale une carte manquante. ✓ = gagnant (égalités partagées).' },
+      re: [["Who's in — (.+)", 'Qui joue — $1'], ['Groups — (.+)', 'Groupes — $1'], ['Scores — (.+)', 'Cartes — $1'], ['Results & money — (.+)', 'Résultats et gains — $1'],
+        ['(\\d+) in', '$1 inscrits'], ['(\\d+) out', '$1 absents'], ['(\\d+) no answer', '$1 sans réponse'], ['(\\d+) groups', '$1 groupes'], ['tee times (.+) to (.+)', 'départs de $1 à $2'],
+        ['(\\d+) thru (\\d+)', '$1 après $2 trous'], ['Show all (\\d+)', 'Tout voir ($1)'], ['Group (\\d+)', 'Groupe $1'], ['(\\d+) players', '$1 joueurs'], ['numbers (\\d+)', 'numéros $1'],
+        ['(\\d+) golfers', '$1 golfeurs'], ['team games (\\$[\\d,.]+) \\((\\$[\\d,.]+) a game\\)', 'jeux par équipe $1 ($2 par jeu)'], ['skins (\\$[\\d,.]+)', 'skins $1'],
+        ['(\\$\\d+) buy-in: (\\$\\d+) to the team games \\(Front 9, Back 9, Overall low gross 1 ball, Par 3s\\) and (\\$\\d+) to gross skins\\.', 'Mise de $1 : $2 pour les jeux par équipe (aller, retour, meilleur brut total 1 balle, par 3) et $3 pour les skins bruts.']]
+    }
+  };
+})();
+</script>

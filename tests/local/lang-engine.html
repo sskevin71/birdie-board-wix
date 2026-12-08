@@ -20,7 +20,7 @@
   var DAYS = { es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], fr: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'] };
   var MONS = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'] };
   var EN_D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], EN_M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var DATE = /^(?:(Sun|Mon|Tue|Wed|Thu|Fri|Sat),? )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:, (\d{4}))?$/;
+  var DATE = /^(?:(Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?),? )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:, (\d{4}))?$/;
   var EN_FD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], EN_FM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var FDAYS = { es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] };
   var FMONS = { es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] };
@@ -31,10 +31,10 @@
   function one(t, d) {
     if (Object.prototype.hasOwnProperty.call(d.exact || {}, t)) return d.exact[t];
     var re = d.re || [];
-    for (var i = 0; i < re.length; i++) { var r = res[re[i][0]] || (res[re[i][0]] = new RegExp('^' + re[i][0] + '$')), m = r.exec(t); if (m) return re[i][1].replace(/\$(\d)/g, function (_, k) { return m[+k] == null ? '' : m[+k]; }); }
+    for (var i = 0; i < re.length; i++) { var r = res[re[i][0]] || (res[re[i][0]] = new RegExp('^' + re[i][0] + '$')), m = r.exec(t); if (m) return re[i][1].replace(/\$(\d)/g, function (_, k) { var g = m[+k]; if (g == null) return ''; return (DATE.test(g) || FULL.test(g)) ? one(g, d) : g; }); }
     var dm = DATE.exec(t);
-    if (dm) return (dm[1] ? DAYS[L][EN_D.indexOf(dm[1])] + ' ' : '') + dm[3] + ' ' + MONS[L][EN_M.indexOf(dm[2])] + (dm[4] ? ' ' + dm[4] : '');
-    // B125 piece 4e: full names ('Thursday, July 22') and ranges ('Wed, Jul 21 – Mon, Jul 26'), each half a date
+    if (dm) return (dm[1] ? (dm[1].length > 3 ? FDAYS[L] : DAYS[L])[EN_D.indexOf(dm[1].slice(0, 3))] + ' ' : '') + dm[3] + ' ' + MONS[L][EN_M.indexOf(dm[2])] + (dm[4] ? ' ' + dm[4] : '');
+    // B125 piece 4e/4g: a date caught by a word pattern's group is turned too ('Who's in — Saturday, Dec 12'); full names ('Thursday, July 22') and ranges ('Wed, Jul 21 – Mon, Jul 26'), each half a date
     var fm = FULL.exec(t);
     if (fm) { var fd = fm[1] ? FDAYS[L][EN_FD.indexOf(fm[1])] : '', fn = FMONS[L][EN_FM.indexOf(fm[2])];
       return (fd ? fd + ' ' : '') + fm[3] + (L === 'es' ? ' de ' : ' ') + fn + (fm[4] ? (L === 'es' ? ' de ' : ' ') + fm[4] : ''); }
