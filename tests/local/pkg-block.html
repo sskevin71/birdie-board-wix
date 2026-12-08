@@ -31,7 +31,7 @@
     else pub = Array.isArray(d.charity.packages) ? d.charity.packages : [];
     setTimeout(draw, 30);
   });
-  function selTab() { var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function selTab() { var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? (window.bbsLang ? window.bbsLang.en(t) : (t.textContent || '')).replace(/\s+/g, ' ').trim() : ''; }
   function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
   function orgCard(main) {
     var inp = main.querySelectorAll('#lv-list input[data-l]'); // the level names as the form shows them now (after Save levels)
@@ -50,7 +50,7 @@
   function pubCard(main) {
     if (!pub.length) return;
     var cards = [].filter.call(main.children, function (x) { return x.classList.contains('ch-card'); });
-    var after = cards.filter(function (x) { var h = x.querySelector(':scope>h3'); return h && /Our sponsors/.test(h.textContent || ''); })[0] || cards[cards.length - 1];
+    var after = cards.filter(function (x) { var h = x.querySelector(':scope>h3'); return h && /Our sponsors/.test(window.bbsLang ? window.bbsLang.en(h) : (h.textContent || '')); })[0] || cards[cards.length - 1];
     var c = document.getElementById('pkg-pub');
     if (c && c.parentNode === main && c.previousElementSibling === after) return;
     if (c) c.remove();

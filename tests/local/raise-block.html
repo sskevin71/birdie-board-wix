@@ -29,7 +29,7 @@
     else raised = typeof d.charity.raised === 'number' ? d.charity.raised : null;
     setTimeout(draw, 30);
   });
-  function selTab() { var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function selTab() { var t = document.querySelector('[role=tab][aria-selected=true]'); return t ? (window.bbsLang ? window.bbsLang.en(t) : (t.textContent || '')).replace(/\s+/g, ' ').trim() : ''; }
   function orgCard(main) {
     var c = document.getElementById('rs-card');
     if (c && c.parentNode === main && c === main.lastElementChild) return;

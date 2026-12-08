@@ -1,0 +1,28 @@
+<script id="bbs-lang-ch">
+// B125 piece 4: the charity event page's visitor words (organizer screens stay English). Visitors only: the answer
+// to charityGet says admin false. The button sits in the page's top bar, before the ✕.
+(function () {
+  var visitor = false;
+  addEventListener('message', function (e) { var m = e.data || {}, d = m.data; if (m.type === 'result' && m.ok && d && d.event && d.charity && typeof d.admin === 'boolean') { visitor = !d.admin; if (window.bbsLang) window.bbsLang.refresh(); } });
+  window.BBS_LANG_ON = function () { return visitor; };
+  window.BBS_LANG_SPOT = function () { var t = document.querySelector('.ch-top'); return t ? { parent: t, before: t.querySelector('.ch-x') } : null; };
+  window.BBS_LANG = {
+    es: {
+      exact: { 'Event home': 'Inicio del evento', 'Sponsors': 'Patrocinadores', 'Goal:': 'Meta:', 'Our sponsors': 'Nuestros patrocinadores', 'Sponsor packages': 'Paquetes de patrocinio',
+        'Sold out': 'Agotado', 'Show fewer': 'Ver menos', 'Close': 'Cerrar', 'Raised toward the goal': 'Recaudado para la meta', 'No sponsors yet': 'Aún no hay patrocinadores',
+        'No sponsors on this event yet': 'Este evento aún no tiene patrocinadores', 'No teams yet': 'Aún no hay equipos', 'No teams signed up yet': 'Aún no hay equipos inscritos', 'In kind': 'En especie',
+        'Scramble': 'Scramble', 'Shotgun start': 'Salida simultánea (shotgun)', 'Tee times': 'Horarios de salida' },
+      re: [['Show all (\\d+)', 'Ver los $1'], ['1 left', 'Queda 1'], ['(\\d+) left', 'Quedan $1'], ['raised of the (\\$[\\d,]+) goal', 'recaudados de la meta de $1'], ['Goal: (\\$[\\d,]+)', 'Meta: $1'],
+        ['Benefits (.+)', 'A beneficio de $1'], ['(\\d)-man scramble', 'Scramble de $1 jugadores'], ['(\\d)-person scramble', 'Scramble de $1 jugadores']]
+    },
+    fr: {
+      exact: { 'Event home': 'Accueil', 'Sponsors': 'Sponsors', 'Goal:': 'Objectif :', 'Our sponsors': 'Nos sponsors', 'Sponsor packages': 'Offres de sponsoring',
+        'Sold out': 'Complet', 'Show fewer': 'Voir moins', 'Close': 'Fermer', 'Raised toward the goal': 'Collecté pour l’objectif', 'No sponsors yet': 'Pas encore de sponsors',
+        'No sponsors on this event yet': 'Pas encore de sponsors pour cet événement', 'No teams yet': 'Pas encore d’équipes', 'No teams signed up yet': 'Aucune équipe inscrite pour l’instant', 'In kind': 'En nature',
+        'Scramble': 'Scramble', 'Shotgun start': 'Départ simultané (shotgun)', 'Tee times': 'Heures de départ' },
+      re: [['Show all (\\d+)', 'Tout voir ($1)'], ['(\\d+) left', 'Encore $1'], ['raised of the (\\$[\\d,]+) goal', 'collectés sur un objectif de $1'], ['Goal: (\\$[\\d,]+)', 'Objectif : $1'],
+        ['Benefits (.+)', 'Au profit de $1'], ['(\\d)-man scramble', 'Scramble à $1 joueurs'], ['(\\d)-person scramble', 'Scramble à $1 joueurs']]
+    }
+  };
+})();
+</script>

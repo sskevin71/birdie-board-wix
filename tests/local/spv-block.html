@@ -39,7 +39,7 @@ html[data-spv="pub"] [role=tab][data-spv-tab]{display:none!important}
   }
   function tabs() {
     var t = document.querySelectorAll('[role=tab]');
-    for (var i = 0; i < t.length; i++) if (/^\s*\S*\s*Sponsors\s*$/.test(t[i].textContent || '') && t[i].getAttribute('aria-selected') !== 'true') t[i].setAttribute('data-spv-tab', '1');
+    for (var i = 0; i < t.length; i++) if (/^\s*\S*\s*Sponsors\s*$/.test(window.bbsLang ? window.bbsLang.en(t[i]) : (t[i].textContent || '')) && t[i].getAttribute('aria-selected') !== 'true') t[i].setAttribute('data-spv-tab', '1');
   }
   function send() {
     if (sent || !ev || !n) return;
