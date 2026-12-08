@@ -122,5 +122,10 @@ MOCK.groupImportPreview = function (org, ev, text, mode) {
     columns: [{ index: 0, header: 'Player', field: 'name', how: 'found' }, { index: 1, header: 'E-mail', field: 'email', how: 'found' }, { index: 2, header: 'Notes', field: null, how: 'unused' }, { index: 3, header: 'Hdcp', field: 'hcp', how: 'guessed' }, { index: 4, header: 'Team', field: 'team', how: 'found' }],
     near: [{ line: 3, name: 'Jon Sample', like: 'John Sample', likeId: null, where: 'file' }],
     counts: { now: 10, bad: bad.length, near: 1, add: add.length, same: 1, change: 1, off: off.length, repeat: 0, after: mode === 'replace' ? add.length + 2 : 10 + add.length },
+    apply: { counts: { members: 2, guests: add.length - 2, update: 1, cancel: off.length, memberChanges: 0, memberOff: mode === 'replace' ? 1 : 0, noHcp: 1, repeat: 0 }, tooMany: false, memberChanges: [], memberOff: [], noHcp: [{ line: 4, name: add[2] ? add[2].name : '' }], members: [] },
     add: add, same: [{ line: 9, name: 'Sample Guest 2' }], change: [{ id: 'g3', name: 'Sample Guest 3', line: 10, diffs: [{ field: 'handicap', from: 13, to: 11 }] }], off: off, repeat: [] };
+};
+MOCK.groupImportApply = function (org, ev, text, mode, expect, va) {
+  window.__rapply = [org, ev, String(text).length, mode, expect, va];
+  return { ok: true, added: 144, members: 2, guests: 142, updated: 1, removed: mode === 'replace' ? 1 : 0, memberChanges: [], memberOff: mode === 'replace' ? [{ name: 'Sample Member 9' }] : [], noHcp: [{ name: 'Sample Golfer 3' }] };
 };

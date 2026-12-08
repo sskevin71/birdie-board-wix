@@ -16,7 +16,7 @@ import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
 import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/tournamentSheet';
 import { parseFieldText, matchRows } from 'backend/fieldImport';
-import { eventPeople as _riPeople, importPreview as _riPreview } from 'backend/rosterImport';
+import { eventPeople as _riPeople, importPreview as _riPreview, importActions as _riActions, parseRoster as _riParse, APPLY_MAX as _riMax } from 'backend/rosterImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
 import { shownYears } from 'backend/budgetView';
 import { BIZ_KIND, BIZ_SECTIONS, bizArea, bizSection, cleanBizDoc, finalMinutesText } from 'backend/bizDocs';
@@ -3406,14 +3406,61 @@ export const groupSetGuestContact = webMethod(Permissions.SiteMember, async (org
 // A group admin chooses or pastes a list (an .xlsx is turned into text in the browser first); this answers what the file holds
 // (columns found / guessed / missing, bad rows with why, Did you mean) and what an add or a replace WOULD do against the people
 // already on the event. Same guard as the Guests card: the group's admins, not charity events, not Sterling MGA (Board → Field).
+async function _riLoad(c) {
+  const entries = await ALL(wixData.query('Entries').eq('eventId', c.ev._id)).catch(() => []);
+  const evIds = (await _gEventsFor(c.org)).map(e => e._id);
+  const groupEnts = evIds.length ? await ALL(wixData.query('Entries').hasSome('eventId', evIds)).catch(() => []) : [];
+  const ids = [...new Set(entries.concat(groupEnts).filter(e => e.status !== 'cancelled' && e.memberId).map(e => String(e.memberId)))];
+  let members = [];
+  for (let i = 0; i < ids.length; i += 100) members = members.concat(await ALL(wixData.query('Members').hasSome('_id', ids.slice(i, i + 100))).catch(() => []));
+  const groupMembers = members.filter(m => m.lastName).map(m => ({ _id: String(m._id), firstName: String(m.firstName || ''), lastName: String(m.lastName || ''), email: String(m.email || '') }));
+  return { entries, people: _riPeople(entries, members), groupMembers };
+}
 export const groupImportPreview = webMethod(Permissions.SiteMember, async (orgId, eventId, text, mode) => {
   const c = await _ggCtx(orgId, eventId);
   _ggGuard(c);
-  const entries = await ALL(wixData.query('Entries').eq('eventId', c.ev._id)).catch(() => []);
-  const ids = [...new Set(entries.filter(e => e.status !== 'cancelled' && e.memberId).map(e => String(e.memberId)))];
-  let members = [];
-  for (let i = 0; i < ids.length; i += 100) members = members.concat(await ALL(wixData.query('Members').hasSome('_id', ids.slice(i, i + 100))).catch(() => []));
-  return _riPreview(text, _riPeople(entries, members), mode);
+  const L = await _riLoad(c);
+  return _riPreview(text, L.people, mode, L.groupMembers);
+});
+/** B120 piece 3 (Dec 8 2026): applies a list the admin has just checked. expect = the counts the preview showed; if the event or
+ * the list changed since, nothing is written and the admin is asked to check again. Writes: new Entries rows (a member of the
+ * group as his own entry, everyone else as a guest entry), new email / phone / handicap on GUEST rows only, and on Replace the
+ * guests who are not on the list are taken off (status cancelled, as the Guests card's Remove). Members' own rows are never changed. */
+export const groupImportApply = webMethod(Permissions.SiteMember, async (orgId, eventId, text, mode, expect, viewingAs) => {
+  const c = await _ggCtx(orgId, eventId);
+  _ggGuard(c);
+  const L = await _riLoad(c);
+  const pv = _riPreview(text, L.people, mode, L.groupMembers);
+  if (!pv.ok) throw new Error(pv.why || 'That list could not be read.');
+  const want = expect && typeof expect === 'object' ? expect : {};
+  const same = ['now', 'add', 'change', 'off'].every(k => Number(want[k]) === Number(pv.counts[k]));
+  if (!same) throw new Error('The players on this event changed since you checked the list. Check the list again, then apply it.');
+  const act = _riActions(_riParse(text).rows, L.people, pv.mode, L.groupMembers);
+  if (act.tooMany) throw new Error('That is more people than can be added at once (' + _riMax + ').');
+  const byId = new Map(L.entries.map(e => [String(e._id), e]));
+  const now = new Date(), who = 'list import';
+  const rows = act.insert.map(i => {
+    const base = { organizationId: c.ev.organizationId || c.org._id, eventId: c.ev._id, teamId: null, signedUpAt: now, status: 'entered', feeOwed: c.ev.entryFee || 0, feeCharged: false, addedByGroupAdmin: true, importedBy: who, importTeam: String(i.team || '').slice(0, 40) };
+    if (i.kind === 'member') return Object.assign(base, { memberId: i.memberId, playerName: i.name, isGuest: false });
+    return _ggSet(Object.assign(base, { memberId: null, playerName: null, guestName: _ggName(i.name), isGuest: true, guestEmail: i.email ? _ggEmail(i.email) : '', guestPhone: i.phone || '' }), i.hcp);
+  });
+  for (let k = 0; k < rows.length; k += 50) await wixData.bulkInsert('Entries', rows.slice(k, k + 50), SA);
+  let upd = 0, off = 0;
+  for (const u of act.update) {
+    const e = byId.get(String(u.id)); if (!e || !e.isGuest || e.memberId) continue;
+    if (u.set.email !== undefined) e.guestEmail = _ggEmail(u.set.email);
+    if (u.set.phone !== undefined) e.guestPhone = u.set.phone;
+    if (u.set.hcp !== undefined) _ggSet(e, u.set.hcp);
+    await wixData.update('Entries', e, SA); upd++;
+  }
+  const dropped = [];
+  for (const x of act.cancel) {
+    const e = byId.get(String(x.id)); if (!e || !e.isGuest || e.memberId) continue;
+    e.status = 'cancelled'; await wixData.update('Entries', e, SA); off++; dropped.push(String(e.guestName || e.playerName || ''));
+  }
+  for (const n of dropped) { try { await _mgDropName(c.ev._id, n); } catch (err) { /* the guest is off the event; Make groups can be redone */ } }
+  await auditIfOwner('Imported a player list', c.org._id, (c.ev.title || c.ev._id) + ' · ' + act.counts.members + ' members, ' + act.counts.guests + ' guests added, ' + upd + ' updated, ' + off + ' taken off', viewingAs);
+  return { ok: true, added: rows.length, members: act.counts.members, guests: act.counts.guests, updated: upd, removed: off, memberChanges: act.memberChanges, memberOff: act.memberOff, noHcp: act.noHcp };
 });
 
 

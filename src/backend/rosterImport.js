@@ -244,7 +244,7 @@ export const PREVIEW_MAX_ROWS = 600;
  * Nothing is added, changed or removed: the answer only says what an add or a replace WOULD do.
  * @returns {{ok:boolean, why?:string, mode, columns, missing, header, rows:number, bad, near, counts, add, change, same, off, repeat}}
  */
-export function importPreview(text, people = [], mode = 'add') {
+export function importPreview(text, people = [], mode = 'add', groupMembers = null) {
   const md = mode === 'replace' ? 'replace' : 'add';
   const t = String(text == null ? '' : text);
   if (!t.trim()) return { ok: false, why: 'The list is empty. Choose a file or paste the names.' };
@@ -259,5 +259,61 @@ export function importPreview(text, people = [], mode = 'add') {
     ok: true, mode: md, columns: p.columns, missing: p.missing, header: p.header, rows: p.rows.length, bad: p.bad, near,
     counts: Object.assign({ now: people.length, bad: p.bad.length, near: near.length }, plan.counts),
     add: plan.add.map(pr), change: plan.change, same: plan.same.map(s => ({ line: s.line, name: s.name })), off: plan.off, repeat: plan.repeat,
+    // B120 piece 3: what Apply would write (only when the caller passes the group's members).
+    apply: groupMembers ? (a => ({ counts: a.counts, tooMany: a.tooMany, memberChanges: a.memberChanges, memberOff: a.memberOff, noHcp: a.noHcp, members: a.insert.filter(i => i.kind === 'member').map(i => ({ line: i.line, name: i.name })) }))(importActions(p.rows, people, md, groupMembers)) : undefined,
   };
+}
+
+// ---------- B120 piece 3 (Dec 8 2026): what applying a checked list does. Pure: returns the rows to write; board.web.js writes them. ----------
+export const APPLY_MAX = 600;
+const phoneOut = d => (d && d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : '');
+const hcpOk = v => (Number.isInteger(v) && v >= 0 && v <= 36 ? v : null);
+
+/**
+ * The writes an import makes on one event. Members' own rows are never changed: for people on the event through a member,
+ * new details and 'coming off' are only listed (memberChanges, memberOff) for the admin to do by hand.
+ * New people who match a member of the group (someone with a member entry on any of the group's events; email first, then
+ * first + last name) join as that member's entry; everyone else joins as a guest entry. A guest's handicap is used only when it
+ * is a whole number 0 to 36 (the Guests card's rule); an index or anything else leaves the guest playing gross (listed in noHcp).
+ * @param groupMembers [{_id, firstName, lastName, email}]
+ * @returns {{insert:[{kind:'member'|'guest', line, name, memberId?, email?, phone?, hcp?, team}], update:[{id, name, set}], cancel:[{id, name}],
+ *   memberChanges:[{name, diffs}], memberOff:[{name}], noHcp:[{line, name}], counts}}
+ */
+export function importActions(rows, people = [], mode = 'add', groupMembers = []) {
+  const plan = importPlan(rows, people, mode === 'replace' ? 'replace' : 'add');
+  const byId = new Map(people.map(p => [p._id, p]));
+  const gmEmail = new Map(groupMembers.filter(m => m.email).map(m => [lc(m.email), m]));
+  const gmName = new Map(groupMembers.map(m => [norm(m.firstName) + '|' + norm(m.lastName), m]));
+  const onEvent = new Set(people.map(p => norm(p.firstName) + '|' + norm(p.lastName)));
+  const insert = [], update = [], cancel = [], memberChanges = [], memberOff = [], noHcp = [];
+  const usedMembers = new Set();
+  for (const r of plan.add) {
+    const nm = r.first ? r.first + ' ' + r.last : r.last;
+    const m = (r.email && gmEmail.get(r.email)) || gmName.get(full(r));
+    if (m && !usedMembers.has(m._id) && !onEvent.has(norm(m.firstName) + '|' + norm(m.lastName))) {
+      usedMembers.add(m._id);
+      insert.push({ kind: 'member', line: r.line, name: ((m.firstName || '') + ' ' + (m.lastName || '')).trim() || nm, memberId: m._id, team: r.team || r.partner || '' });
+      continue;
+    }
+    const h = hcpOk(r.hcp);
+    if (h === null && (r.hcp != null || r.index != null)) noHcp.push({ line: r.line, name: nm });
+    insert.push({ kind: 'guest', line: r.line, name: nm.slice(0, 60), email: r.email || '', phone: phoneOut(r.phone), hcp: h, team: r.team || r.partner || '' });
+  }
+  for (const c of plan.change) {
+    const p = byId.get(c.id);
+    if (!p || !p.guest) { memberChanges.push({ name: c.name, diffs: c.diffs }); continue; }
+    const set = {};
+    c.diffs.forEach(d => {
+      if (d.field === 'email') set.email = d.to;
+      else if (d.field === 'phone') set.phone = phoneOut(d.to);
+      else if (d.field === 'handicap' && hcpOk(d.to) !== null) set.hcp = d.to;
+    });
+    if (Object.keys(set).length) update.push({ id: c.id, name: c.name, set });
+  }
+  for (const o of plan.off) {
+    const p = byId.get(o.id);
+    if (p && p.guest) cancel.push({ id: o.id, name: o.name }); else memberOff.push({ name: o.name });
+  }
+  const counts = { members: insert.filter(i => i.kind === 'member').length, guests: insert.filter(i => i.kind === 'guest').length, update: update.length, cancel: cancel.length, memberChanges: memberChanges.length, memberOff: memberOff.length, noHcp: noHcp.length, repeat: plan.counts.repeat };
+  return { insert, update, cancel, memberChanges, memberOff, noHcp, counts, tooMany: insert.length > APPLY_MAX };
 }

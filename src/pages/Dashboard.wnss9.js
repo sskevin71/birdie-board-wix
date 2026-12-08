@@ -3,7 +3,7 @@
 // every owner call is checked on the server against Kevin's Wix member ID; this page only passes messages along.
 import { EVENT_CENTER_HTML } from 'public/eventCenterApp';
 import { consultantDesk } from 'backend/clients.web'; // SBS-004 step 3: consultant desk tile
-import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupCopyEvent,
+import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent,
   ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner,
   ownerClient, ownerBoardCheck, consultantViewAs, consultantAsMyGroups, consultantAsGroupPage, consultantAsTripRooms } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
 import { authentication } from 'wix-members-frontend';
@@ -27,7 +27,7 @@ function bbsGroupHome(view) {
 }
 const VA_KEY = 'bbsViewAs';
 // While viewing as an admin, saves still go through as Kevin; this is where each save takes the "viewing as" note for the owner log
-const VA_ARG = { groupSaveEvent: 3, groupAddEvent: 2, groupPickRoommate: 4, groupUnpairRoom: 3, groupSaveContests: 3, groupSavePairings: 3, groupAddGuest: 4, groupSetGuestHcp: 4, groupRemoveGuest: 3, groupSetGuestContact: 4, groupCopyEvent: 3 };
+const VA_ARG = { groupSaveEvent: 3, groupAddEvent: 2, groupPickRoommate: 4, groupUnpairRoom: 3, groupSaveContests: 3, groupSavePairings: 3, groupAddGuest: 4, groupSetGuestHcp: 4, groupRemoveGuest: 3, groupSetGuestContact: 4, groupImportApply: 5, groupCopyEvent: 3 };
 
 function viewAs() { try { const v = session.getItem(VA_KEY); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 
@@ -84,7 +84,7 @@ $w.onReady(function () {
       if (fn === 'tripRooms') return ownerAsTripRooms(va, ...args);
       if (VA_ARG[fn] !== undefined) { args = args.slice(0, VA_ARG[fn]); while (args.length < VA_ARG[fn]) args.push(undefined); args.push(va.name || va.email); }
     }
-    const F = { myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck }[fn];
+    const F = { myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck }[fn];
     return F ? F(...args) : Promise.reject(new Error('Unknown action'));
   };
   ui.onMessage((event) => {

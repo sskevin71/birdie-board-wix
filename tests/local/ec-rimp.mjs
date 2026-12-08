@@ -46,9 +46,22 @@ for (const w of [390, 1280]) {
   const b = await page.evaluate(() => window.__rimp);
   const wt = await page.$eval('#bbsRI details[data-ri="what"]', e => e.textContent);
   ok(b[3] === 'replace' && /Coming off: 1/.test(wt) && /Players after: 146/.test(wt) && !!(await page.$('#bbsRI details[data-ri="off"]')), w + ' Replace shows who comes off and the total after');
-  ok(/nothing has been added, changed or removed/.test(await page.$eval('#bbsRI .rifoot', e => e.textContent)), w + ' says it is a preview');
+  ok(/Checking a list changes nothing/.test(await page.$eval('#bbsRI .rifoot', e => e.textContent)), w + ' says checking changes nothing');
   const calls = await page.evaluate(() => window.__calls);
-  ok(!calls.some(f => /groupAddGuest|groupRemoveGuest|groupSet|groupSave/.test(f)), w + ' nothing saved: ' + calls.filter(f => /group/.test(f)).join(','));
+  ok(!calls.some(f => /groupAddGuest|groupRemoveGuest|groupSet|groupSave|groupImportApply/.test(f)), w + ' nothing saved by checking: ' + calls.filter(f => /group/.test(f)).join(','));
+  const ap = await page.$eval('#bbsRI details[data-ri="what"]', e => e.textContent);
+  ok(/Apply will:/.test(ap) && /Add 144 players: 2 already in this group, 142 as guests/.test(ap) && /Take 1 guest off/.test(ap) && /1 member not on the list: left on the event/.test(ap) && /play gross until you type/.test(ap), w + ' Apply says what it will write');
+  await page.click('#riApply'); await page.waitForTimeout(500);
+  ok(!(await page.evaluate(() => window.__rapply)) && !!(await page.$('#riYes')) && !!(await page.$('#riNo')), w + ' Apply asks Yes / Cancel first, nothing sent');
+  await page.click('#riNo'); await page.waitForTimeout(500);
+  ok(!(await page.$('#riYes')) && !!(await page.$('#riApply')), w + ' Cancel goes back');
+  await page.click('#riApply'); await page.waitForTimeout(500); await page.click('#riYes'); await page.waitForTimeout(1800);
+  const rap = await page.evaluate(() => window.__rapply);
+  ok(rap && rap[0] === 'game-one' && rap[3] === 'replace' && rap[4] && rap[4].now === 10 && rap[4].add === 144 && rap[4].off === 1 && rap[2] > 5000, w + ' Yes sends the list, the mode and the counts the admin saw ' + JSON.stringify(rap && rap[4]));
+  if (!(await page.$('#riDone'))) { const t2 = await page.$('#bbsTabs button[data-tb="people"]'); if (t2) { await t2.click(); await page.waitForTimeout(600); } if (await page.evaluate(() => { const r = document.getElementById('bbsRI'); return r && r.classList.contains('bbs-cx-shut'); })) { await page.click('#bbsRI > h3'); await page.waitForTimeout(300); } }
+  const dn = await page.$eval('#riDone', e => e.textContent).catch(() => '');
+  ok(/Done: 144 players added \(2 from the group, 142 as guests\), 1 guest updated, 1 guest taken off/.test(dn) && /Sample Member 9/.test(dn) && /Sample Golfer 3/.test(dn), w + ' says what was done after the group reloads: ' + dn.slice(0, 120));
+  ok(await page.evaluate(() => window.__calls.filter(f => f === 'groupPage').length) >= 2, w + ' the group reopens so the Guests card shows the new players');
   const small = await page.evaluate(() => [...document.querySelectorAll('#bbsRI button, #bbsRI summary')].filter(e => e.offsetParent).filter(e => e.offsetHeight < 44 || parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.textContent.trim().slice(0, 20)));
   ok(!small.length, w + ' taps 44 px, text 16 px ' + small.join('|'));
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w + ' no sideways scroll');

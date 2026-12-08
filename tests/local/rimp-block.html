@@ -22,15 +22,15 @@
 /* B120 piece 2 (Dec 8 2026, Kevin's Dec 1 list): roster import for any group event, as a PREVIEW. A group admin chooses a list
    (Excel .xlsx, CSV or text) or pastes it; backend groupImportPreview (read only) answers which columns it found, guessed or is
    missing, the bad rows and why (never dropped), 'Did you mean' names, and what Add to the field or Replace the field WOULD do,
-   with counts first. Nothing is added, changed or removed here: applying the list is the next piece. Shown only where the Guests
+   with counts first. Piece 3 (same day): 'Apply the list' → 'Yes, apply' → backend groupImportApply (members of the group join as their own entry, the rest as guests; guests' details updated; Replace takes off guests only; members' own rows never changed). Shown only where the Guests
    card is (the group's admins, not charity events, not Sterling MGA, which loads its field on the Board page). */
 (function(){
 if(window.__bbsRI)return;window.__bbsRI=1;
-var P={},seq=0,S={x:null,req:null,mode:'add',text:'',name:'',busy:false,err:'',r:null,open:{},dirty:true,all:{}};
+var P={},seq=0,keep='',S={x:null,req:null,mode:'add',text:'',name:'',busy:false,err:'',r:null,open:{},dirty:true,all:{},conf:false,done:''};
 var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var FL={name:'Name',last:'Last name',first:'First name',email:'Email',phone:'Phone',hcp:'Handicap',index:'Handicap index',team:'Team',partner:'Partner'};
 function call(fn){var args=[].slice.call(arguments,1),id='ri'+(++seq);return new Promise(function(res,rej){P[id]={res:res,rej:rej};try{window.send({type:'gcall',id:id,fn:fn,args:args})}catch(e){delete P[id];rej(e)}})}
-function hook(){var s=window.send;if(typeof s!=='function'||s.__ri)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage'){S.req=m.id;S.x=null;S.r=null;S.err='';S.text='';S.name='';S.all={};S.dirty=true}}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__ri=1;window.send=w}
+function hook(){var s=window.send;if(typeof s!=='function'||s.__ri)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage'){S.req=m.id;S.x=null;S.r=null;S.err='';S.text='';S.name='';S.all={};S.conf=false;S.done=keep;keep='';S.dirty=true}}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__ri=1;window.send=w}
 window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='gresult')return;
  if(P[m.id]){var p=P[m.id];delete P[m.id];if(m.ok)p.res(m.data);else p.rej(new Error(m.error||'Something went wrong'));return}
  if(m.id===S.req){S.req=null;S.x=m.ok?m.data:null;S.dirty=true}});
@@ -55,11 +55,32 @@ async function xlsxLines(buf){var ss=await zipText(buf,'xl/sharedStrings.xml'),s
   for(var j=0;j<c.length;j++)if(c[j]===undefined)c[j]='';lines.push(c.join('\t'));return ''});
  return lines.join('\n')}
 window.__bbsRIxlsx=xlsxLines;
-function check(){if(S.busy)return;var t=S.text;S.r=null;S.all={};
+function check(){if(S.busy)return;var t=S.text;S.r=null;S.all={};S.conf=false;S.done='';
  if(!t.trim()){S.err='Choose a file or paste the list first.';S.dirty=true;return}
  S.busy=true;S.err='';S.dirty=true;
  call('groupImportPreview',S.x.org.id,S.x.event.id,t,S.mode).then(function(r){S.busy=false;if(r&&r.ok===false){S.err=r.why||'That list could not be read.';S.r=null}else{S.r=r;S.open={what:1}}S.dirty=true})
  .catch(function(e){S.busy=false;S.err=(e&&e.message)||'Something went wrong';S.dirty=true})}
+/* B120 piece 3: apply the list just checked. The server checks the event again and refuses if anything changed since. */
+function apply(){if(S.busy||!S.r)return;var c=S.r.counts||{};S.busy=true;S.err='';S.dirty=true;
+ call('groupImportApply',S.x.org.id,S.x.event.id,S.text,S.r.mode,{now:c.now,add:c.add,change:c.change,off:c.off}).then(function(r){S.busy=false;S.conf=false;
+  var m='Done: '+pl(r.added||0,'player')+' added ('+(r.members||0)+' from the group, '+(r.guests||0)+' as guests)'+(r.updated?', '+pl(r.updated,'guest')+' updated':'')+(r.removed?', '+pl(r.removed,'guest')+' taken off':'')+'.';
+  if(r.memberOff&&r.memberOff.length)m+=' Not on your list but still on the event (members are taken off by hand): '+r.memberOff.map(function(x){return x.name}).join(', ')+'.';
+  if(r.noHcp&&r.noHcp.length)m+=' Playing gross until you type a handicap on the Guests card: '+r.noHcp.map(function(x){return x.name}).join(', ')+'.';
+  S.r=null;S.text='';S.name='';S.done=m;S.dirty=true;
+  if(typeof window.__bbsOpenGroup==='function'){keep=m;try{window.__bbsOpenGroup(S.x.org.id,S.x.event.id)}catch(e){keep=''}}})
+ .catch(function(e){S.busy=false;S.conf=false;S.err=(e&&e.message)||'Something went wrong';S.dirty=true})}
+function applyHtml(){var a=S.r.apply;if(!a)return '';var k=a.counts||{},h='',n=(k.members||0)+(k.guests||0)+(k.update||0)+(k.cancel||0);
+ h+='<div class="ril"><b>Apply will:</b></div>';
+ if(k.members||k.guests)h+='<div class="ril rig">Add '+E(pl((k.members||0)+(k.guests||0),'player'))+': '+E(k.members||0)+' already in this group, '+E(k.guests||0)+' as guests</div>';
+ if(k.update)h+='<div class="ril">Update the email, phone or handicap of '+E(pl(k.update,'guest'))+'</div>';
+ if(k.cancel)h+='<div class="ril riq">Take '+E(pl(k.cancel,'guest'))+' off this event</div>';
+ if(k.memberChanges)h+='<div class="ril rix">'+E(pl(k.memberChanges,'member'))+' with different details in the list: not changed (members keep their own details)</div>';
+ if(k.memberOff)h+='<div class="ril rix">'+E(pl(k.memberOff,'member'))+' not on the list: left on the event (take them off by hand if they are not playing)</div>';
+ if(k.noHcp)h+='<div class="ril rix">'+E(pl(k.noHcp,'guest'))+' with an index or a handicap over 36: they play gross until you type their handicap on the Guests card</div>';
+ if(a.tooMany)return h+'<div class="rie">That is more people than can be added at once.</div>';
+ if(!n)return h+'<div class="ril">Nothing to add, change or take off.</div>';
+ if(S.conf)return h+'<div class="ril"><b>Apply this list to the event now?</b></div><div class="riseg"><button type="button" class="rib pri" id="riYes"'+(S.busy?' disabled':'')+'>'+(S.busy?'Working…':'✅ Yes, apply')+'</button><button type="button" class="rib" id="riNo">↩️ Cancel</button></div>';
+ return h+'<button type="button" class="rib pri" id="riApply">✅ Apply the list</button>'}
 function pl(n,a,b){return n+' '+(n===1?a:(b||a+'s'))}
 function nmL(p){var b=[];if(p.email)b.push(p.email);if(p.phone)b.push(p.phone.length===10?'('+p.phone.slice(0,3)+') '+p.phone.slice(3,6)+'-'+p.phone.slice(6):p.phone);if(p.hcp!=null&&p.hcp!=='')b.push((p.hcpIs==='index'?'index ':'hcp ')+p.hcp);if(p.team)b.push('team '+p.team);return b.join(' · ')}
 function sec(key,title,body){return '<details data-ri="'+key+'"'+(S.open[key]?' open':'')+'><summary>'+title+'</summary><div>'+body+'</div></details>'}
@@ -71,6 +92,7 @@ function result(){var r=S.r,c=r.counts||{},h='';
  if(r.mode==='replace')w+='<div class="ril riq">Coming off: '+E(c.off)+'</div>';
  if(c.repeat)w+='<div class="ril rix">In the list twice: '+E(c.repeat)+' (counted once)</div>';
  w+='<div class="ril"><b>Players after: '+E(c.after)+'</b></div>';
+ w+=applyHtml();
  h+=sec('what','📊 What this would do',w);
  var col='';(r.columns||[]).forEach(function(k){col+='<div class="ril">'+E(k.header||('Column '+(k.index+1)))+' → '+(k.field?'<b>'+E(FL[k.field]||k.field)+'</b> <small>'+(k.how==='guessed'?'(guessed: check it)':'(found)')+'</small>':'<small>not used</small>')+'</div>'});
  if(!r.header)col='<div class="ril riq">The list has no heading row, so every column is a guess from what is in it.</div>'+col;
@@ -82,15 +104,16 @@ function result(){var r=S.r,c=r.counts||{},h='';
  if(r.change&&r.change.length)h+=sec('chg','✏️ New details · '+E(r.change.length),list('chg',r.change,function(p){return '<b>'+E(p.name)+'</b><br><small>'+E(p.diffs.map(function(d){return (d.field==='handicap'?'handicap':d.field)+' '+(d.from===''||d.from==null?'(none)':d.from)+' → '+d.to}).join(' · '))+'</small>'}));
  if(r.off&&r.off.length)h+=sec('off','➖ Coming off · '+E(r.off.length),list('off',r.off,function(p){return E(p.name)}));
  return h}
-function html(){var h='<h3>📥 Import a list of players · preview</h3><div class="rin">Choose your list (Excel .xlsx, .csv or text) or paste it. Columns can be in any order: name (or last and first), email, phone, handicap or index, team or partner. The site checks it against the players already on this event. Nothing is added yet.</div>';
+function html(){var h='<h3>📥 Import a list of players</h3><div class="rin">Choose your list (Excel .xlsx, .csv or text) or paste it. Columns can be in any order: name (or last and first), email, phone, handicap or index, team or partner. The site checks it against the players already on this event. Nothing is written until you tap Apply, then Yes.</div>';
  h+='<label for="riFile">Choose a file</label><input type="file" id="riFile" accept=".xlsx,.csv,.txt,text/csv,text/plain">';
  if(S.name)h+='<div class="rin">Read: '+E(S.name)+'</div>';
  h+='<label for="riTxt">Or paste the list</label><textarea id="riTxt" placeholder="Name, Email, Phone, Handicap, Team" autocomplete="off">'+E(S.text)+'</textarea>';
  h+='<div class="riseg" role="group" aria-label="What to do with the list"><button type="button" class="rib" data-md="add" aria-pressed="'+(S.mode==='add')+'">➕ Add to the field</button><button type="button" class="rib" data-md="replace" aria-pressed="'+(S.mode==='replace')+'">🔁 Replace the field</button></div>';
  h+='<button type="button" class="rib pri" id="riGo"'+(S.busy?' disabled':'')+'>🔎 '+(S.busy?'Checking…':'Check the list')+'</button>';
+ if(S.done)h+='<div class="ril rig" role="status" id="riDone"><b>'+E(S.done)+'</b></div>';
  if(S.err)h+='<div class="rie" role="alert">'+E(S.err)+'</div>';
  if(S.r)h+=result();
- h+='<div class="rifoot">Preview only: nothing has been added, changed or removed. Adding the list to the event is the next step of this tool.</div>';
+ h+='<div class="rifoot">Checking a list changes nothing. Apply adds the new players, updates guests&rsquo; details and, on Replace, takes off guests who are not on the list. Members&rsquo; own details are never changed here.</div>';
  return h}
 function wire(c){var q=function(s){return c.querySelector(s)};
  var f=q('#riFile'),t=q('#riTxt');
@@ -103,6 +126,7 @@ function wire(c){var q=function(s){return c.querySelector(s)};
   else{fr.onload=function(){done(fr.result)};fr.readAsText(fl)}};
  [].forEach.call(c.querySelectorAll('[data-md]'),function(b){b.onclick=function(){S.mode=b.getAttribute('data-md');S.dirty=true;if(S.r)check()}});
  var g=q('#riGo');if(g)g.onclick=check;
+ var ap=q('#riApply'),ys=q('#riYes'),no=q('#riNo');if(ap)ap.onclick=function(){S.conf=true;S.dirty=true};if(ys)ys.onclick=apply;if(no)no.onclick=function(){S.conf=false;S.dirty=true};
  [].forEach.call(c.querySelectorAll('details[data-ri]'),function(d){d.addEventListener('toggle',function(){S.open[d.getAttribute('data-ri')]=d.open})});
  [].forEach.call(c.querySelectorAll('[data-all]'),function(b){b.onclick=function(){S.all[b.getAttribute('data-all')]=1;S.dirty=true}})}
 function tick(){hook();var v=document.getElementById('bbsGV'),g=document.getElementById('bbsGG'),c=document.getElementById('bbsRI');
