@@ -41,6 +41,8 @@ const PAGES = [
   ['/contact', [], NOAPP],
   ['/faq', [], NOAPP],
   ['/_functions/events', [], NOAPP], // Dec 1 list B127 piece 2: public events page (src/backend/eventsPage.js); style checked below
+  ['/_functions/learn', [], NOAPP], // Dec 1 list B126: golf basics list (src/backend/learnPage.js); style checked below
+  ['/_functions/learn/lingo', [], NOAPP], // B126: golf lingo dictionary (one of the four basics pages)
   ['/_functions/demo', [], NOAPP], // Dec 1 list B112: always-on public demo (src/backend/demoPage.js); text checked by demoText below
   ['/privacy', [], NOAPP],
   ['/terms', [], NOAPP],
@@ -305,6 +307,15 @@ for (const [path, markers, noApp] of PAGES) {
           console.log(`note ${path} ${width} events listed ${st.n} · robots ${st.robots} · style rules ${st.rules}`);
           if (!/Golf events you can join/.test(st.h1)) { status = 'FAIL'; note += (note ? '; ' : '') + 'events page heading missing'; }
           else if (!st.rules) { status = 'FAIL'; note += (note ? '; ' : '') + 'events page has no style (blocked or missing /_functions/eventsCss)'; }
+        } catch (e) {}
+      }
+      if (path.startsWith('/_functions/learn')) {
+        // B126: golf basics pages; style is its own file (/_functions/learnCss); no style rules = plain text.
+        try {
+          const st = await page.evaluate(() => ({ rules: [...document.styleSheets].reduce((n, s) => { try { return n + s.cssRules.length; } catch { return n; } }, 0), h1: (document.querySelector('h1') || {}).textContent || '', secs: document.querySelectorAll('details.sec').length, tiles: document.querySelectorAll('a.tile').length }));
+          console.log(`note ${path} ${width} learn "${st.h1}" · sections ${st.secs} · tiles ${st.tiles} · style rules ${st.rules}`);
+          if (!/Golf basics|Golf lingo dictionary/.test(st.h1)) { status = 'FAIL'; note += (note ? '; ' : '') + 'learn page heading missing'; }
+          else if (!st.rules) { status = 'FAIL'; note += (note ? '; ' : '') + 'learn page has no style (blocked or missing /_functions/learnCss)'; }
         } catch (e) {}
       }
       if (path === '/_functions/demo') {
