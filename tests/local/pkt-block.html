@@ -1,0 +1,44 @@
+<style id="bbs-pkt-css">
+/* DESK-004 step 2 (Dec 7 2026): starting sponsor packet on a charity event's Sponsor levels (Set up / edit event). */
+#bbsGV #pktBtn{min-height:44px;font-size:16px;margin-left:8px}
+#bbsGV .pkt-msg{font-size:16px;color:#5b6672;margin:6px 0 0}
+</style>
+<script id="bbs-pkt">
+/* DESK-004 step 2 (Dec 7 2026, SBS queue): the Consulting Desk's starting sponsor packet (its LIB_DEFAULTS: 19 levels, level
+   names and how many only, no prices) as a preset on any charity event's Sponsor levels card. '+ Starting packet'
+   adds the levels the event does not have yet (same name = skipped), price left blank; nothing is saved until Save. */
+(function(){
+var PKT = [['Presenting / Title', 1], ['Eagle', 2], ['Birdie', 4], ['Par', 8], ['Hole sponsor (pick your hole)', 18], ['Tee-box sign', 18], ['Beverage cart', 2], ['Breakfast', 1], ['Lunch', 1], ['Awards', 1], ['Golf cart', 1], ['Longest drive', 1], ['Closest to the pin', 1], ['Putting contest', 1], ['Mulligan sponsor', 1], ['Raffle sponsor', 1], ['Golfer gift', 1], ['Scoring / Live Leaderboard', 1], ['In-kind / auction donor', null]];
+var msg = '';
+window.bbsPktMissing = function(names){
+  var have = {}; (names || []).forEach(function(n){ have[String(n || '').trim().toLowerCase()] = 1; });
+  return PKT.filter(function(p){ return !have[p[0].toLowerCase()]; });
+};
+function place(){
+  var v = document.getElementById('bbsGV'); if (!v) return;
+  var add = v.querySelector('[data-add="tiers"]'); if (!add || v.querySelector('#pktBtn')) return;
+  var row = add.closest('.row') || add.parentNode, d = document.createElement('button');
+  d.className = 'btn'; d.type = 'button'; d.id = 'pktBtn'; d.textContent = '+ Starting packet';
+  d.title = 'Adds 19 common sponsor levels with how many of each and no prices. Remove the ones you don\u2019t sell, then Save.';
+  add.parentNode.insertBefore(d, add.nextSibling);
+  if (msg) { var p = document.createElement('p'); p.className = 'pkt-msg'; p.id = 'pktMsg'; p.setAttribute('role', 'status'); p.textContent = msg; row.parentNode.insertBefore(p, row.nextSibling); }
+  d.onclick = function(){
+    /* the set-up screen's own '+ Add a level' (it keeps what is typed and draws a blank row), then the new row is filled in */
+    var names = [].map.call(document.querySelectorAll('#bbsGV [data-tier] .tl'), function(i){ return i.value; });
+    var miss = window.bbsPktMissing(names), n = 0;
+    miss.forEach(function(p){
+      var b = document.querySelector('#bbsGV [data-add="tiers"]'); if (!b) return; b.click();
+      var rows = document.querySelectorAll('#bbsGV [data-tier]'), r = rows[rows.length - 1]; if (!r) return;
+      var tl = r.querySelector('.tl'), ts = r.querySelector('.ts'); if (!tl || tl.value) return;
+      tl.value = p[0]; if (ts) ts.value = p[1] == null ? '' : p[1]; n++;
+    });
+    msg = n ? n + ' level' + (n === 1 ? '' : 's') + ' added, prices blank. Tap Save to keep them.' : 'This event already has every level in the starting packet.';
+    var m = document.getElementById('pktMsg'), b2 = document.getElementById('pktBtn');
+    if (m) m.textContent = msg; else if (b2) { var q = document.createElement('p'); q.className = 'pkt-msg'; q.id = 'pktMsg'; q.setAttribute('role', 'status'); q.textContent = msg; var rw = b2.closest('.row') || b2.parentNode; rw.parentNode.insertBefore(q, rw.nextSibling); }
+    else place();
+    msg = '';
+  };
+}
+new MutationObserver(place).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
