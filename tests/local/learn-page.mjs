@@ -8,7 +8,7 @@ const TR = { es: LEARN_ES, fr: LEARN_FR };
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
-ok(LEARN_SLUGS.join(',') === 'course,clubs,rounds,lingo', 'four pages: ' + LEARN_SLUGS.join(','));
+ok(LEARN_SLUGS.join(',') === 'course,clubs,rounds,lingo,scramble', 'five pages: ' + LEARN_SLUGS.join(','));
 const KEEP_EN = ['Par', 'Birdie', 'Eagle', 'Bogey', 'Scramble'];
 const missing = learnStrings().filter(x => !LEARN_ES[x] && !KEEP_EN.includes(x));
 ok(missing.length === 0, 'every line has Spanish (' + missing.length + ' missing) ' + missing.slice(0, 3).join(' | '));

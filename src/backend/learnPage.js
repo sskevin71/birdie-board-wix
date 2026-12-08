@@ -119,6 +119,21 @@ const PAGES = [
             ]],
         ],
     },
+    {
+        // Dec 1 list B118 (part): the first-timer guide, as a golf basics page (a new Wix page /first-scramble needs the editor).
+        slug: 'scramble', title: 'Your first scramble', icon: 'tee',
+        intro: 'Playing in a charity scramble for the first time? Here is how the day works, what to bring and how to keep the pace.',
+        sections: [
+            ['flag', 'How a scramble works', 'Everyone in the team hits a tee shot. The team picks the best one, and every player hits the next shot from that spot. Keep doing that until the ball is in the hole: the team writes down one score for the hole.'],
+            ['star', 'A, B, C and D players', 'Scramble teams are often made of an A, B, C and D player, from the strongest golfer to the newest, so every team has a mix. Nobody expects the D player to hit it like the A player.'],
+            ['driver', 'Using everyone\'s drives', 'Some events ask that each player\'s tee shot is used a set number of times in the round. The event\'s rules sheet says how many, so check it before you tee off.'],
+            ['bag', 'What to bring and wear', 'A collared shirt and comfortable shoes (golf shoes or flat soles: check what the course allows), a hat, sunscreen and water. A few golf balls, tees and a towel. Some cash if the event sells mulligans or raffle tickets.'],
+            ['clock', 'Keeping the pace', 'Be ready when it is your turn, keep up with the group ahead and pick up when your team already has a better shot. In a scramble the team plays the best ball, so there is no need to finish every hole yourself.'],
+            ['talk', 'Golf manners', 'Stand still and stay quiet while someone hits. Rake the bunker after you play from it and fix the mark your ball makes on the green. Shout "Fore!" if your ball may hit someone.'],
+            ['cart', 'Not a golfer?', 'Many events welcome friends and family who do not play: helping at check-in or a hole contest, riding along to cheer, and joining the meal and raffle afterwards. Ask the organizer.'],
+            ['card', 'Scores on a phone', 'At events run on Birdie Board Solutions, the scorer in your group enters the scores on a phone hole by hole, and the live board shows every team as the scores come in. Ask the organizer who scores for your group.'],
+        ],
+    },
 ];
 export const LEARN_SLUGS = PAGES.map(p => p.slug);
 
@@ -161,7 +176,7 @@ export function learnHtml(opts) {
     const alt = (slug) => SITE + LEARN_PATH + (slug ? '/' + slug : '');
     if (!p) {
         const title = T('Golf basics | Birdie Board Solutions');
-        const desc = T('New to golf? Parts of a course, a clubs guide, 9 vs 18 holes vs par-3 courses, and a golf lingo dictionary, in plain English.');
+        const desc = T('New to golf? Parts of a course, a clubs guide, 9 vs 18 holes vs par-3 courses, a golf lingo dictionary and your first scramble, in plain English.');
         return head(title, desc, canon(''), keep, alt('')) + top('', keep) +
             '<main class="wrap"><h1>' + esc(T('Golf basics')) + '</h1><p class="lead">' + esc(T('New to golf, or bringing a friend to a scramble? Start here. Plain English, no jargon (well, one page of it).')) + '</p>' +
             '<ul class="tiles">' + PAGES.map(x => '<li><a class="tile" href="' + href(x.slug, keep) + '">' + ICON[x.icon] + '<span>' + esc(T(x.title)) + '</span></a></li>').join('') + '</ul>' +
@@ -172,7 +187,7 @@ export function learnHtml(opts) {
     if (p.sections) body = p.sections.map((s) => section(s[0], s[1], s[2], false)).join('');
     else body = p.groups.map((g) => '<details class="sec"><summary>' + ICON[g[0]] + '<span>' + esc(T(g[1])) + ' (' + g[2].length + ')</span></summary><dl class="dict">' +
         g[2].map(t => '<dt>' + esc(T(t[0])) + '</dt><dd>' + esc(T(t[1])) + '</dd>').join('') + '</dl></details>').join('');
-    const others = PAGES.filter(x => x !== p);
+    const others = PAGES.filter(x => x !== p).slice(0, 3); // three tiles keep each page to 1.5 screens on a phone; the list page has all
     return head(title, T(p.intro), canon(p.slug), keep, alt(p.slug)) + top(p.slug, keep) +
         '<main class="wrap"><p class="crumb"><a href="' + href('', keep) + '">' + esc(T('‹ Golf basics')) + '</a></p><h1>' + esc(T(p.title)) + '</h1><p class="lead">' + esc(T(p.intro)) + '</p><div class="secs">' + body + '</div>' +
         '<nav class="next"><h2>' + esc(T('More golf basics')) + '</h2><ul class="tiles sm">' + others.map(x => '<li><a class="tile" href="' + href(x.slug, keep) + '">' + ICON[x.icon] + '<span>' + esc(T(x.title)) + '</span></a></li>').join('') + '</ul></nav>' +
@@ -183,7 +198,7 @@ function more() {
 }
 /** Every English line of the pages (for the test: which have no Spanish yet). */
 export function learnStrings() {
-    const out = ['Golf basics', 'Golf basics | Birdie Board Solutions', 'New to golf? Parts of a course, a clubs guide, 9 vs 18 holes vs par-3 courses, and a golf lingo dictionary, in plain English.',
+    const out = ['Golf basics', 'Golf basics | Birdie Board Solutions', 'New to golf? Parts of a course, a clubs guide, 9 vs 18 holes vs par-3 courses, a golf lingo dictionary and your first scramble, in plain English.',
         'New to golf, or bringing a friend to a scramble? Start here. Plain English, no jargon (well, one page of it).', '‹ Golf basics', 'More golf basics', 'Golf events you can join ›', 'See a live demo event ›', 'Language'];
     PAGES.forEach(p => { out.push(p.title, p.intro); (p.sections || []).forEach(s => out.push(s[1], s[2])); (p.groups || []).forEach(g => { out.push(g[1]); g[2].forEach(t => out.push(t[0], t[1])); }); });
     return out;

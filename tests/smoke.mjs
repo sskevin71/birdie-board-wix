@@ -45,6 +45,7 @@ const PAGES = [
   ['/_functions/learn/lingo', [], NOAPP], // B126: golf lingo dictionary (one of the four basics pages)
   ['/_functions/learn/course?lang=es', [], NOAPP], // B125 piece 1: the basics pages in Spanish
   ['/_functions/learn/clubs?lang=fr', [], NOAPP], // B125 piece 2: and in French
+  ['/_functions/learn/scramble', [], NOAPP], // B118 (part): Your first scramble, a golf basics page
   ['/_functions/events?lang=es', [], NOAPP], // B125 piece 3: public events page in Spanish
   ['/_functions/demo?lang=fr', [], NOAPP], // B125 piece 3: the live demo in French
   ['/_functions/demo', [], NOAPP], // Dec 1 list B112: always-on public demo (src/backend/demoPage.js); text checked by demoText below
@@ -318,7 +319,7 @@ for (const [path, markers, noApp] of PAGES) {
         try {
           const st = await page.evaluate(() => ({ rules: [...document.styleSheets].reduce((n, s) => { try { return n + s.cssRules.length; } catch { return n; } }, 0), h1: (document.querySelector('h1') || {}).textContent || '', secs: document.querySelectorAll('details.sec').length, tiles: document.querySelectorAll('a.tile').length }));
           console.log(`note ${path} ${width} learn "${st.h1}" · sections ${st.secs} · tiles ${st.tiles} · style rules ${st.rules}`);
-          if (!/Golf basics|Golf lingo dictionary|Las partes de un campo de golf|Guide des clubs de golf/.test(st.h1)) { status = 'FAIL'; note += (note ? '; ' : '') + 'learn page heading missing'; }
+          if (!/Golf basics|Golf lingo dictionary|Las partes de un campo de golf|Guide des clubs de golf|Your first scramble/.test(st.h1)) { status = 'FAIL'; note += (note ? '; ' : '') + 'learn page heading missing'; }
           else if (!st.rules) { status = 'FAIL'; note += (note ? '; ' : '') + 'learn page has no style (blocked or missing /_functions/learnCss)'; }
         } catch (e) {}
       }
