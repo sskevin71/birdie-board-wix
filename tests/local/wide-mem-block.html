@@ -15,4 +15,8 @@ body #app.sh-on #shHome:not(:has(> #shWelcome)) > #shUpcoming,body #app.sh-on #s
 body #app.sh-on #shHome .sh-two{gap:0 16px}
 body #app.sh-on #shHome .sh-two > .card{margin-bottom:12px}
 }
+/* Dec 8 2026 (Kevin): on a big or ultrawide screen the app fills the whole embed box instead of stopping at 1240 px. */
+@media (min-width:1400px){
+body main#app,body #bbsEv27Bar{max-width:none;padding-left:32px;padding-right:32px}
+}
 </style>
