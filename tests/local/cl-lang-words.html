@@ -1,0 +1,93 @@
+<style id="bbs-lang-cl-css">
+/* B125 piece 4h: the language button sits at the right end of the client page's menu bar (☰ Menu · current screen). */
+.menu .in > #bbsLangBtn{margin-left:auto}
+</style>
+<script id="bbs-lang-cl">
+// B125 piece 4h (run 1636 Dec 8 2026): client pages (clientApp APP_HTML: Cox Classic, Barnett Classic, Le Triomphe,
+// 2-Man classic) player words: the menu and Home tiles, More details, Contests, Golf Days, Players, Rooms, Games, Places,
+// Matches, Teams, Money, Le Triomphe's calendar, leaderboards, socials and charity tiles. Names, courses, rooms' beds,
+// hotel notes, event names (Cajun Four Ball, Member-Guest ...), numbers and money as entered. Rules and format paragraphs,
+// the 'to confirm' notes, previews, the admin banner, Admin / Admin Desk / Questions stay English (organizer words).
+// Brand words (Birdie Board Solutions, A Higher Game) are never translated. Button at the right of the menu bar.
+(function () {
+  function mb() { return document.getElementById('mbtn'); }
+  window.BBS_LANG_ON = function () { return !!mb(); };
+  window.BBS_LANG_SPOT = function () { var b = mb(); return b ? { parent: b.parentNode, before: null } : null; };
+  var ES = {
+    exact: { '☰ Menu': '☰ Menú', 'Home': 'Inicio', 'Dates': 'Fechas', 'Where': 'Dónde', 'When': 'Cuándo', 'More details': 'Más detalles', 'Fewer details': 'Menos detalles',
+      'Golf Days': 'Días de golf', 'Players': 'Jugadores', 'Rooms': 'Habitaciones', 'Games': 'Juegos', 'Places': 'Lugares', 'Money': 'Dinero', 'Matches': 'Partidos', 'Teams': 'Equipos', 'Rules': 'Reglas',
+      '🏆 Contests': '🏆 Concursos', 'Contests': 'Concursos', 'Closest to the pin': 'Más cerca de la bandera', 'Long drive': 'Drive más largo',
+      'Courses and tees each day': 'Campos y tees de cada día', 'Who’s coming': 'Quién viene', 'Hotel room pairings': 'Quién comparte habitación', 'Teams, skins, payouts': 'Equipos, skins, premios',
+      'Courses, hotel, addresses': 'Campos, hotel, direcciones', 'Round 1 draw and results': 'Cuadro y resultados de la ronda 1', 'Every team and handicap': 'Cada equipo y su hándicap',
+      'Knockout finish': 'Final por eliminación', 'Buy-ins paid and owed': 'Inscripciones pagadas y pendientes', 'Format, handicaps, call-outs': 'Formato, hándicaps, call-outs',
+      'Rounds': 'Rondas', 'Day': 'Día', 'Course': 'Campo', 'Tees': 'Tees', 'Tee times not set yet.': 'Las horas de salida aún no están fijadas.',
+      'Name': 'Nombre', 'Room': 'Habitación', 'Golf days': 'Días de golf', '1 day': '1 día', 'Golf course': 'Campo de golf', 'Hotel': 'Hotel',
+      '▴ Show fewer': '▴ Ver menos', '✖ Clear search': '✖ Borrar búsqueda', '🔎 Find in this list': '🔎 Buscar en esta lista', 'Find in this list': 'Buscar en esta lista', 'No match in this list.': 'Nada coincide en esta lista.',
+      'paid in full. Tap a name to call, text or email.': 'pagado del todo. Toque un nombre para llamar, escribir un mensaje o un correo.', 'paid in full': 'pagado del todo', 'Paid in full': 'Pagado del todo',
+      'Team game': 'Juego por equipos', 'Team draft': 'Elección de equipos', 'Team payouts': 'Premios por equipo', 'Daily skins': 'Skins diarios', 'Game money': 'Dinero del juego',
+      'The B players draft teams at the trip. Teams and live scoring show here once the draft is done.': 'Los jugadores B eligen los equipos en el viaje. Los equipos y los resultados en vivo aparecen aquí cuando termine la elección.',
+      'Format': 'Formato', 'Pot': 'Bote', 'Collected': 'Cobrado', 'Still owed': 'Pendiente', 'Buy-ins': 'Inscripciones', 'Signed in as': 'Conectado como',
+      'Club events and the Cajun Four Ball on Birdie Board Solutions.': 'Eventos del club y el Cajun Four Ball en Birdie Board Solutions.',
+      'Charity outings': 'Torneos benéficos', 'Club socials': 'Eventos sociales del club', 'Club Calendar': 'Calendario del club', 'Leaderboards': 'Clasificaciones',
+      'Tournaments for good causes': 'Torneos por buenas causas', 'Brunches, parties, wine dinner': 'Brunchs, fiestas, cena de vinos', 'Every 2026–27 club event': 'Todos los eventos del club 2026–27',
+      'Final boards by year and flight': 'Clasificaciones finales por año y categoría', 'Type': 'Tipo', 'Run by': 'Organiza', 'Status': 'Estado', 'Confirmed': 'Confirmado', 'Holes': 'Hoyos', 'Flights': 'Categorías',
+      'Past boards': 'Clasificaciones anteriores', 'Member event': 'Evento de socios', 'Invitational': 'Por invitación',
+      'Tap an event for its details. “to confirm”: the date is projected from past years or not published yet.': 'Toque un evento para ver sus detalles. “to confirm”: la fecha se calcula de años anteriores o aún no se ha publicado.' },
+    re: [['Players \\((\\d+)\\)', 'Jugadores ($1)'], ['Teams \\((\\d+)\\)', 'Equipos ($1)'], ['Hole (\\d+)', 'Hoyo $1'], ['Sponsor: (.+)', 'Patrocinador: $1'],
+      ['Golf Days: Courses and tees each day', 'Días de golf: campos y tees de cada día'], ['Players( \\(\\d+\\))?: Who’s coming', 'Jugadores$1: quién viene'],
+      ['Rooms: Hotel room pairings', 'Habitaciones: quién comparte habitación'], ['Games: Teams, skins, payouts', 'Juegos: equipos, skins, premios'],
+      ['Places( \\(\\d+\\))?: Courses, hotel, addresses', 'Lugares$1: campos, hotel, direcciones'], ['Matches( \\(\\d+\\))?: Round 1 draw and results', 'Partidos$1: cuadro y resultados de la ronda 1'],
+      ['Teams( \\(\\d+\\))?: Every team and handicap', 'Equipos$1: cada equipo y su hándicap'], ['Rules: Format, handicaps, call-outs', 'Reglas: formato, hándicaps, call-outs'],
+      ['Horse Race: Knockout finish', 'Horse Race: final por eliminación'], ['Money: Buy-ins paid and owed', 'Dinero: inscripciones pagadas y pendientes'],
+      ['Charity outings: Tournaments for good causes', 'Torneos benéficos: por buenas causas'], ['Club socials: Brunches, parties, wine dinner', 'Eventos sociales del club: brunchs, fiestas, cena de vinos'],
+      ['Club Calendar: Every 2026–27 club event', 'Calendario del club: todos los eventos 2026–27'], ['Leaderboards: Final boards by year and flight', 'Clasificaciones: finales por año y categoría'],
+      ['📋 Show all (\\d+) rooms', '📋 Ver las $1 habitaciones'], ['📋 Show all (\\d+) events', '📋 Ver los $1 eventos'], ['📋 Show all (\\d+)', '📋 Ver los $1'],
+      ['Room (\\w+)', 'Habitación $1'], ['(\\d+)(?:st|nd|rd|th) floor', 'Planta $1'], ['(\\d+) days', '$1 días'], ['Still need a room \\((\\d+)\\)', 'Aún sin habitación ($1)'],
+      ['(\\d)(?:st|nd|rd|th) (\\$[\\d,]+)', '$1.º $2'], ['(\\$[\\d,]+) per player on arrival', '$1 por jugador a la llegada'], ['(\\$[\\d,]+) a day', '$1 al día'],
+      ['Round (\\d+)', 'Ronda $1'], ['(\\d+) events', '$1 eventos'], ['(\\d+) confirmed', '$1 confirmados'],
+      ['Thu', 'jue'], ['Fri', 'vie'], ['Sat', 'sáb'], ['Sun', 'dom'], ['Mon', 'lun'], ['Tue', 'mar'], ['Wed', 'mié']]
+  };
+  var FR = {
+    exact: { '☰ Menu': '☰ Menu', 'Home': 'Accueil', 'Dates': 'Dates', 'Where': 'Où', 'When': 'Quand', 'More details': 'Plus de détails', 'Fewer details': 'Moins de détails',
+      'Golf Days': 'Journées de golf', 'Players': 'Joueurs', 'Rooms': 'Chambres', 'Games': 'Jeux', 'Places': 'Lieux', 'Money': 'Argent', 'Matches': 'Matchs', 'Teams': 'Équipes', 'Rules': 'Règles',
+      '🏆 Contests': '🏆 Concours', 'Contests': 'Concours', 'Closest to the pin': 'Plus près du drapeau', 'Long drive': 'Plus long drive',
+      'Courses and tees each day': 'Parcours et départs de chaque jour', 'Who’s coming': 'Qui vient', 'Hotel room pairings': 'Qui partage quelle chambre', 'Teams, skins, payouts': 'Équipes, skins, gains',
+      'Courses, hotel, addresses': 'Parcours, hôtel, adresses', 'Round 1 draw and results': 'Tableau et résultats du tour 1', 'Every team and handicap': 'Chaque équipe et son handicap',
+      'Knockout finish': 'Finale à élimination', 'Buy-ins paid and owed': 'Inscriptions payées et dues', 'Format, handicaps, call-outs': 'Format, handicaps, call-outs',
+      'Rounds': 'Parties', 'Day': 'Jour', 'Course': 'Parcours', 'Tees': 'Départs', 'Tee times not set yet.': 'Les heures de départ ne sont pas encore fixées.',
+      'Name': 'Nom', 'Room': 'Chambre', 'Golf days': 'Jours de golf', '1 day': '1 jour', 'Golf course': 'Parcours de golf', 'Hotel': 'Hôtel',
+      '▴ Show fewer': '▴ Voir moins', '✖ Clear search': '✖ Effacer la recherche', '🔎 Find in this list': '🔎 Chercher dans cette liste', 'Find in this list': 'Chercher dans cette liste', 'No match in this list.': 'Aucun résultat dans cette liste.',
+      'paid in full. Tap a name to call, text or email.': 'payé en entier. Touchez un nom pour appeler, écrire un SMS ou un e-mail.', 'paid in full': 'payé en entier', 'Paid in full': 'Payé en entier',
+      'Team game': 'Jeu par équipes', 'Team draft': 'Choix des équipes', 'Team payouts': 'Gains par équipe', 'Daily skins': 'Skins du jour', 'Game money': 'Argent du jeu',
+      'The B players draft teams at the trip. Teams and live scoring show here once the draft is done.': 'Les joueurs B choisissent les équipes sur place. Les équipes et les scores en direct s’affichent ici une fois le choix fait.',
+      'Format': 'Format', 'Pot': 'Cagnotte', 'Collected': 'Encaissé', 'Still owed': 'Encore dû', 'Buy-ins': 'Inscriptions', 'Signed in as': 'Connecté en tant que',
+      'Club events and the Cajun Four Ball on Birdie Board Solutions.': 'Événements du club et le Cajun Four Ball sur Birdie Board Solutions.',
+      'Charity outings': 'Tournois caritatifs', 'Club socials': 'Soirées du club', 'Club Calendar': 'Calendrier du club', 'Leaderboards': 'Classements',
+      'Tournaments for good causes': 'Tournois pour de bonnes causes', 'Brunches, parties, wine dinner': 'Brunchs, fêtes, dîner des vins', 'Every 2026–27 club event': 'Tous les événements du club 2026–27',
+      'Final boards by year and flight': 'Classements finaux par année et série', 'Type': 'Type', 'Run by': 'Organisé par', 'Status': 'Statut', 'Confirmed': 'Confirmé', 'Holes': 'Trous', 'Flights': 'Séries',
+      'Past boards': 'Classements passés', 'Member event': 'Événement des membres', 'Invitational': 'Sur invitation',
+      'Tap an event for its details. “to confirm”: the date is projected from past years or not published yet.': 'Touchez un événement pour ses détails. « to confirm » : la date est estimée d’après les années passées ou pas encore publiée.' },
+    re: [['Players \\((\\d+)\\)', 'Joueurs ($1)'], ['Teams \\((\\d+)\\)', 'Équipes ($1)'], ['Hole (\\d+)', 'Trou $1'], ['Sponsor: (.+)', 'Commanditaire : $1'],
+      ['Golf Days: Courses and tees each day', 'Journées de golf : parcours et départs de chaque jour'], ['Players( \\(\\d+\\))?: Who’s coming', 'Joueurs$1 : qui vient'],
+      ['Rooms: Hotel room pairings', 'Chambres : qui partage quelle chambre'], ['Games: Teams, skins, payouts', 'Jeux : équipes, skins, gains'],
+      ['Places( \\(\\d+\\))?: Courses, hotel, addresses', 'Lieux$1 : parcours, hôtel, adresses'], ['Matches( \\(\\d+\\))?: Round 1 draw and results', 'Matchs$1 : tableau et résultats du tour 1'],
+      ['Teams( \\(\\d+\\))?: Every team and handicap', 'Équipes$1 : chaque équipe et son handicap'], ['Rules: Format, handicaps, call-outs', 'Règles : format, handicaps, call-outs'],
+      ['Horse Race: Knockout finish', 'Horse Race : finale à élimination'], ['Money: Buy-ins paid and owed', 'Argent : inscriptions payées et dues'],
+      ['Charity outings: Tournaments for good causes', 'Tournois caritatifs : pour de bonnes causes'], ['Club socials: Brunches, parties, wine dinner', 'Soirées du club : brunchs, fêtes, dîner des vins'],
+      ['Club Calendar: Every 2026–27 club event', 'Calendrier du club : tous les événements 2026–27'], ['Leaderboards: Final boards by year and flight', 'Classements : finaux par année et série'],
+      ['📋 Show all (\\d+) rooms', '📋 Voir les $1 chambres'], ['📋 Show all (\\d+) events', '📋 Voir les $1 événements'], ['📋 Show all (\\d+)', '📋 Tout voir ($1)'],
+      ['Room (\\w+)', 'Chambre $1'], ['(\\d+)(?:st|nd|rd|th) floor', 'Étage $1'], ['(\\d+) days', '$1 jours'], ['Still need a room \\((\\d+)\\)', 'Encore sans chambre ($1)'],
+      ['(\\d)(?:st|nd|rd|th) (\\$[\\d,]+)', '$1e $2'], ['(\\$[\\d,]+) per player on arrival', '$1 par joueur à l’arrivée'], ['(\\$[\\d,]+) a day', '$1 par jour'],
+      ['Round (\\d+)', 'Tour $1'], ['(\\d+) events', '$1 événements'], ['(\\d+) confirmed', '$1 confirmés'],
+      ['Thu', 'jeu.'], ['Fri', 'ven.'], ['Sat', 'sam.'], ['Sun', 'dim.'], ['Mon', 'lun.'], ['Tue', 'mar.'], ['Wed', 'mer.']]
+  };
+  // month-day ranges as the app writes them ('Apr 22–25, 2027', 'Mar 7–8')
+  var EN_M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var ES_M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], FR_M = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  EN_M.forEach(function (m, i) {
+    ES.re.push([m + ' (\\d{1,2})–(\\d{1,2}), (\\d{4})', '$1–$2 ' + ES_M[i] + ' $3'], [m + ' (\\d{1,2})–(\\d{1,2})', '$1–$2 ' + ES_M[i]]);
+    FR.re.push([m + ' (\\d{1,2})–(\\d{1,2}), (\\d{4})', '$1–$2 ' + FR_M[i] + ' $3'], [m + ' (\\d{1,2})–(\\d{1,2})', '$1–$2 ' + FR_M[i]]);
+  });
+  window.BBS_LANG = { es: ES, fr: FR };
+})();
+</script>
