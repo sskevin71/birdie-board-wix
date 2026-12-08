@@ -21,6 +21,10 @@
   var MONS = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'] };
   var EN_D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], EN_M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var DATE = /^(?:(Sun|Mon|Tue|Wed|Thu|Fri|Sat),? )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:, (\d{4}))?$/;
+  var EN_FD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], EN_FM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var FDAYS = { es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] };
+  var FMONS = { es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] };
+  var FULL = /^(?:(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday),? )?(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})(?:, (\d{4}))?$/;
   var texts = new Set(), attrs = new Set(), res = {}, busy = false, timer = 0;
   function on() { try { return typeof window.BBS_LANG_ON !== 'function' || !!window.BBS_LANG_ON(); } catch (e) { return false; } }
   function dict() { var w = window.BBS_LANG || {}; return w[L] || null; }
@@ -30,6 +34,13 @@
     for (var i = 0; i < re.length; i++) { var r = res[re[i][0]] || (res[re[i][0]] = new RegExp('^' + re[i][0] + '$')), m = r.exec(t); if (m) return re[i][1].replace(/\$(\d)/g, function (_, k) { return m[+k] == null ? '' : m[+k]; }); }
     var dm = DATE.exec(t);
     if (dm) return (dm[1] ? DAYS[L][EN_D.indexOf(dm[1])] + ' ' : '') + dm[3] + ' ' + MONS[L][EN_M.indexOf(dm[2])] + (dm[4] ? ' ' + dm[4] : '');
+    // B125 piece 4e: full names ('Thursday, July 22') and ranges ('Wed, Jul 21 – Mon, Jul 26'), each half a date
+    var fm = FULL.exec(t);
+    if (fm) { var fd = fm[1] ? FDAYS[L][EN_FD.indexOf(fm[1])] : '', fn = FMONS[L][EN_FM.indexOf(fm[2])];
+      return (fd ? fd + ' ' : '') + fm[3] + (L === 'es' ? ' de ' : ' ') + fn + (fm[4] ? (L === 'es' ? ' de ' : ' ') + fm[4] : ''); }
+    var k = t.indexOf(' – ');
+    if (k > 0 && t.indexOf(' – ', k + 3) < 0) { var a = DATE.test(t.slice(0, k)) || FULL.test(t.slice(0, k)) ? one(t.slice(0, k), d) : null, b = a != null && (DATE.test(t.slice(k + 3)) || FULL.test(t.slice(k + 3))) ? one(t.slice(k + 3), d) : null;
+      if (a != null && b != null) return a + ' – ' + b; }
     return null;
   }
   function tr(s) {

@@ -176,4 +176,72 @@
     }
   };
 })();
+// B125 piece 4e (run 1236 Dec 8 2026): Golf Trip (tripApp) player words: Home, People, Stay, Travel, Dinners, Golf,
+// Games, Money. Messages and Setup stay English. Names, houses, dinners, courses, tees and money as entered. Its
+// patterns go before the shared ones (they are more exact, e.g. '18 of 18 taken' before '18 of 18').
+(function () {
+  var T = {
+    es: {
+      exact: { 'People': 'Personas', 'Stay': 'Alojamiento', 'Travel': 'Viaje', 'Dinners': 'Cenas', 'Golf': 'Golf', 'Games': 'Juegos',
+        'Sample trip — no real people yet. Everything works on the sample but nothing is saved. Add the first real person on the People page.': 'Viaje de ejemplo: aún no hay personas reales. Todo funciona con el ejemplo, pero no se guarda nada.',
+        'Sample trip': 'Viaje de ejemplo', 'on the trip': 'en el viaje', 'golfers': 'golfistas', 'rounds': 'rondas', 'people': 'personas',
+        'Where': 'Dónde', 'Arrive': 'Llegada', 'Leave': 'Salida', 'Next up': 'A continuación', 'My room': 'Mi habitación', 'Houses & beds': 'Casas y camas',
+        'Getting there': 'Cómo llegar', 'Flights & rides': 'Vuelos y coches', 'Are you in?': '¿Se apunta?', 'Tee times & scores': 'Salidas y resultados',
+        'Paid & winnings': 'Pagos y ganancias', 'Needs you': 'Le necesita', "Who's coming": 'Quién viene', 'Add a person': 'Añadir una persona',
+        "Men's tees": 'Salidas de caballeros', "Ladies' tees": 'Salidas de damas', 'Tier': 'Nivel', 'Tiers': 'Niveles', 'Handicap index': 'Índice de hándicap',
+        'Golf days': 'Días de golf', 'Not golfing': 'No juega', "Use ladies' tees": 'Salidas de damas', 'Remove': 'Quitar', 'Find someone': 'Buscar a alguien',
+        'Where everyone sleeps': 'Dónde duerme cada uno', 'House total': 'Total de la casa', 'Beds': 'Camas', 'Each person': 'Por persona', 'Full': 'Completa',
+        'No bed yet': 'Sin cama aún', 'House vote': 'Votación de casa', 'flying': 'en avión', 'driving': 'en coche', 'no plan yet': 'sin plan aún', 'Gaps': 'Huecos',
+        'Arrivals': 'Llegadas', 'Cars and open seats': 'Coches y plazas libres', 'Add or change travel': 'Añadir o cambiar viaje',
+        'Head counts for every night. Answers close 48 hours before.': 'Cuántos vienen cada noche. Las respuestas se cierran 48 horas antes.',
+        'Travel-in night': 'Noche de llegada', 'On your own': 'Por su cuenta', 'in': 'vienen', 'out': 'no vienen', 'no answer': 'sin respuesta', 'Answer for people': 'Responder por otros',
+        'Course': 'Campo', 'Tees': 'Salidas', 'First tee': 'Primera salida', 'Golfers': 'Golfistas', 'Tee sheet': 'Hoja de salidas', 'Leaderboard': 'Clasificación', 'Round': 'Ronda',
+        'Sample card — type the real pars and stroke index in Setup': 'Tarjeta de ejemplo: el organizador escribe los pares y el índice de golpes reales',
+        'Game money and winnings are tracked here, never collected by Birdie Board Solutions.': 'El dinero de los juegos y las ganancias se anotan aquí; Birdie Board Solutions nunca los cobra.',
+        'Net skins only': 'Solo skins netos', 'pot carries to the next round': 'el bote pasa a la siguiente ronda', 'ladies and gents together': 'damas y caballeros juntos',
+        'Final': 'Final', 'Live': 'En vivo', '🖨️ Print results': '🖨️ Imprimir resultados',
+        'Trip costs are tracked as the organizer records them. Game money and results are tracked, never collected — nothing is charged from here.': 'Los costes del viaje se anotan según los registra el organizador. El dinero de los juegos se anota, nunca se cobra: aquí no se cobra nada.',
+        'trip costs': 'costes del viaje', 'paid': 'pagado', 'still due': 'pendiente', 'Where the game money goes': 'Adónde va el dinero de los juegos',
+        'Winnings so far': 'Ganancias hasta ahora', 'Record a payment': 'Anotar un pago', "Everyone's balance": 'Saldo de cada uno' },
+      re: [['· (\\d+) golfers · (\\d+) not golfing', '· $1 golfistas · $2 no juegan'], ['R(\\d) Sun', 'R$1 dom'], ['R(\\d) Mon', 'R$1 lun'], ['R(\\d) Tue', 'R$1 mar'], ['R(\\d) Wed', 'R$1 mié'], ['R(\\d) Thu', 'R$1 jue'], ['R(\\d) Fri', 'R$1 vie'], ['R(\\d) Sat', 'R$1 sáb'],
+        ['(\\d+) days to go', 'faltan $1 días'], ['(\\d+) of (\\d+) taken', '$1 de $2 ocupadas'], ['(\\d+) people', '$1 personas'], ['(\\d+) not golfing', '$1 no juegan'],
+        ['(\\$[\\d,.]+) \\((\\$[\\d,.]+) ÷ (\\d+) in beds\\)', '$1 ($2 ÷ $3 en camas)'], ['Bedroom (\\d+)', 'Habitación $1'], ['Floor (\\d+)', 'Planta $1'], ['(\\d+) in', '$1 vienen'],
+        ['Edit (.+)', 'Editar $1'], ['(.+) — Travel-in night', '$1 — Noche de llegada'], ['(\\$[\\d,.]+) a player each round', '$1 por jugador cada ronda'],
+        ['Net: (\\$[\\d,.]+) — (\\d+) skins, (\\$[\\d,.]+) each', 'Neto: $1 — $2 skins, $3 cada uno'], ['Net: (\\$[\\d,.]+) — no skins yet', 'Neto: $1 — aún sin skins'],
+        ["Who's in the skins \\((\\d+) in\\)", 'Quién juega los skins ($1)'],
+        ['Airports: (.+)\\. Live flight status is a later phase; "Check flight" opens a public search\\.', 'Aeropuertos: $1. "Check flight" abre una búsqueda pública.']]
+    },
+    fr: {
+      exact: { 'People': 'Participants', 'Stay': 'Hébergement', 'Travel': 'Voyage', 'Dinners': 'Dîners', 'Golf': 'Golf', 'Games': 'Jeux',
+        'Sample trip — no real people yet. Everything works on the sample but nothing is saved. Add the first real person on the People page.': 'Voyage d’exemple : personne de réel pour l’instant. Tout fonctionne sur l’exemple, mais rien n’est enregistré.',
+        'Sample trip': 'Voyage d’exemple', 'on the trip': 'du voyage', 'golfers': 'golfeurs', 'rounds': 'tours', 'people': 'personnes',
+        'Where': 'Où', 'Arrive': 'Arrivée', 'Leave': 'Départ', 'Next up': 'À suivre', 'My room': 'Ma chambre', 'Houses & beds': 'Maisons et lits',
+        'Getting there': 'Comment venir', 'Flights & rides': 'Vols et trajets', 'Are you in?': 'Vous venez ?', 'Tee times & scores': 'Départs et scores',
+        'Paid & winnings': 'Payé et gains', 'Needs you': 'À faire', "Who's coming": 'Qui vient', 'Add a person': 'Ajouter une personne',
+        "Men's tees": 'Départs messieurs', "Ladies' tees": 'Départs dames', 'Tier': 'Niveau', 'Tiers': 'Niveaux', 'Handicap index': 'Index de handicap',
+        'Golf days': 'Jours de golf', 'Not golfing': 'Ne joue pas', "Use ladies' tees": 'Départs dames', 'Remove': 'Retirer', 'Find someone': 'Chercher quelqu’un',
+        'Where everyone sleeps': 'Qui dort où', 'House total': 'Total de la maison', 'Beds': 'Lits', 'Each person': 'Par personne', 'Full': 'Complet',
+        'No bed yet': 'Pas encore de lit', 'House vote': 'Vote pour la maison', 'flying': 'en avion', 'driving': 'en voiture', 'no plan yet': 'pas encore de plan', 'Gaps': 'Manques',
+        'Arrivals': 'Arrivées', 'Cars and open seats': 'Voitures et places libres', 'Add or change travel': 'Ajouter ou modifier un trajet',
+        'Head counts for every night. Answers close 48 hours before.': 'Le nombre de convives pour chaque soir. Réponses closes 48 heures avant.',
+        'Travel-in night': 'Soir d’arrivée', 'On your own': 'Libre', 'in': 'présents', 'out': 'absents', 'no answer': 'sans réponse', 'Answer for people': 'Répondre pour d’autres',
+        'Course': 'Parcours', 'Tees': 'Départs', 'First tee': 'Premier départ', 'Golfers': 'Golfeurs', 'Tee sheet': 'Feuille de départs', 'Leaderboard': 'Classement', 'Round': 'Tour',
+        'Sample card — type the real pars and stroke index in Setup': 'Carte d’exemple : l’organisateur saisit les vrais pars et l’index des trous',
+        'Game money and winnings are tracked here, never collected by Birdie Board Solutions.': 'L’argent des jeux et les gains sont suivis ici, jamais encaissés par Birdie Board Solutions.',
+        'Net skins only': 'Skins nets seulement', 'pot carries to the next round': 'la cagnotte passe au tour suivant', 'ladies and gents together': 'dames et messieurs ensemble',
+        'Final': 'Terminé', 'Live': 'En direct', '🖨️ Print results': '🖨️ Imprimer les résultats',
+        'Trip costs are tracked as the organizer records them. Game money and results are tracked, never collected — nothing is charged from here.': 'Les frais du voyage sont suivis comme l’organisateur les saisit. L’argent des jeux est suivi, jamais encaissé : rien n’est facturé ici.',
+        'trip costs': 'frais du voyage', 'paid': 'payé', 'still due': 'reste dû', 'Where the game money goes': 'Où va l’argent des jeux',
+        'Winnings so far': 'Gains à ce jour', 'Record a payment': 'Noter un paiement', "Everyone's balance": 'Solde de chacun' },
+      re: [['· (\\d+) golfers · (\\d+) not golfing', '· $1 golfeurs · $2 ne jouent pas'], ['R(\\d) Sun', 'R$1 dim.'], ['R(\\d) Mon', 'R$1 lun.'], ['R(\\d) Tue', 'R$1 mar.'], ['R(\\d) Wed', 'R$1 mer.'], ['R(\\d) Thu', 'R$1 jeu.'], ['R(\\d) Fri', 'R$1 ven.'], ['R(\\d) Sat', 'R$1 sam.'],
+        ['(\\d+) days to go', 'dans $1 jours'], ['(\\d+) of (\\d+) taken', '$1 sur $2 occupés'], ['(\\d+) people', '$1 personnes'], ['(\\d+) not golfing', '$1 ne jouent pas'],
+        ['(\\$[\\d,.]+) \\((\\$[\\d,.]+) ÷ (\\d+) in beds\\)', '$1 ($2 ÷ $3 dans un lit)'], ['Bedroom (\\d+)', 'Chambre $1'], ['Floor (\\d+)', 'Étage $1'], ['(\\d+) in', '$1 présents'],
+        ['Edit (.+)', 'Modifier $1'], ['(.+) — Travel-in night', '$1 — Soir d’arrivée'], ['(\\$[\\d,.]+) a player each round', '$1 par joueur et par tour'],
+        ['Net: (\\$[\\d,.]+) — (\\d+) skins, (\\$[\\d,.]+) each', 'Net : $1 — $2 skins, $3 chacun'], ['Net: (\\$[\\d,.]+) — no skins yet', 'Net : $1 — pas encore de skins'],
+        ["Who's in the skins \\((\\d+) in\\)", 'Qui joue les skins ($1)'],
+        ['Airports: (.+)\\. Live flight status is a later phase; "Check flight" opens a public search\\.', 'Aéroports : $1. « Check flight » ouvre une recherche publique.']]
+    }
+  };
+  ['es', 'fr'].forEach(function (l) { var w = window.BBS_LANG[l]; Object.keys(T[l].exact).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(w.exact, k)) w.exact[k] = T[l].exact[k]; }); w.re = T[l].re.concat(w.re); });
+})();
 </script>
