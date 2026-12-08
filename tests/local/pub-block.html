@@ -1,0 +1,59 @@
+<style id="bbs-pub-css">
+/* B127 (Dec 1 list): opt-in public event listing, one shut bar on an event for its group's admins */
+#bbsPUB{padding:0}
+#bbsPUB details>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;cursor:pointer;font-weight:800;font-size:16px;color:#0B1F33;list-style:none}
+#bbsPUB details>summary::-webkit-details-marker{display:none}
+#bbsPUB summary .pubst{margin-left:auto;font-size:14px;font-weight:800;padding:2px 10px;border-radius:999px;border:1.5px solid #0B1F33;background:#F8F6EF;color:#0B1F33}
+#bbsPUB summary .pubst.on{background:#1F5E3A;border-color:#1F5E3A;color:#F8F6EF}
+#bbsPUB .pubin{padding:0 12px 12px;font-size:16px;color:#1B1F24}
+#bbsPUB .pubin p{margin:6px 0}
+#bbsPUB .pubin ul{margin:4px 0 8px 20px;padding:0}
+#bbsPUB .pubin li{margin:2px 0}
+#bbsPUB .pubbtn{min-height:44px;font-size:16px;font-weight:800;padding:8px 16px;border-radius:10px;cursor:pointer;font-family:inherit;background:#0B1F33;color:#F8F6EF;border:1.5px solid #C9A86A}
+#bbsPUB .pubbtn.off{background:#F8F6EF;color:#0B1F33;border:2px solid #0B1F33}
+#bbsPUB .pubok{color:#1F5E3A;font-weight:700;margin:8px 0 0;font-size:16px}
+#bbsPUB .puberr{color:#9b2c22;font-weight:700;margin:8px 0 0;font-size:16px}
+</style>
+<script id="bbs-pub">
+/* B127 — opt-in public event listing (Kevin's Dec 1 list): "Make my event public" on each event, private by default. When on, the
+   event's public summary (name, date, course, the charity it benefits, how to register) shows in Find golf events; when off,
+   nothing about it is public. Players' scores and personal details are never public either way. Group admins only; not for
+   Sterling clubs (their events live on the club's own site). Saved with groupSaveEvent({publicListing}) — the server checks the
+   admin and the club again (backend/publicListing.js). Watches bbs-groups' groupPage calls like bbs-evlogo. */
+(function(){
+if(window.__bbsPub)return;window.__bbsPub=1;
+var P={},seq=0,S={x:null,req:null,on:false,busy:false,err:'',msg:'',open:false,tok:0,dirty:true};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function call(fn){var args=[].slice.call(arguments,1);var id='pub'+(++seq);return new Promise(function(res,rej){P[id]={res:res,rej:rej};try{window.send({type:'gcall',id:id,fn:fn,args:args})}catch(e){rej(e)}})}
+function hook(){var s=window.send;if(typeof s!=='function'||s.__pub)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage'){S.req=m.id;S.x=null;S.busy=false;S.err='';S.msg='';S.open=false;S.tok++;S.dirty=true}}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__pub=1;window.send=w}
+function ok(){var x=S.x;return !!(x&&x.event&&x.event.id&&x.org&&x.org.id&&!/^sterling-/i.test(String(x.org.id)))}
+function adm(){return !!(S.x&&S.x.role==='admin')}
+window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='gresult')return;
+if(P[m.id]){var p=P[m.id];delete P[m.id];if(m.ok)p.res(m.data);else p.rej(new Error(m.error||'Something went wrong'));return}
+if(m.id===S.req){S.req=null;S.x=m.ok?m.data:null;S.on=!!(S.x&&S.x.event&&S.x.event.publicListing===true);S.dirty=true}});
+function save(v){if(S.busy)return;var t=++S.tok,o=S.x.org.id,e=S.x.event.id;S.busy=true;S.err='';S.msg='';S.open=true;S.dirty=true;tick();
+call('groupSaveEvent',o,e,{publicListing:v}).then(function(){if(t!==S.tok)return;S.busy=false;S.on=v;if(S.x&&S.x.event)S.x.event.publicListing=v;
+S.msg=v?'Public now. It shows in Find golf events (from its date on, if it has one).':'Private now. Nothing about this event is public.';S.dirty=true;tick()})
+.catch(function(er){if(t!==S.tok)return;S.busy=false;S.err=(er&&er.message)||'Something went wrong';S.dirty=true;tick()})}
+function html(){var ev=S.x.event||{},nodate=!ev.startDate;
+var h='<details'+(S.open?' open':'')+'><summary><span aria-hidden="true">🌐</span> Public listing<span class="pubst'+(S.on?' on':'')+'">'+(S.on?'Public':'Private')+'</span></summary><div class="pubin">';
+h+='<p>'+(S.on?'This event shows in <b>Find golf events</b> on this site.':'This event is <b>private</b>: it is not listed anywhere public.')+'</p>';
+h+='<p>When public, only this shows:</p><ul><li>Name and date</li><li>Course and place</li><li>Your group’s name and the charity it benefits</li><li>How to register</li></ul>';
+h+='<p>Never public: players, scores, entries, money, or anyone’s e-mail or phone.</p>';
+if(nodate)h+='<p>This event has no date yet, so it will show once it has one.</p>';
+h+=S.busy?'<p>Saving…</p>':'<button type="button" class="pubbtn'+(S.on?' off':'')+'" id="pubGo">'+(S.on?'🔒 Make it private':'🌐 Make my event public')+'</button>';
+if(S.err)h+='<div class="puberr">'+E(S.err)+'</div>';
+if(S.msg)h+='<div class="pubok">'+E(S.msg)+'</div>';
+return h+'</div></details>'}
+function tick(){hook();var v=document.getElementById('bbsGV'),c=document.getElementById('bbsPUB');
+var on=!!(v&&v.style.display==='block'&&ok()&&v.querySelector('#gvBk'));
+var show=on&&adm()&&!v.querySelector('#eCan');
+if(show&&c&&c.parentNode===v&&!S.dirty)return;
+if(!show){if(c)c.parentNode.removeChild(c);return}
+if(!c||c.parentNode!==v){if(c)c.parentNode.removeChild(c);c=document.createElement('div');c.className='cd';c.id='bbsPUB';var bf=v.querySelector('#bbsCT')||v.querySelector('#bbsAH');if(bf)v.insertBefore(c,bf);else v.appendChild(c)}
+S.dirty=false;c.innerHTML=html();
+var d=c.querySelector('details');if(d)d.addEventListener('toggle',function(){S.open=d.open});
+var g=c.querySelector('#pubGo');if(g)g.onclick=function(){save(!S.on)}}
+hook();setInterval(tick,400);
+})();
+</script>

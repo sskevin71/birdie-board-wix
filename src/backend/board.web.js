@@ -1,4 +1,5 @@
 import { fetch as __skFetch } from 'wix-fetch';
+import { canList, isListable, publicSummary, mergeListed } from 'backend/publicListing'; // B127 opt-in public event listing
 import { getSecret as __skSecret } from 'wix-secrets-backend';
 import { alertKevin as _alertKevin } from 'backend/messageCenter';
 // Birdie Board Solutions — MGA board admin web methods. Every call checks the signed-in member is a board admin.
@@ -2071,8 +2072,20 @@ export const publicEvents = webMethod(Permissions.Anyone, async () => {
         featured: !!r.featured,
         bbsHosted: !!r.bbsHosted,
     })).sort((a, b) => (b.featured - a.featured) || String(a.startDate).localeCompare(String(b.startDate)));
-    const areas = [...new Set(list.map(e => e.area).filter(Boolean))].sort();
-    return { events: list, areas };
+    let listed = []; // B127: events a group admin made public (summary only; see backend/publicListing.js)
+    try {
+        const evs = await ALL(wixData.query('Events').eq('publicListing', true));
+        const orgs = new Map();
+        for (const ev of evs) {
+            const oid = String(ev.organizationId || '');
+            if (!isListable(ev, oid, today)) continue;
+            if (!orgs.has(oid)) orgs.set(oid, await orgOf(oid));
+            listed.push(publicSummary(ev, orgs.get(oid)));
+        }
+    } catch (e) { listed = []; }
+    const all = mergeListed(list, listed);
+    const areas = [...new Set(all.map(e => e.area).filter(Boolean))].sort();
+    return { events: all, areas };
 });
 
 // ================= Group pages (Ryder Cup, Willett 2-Man, trips) — additive, does not touch MGA paths =================
@@ -2168,7 +2181,7 @@ function _gMain(evs) {
     return evs.slice().sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0))[0] || null;
 }
 
-function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null } : null; }
+function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true } : null; }
 
 // Nov 28 2026 (Kevin): a group whose tile opens a hub page shows the hub's name on the dashboard. Display only; the Organizations row is not changed.
 const GROUP_TILE_TITLES = { 'bill-henry-ryder-cup': 'Bill Henry' };
@@ -2259,6 +2272,10 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     if (p.minDrives !== undefined) ev.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026: minimum drives per player
     if (p.details != null) ev.description = String(p.details).slice(0, 4000);
     if (p.status != null) ev.status = String(p.status).slice(0, 40);
+    if (p.publicListing !== undefined) { // B127: private by default; only a group admin turns the public summary on
+        if (p.publicListing && !canList(org._id)) throw new Error('Sterling club events are listed on the club\'s own site.');
+        ev.publicListing = !!p.publicListing; ev.publicListingAt = new Date(); ev.publicListingBy = String(me.name || '').slice(0, 80);
+    }
     if (p.logoUrl !== undefined) { const lu = String(p.logoUrl || '').trim(); if (lu && !/^https:\/\/static\.wixstatic\.com\/media\//.test(lu)) throw new Error('Upload the logo picture first.'); ev.logo = lu.slice(0, 500); ev.logoUrl = ev.logo; }
     // Event logo on any event, not only charity events (Kevin's design rule: a logo per event). Charity events also set it below.
     if (p.charity && typeof p.charity === 'object') {
