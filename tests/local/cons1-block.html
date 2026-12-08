@@ -8,7 +8,7 @@
 #bbsCons .cs-t{font-family:var(--head-font);font-weight:700;font-size:1.15rem;color:var(--navy);margin:0}
 #bbsCons .cs-s{color:var(--muted);font-size:16px;margin:2px 0 0}
 #bbsCons .cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-@media (min-width:700px){#bbsCons .cs-grid{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:700px){#bbsCons .cs-grid{grid-template-columns:repeat(6,1fr)}}
 #bbsCons .cs-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:8px 4px;background:var(--navy);color:var(--on);border:1.5px solid var(--gold);border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;text-align:center;line-height:1.15}
 #bbsCons .cs-tile .ic{font-size:1.6rem;line-height:1}
 #bbsCons .cs-tile .bd{font-size:16px;font-weight:600;color:var(--gold)}
@@ -23,6 +23,17 @@
 #bbsCons .cs-more{min-height:44px;font-size:16px}
 #bbsCons .cs-cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 0}
 @media (min-width:700px){#bbsCons .cs-cgrid{grid-template-columns:repeat(4,1fr)}}
+/* DESK-004 step 4: Pipeline */
+#bbsCons .cs-sbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+#bbsCons .cs-sbar button{min-height:44px;padding:4px 10px;border:1.5px solid var(--navy);background:var(--ivory);color:var(--navy);border-radius:999px;font-size:16px;cursor:pointer}
+#bbsCons .cs-sbar button[aria-pressed="true"]{background:var(--navy);color:var(--on,#F8F6EF)}
+#bbsCons .cs-sbar .n{margin-left:6px;font-weight:700}
+#bbsCons .cs-lane{margin:8px 0 0}#bbsCons .cs-lane h4{margin:6px 0 4px;font-size:16px;border-left:4px solid var(--c);padding-left:8px}
+#bbsCons .cs-pc{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--ivory);margin:0 0 6px}
+#bbsCons .cs-pc>summary{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:6px 10px;cursor:pointer;list-style:none}#bbsCons .cs-pc>summary::-webkit-details-marker{display:none}
+#bbsCons .cs-pc .r1{font-weight:700;color:var(--navy)}#bbsCons .cs-pc .r2{color:var(--muted);font-size:16px}
+#bbsCons .cs-pf{padding:0 10px 10px;display:grid;gap:8px}#bbsCons .cs-pf select,#bbsCons .cs-pf input{min-height:44px;font-size:16px;width:100%;box-sizing:border-box}
+
 #bbsCons .cs-ct{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 6px;background:var(--ivory);border:2px solid var(--navy);border-radius:12px;cursor:pointer;color:var(--ink);font-size:16px;text-align:center}
 #bbsCons .cs-ct img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)}
 #bbsCons .cs-ini{width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem}
@@ -67,17 +78,38 @@
 (function(){
 var C = null, open = '', all = false; // open: '' | 'events' | 'clients' | 'client' (one panel at a time)
 var nAd = 2; // SBS-006: admin rows on the Add client form
+var SF = 'all', pOpen = '', pBusy = ''; // DESK-004 step 4: Pipeline stage filter, the client card open, the save in flight
+var STG = [['lead','Lead','Send the proposal','#7a8a80'],['proposal','Proposal sent','Follow up for a signature','#3a6ea5'],['signed','Signed','Book the course and lock the date','#5a4fa0'],['setup','Setup','Finish the sponsor packet and open registration','#a0661f'],['open','Registration open','Push sign-ups and sponsors','#1f7a4d'],['eventday','Event day','Run check-in, scoring and contests','#b0412e'],['wrap','Wrap-up / recap','Send the recap and sponsor thank-yous','#2f7f86'],['paid','Paid out','Close out fees and file the notes','#4d5a52']]; // same 8 stages as the desk (backend/pipeline.js)
 var cl = '', CD = null, form = '', copyId = '', msg = '', err = false, busy = false; // SBS-005 piece 2: the client open inside the desk
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function okUrl(u){ u = String(u || ''); return /^https:\/\//i.test(u) ? u : ''; }
 function day(d){ var x = new Date(d && d.$date ? d.$date : d); return (d && !isNaN(x)) ? x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) : 'Date to set'; }
 function send(m){ try { window.parent.postMessage(m, '*'); } catch (e) {} }
 function tile(id, ic, label, badge, off){ return '<button type="button" class="cs-tile" data-cs="' + id + '"' + (off ? ' aria-disabled="true"' : '') + '><span class="ic" aria-hidden="true">' + ic + '</span><span>' + esc(label) + '</span>' + (badge ? '<span class="bd">' + esc(badge) + '</span>' : '') + '</button>'; }
+/* DESK-004 step 4 (Dec 7 2026): the desk's Pipeline, her clients by stage (the desk's 8 stages). A stage button filters;
+   a client card opens to a stage drop-down, its next step and Save (bbs-cons-stage -> consultantClientStage; the backend
+   checks she is a consultant of that client). A client with no stage yet is under 'Stage not set': nothing is guessed. */
+function pipeBadge(cl){ var n = cl.filter(function(x){ return !x.stage; }).length; return n ? n + ' stage' + (n === 1 ? '' : 's') + ' not set' : cl.length + ' client' + (cl.length === 1 ? '' : 's'); }
+function pipeHtml(cl){
+  var lanes = STG.concat([['', 'Stage not set', 'Pick a stage', '#9aa3ab']]), cnt = {};
+  lanes.forEach(function(s){ cnt[s[0]] = cl.filter(function(x){ return (x.stage || '') === s[0]; }).length; });
+  var h = '<div class="cs-sbar" role="group" aria-label="Filter by stage"><button type="button" data-csf="all" aria-pressed="' + (SF === 'all') + '">All<span class="n">' + cl.length + '</span></button>' +
+    lanes.filter(function(s){ return s[0] || cnt['']; }).map(function(s){ return '<button type="button" data-csf="' + (s[0] || 'none') + '" aria-pressed="' + (SF === (s[0] || 'none')) + '">' + esc(s[1]) + '<span class="n">' + cnt[s[0]] + '</span></button>'; }).join('') + '</div><div id="csPipe">';
+  lanes.forEach(function(s){ var k = s[0] || 'none'; if (SF !== 'all' && SF !== k) return;
+    var list = cl.filter(function(x){ return (x.stage || '') === s[0]; }); if (SF === 'all' && !list.length) return;
+    h += '<section class="cs-lane" style="--c:' + s[3] + '"><h4>' + esc(s[1]) + ' · ' + list.length + '</h4>' + (list.length ? list.map(function(x){
+      return '<details class="cs-pc" data-csq="' + esc(x.id) + '"' + (pOpen === x.id ? ' open' : '') + '><summary><span class="r1">' + esc(x.title) + '</span><span class="r2">Next step: ' + esc(x.nextStep || (s[0] ? s[2] : 'pick a stage')) + '</span><span class="r2">' + (x.next ? 'Next event: ' + esc(x.next.title) + ' · ' + esc(day(x.next.startDate)) : 'No event dated yet') + '</span></summary>' +
+        '<div class="cs-pf"><label>Stage<select data-csqs="' + esc(x.id) + '" aria-label="Stage for ' + esc(x.title) + '">' + (x.stage ? '' : '<option value="">Pick a stage</option>') + STG.map(function(g){ return '<option value="' + g[0] + '"' + (x.stage === g[0] ? ' selected' : '') + '>' + esc(g[1]) + '</option>'; }).join('') + '</select></label>' +
+        '<label>Next step<input type="text" maxlength="200" data-csqn="' + esc(x.id) + '" value="' + esc(x.nextStep || '') + '" placeholder="' + esc(s[0] ? s[2] : 'What happens next') + '"></label>' +
+        '<div><button type="button" class="btn" data-cs="pipesave" data-csqid="' + esc(x.id) + '"' + (pBusy === x.id ? ' disabled' : '') + '>' + (pBusy === x.id ? 'Saving…' : 'Save') + '</button> <button type="button" class="btn alt" data-csc="' + esc(x.id) + '">Open client</button></div></div></details>'; }).join('') : '<p class="muted">No clients in this stage.</p>') + '</section>'; });
+  return h + '</div>' + (msg && open === 'pipe' ? '<p class="cs-msg' + (err ? ' err' : '') + '" role="status">' + esc(msg) + '</p>' : '') + '<p class="muted">Stages are for your desk only. Nothing is sent to anyone.</p>';
+}
 function html(){
   var b = C.brand || {}, logo = okUrl(b.logoUrl), evs = C.events || [], n = C.next || [];
   var h = '<div class="cs-h">' + (logo ? '<img class="cs-logo" src="' + esc(logo) + '" alt="' + esc(b.title) + ' logo">' : '') + '<div><p class="cs-t">' + esc(b.title) + ' desk</p><p class="cs-s">' + (C.owner ? 'You are viewing as the owner' : 'Your clients and their events') + '</p></div></div>';
   var cl = C.clients || [];
   h += '<div class="cs-grid">' + tile('clients', '👥', 'My Clients', cl.length + ' client' + (cl.length === 1 ? '' : 's'), !cl.length)
+    + tile('pipeline', '🧭', 'Pipeline', pipeBadge(cl), !cl.length)
     + tile('add', '➕', 'Add client', '')
     + tile('events', '📅', 'My Events', evs.length + ' event' + (evs.length === 1 ? '' : 's'))
     + tile('library', '📚', 'Library', 'consultants only')
@@ -89,6 +121,7 @@ function html(){
     h += '<div class="cs-cgrid" id="csClients">' + cl.map(function(x){ var ini = String(x.title || '?').split(/\s+/).map(function(w){ return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), lg = okUrl(x.logoUrl);
       return '<button type="button" class="cs-ct" data-csc="' + esc(x.id) + '" aria-label="Open ' + esc(x.title) + '">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '<span class="cs-ini" aria-hidden="true">' + esc(ini) + '</span>') + '<span class="cs-cn">' + esc(x.title) + '</span><span class="cs-cs">' + (x.next ? 'Next: ' + esc(day(x.next.startDate)) : 'No event dated yet') + '</span><span class="cs-pill' + (x.status === 'active' ? '' : ' warn') + '">' + esc(x.status) + '</span></button>'; }).join('') + '</div>';
   }
+  if (open === 'pipe') h += pipeHtml(cl);
   if (open === 'client') h += clientHtml();
   if (open === 'addc') h += addHtml();
   if (open === 'lib') h += libHtml();
@@ -199,7 +232,7 @@ function place(){
   if (!el) { el = document.createElement('section'); el.id = 'bbsCons'; el.setAttribute('aria-label', 'Consultant desk'); }
   if (el.parentNode !== m.parentNode || el.nextSibling !== m) m.parentNode.insertBefore(el, m);
   el.hidden = false;
-  var key = String(open) + all + (open === 'client' ? '|' + cl + '|' + (CD ? 1 : 0) : '') + (open === 'addc' ? '|' + nAd : '');
+  var key = String(open) + all + (open === 'pipe' ? '|' + SF + '|' + pOpen + '|' + pBusy + '|' + msg : '') + (open === 'client' ? '|' + cl + '|' + (CD ? 1 : 0) : '') + (open === 'addc' ? '|' + nAd : '');
   if (el.getAttribute('data-v') !== key) { el.innerHTML = html(); el.setAttribute('data-v', key); }
 }
 function redraw(){ var el = document.getElementById('bbsCons'); if (el) el.removeAttribute('data-v'); place(); }
@@ -211,10 +244,14 @@ window.addEventListener('message', function(e){ var m = e.data || {};
     if (m.ok && m.id) { (C.clients = C.clients || []).push({ id: m.id, title: m.title || 'New client', logoUrl: '', next: null, eventCount: m.eventId ? 1 : 0, status: 'setup · hidden', admins: [], page: '' });
       open = 'client'; cl = m.id; form = ''; copyId = ''; addKeep = null; nAd = 2; loadClient(); msg = 'Client added. Set up its event in My Event Center.'; err = false; redraw(); }
     else { err = true; msg = m.error || 'Could not add the client.'; redraw(); addFill(addKeep); } }
+  else if (m.type === 'bbs-cons-staged') { pBusy = ''; err = !m.ok; msg = m.ok ? 'Saved.' : (m.error || 'Could not save.');
+    if (m.ok) (C.clients || []).forEach(function(x){ if (x.id === m.org) { x.stage = m.stage; x.nextStep = m.nextStep || ''; } }); if (open === 'pipe') redraw(); }
   else if (m.type === 'bbs-cons-done' && open === 'client') { busy = false; err = !m.ok; msg = m.ok ? (m.what === 'copy' ? 'Copied as a draft.' : 'Event added as a draft.') : (m.error || 'Could not save.'); if (m.ok) { form = ''; copyId = ''; loadClient(); } redraw(); } });
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#bbsCons')) return;
   var lt = t.closest('[data-cslt]'); if (lt) { e.preventDefault(); LF.tab = lt.getAttribute('data-cslt'); loadLib(); return; }
+  var sf = t.closest('[data-csf]'); if (sf) { e.preventDefault(); SF = sf.getAttribute('data-csf'); msg = ''; redraw(); return; }
+  var ps = t.closest('summary'); if (ps && ps.parentNode && ps.parentNode.getAttribute && ps.parentNode.getAttribute('data-csq')) { e.preventDefault(); var q = ps.parentNode.getAttribute('data-csq'); pOpen = pOpen === q ? '' : q; msg = ''; redraw(); return; }
   var c = t.closest('[data-csc]'); if (c) { e.preventDefault(); open = 'client'; cl = c.getAttribute('data-csc'); form = ''; copyId = ''; msg = ''; loadClient(); redraw(); return; }
   var vb = t.closest('[data-csv]'); if (vb && CD && CD.viewAs) { e.preventDefault(); var a = CD.viewAs[+vb.getAttribute('data-csv')]; if (a) send({ type: 'bbs-cons-viewas', org: cl, name: a.name, email: a.email, owner: !!CD.owner }); return; }
   var pg = t.closest('[data-csp]'); if (pg) { e.preventDefault(); send({ type: 'bbs-cons-page', page: pg.getAttribute('data-csp') }); return; }
@@ -229,6 +266,10 @@ document.addEventListener('click', function(e){
     if (av.name.length < 2) { err = true; msg = 'Give the client a name.'; redraw(); addFill(av); return; }
     if (!av.type) { err = true; msg = 'Pick the kind of client.'; redraw(); addFill(av); return; }
     busy = true; err = false; msg = 'Saving…'; redraw(); addFill(av); send({ type: 'bbs-cons-addclient', patch: av }); return; }
+  if (k === 'pipeline') { open = open === 'pipe' ? '' : 'pipe'; SF = 'all'; pOpen = ''; msg = ''; err = false; redraw(); return; }
+  if (k === 'pipesave' && !pBusy) { var qid = b.getAttribute('data-csqid'), se = document.querySelector('[data-csqs="' + qid + '"]'), ne = document.querySelector('[data-csqn="' + qid + '"]');
+    var sv = se ? se.value : '', nv = ne ? ne.value.trim() : ''; if (!sv) { err = true; msg = 'Pick a stage.'; redraw(); return; }
+    pBusy = qid; err = false; msg = ''; redraw(); send({ type: 'bbs-cons-stage', org: qid, stage: sv, nextStep: nv }); return; }
   if (k === 'library') { open = open === 'lib' ? '' : 'lib'; LB = null; LF = { q: '', tab: 'clubs', contact: false, type: '', ind: '' }; redraw(); if (open === 'lib') loadLib(); return; }
   if (k === 'libclear') { LF = { q: '', tab: LF.tab, contact: false, type: '', ind: '' }; ['csLq', 'csLty', 'csLin'].forEach(function(id){ var el = document.getElementById(id); if (el) el.value = ''; }); var cc = document.getElementById('csLc'); if (cc) cc.checked = false; loadLib(); return; }
   if (k === 'clients' && open === 'client') { open = 'clients'; cl = ''; CD = null; redraw(); }

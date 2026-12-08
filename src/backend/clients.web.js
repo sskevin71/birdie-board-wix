@@ -544,7 +544,8 @@ export const consultantHome = webMethod(Permissions.SiteMember, async (orgId) =>
     const flags = []; if (o.status) flags.push(String(o.status)); if (st.hidden) flags.push('hidden');
     const drafts = mine.filter(e => /draft|hidden|private/i.test(String(e.status || ''))).length; if (drafts) flags.push(drafts + ' draft event' + (drafts === 1 ? '' : 's'));
     const admins = (Array.isArray(st.adminList) && st.adminList.length ? st.adminList.map(a => a && a.name) : (st.admins || [])).filter(Boolean).map(String).slice(0, 12);
-    return { id: o._id, title: o.title || o._id, logoUrl: o.logoUrl || o.logo || '', next: nx ? one(nx) : null, eventCount: mine.length, status: flags.join(' · ') || 'active', admins, page: CONS_CLIENT_PAGES[o._id] || '' };
+    const sg = stageOf(o); // DESK-004 step 4: pipeline stage ('' = not set) and next step
+    return { id: o._id, title: o.title || o._id, logoUrl: o.logoUrl || o.logo || '', next: nx ? one(nx) : null, eventCount: mine.length, status: flags.join(' · ') || 'active', admins, page: CONS_CLIENT_PAGES[o._id] || '', stage: sg.stage, nextStep: sg.nextStep };
   }).sort((a, b) => (a.next ? t(a.next.startDate) : 9e15) - (b.next ? t(b.next.startDate) : 9e15) || String(a.title).localeCompare(String(b.title)));
   return {
     ok: true, owner: !!v.owner, name: v.name || '',
@@ -608,6 +609,21 @@ export const consultantClientAddEvent = webMethod(Permissions.SiteMember, async 
     const r = await groupAddEvent(org._id, { title: p.title, startDate: p.startDate || '', course: p.course || '', status: 'draft' });
     await _consAudit('Added event', org, String(p.title || '').slice(0, 120), v);
     return { ok: true, eventId: r && r.eventId };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});
+// DESK-004 step 4 (Dec 7 2026): the desk's Pipeline. A consultant (or Kevin) sets a client's stage and next step; owner or a
+// consultant of that client only (_consClientCheck, never her own company's row). Saved on the client's Organizations row
+// (settings.consultStage); a consultant's save goes in Kevin's owner log. Nothing is sent to anyone.
+import { stageOf, cleanStage } from 'backend/pipeline';
+export const consultantClientStage = webMethod(Permissions.SiteMember, async (orgId, patch) => {
+  try {
+    const { v, org } = await _consClientCheck(orgId);
+    const cs = cleanStage(patch, v.name || (v.owner ? 'Kevin' : ''));
+    const fresh = await wixData.get('Organizations', org._id, OPTS);
+    fresh.settings = { ...(fresh.settings || {}), consultStage: cs };
+    await wixData.update('Organizations', fresh, OPTS);
+    await _consAudit('Pipeline stage', org, cs.stage + (cs.nextStep ? ': ' + cs.nextStep.slice(0, 80) : ''), v);
+    return { ok: true, stage: cs.stage, nextStep: cs.nextStep };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });
 export const consultantClientCopyEvent = webMethod(Permissions.SiteMember, async (orgId, eventId, newDate) => {

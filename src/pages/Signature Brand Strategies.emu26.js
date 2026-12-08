@@ -1,6 +1,6 @@
 // Birdie Board Solutions client home: signature-brand-strategies. The embed #html1 shows the client home app (HOME_HTML in public/clientApp.js);
 // data and admin-only saves come from backend/clients.web.js (clientHome, clientHomeSave).
-import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent, consultantAddClient, consultantLibrary } from 'backend/clients.web';
+import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent, consultantAddClient, consultantLibrary, consultantClientStage } from 'backend/clients.web';
 import { HOME_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { session } from 'wix-storage-frontend';
@@ -65,6 +65,11 @@ $w.onReady(function () {
       const o = m.opts || {};
       let r; try { r = await consultantLibrary(ORG, { q: String(o.q || '').slice(0, 80), tab: String(o.tab || ''), contact: !!o.contact, type: String(o.type || '').slice(0, 80), ind: String(o.ind || '').slice(0, 80) }); } catch (e) { r = { ok: false, error: 'Could not open the Library. Please try again.' }; }
       frame.postMessage({ type: 'bbs-cons-lib', data: r || { ok: false, error: 'Could not open the Library.' } });
+    } else if (m.type === 'bbs-cons-stage') {
+      // DESK-004 step 4 (Dec 7 2026): Pipeline stage and next step for one client (backend checks she is a consultant of it)
+      const org = String(m.org || '');
+      let r; try { r = await consultantClientStage(org, { stage: String(m.stage || ''), nextStep: String(m.nextStep || '').slice(0, 200) }); } catch (e) { r = { ok: false, error: 'Could not save. Please try again.' }; }
+      frame.postMessage({ type: 'bbs-cons-staged', org, ok: !!(r && r.ok), error: r && r.error, stage: r && r.stage, nextStep: r && r.nextStep });
     } else if (m.type === 'bbs-cons-viewas') {
       // SBS-007 (Dec 7 2026): View as an admin of her client: My Event Center opens as that person (Viewing as bar, Exit).
       // Kept for this browser session only; every My Event Center call re-checks on the server (consultantViewAs).

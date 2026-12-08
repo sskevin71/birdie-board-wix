@@ -26,7 +26,7 @@ for (const [who, c] of cases) for (const w of [390, 1280]) {
   if (!c) { ok(!s.has, tag + ': no consultant bar, page as before'); ok(!s.sideways, tag + ': no sideways scroll'); }
   else {
     ok(s.has && s.before, tag + ': bar drawn above the home screen');
-    ok(s.tiles.length === 5 && /My Clients/.test(s.tiles[0]) && /Add client/.test(s.tiles[1]) && !/coming/.test(s.tiles[1]) && /My Events/.test(s.tiles[2]) && /Library/.test(s.tiles[3]) && /Tell Kevin/.test(s.tiles[4]), tag + ': five tiles My Clients, Add client, My Events, Library, Tell Kevin');
+    ok(s.tiles.length === 6 && /My Clients/.test(s.tiles[0]) && /Pipeline/.test(s.tiles[1]) && /Add client/.test(s.tiles[2]) && !/coming/.test(s.tiles[2]) && /My Events/.test(s.tiles[3]) && /Library/.test(s.tiles[4]) && /Tell Kevin/.test(s.tiles[5]), tag + ': six tiles My Clients, Pipeline (DESK-004 step 4), Add client, My Events, Library, Tell Kevin');
     ok(s.logo && s.foot, tag + ': SBS logo large and Powered by Birdie Board Solutions at the foot');
     ok(/2 new help requests/.test(s.txt) && /8 events/.test(s.txt) && /Coming up:/.test(s.txt), tag + ': counts (events, help requests) and Coming up line');
     ok(who === 'owner' ? /viewing as the owner/.test(s.txt) : /Your clients/.test(s.txt), tag + ': sub line for ' + who);
