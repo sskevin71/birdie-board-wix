@@ -1,0 +1,23 @@
+<style id="bbs-lang-ho-css">
+/* B125 piece 4h (part 2): the language button at the right end of the client home's top bar. */
+.top .in > #bbsLangBtn{margin-left:auto;align-self:center}
+</style>
+<script id="bbs-lang-ho">
+// B125 piece 4h part 2 (run 1636 Dec 8 2026): the client home app (clientApp HOME_HTML, /signature-brand-strategies)
+// visitor words: About, Read more / Show less, Contact, Events, Open, See event details, Show all N events, Signed in as;
+// event dates by the engine. The company's own words (name, tagline, About text, contact line), event names, courses and
+// places as entered. Edit my page, the Consulting Desk bar and admin words stay English. Brand words never.
+(function () {
+  function spot() { return document.querySelector('.top > .in'); }
+  window.BBS_LANG_ON = function () { return !!spot(); };
+  window.BBS_LANG_SPOT = function () { var p = spot(); return p ? { parent: p, before: null } : null; };
+  window.BBS_LANG = {
+    es: { exact: { 'About': 'Quiénes somos', 'Read more': 'Leer más', 'Show less': 'Ver menos', 'Contact': 'Contacto', 'Events': 'Eventos', 'Open': 'Abierto',
+        'See event details ›': 'Ver detalles del evento ›', 'Show fewer events': 'Ver menos eventos', 'Signed in as': 'Conectado como', 'No events yet.': 'Aún no hay eventos.' },
+      re: [['Show all (\\d+) events', 'Ver los $1 eventos'], ['(.+), Open\\. See event details', '$1, abierto. Ver detalles del evento']] },
+    fr: { exact: { 'About': 'À propos', 'Read more': 'Lire la suite', 'Show less': 'Voir moins', 'Contact': 'Contact', 'Events': 'Événements', 'Open': 'Ouvert',
+        'See event details ›': 'Voir les détails ›', 'Show fewer events': 'Voir moins d’événements', 'Signed in as': 'Connecté en tant que', 'No events yet.': 'Pas encore d’événements.' },
+      re: [['Show all (\\d+) events', 'Voir les $1 événements'], ['(.+), Open\\. See event details', '$1, ouvert. Voir les détails']] }
+  };
+})();
+</script>

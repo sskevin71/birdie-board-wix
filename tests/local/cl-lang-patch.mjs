@@ -7,12 +7,9 @@ import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = path.join(here, '../../src/public/clientApp.js');
 const lines = fs.readFileSync(file, 'utf8').split('\n');
-const i = lines.findIndex(l => l.startsWith('export const APP_HTML = "'));
-const m = lines[i].match(/^(export const \w+ = )(".*")(;\s*)$/); if (!m) throw new Error('shape');
-let h = JSON.parse(m[2]);
 const E = (x) => '(window.bbsLang?bbsLang.en(' + x + '):' + x + '.textContent)';
 const T = (x) => '(window.bbsLang?String(bbsLang.en(' + x + ')).replace(/\\s+/g,\' \').trim():txt(' + x + '))';
-const P = [
+const APP = [
   // bbs-nav3: which menu item is showing (the menu labels and #cur, both in English)
   ["o[b.getAttribute('data-go')] = t ? t.textContent : '';", "o[b.getAttribute('data-go')] = t ? " + E('t') + " : '';", 1],
   ['var o = keys(), t = cur.textContent, k;', 'var o = keys(), t = ' + E('cur') + ', k;', 1],
@@ -31,13 +28,26 @@ const P = [
   ["var h=txt(cur)==='Home';", "var h=" + T('cur') + "==='Home';", 1],
   ["var homeP=txt(cur)==='Home';", "var homeP=" + T('cur') + "==='Home';", 1],
 ];
-let n = 0;
-for (const [a, b, k] of P) {
-  const ca = h.split(a).length - 1, cb = h.split(b).length - 1;
-  if (cb >= k && ca === 0) continue;
-  if (ca !== k) throw new Error('expected ' + k + ' of ' + a + ', found ' + ca);
-  h = h.split(a).join(b); n++;
+// HOME_HTML (the client home, /signature-brand-strategies): About card, Read more / Show less, Show all N events, Loading title
+const HOME = [
+  ["if(!h||!p||txt(h)!=='About')return;", "if(!h||!p||" + T('h') + "!=='About')return;", 1],
+  ['if(rm.textContent!==t)rm.textContent=t;', 'if(' + E('rm') + '!==t)rm.textContent=t;', 1],
+  ['if(mo.textContent!==t)mo.textContent=t}', 'if(' + E('mo') + '!==t)mo.textContent=t}', 1],
+  ["if(t&&/^Loading/.test(t.textContent)&&!/^Loading/.test(x))", "if(t&&/^Loading/.test(" + E('t') + ")&&!/^Loading/.test(x))", 1],
+  ["if(t2&&/^Loading/.test(txt(t2)))t2.textContent=B.title;", "if(t2&&/^Loading/.test(" + T('t2') + "))t2.textContent=B.title;", 1],
+];
+for (const [name, P] of [['APP_HTML', APP], ['HOME_HTML', HOME]]) {
+  const i = lines.findIndex(l => l.startsWith('export const ' + name + ' = "'));
+  const m = lines[i].match(/^(export const \w+ = )(".*")(;\s*)$/); if (!m) throw new Error('shape');
+  let h = JSON.parse(m[2]), n = 0;
+  for (const [a, b, k] of P) {
+    const ca = h.split(a).length - 1, cb = h.split(b).length - 1;
+    if (cb >= k && ca === 0) continue;
+    if (ca !== k) throw new Error(name + ': expected ' + k + ' of ' + a + ', found ' + ca);
+    h = h.split(a).join(b); n++;
+  }
+  const left = (h.match(/(textContent|txt\((cur|h)\))\s*(!==|===)\s*'[A-Z]/g) || []).length;
+  lines[i] = m[1] + JSON.stringify(h) + m[3];
+  console.log(name + ': changed', n, 'compares; plain word compares left', left, '(brand words Birdie Board Solutions / A Higher Game are never translated)');
 }
-const left = (h.match(/(textContent|txt\(cur\))\s*(!==|===)\s*'[A-Z]/g) || []).length;
-lines[i] = m[1] + JSON.stringify(h) + m[3]; fs.writeFileSync(file, lines.join('\n'));
-console.log('client app: changed', n, 'compares; plain word compares left', left, '(brand words Birdie Board Solutions / A Higher Game are never translated)');
+fs.writeFileSync(file, lines.join('\n'));
