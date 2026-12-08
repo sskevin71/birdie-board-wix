@@ -77,7 +77,7 @@ const PAGES = [
             ['par3', 'Par-3 course', 'Every hole is a par 3: short holes you can reach with one shot, often with irons and wedges only. The friendliest place to learn, and quicker to play.'],
             ['flag', 'Executive course', 'Shorter than a full course: mostly par 3s with some short par 4s. A step up from a par-3 course.'],
             ['clock', 'How long it takes', 'As a rough guide, 18 holes take about four to four and a half hours, 9 holes about two hours, and a par-3 course less. Groups of four take longer than twos.'],
-            ['card', 'What "par" means', 'Par is the number of strokes a good player is expected to need on a hole: a par 3 is one shot to the green and two putts. Your score on each hole is compared with par (see the golf lingo dictionary).'],
+            ['card', 'What "par" means', 'Par is the number of strokes a good player is expected to need on a hole: a par 3 is one shot to the green and two strokes on it. Your score on each hole is compared with par (see the golf lingo dictionary).'],
         ],
     },
     {
@@ -98,7 +98,7 @@ const PAGES = [
                 ['Fore!', 'Shouted loudly when your ball may hit someone. If you hear it, cover your head.'],
                 ['Dogleg', 'A hole that bends left or right, like a dog\'s back leg.'],
                 ['Up and down', 'Getting the ball in the hole in two strokes from off the green: one chip or pitch, one putt.'],
-                ['Three-putt', 'Taking three putts on a green.'],
+                ['Three-putt', 'Needing three strokes on the green to hole out.'],
                 ['Lip out', 'A putt that rolls round the edge of the cup and stays out.'],
                 ['Fat (chunk)', 'Hitting the ground before the ball, so the shot goes short.'],
                 ['Thin (skull)', 'Hitting the middle of the ball, so it shoots off low.'],
