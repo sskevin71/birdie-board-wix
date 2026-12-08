@@ -46,6 +46,7 @@ const PAGES = [
   ['/_functions/learn/course?lang=es', [], NOAPP], // B125 piece 1: the basics pages in Spanish
   ['/_functions/learn/clubs?lang=fr', [], NOAPP], // B125 piece 2: and in French
   ['/_functions/events?lang=es', [], NOAPP], // B125 piece 3: public events page in Spanish
+  ['/_functions/demo?lang=fr', [], NOAPP], // B125 piece 3: the live demo in French
   ['/_functions/demo', [], NOAPP], // Dec 1 list B112: always-on public demo (src/backend/demoPage.js); text checked by demoText below
   ['/privacy', [], NOAPP],
   ['/terms', [], NOAPP],
@@ -321,7 +322,7 @@ for (const [path, markers, noApp] of PAGES) {
           else if (!st.rules) { status = 'FAIL'; note += (note ? '; ' : '') + 'learn page has no style (blocked or missing /_functions/learnCss)'; }
         } catch (e) {}
       }
-      if (path === '/_functions/demo') {
+      if (path.startsWith('/_functions/demo')) {
         // B112 demo: GitHub's browser measured it taller than a local browser (1416 px vs about 1100 at 390). List what
         // takes the room (each part of the page and its height) and the fonts in use, so the next change aims at the right part.
         try {

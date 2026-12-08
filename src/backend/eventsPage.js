@@ -135,7 +135,7 @@ export function eventsHtml(opts) {
         (list.length ? '<ul class="list">' + list.map(card).join('') + '</ul>'
             : '<p class="none">' + esc(T('No public events are listed right now. Check back soon.')) + '</p>') +
         '<section class="org"><h2>' + esc(T('Running an event?')) + '</h2><p>' + esc(T('Events on this site are private unless the organizer lists them. Organizers:')) + ' ' + esc(T('My Event Center → your event →')) + ' <b>' + esc(T('Public listing')) + '</b> ' + esc(T('→ Make my event public. Only the name, date, course, your group, the charity and how to register are shown; players, scores and contact details never are.')) + '</p>' +
-        '<p><a href="' + SITE + '/_functions/demo">' + esc(T('See a live demo event ›')) + '</a> · <a href="' + SITE + '/dashboard">' + esc(T('My Event Center ›')) + '</a></p></section></main>' +
+        '<p><a href="' + SITE + '/_functions/demo' + (L !== 'en' ? '?lang=' + L : '') + '">' + esc(T('See a live demo event ›')) + '</a> · <a href="' + SITE + '/dashboard">' + esc(T('My Event Center ›')) + '</a></p></section></main>' +
         '<footer class="ft">© Birdie Board Solutions</footer>';
     return '<!doctype html><html lang="' + L + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
         '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '"><meta name="robots" content="index,follow">' +

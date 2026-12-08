@@ -295,11 +295,11 @@ export async function get_bbsDelivery() {
 // and Flight are links the server answers; Try scoring and Copy link are hidden).
 import { demoHtml, demoCss, demoJs } from 'backend/demoPage';
 // Any other query values (a preview link's own) go on the style and script addresses too, so a preview loads its own files.
-const demoKeep = (q) => Object.keys(q).filter(k => !/^(view|mode|fp)$/.test(k) && /^[\w.-]{1,40}$/.test(k)).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(String(q[k]).slice(0, 200))).join('&amp;');
+const demoKeep = (q) => Object.keys(q).filter(k => !/^(view|mode|fp|lang)$/.test(k) && /^[\w.-]{1,40}$/.test(k)).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(String(q[k]).slice(0, 200))).join('&amp;');
 export function get_demo(request) {
   const q = (request && request.query) || {};
   return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' },
-    body: demoHtml({ view: q.view === 'tv' ? 'tv' : '', mode: q.mode, fp: q.fp, ext: 1, keep: demoKeep(q) }) });
+    body: demoHtml({ view: q.view === 'tv' ? 'tv' : '', mode: q.mode, fp: q.fp, ext: 1, keep: demoKeep(q), lang: q.lang === 'es' || q.lang === 'fr' ? q.lang : '' }) });
 }
 // B127 piece 2 (Dec 1 list): public events page, drawn on the server so search engines can read it. Same list as
 // Find golf events (backend/publicEventsData.js): curated rows + events their organizers made public; summary only.
@@ -310,7 +310,7 @@ export async function get_events(request) {
   const q = (request && request.query) || {};
   let events = [];
   try { events = (await loadPublicEvents()).events || []; } catch (e) { events = []; }
-  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsHtml({ events, keep: demoKeep(q).split('&amp;').filter(x => x && !/^lang=/.test(x)).join('&amp;'), lang: q.lang === 'es' || q.lang === 'fr' ? q.lang : '' }) });
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsHtml({ events, keep: demoKeep(q), lang: q.lang === 'es' || q.lang === 'fr' ? q.lang : '' }) });
 }
 export function get_eventsCss() {
   return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: eventsCss() });
@@ -338,7 +338,7 @@ export function get_demoCss() {
 }
 export function get_demoJs(request) {
   const q = (request && request.query) || {};
-  return ok({ headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: demoJs(q.view === 'tv' ? 'tv' : '') });
+  return ok({ headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: demoJs(q.view === 'tv' ? 'tv' : '', q.lang === 'es' || q.lang === 'fr' ? q.lang : '') });
 }
 
 // Dec 1 list B113 sponsor tracking, piece 2 (run 0236 Dec 7 2026): a page that shows sponsors posts one small batch of

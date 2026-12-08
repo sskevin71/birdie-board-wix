@@ -81,12 +81,13 @@ function qrSvg(text){var M=bbsQR(text),n=M.length,q=4,d='',r,c;for(r=0;r<n;r++)f
 // ---- drawing (shared with the browser) ----
 function demoToPar(n) { return n === 0 ? 'E' : n > 0 ? '+' + n : String(n); }
 function demoEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function demoBoard(S, mode, big) {
-  var key = mode === 'net' ? 'net' : 'gross';
+function demoBoard(S, mode, big, W) {
+  W = W || {};
+  var key = mode === 'net' ? 'net' : 'gross', kw = key === 'net' ? (W.net || 'Net') : (W.gross || 'Gross');
   return S.flights.map(function (fl, fi) {
     var rows = fl.teams.slice().sort(function (a, b) { return (a.thru ? 0 : 1) - (b.thru ? 0 : 1) || a[key] - b[key] || b.thru - a.thru || (a.name < b.name ? -1 : 1); });
     var pos = 0, last = null;
-    return '<section class="fl" data-f="' + fi + '"><h3>' + demoEsc(fl.name) + ' <span>' + (key === 'net' ? 'Net' : 'Gross') + '</span></h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" class="n">Thru</th><th scope="col" class="n">' + (key === 'net' ? 'Net' : 'Gross') + '</th></tr></thead><tbody>' +
+    return '<section class="fl" data-f="' + fi + '"><h3>' + demoEsc(W.flight ? W.flight + ' ' + 'ABC'.charAt(fi) : fl.name) + ' <span>' + kw + '</span></h3><table><thead><tr><th scope="col">#</th><th scope="col">' + (W.team || 'Team') + '</th><th scope="col" class="n">' + (W.thru || 'Thru') + '</th><th scope="col" class="n">' + kw + '</th></tr></thead><tbody>' +
       rows.map(function (r, i) {
         if (!r.thru) return '<tr><td></td><td>' + demoEsc(r.name) + '</td><td class="n">–</td><td class="n">–</td></tr>';
         if (last === null || r[key] !== last) pos = i + 1; last = r[key];
@@ -95,11 +96,108 @@ function demoBoard(S, mode, big) {
       }).join('') + '</tbody></table></section>';
   }).join('');
 }
-function demoStatus(S) {
-  if (S.final) return 'Final results · a new round starts in ' + Math.max(1, Math.ceil(S.nextMs / 60000)) + ' min';
+function demoStatus(S, W) {
+  W = W || {};
+  if (S.final) return (W.final || 'Final results · a new round starts in {n} min').replace('{n}', Math.max(1, Math.ceil(S.nextMs / 60000)));
   var on = 0, all = 0; S.flights.forEach(function (f) { f.teams.forEach(function (t) { all++; if (t.thru) on++; }); });
-  return '● In play · ' + on + ' of ' + all + ' teams have posted scores · updates every 10 seconds';
+  return (W.play || '● In play · {on} of {all} teams have posted scores · updates every 10 seconds').replace('{on}', on).replace('{all}', all);
 }
+
+// ---- B125 piece 3 (Dec 1 list): Spanish (?lang=es) and French (?lang=fr). Made-up team, player and sponsor names stay as they are. ----
+export const DEMO_LANGS = ['en', 'es', 'fr'];
+const LANG_NAMES = [['en', 'English'], ['es', 'Español'], ['fr', 'Français']];
+// words the board, status and Try scoring draw (also sent to the browser)
+export const DEMO_WORDS = {
+  es: { flight: 'Grupo', gross: 'Gross', net: 'Neto', team: 'Equipo', thru: 'Hoyos', final: 'Resultados finales · una nueva ronda empieza en {n} min', play: '● En juego · {on} de {all} equipos anotados · se actualiza cada 10 s',
+    hole: 'Hoyo', par: 'Par', thruN: 'tras', none: 'Sin hoyos aún', less: 'Uno menos para', more: 'Uno más para', score: 'resultado', copied: '✓ Copiado' },
+  fr: { flight: 'Série', gross: 'Brut', net: 'Net', team: 'Équipe', thru: 'Trous', final: 'Résultats finaux · une nouvelle partie commence dans {n} min', play: '● En jeu · {on} équipes sur {all} ont des scores · mise à jour toutes les 10 secondes',
+    hole: 'Trou', par: 'Par', thruN: 'après', none: 'Aucun trou pour l’instant', less: 'Un de moins pour', more: 'Un de plus pour', score: 'score', copied: '✓ Copié' },
+};
+// the page's own lines
+export const DEMO_TR = {
+  es: {
+    'Language': 'Idioma',
+    'Made-up event · every name here is invented': 'Evento ficticio · todos los nombres son inventados',
+    "Today's sponsor:": 'Patrocinador de hoy:',
+    'Sample sponsor slot (made-up sponsor)': 'Espacio de patrocinador de muestra (patrocinador ficticio)',
+    '‹ Back to the demo': '‹ Volver a la demostración',
+    'Clubhouse TV demo | Birdie Board Solutions': 'Demostración de la TV del club | Birdie Board Solutions',
+    'Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).': 'Tabla de posiciones a pantalla completa para la TV del club, del evento de demostración de Birdie Board Solutions (equipos ficticios).',
+    'Live demo:': 'En vivo:',
+    'Demo · made-up teams, always in play': 'Demostración · equipos ficticios, siempre en juego',
+    'What golfers, organizers and the clubhouse see during an event. A new round every 30 minutes.': 'Lo que ven los golfistas, los organizadores y el club durante un evento. Una nueva ronda cada 30 minutos.',
+    '↻ Show the latest scores': '↻ Ver los últimos resultados',
+    'Leaderboard': 'Tabla de posiciones',
+    'Clubhouse TV view': 'Vista para la TV del club',
+    'Clubhouse ': 'Club · ',
+    '⛳ Try scoring': '⛳ Pruebe a anotar',
+    'Try scoring': 'Pruebe a anotar',
+    'A sample card for four made-up players. Tap − and + to score each hole. Nothing you type is saved: it is gone when you leave this page.': 'Una tarjeta de muestra para cuatro jugadores ficticios. Toque − y + para anotar cada hoyo. Nada de lo que escriba se guarda: se borra al salir de esta página.',
+    'Previous hole': 'Hoyo anterior',
+    'Next hole': 'Hoyo siguiente',
+    'Flight': 'Grupo',
+    '📲 Three ways to follow': '📲 Cómo seguirlo',
+    'QR code · link · clubhouse TV': 'QR · enlace · TV del club',
+    '1. Scan': '1. Escanee',
+    'the QR code on cart signs and the sign-up table: no app to install.': 'el código QR de los carteles de los carritos y de la mesa de inscripción: no hay que instalar ninguna app.',
+    '2. Share': '2. Comparta',
+    'the link:': 'el enlace:',
+    'Link to this demo': 'Enlace a esta demostración',
+    '📋 Copy link': '📋 Copiar enlace',
+    '3. Clubhouse TV:': '3. TV del club:',
+    'full screen, gross and net in turn, a sponsor slot.': 'pantalla completa, gross y neto por turnos, un espacio para patrocinadores.',
+    '📺 Open the TV view': '📺 Abrir la vista de TV',
+    'Planning an event?': '¿Planea un evento?',
+    'Tell us about your scramble, outing or league.': 'Cuéntenos de su scramble, salida o liga.',
+    '✉️ Contact us': '✉️ Contacto',
+    'How it works': 'Cómo funciona',
+    'Every team, player and sponsor name here is made up.': 'Todos los nombres de equipos, jugadores y patrocinadores son inventados.',
+    'Live golf event demo: leaderboard, scoring and clubhouse TV | Birdie Board Solutions': 'Demostración de un evento de golf en vivo: tabla de posiciones, anotación y TV del club | Birdie Board Solutions',
+    'See a golf scramble run on Birdie Board Solutions: a live leaderboard by flight (gross and net), clubhouse TV view, QR code to follow, and a score card to try. Made-up teams.': 'Vea un scramble de golf en Birdie Board Solutions: tabla de posiciones en vivo por grupo (gross y neto), vista para la TV del club, código QR para seguirlo y una tarjeta para probar. Equipos ficticios.',
+  },
+  fr: {
+    'Language': 'Langue',
+    'Made-up event · every name here is invented': 'Événement fictif · tous les noms sont inventés',
+    "Today's sponsor:": 'Sponsor du jour :',
+    'Sample sponsor slot (made-up sponsor)': 'Emplacement sponsor d’exemple (sponsor fictif)',
+    '‹ Back to the demo': '‹ Retour à la démonstration',
+    'Clubhouse TV demo | Birdie Board Solutions': 'Démonstration de la TV du club-house | Birdie Board Solutions',
+    'Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).': 'Classement plein écran pour la TV du club-house, tiré de l’événement de démonstration de Birdie Board Solutions (équipes fictives).',
+    'Live demo:': 'Démonstration en direct :',
+    'Demo · made-up teams, always in play': 'Démonstration · équipes fictives, toujours en jeu',
+    'What golfers, organizers and the clubhouse see during an event. A new round every 30 minutes.': 'Ce que voient les golfeurs, les organisateurs et le club-house pendant un événement. Une nouvelle partie toutes les 30 minutes.',
+    '↻ Show the latest scores': '↻ Voir les derniers scores',
+    'Leaderboard': 'Classement',
+    'Clubhouse TV view': 'Vue TV du club-house',
+    'Clubhouse ': 'Club-house · ',
+    '⛳ Try scoring': '⛳ Essayez la saisie',
+    'Try scoring': 'Essayez la saisie',
+    'A sample card for four made-up players. Tap − and + to score each hole. Nothing you type is saved: it is gone when you leave this page.': 'Une carte d’exemple pour quatre joueurs fictifs. Touchez − et + pour noter chaque trou. Rien n’est enregistré : tout disparaît quand vous quittez cette page.',
+    'Previous hole': 'Trou précédent',
+    'Next hole': 'Trou suivant',
+    'Flight': 'Série',
+    '📲 Three ways to follow': '📲 Trois façons de suivre',
+    'QR code · link · clubhouse TV': 'Code QR · lien · TV du club-house',
+    '1. Scan': '1. Scannez',
+    'the QR code on cart signs and the sign-up table: no app to install.': 'le code QR sur les panneaux des voiturettes et la table d’inscription : aucune application à installer.',
+    '2. Share': '2. Partagez',
+    'the link:': 'le lien :',
+    'Link to this demo': 'Lien vers cette démonstration',
+    '📋 Copy link': '📋 Copier le lien',
+    '3. Clubhouse TV:': '3. TV du club-house :',
+    'full screen, gross and net in turn, a sponsor slot.': 'plein écran, brut et net à tour de rôle, un emplacement sponsor.',
+    '📺 Open the TV view': '📺 Ouvrir la vue TV',
+    'Planning an event?': 'Vous préparez un événement ?',
+    'Tell us about your scramble, outing or league.': 'Parlez-nous de votre scramble, sortie ou ligue.',
+    '✉️ Contact us': '✉️ Nous contacter',
+    'How it works': 'Comment ça marche',
+    'Every team, player and sponsor name here is made up.': 'Tous les noms d’équipes, de joueurs et de sponsors sont inventés.',
+    'Live golf event demo: leaderboard, scoring and clubhouse TV | Birdie Board Solutions': 'Démonstration d’un tournoi de golf en direct : classement, saisie des scores et TV du club-house | Birdie Board Solutions',
+    'See a golf scramble run on Birdie Board Solutions: a live leaderboard by flight (gross and net), clubhouse TV view, QR code to follow, and a score card to try. Made-up teams.': 'Découvrez un scramble de golf sur Birdie Board Solutions : classement en direct par série (brut et net), vue TV du club-house, code QR pour suivre et une carte de score à essayer. Équipes fictives.',
+  },
+};
+/** Every English line of the page (the test checks each has Spanish and French). */
+export function demoStrings() { return Object.keys(DEMO_TR.es); }
 
 const CSS = `:root{--navy:#0B1F33;--gold:#C9A86A;--ivory:#F8F6EF;--ink:#13202c;--mut:#4a5763;--green:#1d6b3a;--red:#9b2c2c}
 *{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -127,70 +225,80 @@ footer{padding:16px;color:var(--mut);font-size:16px;text-align:center}@media(max
 body.tv{background:#06121f;color:#fff}body.tv header.top{display:flex;align-items:center;justify-content:space-between;gap:16px}body.tv h1{font-size:40px}
 body.tv .fl{background:#0d2740;border-color:#21476b}body.tv .fl h3{color:var(--gold);font-size:30px}body.tv .fl h3 span{color:#cfd8e3;font-size:20px}body.tv th{color:#cfd8e3;font-size:20px;border-color:#21476b}
 body.tv td{font-size:26px;border-color:#17344f;padding:8px 6px}body.tv .sc.u{color:#8fd3ff}body.tv .sc.o{color:#ff9d9d}body.tv .status{color:#7ee2a8;font-size:22px}
+.hd1{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.lang{display:flex;gap:6px}.lang a,.lang .on{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;font-weight:700;color:var(--ivory);text-decoration:none;border:1.5px solid var(--gold)}.lang .on{background:var(--gold);color:var(--navy)}.lang .lc{display:none}@media(max-width:519px){.lang .ln{display:none}.lang .lc{display:inline}.lang a,.lang .on{min-width:44px;justify-content:center;padding:0 8px}}body.tv .lang{display:none}
 .spons{border:2px dashed var(--gold);border-radius:14px;padding:10px 14px;text-align:center;color:var(--gold);font-weight:800;font-size:22px}.spons small{display:block;font-size:16px;color:#cfd8e3;font-weight:400}`;
 
 function page(o) {
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+  return '<!doctype html><html lang="' + (o.lang || 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + o.title + '</title><meta name="description" content="' + demoEsc(o.desc) + '"><meta name="robots" content="' + o.robots + '">' +
-    '<link rel="canonical" href="' + o.canon + '"><meta property="og:title" content="' + demoEsc(o.title) + '"><meta property="og:description" content="' + demoEsc(o.desc) + '">' +
+    '<link rel="canonical" href="' + o.canon + '">' + (o.alt ? '<link rel="alternate" hreflang="en" href="' + o.alt + '"><link rel="alternate" hreflang="es" href="' + o.alt + '?lang=es"><link rel="alternate" hreflang="fr" href="' + o.alt + '?lang=fr"><link rel="alternate" hreflang="x-default" href="' + o.alt + '">' : '') + '<meta property="og:title" content="' + demoEsc(o.title) + '"><meta property="og:description" content="' + demoEsc(o.desc) + '">' +
     (o.ext ? '<link rel="stylesheet" href="/_functions/demoCss' + (o.keep ? '?' + o.keep : '') + '">' : '<style>' + CSS + '</style>') + '</head><body' + (o.tv ? ' class="tv"' : '') + (o.fp ? ' data-fp="' + o.fp + '"' : '') + '>' + o.body +
-    (o.ext ? '<script src="/_functions/demoJs' + ((o.tv || o.keep) ? '?' + [o.tv ? 'view=tv' : '', o.keep || ''].filter(Boolean).join('&amp;') : '') + '" defer></script>' : '<script>' + o.js + '</script>') + '</body></html>';
+    (o.ext ? '<script src="/_functions/demoJs' + ((o.tv || o.keep || (o.lang && o.lang !== 'en')) ? '?' + [o.tv ? 'view=tv' : '', o.lang && o.lang !== 'en' ? 'lang=' + o.lang : '', o.keep || ''].filter(Boolean).join('&amp;') : '') + '" defer></script>' : '<script>' + o.js + '</script>') + '</body></html>';
 }
 
 export function demoHtml(opts) {
   opts = opts || {};
   const origin = opts.origin || 'https://www.birdieboardsolutions.com';
-  const url = origin + DEMO_PATH, tvUrl = url + '?view=tv';
+  const L = opts.lang === 'es' || opts.lang === 'fr' ? opts.lang : 'en';
+  const TR = DEMO_TR[L] || {}, W = DEMO_WORDS[L] || {};
+  const T = (x) => TR[x] || x, E = (x) => demoEsc(T(x));
+  const lq = L !== 'en' ? 'lang=' + L : '';
+  const base = origin + DEMO_PATH;
+  const url = base + (lq ? '?' + lq : ''), tvUrl = base + '?view=tv' + (lq ? '&amp;' + lq : '');
+  const wj = 'var DW=' + JSON.stringify(W).replace(/</g, '\\u003c') + ';';
+  const bar = (view) => '<nav class="lang" aria-label="' + E('Language') + '">' + LANG_NAMES.map(([c, n]) => { const t = '<span class="ln">' + n + '</span><span class="lc" aria-hidden="true">' + c.toUpperCase() + '</span>';
+    const qq = [view ? 'view=' + view : '', c !== 'en' ? 'lang=' + c : '', opts.keep || ''].filter(Boolean).join('&amp;');
+    return c === L ? '<span class="on" lang="' + c + '" aria-label="' + n + '">' + t + '</span>' : '<a lang="' + c + '" hreflang="' + c + '" aria-label="' + n + '" href="' + DEMO_PATH + (qq ? '?' + qq : '') + '">' + t + '</a>'; }).join('') + '</nav>';
   const S = demoSim(opts.now || Date.now());
   const tv = opts.view === 'tv';
   // Without the page script (Wix sends http-function pages with a Content-Security-Policy that can block it), the
   // Gross / Net and Flight buttons are plain links the server answers (?mode=net&fp=1); with it they switch in place.
   const mode = opts.mode === 'net' ? 'net' : 'gross', fp = /^[012]$/.test(String(opts.fp)) ? String(opts.fp) : '';
-  const q = (m, f) => { const a = []; if (m === 'net') a.push('mode=net'); if (f) a.push('fp=' + f); return url + (a.length ? '?' + a.join('&') : ''); };
+  const q = (m, f) => { const a = []; if (m === 'net') a.push('mode=net'); if (f) a.push('fp=' + f); if (lq) a.push(lq); return base + (a.length ? '?' + a.join('&') : ''); };
   const shared = [demoSim, demoToPar, demoEsc, demoBoard, demoStatus].map(f => f.toString()).join('\n');
   if (tv) {
-    const body = '<header class="top"><div><div class="brand">BIRDIE BOARD SOLUTIONS · CLUBHOUSE TV</div><h1>Demo Charity Scramble</h1><p class="sub">Made-up event · every name here is invented</p></div>' +
-      '<div class="spons" id="spons">Today\'s sponsor: Bluebonnet Bakery<small>Sample sponsor slot (made-up sponsor)</small></div></header>' +
-      '<main class="wrap"><p class="status" id="st">' + demoStatus(S) + '</p><div class="board" id="bd">' + demoBoard(S, 'gross', 1) + '</div>' +
-      '<p class="row"><a class="btn alt" href="' + url + '">‹ Back to the demo</a></p></main>';
-    const js = '' + shared + '\nvar mode="gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode,1)}' +
+    const body = '<header class="top"><div><div class="brand">BIRDIE BOARD SOLUTIONS · CLUBHOUSE TV</div><h1>Demo Charity Scramble</h1><p class="sub">' + E('Made-up event · every name here is invented') + '</p></div>' +
+      '<div class="spons" id="spons">' + E("Today's sponsor:") + ' Bluebonnet Bakery<small>' + E('Sample sponsor slot (made-up sponsor)') + '</small></div></header>' +
+      '<main class="wrap"><p class="status" id="st">' + demoStatus(S, W) + '</p><div class="board" id="bd">' + demoBoard(S, 'gross', 1, W) + '</div>' +
+      '<p class="row"><a class="btn alt" href="' + url + '">' + E('‹ Back to the demo') + '</a></p></main>';
+    const js = '' + shared + '\n' + wj + 'var mode="gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S,DW);document.getElementById("bd").innerHTML=demoBoard(S,mode,1,DW)}' +
       'setInterval(tick,10000);setInterval(function(){mode=mode==="gross"?"net":"gross";tick()},20000);';
     if (opts.jsOnly) return js;
-    return page({ ext: opts.ext, keep: opts.keep, js, title: 'Clubhouse TV demo | Birdie Board Solutions', desc: 'Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).', robots: 'noindex,follow', canon: url, tv: 1, body });
+    return page({ ext: opts.ext, keep: opts.keep, lang: L, js, title: E('Clubhouse TV demo | Birdie Board Solutions'), desc: T('Full-screen clubhouse TV leaderboard from the Birdie Board Solutions demo event (made-up teams).'), robots: 'noindex,follow', canon: url, tv: 1, body });
   }
-  const body = '<header class="top"><div class="wrap"><a class="brand" href="' + origin + '/">BIRDIE BOARD SOLUTIONS</a><h1>Live demo: Demo Charity Scramble</h1>' +
-    '<span class="tag">Demo · made-up teams, always in play</span><p class="sub">What golfers, organizers and the clubhouse see during an event. A new round every 30 minutes.</p></div></header>' +
-    '<main class="wrap"><p class="status" id="st" aria-live="polite">' + demoStatus(S) + '</p><p class="nojs"><a href="' + q(mode, fp) + '">↻ Show the latest scores</a></p>' +
-    '<div class="row"><div class="seg" role="group" aria-label="Leaderboard"><a role="button" href="' + q('gross', fp) + '" id="mG" aria-pressed="' + (mode === 'gross') + '">Gross</a><a role="button" href="' + q('net', fp) + '" id="mN" aria-pressed="' + (mode === 'net') + '">Net</a></div>' +
-    '<a class="btn" href="' + tvUrl + '" aria-label="Clubhouse TV view">📺 <span class="lg">Clubhouse </span>TV</a><button type="button" class="btn alt needjs" id="tsBtn" aria-expanded="false" aria-controls="ts">⛳ Try scoring</button></div>' +
-    '<section class="card" id="ts" aria-label="Try scoring"><h2>Try scoring</h2><p class="muted">A sample card for four made-up players. Tap − and + to score each hole. Nothing you type is saved: it is gone when you leave this page.</p>' +
-    '<div class="hole"><button type="button" class="btn alt" id="hp" aria-label="Previous hole">‹</button><b id="hn">Hole 1 · Par 4</b><button type="button" class="btn alt" id="hx" aria-label="Next hole">›</button></div><div id="pls"></div></section>' +
-    '<div class="seg" id="fp" role="group" aria-label="Flight">' + ['Flight A', 'Flight B', 'Flight C'].map((n, i) => '<a role="button" href="' + q(mode, String(i)) + '" data-fp="' + i + '" aria-pressed="' + ((fp || '0') === String(i)) + '">' + n + '</a>').join('') + '</div>' +
-    '<div class="board" id="bd">' + demoBoard(S, mode) + '</div>' +
-    '<details class="card" id="fw"><summary><h2>📲 Three ways to follow</h2><span class="muted">QR code · link · clubhouse TV</span></summary><div class="follow"><div class="qr">' + qrSvg(url) + '</div>' +
-    '<div class="ways"><p class="muted"><b>1. Scan</b> the QR code on cart signs and the sign-up table: no app to install.</p>' +
-    '<p class="muted"><b>2. Share</b> the link:</p><input class="link" id="lk" readonly value="' + url + '" aria-label="Link to this demo"><button type="button" class="btn alt needjs" id="cp">📋 Copy link</button></div>' +
-    '<div class="ways"><p class="muted"><b>3. Clubhouse TV:</b> full screen, gross and net in turn, a sponsor slot.</p><a class="btn" href="' + tvUrl + '">📺 Open the TV view</a></div></div></details>' +
-    '<section class="card"><h2>Planning an event?</h2><p class="muted">Tell us about your scramble, outing or league.</p><a class="btn" href="' + origin + '/contact">✉️ Contact us</a> <a class="btn alt" href="' + origin + '/how-it-works">How it works</a></section></main>' +
-    '<footer>Birdie Board Solutions · Houston, Texas<br>Every team, player and sponsor name here is made up.</footer>';
-  const js = 'document.documentElement.classList.add("js");' + shared + '\nvar mode=document.getElementById("mN").getAttribute("aria-pressed")==="true"?"net":"gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S);document.getElementById("bd").innerHTML=demoBoard(S,mode)}' +
+  const body = '<header class="top"><div class="wrap"><div class="hd1"><a class="brand" href="' + origin + '/">BIRDIE BOARD SOLUTIONS</a>' + bar('') + '</div><h1>' + E('Live demo:') + ' Demo Charity Scramble</h1>' +
+    '<span class="tag">' + E('Demo · made-up teams, always in play') + '</span><p class="sub">' + E('What golfers, organizers and the clubhouse see during an event. A new round every 30 minutes.') + '</p></div></header>' +
+    '<main class="wrap"><p class="status" id="st" aria-live="polite">' + demoStatus(S, W) + '</p><p class="nojs"><a href="' + q(mode, fp) + '">' + E('↻ Show the latest scores') + '</a></p>' +
+    '<div class="row"><div class="seg" role="group" aria-label="' + E('Leaderboard') + '"><a role="button" href="' + q('gross', fp) + '" id="mG" aria-pressed="' + (mode === 'gross') + '">' + (W.gross || 'Gross') + '</a><a role="button" href="' + q('net', fp) + '" id="mN" aria-pressed="' + (mode === 'net') + '">' + (W.net || 'Net') + '</a></div>' +
+    '<a class="btn" href="' + tvUrl + '" aria-label="' + E('Clubhouse TV view') + '">📺 <span class="lg">' + E('Clubhouse ') + '</span>TV</a><button type="button" class="btn alt needjs" id="tsBtn" aria-expanded="false" aria-controls="ts">' + E('⛳ Try scoring') + '</button></div>' +
+    '<section class="card" id="ts" aria-label="' + E('Try scoring') + '"><h2>' + E('Try scoring') + '</h2><p class="muted">' + E('A sample card for four made-up players. Tap − and + to score each hole. Nothing you type is saved: it is gone when you leave this page.') + '</p>' +
+    '<div class="hole"><button type="button" class="btn alt" id="hp" aria-label="' + E('Previous hole') + '">‹</button><b id="hn">' + (W.hole || 'Hole') + ' 1 · ' + (W.par || 'Par') + ' 4</b><button type="button" class="btn alt" id="hx" aria-label="' + E('Next hole') + '">›</button></div><div id="pls"></div></section>' +
+    '<div class="seg" id="fp" role="group" aria-label="' + E('Flight') + '">' + ['A', 'B', 'C'].map(x => (W.flight || 'Flight') + ' ' + x).map((n, i) => '<a role="button" href="' + q(mode, String(i)) + '" data-fp="' + i + '" aria-pressed="' + ((fp || '0') === String(i)) + '">' + n + '</a>').join('') + '</div>' +
+    '<div class="board" id="bd">' + demoBoard(S, mode, 0, W) + '</div>' +
+    '<details class="card" id="fw"><summary><h2>' + E('📲 Three ways to follow') + '</h2><span class="muted">' + E('QR code · link · clubhouse TV') + '</span></summary><div class="follow"><div class="qr">' + qrSvg(url) + '</div>' +
+    '<div class="ways"><p class="muted"><b>' + E('1. Scan') + '</b> ' + E('the QR code on cart signs and the sign-up table: no app to install.') + '</p>' +
+    '<p class="muted"><b>' + E('2. Share') + '</b> ' + E('the link:') + '</p><input class="link" id="lk" readonly value="' + url + '" aria-label="' + E('Link to this demo') + '"><button type="button" class="btn alt needjs" id="cp">' + E('📋 Copy link') + '</button></div>' +
+    '<div class="ways"><p class="muted"><b>' + E('3. Clubhouse TV:') + '</b> ' + E('full screen, gross and net in turn, a sponsor slot.') + '</p><a class="btn" href="' + tvUrl + '">' + E('📺 Open the TV view') + '</a></div></div></details>' +
+    '<section class="card"><h2>' + E('Planning an event?') + '</h2><p class="muted">' + E('Tell us about your scramble, outing or league.') + '</p><a class="btn" href="' + origin + '/contact">' + E('✉️ Contact us') + '</a> <a class="btn alt" href="' + origin + '/how-it-works">' + E('How it works') + '</a></section></main>' +
+    '<footer>Birdie Board Solutions · Houston, Texas<br>' + E('Every team, player and sponsor name here is made up.') + '</footer>';
+  const js = 'document.documentElement.classList.add("js");' + shared + '\n' + wj + 'var mode=document.getElementById("mN").getAttribute("aria-pressed")==="true"?"net":"gross";function tick(){var S=demoSim(Date.now());document.getElementById("st").textContent=demoStatus(S,DW);document.getElementById("bd").innerHTML=demoBoard(S,mode,0,DW)}' +
     'function setMode(m){mode=m;document.getElementById("mG").setAttribute("aria-pressed",m==="gross");document.getElementById("mN").setAttribute("aria-pressed",m==="net");tick()}' +
     'if(innerWidth>=800)document.getElementById("fw").open=true;' +
     'document.getElementById("fp").onclick=function(e){var b=e.target.closest("[data-fp]");if(!b)return;e.preventDefault();var f=b.getAttribute("data-fp");document.body.setAttribute("data-fp",f);[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};' +
     'document.getElementById("mG").onclick=function(e){e.preventDefault();setMode("gross")};document.getElementById("mN").onclick=function(e){e.preventDefault();setMode("net")};setInterval(tick,10000);' +
-    'document.getElementById("cp").onclick=function(){var i=document.getElementById("lk");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){try{document.execCommand("copy")}catch(e2){}}this.textContent="✓ Copied"};' +
+    'document.getElementById("cp").onclick=function(){var i=document.getElementById("lk");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){try{document.execCommand("copy")}catch(e2){}}this.textContent=DW.copied||"✓ Copied"};' +
     'var PAR=demoSim(0).par,P=["Avery Lane","Brook Tate","Casey Moss","Drew Pike"],SC=P.map(function(){return []}),H=0;' +
     'function cls(d){return d<=-2?"e":d===-1?"b":d===1?"bo":d>=2?"db":""}' +
-    'function drawTs(){document.getElementById("hn").textContent="Hole "+(H+1)+" · Par "+PAR[H];document.getElementById("pls").innerHTML=P.map(function(n,i){var s=SC[i][H],tot=0,thru=0,par=0;SC[i].forEach(function(v,h){if(v){tot+=v;par+=PAR[h];thru++}});' +
-    'return "<div class=\\"pl\\"><span class=\\"nm\\">"+n+"<span class=\\"tot\\">"+(thru?demoToPar(tot-par)+" thru "+thru:"No holes yet")+"</span></span><button type=\\"button\\" class=\\"big\\" data-i=\\""+i+"\\" data-d=\\"-1\\" aria-label=\\"One less for "+n+"\\">−</button><span class=\\"sv "+(s?cls(s-PAR[H]):"")+"\\" aria-label=\\""+n+" score\\">"+(s||"–")+"</span><button type=\\"button\\" class=\\"big plus\\" data-i=\\""+i+"\\" data-d=\\"1\\" aria-label=\\"One more for "+n+"\\">+</button></div>"}).join("")}' +
+    'function drawTs(){document.getElementById("hn").textContent=(DW.hole||"Hole")+" "+(H+1)+" · "+(DW.par||"Par")+" "+PAR[H];document.getElementById("pls").innerHTML=P.map(function(n,i){var s=SC[i][H],tot=0,thru=0,par=0;SC[i].forEach(function(v,h){if(v){tot+=v;par+=PAR[h];thru++}});' +
+    'return "<div class=\\"pl\\"><span class=\\"nm\\">"+n+"<span class=\\"tot\\">"+(thru?demoToPar(tot-par)+" "+(DW.thruN||"thru")+" "+thru:(DW.none||"No holes yet"))+"</span></span><button type=\\"button\\" class=\\"big\\" data-i=\\""+i+"\\" data-d=\\"-1\\" aria-label=\\""+(DW.less||"One less for")+" "+n+"\\">−</button><span class=\\"sv "+(s?cls(s-PAR[H]):"")+"\\" aria-label=\\""+n+" "+(DW.score||"score")+"\\">"+(s||"–")+"</span><button type=\\"button\\" class=\\"big plus\\" data-i=\\""+i+"\\" data-d=\\"1\\" aria-label=\\""+(DW.more||"One more for")+" "+n+"\\">+</button></div>"}).join("")}' +
     'document.getElementById("pls").onclick=function(e){var b=e.target.closest("button[data-i]");if(!b)return;var i=+b.getAttribute("data-i"),d=+b.getAttribute("data-d"),s=SC[i][H]||PAR[H]-(d>0?1:-1);SC[i][H]=Math.max(1,Math.min(12,s+d));drawTs()};' +
     'document.getElementById("hp").onclick=function(){H=(H+17)%18;drawTs()};document.getElementById("hx").onclick=function(){H=(H+1)%18;drawTs()};' +
     'document.getElementById("tsBtn").onclick=function(){var t=document.getElementById("ts"),on=!t.classList.contains("on");t.classList.toggle("on",on);this.setAttribute("aria-expanded",on);if(on){drawTs();t.scrollIntoView({block:"start",behavior:"smooth"})}};';
   if (opts.jsOnly) return js;
-  return page({ ext: opts.ext, keep: opts.keep, js, fp, title: 'Live golf event demo: leaderboard, scoring and clubhouse TV | Birdie Board Solutions', desc: 'See a golf scramble run on Birdie Board Solutions: a live leaderboard by flight (gross and net), clubhouse TV view, QR code to follow, and a score card to try. Made-up teams.', robots: 'index,follow', canon: url, body });
+  return page({ ext: opts.ext, keep: opts.keep, lang: L, js, fp, title: E('Live golf event demo: leaderboard, scoring and clubhouse TV | Birdie Board Solutions'), desc: T('See a golf scramble run on Birdie Board Solutions: a live leaderboard by flight (gross and net), clubhouse TV view, QR code to follow, and a score card to try. Made-up teams.'), robots: 'index,follow', canon: url, alt: base, body });
 }
 
 // The page's style and script as their own files (/_functions/demoCss, /_functions/demoJs): Wix serves http-function
 // pages with a Content-Security-Policy (default-src 'self'; script-src 'nonce-…') that blocks inline <style> and <script>.
 export function demoCss() { return CSS; }
-export function demoJs(view) { return demoHtml({ view, jsOnly: 1 }); }
+export function demoJs(view, lang) { return demoHtml({ view, lang, jsOnly: 1 }); }

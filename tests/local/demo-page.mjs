@@ -1,9 +1,9 @@
 // Dec 1 list B112: the public demo page (src/backend/demoPage.js, served at /_functions/demo). node tests/local/demo-page.mjs  (about 40 s)
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const tmp = path.join(os.tmpdir(), 'demoPage.mjs'); fs.copyFileSync(path.join(here, '../../src/backend/demoPage.js'), tmp); // the repo is not an ES module package
-const { demoHtml, demoCss, demoJs } = await import(tmp + '?' + Date.now());
+const { demoHtml, demoCss, demoJs, demoStrings, DEMO_TR, DEMO_WORDS } = await import(tmp + '?' + Date.now());
 let bad = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) bad++; };
 const T0 = Date.UTC(2026, 11, 7, 3, 0); // start of a loop
 // the simulation: nobody has played at the start, everyone part way at 12 min, all 18 at 24+, final shown, new round after 30
@@ -67,6 +67,33 @@ for (const [w, hgt, view] of [[390, 844, ''], [1280, 800, ''], [1920, 1080, 'tv'
   }
   ok(!errs.length, tag + ' no page errors ' + errs.join(' | '));
   await p.close();
+}
+// B125 piece 3: Spanish (?lang=es) and French (?lang=fr)
+for (const lg of ['es', 'fr']) {
+  ok(demoStrings().every(k => DEMO_TR[lg][k]) && Object.keys(DEMO_TR[lg]).every(k => demoStrings().includes(k)) && Object.keys(DEMO_WORDS.es).every(k => DEMO_WORDS[lg][k]), lg + ': every line translated, none stale');
+  const hl = demoHtml({ now: T0 + 12 * 60000, ext: 1, lang: lg, keep: 'a=1', fp: '1' });
+  ok(new RegExp('<html lang="' + lg + '">').test(hl) && new RegExp('rel="canonical" href="https://www.birdieboardsolutions.com/_functions/demo\\?lang=' + lg + '"').test(hl) && /hreflang="x-default"/.test(hl), lg + ': lang, canonical, hreflang');
+  ok(new RegExp('<script src="/_functions/demoJs\\?lang=' + lg + '&amp;a=1" defer>').test(hl) && !/<style>|<script>/.test(hl), lg + ': script address carries the language, nothing inline');
+  ok(new RegExp('demo\\?mode=net&fp=1&lang=' + lg + '"').test(hl) && new RegExp('demo\\?view=tv&amp;lang=' + lg + '"').test(hl), lg + ': Net, Flight and TV links keep the language');
+  ok(/href="\/_functions\/demo\?a=1"><span class="ln">English/.test(hl) && new RegExp('class="on" lang="' + lg + '"').test(hl), lg + ': language bar');
+  ok(/Pelican Point/.test(hl) && /Bluebonnet Bakery|Demo Charity Scramble/.test(hl) && !/Three ways to follow|Planning an event|Try scoring</.test(hl), lg + ': made-up names kept, no English page lines left');
+  const tvl = demoHtml({ now: T0 + 12 * 60000, view: 'tv', lang: lg });
+  ok(new RegExp('<html lang="' + lg + '">').test(tvl) && !/Back to the demo|Today\'s sponsor/.test(tvl), lg + ' tv: translated');
+  for (const [w, hgt] of [[390, 844], [1280, 800]]) {
+    const p = await b.newPage({ viewport: { width: w, height: hgt } }); const errs = []; p.on('pageerror', e => errs.push(String(e)));
+    await p.setContent(demoHtml({ now: T0 + 12 * 60000, lang: lg })); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => ({ side: document.documentElement.scrollWidth - innerWidth, h: document.documentElement.scrollHeight / innerHeight, fl: document.querySelector('.fl h3').textContent,
+      taps: [...document.querySelectorAll('button,a.btn,.lang a,.lang .on')].filter(e => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim().slice(0, 20)) }));
+    const tag = w + ' ' + lg;
+    ok(r.side <= 1 && !r.taps.length, tag + ' no sideways scroll, taps 44 px ' + r.taps.join(','));
+    ok(r.h <= 1.5, tag + ' page height ' + r.h.toFixed(2) + ' screens');
+    ok(r.fl.startsWith(DEMO_WORDS[lg].flight + ' A'), tag + ' board in ' + lg + ': ' + r.fl);
+    await p.click('#tsBtn'); await p.waitForTimeout(300); await p.click('#pls button[data-i="0"][data-d="-1"]');
+    const ts = await p.evaluate(() => document.getElementById('hn').textContent + ' / ' + document.querySelector('#pls .pl').innerText.replace(/\s+/g, ' '));
+    ok(ts.startsWith(DEMO_WORDS[lg].hole + ' 1') && ts.includes(DEMO_WORDS[lg].thruN + ' 1'), tag + ' Try scoring words: ' + ts);
+    ok(!errs.length, tag + ' no page errors ' + errs.join(' | '));
+    await p.close();
+  }
 }
 await b.close();
 console.log(bad ? 'FAIL ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);
