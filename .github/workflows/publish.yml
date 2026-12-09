@@ -7,8 +7,13 @@ name: Publish site
 on:
   push:
     branches: [main]
-    paths: ["src/**", "package.json", "wix.config.json"]
+    paths: ["src/**", "package.json", "wix.config.json", "data/**", "scripts/data-sync.mjs"]
   workflow_dispatch:
+    inputs:
+      sync_dry_run:
+        description: "Data sync: only say what it would fill (writes nothing)"
+        type: boolean
+        default: false
 
 concurrency:
   group: wix-publish
@@ -53,6 +58,22 @@ jobs:
           echo "### Publish ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Commit: ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Live site: https://www.birdieboardsolutions.com" >> "$GITHUB_STEP_SUMMARY"
+
+  # Item 8 (Kevin, Dec 8 2026): repo-to-Wix data sync. Fills only EMPTY fields of the matching live rows from
+  # data/<client>/*.json (never overwrites an admin's entry, never adds or deletes rows). Logs field names only.
+  data-sync:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Fill empty fields from the repo's data files
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: node scripts/data-sync.mjs ${{ inputs.sync_dry_run && '--dry' || '' }}
 
   check:
     needs: publish

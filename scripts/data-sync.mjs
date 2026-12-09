@@ -1,0 +1,109 @@
+// Repo-to-Wix data sync (Kevin, Dec 8 2026, item 8: "build the small sync step in the Publish site workflow ... then stop
+// hand-writing rows"). Runs after every publish (and by hand with dry_run). Reads the repo's data files and fills ONLY
+// EMPTY fields of the matching live CMS rows; it never overwrites what an admin entered on the site, never adds a row
+// and never deletes anything. Logs field names only (this repo and its Action logs are public), never values.
+//   data/<client>/*.json with { eventId, row }  -> Events row eventId: each top-level field of row that is empty on the site
+//   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
+//   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
+// usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry]
+import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(here, '..');
+export const SITE_ID = 'd4c74191-75fd-4a99-9b0f-b807d3e5c836'; // My Site 3 (BUILD-AGENT.md)
+const API = 'https://www.wixapis.com/wix-data/v2/items/';
+const SYSTEM = new Set(['_id', '_owner', '_createdDate', '_updatedDate', 'id']);
+
+export const isEmpty = v => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+
+/** Fields of the repo row that are empty on the live row: { field: value } (top level only; system fields never). */
+export function fillEmpty(live, row) {
+  const out = {};
+  for (const k of Object.keys(row || {})) {
+    if (SYSTEM.has(k) || k.startsWith('_')) continue;
+    if (isEmpty(row[k])) continue;
+    if (isEmpty((live || {})[k])) out[k] = row[k];
+  }
+  return out;
+}
+
+/** The plan for one data file: [{ collection, id, set: { field: value }, notes: [] }] given the live rows. */
+export async function planFile(file, json, getLive) {
+  const base = path.basename(file);
+  if (json && json.eventId && json.row && typeof json.row === 'object') {
+    const live = await getLive('Events', json.eventId);
+    if (!live) return [{ collection: 'Events', id: json.eventId, missing: true, set: {}, notes: ['not on the site: left alone (the sync never adds rows)'] }];
+    return [{ collection: 'Events', id: json.eventId, set: fillEmpty(live, json.row), notes: [] }];
+  }
+  if (base === 'hfd-2027-packet.json' && json && json.eventId) {
+    const { mergeHfd } = await import(pathToFileURL(path.join(ROOT, 'src/backend/deskSync.js')).href);
+    const live = await getLive('Events', json.eventId);
+    if (!live) return [{ collection: 'Events', id: json.eventId, missing: true, set: {}, notes: ['not on the site'] }];
+    const m = mergeHfd(live, json);
+    const set = { ...m.eventPatch };
+    // only the charity keys the merge filled (empty on the site before), each as its own nested field: nothing else is rewritten
+    const lc = ((live.gameSettings || {}).charity) || {}, mc = (m.gameSettings || {}).charity || {};
+    for (const k of Object.keys(mc)) if (!isEmpty(mc[k]) && (isEmpty(lc[k]) || (k === 'tiers' && m.changes.some(c => /^charity\.tiers/.test(c))))) set['gameSettings.charity.' + k] = mc[k];
+    return [{ collection: 'Events', id: json.eventId, set, notes: m.changes.map(c => c.split(':')[0]).concat(m.notes.map(n => n.split(':')[0])) }];
+  }
+  if (base === 'brand.json' && path.basename(path.dirname(file)) === 'sbs') {
+    const { mergeBrand } = await import(pathToFileURL(path.join(ROOT, 'src/backend/deskSync.js')).href);
+    const live = await getLive('Organizations', 'signature-brand-strategies');
+    if (!live) return [{ collection: 'Organizations', id: 'signature-brand-strategies', missing: true, set: {}, notes: ['not on the site'] }];
+    const m = mergeBrand(live, json);
+    const set = { ...m.patch }; // the tagline as its own nested field, never the whole settings object
+    if (set.settings) { set['settings.home.tagline'] = ((set.settings || {}).home || {}).tagline; delete set.settings; }
+    return [{ collection: 'Organizations', id: 'signature-brand-strategies', set, notes: [] }];
+  }
+  return [];
+}
+
+export function dataFiles(dir) {
+  const out = [];
+  for (const client of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!client.isDirectory()) continue;
+    for (const f of fs.readdirSync(path.join(dir, client.name), { withFileTypes: true })) if (f.isFile() && f.name.endsWith('.json')) out.push(path.join(dir, client.name, f.name));
+  }
+  return out.sort();
+}
+
+/** Runs the sync. req(method, url, body) -> json. Returns { lines, filled, failed }. */
+export async function run({ dir, req, dry }) {
+  const getLive = async (collection, id) => {
+    try { const r = await req('GET', API + encodeURIComponent(id) + '?dataCollectionId=' + encodeURIComponent(collection) + '&consistentRead=true'); return (r && r.dataItem && r.dataItem.data) || null; }
+    catch (e) { if (/404|not.?found/i.test(String(e.message || e))) return null; throw e; }
+  };
+  const lines = []; let filled = 0, failed = 0;
+  for (const file of dataFiles(dir)) {
+    let json; try { json = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { lines.push('skip ' + path.relative(dir, file) + ': not JSON'); continue; }
+    let plan;
+    try { plan = await planFile(file, json, getLive); } catch (e) { failed++; lines.push('FAIL ' + path.relative(dir, file) + ': could not read the live row (' + String(e.message || e).slice(0, 120) + ')'); continue; }
+    for (const p of plan) {
+      const keys = Object.keys(p.set);
+      const tag = path.relative(dir, file) + ' -> ' + p.collection + ' ' + p.id;
+      if (p.missing) { lines.push('skip ' + tag + ': ' + p.notes.join('; ')); continue; }
+      if (!keys.length) { lines.push('same ' + tag + ': nothing empty to fill' + (p.notes.length ? ' (' + p.notes.join(', ') + ')' : '')); continue; }
+      if (dry) { lines.push('would fill ' + tag + ': ' + keys.join(', ')); continue; }
+      const body = { dataCollectionId: p.collection, patch: { dataItemId: p.id, fieldModifications: keys.map(k => ({ fieldPath: k, action: 'SET_FIELD', setFieldOptions: { value: p.set[k] } })) } };
+      try { await req('PATCH', API + encodeURIComponent(p.id), body); filled += keys.length; lines.push('filled ' + tag + ': ' + keys.join(', ')); }
+      catch (e) { failed++; lines.push('FAIL ' + tag + ': ' + String(e.message || e).slice(0, 160)); }
+    }
+  }
+  return { lines, filled, failed };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const key = process.env.WIX_API_KEY, dry = process.argv.includes('--dry');
+  if (!key) { console.log('::error::WIX_API_KEY is not set; nothing synced.'); process.exit(1); }
+  const req = async (method, url, body) => {
+    const r = await fetch(url, { method, headers: { Authorization: key, 'wix-site-id': SITE_ID, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const t = await r.text();
+    if (!r.ok) throw new Error(r.status + ' ' + t.replace(/\s+/g, ' ').slice(0, 140));
+    return t ? JSON.parse(t) : {};
+  };
+  const out = await run({ dir: path.join(ROOT, 'data'), req, dry });
+  out.lines.forEach(l => console.log(l));
+  console.log((dry ? 'DRY RUN, nothing written. ' : '') + 'fields filled: ' + out.filled + ', failures: ' + out.failed);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Data sync' + (dry ? ' (dry run)' : '') + '\n' + out.lines.map(l => '- ' + l).join('\n') + '\n\nfields filled: ' + out.filled + ', failures: ' + out.failed + '\n');
+  process.exit(out.failed ? 1 : 0);
+}
