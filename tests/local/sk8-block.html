@@ -1,0 +1,39 @@
+<style id="bbs-sk8-css">
+/* B128 (Dec 9 2026, run 1036): /board Skins check on a phone (560 px and narrower). The Scorecards card under the
+   flight (pictures of the posted cards) is a bar you tap to open, with how many cards there are; it starts shut and stays
+   as you left it while you move between flights. On a computer it is open beside the flight as before. */
+@media screen and (max-width:560px){
+ .skwrap .skpics[data-sk8]>b{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;margin:-4px 0}
+ .skwrap .skpics[data-sk8]>b:after{content:'▸';color:#C9A86A;font-size:18px;margin-left:8px}
+ .skwrap .skpics[data-sk8="o"]>b:after{content:'▾'}
+ .skwrap .skpics[data-sk8="s"]>:not(b){display:none!important}
+}
+</style>
+<script id="bbs-sk8">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 9 2026, run 1036). Skins check (S.cur 'skinsReview'): marks the
+   Scorecards card (.skwrap .skpics) data-sk8 's' (shut) or 'o' (open), puts the number of cards in its heading
+   ('Scorecards · 3') and makes the heading a button (Enter / Space work). Only CSS under 560 px hides the shut card's
+   pictures; on a computer nothing changes. Adds only. */
+if (window.__bbsSk8) return; window.__bbsSk8 = 1;
+var busy = false, open = false;
+function set(c, o){ var v = o ? 'o' : 's'; if (c.getAttribute('data-sk8') !== v) c.setAttribute('data-sk8', v); var h = c.querySelector(':scope > b'); if (h) h.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+function deco(){ busy = false; try {
+  var c = document.querySelector('.skwrap .skpics'); if (!c) return;
+  var h = c.querySelector(':scope > b'); if (!h) return;
+  if (!h.hasAttribute('data-sk8')) {
+    h.setAttribute('data-sk8', ''); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
+    var n = [].filter.call(c.children, function(x){ return x.tagName !== 'B' && /·/.test(x.textContent || ''); }).length || c.querySelectorAll('img').length;
+    if (n && !/·\s*\d+$/.test(h.textContent)) h.textContent = h.textContent.trim() + ' · ' + n;
+    var t = function(e){ if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (e.type === 'keydown') e.preventDefault(); open = c.getAttribute('data-sk8') !== 'o'; set(c, open); };
+    h.addEventListener('click', t); h.addEventListener('keydown', t);
+  }
+  if (!c.hasAttribute('data-sk8')) set(c, open);
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 50); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  soon(); }
+watch();
+})();
+</script>
