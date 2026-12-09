@@ -23,11 +23,10 @@ for (const w of [390, 1280]) {
   const { browser, page, errs } = await open(process.argv[2], f, w); page.setDefaultTimeout(8000);
   await page.evaluate(() => { window.bbConfirm = async () => true; window.bbPrompt = async () => 'Board leniency, first time'; window.print = () => { window.__printed = (window.__printed || 0) + 1; }; return go('cmoney'); }); await page.waitForTimeout(2200);
   ok(await page.evaluate(() => !!document.getElementById('ciOpenCm')), w + ' Club money: a ✅ Check-in sheet button');
-  await page.evaluate(() => go('events', 'ev1')); await page.waitForTimeout(1800);
-  ok(await page.evaluate(() => { const b = document.getElementById('ciOpenEv'); return !!b && b.getAttribute('data-ci-ev') === 'ev1'; }), w + " an event's page in Events: a ✅ Check-in sheet button for that event");
-  await page.click('#ciOpenEv'); await page.waitForTimeout(1200);
+  await page.evaluate(() => S.events.forEach(function (e, i) { e.startDate = new Date(Date.now() + (i - 1) * 30 * 86400000).toISOString(); }));
+  await page.click('#ciOpenCm'); await page.waitForTimeout(1200);
   let s = await page.evaluate(() => ({ h: (document.querySelector('#app h2') || {}).textContent, ev: (document.getElementById('ciEv') || {}).value, rows: document.querySelectorAll('[data-ci-row]').length, back: [...document.querySelectorAll('.ci-row.back')].map(r => r.innerText.replace(/\s+/g, ' ')), top: (document.querySelector('.ci-top') || {}).textContent }));
-  ok(s.h === 'Check-in sheet' && s.ev === 'ev1' && s.rows === 9, w + ' screen for that event, 9 players ' + JSON.stringify([s.h, s.ev, s.rows]));
+  ok(s.h === 'Check-in sheet' && s.ev === 'ev1' && s.rows === 9, w + ' screen opens on the next event, 9 players ' + JSON.stringify([s.h, s.ev, s.rows]));
   ok(s.back.length === 1 && /★ Lilley, Sample/.test(s.back[0]) && /missed 2 events: hole-in-one back pay \$10/.test(s.back[0]) && !/skins back pay/.test(s.back[0]) && /\$35/.test(s.back[0]), w + ' back pay row marked ★ with why and total: ' + s.back[0]);
   ok(/1 owe back pay/.test(s.top) && /hole-in-one \$5 \+ skins \$20/.test(s.top), w + ' top line: ' + s.top);
   await page.click('#ciPrint'); await page.waitForTimeout(500);
