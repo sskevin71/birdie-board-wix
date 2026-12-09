@@ -540,20 +540,22 @@ export const eventResults = webMethod(Permissions.SiteMember, async (eventId, or
   ]);
   const flights = new Map();
   for (const r of rows) {
-    if (!flights.has(r.flightNumber)) flights.set(r.flightNumber, { number: r.flightNumber, gross: [], net: [] });
+    // Dec 8 2026: rows loaded from the old Sterling MGA site may carry flightTitle ('Championship Bracket', '1st') and
+    // placeKind 'Overall' (one list, not gross / net: draws, brackets, quota points); team rows carry team: true.
+    if (!flights.has(r.flightNumber)) flights.set(r.flightNumber, { number: r.flightNumber, title: r.flightTitle || null, gross: [], net: [], overall: [] });
     if (!r.placeKind) continue;
     const f = flights.get(r.flightNumber);
-    const list = r.placeKind === 'Gross' ? f.gross : f.net;
+    const list = r.placeKind === 'Gross' ? f.gross : r.placeKind === 'Overall' ? f.overall : f.net;
     const key = r.unitId;
     const existing = list.find(x => x.unitId === key);
     if (existing) continue; // team rows: one line per team, prize and points "each"
-    list.push({ unitId: key, memberId: r.memberId, player: r.unitName || r.playerName, placeText: r.placeText, place: r.place, prize: r.prize, points: r.finishPoints, score: r.placeKind === 'Gross' ? r.gross : r.net });
+    list.push({ unitId: key, memberId: r.memberId, team: !!r.team, player: r.unitName || r.playerName, placeText: r.placeText, place: r.place, prize: r.prize, points: r.finishPoints, score: r.placeKind === 'Net' ? r.net : r.gross });
   }
   return {
     title: `${new Date(ev.startDate).getFullYear()} ${ev.title} — Posted Tournament Results`,
-    teamEvent: (ev.teamSize || 1) > 1, resultsPdf: ev.resultsPdf || null, logoUrl: _evOwnLogo(ev),
+    teamEvent: (ev.teamSize || 1) > 1, oldSite: !!ev.oldSite, resultsPdf: ev.resultsPdf || null, logoUrl: _evOwnLogo(ev),
     horseRace: ev.horseRace && ev.horseRace.publishedAt ? (() => { const st = horseRaceStandings(ev.horseRace.field || [], ev.horseRace.log || []); return { finished: st.finished, winner: st.winner, order: st.order, log: (ev.horseRace.log || []).map(s => ({ hole: s.hole, names: s.out.map(o => (ev.horseRace.field.find(f => f.id === o.id) || {}).name || o.name), note: s.note })) }; })() : null,
-    flights: [...flights.values()].map(f => ({ ...f, gross: f.gross.sort((a, b) => a.place - b.place), net: f.net.sort((a, b) => a.place - b.place) })),
+    flights: [...flights.values()].map(f => ({ ...f, gross: f.gross.sort((a, b) => a.place - b.place), net: f.net.sort((a, b) => a.place - b.place), overall: f.overall.sort((a, b) => a.place - b.place) })),
     sidePrizes: side.sort((a, b) => String(a.type).localeCompare(String(b.type)) || (a.hole || 0) - (b.hole || 0)),
   };
 });
@@ -596,7 +598,7 @@ export const poy = webMethod(Permissions.SiteMember, async (season, orgId = DEFA
     return { asOf: null, official: true, source: add.events.length ? 'Official MGA money list plus ' + add.events.map(e => e.title).join(', ') : 'Official MGA money list', addedEvents: add.events, myId: member._id, cutoff: (org.settings && org.settings.horseRaceCutoff) || 24,
       list: rows.map(r => ({ memberId: r.memberId || (keys.includes(r.nameKey) ? member._id : null), name: r.name, nameKey: r.nameKey, rankText: (r.tied ? 'T' : '') + r.rank, events: r.events, money: r.money, points: r.points, gain: add.events.length ? { money: Math.round((r.money - r.base.money) * 100) / 100, points: Math.round((r.points - r.base.points) * 100) / 100 } : null })) };
   }
-  const rows = await ALL(wixData.query('Results').eq('organizationId', orgId).eq('season', s).ne('isGuest', true));
+  const rows = await ALL(wixData.query('Results').eq('organizationId', orgId).eq('season', s).ne('isGuest', true).ne('oldSite', true));
   const list = poyStandings(rows.map(r => ({ memberId: r.memberId, name: r.playerName, eventId: r.eventId, points: r.points, money: r.prize })), { cutoff: (org.settings && org.settings.horseRaceCutoff) || 24 });
   const asOf = rows.reduce((d, r) => (r.eventDate && (!d || new Date(r.eventDate) > d) ? new Date(r.eventDate) : d), null);
   return { asOf, myId: member._id, cutoff: (org.settings && org.settings.horseRaceCutoff) || 24, list: list.map(m => ({ memberId: m.memberId, name: m.name, rankText: m.rankText, events: m.events, money: m.money, points: m.points })) };

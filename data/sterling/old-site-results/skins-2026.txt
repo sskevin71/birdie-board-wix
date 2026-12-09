@@ -1,0 +1,131 @@
+# 2026 skins sheets posted in the old site's MGA News (sterlingmga.org/include/hounat/HNMGA/news/*.pdf), copied Dec 8 2026.
+# date | flight | pot | winner (as printed) | hole(s) | won ($) | note
+# Birdie Mania (2026-SCC-MGA-Birdie-Mania-Skins-Results.pdf)
+2026-05-09|1|220|Joah Bramwell|15|110|
+2026-05-09|1|220|John Gilbert|13|110|
+2026-05-09|2|260|Bryan Chesnett|5,10|130|
+2026-05-09|2|260|Paul Quebedeaux|12|65|
+2026-05-09|2|260|Travis Parker|7|65|
+2026-05-09|3|280|Alex Teran|11|28|
+2026-05-09|3|280|Blake McIlwain|2|28|
+2026-05-09|3|280|Zach Rampy|4|28|
+2026-05-09|3|280|Justin Nueneker|13,16|56|
+2026-05-09|3|280|Mark Longoria|7,8|56|
+2026-05-09|3|280|Ryan Huff|18|28|
+2026-05-09|3|280|Paul Kessler|3|28|
+2026-05-09|3|280|Allen Hurt|12|28|
+2026-05-09|4|200|Jason Howell|10|50|
+2026-05-09|4|200|Ed Caravello|8,17|100|
+2026-05-09|4|200|Larry Boortz|15|50|
+2026-05-09|5|240|John Camacho|1|48|
+2026-05-09|5|240|Adam Wilder|3|48|
+2026-05-09|5|240|John Cilla|7|48|
+2026-05-09|5|240|Mark Paterson|13|48|
+2026-05-09|5|240|Bevan Brinkley|6|48|
+2026-05-09|6|240|Brent Elliott|12|48|
+2026-05-09|6|240|Mike Vineyard|14|48|
+2026-05-09|6|240|Sean Prather|1,15|96|
+2026-05-09|6|240|Phil Carroll|17|48|
+# Member-Member (2026-Member-Member-Skins-Results.pdf): Day 1 / Day 2 holes
+2026-06-13|1|1200|Almandoz/Bramwell|2,17 / 2,17|340|Day 1: 2,17 · Day 2: 2,17
+2026-06-13|1|1200|Johnson/Millard|3 / 15|170|Day 1: 3 · Day 2: 15
+2026-06-13|1|1200|Duff/Bonham|4|85|Day 1: 4
+2026-06-13|1|1200|Segundo/Eglight|10|85|Day 1: 10
+2026-06-13|1|1200|Quandahl/Kennedy|11|85|Day 1: 11
+2026-06-13|1|1200|Quenbedeaux/Rivich|15 / 4|170|Day 1: 15 · Day 2: 4
+2026-06-13|1|1200|Alvarez/Haroz|3,9,10|255|Day 2: 3,9,10
+2026-06-13|2|1100|Villarroel/Vera|10 / 3,7|283|Day 1: 10 · Day 2: 3,7
+2026-06-13|2|1100|Bowman/Kessler|11 / 15|233|Day 1: 11 · Day 2: 15
+2026-06-13|2|1100|Longoria/Villarreal|15|183|Day 1: 15
+2026-06-13|2|1100|Romer/Reed|2,12|100|Day 2: 2,12
+2026-06-13|2|1100|William/Malloch|4,8|100|Day 2: 4,8
+2026-06-13|2|1100|Bartells/Messmer|9,12|100|Day 2: 9,12
+2026-06-13|2|1100|Huff/Wetzig|16|50|Day 2: 16
+2026-06-13|2|1100|Kirks/Gaeke|17|50|Day 2: 17
+2026-06-13|3|1100|Costales/Silva|1,16|220|Day 1: 1,16
+2026-06-13|3|1100|Willet/Merchant|18 / 12|188|Day 1: 18 · Day 2: 12
+2026-06-13|3|1100|Sparkman/Fryar|7,15 / 18|298|Day 1: 7,15 · Day 2: 18
+2026-06-13|3|1100|Mcdaniel/Rampy|1|78|Day 2: 1
+2026-06-13|3|1100|Folkers/Kelley|3|78|Day 2: 3
+2026-06-13|3|1100|McIlwain/Thibodaux|4,17|156|Day 2: 4,17
+2026-06-13|3|1100|Ritsema/Gray|16|78|Day 2: 16
+2026-06-13|4|1300|Demko/Teague|10|130|Day 1: 10
+2026-06-13|4|1300|Sepulveda/Poe|12,18 / 18|476|Day 1: 12,18 · Day 2: 18
+2026-06-13|4|1300|Olson/Gaspard|15|130|Day 1: 15
+2026-06-13|4|1300|Acosta/Adamoli|17|130|Day 1: 17
+2026-06-13|4|1300|Manalili/Cameron|8|216|Day 2: 8
+2026-06-13|4|1300|Hoehner/Laird|10|216|Day 2: 10
+2026-06-13|5|700|Miksch/Sousa|2,17 / 2,17|312|Day 1: 2,17 · Day 2: 2,17
+2026-06-13|5|700|Catchings/Williams|4,14|78|Day 1: 4,14
+2026-06-13|5|700|Squyers/Erickson|5|39|Day 1: 5
+2026-06-13|5|700|Jenson/Henderson|6,9,13,18 / 10|273|Day 1: 6,9,13,18 · Day 2: 10
+# Hotter Than Hell 6-6-6 (2026-Hotter-Than-Hell-6-6-6-Skins-Results.pdf)
+2026-06-27|1|440|Debauche/Kirkes|2,13|176|
+2026-06-27|1|440|Brown/Walker|6|88|
+2026-06-27|1|440|Bramwell/Chapman|14|88|
+2026-06-27|1|440|Price/Travis|16|88|
+2026-06-27|2|440|Huff/Wetzig|2,10|126|
+2026-06-27|2|440|Hogg/Hogg|4|88|
+2026-06-27|2|440|Longoria/Villarreal|8,18|126|
+2026-06-27|2|440|Reed/Romer|15,18|126|
+2026-06-27|3|440|Hoehner/Laird|1,17|146|
+2026-06-27|3|440|Costales/Silva|4|73|
+2026-06-27|3|440|McIlwain/Thibodeaux|8|73|
+2026-06-27|3|440|Poe/Williams|15|73|
+2026-06-27|3|440|Guidon/Rampy|18|73|
+2026-06-27|4|400|Carrol/Wood|1|50|
+2026-06-27|4|400|Rodriguez/Solis|3,15,16|150|
+2026-06-27|4|400|Mikseh/Williams|7|50|
+2026-06-27|4|400|Schneirder/Wilford|9|50|
+2026-06-27|4|400|Gray/Young|10|50|
+2026-06-27|4|400|Carvello/Mcgonille|18|50|
+2026-06-27|5|320|Henderson/Jensen|11|80|
+2026-06-27|5|320|Scott/Vineyard|15|80|
+2026-06-27|5|320|Brinkley/Gato|16,17|160|
+# Red, White & Blue (2026-MGA-July-Red-White-Blue-Skins-Results.pdf)
+2026-07-11|1|440|Bramwell/Chapman|6,17|146|
+2026-07-11|1|440|Amandoz/Lindsey|18|73|
+2026-07-11|1|440|Lilley/Travis|3|73|
+2026-07-11|1|440|Alvarez/Vera|7,9|146|
+2026-07-11|2|440|Huff/Wetzig|10,15|176|
+2026-07-11|2|440|Hauck/Bartels|3|88|
+2026-07-11|2|440|Silva/Costales|14,17|176|
+2026-07-11|3|440|Hogg/Hogg|5,10,13|144|
+2026-07-11|3|440|Pascone/O'Callahan|2|48|
+2026-07-11|3|440|Fryar/Rampy|8|48|
+2026-07-11|3|440|Bowman/Kessler|17|48|
+2026-07-11|3|440|Sparkman/Hurt|1,9,12|144|
+2026-07-11|4|440|Hansen/Merchant|18|62|
+2026-07-11|4|440|Cilia/Quinn|9|62|
+2026-07-11|4|440|Gray/Young|12|62|
+2026-07-11|4|440|Williams/Howell|4,10|124|
+2026-07-11|4|440|Tery/Giliberto|1,17|124|
+2026-07-11|5|480|Catchings/Williams|12,14|320|
+2026-07-11|5|480|Cameron/Moore|4|160|
+# Turkey Trot (2026_SCC_MGA_Turkey_Trot_Skins.pdf)
+2026-11-14|1|240|Walker, Wesley|2,7|80|
+2026-11-14|1|240|Chapman, Chapie|10|40|
+2026-11-14|1|240|Egliht, John|4|40|
+2026-11-14|1|240|Travis, Jason|18|40|
+2026-11-14|1|240|Villarreal, Scott|14|40|
+2026-11-14|2|200|Lashbrook, James|6,10|80|
+2026-11-14|2|200|Burns, Steve|15|40|
+2026-11-14|2|200|Empie, Robert|2|40|
+2026-11-14|2|200|Wilkerson, Larry|18|40|
+2026-11-14|3|220|Teague, David|5,17|146.67|
+2026-11-14|3|220|Sparkman, Chris|12|73.33|
+2026-11-14|4|180|Fryar, Mike|17|36|
+2026-11-14|4|180|Hogg, Bruce|13|36|
+2026-11-14|4|180|Longoria, Mark|7|36|
+2026-11-14|4|180|McDaniel, Chris|16|36|
+2026-11-14|4|180|Neuneker, Justin|5|36|
+2026-11-14|5|220|Demko, Rick|6,18|88|
+2026-11-14|5|220|Roach, Alan|11,16|88|
+2026-11-14|5|220|Poe, Mike|12|44|
+2026-11-14|6|220|Sousa, Joseph|7,11|88|
+2026-11-14|6|220|Cross, LC|9|44|
+2026-11-14|6|220|Silva, Juan|14|44|
+2026-11-14|6|220|Tran, Lou|16|44|
+2026-11-14|7|220|Terry, Mark|1,2,17|110|
+2026-11-14|7|220|Hott, Tom|8,15|73.33|
+2026-11-14|7|220|Carroll, Phil|18|36.67|

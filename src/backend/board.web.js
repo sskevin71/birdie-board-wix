@@ -1402,10 +1402,10 @@ async function findResults(q, events) {
         let lines = r.sort((a, b) => (a.flightNumber || 0) - (b.flightNumber || 0) || String(a.placeKind).localeCompare(String(b.placeKind)) || (a.place || 9) - (b.place || 9))
             .filter(x => { const k = `${x.flightNumber}|${x.placeKind}|${x.unitId}`; if (seen.has(k)) return false;
                 seen.add(k); return true; })
-            .map(x => [x.flightNumber ? `Flight ${x.flightNumber}` : '', x.placeText || `${x.place} ${x.placeKind}`, x.unitName || x.playerName, x.placeKind === 'Gross' ? x.gross : x.net, x.prize ? `$${Number(x.prize).toFixed(2)}` : '', x.finishPoints || '']);
+            .map(x => [x.flightTitle || (x.flightNumber ? `Flight ${x.flightNumber}` : ''), x.placeText || `${x.place} ${x.placeKind}`, x.unitName || x.playerName, x.placeKind === 'Net' ? x.net : x.gross, x.prize ? `$${Number(x.prize).toFixed(2)}` : '', x.finishPoints || '']);
         if (!lines.length) { // older seasons: points/earnings rows without flight places
             lines = rows.filter(x => x.eventId === e._id && (Number(x.prize) || Number(x.finishPoints) || Number(x.points))).sort((a, b) => (Number(b.prize) || 0) - (Number(a.prize) || 0) || (Number(b.finishPoints || b.points) || 0) - (Number(a.finishPoints || a.points) || 0)).slice(0, 15)
-                .map(x => [x.flightNumber ? `Flight ${x.flightNumber}` : '', x.placeText || '', x.unitName || x.playerName, x.net ?? x.gross ?? '', x.prize ? `$${Number(x.prize).toFixed(2)}` : '', x.finishPoints || x.points || '']);
+                .map(x => [x.flightTitle || (x.flightNumber ? `Flight ${x.flightNumber}` : ''), x.placeText || '', x.unitName || x.playerName, x.net ?? x.gross ?? '', x.prize ? `$${Number(x.prize).toFixed(2)}` : '', x.finishPoints || x.points || '']);
         }
         const sk = side.filter(x => x.eventId === e._id);
         return tbl(`${new Date(e.startDate).getFullYear()} ${e.title} — ${new Date(e.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' })}`,
@@ -1489,7 +1489,8 @@ export const boardFind = webMethod(Permissions.SiteMember, async (text, eventId)
         }
         case 'poy': {
             const season = q.season || new Date().getFullYear();
-            const rows = await ALL(wixData.query('Results').eq('organizationId', ORG).eq('season', season).ne('isGuest', true));
+            // oldSite rows (winners copied from the old site, Dec 8 2026) are history only, not standings
+            const rows = await ALL(wixData.query('Results').eq('organizationId', ORG).eq('season', season).ne('isGuest', true).ne('oldSite', true));
             const list = poyStandings(rows.map(r => ({ memberId: r.memberId, name: r.playerName, eventId: r.eventId, points: r.points, money: r.prize })), { cutoff: 24 });
             cards = [tbl(`${season} Player of the Year`, ['Rank', 'Player', 'Events', 'Prize $', 'Points'], list.map(m => [m.rankText || m.rank, m.name, m.events, m.money ? `$${Number(m.money).toFixed(2)}` : '', m.points]))];
             break;
@@ -1519,7 +1520,7 @@ async function horseRaceQualifiers(ev) {
     const org = await orgOf(ev.organizationId || ORG);
     const cutoff = (org && org.settings && org.settings.horseRaceCutoff) || 24;
     const season = new Date(ev.startDate).getFullYear();
-    const rows = (await ALL(wixData.query('Results').eq('organizationId', ev.organizationId || ORG).eq('season', season).ne('isGuest', true))).filter(r => r.eventId !== ev._id && r.memberId);
+    const rows = (await ALL(wixData.query('Results').eq('organizationId', ev.organizationId || ORG).eq('season', season).ne('isGuest', true))).filter(r => r.eventId !== ev._id && r.memberId && !r.oldSite);
     const list = poyStandings(rows.map(r => ({ memberId: r.memberId, name: r.playerName, eventId: r.eventId, points: r.points, money: r.prize })), { cutoff });
     const top = list.filter(m => m.rank <= cutoff && m.points > 0);
     return { cutoff, season, list: top.map(m => ({ id: m.memberId, memberId: m.memberId, name: m.name, rank: m.rankText || String(m.rank), points: m.points })) };
@@ -3768,7 +3769,7 @@ export const boardPostedEvent = webMethod(Permissions.SiteMember, async id => {
     if (!ev || ev.organizationId !== ORG) throw new Error('Sterling event not found.');
     const rows = await ALL(wixData.query('Results').eq('eventId', id).ascending('flightNumber').ascending('place'));
     const side = await ALL(wixData.query('SidePrizes').eq('eventId', id));
-    return {title:ev.title, pdf:/^https:\/\//i.test(ev.resultsPdf || '') ? ev.resultsPdf : '', rows:rows.map(r=>({name:r.playerName || r.unitName,flight:r.flightNumber,place:r.placeText, gross:r.gross,net:r.net,points:r.points,prize:r.prize})),side:side.map(x=>({type:x.type,name:x.winnerNames}))};
+    return {title:ev.title, pdf:/^https:\/\//i.test(ev.resultsPdf || '') ? ev.resultsPdf : '', rows:rows.map(r=>({name:r.playerName || r.unitName,flight:r.flightTitle || r.flightNumber,place:r.placeText, gross:r.gross,net:r.net,points:r.points,prize:r.prize})),side:side.map(x=>({type:x.type,name:x.winnerNames}))};
 });
 
 export const ownerBoardCheck = webMethod(Permissions.SiteMember, async () => {

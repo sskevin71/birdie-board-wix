@@ -1,0 +1,28 @@
+# Loads the old Sterling MGA site's results (data/sterling/old-site-results) into the site's CMS as Results and
+# SidePrizes rows (oldSite: true), matched to players by each season's money list. Run by hand:
+#   gh workflow run old-results-load.yml -R sskevin71/birdie-board-wix -f mode=dryrun   (reads, matches, writes nothing)
+#   gh workflow run old-results-load.yml -R sskevin71/birdie-board-wix -f mode=apply    (writes; a rerun replaces only its own rows)
+name: Old site results load
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dryrun or apply
+        required: true
+        default: dryrun
+concurrency:
+  group: old-results-load
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: Load
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: |
+          case "${{ github.event.inputs.mode }}" in dryrun|apply) ;; *) echo "mode must be dryrun or apply"; exit 1;; esac
+          python3 scripts/old-site-results/load.py "${{ github.event.inputs.mode }}"
