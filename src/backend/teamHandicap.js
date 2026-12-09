@@ -15,7 +15,8 @@ export const TEAM_HCP_METHODS = [
 ];
 
 const num = x => (x === null || x === undefined || x === '' || isNaN(Number(x)) ? null : Number(x));
-const half = x => Math.floor(x + 0.5 + 1e-9);
+// Handicap math audit (Kevin, Dec 8 2026): .5 away from zero, the same as handicaps.js roundHalfUp (plus teams: -1.5 is -2).
+const half = x => { const r = Math.round(Math.abs(x) + 1e-9) * Math.sign(x); return r === 0 ? 0 : r; };
 const fmt = x => { const r = Math.round(x * 10) / 10; return String(r); };
 
 /** Does this event play to a team handicap? */

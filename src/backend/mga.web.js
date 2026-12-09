@@ -16,7 +16,9 @@ import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate } from 'backend/clubList';
-import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore, handicapOnTee } from 'backend/handicaps';
+import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore, handicapOnTee, applyAllowance as _applyAllow } from 'backend/handicaps';
+// Handicap math audit (Kevin, Dec 8 2026): an individual's net uses the event's allowance on every save path (board, capture, hole by hole, admin change).
+const _hcpPlay = (h, ev) => (h === null || h === undefined || h === '' ? null : (ev && ev.handicapAllowance && Number(ev.handicapAllowance) !== 100 ? _applyAllow(Number(h), Number(ev.handicapAllowance)) : h));
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { buildSheet } from 'backend/tournamentSheet';
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign } from 'backend/messageCenter';
@@ -1568,7 +1570,7 @@ export const setEntryHandicap = webMethod(Permissions.SiteMember, async (eventId
   let net = null;
   if (!e.teamId) {
     const s = await wixData.get('Scores', ev._id + '-d1-' + e._id, SA).catch(() => null);
-    if (s && s.gross != null) { s.handicapUsed = hv; s.net = Math.round((s.gross - hv) * 10) / 10; net = s.net; await wixData.update('Scores', s, SA); }
+    if (s && s.gross != null) { s.handicapUsed = _hcpPlay(hv, ev); s.net = Math.round((s.gross - s.handicapUsed) * 10) / 10; net = s.net; await wixData.update('Scores', s, SA); }
   }
   else if (_isTeamEv(ev)) { // team event: the team's handicap moves with his (Kevin, Dec 7 2026)
     const s = await wixData.get('Scores', ev._id + '-d1-' + e.teamId, SA).catch(() => null);
@@ -1687,7 +1689,7 @@ export const captureSave = webMethod(Permissions.SiteMember, async (eventId, gro
     if (e.status === 'entered' && holes.every(h => h != null)) {
       const gross = holes.reduce((a, b) => a + b, 0);
       const th = await teamHcpRow(ev, e);
-      const hcp = th ? th.value : e.tournamentHandicap;
+      const hcp = th ? th.value : _hcpPlay(e.tournamentHandicap, ev); // audit Dec 8 2026: the event's allowance, as boardSaveScores
       await wixData.save('Scores', {
         _id: ev._id + '-d1-' + (e.teamId || e._id), organizationId: ev.organizationId, eventId: ev._id, day: 1, entryId: e._id, teamId: e.teamId || null, memberId: e.teamId ? null : e.memberId,
         flightNumber: e.flightNumber, gross, net: hcp == null ? null : Math.round((gross - hcp) * 10) / 10, handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes, format: ev.format,
@@ -2251,7 +2253,7 @@ export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, 
         full = true;
         const gross = cur.holes.reduce((a, b) => a + b, 0);
         const th = await teamHcpRow(c.ev, row);
-        const hcp = th ? th.value : row.tournamentHandicap;
+        const hcp = th ? th.value : _hcpPlay(row.tournamentHandicap, c.ev); // audit Dec 8 2026: the event's allowance, as boardSaveScores
         await wixData.save('Scores', {
           _id: c.ev._id + '-d1-' + (row.teamId || row._id), organizationId: c.ev.organizationId, eventId: c.ev._id, day: 1, entryId: row._id, teamId: row.teamId || null, memberId: row.teamId ? null : row.memberId,
           flightNumber: row.flightNumber, gross, net: hcp == null ? null : Math.round((gross - hcp) * 10) / 10, handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes: cur.holes, format: c.ev.format,

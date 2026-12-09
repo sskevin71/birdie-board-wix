@@ -39,12 +39,15 @@ export function holeStrokes(playingHandicap, strokeIndex) {
   return strokeIndex.map(si => strokesOnHole(Number(playingHandicap), Number(si), n));
 }
 
+const _rhu = x => { const r = Math.round(Math.abs(x) + 1e-9) * Math.sign(x); return r === 0 ? 0 : r; };
+
 /** Playing handicap for the card: tournament handicap with the event's allowance (e.g. 85%). */
 export function playingHandicap(entry, ev) {
   const h = entry.tournamentHandicap;
   if (h === null || h === undefined || h === '') return null;
   const pct = ev && ev.handicapAllowance ? Number(ev.handicapAllowance) : 100;
-  return pct === 100 ? Number(h) : Math.round((Number(h) * pct) / 100);
+  // Handicap math audit (Kevin, Dec 8 2026): round .5 away from zero, as handicaps.js applyAllowance (a plus 7 at 50% is +4).
+  return pct === 100 ? Number(h) : _rhu((Number(h) * pct) / 100);
 }
 
 const holeKey = s => { const m = String(s).trim().match(/^(\d+)\s*([A-Za-z]?)$/); return m ? Number(m[1]) * 10 + (m[2] ? m[2].toUpperCase().charCodeAt(0) - 64 : 0) : null; };
