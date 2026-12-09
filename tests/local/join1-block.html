@@ -67,7 +67,7 @@ async function enhance(eventId){
   card.innerHTML='<b>Join a team that needs players</b>'
     +(r.teams.length?'<select id="jtSel" aria-label="Join a team that needs players"><option value="">— No, start my own team —</option>'+r.teams.map(function(t){return '<option value="'+E(t.teamId)+'">'+E(t.label)+'</option>'}).join('')+'</select>'
       :'<p class="muted" style="margin:4px 0">No team is looking for players right now. Start your own team below.</p>')
-    +'<ul class="jt-team" id="jtTeam"></ul><p style="margin:8px 0 0;font-size:17px">You play to <span class="jt-hcp">'+E(F(r.me))+'</span></p>';
+    +'<ul class="jt-team" id="jtTeam"></ul><p style="margin:8px 0 0;font-size:17px">Your MGA Competition Handicap <span class="jt-hcp">'+E(F(r.me))+'</span></p>';
   first.parentNode.insertBefore(card,first);
   var gap=document.createElement('div');gap.id='jtGap';gap.className='jt-gap';gap.setAttribute('aria-live','polite');
   var lastSlot=slots().slice(-1)[0].el;lastSlot.parentNode.insertBefore(gap,lastSlot.nextSibling);

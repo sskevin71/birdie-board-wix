@@ -811,8 +811,20 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
   }
   out.sort((a, b) => (new Date(b.date || 0) - new Date(a.date || 0)) || String(a.event).localeCompare(String(b.event)) || String(a.name).localeCompare(String(b.name)) || (b.day || 0) - (a.day || 0));
   const events = [...evs.values()].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const math = last12 ? await _myHcpMathOnFile(member, orgId) : null;
+  return { season: s, since: last12 ? since : null, myId: member._id, rows: out, events, math };
+});
+
+/** Kevin, Dec 8 2026 (for Kurt): the handicap math sits on the Sterling MGA home under My Handicap, big, before any click.
+ *  Same working as Explain my handicap (tournamentScores 'last12' math) without loading every member's scores. */
+export const myHandicapMath = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
+  const member = await requireMe(orgId);
+  return _myHcpMathOnFile(member, orgId);
+});
+
+async function _myHcpMathOnFile(member, orgId) {
   let math = null;
-  if (last12) { try { math = await _myHcpMath(member._id); } catch (e) { math = null; } }
+  try { math = await _myHcpMath(member._id); } catch (e) { math = null; }
   // Sterling queue S-007 (Kurt Lilley, Dec 7 2026) + S-008 (Kevin, 12:40 PM): the MGA Tournament Handicap shown is the home tile's,
   // the one ON FILE on his own tee, worked out exactly as the home tile (getDashboard handicapCard: baseTee + handicapOnTee), so both screens match; the scores' working stays under it.
   if (math) {
@@ -826,8 +838,8 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
       math = Object.assign(math, { onFile, shown: f.shown, live: f.live, same: f.same, head: f.head, lines: f.lines });
     } catch (e) { /* keep the working without the on-file line */ }
   }
-  return { season: s, since: last12 ? since : null, myId: member._id, rows: out, events, math };
-});
+  return math;
+}
 
 /* ---------- handicaps & directory ---------- */
 

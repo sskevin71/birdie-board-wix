@@ -21,7 +21,7 @@ export function hcpMathView(res, opts = {}) {
   const cKeys = new Set(counted.map(dkey));
   const last = used.map(r => ({ eventId: r.eventId || '', event: r.event || '', day: r.day || 1, days: r.days || 1, date: r.date || null, score: r.adjustedGross, gross: r.gross ?? null, how: r.how || 'on file', counts: cKeys.has(dkey(r)) }));
   const missing = (opts.missing || []).map(r => ({ eventId: r.eventId || '', event: r.event || '', day: r.day || 1, days: r.days || 1, date: r.date || null, gross: r.gross ?? null }));
-  if (!counted.length) return { handicap: null, par, rule: 'none', last, counted: [], sum: null, average: null, lines: ['No eligible MGA tournament scores in the last 12 months, so there is no MGA Tournament Handicap from scores yet.'], missing };
+  if (!counted.length) return { handicap: null, par, rule: 'none', last, counted: [], sum: null, average: null, lines: ['No eligible MGA tournament scores in the last 12 months, so there is no MGA Score Average from scores yet.'], missing };
   const fewer = used.length < recentN;
   const rule = fewer ? (counted.length === 1 ? 'lowest' : 'best') : 'best';
   const scores = counted.map(r => r.adjustedGross);
@@ -31,7 +31,7 @@ export function hcpMathView(res, opts = {}) {
   else lines.push(`Your last ${recentN} eligible scores are listed; the best ${bestN} count.`);
   if (scores.length > 1) lines.push(`Best ${scores.length}: ${scores.join(' + ')} = ${sum}. Average ${sum} ÷ ${scores.length} = ${n1(average)}.`);
   else lines.push(`Score that counts: ${scores[0]}.`);
-  lines.push(`${n1(average)} − par ${par} = ${n1(average - par)}${n1(average - par) === String(handicap) ? '' : ', rounded = ' + handicap}. MGA Tournament Handicap: ${hcpTxt(handicap)}.`);
+  lines.push(`${n1(average)} − par ${par} = ${n1(average - par)}${n1(average - par) === String(handicap) ? '' : ', rounded = ' + handicap}. MGA Score Average: ${hcpTxt(handicap)}.`);
   if (last.some(x => x.how && x.how !== 'on file')) lines.push('Scores marked (site) were scored on this site: each hole is capped at net double bogey (par + 2 + your strokes on that hole); with no hole scores the gross is used.');
   return { handicap, par, rule, last, counted: [...cKeys], sum, average: Math.round(average * 10) / 10, lines, missing };
 }
@@ -55,17 +55,19 @@ export function hcpOnFile(view, onFile) {
   const d = onFile && onFile.asOf ? new Date(onFile.asOf) : null;
   const when = d && !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) : null;
   if (own === null) {
-    return { shown: live, live, same: true, head: live === null ? '' : `Your MGA Tournament Handicap: ${hcpTxt(live)}`, lines: live === null ? lines : lines.concat('No MGA Tournament Handicap is on file for you yet; the board\'s handicap recalculation puts this number on file.') };
+    return { shown: live, live, same: true, head: live === null ? '' : `Your MGA Score Average: ${hcpTxt(live)}`, lines: live === null ? lines : lines.concat('No MGA Score Average is on file for you yet; the board\'s handicap recalculation puts this number on file.') };
   }
   const same = live === own;
-  const out = same ? lines : lines.map(l => l.replace(/MGA Tournament Handicap: (\S+)\.$/, 'These scores give $1.'));
+  const out = same ? lines : lines.map(l => l.replace(/MGA Score Average: (\S+)\.$/, 'These scores give $1.'));
   if (!same) out.push(`The number on file is ${hcpTxt(own)}${when ? ', last worked out ' + when : ''}. ${live === null ? 'There are no eligible scores in the last 12 months to check it against' : 'The scores above give ' + hcpTxt(live)}; the board\'s next handicap recalculation brings the number on file up to date, and every screen then shows it.`);
   if (comp !== null && comp !== own) out.push(`Moved to your ${onFile.tee ? onFile.tee + ' ' : 'own '}tees by slope and rating: ${hcpTxt(own)} becomes ${hcpTxt(comp)}.`);
   // Kevin + Kurt, Dec 7 2026 (four numbers): the lower of the Course Handicap and the MGA Tournament Handicap is what he plays to.
   const ch = num(onFile.ch), play = num(onFile.play), adj = Number(onFile.adjustment) || 0;
   if (play !== null && comp !== null) {
     const low = ch === null ? comp : Math.min(ch, comp);
-    out.push(`Plays to = the lower of your Course Handicap ${hcpTxt(ch)} and your MGA Tournament Handicap ${hcpTxt(comp)} = ${hcpTxt(low)}${adj ? `, with the board adjustment ${adj > 0 ? '+' : '−'}${Math.abs(adj)} = ${hcpTxt(play)}` : ''}.`);
+    out.push(`MGA Competition Handicap = the lower of your Course Handicap ${hcpTxt(ch)} and your MGA Score Average ${hcpTxt(comp)} = ${hcpTxt(low)}${adj ? `, with the board adjustment ${adj > 0 ? '+' : '−'}${Math.abs(adj)} = ${hcpTxt(play)}` : ''}.`);
   }
-  return { shown: comp, live, same, head: `Your MGA Tournament Handicap: ${hcpTxt(comp)}${onFile.tee ? ' (' + onFile.tee + ' tees)' : ''}`, lines: out };
+  // Kevin, Dec 8 2026 (10 PM): the number a member plays to is called the MGA Competition Handicap; the best-2 average is the MGA Score Average.
+  const headNum = play !== null ? play : comp;
+  return { shown: comp, live, same, head: `Your ${play !== null ? 'MGA Competition Handicap' : 'MGA Score Average'}: ${hcpTxt(headNum)}${onFile.tee ? ' (' + onFile.tee + ' tees)' : ''}`, lines: out };
 }

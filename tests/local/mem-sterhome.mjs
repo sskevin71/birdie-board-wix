@@ -44,8 +44,8 @@ for (const w of [390, 1280]) {
   ok(w < 760 ? s.seaT > s.hcpT : (s.seaL > s.hcpL && Math.abs(s.seaT - s.hcpT) < 4), w + ' My Season ' + (w < 760 ? 'under' : 'beside') + ' My Handicap');
   ok(s.news === 3 && s.newsOpen && s.readMore, w + ' Welcome: 3 news items open, long text has Read more');
   ok(s.events === 2 && s.sign && s.youreIn, w + ' Upcoming: two events in the same week, Sign Up on one, You\'re in with the hole on the other');
-  ok(JSON.stringify(s.nums) === '["12.4","12","10","10"]' && s.labels === 'GHIN Handicap Index|Course Handicap (White)|MGA Tournament Handicap|Plays to' && /10\s*Plays to/.test(s.hl) && s.scoresBtn, w + ' Kevin + Kurt Dec 7: four numbers, the 4th (Plays to, the lower one) highlighted, on his own White tee (' + JSON.stringify(s.nums) + ' ' + s.labels + ')');
-  ok(/Plays to 10: the lower of Course 12 and MGA Tournament 10/.test(s.hcsub) && !/Competition/.test(s.hcsub + s.labels), w + ' the line under says why (' + s.hcsub + ')');
+  ok(JSON.stringify(s.nums) === '["12.4","12","10","10"]' && s.labels === 'GHIN Handicap Index|Course Handicap (White)|MGA Score Average|MGA Competition Handicap' && /10\s*MGA Competition Handicap/.test(s.hl) && s.scoresBtn, w + ' Kevin + Kurt Dec 7: four numbers, the 4th (Plays to, the lower one) highlighted, on his own White tee (' + JSON.stringify(s.nums) + ' ' + s.labels + ')');
+  ok(/MGA Competition Handicap 10: the lower of Course 12 and MGA Score Average 10/.test(s.hcsub) && !/Plays to|Tournament/.test(s.hcsub + s.labels), w + ' the line under says why (' + s.hcsub + ')');
   await page.selectOption('#shTeeSel', '0'); await page.waitForTimeout(200);
   const b = await page.evaluate(() => ({ nums: [...document.querySelectorAll('#shHcp .sh-tv:not([hidden]) .sh-nums b')].map(x => x.textContent), views: document.querySelectorAll('#shHcp .sh-tv:not([hidden])').length }));
   ok(JSON.stringify(b.nums) === '["12.4","16","14","14"]' && b.views === 1, w + ' picking the Black tee box changes Course, MGA Tournament and Plays to (' + JSON.stringify(b.nums) + ')');
@@ -77,7 +77,7 @@ for (const w of [390, 1280]) {
   await page.evaluate(() => go('home')); await page.waitForSelector('#shScoresBtn'); await page.waitForTimeout(800);
   await page.click('#shScoresBtn'); await page.waitForTimeout(1200);
   let r = await page.evaluate(() => ({ h: (document.querySelector('#app h2') || {}).textContent, rows: document.querySelectorAll('#shList .sh-row').length, t: (document.querySelector('#shList') || {}).innerText || '' }));
-  ok(/My MGA Tournament Scores/.test(r.h) && r.rows === 4 && /Gross 80/.test(r.t), w + ' My scores: my three rows with Gross and Net and one missed event (' + r.rows + ')');
+  ok(/Explain My Handicap/.test(r.h) && r.rows === 4 && /Gross 80/.test(r.t), w + ' My scores: my three rows with Gross and Net and one missed event (' + r.rows + ')');
   ok(/Gross 80\s*Counts as 86/.test(r.t) && (r.t.match(/Counts as/g) || []).length === 1, w + ' Kevin Dec 6: a Birdie Mania score shows gross and "Counts as" (moved to the White tee); others do not');
   r = await page.evaluate(() => ({ y: window.__scY, sub: (document.querySelector('#app h2 + p') || {}).textContent || '', first: ((document.querySelector('#shList .sh-row') || {}).innerText || '').replace(/\s+/g, ' ') }));
   ok(r.y === 'last12' && /Last 12 months/.test(r.sub) && /3 of 4 MGA events played/.test(r.sub), w + ' P1 item 3: last 12 months, "3 of 4 MGA events played" (' + r.sub + ')');
