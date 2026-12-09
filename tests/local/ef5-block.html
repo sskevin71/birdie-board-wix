@@ -1,0 +1,59 @@
+<style id="bbs-ef5-css">
+/* B128 (Dec 9 2026, run 1436): /board event form on a phone (560 px and narrower). The pinned Save bar at the top was
+   174 px (a fifth of a phone screen, all the way down the form): Save | Cancel, then 'Preview tournament sheet' on a row of
+   its own, then the status note on two lines. Now one row of three buttons, Save | Cancel | Preview (the full name is
+   kept as the button's name and title), and the status note on one line (tap it to read all of it). The second, unpinned
+   Save row at the foot of the form is the same three buttons; the pinned bar is always in view on a phone, so the foot
+   row is not shown there. A draft (four buttons: Save draft, Save and make active) keeps today's layout. Save messages
+   ('Saving…', 'Not saved: …') are in the pinned bar and still show. Computer unchanged. Display only. */
+@media screen and (max-width:560px){
+ #app>div.row.ef1-act[data-ef5]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;gap:6px !important}
+ #app>div.row.ef1-act[data-ef5]>.btn{order:0 !important;grid-column:auto !important;padding-left:6px !important;padding-right:6px !important;min-height:48px}
+ #app>div.row.ef1-act[data-ef5]>.btn.ef1-w{order:1 !important;font-size:0 !important}
+ #app>div.row.ef1-act[data-ef5]>.btn.ef1-w:after{content:'Preview';font-size:16px;line-height:1.2}
+ #app>div.row.ef1-act[data-ef5]>#glNote{order:2 !important;grid-column:1/-1 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-height:30px}
+ #app>div.row.ef1-act[data-ef5]>#glNote[data-ef5n="o"]{white-space:normal}
+ #app>div.row.ef1-act[data-ef5]>#msg{order:3 !important;grid-column:1/-1 !important}
+ #app:has(>div.row.ef1-act[data-ef5])>div.row.ef1-act[data-ef5f]{display:none !important}
+}
+</style>
+<script id="bbs-ef5">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 9 2026, run 1436). Event form (Edit event / Add event): the
+   pinned Save row (#app > div.row.ef1-act with position:sticky) with exactly three buttons (Save, Preview tournament sheet,
+   Cancel) gets data-ef5; its Preview button gets aria-label 'Preview tournament sheet' (on a phone the CSS shows the
+   word Preview only); the status note #glNote becomes tap-to-read (role button, Enter / Space, aria-expanded). The
+   unpinned Save row with the same Save button gets data-ef5f, hidden by CSS on a phone only while the pinned one is
+   marked. Nothing is moved out of the page; every button keeps its own onclick. Adds only. */
+if (window.__bbsEf5) return; window.__bbsEf5 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var app = document.getElementById('app'); if (!app) return;
+  var rows = app.querySelectorAll(':scope > div.row.ef1-act'), pin = null, i;
+  for (i = 0; i < rows.length; i++) if (/sticky/.test(rows[i].getAttribute('style') || '')) { pin = rows[i]; break; }
+  var bs = pin ? pin.querySelectorAll(':scope > button') : [];
+  var ok = pin && bs.length === 3 && /^Save$/.test((bs[0].textContent || '').trim()) && pin.querySelector(':scope > button.ef1-w');
+  for (i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r === pin) { if (ok) { if (!r.hasAttribute('data-ef5')) r.setAttribute('data-ef5', ''); } else if (r.hasAttribute('data-ef5')) r.removeAttribute('data-ef5'); continue; }
+    var sv = r.querySelector(':scope > button[onclick^="saveEvent("]');
+    if (ok && sv && !r.querySelector('#msg')) { if (!r.hasAttribute('data-ef5f')) r.setAttribute('data-ef5f', ''); }
+    else if (r.hasAttribute('data-ef5f')) r.removeAttribute('data-ef5f');
+  }
+  if (!ok) return;
+  var p = pin.querySelector(':scope > button.ef1-w');
+  if (p && !p.getAttribute('aria-label')) p.setAttribute('aria-label', (p.getAttribute('title') || p.textContent || 'Preview tournament sheet').trim());
+  var n = pin.querySelector(':scope > #glNote');
+  if (n && !n.hasAttribute('data-ef5n')) { n.setAttribute('data-ef5n', 's'); n.setAttribute('role', 'button'); n.setAttribute('tabindex', '0'); n.setAttribute('aria-expanded', 'false'); }
+} catch(e){} }
+function tg(e){ var n = e.target && e.target.closest ? e.target.closest('#app > div.row.ef1-act[data-ef5] > #glNote[data-ef5n]') : null; if (!n) return;
+  if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+  var o = n.getAttribute('data-ef5n') !== 'o'; n.setAttribute('data-ef5n', o ? 'o' : 's'); n.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 50); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  a.addEventListener('click', tg); a.addEventListener('keydown', tg);
+  soon(); }
+watch();
+})();
+</script>
