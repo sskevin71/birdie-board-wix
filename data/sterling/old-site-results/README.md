@@ -15,3 +15,5 @@ On the new site (loaded Dec 8 2026 with the Wix connector), only events with res
 - 2 events already on the site with no results got the sheet as `resultsPdf`: 2025 MGA Masters (`2025-masters`) and 2026 Turkey Trot (`2026-turkey-trot`).
 - 14 events already on the site with full results (2025 Heat, Club Championship, Fall Classic, Turkey Trot/Gobbler; 2026 Pinehurst through Fall Classic) were left alone.
 The `none` and `not-available` events were not loaded.
+
+Dec 8 2026, later: the winners are now real rows too. `scripts/old-site-results/load.py` (workflow `old-results-load.yml`) turns every winner line into Results rows (one per player, matched by that season's money list) and closest-to-the-pin, day money, hole-in-one notes and `skins-2026.txt` (the five 2026 skins sheets from the old News) into SidePrizes rows, all with `oldSite: true`. Standings ignore them. Members see them under each year, each event and each player's own history.
