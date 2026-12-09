@@ -1,0 +1,47 @@
+<style id="bbs-sk9-css">
+/* B128 (Dec 9 2026, run 1236): /board Skins check on a phone (560 px and narrower). The Payouts card under the hole grid
+   is a bar you tap to open, with how many players won ('Payouts — Flight 1 · 4 won'); it starts shut
+   and stays as you left it while you move between flights. On a computer it is open as before. */
+@media screen and (max-width:560px){
+ .skwrap .skmain>.card[data-sk9]>b{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;margin:-4px 0}
+ .skwrap .skmain>.card[data-sk9]>b:after{content:'▸';color:#C9A86A;font-size:18px;margin-left:8px}
+ .skwrap .skmain>.card[data-sk9="o"]>b:after{content:'▾'}
+ .skwrap .skmain>.card[data-sk9="s"]>:not(b){display:none!important}
+}
+</style>
+<script id="bbs-sk9">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 9 2026, run 1236). Skins check (S.cur 'skinsReview'): the card
+   whose heading starts 'Payouts' and holds the winners table (table.skt) is marked data-sk9 's' (shut) or 'o' (open); its
+   heading gets the number of winners (rows of the table) and becomes a button (Enter / Space work; one listener on #app).
+   Only CSS under 560 px hides the shut card's table; on a computer nothing changes. Adds only; reads the table, never
+   changes an amount. */
+if (window.__bbsSk9) return; window.__bbsSk9 = 1;
+var busy = false, open = false;
+function set(c, o){ var v = o ? 'o' : 's'; if (c.getAttribute('data-sk9') !== v) c.setAttribute('data-sk9', v); var h = c.querySelector(':scope > b'); if (h) h.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+function deco(){ busy = false; try {
+  var cs = document.querySelectorAll('.skwrap .skmain > .card');
+  for (var i = 0; i < cs.length; i++) {
+    var c = cs[i], h = c.querySelector(':scope > b'), t = c.querySelector('table.skt');
+    if (!h || !t || !/^\s*Payouts/.test(h.textContent || '')) continue;
+    if (!h.hasAttribute('data-sk9')) {
+      h.setAttribute('data-sk9', ''); h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
+      var rows = [].filter.call(t.querySelectorAll('tr'), function(r){ return r.querySelector('td'); });
+      if (rows.length && !/·\s*\d+ won$/.test(h.textContent)) h.textContent = h.textContent.trim() + ' · ' + rows.length + ' won';
+    }
+    if (!c.hasAttribute('data-sk9')) set(c, open);
+  }
+} catch(e){} }
+/* one listener on the app (taps and Enter / Space): another block may re-draw the card's markup, which keeps the marks but
+   drops listeners put on the heading itself */
+function tg(e){ var h = e.target && e.target.closest ? e.target.closest('.skwrap .skmain > .card[data-sk9] > b') : null; if (!h) return;
+  if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+  var c = h.parentNode; open = c.getAttribute('data-sk9') !== 'o'; set(c, open); }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 50); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  a.addEventListener('click', tg); a.addEventListener('keydown', tg);
+  soon(); }
+watch();
+})();
+</script>
