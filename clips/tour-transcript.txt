@@ -1,0 +1,11 @@
+Birdie Board Solutions: scoring tour (made-up event; every name is invented)
+
+A live demo: made-up teams in a charity scramble.
+1. Join: golfers scan the QR code on the cart sign. No app to install.
+2. Enter a hole: tap − or + for each player.
+Next hole: tap the arrow.
+3. Fix a mistake: one tap on − puts it right.
+4. See the board: every score shows up for everyone.
+Gross or net, one flight at a time.
+The clubhouse TV shows the same board, full screen.
+Birdie Board Solutions · see the live demo on our site.
