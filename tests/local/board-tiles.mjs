@@ -18,7 +18,7 @@ const TODAY = [
   [/pairings to players/, 'Today', /Send pairings to players/], [/Print scorecards/, 'Scorecards', /Scorecards/],
   [/Skins scores/, 'Skins', /Skins/], [/Send results/, 'Today', /Send results/], [/Course alert/, 'Today', /Course alert/],
   [/Charge list/, 'Today', /Charge list to the pro shop/], [/meeting minutes/, 'Minutes', /Record minutes|minutes/i],
-  [/Board chat/, 'Chat', /Board chat/], [/Club events/, 'Club events', /Club events/],
+  [/Board chat/, 'Chat', /Board chat/], [/Club events/, 'Club events', /Club events/], [/Sign-up stats/, null, /Sign-up stats/],
 ];
 const look = (p) => p.evaluate(() => ({ bar: ((document.querySelector('#bbsMenuBtn .bbsCur') || {}).textContent || '').trim(),
   words: [...document.querySelectorAll('#app h2,#app h3,#qa h3,#app .card b')].filter(x => x.offsetParent).slice(0, 4).map(x => x.textContent.trim().slice(0, 60)).join(' / ') }));
@@ -33,7 +33,7 @@ for (const [re, bar, words] of TODAY) {
   await r.page.evaluate(() => { window.__view = null; const m = document.querySelector('#app .qa .td1-more'); if (m && m.offsetParent) m.click(); }); await r.page.waitForTimeout(200);
   await r.page.evaluate(i => document.querySelectorAll('#app .qa .btn.big')[i].click(), i); await r.page.waitForTimeout(1500);
   const l = await look(r.page);
-  ok(l.bar === bar && words.test(l.words), 'Today tile "' + labels[i] + '" opens ' + l.bar + ': ' + l.words);
+  ok((bar === null || l.bar === bar) && words.test(l.words), 'Today tile "' + labels[i] + '" opens ' + l.bar + ': ' + l.words);
   const v = await r.page.evaluate(() => window.__view); if (v && v.view) toCheck.push(['tile "' + labels[i] + '"', v, l]);
   const dn = await r.page.$('#bb_dlg_no'); if (dn) await dn.click().catch(() => 0);
 }
