@@ -15,7 +15,14 @@ Tees used: the real Sterling tees are in the Wix Tees collection, not the repo; 
 - teamHandicap.js half(): Math.floor(x+.5) (plus team -1.5 gave -1, source -2) -> roundHalfUp.
 - mga.web.js captureSave, holesSave, setEntryHandicap: an individual's net took NO allowance (boardSaveScores did): now the event's allowance on every save path.
 
-## Not fixed yet (the player apps; next piece)
+## Fixed run 2236 Dec 8 (LIVE 870000b; test hcp-audit-backend.mjs checks every app)
+- Six event apps: Course Handicap and the allowance helper (plus trip net skins, Group Game Day player allowance) -> roundHalfUp rule. rackApp allowance -> same.
+
+## Still as is (Kevin's call / not a computed number)
+- Event-app 2-man scramble / alt shot team handicap to 0.1; alt shot not sorted lowest first.
+- captureApp with no tee: the handicap box is prefilled with the index (min 0), a starting guess the scorer edits.
+
+## Was: not fixed yet (the player apps)
 - Six event apps (one shared bundle: tripApp fa, groupsApp Li, willettApp xi, ryderApp mi, santaApp Xr, mgApp bi) Course Handicap: Math.round with no epsilon (index 22.6 on Red 112/65.1 = 15.4999 -> 15, source 16; 2 of 3546 cases) and plus side (-2.5 -> -2, source -3).
 - captureApp playsTo: same two. captureApp with no tee picked: Math.max(0, round(index)) drops plus handicaps to 0.
 - Event-app and rackApp allowances (Math.round): plus handicaps only (12 of 1173 cases).
