@@ -40,12 +40,13 @@ for (const w of [390, 1280]) {
       tiles, side: document.documentElement.scrollWidth <= innerWidth, menuBtn: vis(document.getElementById('shMenuBtn')), ev27bar: vis(document.getElementById('bbsEv27Bar')) };
   }, vis);
   const o = s.order;
-  ok(o.every(x => x >= 0) && o[0] < o[1] && (w >= 1100 ? (o[1] === o[2] && s.upL > s.welL) : o[1] < o[2]) && o[2] < o[3], w + ' order: All 2027 events, Welcome, Upcoming Event' + (w >= 1100 ? ' (beside Welcome on a wide screen, bbs-wide)' : '') + ', My Handicap (' + JSON.stringify(o) + ')');
-  ok(w < 760 ? s.seaT > s.hcpT : (s.seaL > s.hcpL && Math.abs(s.seaT - s.hcpT) < 4), w + ' My Season ' + (w < 760 ? 'under' : 'beside') + ' My Handicap');
+  /* S-014 (Kevin, Dec 9 2026): phone = events, My Handicap, My Season, then Welcome/news; 760 px and up = Welcome left, events then My Handicap right. o = [All 2027, Welcome, Upcoming, My Handicap] */
+  ok(o.every(x => x >= 0) && o[0] < o[2] && o[2] < o[3] && (w >= 760 ? (s.upL > s.welL && Math.abs(o[1] - o[2]) < 4) : o[3] < o[1] && s.seaT < o[1]), w + ' S-014 layout: ' + (w >= 760 ? 'Welcome left; events, My Handicap right' : 'events, My Handicap, My Season, then Welcome') + ' (' + JSON.stringify(o) + ')');
+  ok(s.seaT > s.hcpT && (w < 760 || Math.abs(s.seaL - s.hcpL) < 4), w + ' S-014: My Season under My Handicap (same column)');
   ok(s.news === 3 && s.newsOpen && s.readMore, w + ' Welcome: 3 news items open, long text has Read more');
-  ok(s.events === 3 && s.sign && s.youreIn, w + ' Upcoming: the next three events (Kevin, Dec 8 2026), Sign Up on one, You\'re in with the hole on the other');
-  ok(JSON.stringify(s.nums) === '["12.4","12","10","10"]' && s.labels === 'GHIN Handicap Index|Course Handicap (White)|MGA Score Average|MGA Competition Handicap' && /10\s*MGA Competition Handicap/.test(s.hl) && s.scoresBtn, w + ' Kevin + Kurt Dec 7: four numbers, the 4th (Plays to, the lower one) highlighted, on his own White tee (' + JSON.stringify(s.nums) + ' ' + s.labels + ')');
-  ok(/MGA Competition Handicap 10: the lower of Course 12 and MGA Score Average 10/.test(s.hcsub) && !/Plays to|Tournament/.test(s.hcsub + s.labels), w + ' the line under says why (' + s.hcsub + ')');
+  ok(s.events === 2 && s.sign && s.youreIn, w + ' S-014: the next TWO events, Sign Up on one, You\'re in with the hole on the other');
+  ok(JSON.stringify(s.nums) === '["12.4","12","10","10"]' && s.labels === 'GHIN Handicap Index|Course Handicap (White)|MGA Tournament Handicap|MGA Competition Handicap' && /10\s*MGA Competition Handicap/.test(s.hl) && s.scoresBtn, w + ' Kevin + Kurt Dec 7: four numbers, the 4th (Plays to, the lower one) highlighted, on his own White tee (' + JSON.stringify(s.nums) + ' ' + s.labels + ')');
+  ok(!s.hcsub && !/Plays to|Score Average/.test(s.labels), w + ' S-014: no working line on the home tile (' + s.hcsub + ')');
   await page.selectOption('#shTeeSel', '0'); await page.waitForTimeout(200);
   const b = await page.evaluate(() => ({ nums: [...document.querySelectorAll('#shHcp .sh-tv:not([hidden]) .sh-nums b')].map(x => x.textContent), views: document.querySelectorAll('#shHcp .sh-tv:not([hidden])').length }));
   ok(JSON.stringify(b.nums) === '["12.4","16","14","14"]' && b.views === 1, w + ' picking the Black tee box changes Course, MGA Tournament and Plays to (' + JSON.stringify(b.nums) + ')');

@@ -1,4 +1,4 @@
-// Checks the handicap math on the Sterling MGA home (bbs-sterhome, Kevin Dec 8 2026 for Kurt Lilley): under My Handicap, before
+// S-014 (Dec 9 2026): the math box left the home; it stays first on Explain My Handicap. Was: checks the handicap math on the Sterling MGA home (bbs-sterhome, Kevin Dec 8 2026 for Kurt Lilley): under My Handicap, before
 // any click, the scores that count, their average minus par, the Course Handicap and "You play to" the lower one, in big bold
 // type; the button is "Explain My Handicap" and its screen opens with the same math above the list of scores.
 // usage: node tests/local/mem-hcp-home.mjs <members.html>
@@ -20,16 +20,10 @@ MOCK.tournamentScores = function (y) { return { season: y, since: iso(-365), myI
 `);
 for (const w of [390, 1280]) {
   const { browser, page, errs } = await open(process.argv[2], f, w); page.setDefaultTimeout(8000);
-  await page.waitForSelector('#shHcp #shBig h4', { timeout: 10000 }); await page.waitForTimeout(500);
-  const r = await page.evaluate(() => { const b = document.querySelector('#shHcp #shBig'), btn = document.getElementById('shScoresBtn');
-    return { t: b.innerText.replace(/\s+/g, ' '), beforeBtn: !!(b.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING), btn: btn.innerText.replace(/\s+/g, ' '),
-      big: parseFloat(getComputedStyle(b.querySelector('.sh-st b')).fontSize), win: parseFloat(getComputedStyle(b.querySelector('.sh-win b')).fontSize), side: document.documentElement.scrollWidth <= innerWidth }; });
-  ok(/How you got your MGA Competition Handicap/.test(r.t), w + ' home: math box under My Handicap — ' + r.t.slice(0, 400));
-  ok(/best 2 of your last 5 MGA scores.*Fall Classic.*MGA Masters Day 1.*89 \+ 88/.test(r.t), w + ' home: the two scores that count');
-  ok(/Average 177 ÷ 2 = 88\.5/.test(r.t) && /Minus par 88\.5 − 72 = 16\.5/.test(r.t) && /Your score average 16\.5 rounded 17/.test(r.t), w + ' home: average, minus par, rounding');
-  ok(/Course Handicap White tees 16/.test(r.t) && /MGA Competition Handicap the lower of 16 and 17 16$/.test(r.t), w + ' home: Course Handicap and "MGA Competition Handicap 16"');
-  ok(r.beforeBtn && /Explain My Handicap/.test(r.btn), w + ' home: math sits before the "Explain My Handicap" button — ' + r.btn);
-  ok(r.big >= 24 && r.win >= 34, w + ' home: big type (' + r.big + 'px, ' + r.win + 'px)');
+  /* S-014 (Kevin, Dec 9 2026, Kurt's request): the math box is OFF the home page; Explain My Handicap keeps the working. */
+  await page.waitForSelector('#shHcp #shScoresBtn', { timeout: 10000 }); await page.waitForTimeout(500);
+  const r = await page.evaluate(() => ({ box: !!document.querySelector('#shHome #shBig, #shHome .sh-big'), btn: document.getElementById('shScoresBtn').innerText.replace(/\s+/g, ' '), side: document.documentElement.scrollWidth <= innerWidth }));
+  ok(!r.box && /Explain My Handicap/.test(r.btn), w + ' home: no math box, the "Explain My Handicap" button is there — ' + r.btn);
   await page.click('#shScoresBtn'); await page.waitForTimeout(1000);
   const s = await page.evaluate(() => { const b = document.getElementById('shBig'), l = document.getElementById('shList');
     return { h2: (document.querySelector('#app h2') || {}).textContent, first: !!(b && l && (b.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)), t: b ? b.innerText.replace(/\s+/g, ' ') : '', side: document.documentElement.scrollWidth <= innerWidth }; });

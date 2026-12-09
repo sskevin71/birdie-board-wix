@@ -16,6 +16,7 @@ import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate } from 'backend/clubList';
+import { hcpNumber as _hcpNum } from 'backend/handicaps';
 import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore, handicapOnTee, applyAllowance as _applyAllow } from 'backend/handicaps';
 // Handicap math audit (Kevin, Dec 8 2026): an individual's net uses the event's allowance on every save path (board, capture, hole by hole, admin change).
 const _hcpPlay = (h, ev) => (h === null || h === undefined || h === '' ? null : (ev && ev.handicapAllowance && Number(ev.handicapAllowance) !== 100 ? _applyAllow(Number(h), Number(ev.handicapAllowance)) : h));
@@ -30,6 +31,7 @@ import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/bird
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
 import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
+import { seasonList as _seasonList } from 'backend/mySeason';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
 import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
@@ -225,6 +227,24 @@ async function _homeFields(evs, myId) {
   return out;
 }
 
+/** S-014 (Kevin, Dec 9 2026): the rules of an event for its home card, from the same Events row and words as the rules sheet
+ *  (tournamentSheet.js buildSheet): start time, format (minimum drives, format notes, handicap allowance, flights and prizes),
+ *  how it's played, tees, side games; then skins and the Hole-in-One Club option. [] when nothing is filled in. */
+function _homeRules(e, cmS) {
+  const out = [];
+  try {
+    const want = ['Time', 'Format', "How It's Played", 'Tees', 'Side Games'];
+    for (const r of buildSheet(e).rows) if (want.includes(r.label) && r.lines && r.lines.length) out.push({ label: r.label, lines: r.lines.map(String) });
+  } catch (x) { /* an odd row: no rules shown */ }
+  const d = e.details || {};
+  if (out.length) {
+    const sk = d.skins && d.skins !== 'none' ? `${String(d.skins).replace(/^./, c => c.toUpperCase())} skins${Number(d.skinsBuyIn) > 0 ? ', $' + Number(d.skinsBuyIn) : ''}${d.skinsEntry === 'all' ? ' (every player)' : ' (optional: tick it at Sign Up)'}` : 'No skins at this event.';
+    out.push({ label: 'Skins', lines: [sk] });
+    if (cmS && cmS.h1On !== false) out.push({ label: 'Hole-in-One Club', lines: [_cmH1Eligible(e, cmS) && _cmFee(e, cmS) > 0 ? `Counts for the Hole-in-One Club: ${_cmMoney(_cmFee(e, cmS))} (tick it at Sign Up).` : 'Does not count for the Hole-in-One Club.'] });
+  }
+  return out;
+}
+
 export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
   const [org, member] = await Promise.all([getOrg(orgId), me(orgId)]);
   if (!member) return { onRoster: false, org: { title: org.title } };
@@ -255,11 +275,13 @@ export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEF
   // playing, the teams, their handicaps) with my own team on top, so nothing needs a click.
   const upList = events.filter(e => e.status !== 'draft' || (e.signupOpens && !/^practice/i.test(String(e.title || '')))).slice(0, 3);
   const fieldBy = await _homeFields(upList.filter(e => e.status !== 'draft'), member._id);
+  const cmS = await _cmSettings(orgId).catch(() => null); // S-014: Hole-in-One option on each card
   const nextEvents = upList.map(e => ({ ...(fieldBy.get(e._id) || {}), fieldLimit: e.fieldLimit || null, teamSize: e.teamSize || 1, draft: e.status === 'draft',
     opensLabel: e.signupOpens && now < new Date(e.signupOpens) ? 'Sign-up opens ' + _ctDay(e.signupOpens) : '',
     closesLabel: e.deadline && now < new Date(e.deadline) ? 'Sign-up closes ' + _ctDay(e.deadline, true) : '',
     _id: e._id, title: e.title, startDate: e.startDate, endDate: e.endDate || null, courseName: e.courseName, startType: e.startType, startTime: e.startTime,
-    description: e.description ? String(e.description).slice(0, 400) : null, // S-003 (Dec 5 2026): the Sterling home's Upcoming Event card
+    description: e.description ? String(e.description).slice(0, 1500) : null, // S-003 (Dec 5 2026); S-014 (Dec 9): the whole description
+    rules: _homeRules(e, cmS), // S-014 (Kevin, Dec 9 2026): the rules on each event card, from the rules sheet
     format: e.format, entryFee: e.entryFee, deadline: e.deadline, ...signupState(e, entryByEvent.get(e._id), now), ...linkFor(e), ...hrInfo(e, member._id),
     myEntry: entryByEvent.get(e._id) ? { status: entryByEvent.get(e._id).status, teeTime: entryByEvent.get(e._id).teeTime, startingHole: entryByEvent.get(e._id).startingHole, flight: entryByEvent.get(e._id).flightNumber } : null,
   }));
@@ -1154,7 +1176,8 @@ export const importIndexes = webMethod(Permissions.SiteMember, async (rows, even
     const m = byGhin.get(String(r.ghin || '').replace(/\D/g, ''));
     if (!m) { unmatched.push(r); continue; }
     const prev = hmap.get(m._id);
-    inserts.push({ organizationId: orgId, memberId: m._id, index: Number(r.index), asOf, competitionHandicap: prev ? prev.competitionHandicap : null, adjustment: prev ? prev.adjustment : 0, source: 'pro shop CSV' });
+    inserts.push({ organizationId: orgId, memberId: m._id, index: _hcpNum(r.index), asOf, // S-014: "+1.5" is a plus index (-1.5)
+      competitionHandicap: prev ? prev.competitionHandicap : null, adjustment: prev ? prev.adjustment : 0, source: 'pro shop CSV' });
   }
   for (let i = 0; i < inserts.length; i += 900) await wixData.bulkInsert('Handicaps', inserts.slice(i, i + 900), SA);
   return { imported: inserts.length, unmatched };
@@ -2229,7 +2252,7 @@ async function _hhCtx(eventId, day) {
     const hs = await ALL(wixData.query('Handicaps').hasSome('memberId', mids.slice(i, i + 100)).descending('asOf')).catch(() => []);
     for (const h of hs) { if (h.index === null || h.index === undefined || h.index === '' || isNaN(Number(h.index))) continue; if (!idx.has(h.memberId)) idx.set(h.memberId, Number(h.index)); }
   }
-  const num = v => (v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v));
+  const num = v => _hcpNum(v); // S-014 (Dec 9 2026): "+1.5" typed or imported is a plus handicap (-1.5)
   for (const p of people) {
     const r = p.row;
     p.index = num(r.hhIndex) !== null ? num(r.hhIndex) : (p.kind === 'entry' ? (num(r.indexUsed) !== null ? num(r.indexUsed) : (idx.has(r.memberId) ? idx.get(r.memberId) : null)) : num(r.hci));
@@ -2790,6 +2813,29 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
   };
 });
 
+
+/** S-014 item 7 (Kevin, Dec 9 2026): My Season — one row per MGA tournament of the Hole-in-One season (2027 from Jan 9):
+ *  signed up, played, Hole-in-One paid, skins paid, amount paid; skipped / not-paid rows flagged; the owe sentence from
+ *  hioMemberYear. Read only, the member's own rows only (backend/mySeason.js seasonList). */
+export const mySeasonList = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
+  const member = await requireMe(orgId);
+  const s = await _cmSettings(orgId);
+  const now = new Date();
+  const start = s.rule && s.rule.starts ? new Date(s.rule.starts + 'T00:00:00Z') : null;
+  const season = String(start && start > now ? start.getUTCFullYear() : now.getFullYear());
+  const y0 = new Date(Date.UTC(Number(season), 0, 1)), y1 = new Date(Date.UTC(Number(season) + 1, 0, 1));
+  const evs = (await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', y0).lt('startDate', y1))).filter(e => e.status !== 'cancelled' && !hrOn(e));
+  const ids = evs.map(e => e._id);
+  const [entries, results, charges] = await Promise.all([
+    ALL(wixData.query('Entries').eq('memberId', member._id)).then(r => r.filter(x => ids.includes(x.eventId))).catch(() => []),
+    ALL(wixData.query('Results').eq('memberId', member._id)).then(r => r.filter(x => ids.includes(x.eventId))).catch(() => []),
+    ALL(wixData.query('ClubCharges').eq('memberId', member._id)).catch(() => []),
+  ]);
+  let year = null;
+  try { const he = hioSeasonEvents(evs, season, s.rule); if (he.length) year = hioMemberYear(charges, he, s.rule, s.h1Fee, now); } catch (x) { year = null; }
+  const out = _seasonList({ events: evs, entries, results, charges, h1Eligible: ev => s.h1On !== false && _cmH1Eligible(ev, s), skinsOffered: ev => _cmSkinsOffered(ev), hioYear: year, now });
+  return Object.assign({ season }, out);
+});
 
 // ---- P1 item 7 (Sterling MGA board plan, Dec 5 2026): MGA Business for members ----
 // Each year's budget and actual against budget (month totals of the P&L), only for the years a board member has switched

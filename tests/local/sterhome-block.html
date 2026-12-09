@@ -109,7 +109,47 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 .sh-row .r small{display:block;font-weight:400;color:#5b6660;font-size:16px}
 .sh-rows{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
 .sh-all{width:100%;min-height:48px;margin:10px 0}
+/* S-014 (Kevin, Dec 9 2026, for Kurt): layout. Left: Welcome + news. Right: next two events, My Handicap, My Season.
+   Phone: events, My Handicap, My Season, then Welcome/news. No who's-playing list on home (a button opens it). */
+#shHome .sh-cols{display:flex;flex-direction:column}
+#shHome .sh-cols>.sh-right{order:1}
+#shHome .sh-cols>.sh-left{order:2}
+@media(min-width:760px){#shHome .sh-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+#shHome .sh-cols>.sh-left{order:0;grid-column:1}#shHome .sh-cols>.sh-right{order:0;grid-column:2}}
+@media(min-width:760px){#shHome .sh-left #shWelcome{min-height:320px}}
+#shHome .sh-who{width:100%;min-height:48px;margin:8px 0 4px;font-size:18px;font-weight:800}
+#shUpcoming .sh-rules{margin:10px 0 0;border-top:1px solid #E6DFCC;padding-top:8px}
+#shUpcoming .sh-rules h4{margin:0 0 4px;font-size:18px;color:#0B1F33}
+#shUpcoming .sh-rl{margin:6px 0 0;font-size:17px;line-height:1.4}
+#shUpcoming .sh-rl b{display:block;font-size:16px;color:#5b3d00;text-transform:uppercase;letter-spacing:.5px}
+#shUpcoming .sh-rl span{display:block;overflow-wrap:anywhere}
+#shUpcoming .sh-evdesc{white-space:pre-wrap;overflow-wrap:anywhere}
+#shUpcoming .sh-evtm{font-size:18px;font-weight:800;color:#0B1F33;margin:2px 0}
+.sh-whof .sh-fl{margin:0;padding-left:30px;columns:2 340px;column-gap:24px}
+.sh-whof .sh-fl li{break-inside:avoid;padding:6px 0;border-bottom:1px solid #EEE8D8;font-size:18px}
+.sh-whof .sh-fl li.sh-mine{background:#FBF8F1}
+.sh-whof .sh-pl{display:inline-block;font-size:18px;margin:0 14px 2px 0;white-space:nowrap}
+.sh-whof .sh-pl b{display:inline-block;min-width:26px;padding:0 6px;border-radius:8px;background:#0B1F33;color:#fff;text-align:center;font-size:17px}
+.sh-whof .sh-me{font-weight:900}
+.sh-whof .sh-need{display:inline-block;font-size:17px;font-weight:800;color:#8a1c1c}
+.sh-whof .sh-fh{font-size:19px;font-weight:900;color:#0B1F33;margin:10px 0 6px}
+.sh-whof .sh-myteam{margin:8px 0;padding:10px 12px;border:3px solid #C9A86A;border-radius:12px;background:#FBF8F1}
+/* S-014 item 7: My Season — what I paid and what I owe */
+.sh-paid .sh-owe{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#0B1F33;color:#fff;font-size:19px;font-weight:800;line-height:1.35}
+.sh-paid .sh-owe.ok{background:#1f5d3a}
+.sh-paid .sh-pr{padding:10px 12px;border-bottom:1px solid #E6DFCC;font-size:17px}
+.sh-paid .sh-pr:last-child{border-bottom:0}
+.sh-paid .sh-pr.red{background:#FBE3E0;border-left:6px solid #B3261E}
+.sh-paid .sh-pr .t{font-weight:900;color:#0B1F33;font-size:18px}
+.sh-paid .sh-pr .t small{font-weight:700;color:#5b6660;font-size:16px}
+.sh-paid .sh-pr .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-top:4px}
+@media(min-width:1000px){.sh-paid .sh-pr .g{grid-template-columns:repeat(5,minmax(0,auto))}}
+.sh-paid .sh-pr .g span{overflow-wrap:anywhere}
+.sh-paid .sh-pr .g b{color:#0B1F33}
+.sh-paid .sh-pr .why{color:#8a1c1c;font-weight:800;margin-top:2px}
+.sh-paid .sh-rows{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
 </style>
+<script id="bbs-s014">/* Sterling queue S-014 (Kevin, Dec 9 2026): marker for the site check (tests/smoke.mjs) */</script>
 <script id="bbs-sterhome">
 (function(){
 /* Birdie Board Solutions - Sterling queue S-003 (Kevin, Dec 5 2026; the Sterling MGA president's notes). For a signed-in
@@ -128,7 +168,7 @@ function dash(){ try { return state && state.dash || null; } catch(x){ return nu
 /* Sterling MGA only: the member is on the roster and the MGA on file is a Sterling one (every other client keeps today's home). */
 function ster(){ var d = dash(); return !!(d && d.onRoster && d.org && /sterling/i.test(String(d.org.title || ''))); }
 function nav(to){ try { window.parent.postMessage({ bb: 1, type: 'nav', to: to }, '*'); } catch(x){} }
-var cache = { key: '', news: null, poy: null, cm: null, hm: null }, isBoard = null, busy = false;
+var cache = { key: '', news: null, poy: null, cm: null, hm: null, ps: null }, isBoard = null, busy = false;
 function D(x){ return x ? (typeof day === 'function' ? day(x) : String(x)) : ''; }
 function DY(x){ return x ? (typeof dayY === 'function' ? dayY(x) : String(x)) : ''; }
 function M(n){ return typeof money === 'function' ? money(n) : '$' + n; }
@@ -139,7 +179,8 @@ function yearBtn(){ var b = document.querySelector('#bbsEv27Bar button'); return
 function evDates(ev){ var a = D(ev.startDate), b = ev.endDate && String(ev.endDate).slice(0,10) !== String(ev.startDate).slice(0,10) ? D(ev.endDate) : ''; return a + (b ? ' – ' + b : '') + (ev.startTime ? ' · ' + (ev.startType ? ev.startType + ' ' : '') + ev.startTime : ''); }
 function upcoming(d){
   /* Kevin, Dec 8 2026 10:38 PM: the next few MGA events (up to 3, e.g. Santa's Revenge, then the Pinehurst with its sign-up date), each with all its details. */
-  return (d.nextEvents || []).filter(function(x){ return x && x.startDate; });
+  /* S-014 (Kevin, Dec 9 2026; Kurt likes two): always the next TWO events; when one finishes the next rolls in. */
+  return (d.nextEvents || []).filter(function(x){ return x && x.startDate; }).slice(0, 2);
 }
 function evHc(v){ if (v == null || v === '' || isNaN(Number(v))) return ''; var n = Number(v); return n < 0 ? '+' + Math.abs(n) : String(n); }
 function evTeam(tm, size){
@@ -147,14 +188,24 @@ function evTeam(tm, size){
   return tm.players.map(function(p){ var h = evHc(p.hcp); return '<span class="sh-pl' + (p.me ? ' sh-me' : '') + '">' + e(p.name) + (h ? ' <b>' + e(h) + '</b>' : '') + '</span>'; }).join('')
     + (need ? '<span class="sh-need">needs ' + need + ' more</span>' : '');
 }
+function evTime(ev){
+  if (!ev.startTime) return '';
+  return /shotgun/i.test(String(ev.startType || '')) ? ev.startTime + ' shotgun start' : 'Tee times from ' + ev.startTime;
+}
+function rulesHtml(ev){
+  /* S-014 (Kevin, Dec 9 2026): the event's rules on its card, from the Events row (backend _homeRules = the rules sheet's words). */
+  var r = (ev.rules || []).filter(function(x){ return x && x.label !== 'Time' && x.lines && x.lines.length; });
+  if (!r.length) return '<div class="sh-rules"><p class="muted" style="font-size:17px;margin:0">Rules for this event are not posted yet.</p></div>';
+  return '<div class="sh-rules"><h4>Rules</h4>' + r.map(function(x){ return '<div class="sh-rl"><b>' + e(x.label) + '</b>' + x.lines.map(function(l){ return '<span>' + e(l) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
+}
 function evHtml(ev){
-  /* Kevin, Dec 8 2026 10:38 PM: "not just say you're in" — who is playing, who I'm partnered with and their handicaps,
-     the sign-up dates, all on the home without a click. Field from backend _homeFields. */
-  var desc = String(ev.description || '').trim(); if (desc.length > 400) desc = desc.slice(0, 397).replace(/\s+\S*$/, '') + '…';
-  var size = Number(ev.teamSize) || 1;
-  var line = [ev.courseName, ev.format, ev.entryFee ? '$' + ev.entryFee + ' entry' : ''].filter(Boolean).join(' · ');
+  /* S-014 (Kevin, Dec 9 2026, 1:30 PM, with Kurt): the whole who's-playing list is NOT on the home page (it replaces the Dec 8
+     "pack it all on one page" rule): one button "👥 Who's playing (N)" opens it on its own screen (go('shWho', id)). Each card
+     carries name, date, start time, format, entry fee, sign-up open/close dates, the description and the rules. */
+  var desc = String(ev.description || '').trim();
   var hr = typeof isHorseRace === 'function' && isHorseRace(ev);
-  var me = ev.myEntry && (ev.myEntry.teeTime || ev.myEntry.startingHole) ? (ev.myEntry.startingHole ? 'Starting hole ' + ev.myEntry.startingHole : 'Tee time ' + ev.myEntry.teeTime) + (ev.myEntry.flight ? ' · Flight ' + ev.myEntry.flight : '') : '';
+  var line = [ev.courseName, ev.format, ev.entryFee ? '$' + ev.entryFee + ' entry' : ''].filter(Boolean).join(' · ');
+  var me = ev.myEntry && (ev.myEntry.teeTime || ev.myEntry.startingHole) ? (ev.myEntry.startingHole ? 'Starting hole ' + ev.myEntry.startingHole : 'Tee time ' + ev.myEntry.teeTime) : '';
   var act = hr ? (typeof horseRaceNote === 'function' ? horseRaceNote(ev) : '')
     : ev.state === 'open' ? '<button class="big" type="button" data-sh-sign="' + e(ev._id) + '">Sign Up</button>'
     : ev.state === 'cancel' || ev.state === 'lockedIn' ? '<div class="sh-in">✅ You\'re in' + (ev.myEntry && ev.myEntry.status === 'waitlist' ? ' (waitlist)' : '') + (me ? ' · ' + e(me) : '') + '</div>'
@@ -163,20 +214,32 @@ function evHtml(ev){
   var dates = [];
   if (ev.opensLabel && act.indexOf(ev.opensLabel) < 0) dates.push(ev.opensLabel);
   if (ev.closesLabel) dates.push(ev.closesLabel);
-  var f = ev.field || [], mine = f.filter(function(x){ return x.mine; })[0];
+  var tm = evTime(ev);
   var html = '<div class="sh-ev"><div class="t">' + e(ev.title) + '</div><div class="d">' + e(evDates(ev)) + '</div>'
+    + (tm ? '<div class="sh-evtm">⏰ ' + e(tm) + '</div>' : '')
     + (line ? '<div class="sh-evl">' + e(line) + '</div>' : '') + act
     + (dates.length ? '<div class="sh-evdt">' + dates.map(e).join(' · ') + '</div>' : '');
-  if (mine) html += '<div class="sh-myteam"><div class="sh-fh">' + (size > 1 ? 'Your team' : 'You') + '</div>' + evTeam(mine, size) + '</div>';
-  if (!ev.draft && (f.length || ev.fieldLimit)) {
-    var teams = f.length, sum = (ev.players || 0) + ' ' + ((ev.players || 0) === 1 ? 'player' : 'players') + (ev.fieldLimit ? ' of ' + ev.fieldLimit : '') + (size > 1 ? ' · ' + teams + ' team' + (teams === 1 ? '' : 's') : '')
-      + (ev.fieldLimit ? ' · ' + Math.max(0, ev.fieldLimit - (ev.players || 0)) + ' spots left' : '') + (ev.waitCount ? ' · ' + ev.waitCount + ' on the waitlist' : '');
-    html += '<div class="sh-field"><div class="sh-fh">Who\'s playing <span>' + e(sum) + '</span></div>'
-      + (f.length ? '<ol class="sh-fl">' + f.map(function(tm){ return '<li' + (tm.mine ? ' class="sh-mine"' : '') + '>' + evTeam(tm, size) + '</li>'; }).join('') + '</ol>' : '<p class="sh-none">Nobody signed up yet.</p>') + '</div>';
-  }
+  if (!ev.draft && ((ev.field || []).length || ev.fieldLimit)) html += '<button class="big alt sh-who bb-noic" type="button" data-sh-who="' + e(ev._id) + '">👥 Who\'s playing (' + (ev.players || 0) + ')</button>';
   if (desc) html += '<p class="sh-evdesc">' + e(desc) + '</p>';
+  else html += '<p class="muted" style="font-size:17px">No description posted yet.</p>';
+  html += rulesHtml(ev);
   return html + '</div>';
 }
+/* S-014: Who's playing on its own screen (go('shWho', eventId): lands at the top, survives a refresh, Back returns home). */
+routes.shWho = async function(id){
+  var d = dash(); if (!d && typeof call === 'function') { try { d = await call('getDashboard'); } catch(x){} }
+  var ev = ((d && d.nextEvents) || []).filter(function(x){ return x && x._id === id; })[0];
+  var hd = (typeof back === 'function' ? back() : '') + '<h2>Who\'s playing</h2>';
+  if (!ev) { app.innerHTML = hd + '<p class="muted">This event is no longer coming up.</p>'; return; }
+  var size = Number(ev.teamSize) || 1, f = ev.field || [], mine = f.filter(function(x){ return x.mine; })[0];
+  var sum = (ev.players || 0) + ' ' + ((ev.players || 0) === 1 ? 'player' : 'players') + (ev.fieldLimit ? ' of ' + ev.fieldLimit : '') + (size > 1 ? ' · ' + f.length + ' team' + (f.length === 1 ? '' : 's') : '')
+    + (ev.fieldLimit ? ' · ' + Math.max(0, ev.fieldLimit - (ev.players || 0)) + ' spots left' : '') + (ev.waitCount ? ' · ' + ev.waitCount + ' on the waitlist' : '');
+  app.innerHTML = hd + '<div class="card sh-whof" id="shWho"><div style="font-size:22px;font-weight:900;color:#0B1F33">' + e(ev.title) + '</div><div class="muted" style="font-size:17px">' + e(evDates(ev)) + '</div>'
+    + '<div class="sh-fh">' + e(sum) + '</div>'
+    + (mine ? '<div class="sh-myteam"><div class="sh-fh" style="margin-top:0">' + (size > 1 ? 'Your team' : 'You') + '</div>' + evTeam(mine, size) + '</div>' : '')
+    + (f.length ? '<ol class="sh-fl">' + f.map(function(tm){ return '<li' + (tm.mine ? ' class="sh-mine"' : '') + '>' + evTeam(tm, size) + '</li>'; }).join('') + '</ol>' : '<p class="muted">Nobody has signed up yet.</p>')
+    + '</div>';
+};
 /* Kevin, Dec 8 2026 (for Kurt Lilley): "without clicking on anything, it should be clear right there on the home page what
    they have, what they're playing to, and why." The same working as Explain My Handicap (backend _myHcpMathOnFile): the
    scores that count, their average minus par, the Course Handicap, and the lower of the two = what he plays to. */
@@ -194,10 +257,10 @@ function bigMath(M){
     var avg = Number(M.average), diff = avg - par;
     if (sc.length > 1) rows.push(['Average', e(sc.reduce(function(a, b){ return a + b; }, 0)) + ' ÷ ' + sc.length + ' = ' + e(r1(avg))]);
     rows.push(['Minus par', e(r1(avg)) + ' − ' + e(par) + ' = ' + e(r1(diff))]);
-    rows.push(['Your score average' + (r1(diff) === String(M.handicap) ? '' : '<small>' + e(r1(diff)) + ' rounded</small>'), e(h(M.handicap))]);
+    rows.push(['Your MGA Tournament Handicap' + (r1(diff) === String(M.handicap) ? '' : '<small>' + e(r1(diff)) + ' rounded</small>'), e(h(M.handicap))]);
   } else rows.push(['MGA scores in the last 12 months<small>none yet, so your Course Handicap is your MGA Competition Handicap</small>', '0']);
-  if (!M.same && own != null) rows.push(['Score average on file<small>the board\u2019s next handicap update brings it in line with your scores</small>', e(h(own))]);
-  if (comp != null && own != null && comp !== own) rows.push(['Score average moved to your ' + e(o.tee || 'own') + ' tees', e(h(own)) + ' → ' + e(h(comp))]);
+  if (!M.same && own != null) rows.push(['MGA Tournament Handicap on file<small>the board\u2019s next handicap update brings it in line with your scores</small>', e(h(own))]);
+  if (comp != null && own != null && comp !== own) rows.push(['MGA Tournament Handicap moved to your ' + e(o.tee || 'own') + ' tees', e(h(own)) + ' → ' + e(h(comp))]);
   if (ch != null) rows.push(['Course Handicap' + (o.tee ? '<small>' + e(o.tee) + ' tees</small>' : ''), e(h(ch))]);
   var html = '<div class="sh-big" id="shBig"><h4>How you got your MGA Competition Handicap</h4>' + rows.map(function(r){ return '<div class="sh-st"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
   if (play != null) {
@@ -222,8 +285,8 @@ function hcNums(d){
   var one = function(t, k){
     var comp = t.comp !== undefined ? t.comp : hc.competition;
     var low = t.ch != null && comp != null ? Math.min(Number(t.ch), Number(comp)) : null;
-    var why = !cache.hm && t.play != null && t.ch != null && comp != null ? 'MGA Competition Handicap ' + f(t.play) + ': the lower of Course ' + f(t.ch) + ' and MGA Score Average ' + f(comp) + (low !== null && Number(t.play) !== low ? ', with the board adjustment' : '') : '';
-    return '<div class="sh-tv" data-sh-tv="' + k + '"' + (t === (mine || list[0]) ? '' : ' hidden') + '><div class="sh-nums sh-n4"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(t.ch) + '</b><span>Course Handicap' + (t.tee ? ' (' + e(t.tee) + ')' : '') + '</span></div><div><b>' + f(comp) + '</b><span>MGA Score Average</span></div><div class="sh-hl"><b>' + f(t.play) + '</b><span>MGA Competition Handicap</span></div></div>'
+    var why = ''; /* S-014 (Dec 9 2026): no working on the home tile; Explain My Handicap has it */
+    return '<div class="sh-tv" data-sh-tv="' + k + '"' + (t === (mine || list[0]) ? '' : ' hidden') + '><div class="sh-nums sh-n4"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(t.ch) + '</b><span>Course Handicap' + (t.tee ? ' (' + e(t.tee) + ')' : '') + '</span></div><div><b>' + f(comp) + '</b><span>MGA Tournament Handicap</span></div><div class="sh-hl"><b>' + f(t.play) + '</b><span>MGA Competition Handicap</span></div></div>'
       + (why ? '<div class="muted sh-hcsub" style="font-size:16px;text-align:center;margin-top:4px">' + why + '</div>' : '') + '</div>';
   };
   var pick = list.length > 1 ? '<label class="sh-teepick">Tee box <select id="shTeeSel" aria-label="Tee box">' + list.map(function(t, k){ return '<option value="' + k + '"' + (t === mine ? ' selected' : '') + '>' + e(t.tee) + (t === mine ? ' (yours)' : '') + '</option>'; }).join('') + '</select></label>' : '';
@@ -260,6 +323,21 @@ function seasonHtml(d){
   } else rows.push(['Hole-in-One pot', cm === null ? '…' : '–']);
   return rows.map(function(r){ return '<div><span>' + e(r[0]) + '</span><b>' + e(r[1]) + '</b></div>'; }).join('');
 }
+/* S-014 item 7 (Kevin, Dec 9 2026): My Season — what I paid and what I owe, one row per MGA tournament (backend mySeasonList). */
+function paidHtml(){
+  var p = cache.ps;
+  if (p === null || p === undefined) return '<p class="muted">Loading your tournaments…</p>';
+  if (!p || !p.rows) return '<p class="muted">Your tournament list could not be loaded.</p>';
+  var ok = !(p.missed > 0) && !/owe \$/.test(String(p.owe || ''));
+  return '<div class="sh-owe' + (ok ? ' ok' : '') + '" id="shOwe">' + e(p.owe || '') + '</div>'
+    + (p.rows.length ? '<div class="sh-rows">' + p.rows.map(function(r){
+      var su = r.signedUp ? 'Signed up ' + D(r.signedUp) : (r.past ? 'Did not sign up' : 'Not signed up yet');
+      var ic = function(v){ return v === 'paid' ? '✓ paid' : v === 'not paid' ? '✗ not paid' : v; };
+      return '<div class="sh-pr' + (r.red ? ' red' : '') + '"><div class="t">' + e(r.title) + ' <small>' + e(evDates(r)) + '</small></div>'
+        + '<div class="g"><span>' + e(su) + '</span><span>Played: <b>' + e(r.played) + '</b></span><span>Hole-in-One: <b>' + e(ic(r.hio)) + '</b></span><span>Skins: <b>' + e(ic(r.skins)) + '</b></span><span>Paid: <b>' + e(r.paidText) + '</b></span></div>'
+        + (r.red && r.why ? '<div class="why">⚠ ' + e(r.why) + '</div>' : '') + '</div>';
+    }).join('') + '</div>' : '');
+}
 function newsHtml(){
   var n = cache.news;
   if (n === null) return '<p class="muted">Loading the news…</p>';
@@ -278,10 +356,13 @@ function draw(app, d){
   /* Kevin, Dec 5 2026: board members get two tiles, MGA HOME (this page) and MGA ADMIN (/board). */
   var tiles = isBoard ? '<div class="sh-tiles"><button type="button" class="sh-t bb-noic" aria-current="page" aria-label="MGA Home, this page">' + face + '<span class="lb">MGA HOME</span></button><button type="button" class="sh-t bb-noic" id="shAdm" aria-label="MGA Admin">' + face + '<span class="lb">MGA ADMIN</span></button></div>' : '';
   var html = tiles + (yb ? '<button class="big alt sh-27 bb-noic" type="button" id="shAll27">📅 ' + e(yb) + '</button>' : '')
-    + '<div class="card" id="shWelcome"><div class="sh-wel">Welcome ' + e((d.member && d.member.firstName) || '') + ',<span>your latest news headlines</span></div>' + newsHtml() + '</div>'
+    /* S-014 (Kevin, Dec 9 2026, for Kurt): left = Welcome + news; right = next two events, My Handicap (no math box), My Season. */
+    + '<div class="sh-cols"><div class="sh-left">' + '<div class="card" id="shWelcome"><div class="sh-wel">Welcome ' + e((d.member && d.member.firstName) || '') + ',<span>your latest news headlines</span></div>' + newsHtml() + '</div>' + '</div><div class="sh-right">'
     + '<div class="card" id="shUpcoming"><h3>Upcoming Event' + (ev.length > 1 ? 's' : '') + '</h3>' + (ev.length ? ev.map(evHtml).join('') : '<p class="muted">No upcoming events posted yet.</p>') + '</div>'
-    + '<div class="sh-two"><div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + bigMath(cache.hm) + '<button class="big" type="button" id="shScoresBtn">📋 Explain My Handicap<small>every MGA score, last 12 months</small></button></div>'
-    + '<div class="card sh-se" id="shSeason"><h3>My Season</h3>' + seasonHtml(d) + '</div></div>';
+    + '<div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + '<button class="big" type="button" id="shScoresBtn">📊 Explain My Handicap<small>every MGA score, last 12 months, and the math</small></button></div>'
+    + '<div class="card sh-se" id="shSeason"><h3>My Season</h3>' + seasonHtml(d) + '</div>'
+    + '<div class="card sh-paid" id="shPaid"><h3>My ' + e((cache.ps && cache.ps.season) || '') + ' Tournaments: paid and owed</h3>' + paidHtml() + '</div>'
+    + '</div></div>';
   if (box.getAttribute('data-h') !== html) { box.setAttribute('data-h', html); box.innerHTML = html; }
 }
 function hideOld(app){
@@ -304,11 +385,12 @@ function hideOld(app){
 function load(d){
   var key = String(d.updatedAt || '') + '|' + ((d.member && d.member._id) || '');
   if (cache.key === key) return;
-  cache = { key: key, news: null, poy: null, cm: null, hm: null };
+  cache = { key: key, news: null, poy: null, cm: null, hm: null, ps: null };
   var redraw = function(){ tick(); };
   call('newsList', false).then(function(n){ cache.news = n || []; redraw(); }).catch(function(){ cache.news = []; redraw(); });
   call('poy', new Date().getFullYear()).then(function(p){ cache.poy = p || false; redraw(); }).catch(function(){ cache.poy = false; redraw(); });
   call('myHandicapMath').then(function(m){ cache.hm = m || false; redraw(); }).catch(function(){ cache.hm = false; redraw(); });
+  call('mySeasonList').then(function(p){ cache.ps = p || false; redraw(); }).catch(function(){ cache.ps = false; redraw(); });
   call('clubMoneyMine').then(function(c){ cache.cm = c || false; redraw(); }).catch(function(){ cache.cm = false; redraw(); });
 }
 /* ---- ☰ menu in the header ---- */
@@ -361,7 +443,7 @@ function shDraw(){
   var show = sc.mode === 'me' || sc.all ? list : list.slice(0, 10);
   var M = d.math || null, cnt = {}; if (M && M.last) M.last.forEach(function(x){ if (x.counts) cnt[x.eventId + '|' + (x.day || 1)] = 1; });
   var evl = function(r){ return e(r.event) + (r.days > 1 ? ' · Day ' + e(r.day) : ''); };
-  var sco = function(r){ if (r.dnp) return '<span class="muted sh-dnp">did not play</span>'; if (r.noScore) return '<span class="muted sh-dnp">played · no stroke score on file</span>'; if (r.status && r.gross == null) return '<span class="muted sh-dnp">' + e(r.status) + '</span>'; return (r.gross != null ? 'Gross ' + e(r.gross) : '') + (r.countsAs != null ? '<small class="sh-ca" title="Birdie Mania: moved to the White tee for the MGA Score Average">Counts as ' + e(r.countsAs) + '</small>' : '') + (r.net != null ? '<small>Net ' + e(r.net) + '</small>' : '') + (r.used != null && r.used !== r.gross ? '<small class="sh-used">Handicap score ' + e(r.used) + '</small>' : '') + (sc.mode === 'me' && cnt[r.eventId + '|' + (r.day || 1)] ? '<small class="sh-ct">✓ counts</small>' : ''); };
+  var sco = function(r){ if (r.dnp) return '<span class="muted sh-dnp">did not play</span>'; if (r.noScore) return '<span class="muted sh-dnp">played · no stroke score on file</span>'; if (r.status && r.gross == null) return '<span class="muted sh-dnp">' + e(r.status) + '</span>'; return (r.gross != null ? 'Gross ' + e(r.gross) : '') + (r.countsAs != null ? '<small class="sh-ca" title="Birdie Mania: moved to the White tee for the MGA Tournament Handicap">Counts as ' + e(r.countsAs) + '</small>' : '') + (r.net != null ? '<small>Net ' + e(r.net) + '</small>' : '') + (r.used != null && r.used !== r.gross ? '<small class="sh-used">Handicap score ' + e(r.used) + '</small>' : '') + (sc.mode === 'me' && cnt[r.eventId + '|' + (r.day || 1)] ? '<small class="sh-ct">✓ counts</small>' : ''); };
   var mathHtml = function(){ if (!M || sc.mode !== 'me') return '';
     var l = (M.last || []).map(function(x){ return '<div class="sh-ml' + (x.counts ? ' on' : '') + '"><span>' + e(DY(x.date)) + ' · ' + e(x.event) + (x.days > 1 ? ' · Day ' + e(x.day) : '') + '</span><span>' + e(x.score) + (x.how && x.how !== 'on file' ? ' (site)' : '') + (x.counts ? ' ✓' : '') + '</span></div>'; }).join('');
     var miss = (M.missing || []).map(function(x){ return e(x.event) + (x.days > 1 ? ' Day ' + e(x.day) : '') + ' (' + e(DY(x.date)) + ', gross ' + e(x.gross) + ')'; });
@@ -390,11 +472,32 @@ document.addEventListener('click', function(ev){
   if ((x = t.closest('#shAll27'))) { ev.preventDefault(); var b = document.querySelector('#bbsEv27Bar button'); if (b) b.click(); return; }
   if ((x = t.closest('[data-sh-sign]'))) { ev.preventDefault(); if (typeof startSignup === 'function') startSignup(x.getAttribute('data-sh-sign')); return; }
   if ((x = t.closest('#shScoresBtn'))) { ev.preventDefault(); go('shScores'); return; }
+  if ((x = t.closest('[data-sh-who]'))) { ev.preventDefault(); go('shWho', x.getAttribute('data-sh-who')); return; }
   if ((x = t.closest('[data-sh-more]'))) { ev.preventDefault(); var p = document.getElementById(x.getAttribute('data-sh-more')); if (p) p.classList.remove('sh-cut'); x.remove(); return; }
   if ((x = t.closest('[data-sh-mode]'))) { ev.preventDefault(); sc.mode = x.getAttribute('data-sh-mode'); sc.all = false; shDraw(); return; }
   if ((x = t.closest('#shShowAll'))) { ev.preventDefault(); sc.all = true; shDraw(); return; }
 });
 document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') toggleMenu(false); });
+/* S-014 item 7: the same paid / owed list on My Results (go('player', my id)), Sterling MGA members only. */
+(function wrapPlayer(){
+  if (typeof routes === 'undefined' || typeof routes.player !== 'function' || routes.player.__shPaid) return;
+  var orig = routes.player;
+  var w = async function(id){
+    var r = await orig.apply(this, arguments);
+    try {
+      var d = dash();
+      var pid = String(id || ''), ci = pid.lastIndexOf(':'); if (ci > 0 && /^\d{4}$/.test(pid.slice(ci + 1))) pid = pid.slice(0, ci);
+      if (d && ster() && d.member && pid === d.member._id && !document.getElementById('shPaidR')) {
+        if (!cache.ps) { try { cache.ps = await call('mySeasonList'); } catch(x){ cache.ps = false; } }
+        var c = document.createElement('div'); c.className = 'card sh-paid'; c.id = 'shPaidR';
+        c.innerHTML = '<h3>My ' + e((cache.ps && cache.ps.season) || '') + ' Tournaments: paid and owed</h3>' + paidHtml();
+        var h2 = app.querySelector('h2'); if (h2 && h2.nextSibling) app.insertBefore(c, h2.nextSibling); else app.appendChild(c);
+      }
+    } catch(x){}
+    return r;
+  };
+  w.__shPaid = 1; routes.player = w;
+})();
 /* ---- run ---- */
 function run(){
   menu();

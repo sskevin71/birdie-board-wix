@@ -8,6 +8,26 @@ export function roundHalfUp(x) {
 }
 
 /**
+ * A handicap or index as people write it, as a number (Kevin, Dec 9 2026, S-014: Kurt Lilley's +1.5). Golfers write a plus
+ * handicap with a '+' sign: "+1.5" is stored as -1.5 (Number("+1.5") would give 1.5, a 1.5 handicap, the wrong side of zero).
+ * "1.5" / 1.5 → 1.5; "-1.5" → -1.5; "−1.5" (minus sign) → -1.5; '' / null / junk → null.
+ */
+export function hcpNumber(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  const s = String(v).trim().replace(/\u2212/g, '-').replace(/\s+/g, '');
+  if (!s) return null;
+  if (/^\+\d+(\.\d+)?$/.test(s) || /^\+\.\d+$/.test(s)) return -Number(s.slice(1));
+  return /^-?(\d+(\.\d+)?|\.\d+)$/.test(s) ? Number(s) : null;
+}
+
+/** Plus handicaps as golfers write them: -2 → "+2", 3 → "3", null → "–". */
+export function hcpText(x) {
+  const n = hcpNumber(x);
+  return n === null ? '–' : n < 0 ? '+' + Math.abs(n) : String(n);
+}
+
+/**
  * WHS Course Handicap = Index × (Slope ÷ 113) + (Course Rating − Par), rounded.
  * @param {number} index Handicap Index (GHIN, as of the Tuesday before the event)
  * @param {{slope:number, rating:number, par:number}} tee

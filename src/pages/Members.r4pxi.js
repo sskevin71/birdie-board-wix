@@ -31,7 +31,7 @@ async function brandPage(club) {
   try { $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.hide(); } catch (e) { } }); } catch (e) { }
 }
 
-const ALLOWED = ['handicapsLoaded', 'myHandicapMath', 'electionInfo', 'electionNominateMembers', 'electionRespondNomination', 'electionCastVote', 'myTeeTimes', 'myLinks', 'getDashboard', 'listSignups', 'partnerOptions', 'teamPickInfo', 'openPartnerOptions', 'signUp', 'cancelSignup', 'changeMyTee', 'setMySkins', 'chatSend', 'chatMine', 'chatUnread', 'resultSeasons', 'whosPlaying', 'seasonResults', 'eventResults',
+const ALLOWED = ['handicapsLoaded', 'myHandicapMath', 'mySeasonList', 'electionInfo', 'electionNominateMembers', 'electionRespondNomination', 'electionCastVote', 'myTeeTimes', 'myLinks', 'getDashboard', 'listSignups', 'partnerOptions', 'teamPickInfo', 'openPartnerOptions', 'signUp', 'cancelSignup', 'changeMyTee', 'setMySkins', 'chatSend', 'chatMine', 'chatUnread', 'resultSeasons', 'whosPlaying', 'seasonResults', 'eventResults',
   'poy', 'playerSeason', 'moneyListHistory', 'moneyListPlayers', 'handicapList', 'directory', 'myAccount', 'updateMyAccount', 'newsList', 'calendar', 'contacts', 'submitHelp',
   'joinInfo', 'joinSubmit', 'membershipReview', 'membershipDecide', 'proPairingsReview', 'proPairingsDecide', 'captureAccess', 'captureInfo', 'captureUpload', 'captureRead', 'captureIdentify', 'captureSave', 'liveLeaderboard', 'eventDayEvents', 'setEntryHandicap', 'winningsSheet', 'subList', 'setMySub', 'removeSub', 'eventRecap', 'saveEventRecap', 'addEventPhoto', 'removeEventPhoto', 'handicapExplain', 'rulesHelp', 'clubMoneyQuote', 'clubMoneyUpdate', 'clubMoneyMine', 'clubBrand', 'tournamentScores', 'mgaBusiness'];
 

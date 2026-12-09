@@ -54,7 +54,8 @@ class Roster {
 
 /* ---------- sheet helpers ---------- */
 const rowsOf = (XLSX, wb, name) => (wb.Sheets[name] ? XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null }) : null);
-const num = v => (v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v));
+// S-014 (Dec 9 2026): "+1.5" in a sheet is a plus handicap (-1.5); Number("+1.5") gave 1.5. Same rule as handicaps.js hcpNumber.
+const num = v => { if (v === null || v === undefined || v === '') return null; if (typeof v === 'string' && /^\s*\+\s*\d/.test(v)) { const n = Number(v.replace(/[\s+]/g, '')); return isNaN(n) ? null : -n; } return isNaN(Number(v)) ? null : Number(v); };
 const status = v => { const s = clean(v).toUpperCase(); return s === 'W/D' || s === 'WD' ? 'WD' : s === 'DQ' ? 'DQ' : s === 'NS' ? 'NS' : null; };
 const flightNo = v => { const n = num(String(v == null ? '' : v).replace(/\D/g, '')); return n || null; };
 const d = (y, m, day) => new Date(Date.UTC(y, m - 1, day, 17, 0, 0)); // noon Central

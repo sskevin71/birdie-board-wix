@@ -58,7 +58,7 @@ PAGES.forEach(p => { if (p[2] === NOAPP) NOAPP_PATHS.push(p[0]); });
 // (the owner, board members), so the check cannot see their screens; it proves the live page serves the app
 // from this repo with the feature in it, not an older copy.
 const BLOCKS = {
-  '/members': ['bbs-a11y-m', 'bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland', 'bbs-sterhome', 'bbs-wide-css', 'bbs-biz', 'bbs-lhelp', 'bbs-hcdate', 'bbs-thmm', 'bbs-join1'], // the GitHub copy of the member portal (page code points the embed at the loader)
+  '/members': ['bbs-a11y-m', 'bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland', 'bbs-sterhome', 'bbs-s014', 'bbs-wide-css', 'bbs-biz', 'bbs-lhelp', 'bbs-hcdate', 'bbs-thmm', 'bbs-join1'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/members?club=sterling-mga': ['bbs-clubland', 'bbs-lhelp'], // Sterling queue S-002 club link; P3 item 13 Log-in help
   '/dashboard': ['bbs-nofine', 'bbs-ppl1', 'bbs-a11y-ec', 'bbs-pkt', 'bbs-rimp', 'bbs-pub', 'bbs-clients', 'bbs-golive2', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1', 'bbs-drives', 'bbs-thmec', 'bbs-consdesk', 'bbs-thf'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
   '/cox-classic': ['bbs-cc1', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/barnett-classic': ['bbs-cc1', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/le-triomphe-club': ['bbs-cc1', 'bbs-a11y-cl', 'bbs-cbrand', 'bbs-cbrand-app', 'bbs-ltclub-css', 'bbs-lang', 'bbs-lang-cl'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
@@ -296,6 +296,12 @@ for (const [path, markers, noApp] of PAGES) {
         await page.waitForTimeout(1500);
       }
       if ((BLOCKS[path] || []).length && !missingBlocks.length) { const r2 = await waitForApp(); text = r2.t || text; }
+      // S-014 (Kevin, Dec 9 2026): the members app has the Who's playing screen, My Season list, and no "MGA Score Average" words.
+      if (path.startsWith('/members') && !missingBlocks.length) {
+        let s14 = null;
+        for (const f of page.frames()) { if (f === page.mainFrame()) continue; try { const r = await f.evaluate(() => (document.getElementById('bbs-s014') ? { who: typeof routes !== 'undefined' && typeof routes.shWho === 'function', sa: /score average/i.test(document.documentElement.outerHTML) } : null)); if (r) { s14 = r; break; } } catch {} }
+        if (s14 && (!s14.who || s14.sa)) missingBlocks.push('S-014 check (' + (!s14.who ? "no Who's playing screen" : '"score average" words still on the page') + ')');
+      }
       const mainText = await page.evaluate(() => document.body.innerText);
       const all = text + '\n' + mainText;
       if (noApp) { /* native page: no app to wait for */ }
