@@ -24,4 +24,14 @@ for (const hs of [[-6, -4, 2], [-4, -3, 10], [15, 13, 12], [1, 2, 3, 4], [-2, 5]
   if (v !== want) { tb++; console.log('FAIL teamHandicap', hs, v, want); }
 }
 console.log((tb ? 'FAIL ' : 'ok   ') + 'teamHandicap 15% of the team total = applyAllowance of the total (plus teams too)');
+
+// captureApp playsTo (scorecard capture's Course Handicap) = handicaps.js courseHandicap
+{ const capSrc = fs.readFileSync(path.join(root, 'src/public/captureApp.js'), 'utf8');
+  const html = JSON.parse(capSrc.match(/export const \w+ = ("[\s\S]*");\s*$/)[1]);
+  const fn = html.match(/function playsTo\(tees,tee,index\)\{[^\n]*?\}(?=\/\*|\n|function)/)[0];
+  const P = new Function('teeOf', 'parseIx', fn + '; return playsTo;')((ts, t) => ts[t], x => (x == null ? null : Number(x)));
+  const tees = [{ slope: 125, rating: 70.4, par: 72 }, { slope: 117, rating: 67.9, par: 72 }, { slope: 112, rating: 65.1, par: 72 }, { slope: 123, rating: 69.6, par: 72 }, { slope: 131, rating: 71.8, par: 71 }, { slope: 113, rating: 72, par: 72 }];
+  let cb = 0, cn = 0;
+  for (let i = -50; i <= 540; i++) for (let k = 0; k < tees.length; k++) { cn++; const ix = i / 10; if (P(tees, k, ix) !== H.courseHandicap(ix, tees[k])) { cb++; if (cb < 4) console.log('FAIL capture playsTo', ix, tees[k], P(tees, k, ix), H.courseHandicap(ix, tees[k])); } }
+  console.log((cb ? 'FAIL ' : 'ok   ') + `captureApp playsTo = courseHandicap (${cn} cases, ${cb} differ)`); bad += cb; }
 if (bad || tb) { console.log('FAIL'); process.exit(1); } console.log('PASS');
