@@ -1,0 +1,50 @@
+<style id="bbs-bres1-css">
+/* B128 (Dec 9 2026): /board results screens on a phone (560 px and less), display only.
+   Current results: each flight's balance box (✓ Balanced / money / points) is one line; tap it to read it all
+   (tap again to shut), as Scores & results does (bbs-sf1). A flight that does not balance starts open.
+   Posted results: '📝 Minutes' and 'Events' on one row; the table's cells are tighter and its headings one line
+   ('Player', 'Fl', 'Pts', '$': the full words stay as the heading's title and for screen readers), so a name fits one line (a long team name may still wrap).
+   Words, colours and printing are the app's own. */
+@media screen and (max-width:560px){
+ #crOut>.card>div:nth-child(2):has(>b+div){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:6px 10px !important;margin:4px 0 6px !important;min-height:32px;line-height:20px}
+ #crOut>.card>div:nth-child(2):has(>b+div)>div{display:inline !important;margin:0 0 0 6px !important}
+ #crOut>.card>div:nth-child(2):has(>b+div)>div>span{margin-right:10px}
+ #crOut>.card>div:nth-child(2).bres1-open{white-space:normal}
+ #crOut>.card>div:nth-child(2).bres1-open>div{display:flex !important;margin:4px 0 0 !important}
+ #app.bres1-pe>#emBar{display:inline-flex !important;vertical-align:top;margin:0 8px 8px 0 !important}
+ #app.bres1-pe>#emBar+button.btn{vertical-align:top;margin-bottom:8px}
+ #app.bres1-pe table.bres1-t th,#app.bres1-pe table.bres1-t td{padding:6px 4px !important}
+ #app.bres1-pe table.bres1-t th{white-space:nowrap}
+ #app.bres1-pe>h3{margin:4px 0}
+}
+</style>
+<script id="bbs-bres1">
+(function(){
+ if (window.__bbsBres1) return; window.__bbsBres1 = 1;
+ var PH = matchMedia('(max-width:560px)');
+ function box(t){ var b = t && t.closest && t.closest('#crOut > .card > div:nth-child(2)'); return b && b.querySelector(':scope > b + div') ? b : null; }
+ document.addEventListener('click', function(e){ if (!PH.matches) return; var b = box(e.target); if (!b) return;
+  var o = b.classList.toggle('bres1-open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+ var SHORT = { 'Player / team': 'Player', 'Flight': 'Fl', 'Points': 'Pts', 'Prize ($)': '$' };
+ function tick(){
+  /* Current results: say each balance box is a button, once per box the app draws */
+  var o = document.getElementById('crOut');
+  if (o) [].forEach.call(o.querySelectorAll(':scope > .card > div:nth-child(2)'), function(b){ if (b.getAttribute('role') || !box(b)) return; b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); var bad = !/^\s*✓/.test(b.firstElementChild.textContent); if (bad) b.classList.add('bres1-open'); b.setAttribute('aria-expanded', bad ? 'true' : 'false');
+   b.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }); });
+  /* Posted results */
+  var app = document.getElementById('app'); if (!app) return;
+  var h3 = app.querySelector(':scope > h3'), on = !!(h3 && /^Posted results$/.test(h3.textContent.trim()));
+  app.classList.toggle('bres1-pe', on);
+  if (!on) return;
+  var bar = document.getElementById('emBar'), mb = bar && bar.querySelector('[data-em-ev]');
+  if (mb && !mb.dataset.bres1) { mb.dataset.bres1 = mb.textContent; mb.setAttribute('aria-label', mb.textContent.replace(/^\W+/, '').trim()); }
+  if (mb) { var want = PH.matches ? '📝 Minutes' : mb.dataset.bres1; if (mb.textContent !== want) mb.textContent = want; }
+  var t = app.querySelector(':scope > div > table'); if (!t) return;
+  t.classList.add('bres1-t');
+  [].forEach.call(t.querySelectorAll('thead th'), function(th){
+   if (!th.dataset.bres1) { th.dataset.bres1 = th.textContent; if (SHORT[th.textContent]) { th.title = th.textContent; th.setAttribute('aria-label', th.textContent); } }
+   var w = PH.matches && SHORT[th.dataset.bres1] ? SHORT[th.dataset.bres1] : th.dataset.bres1; if (th.textContent !== w) th.textContent = w; });
+ }
+ setInterval(tick, 500);
+})();
+</script>
