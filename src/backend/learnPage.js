@@ -134,6 +134,21 @@ const PAGES = [
             ['card', 'Scores on a phone', 'At events run on Birdie Board Solutions, the scorer in your group enters the scores on a phone hole by hole, and the live board shows every team as the scores come in. Ask the organizer who scores for your group.'],
         ],
     },
+    {
+        // Dec 1 list B119 (Kevin, Dec 8 2026: YES): how a scramble is scored, worded from the site's own rules
+        // (teamHandicap.js: % of the team total or the USGA split; results.js: gross / net, flights, scorecard playoff).
+        slug: 'scramble-scoring', title: 'How a scramble is scored', icon: 'card',
+        intro: 'Gross, net, the team handicap, flights and ties: how a scramble result is worked out, in plain English.',
+        sections: [
+            ['flag', 'One score a hole', 'The team writes down one score for each hole: the strokes it took with the best shot every time. The 18 hole scores added up are the team\'s gross score.'],
+            ['star', 'Gross and net', 'Gross is the score as played. Net is the gross minus the team handicap, so a team of newer golfers can win too. Many events give prizes for both.'],
+            ['card', 'The team handicap: a share of the total', 'Add up the players\' handicaps and take the share the event sets. For example, 25% of a team total of 40 (15 + 13 + 12) is 10 strokes. Halves round up.'],
+            ['iron', 'The team handicap: the USGA split', 'Some events use the USGA way instead: each player gives a different share, lowest handicap first. Four players 25%, 20%, 15%, 10%; three players 30%, 20%, 10%; two players 35%, 15%. For 6, 12 and 20 that is 1.8 + 2.4 + 2 = 6.2, so 6 strokes.'],
+            ['eighteen', 'Flights', 'A big field is split into flights of teams that score alike, and each flight has its own gross and net prizes.'],
+            ['green', 'Ties', 'Some events break a tie for a prize with a scorecard playoff: the scores on the hardest hole (the No. 1 handicap hole) are compared, then the next hardest, until one team is ahead. Other events share the prize. The event\'s rules sheet says which.'],
+            ['clock', 'Watching it live', 'At events run on Birdie Board Solutions, the live board shows every team\'s gross and net as the scorers enter each hole, and the results by flight when the round is over.'],
+        ],
+    },
 ];
 export const LEARN_SLUGS = PAGES.map(p => p.slug);
 
