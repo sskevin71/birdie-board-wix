@@ -2,7 +2,7 @@
 // A skin goes to the one player with the lowest score on a hole. A tie means no skin on that hole — or, with
 // carryovers, the skin rides to the next hole. The pot (buy-in × players in the game) is split evenly per skin won.
 // Net skins: each player's score less the strokes he gets on that hole (stroke index), at the game's allowance.
-import { strokesOnHole } from 'backend/handicaps';
+import { strokesOnHole, applyAllowance } from 'backend/handicaps';
 
 export const SKIN_KINDS = { gross: 'Gross skins', net: 'Net skins' };
 
@@ -27,7 +27,7 @@ export function computeSkins(players, o = {}) {
   const allowance = o.allowance ? Number(o.allowance) : 100;
   const inGame = players.filter(p => Array.isArray(p.holes) && p.holes.some(v => v !== null && v !== '' && v !== undefined));
   const play = inGame.map(p => {
-    const ph = p.handicap === null || p.handicap === undefined || p.handicap === '' ? 0 : Math.round((Number(p.handicap) * allowance) / 100);
+    const ph = p.handicap === null || p.handicap === undefined || p.handicap === '' ? 0 : applyAllowance(Number(p.handicap), allowance); // audit Dec 8 2026: same rounding as handicaps.js
     const scores = Array.from({ length: n }, (_, i) => {
       const g = p.holes[i];
       if (g === null || g === undefined || g === '' || !(Number(g) > 0)) return null;
