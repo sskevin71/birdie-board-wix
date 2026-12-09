@@ -16,7 +16,7 @@ How it works
 
 ## Open items
 
-- **S-012 · Dec 8 2026, 8:30 PM Central · REQUEST from Kevin (owner), in chat · NORMAL · Status: OPEN**
+- **S-012 · Dec 8 2026, 8:30 PM Central · REQUEST from Kevin (owner), in chat · NORMAL · Status: BUILDING (build agent run 0236 Dec 9: data LOADED: CMS collection SignupStats (Admin-only) made with the Wix connector, 3,644 rows inserted by scripts/old-site-signup-stats/load.mjs through workflow 'Sign-up stats load' (18 season, 261 event, 3,365 member; insert only); screen on branch s012-signup-stats, preview running)**
   - Who: Kevin Squyres (owner), while looking at the old sterlingmga.org admin site's sign-up statistics.
   - What he said (short): "Let's put that as an icon under the admin page … we want this data available. So for our board meeting for the Masters of 2027, when we click on Masters 2026 or any other Masters, previous years, we want to see statistics: who signed in, who signed up, how fast it signed up, all that good stuff."
   - Data: done in this commit, nothing to copy again. `data/sterling/old-site-signup-stats/` holds the old site's whole Tournament Analyzer for 2009–2026 (261 events, totals checked against the old site's own; see its README). The old site kept no sign-up times, so old events have counts and names, not speed.
