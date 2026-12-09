@@ -1,0 +1,29 @@
+# Sterling queue S-012: loads the old Sterling MGA site's sign-up statistics (data/sterling/old-site-signup-stats) into
+# the CMS collection SignupStats. Insert only: rows already there are left alone; nothing else is touched. Counts only
+# in the log. Run by hand:
+#   gh api -X POST repos/sskevin71/birdie-board-wix/actions/workflows/signup-stats-load.yml/dispatches -f ref=main -f inputs[mode]=dryrun
+#   ... -f inputs[mode]=apply
+name: Sign-up stats load
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dryrun or apply
+        required: true
+        default: dryrun
+concurrency:
+  group: signup-stats-load
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Load
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          MODE: ${{ github.event.inputs.mode }}
+        run: node scripts/old-site-signup-stats/load.mjs "$MODE"
