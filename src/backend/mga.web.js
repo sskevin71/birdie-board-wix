@@ -566,7 +566,11 @@ async function _poyAfterMoneyList(orgId, season, ml) {
   const evs = await ALL(wixData.query('Events').eq('organizationId', orgId));
   const inSeason = evs.filter(e => (e.season || new Date(e.startDate).getFullYear()) === season);
   const covered = inSeason.filter(e => e.resultsPublishedAt && new Date(e.resultsPublishedAt).getTime() <= loaded);
-  const through = covered.reduce((x, e) => Math.max(x, new Date(e.startDate).getTime()), 0);
+  let through = covered.reduce((x, e) => Math.max(x, new Date(e.startDate).getTime()), 0);
+  // A money list copied 'as of' a date (Kevin, Dec 8 2026: the old site's 11/16/2026 list already counts the Nov 14 Turkey Trot)
+  // covers every event up to that date, so an event played by then is never added a second time when its results are published later.
+  const batch = await wixData.get('PrizeImport', 'ml-' + season, SA).catch(() => null);
+  if (batch && batch.asOf && !isNaN(new Date(batch.asOf).getTime())) through = Math.max(through, new Date(batch.asOf).getTime());
   const later = inSeason.filter(e => e.countsForPOY !== false && e.resultsPublishedAt && new Date(e.startDate).getTime() > through && new Date(e.resultsPublishedAt).getTime() > loaded);
   if (!later.length) return { events: [], rows: [] };
   const res = await ALL(wixData.query('Results').eq('organizationId', orgId).hasSome('eventId', later.map(e => e._id)));
