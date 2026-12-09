@@ -802,7 +802,9 @@ export const directory = webMethod(Permissions.SiteMember, async (search = '', o
     return {
       memberId: m._id, name: fullName(m), lastFirst: lastFirst(m), nickname: m.nickname, photo: m.photo,
       ghinIndex: h ? h.index : null, mgaHandicap: h ? h.competitionHandicap : null,
-      spouse: show('spouse') && m.spouse ? `${m.spouse.first || ''} ${m.spouse.last || ''}`.trim() : null,
+      spouse: show('spouse') && m.spouse ? `${m.spouse.first || ''} ${m.spouse.last || ''}`.trim() || null : null,
+      // Dec 8 2026 (Kevin): the spouse / +1 line also carries a phone and email, shown with the name
+      spousePhone: show('spouse') && m.spouse && m.spouse.phone ? m.spouse.phone : null, spouseEmail: show('spouse') && m.spouse && m.spouse.email ? m.spouse.email : null,
       address: show('address') ? (show('street') ? [m.address, m.city, m.state, m.zip].filter(Boolean).join(', ') : [m.city, m.state].filter(Boolean).join(', ')) : null,
       phone: show('phone') ? m.phone : null, cell: show('cell') ? m.cell : null, email: show('email') ? m.email : null,
     };
@@ -837,6 +839,12 @@ export const updateMyAccount = webMethod(Permissions.SiteMember, async (changes,
   const m = await requireMe(orgId);
   const allowed = ['firstName', 'nickname', 'title', 'address', 'city', 'state', 'zip', 'phone', 'email', 'cell', 'carrier', 'shirtSize', 'spouse', 'preferences'];
   for (const k of allowed) if (k in changes) m[k] = changes[k]; // last name and GHIN stay read-only
+  if (changes && 'spouse' in changes) { // spouse / +1: { first, last, phone, email } (Dec 8 2026)
+    const sp = changes.spouse && typeof changes.spouse === 'object' ? changes.spouse : {};
+    const t = v => String(v == null ? '' : v).trim().slice(0, 120);
+    const clean = { first: t(sp.first), last: t(sp.last), phone: t(sp.phone), email: t(sp.email) };
+    m.spouse = Object.values(clean).some(Boolean) ? clean : null;
+  }
   if (changes && 'birthdate' in changes) { const b = _bdCheck(changes.birthdate); if (!b.ok) return { ok: false, message: 'Please check your birthday (month, day and year).' }; m.birthdate = b.value; }
   await wixData.update('Members', m, SA);
   return { ok: true };
