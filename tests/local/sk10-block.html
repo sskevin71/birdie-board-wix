@@ -1,0 +1,54 @@
+<style id="bbs-sk10-css">
+/* B128 (Dec 9 2026, run 1636): /board skins card on a phone (560 px and narrower), 1.68 screens at 390.
+   1. The header line (name, hcp, Skins tick) was 56 px tall because the tick box took the site's 48 px input height;
+      the tick box is 22 px and the whole Skins pill is the 44 px tap target.
+   2. 'Show his card' sat on its own 52 px row under the card. On a phone a '📷 Card' button (full name kept as
+      aria-label and title) sits at the end of the header line and taps the original button, which stays in the page
+      (hidden on a phone) so the card photo still opens under the card exactly as before.
+   On a computer nothing changes. */
+@media screen and (max-width:560px){
+ #skcard>.card:first-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+ #skcard>.card:first-child>.sk5-g,#skcard>.card:first-child>.row{flex:1 0 100%}
+ #skcard>.card:first-child>.skin-in{margin-left:0;min-height:44px;box-sizing:border-box}
+ #skcard>.card:first-child>.skin-in input{min-height:0;height:22px;width:22px}
+ #skcard .sk10-b{margin-left:auto;min-height:44px;padding:4px 12px;font-size:16px;font-weight:700;border:1.5px solid #0B1F33;border-radius:10px;background:#fff;color:#0B1F33;cursor:pointer;white-space:nowrap}
+ #skcard .sk10-b[disabled]{opacity:.6}
+ #skcard>div[data-sk10]{margin:0!important}
+ #skcard>div[data-sk10]>button{display:none!important}
+}
+@media screen and (min-width:561px){ #skcard .sk10-b{display:none} }
+</style>
+<script id="bbs-sk10">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 9 2026, run 1636). In an open skins card (#skcard) adds a
+   '📷 Card' button at the end of the header line that clicks the original 'Show his card' button (skPhoto), and
+   mirrors its state (disabled while loading, gone once the photo is shown). Adds only; skPhoto, scores and Save are
+   untouched. CSS shows the new button only on a phone. */
+if (window.__bbsSk10) return; window.__bbsSk10 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var c = document.getElementById('skcard'); if (!c) return;
+  var card = c.querySelector(':scope > .card'); if (!card) return;
+  var orig = null;
+  [].forEach.call(c.querySelectorAll(':scope > div > button'), function(b){ if (/skPhoto/.test(b.getAttribute('onclick') || '')) orig = b; });
+  var px = card.querySelector(':scope > .sk10-b');
+  if (!orig) { if (px) px.remove(); return; }
+  orig.parentNode.setAttribute('data-sk10', '1');
+  if (!px) {
+    px = document.createElement('button'); px.type = 'button'; px.className = 'sk10-b';
+    px.textContent = '📷 Card'; px.title = 'Show his card'; px.setAttribute('aria-label', 'Show his card');
+    px.onclick = function(){ var o = null; [].forEach.call(c.querySelectorAll(':scope > div > button'), function(b){ if (/skPhoto/.test(b.getAttribute('onclick') || '')) o = b; }); if (o && !o.disabled) { o.click(); setTimeout(soon, 50); } };
+    var lab = card.querySelector(':scope > .skin-in'), g = card.querySelector(':scope > .sk5-g');
+    card.insertBefore(px, g || (lab ? lab.nextSibling : card.firstChild));
+  }
+  var gone = orig.style.display === 'none';
+  if (px.hidden !== gone) px.hidden = gone;
+  if (px.disabled !== !!orig.disabled) px.disabled = !!orig.disabled;
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 60); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'style'] }); } catch(e){}
+  soon(); }
+watch();
+})();
+</script>
