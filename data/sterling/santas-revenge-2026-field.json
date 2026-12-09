@@ -1,0 +1,44 @@
+{
+  "event": "Santa's Revenge 3-Man Scramble",
+  "eventId": "2026-christmas-scramble",
+  "date": "2026-12-12",
+  "start": "9:00 AM shotgun",
+  "sources": [
+    "sterlingmga.org Who's Playing, read 2026-12-08 7:40 PM Central: 38 teams, 103 players",
+    "Pro shop sheet 'Sign Up Non MGA Members' (photo from Kevin, 2026-12-08 7:46 PM Central) and its sticky note: Kurt Busch looking to play, needs a team"
+  ],
+  "addedOnDec8": {
+    "note": "On today's sterlingmga.org list but not yet in the Birdie Board Solutions field (entries made Dec 3). Member ids are m-<GHIN>.",
+    "toExistingTeams": [
+      { "teamId": "2026-christmas-scramble-t2", "memberId": "m-2783192", "name": "Erickson, Peter", "listedAs": "P. Erickson" },
+      { "teamId": "2026-christmas-scramble-t15", "memberId": "m-6670275", "name": "Gilbert, John", "listedAs": "J. Gilbert" }
+    ],
+    "newTeams": [
+      { "teamId": "2026-christmas-scramble-t39", "players": [
+        { "memberId": "m-10290390", "name": "Touchet, Shawn", "listedAs": "S. Touchet" },
+        { "memberId": "m-10740026", "name": "Gray, Ronnie", "listedAs": "R. Gray" },
+        { "memberId": "m-10420898", "name": "Fryar, Mike", "listedAs": "M. Fryar" } ] },
+      { "teamId": "2026-christmas-scramble-t40", "players": [
+        { "memberId": "m-1856622", "name": "Hurt, Allen", "listedAs": "A. Hurt" } ] },
+      { "teamId": "2026-christmas-scramble-t41", "players": [
+        { "memberId": "m-6291142", "name": "Deo, Michael", "listedAs": "M. Deo" },
+        { "memberId": "m-10422642", "name": "Storrick, Gabe", "listedAs": "G. Storrick" },
+        { "memberId": "m-4121588", "name": "Hauck, Ron", "listedAs": "R. Hauck" } ] },
+      { "teamId": "2026-christmas-scramble-t42", "players": [
+        { "memberId": "m-2491078", "name": "Young, JC", "listedAs": "J. Young" },
+        { "memberId": "m-285482", "name": "Roach, Alan", "listedAs": "A. Roach" },
+        { "memberId": "m-1480484", "name": "Poe, Mike", "listedAs": "M. Poe" } ] },
+      { "teamId": "2026-christmas-scramble-t43", "players": [
+        { "memberId": "m-10867807", "name": "Teran, Alex", "listedAs": "A. Teran" } ] },
+      { "teamId": "2026-christmas-scramble-t44", "players": [
+        { "memberId": "m-4943585", "name": "Sharrett, Casey", "listedAs": "C. Sharrett" },
+        { "memberId": "m-3762241", "name": "Bowman, David", "listedAs": "D. Bowman" } ] }
+    ]
+  },
+  "inFieldButNotOnDec8List": [
+    { "entryId": "2026-christmas-scramble-m-6810", "name": "Lashbrook, James", "teamId": "2026-christmas-scramble-t2", "note": "Dec 8 list has P. Erickson on this team instead" },
+    { "entryId": "2026-christmas-scramble-m-2970480", "name": "Reed, Bob", "teamId": "2026-christmas-scramble-t15", "note": "Dec 8 list has J. Gilbert on this team instead" },
+    { "entryId": "2026-christmas-scramble-m-12921321", "name": "Hurdle, Mike", "teamId": "2026-christmas-scramble-t9", "note": "Dec 8 list shows J. Lyon / M. Chambers only" }
+  ],
+  "nonMgaSheetCheck": "Every name on the pro shop sheet is already in the field: t33 Pena/Stewart/Gray, t34 Valderrama/Maldonado (needs a third), t35 Costanzo/O'Malley/Heinz, t36 Squyres/Willett/Cardwell, t37 Fulton/Robinson/Deike, t14 Silva/Pascone/Bennett (Bennett written twice on the sheet, entered once), t38 Herrera/Herrera/O'Connel. Kurt Busch is entered with no team."
+}
