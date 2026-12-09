@@ -52,7 +52,7 @@ Events often set a minimum number of drives per player — the site prints it on
 
 ## 6. Stableford (about 55 s)
 **On screen:** a points table filling in hole by hole.
-**Voice:** In Stableford you score points instead of counting every stroke. Double bogey or worse: 0. Bogey: 1. Par: 2. Birdie: 3. Eagle: 4. Albatross: 5. Highest total wins.
+**Voice:** In Stableford you score points instead of counting every stroke. Double bogey or worse: 0. Bogey: 1. Par: 2. Birdie: 3. Eagle: 4. Albatross: 5 (and 6 for four under). Highest total wins.
 **Pace:** Once you can't score a point on a hole, pick up and move on.
 **Scoring:** Enter your hole scores; the site gives the points. With handicaps on, points are worked out on net scores.
 **The bet:** In Play a round, the Stableford bet settles your points against each other player for the stake per point.
@@ -65,3 +65,9 @@ Events often set a minimum number of drives per player — the site prints it on
 - Scramble: Santa's Revenge uses 25% of the team total (Kevin, Dec 7); the USGA split is the other choice an event can pick.
 - Not in these six (later batches, Dec 1 list): Florida/Texas scramble, shamble, best ball, alternate shot, Chapman/Pinehurst, stroke play, match play, quota, Hammer, Snake, Rabbit, closest to the pin, long drive, horse race, Peoria/Callaway, tiebreakers. The app's catalog also has Hammer, Bingo Bango Bongo, Snake, Rabbit, Dots/Junk, Six-Six-Six and Best-ball match.
 - Step 2 (after approval): made-up names, captions and a transcript; a "How this game works" button on events using the format; collected on /learn (needs a new Wix page — Kevin).
+
+### Checked against the sources (build agent, run 0036 Dec 9 2026, Kevin's Dec 8 order: "check each against the USGA / PGA sources, fix")
+- Scramble team handicap: USGA Rules of Handicapping, Committee guidance LG_R7h5: 4 players 25% / 20% / 15% / 10%, 3 players 30% / 20% / 10%, 2 players 35% / 15%, lowest to highest handicap; the team handicap comes off the team's gross score. Script matches (the board's 25% of the team total stays Santa's Revenge's own rule, Kevin Dec 7).
+- Stableford: USGA Rule 21.1: points against the fixed score (par): 2 over or worse / no score 0, 1 over 1, par 2, 1 under 3, 2 under 4, 3 under 5, 4 under 6; a player who does not hole out gets zero, and players are encouraged to stop playing a hole once the score will be zero. Script matches; FIXED: added '6 for four under' (the USGA table goes to 4 under).
+- Skins, Nassau, Wolf, Vegas: not USGA formats (no Rules of Golf text); checked against common published descriptions (Golf Digest, Links, GolfLink, GOLF.com): skins carry-over on ties, Nassau front / back / total with presses, Wolf rotation with Lone / Blind Wolf, Vegas low digit first with the birdie flip. Scripts match and already say where a group can change a setting (carry-over, auto-press, flip).
+- Step 2 ('build them') is held on one question to Kevin (see BUILD-AGENT.md Waiting on Kevin): making real videos (voice, picture) costs money and the hard rules say no spending.
