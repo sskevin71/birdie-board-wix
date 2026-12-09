@@ -18,10 +18,10 @@ for (const w of [390, 1280]) {
   page.setDefaultTimeout(8000);
   await page.evaluate(() => go('goldtees', 'gm9')); await page.waitForTimeout(2000);
   let s = await page.evaluate(() => { const c = document.querySelector('#app [data-hadj]'); return { has: !!c, n: c ? [...c.querySelectorAll('.hadj-n div')].map(d => d.innerText.replace(/\s+/g, ' ')) : [], opts: document.querySelectorAll('#hadjSel option').length, after: !!document.querySelector('#app .gt-f + [data-hadj]') }; });
-  ok(s.has && s.after && s.n.length === 4 && /Plays to 12/.test(s.n[3]) && s.opts === 21, w + ' adjustment card under the member row, four numbers, 21 choices ' + JSON.stringify(s));
+  ok(s.has && s.after && s.n.length === 4 && /MGA Competition 12/.test(s.n[3]) && s.opts === 21, w + ' adjustment card under the member row, four numbers, 21 choices ' + JSON.stringify(s));
   await page.selectOption('#hadjSel', '-2'); await page.fill('#hadjNote', 'board decision'); await page.click('#hadjSave'); await page.waitForTimeout(800);
   s = await page.evaluate(() => ({ sent: window.__hadj.slice(-1)[0], msg: (document.getElementById('hadjMsg') || {}).textContent, play: ([...document.querySelectorAll('.hadj-n div')][3] || {}).innerText, one: document.querySelectorAll('#app [data-hadj]').length }));
-  ok(s.sent && s.sent[0] === 'gm9' && s.sent[1] === -2 && s.sent[2] === 'board decision' && /Saved: adjustment −2 strokes\. Plays to 10/.test(s.msg) && s.one === 1, w + ' Save sends the pick and reason and redraws ' + JSON.stringify(s));
+  ok(s.sent && s.sent[0] === 'gm9' && s.sent[1] === -2 && s.sent[2] === 'board decision' && /Saved: adjustment −2 strokes\. MGA Competition Handicap 10/.test(s.msg) && s.one === 1, w + ' Save sends the pick and reason and redraws ' + JSON.stringify(s));
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), w + ' no sideways scroll');
   ok(!errs.length, w + ' no page errors ' + JSON.stringify(errs));
   await browser.close();
