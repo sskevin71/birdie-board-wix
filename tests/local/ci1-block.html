@@ -1,0 +1,168 @@
+<style id="bbs-ci1-css">
+/* S-015 (Kevin, Dec 9 2026, 2:47 PM Central): check-in sign-off sheet + upload after the event. */
+#app .ci-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:4px 0 8px}
+#app .ci-top b{font-size:18px}
+#app .ci-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#app .ci-acts .btn{min-height:48px;font-size:17px;width:100%;margin:0}
+#app #ciEv{min-height:44px;font-size:16px;width:100%;max-width:100%}
+#app .ci-row{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0;padding:8px 10px}
+#app .ci-row.back{border:2px solid #B3261E;background:#FFF6F5}
+#app .ci-row .ci-n{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#app .ci-row .ci-n b{font-size:17px;overflow-wrap:anywhere}
+#app .ci-row .ci-n span{flex:none;font-weight:800;color:#0B1F33}
+#app .ci-row .ci-why{color:#8a1c1c;font-weight:700;font-size:16px;margin:2px 0}
+#app .ci-row .ci-sv{color:#1d7a3e;font-size:16px;margin:2px 0}
+#app .ci-ticks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+#app .ci-ticks label{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:16px;cursor:pointer}
+#app .ci-ticks input[type=checkbox]{width:24px;height:24px;flex:none}
+#app .ci-ticks label.ci-ok{font-weight:800;color:#0B1F33}
+#app .ci-ticks .ci-wv{min-height:44px;font-size:16px;padding:4px 10px}
+#app .ci-photo{border:2px dashed #C9A86A;border-radius:12px;padding:8px;margin:8px 0;background:#FBF8F1}
+#app .ci-photo img{max-width:100%;max-height:70vh;display:block;margin:6px auto 0}
+#app .ci-photo object{width:100%;height:70vh;display:block;margin-top:6px}
+#app .ci-save{position:sticky;bottom:0;background:#F8F6EF;padding:8px 0;border-top:2px solid #C9A86A;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:5}
+#app .ci-save .btn{min-height:48px;font-size:17px}
+#app .ci-go{min-height:44px;padding:6px 12px;font-size:16px;margin:6px 8px 0 0}
+#printArea .ci-sheet{font:12pt/1.3 Arial,sans-serif;color:#000}
+#printArea .ci-sheet h1{font-size:18pt;margin:0 0 2pt}
+#printArea .ci-sheet p{margin:0 0 6pt;font-size:11pt}
+#printArea .ci-sheet table{width:100%;border-collapse:collapse}
+#printArea .ci-sheet th,#printArea .ci-sheet td{border:1px solid #000;padding:4pt 4pt;vertical-align:top;text-align:left}
+#printArea .ci-sheet th{font-size:10.5pt;background:#eee}
+#printArea .ci-sheet td.n{text-align:right;white-space:nowrap}
+#printArea .ci-sheet td.bx{width:42pt;text-align:center;font-size:16pt}
+#printArea .ci-sheet tr.back td{font-weight:700}
+#printArea .ci-sheet td small{display:block;font-weight:400;font-size:10pt}
+#printArea .ci-sheet tr{break-inside:avoid}
+#printArea .ci-sheet thead{display:table-header-group}
+</style>
+<script id="bbs-ci1">
+(function(){
+/* Birdie Board Solutions - /board, Sterling queue S-015 items 4-6 (Kevin, Dec 9 2026, 2:47 PM Central).
+   How the board does it: at every tournament they sit in the clubhouse, members pay $20 skins and $5 hole-in-one, and the
+   board ticks a printed list. Screen go('ci', eventId) ("✅ Check-in sheet"):
+   - 🖨 Check-in sheet: one plain letter sheet, big type, the field A–Z: back pay with why, this event's hole-in-one and
+     skins, a total, tick boxes Paid HIO / Paid skins / Played; players who owe back pay are bold with a ★.
+   - ⬆ Upload check-in: tick on screen, or choose a photo / PDF of the ticked sheet: it shows beside the list and the board
+     member ticks each row from it and confirms the row ("✓ Row checked"); only confirmed rows are saved
+     (boardCheckInSave, money area, board admin or Kevin). The site does not read the ticks itself.
+   - A waived back-pay line needs a reason (kept on the ledger line and the entry's log).
+   - Skins have no back pay (Kevin, Dec 9 2026, 3:10 PM): $20 at an event he plays, never owed for a missed one.
+   Opened from Club money (beside ⛳ Check-in) and from an event's page in Events. Backend boardCheckInSheet /
+   boardCheckInSave. Never changes results, scores or prize money. Adds only. */
+if (window.__bbsCi1) return; window.__bbsCi1 = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
+function $m(v){ v = Math.round(Number(v || 0) * 100) / 100; return '$' + (v % 1 ? v.toFixed(2) : String(v)); }
+function dd(x){ if (!x) return ''; var d = new Date(x); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }); }
+var C = { d: null, ev: null, up: false, ticks: {}, photo: null, photoType: '', q: '' };
+function say(t, bad){ var b = document.getElementById('ciMsg'); if (b) b.innerHTML = t ? '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>' : ''; }
+function evs(){ var L = (typeof S !== 'undefined' && S.events) || [], now = Date.now() - 2 * 86400000;
+  L = L.filter(function(e){ return e && e.startDate && e.status !== 'cancelled'; }).sort(function(a, b){ return new Date(a.startDate) - new Date(b.startDate); });
+  return L.filter(function(e){ return new Date(e.startDate).getTime() >= now; }).concat(L.filter(function(e){ return new Date(e.startDate).getTime() < now; }).reverse()); }
+/* ---- entry points ---- */
+function addBtn(where, id, before){ if (!where || document.getElementById(id)) return; var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'btn alt ci-go'; b.textContent = '✅ Check-in sheet'; b.setAttribute('aria-label', 'Check-in sign-off sheet: who owes what, print it, upload it after the event'); if (before) where.parentNode.insertBefore(b, where.nextSibling); else where.appendChild(b); return b; }
+if (R.cmoney && !R.cmoney.__ci1) { var _c = R.cmoney; R.cmoney = keep(async function(){ var r = await _c.apply(this, arguments);
+  try { if (S.cur !== 'cmoney') return r; var h = app.querySelector('h2'), pot = h ? h.nextElementSibling : null; if (pot && pot.classList.contains('card')) addBtn(pot.lastElementChild || pot, 'ciOpenCm'); } catch(x){}
+  return r; }, _c); R.cmoney.__ci1 = 1; }
+if (R.events && !R.events.__ci1) { var _e = R.events; R.events = keep(async function(id){ var r = await _e.apply(this, arguments);
+  try { if (S.cur !== 'events' || !id || id === '_new') return r; var h = app.querySelector('h2'); if (h) { var b = addBtn(h, 'ciOpenEv', true); if (b) b.setAttribute('data-ci-ev', id); } } catch(x){}
+  return r; }, _e); R.events.__ci1 = 1; }
+/* ---- the screen ---- */
+function rowHtml(p){
+  var t = C.ticks[p.entryId] || {}, sv = p.saved;
+  var dues = [];
+  if (p.hioHere) dues.push('HIO ' + (p.hioPaidHere ? 'paid' : $m(p.thisHio)));
+  if (p.skinsHere) dues.push('skins ' + (p.skinsPaidHere ? 'paid' : $m(p.thisSkins)));
+  var tick = function(k, lab, show){ return show ? '<label><input type="checkbox" data-ci-t="' + k + '" data-ci-id="' + E(p.entryId) + '"' + (t[k] ? ' checked' : '') + '> ' + lab + '</label>' : ''; };
+  var body = '<div class="ci-n"><b>' + (p.owesBack ? '★ ' : '') + E(p.name) + (p.guest ? ' <span class="muted" style="font-weight:600">(guest)</span>' : '') + (p.status !== 'entered' ? ' <span class="muted" style="font-weight:600">' + E(p.status) + '</span>' : '') + '</b><span>' + (p.total > 0 ? $m(p.total) : p.guest ? '' : 'paid up') + '</span></div>'
+    + (p.why ? '<div class="ci-why">' + E(p.why) + '</div>' : '') + (dues.length ? '<div class="muted" style="font-size:16px">This event: ' + E(dues.join(' · ')) + '</div>' : '')
+    + (sv ? '<div class="ci-sv">Saved ' + E(dd(sv.at)) + (sv.by ? ' by ' + E(sv.by) : '') + ': ' + [sv.hio ? 'HIO paid' : '', sv.skins ? 'skins paid' : '', sv.backHio ? 'HIO back pay paid' : '', sv.played === true ? 'played' : sv.played === false ? 'did not play' : ''].filter(Boolean).join(', ') + (sv.waived ? ' · waived: ' + E(sv.waived.hio || '') : '') + '</div>' : '');
+  if (!C.up) return '<div class="ci-row' + (p.owesBack ? ' back' : '') + '" data-ci-row="' + E(p.entryId) + '">' + body + '</div>';
+  var hb = p.backHio && p.backHio.amount > 0;
+  return '<div class="ci-row' + (p.owesBack ? ' back' : '') + '" data-ci-row="' + E(p.entryId) + '">' + body + '<div class="ci-ticks">'
+    + tick('hio', 'Paid HIO ' + $m(p.thisHio), p.hioHere && !p.hioPaidHere) + tick('skins', 'Paid skins ' + $m(p.thisSkins), p.skinsHere && !p.skinsPaidHere)
+    + tick('backHio', 'Paid HIO back pay ' + (hb ? $m(p.backHio.amount) : ''), hb && !t.waiveHio)
+    + tick('played', 'Played', true)
+    + (hb && !t.backHio ? '<button type="button" class="btn alt ci-wv" data-ci-wv="waiveHio" data-ci-id="' + E(p.entryId) + '">' + (t.waiveHio ? 'Waived: ' + E(t.waiveHio) : 'Waive HIO back pay') + '</button>' : '')
+    + '<label class="ci-ok"><input type="checkbox" data-ci-t="confirmed" data-ci-id="' + E(p.entryId) + '"' + (t.confirmed ? ' checked' : '') + '> ✓ Row checked</label></div></div>';
+}
+function draw(){
+  if (S.cur !== 'ci' || !C.d) return;
+  var d = C.d, L = evs(), q = C.q.toLowerCase();
+  var ps = d.players.filter(function(p){ return !q || String(p.name).toLowerCase().indexOf(q) >= 0; });
+  var pick = L.length ? '<select id="ciEv" aria-label="Tournament">' + L.map(function(e){ return '<option value="' + E(e._id) + '"' + (e._id === C.ev ? ' selected' : '') + '>' + E(dd(e.startDate)) + ' — ' + E(e.title) + '</option>'; }).join('') + '</select>' : '';
+  var here = [d.hioOn ? 'hole-in-one ' + $m(d.hioFee) : '', d.skins > 0 ? 'skins ' + $m(d.skins) : ''].filter(Boolean).join(' + ');
+  var nConf = d.players.filter(function(p){ return (C.ticks[p.entryId] || {}).confirmed; }).length;
+  app.innerHTML = '<h2>Check-in sheet</h2>' + pick
+    + '<div class="ci-top"><b>' + E(d.event.title) + '</b><span class="muted">' + E(dd(d.event.startDate)) + ' · ' + d.players.length + ' players · ' + d.owedBack + ' owe back pay · ' + (here ? 'this event: ' + E(here) : 'no hole-in-one or skins at this event') + ' · total ' + $m(d.total) + '</span></div><div id="ciMsg"></div>'
+    + '<div class="ci-acts"><button type="button" class="btn" id="ciPrint">🖨 Check-in sheet</button><button type="button" class="btn ' + (C.up ? '' : 'alt') + '" id="ciUp" aria-pressed="' + C.up + '">⬆ Upload check-in</button></div>'
+    + (C.up ? '<div class="ci-photo"><label style="display:block;font-weight:800">Photo or PDF of the ticked sheet (optional) <input type="file" id="ciFile" accept="image/*,application/pdf"></label>'
+      + (C.photo ? (C.photoType === 'pdf' ? '<object data="' + E(C.photo) + '" type="application/pdf" aria-label="The ticked sheet"></object>' : '<img src="' + E(C.photo) + '" alt="The ticked sheet">') : '<p class="muted" style="margin:6px 0 0">Tick each row below from the sheet (or straight on screen), then tick ✓ Row checked. Only checked rows are saved. The site does not read the ticks itself.</p>') + '</div>' : '')
+    + (d.players.length > 6 ? '<input id="ciQ" placeholder="Find a name" aria-label="Find a name" value="' + E(C.q) + '" style="width:100%;min-height:44px;margin:4px 0">' : '')
+    + (ps.length ? ps.map(rowHtml).join('') : '<p class="muted">' + (d.players.length ? 'No name matches.' : 'Nobody is in the field yet.') + '</p>')
+    + (C.up ? '<div class="ci-save"><button type="button" class="btn" id="ciSave"' + (nConf ? '' : ' disabled') + '>Save ' + nConf + ' checked row' + (nConf === 1 ? '' : 's') + '</button><span class="muted">Saved to the money ledger and each player\'s entry. Results, scores and prize money are not touched.</span></div>' : '')
+    + '<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn alt" id="ciBack">Back to Club money</button></div>';
+  var qi = document.getElementById('ciQ'); if (qi && C.q) { qi.focus(); try { qi.setSelectionRange(C.q.length, C.q.length); } catch(x){} }
+}
+R.ci = async function(eventId){
+  var L = evs(); C.ev = eventId || C.ev || ((L[0] || {})._id) || '';
+  if (!C.ev) { app.innerHTML = '<h2>Check-in sheet</h2><p class="muted">No events yet.</p>'; return; }
+  var d = await call('boardCheckInSheet', C.ev); if (S.cur !== 'ci') return;
+  if (!C.d || C.d.event._id !== d.event._id) { C.ticks = {}; C.photo = null; C.q = ''; }
+  C.d = d; draw();
+};
+function sheetHtml(d){
+  var rows = d.players.slice().sort(function(a, b){ return String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase()); }).map(function(p){
+    return '<tr' + (p.owesBack ? ' class="back"' : '') + '><td>' + (p.owesBack ? '★ ' : '') + E(p.name) + (p.guest ? ' (guest)' : '') + (p.why ? '<small>' + E(p.why) + '</small>' : '') + '</td>'
+      + '<td class="n">' + (p.backTotal > 0 ? $m(p.backTotal) : '') + '</td><td class="n">' + (p.hioHere ? (p.hioPaidHere ? 'paid' : $m(p.thisHio)) : '') + '</td><td class="n">' + (p.skinsHere ? (p.skinsPaidHere ? 'paid' : $m(p.thisSkins)) : '') + '</td>'
+      + '<td class="n"><b>' + (p.total > 0 ? $m(p.total) : '') + '</b></td><td class="bx">☐</td><td class="bx">☐</td><td class="bx">☐</td></tr>';
+  }).join('');
+  return '<div class="ci-sheet"><h1>Check-in · ' + E(d.event.title) + '</h1><p>' + E(dd(d.event.startDate)) + ' · ' + d.players.length + ' players · ★ = owes back pay (' + d.owedBack + ') · this event: ' + E([d.hioOn ? 'hole-in-one ' + $m(d.hioFee) : '', d.skins > 0 ? 'skins ' + $m(d.skins) : ''].filter(Boolean).join(' + ') || 'none')
+    + ' · skins are paid only for events played (no back pay)</p>'
+    + '<table><thead><tr><th>Player (A–Z) · owes from before</th><th>Back pay</th><th>HIO</th><th>Skins</th><th>Total</th><th>Paid HIO</th><th>Paid skins</th><th>Played</th></tr></thead><tbody>' + rows + '</tbody></table>'
+    + '<p style="margin-top:8pt">Checked by: ____________________ Date: __________ · After the event: /board → Check-in sheet → ⬆ Upload check-in.</p></div>';
+}
+function printSheet(){
+  var area = document.getElementById('printArea'); if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
+  var ps = document.getElementById('pageSize'); if (!ps) { ps = document.createElement('style'); ps.id = 'pageSize'; document.head.appendChild(ps); }
+  ps.textContent = '@page{size:letter;margin:0.4in}';
+  area.innerHTML = sheetHtml(C.d);
+  setTimeout(function(){ window.print(); }, 150);
+}
+async function save(btn){
+  var rows = C.d.players.filter(function(p){ return (C.ticks[p.entryId] || {}).confirmed; }).map(function(p){ var t = C.ticks[p.entryId];
+    return { entryId: p.entryId, memberId: p.memberId, hio: !!t.hio, skins: !!t.skins, backHio: !!t.backHio, played: t.played ? true : null, waiveHio: t.backHio ? '' : (t.waiveHio || ''), confirmed: true }; });
+  if (!rows.length) return;
+  if (!await bbConfirm('Save ' + rows.length + ' checked row' + (rows.length === 1 ? '' : 's') + ' for ' + C.d.event.title + '?')) return;
+  if (btn) btn.disabled = true;
+  try { var r = await call('boardCheckInSave', C.ev, rows, C.photo ? 'photo' : 'screen'); C.ticks = {}; C.d = await call('boardCheckInSheet', C.ev); draw();
+    say(r.message + (r.rows || []).filter(function(x){ return x.ok; }).slice(0, 4).map(function(x){ return ' ' + x.message; }).join(''), !r.ok); }
+  catch(x){ if (btn) btn.disabled = false; say(String(x.message || x), true); }
+}
+document.addEventListener('input', function(e){ if (typeof S === 'undefined' || S.cur !== 'ci' || !e.target || e.target.id !== 'ciQ') return; C.q = e.target.value; draw(); });
+document.addEventListener('change', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'ci' || !e.target || !e.target.getAttribute) return;
+  var t = e.target;
+  if (t.id === 'ciEv') { go('ci', t.value); return; }
+  if (t.id === 'ciFile') { var f = t.files && t.files[0]; if (!f) return; if (f.size > 15e6) { say('That file is too big to show (15 MB at most).', true); return; }
+    var rd = new FileReader(); rd.onload = function(){ C.photo = rd.result; C.photoType = /pdf/i.test(f.type) ? 'pdf' : 'img'; draw(); }; rd.readAsDataURL(f); return; }
+  var k = t.getAttribute('data-ci-t'), id = t.getAttribute('data-ci-id');
+  if (k && id) { var o = C.ticks[id] = C.ticks[id] || {}; o[k] = !!t.checked; draw(); }
+});
+document.addEventListener('click', async function(e){
+  var b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b || typeof S === 'undefined') return;
+  if (b.id === 'ciOpenCm' || b.id === 'ciOpenEv') { e.preventDefault(); go('ci', b.getAttribute('data-ci-ev') || ''); return; }
+  if (S.cur !== 'ci') return;
+  if (b.id === 'ciBack') { go('cmoney'); return; }
+  if (b.id === 'ciPrint') { printSheet(); return; }
+  if (b.id === 'ciUp') { C.up = !C.up; draw(); return; }
+  if (b.id === 'ciSave') { save(b); return; }
+  var wv = b.getAttribute('data-ci-wv'), id = b.getAttribute('data-ci-id');
+  if (wv && id) { var o = C.ticks[id] = C.ticks[id] || {};
+    if (o[wv]) { o[wv] = ''; draw(); return; }
+    var why = await bbPrompt('Why is this back pay waived? (kept with the record)', ''); why = String(why == null || why === false ? '' : why).trim();
+    if (!why) return; o[wv] = why.slice(0, 200); draw(); return; }
+});
+})();
+</script>

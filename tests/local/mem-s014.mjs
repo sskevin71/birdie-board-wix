@@ -5,6 +5,8 @@
 // 4 no math box on home, Explain My Handicap keeps it; 6 layout (left Welcome/news, right events → My Handicap → My Season;
 // phone: events, My Handicap, My Season, Welcome); 7 My Season paid / owed list with red rows and the owe sentence (also on
 // My Results); no sideways scroll, no text under 16 px on the home.
+// S-015 (Kevin, Dec 9 2026, 2:47 PM) moved the card's description and rules behind 📋 Details and the paid / owed list to My
+// Results (home keeps a short banner): items 2 and 7 are checked there; see mem-s015.mjs for the short home.
 // usage: node tests/local/mem-s014.mjs <members.html>
 import { open } from './harness.mjs';
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -32,7 +34,7 @@ MOCK.tournamentScores = function (y) { return { season: y, since: iso(-365), myI
 const f = '/tmp/mem-s014-mocks.js'; fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + extra);
 for (const w of [390, 1280]) {
   const { browser, page, errs } = await open(process.argv[2], f, w); page.setDefaultTimeout(8000);
-  await page.waitForSelector('#shHome #shPaid .sh-pr', { timeout: 12000 }).catch(() => null); await page.waitForTimeout(1200);
+  await page.waitForSelector('#shHome #shOwe', { timeout: 12000 }).catch(() => null); await page.waitForTimeout(1200);
   const s = await page.evaluate(() => {
     const top = (sel) => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().top + scrollY) : -1; };
     const left = (sel) => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().left) : -1; };
@@ -48,15 +50,17 @@ for (const w of [390, 1280]) {
   });
   ok(!s.list && s.whoBtns.length === 2 && /^👥 Who's playing \(5\)$/.test(s.whoBtns[0]), w + ' 1: no who\'s-playing list on home, one button per card (' + s.whoBtns.join(' / ') + ')');
   ok(s.evs === 2, w + ' 2: the next TWO events (' + s.evs + ')');
-  ok(/8:30 AM shotgun start/.test(s.up) && /Two-man best ball/.test(s.up) && /\$60 entry/.test(s.up) && /Sign-up closes/.test(s.up) && /Sample description for event 1/.test(s.up) && /Minimum 2 drives/.test(s.up) && /25% of the team/.test(s.up) && /Gross skins/.test(s.up) && /Hole-in-One Club/.test(s.up), w + ' 2: card 1 has time, format, fee, sign-up dates, description and rules');
-  ok(/No description posted yet/.test(s.up) && /Rules for this event are not posted yet/.test(s.up), w + ' 2: card 2 shows with "not posted yet" when the row has none');
+  const detail = async (id) => { await page.evaluate((i) => go('shDet', i), id); await page.waitForTimeout(600); const t = await page.evaluate(() => (document.getElementById('shDet') || {}).innerText.replace(/\s+/g, ' ')); await page.evaluate(() => go('home')); await page.waitForTimeout(1200); return t; };
+  s.up = await detail('ev1'); s.up2 = await detail('ev2');
+  ok(/8:30 AM shotgun start/.test(s.up) && /Two-man best ball/.test(s.up) && /\$60 entry/.test(s.up) && /Sign-up closes/.test(s.up) && /Sample description for event 1/.test(s.up) && /Minimum 2 drives/.test(s.up) && /25% of the team/.test(s.up) && /Gross skins/.test(s.up) && /Hole-in-One Club/.test(s.up), w + ' 2: card 1 (Details, S-015) has time, format, fee, sign-up dates, description and rules');
+  ok(/No description posted yet/.test(s.up2) && /Rules for this event are not posted yet/.test(s.up2), w + ' 2: card 2 shows with "not posted yet" when the row has none');
   ok(!s.sa && s.labels === 'GHIN Handicap Index|Course Handicap (White)|MGA Tournament Handicap|MGA Competition Handicap', w + ' 3: the four names, no "score average" on home (' + s.labels + ')');
   ok(JSON.stringify(s.nums) === '["+1.5","+3","+2","+3"]', w + ' 5: plus handicaps written with + (' + JSON.stringify(s.nums) + ')');
   ok(!s.math, w + ' 4: no math box on the home page');
-  const lay = w >= 760 ? (s.l.wel < s.l.up && s.l.hc === s.l.up && s.t.up < s.t.hc && s.t.hc < s.t.se && s.t.se < s.t.pd && Math.abs(s.t.wel - s.t.up) < 4)
-    : (s.t.up < s.t.hc && s.t.hc < s.t.se && s.t.se < s.t.pd && s.t.pd < s.t.wel);
+  const lay = w >= 760 ? (s.l.wel < s.l.up && s.l.hc === s.l.up && s.t.up < s.t.hc && s.t.hc < s.t.se && Math.abs(s.t.wel - s.t.up) < 4)
+    : (s.t.up < s.t.hc && s.t.hc < s.t.se && s.t.se < s.t.wel);
   ok(lay, w + ' 6: layout ' + (w >= 760 ? 'Welcome left; events, My Handicap, My Season right' : 'events, My Handicap, My Season, then Welcome') + ' ' + JSON.stringify(s.t) + JSON.stringify(s.l));
-  ok(/missed 2 tournaments — you now owe \$10/.test(s.owe) && s.rows === 4 && s.red === 2 && /rgb\(251, 227, 224\)/.test(s.redBg), w + ' 7: My Season paid/owed list, 2 red rows, owe sentence (' + s.owe + ')');
+  ok(/missed 2 tournaments — you now owe \$10/.test(s.owe) && !s.rows, w + ' 7 (S-015): home has the owe line only, no list (' + s.owe + ')');
   ok(!s.small.length, w + ' no text under 16 px on the home ' + s.small.join(' | '));
   ok(s.side, w + ' no sideways scroll on the home');
   await page.click('[data-sh-who="ev1"]'); await page.waitForTimeout(800);
@@ -70,8 +74,8 @@ for (const w of [390, 1280]) {
   const ex = await page.evaluate(() => ({ h2: (document.querySelector('#app h2') || {}).textContent, big: !!document.getElementById('shBig'), t: document.getElementById('app').innerText }));
   ok(ex.h2 === 'Explain My Handicap' && ex.big && !/score average/i.test(ex.t) && /MGA Tournament Handicap/.test(ex.t), w + ' 4: Explain My Handicap keeps the math, with the new names');
   await page.evaluate(() => go('player', 'm1')); await page.waitForTimeout(1000);
-  const pr = await page.evaluate(() => ({ card: !!document.getElementById('shPaidR'), red: document.querySelectorAll('#shPaidR .sh-pr.red').length }));
-  ok(pr.card && pr.red === 2, w + ' 7: the same list on My Results');
+  const pr = await page.evaluate(() => ({ card: !!document.getElementById('shPaidR'), red: document.querySelectorAll('#shPaidR .sh-pr.red').length, rows: document.querySelectorAll('#shPaidR .sh-pr').length, bg: (() => { const r = document.querySelector('#shPaidR .sh-pr.red'); return r ? getComputedStyle(r).backgroundColor : ''; })() }));
+  ok(pr.card && pr.rows === 4 && pr.red === 2 && /rgb\(251, 227, 224\)/.test(pr.bg), w + ' 7: the paid / owed list on My Results, 2 red rows');
   ok(!errs.length, w + ' no page errors ' + errs.slice(0, 2).join(' | '));
   await browser.close();
 }

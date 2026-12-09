@@ -7,6 +7,8 @@
 const PAID = s => s === 'collected' || s === 'paid_out' || s === 'paid';
 const PRACTICE = /^\s*practice\b/i;
 const dayKey = d => { const x = new Date(d); return isNaN(x.getTime()) ? '' : x.toISOString().slice(0, 10); };
+const r2 = n => Math.round(Number(n || 0) * 100) / 100;
+const ordinal = n => { n = Number(n); if (!n) return ''; const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')); };
 const money = n => { n = Math.round(Number(n || 0) * 100) / 100; return '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2)); };
 
 /**
@@ -19,6 +21,11 @@ const money = n => { n = Math.round(Number(n || 0) * 100) / 100; return '$' + (N
  * @param {(ev:object)=>boolean} o.skinsOffered the event offers skins (mga.web _cmSkinsOffered)
  * @param {object|null} o.hioYear  hioMemberYear(...) for the season, or null
  * @param {Date} [o.now]
+ * S-015 (Kevin, Dec 9 2026, 2:47 PM): My Results is the whole year. Each row also carries finish, POY points, money won,
+ * skins won and what was paid; totals on top. Optional:
+ * @param {object[]} [o.skinsWon]  SidePrizes rows of skins won by this member (eventId, amount)
+ * @param {object} [o.dues]        checkIn.js memberDues(...) for the next tournament: rows owed from before (Hole-in-One) are red
+ *                                 (a waived or paid row is no longer red); without it, skipped / Hole-in-One not paid are red
  */
 export function seasonList(o) {
   const now = o.now ? new Date(o.now) : new Date();
@@ -50,6 +57,16 @@ export function seasonList(o) {
       + (en && (en.feePaid === true || en.paid === true) ? Number(en.feeOwed || ev.entryFee || 0) : 0);
     const skipped = past && played === 'skipped';
     const h1Missed = past && h1On && !h1Paid;
+    // S-015: finish, POY points, money won (Results rows: one per place kind), skins won (SidePrizes), paid by kind.
+    const mine = (o.results || []).filter(r => r.eventId === ev._id);
+    const placed = mine.filter(r => r.placeText || r.place).sort((a, b) => (Number(a.place) || 99) - (Number(b.place) || 99));
+    const finish = placed.length ? placed.map(r => (r.placeKind ? r.placeKind + ' ' : '') + (r.placeText || ordinal(r.place))).filter((x, i, a) => a.indexOf(x) === i).join(' · ') : '';
+    const points = mine.reduce((m, r) => Math.max(m, Number(r.points) || 0), 0);
+    const won = mine.reduce((t, r) => t + (Number(r.prize) || 0), 0);
+    const skWon = (o.skinsWon || []).filter(p => p.eventId === ev._id).reduce((t, p) => t + (Number(p.amount) || 0), 0);
+    const forEv = c => c.forEventId ? c.forEventId === ev._id : c.eventId === ev._id; // a back-pay line paid at a later event belongs to the event it pays for
+    const paidOf = re => live.filter(c => PAID(c.status) && re.test(String(c.type || '')) && forEv(c)).reduce((t, c) => t + (Number(c.amount) || 0), 0);
+    const waived = live.some(c => /_waived$/.test(c.type) && c.forEventId === ev._id);
     return {
       eventId: ev._id, title: ev.title || '', startDate: ev.startDate, endDate: ev.endDate || null, past,
       signedUp: signed ? (en.signedUpAt || en._createdDate || null) : null, played,
@@ -57,13 +74,26 @@ export function seasonList(o) {
       skins: !skOn ? 'not offered' : skPaid ? 'paid' : past && signed ? 'not paid' : '–',
       paid: Math.round(amount * 100) / 100, paidText: amount > 0 ? money(amount) : '–',
       red: skipped || h1Missed, why: [skipped ? 'skipped' : '', h1Missed ? 'Hole-in-One not paid' : ''].filter(Boolean).join(' · '),
+      finish: finish || (past && (played === 'yes') ? 'played' : ''), points: r2(points), won: r2(won), wonText: won > 0 ? money(won) : '–',
+      skinsWon: r2(skWon), skinsWonText: skWon > 0 ? money(skWon) : '–', hioPaid: r2(paidOf(/^h1_/)), skinsPaid: r2(paidOf(/^skins/)), waived,
     };
   });
+  // S-015: with the check-in dues, red = owed from before (Hole-in-One back pay; skins have none), until paid or waived.
+  const d = o.dues || null;
+  if (d) {
+    const hb = new Set(((d.hioBack || {}).events || []).map(e => e._id));
+    for (const r of rows) {
+      const why = [r.played === 'skipped' || r.played === 'no show' ? r.played : '', hb.has(r.eventId) ? 'Hole-in-One ' + money(((d.hioBack.events.find(e => e._id === r.eventId)) || {}).fee) + ' not paid' : ''].filter(Boolean);
+      r.red = hb.has(r.eventId); r.why = r.red ? why.join(' · ') : (r.waived ? 'waived by the board' : '');
+    }
+  }
+  const totals = { points: r2(rows.reduce((t, r) => t + (r.points || 0), 0)), won: r2(rows.reduce((t, r) => t + (r.won || 0), 0)), skinsWon: r2(rows.reduce((t, r) => t + (r.skinsWon || 0), 0)),
+    owed: d ? r2(d.total) : null, backOwed: d ? r2(d.backTotal) : null };
   const y = o.hioYear || null;
   let owe;
   if (!rows.some(r => r.past)) owe = rows.length ? 'Nothing owed yet: the season has not started.' : 'No MGA tournaments on the schedule yet.';
   else if (y && y.behind > 0) owe = `You've missed ${y.behind} tournament${y.behind === 1 ? '' : 's'} — you now owe ${money(y.balance)} to stay in the Hole-in-One Club.`;
   else if (y && y.balance > 0) owe = `You're up to date. The next tournament's Hole-in-One Club is ${money(y.balance)}.`;
   else owe = 'You owe nothing: you are up to date.';
-  return { rows, owe, missed: rows.filter(r => r.red).length };
+  return { rows, owe, missed: rows.filter(r => r.red).length, totals };
 }

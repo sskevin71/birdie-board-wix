@@ -20,4 +20,19 @@ ok(by.r.played === 'skipped' && by.r.signedUp === null && by.r.red && by.r.hio =
 ok(by.s.played === 'no show' && by.s.red && /Hole-in-One not paid/.test(by.s.why), 'no show, Hole-in-One not paid: red');
 ok(by.m.played === 'coming up' && !by.m.red, 'a coming tournament is not red');
 ok(/missed 2 tournaments — you now owe \$15 to stay in the Hole-in-One Club/.test(r.owe), 'owe sentence from hioMemberYear: 2 behind + the next ($15): ' + r.owe);
+
+// S-015 (Kevin, Dec 9 2026): finish, POY points, money won, skins won, paid by kind, totals; red rows from the check-in dues.
+{
+  const now2 = new Date('2027-03-20T12:00:00Z');
+  const res = [{ eventId: 'p', placeKind: 'Net', placeText: '1st', place: 1, points: 25, prize: 163 }, { eventId: 'p', placeKind: 'Gross', placeText: 'T3', place: 3, points: 25, prize: 0 }];
+  const ch = [{ type: 'h1_event_fee', forEventId: 'p', eventId: 'p', status: 'collected', amount: 5 }, { type: 'skins', forEventId: 'p', eventId: 'p', status: 'collected', amount: 20 }, { type: 'h1_back_pay', forEventId: 'r', eventId: 's', status: 'collected', amount: 5 }, { type: 'skins_waived', forEventId: 'r', eventId: 's', status: 'waived', amount: 0 }];
+  const dues = { total: 30, backTotal: 5, hioBack: { events: [{ _id: 's', fee: 5 }] }, skinsBack: { events: [] } };
+  const out = seasonList({ events: evs, entries: [{ eventId: 'p', status: 'entered' }], results: res, charges: ch, h1Eligible: e => e.title.indexOf('Practice') < 0, skinsOffered: e => e.details.skins !== 'none', hioYear: null, now: now2,
+    skinsWon: [{ eventId: 'p', amount: 40 }], dues });
+  const p = out.rows.find(r => r.eventId === 'p'), r = out.rows.find(x => x.eventId === 'r'), s2 = out.rows.find(x => x.eventId === 's');
+  ok(p.finish === 'Net 1st · Gross T3' && p.points === 25 && p.won === 163 && p.wonText === '$163' && p.skinsWon === 40 && p.hioPaid === 5 && p.skinsPaid === 20, 'S-015 row: finish, points, money, skins won, paid by kind ' + JSON.stringify([p.finish, p.points, p.won, p.skinsWon, p.hioPaid, p.skinsPaid]));
+  ok(r.hioPaid === 5 && !r.red && r.waived && r.why === 'waived by the board', 'S-015: back pay paid later belongs to the event it pays for; a waived event is not red');
+  ok(s2.red && /Hole-in-One \$5 not paid/.test(s2.why), 'S-015: red = owed from before (' + s2.why + ')');
+  ok(out.totals.points === 25 && out.totals.won === 163 && out.totals.skinsWon === 40 && out.totals.owed === 30, 'S-015 totals ' + JSON.stringify(out.totals));
+}
 console.log(bad ? 'FAILED ' + bad : 'PASS'); process.exit(bad ? 1 : 0);

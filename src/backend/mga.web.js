@@ -32,6 +32,7 @@ import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf 
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
 import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
 import { seasonList as _seasonList } from 'backend/mySeason';
+import { memberDues, duesSentence, skinsDue } from 'backend/checkIn';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
 import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
@@ -2826,15 +2827,29 @@ export const mySeasonList = webMethod(Permissions.SiteMember, async (orgId = DEF
   const y0 = new Date(Date.UTC(Number(season), 0, 1)), y1 = new Date(Date.UTC(Number(season) + 1, 0, 1));
   const evs = (await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', y0).lt('startDate', y1))).filter(e => e.status !== 'cancelled' && !hrOn(e));
   const ids = evs.map(e => e._id);
-  const [entries, results, charges] = await Promise.all([
+  const [entries, results, charges, side] = await Promise.all([
     ALL(wixData.query('Entries').eq('memberId', member._id)).then(r => r.filter(x => ids.includes(x.eventId))).catch(() => []),
     ALL(wixData.query('Results').eq('memberId', member._id)).then(r => r.filter(x => ids.includes(x.eventId))).catch(() => []),
     ALL(wixData.query('ClubCharges').eq('memberId', member._id)).catch(() => []),
+    ids.length ? ALL(wixData.query('SidePrizes').hasSome('eventId', ids)).catch(() => []) : [],
   ]);
-  let year = null;
-  try { const he = hioSeasonEvents(evs, season, s.rule); if (he.length) year = hioMemberYear(charges, he, s.rule, s.h1Fee, now); } catch (x) { year = null; }
-  const out = _seasonList({ events: evs, entries, results, charges, h1Eligible: ev => s.h1On !== false && _cmH1Eligible(ev, s), skinsOffered: ev => _cmSkinsOffered(ev), hioYear: year, now });
-  return Object.assign({ season }, out);
+  let year = null, he = [];
+  try { he = hioSeasonEvents(evs, season, s.rule); if (he.length) year = hioMemberYear(charges, he, s.rule, s.h1Fee, now); } catch (x) { year = null; }
+  // S-015 (Kevin, Dec 9 2026, 2:47 PM): the My Season banner and My Results' red rows come from the check-in dues of the next
+  // qualifying tournament (backend/checkIn.js memberDues: hioMemberYear for the Hole-in-One back pay; skins have none).
+  const skinsWon = side.filter(p => /^skins/i.test(String(p.type || '')) && Array.isArray(p.winnerMemberIds) && p.winnerMemberIds.includes(member._id));
+  const first = _seasonList({ events: evs, entries, results, charges, h1Eligible: ev => s.h1On !== false && _cmH1Eligible(ev, s), skinsOffered: ev => _cmSkinsOffered(ev), hioYear: year, now });
+  const playedIds = first.rows.filter(r => ['yes', 'WD', 'DQ'].includes(r.played)).map(r => r.eventId);
+  const today = now.toISOString().slice(0, 10);
+  const target = he.find(e => new Date(e.endDate || e.startDate).toISOString().slice(0, 10) >= today) || null;
+  let dues = null, banner = '';
+  try {
+    dues = memberDues({ seasonEvents: he, target, charges, rule: s.rule, h1Fee: s.h1Fee, h1On: s.h1On !== false, skinsAmount: ev => skinsDue(ev, s.skinsPerDay), playedIds });
+    banner = duesSentence(dues, target, he.some(e => new Date(e.endDate || e.startDate).toISOString().slice(0, 10) < today));
+  } catch (x) { dues = null; }
+  const out = _seasonList({ events: evs, entries, results, charges, h1Eligible: ev => s.h1On !== false && _cmH1Eligible(ev, s), skinsOffered: ev => _cmSkinsOffered(ev), hioYear: year, now, skinsWon, dues });
+  return Object.assign({ season, banner, next: target ? { _id: target._id, title: target.title, startDate: target.startDate } : null,
+    dues: dues ? { total: dues.total, backTotal: dues.backTotal, why: dues.why, thisHio: dues.thisHio, thisSkins: dues.thisSkins, played: dues.played, qualifying: dues.qualifying } : null }, out);
 });
 
 // ---- P1 item 7 (Sterling MGA board plan, Dec 5 2026): MGA Business for members ----
