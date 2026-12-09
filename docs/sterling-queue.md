@@ -16,7 +16,7 @@ How it works
 
 ## Open items
 
-- **S-015 · Dec 9 2026, 2:47 PM Central · Kevin Squyres (owner) · URGENT (immediate release) · Status: OPEN**
+- **S-015 · Dec 9 2026, 2:47 PM Central · Kevin Squyres (owner) · URGENT (immediate release) · Status: BUILDING (build agent run 1451 Dec 9, branch s015)**
   - What he wants: shorten the Sterling MGA home. Next two events as short cards (name, date/start, your team, Who's playing and a Details button; rules behind Details). My 2027 Season becomes a short "what you owe and why" banner with the My Results icon on it. My Results holds the whole year: signed up, played, finish, POY points, money won, skins and hole-in-one paid, unpaid/skipped in red. /board gets a printable check-in sign-off sheet per event (back pay with why, this event's $5 hole-in-one and $20 skins, tick boxes) and an upload after the event that records who paid and played and feeds the next sheet.
   - Plan, tests and "done when": BUILD-AGENT.md, "KEVIN'S ORDERS, Dec 9 2026 (2:47 PM Central …)", items 1-6. Skins back-pay amount waits on Kevin's confirmation (item 6).
 
