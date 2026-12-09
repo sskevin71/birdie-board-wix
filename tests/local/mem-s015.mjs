@@ -43,7 +43,7 @@ for (const w of [390, 1280]) {
       t: { up: top('#shUpcoming'), hc: top('#shHcp'), se: top('#shSeason'), wel: top('#shWelcome') }, small: small.slice(0, 5), side: document.documentElement.scrollWidth <= innerWidth, small44: [...U.querySelectorAll('button'), ...SE.querySelectorAll('button')].filter(b => b.offsetHeight < 44).length };
   });
   ok(s.n === 2 && s.who === 2 && s.det === 2, w + ' 1: two short cards, each with Who\'s playing and Details (' + [s.n, s.who, s.det] + ')');
-  ok(/Sample Event 1 \w+day, \w{3} \d+ · Shotgun 8:30 AM ✅ You're in · with Partner, Sample · starting hole 4A/.test(s.cards[0]), w + ' 1: card 1 one line of day/date/start, "You\'re in" with his partner: ' + s.cards[0]);
+  ok(/Sample Event 1 \w+day, \w{3} \d+ · Shotgun 8:30 AM ✅ You're in · with Partner, Sample · Starting hole 4A/.test(s.cards[0]), w + ' 1: card 1 one line of day/date/start, "You\'re in" with his partner: ' + s.cards[0]);
   ok(/Sample Event 2 \w+day, \w{3} \d+ · Shotgun 8:30 AM Not signed up Sign Up/.test(s.cards[1]), w + ' 1: card 2 "Not signed up" + Sign Up: ' + s.cards[1]);
   ok(!s.rules && !s.desc, w + ' 1: no format / rules / description on home');
   ok(/^You've played 2 of 3 qualifying events\. Next event \(Sample Masters\) you owe \$20 back pay/.test(s.owe) && /POY points 412\.5 · place 14th of 120/.test(s.se) && /Hole-in-One pot \$100/.test(s.se), w + ' 2: My Season banner + POY line: ' + s.se);
