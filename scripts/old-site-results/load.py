@@ -306,7 +306,9 @@ class Matcher:
             return False
         # one edit apart
         if len(a) == len(b):
-            return sum(x != y for x, y in zip(a, b)) == 1
+            diff = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+            # one letter wrong, or two side by side swapped ('Squyers' / 'Squyres')
+            return len(diff) == 1 or (len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]])
         s, l = (a, b) if len(a) < len(b) else (b, a)
         return any(l[:i] + l[i + 1:] == s for i in range(len(l)))
 
