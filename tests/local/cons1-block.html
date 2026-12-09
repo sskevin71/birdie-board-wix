@@ -67,6 +67,10 @@
 #bbsCons .cs-lr summary::-webkit-details-marker{display:none}
 #bbsCons .cs-lr summary b{color:var(--navy);display:block}
 #bbsCons .cs-lr .cs-ld{padding:0 10px 10px;overflow-wrap:anywhere}
+#bbsCons .cs-orow{border-top:1px solid var(--line);padding:8px 0 4px}
+#bbsCons .cs-orow:first-of-type{border-top:0}
+#bbsCons .cs-orow .cs-t,#bbsCons .cs-orow .cs-s{margin:0 0 4px}
+#bbsCons .cs-ld [data-csout]{margin-top:6px}
 #bbsCons .cs-lkv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
 #bbsCons .cs-lkv dt{color:var(--muted)} #bbsCons .cs-lkv dd{margin:0}
 #bbsCons .cs-lchk{display:flex!important;align-items:center;gap:8px;min-height:44px}
@@ -156,6 +160,7 @@ function clientHtml(){
   h += '<h3 class="cs-sh">Admins</h3><p class="cs-s">' + (ad.length ? ad.map(esc).join(', ') : 'No admins yet.') + ' Add or remove admins in My Event Center.</p>';
   /* SBS-007 (Dec 7 2026): View as an admin of this client (My Event Center as they see it, until Exit; the server checks each call) */
   h += propHtml();
+  h += outHtml();
   if (va.length) h += '<div class="cs-va">' + va.map(function(a, i){ return '<button type="button" class="btn ghost" data-csv="' + i + '" aria-label="View My Event Center as ' + esc(a.name) + '">👁 View as ' + esc(a.name) + '</button>'; }).join('') + '</div><p class="cs-s">See exactly what they see, to help them live. Anything you change is saved as you and logged.</p>';
   return h;
 }
@@ -205,6 +210,31 @@ document.addEventListener('click', function(e){
 window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type !== 'bbs-cons-proped' || open !== 'client' || m.org !== cl || !CD) return;
   prBusy = false; prErr = !m.ok; prMsg = m.ok ? (m.sent === true ? 'Recorded as sent today.' + (m.stage === 'proposal' ? ' The client moved to Proposal sent.' : '') : m.sent === false ? 'Undone.' : 'Saved. The draft below is up to date.') : (m.error || 'Could not save.');
   if (m.ok && m.proposal) CD.proposal = m.proposal; pOpenP = true; redraw(); });
+/* DESK-004 step 2, second half (Dec 9 2026): the client's sponsor outreach list, as the desk has it. Companies to approach for
+   this client, added from the Library's Sponsors & donors tab ('Add to outreach list'); Remove takes one off. Drafts on her
+   desk only: nothing is sent from here. The page code asks backend consultantClientOutreach (owner or a consultant of this
+   client; the sponsor must be in her company's Library). */
+var oOpen = false, oBusy = false, oMsg = '', oErr = false, lOut = { msg: '', err: false, cl: '' };
+function outHtml(){
+  if (!CD || !CD.ok) return '';
+  var L = CD.outreach || [];
+  return '<details class="cs-lr" id="csOut"' + (oOpen ? ' open' : '') + '><summary><b>📣 Sponsor outreach list</b><span class="cs-s">' + L.length + (L.length === 1 ? ' company' : ' companies') + ' · drafts</span></summary><div class="cs-ld">'
+    + '<p class="cs-s">Companies to approach for this client, added from the Library (Sponsors &amp; donors). Your desk only. Nothing is sent from here.</p>'
+    + (L.length ? L.map(function(o){ return '<div class="cs-orow"><p class="cs-t">' + esc(o.name) + ' <span class="cs-pill warn">' + esc(o.status || 'Draft · not contacted') + '</span></p>'
+        + ((o.ind || o.seen) ? '<p class="cs-s">' + esc([o.ind, o.seen].filter(Boolean).join(' · ')) + '</p>' : '')
+        + '<p class="cs-s">Route: ' + (/^https:\/\//i.test(o.route || '') ? '<a href="' + esc(o.route) + '" target="_blank" rel="noopener nofollow">' + esc(String(o.route).replace(/^https?:\/\//, '')) + '</a>' : esc(o.route || 'to confirm')) + '</p>'
+        + '<button type="button" class="btn ghost" data-csorm="' + esc(o.libId) + '"' + (oBusy ? ' disabled' : '') + ' aria-label="Remove ' + esc(o.name) + ' from the outreach list">Remove</button></div>'; }).join('')
+      : '<p class="cs-s">Nothing yet. Open Library → Sponsors &amp; donors, pick this client under Working on client and tap Add to outreach list.</p>')
+    + (oMsg ? '<p class="cs-msg' + (oErr ? ' err' : '') + '" role="' + (oErr ? 'alert' : 'status') + '" id="csOmsg">' + esc(oMsg) + '</p>' : '') + '</div></details>';
+}
+document.addEventListener('toggle', function(e){ if (e.target && e.target.id === 'csOut') oOpen = e.target.open; }, true);
+function libClient(){ var cs = (C && C.clients) || []; if (!cs.length) return ''; if (!cs.some(function(c){ return c.id === lOut.cl; })) lOut.cl = cs[0].id; return lOut.cl; }
+function lOutMsg(){ var el = document.getElementById('csLomsg'); if (el) { el.textContent = lOut.msg; el.className = 'cs-s' + (lOut.err ? ' cs-msg err' : ''); } }
+window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type !== 'bbs-cons-outed') return;
+  oBusy = false;
+  var nm = m.name || 'The company';
+  if (m.action === 'add') { lOut.err = !m.ok; var cn = ((C && C.clients) || []).filter(function(c){ return c.id === m.org; })[0]; lOut.msg = m.ok ? nm + ' added to ' + (cn ? cn.title : 'the client') + '\'s sponsor outreach list (draft, nothing sent).' : (m.error || 'Could not add it.'); lOutMsg(); }
+  if (open === 'client' && m.org === cl && CD) { if (m.ok && m.outreach) CD.outreach = m.outreach; if (m.action === 'remove') { oErr = !m.ok; oMsg = m.ok ? 'Removed.' : (m.error || 'Could not remove it.'); oOpen = true; } redraw(); } });
 /* SBS-006: Add client: name, kind, contact name (name only), the client's own admins (name + email, only to match their
    sign-in; invites are held, nothing is sent). The backend (consultantAddClient) makes the client (hidden from Google,
    status setup, run by this consultancy) and one draft event with no date and no prices, then the desk opens it. */
@@ -244,6 +274,7 @@ function libHtml(){
     + '<label>Sponsor industry<select id="csLin"><option value="">Any industry</option></select></label>'
     + '<label class="cs-lchk"><input type="checkbox" id="csLc"> Has published contact</label>'
     + '<button type="button" class="btn ghost cs-more" data-cs="libclear">Clear filters</button>'
+    + (C && C.clients && C.clients.length ? '<label>Working on client<select id="csLcl">' + C.clients.map(function(c){ return '<option value="' + esc(c.id) + '"' + (c.id === libClient() ? ' selected' : '') + '>' + esc(c.title) + '</option>'; }).join('') + '</select></label><p class="cs-s">Add to outreach list (Sponsors &amp; donors) acts on this client. Nothing is sent.</p><p class="cs-s" id="csLomsg" role="status" aria-live="polite"></p>' : '')
     + (C && C.owner ? '<details class="cs-lr" id="csLload"><summary><b>Load the desk\'s Library file</b><span class="cs-s">Kevin only</span></summary><div class="cs-ld"><p class="cs-s">Pick the Library file the build agent put in your Google Drive (bbs-library-sbs.json). It is saved in parts; loading it again changes nothing new. Nothing is sent to anyone.</p><label>Library file<input type="file" id="csLfile" accept=".json,application/json"></label><p class="cs-s" id="csLlmsg" role="status" aria-live="polite"></p></div></details>' : '')
     + '<div class="cs-ltabs" id="csLtabs" role="tablist" aria-label="Library tabs"></div><div id="csLout" aria-live="polite"><p class="cs-s" role="status">Loading the Library…</p></div></div>';
 }
@@ -259,7 +290,8 @@ function lrow(x){
   var lv = Array.isArray(d.lv) && d.lv.length ? '<p class="cs-s">Sponsor levels: ' + d.lv.map(function(l){ return esc((l && l[0]) || '') + (l && l[1] ? ' ' + esc(l[1]) : ''); }).join('; ') + '</p>' : '';
   var src = [].concat(d.src || []).map(lsrc).filter(Boolean).join(' · ');
   var sub = [x.city, x.state].filter(Boolean).join(', ') + (x.kind === 'course' ? ' · course' : '');
-  return '<details class="cs-lr" data-lid="' + esc(x.id) + '"><summary><b>' + esc(x.name) + '</b><span class="cs-s">' + esc(sub) + '</span></summary><div class="cs-ld">' + (kv ? '<dl class="cs-lkv">' + kv + '</dl>' : '') + cs + lv + (src ? '<p class="cs-s">' + src + '</p>' : '') + '</div></details>';
+  var add = x.kind === 'sponsor' && libClient() ? '<button type="button" class="btn" data-csout="' + esc(x.id) + '" aria-label="Add ' + esc(x.name) + ' to the outreach list">Add to outreach list</button>' : '';
+  return '<details class="cs-lr" data-lid="' + esc(x.id) + '"><summary><b>' + esc(x.name) + '</b><span class="cs-s">' + esc(sub) + '</span></summary><div class="cs-ld">' + (kv ? '<dl class="cs-lkv">' + kv + '</dl>' : '') + cs + lv + (src ? '<p class="cs-s">' + src + '</p>' : '') + add + '</div></details>';
 }
 function renderLib(){
   var tb = document.getElementById('csLtabs'), out = document.getElementById('csLout'); if (!out) return;
@@ -284,7 +316,7 @@ function llFile(f){ if (!f || LL) return; var rd = new FileReader();
     if (!j || j.format !== 'bbs-library-1' || !Array.isArray(j.rows) || !j.rows.length) { llMsg('This is not the Library file (bbs-library-sbs.json).', true); return; }
     LL = { rows: j.rows, i: 0, ins: 0, upd: 0, skip: 0, fail: 0, kinds: {} }; llNext(); };
   rd.onerror = function(){ llMsg('Could not read the file.', true); }; rd.readAsText(f); }
-document.addEventListener('change', function(e){ if (e.target && e.target.id === 'csLfile') llFile(e.target.files && e.target.files[0]); });
+document.addEventListener('change', function(e){ if (e.target && e.target.id === 'csLfile') llFile(e.target.files && e.target.files[0]); if (e.target && e.target.id === 'csLcl') { lOut.cl = e.target.value; lOut.msg = ''; lOutMsg(); } });
 window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type !== 'bbs-cons-libloaded' || !LL || m.part !== LL.i) return; var d = m.data || {};
   if (!d.ok) { var at = LL.i; LL = null; llMsg('Stopped at row ' + (at + 1) + ': ' + (d.error || 'could not load') + '. Pick the file again to carry on (rows already saved stay).', true); return; }
   LL.ins += d.inserted || 0; LL.upd += d.updated || 0; LL.skip += d.skipped || 0; LL.fail += d.failed || 0; Object.keys(d.kinds || {}).forEach(function(k){ LL.kinds[k] = (LL.kinds[k] || 0) + d.kinds[k]; }); LL.i += 300; llNext(); });
@@ -323,6 +355,8 @@ document.addEventListener('click', function(e){
   var pg = t.closest('[data-csp]'); if (pg) { e.preventDefault(); send({ type: 'bbs-cons-page', page: pg.getAttribute('data-csp') }); return; }
   var cy = t.closest('[data-csy]'); if (cy) { e.preventDefault(); copyId = copyId === cy.getAttribute('data-csy') ? '' : cy.getAttribute('data-csy'); form = ''; msg = ''; redraw(); return; }
   var r = t.closest('[data-cso]'); if (r) { e.preventDefault(); send({ type: 'bbs-cons-go', org: r.getAttribute('data-cso'), event: r.getAttribute('data-cse') || '' }); return; }
+  var oa = t.closest('[data-csout]'); if (oa) { e.preventDefault(); var oc = libClient(); if (!oc) return; lOut.err = false; lOut.msg = 'Adding…'; lOutMsg(); send({ type: 'bbs-cons-out', org: oc, action: 'add', libId: oa.getAttribute('data-csout') }); return; }
+  var orm = t.closest('[data-csorm]'); if (orm) { e.preventDefault(); if (oBusy || !CD) return; oBusy = true; oErr = false; oMsg = 'Removing…'; oOpen = true; redraw(); send({ type: 'bbs-cons-out', org: cl, action: 'remove', libId: orm.getAttribute('data-csorm') }); return; }
   var b = t.closest('[data-cs]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
   var k = b.getAttribute('data-cs'); e.preventDefault();
   if (k === 'add') { open = open === 'addc' ? '' : 'addc'; msg = ''; err = false; nAd = 2; addKeep = null; redraw(); var cn = document.getElementById('csCN'); if (cn && open === 'addc') cn.focus(); return; }

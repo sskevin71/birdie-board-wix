@@ -607,7 +607,8 @@ export const consultantClient = webMethod(Permissions.SiteMember, async (orgId) 
       .slice(0, 20).map(a => ({ name: String(a.name || a.email).slice(0, 80), email: String(a.email).trim().toLowerCase() }));
     let proposal = null; // DESK-004 step 3: the saved proposal and its draft (never blocks the client screen)
     try { proposal = await _proposalFor(org, evs, v); } catch (e) { proposal = null; }
-    return { ok: true, owner: !!v.owner, org: { id: org._id, title: org.title || org._id, logoUrl: org.logoUrl || org.logo || '', status: flags.join(' · ') || 'active', charity, page: CONS_CLIENT_PAGES[org._id] || '' }, admins, proposal, viewAs, events };
+    const outreach = outreachList(st.consultOutreach); // DESK-004 step 2b: the sponsor outreach list (desk only, drafts)
+    return { ok: true, owner: !!v.owner, org: { id: org._id, title: org.title || org._id, logoUrl: org.logoUrl || org.logo || '', status: flags.join(' · ') || 'active', charity, page: CONS_CLIENT_PAGES[org._id] || '' }, admins, proposal, viewAs, outreach, events };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });
 export const consultantClientAddEvent = webMethod(Permissions.SiteMember, async (orgId, patch) => {
@@ -799,5 +800,37 @@ export const consultantClientProposal = webMethod(Permissions.SiteMember, async 
     let evs = [];
     try { evs = (await wixData.query('Events').eq('organizationId', org._id).limit(1000).find(OPTS)).items; } catch (e) { evs = []; }
     return { ok: true, proposal: await _proposalFor(fresh, evs, v), stage: (upd.consultStage || {}).stage || '' };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});
+
+// DESK-004 step 2, second half (Dec 9 2026, SBS queue): the sponsor outreach list. From the Library's Sponsors & donors tab a
+// consultant (or Kevin) adds a sponsor to one client's list; on that client's screen she can take it off again. Owner or a
+// consultant of that client only (_consClientCheck), and the sponsor must be a Library row of the consultancy that runs the
+// client (read on the server by its id; the line is made here, never from what the page sends). Kept on the client's
+// Organizations row (settings.consultOutreach), shown only on her desk. Nothing is ever sent to anyone.
+import { outreachLine, outreachList, outreachAdd, outreachRemove } from 'backend/outreach';
+export const consultantClientOutreach = webMethod(Permissions.SiteMember, async (orgId, action, libId) => {
+  try {
+    const { v, org } = await _consClientCheck(orgId);
+    const lid = String(libId || '');
+    if (!/^[A-Za-z0-9_-]{1,200}$/.test(lid)) throw new Error('Sponsor not found.');
+    const fresh = await wixData.get('Organizations', org._id, OPTS);
+    const st = fresh.settings || {};
+    let list, line = null;
+    if (action === 'add') {
+      const cid = String(st.runBy || (v.consultancy && v.consultancy.consultancyId) || '');
+      const co = /^[a-z0-9-]{1,80}$/i.test(cid) ? await wixData.get('Organizations', cid, OPTS).catch(() => null) : null;
+      libraryAccess({ loggedIn: v.loggedIn, owner: !!v.owner, consultancyId: v.consultancy && v.consultancy.consultancyId }, cid, !!co && Array.isArray((co.settings || {}).consultants));
+      const row = await wixData.get('ConsultantLibrary', lid, OPTS).catch(() => null);
+      if (!row || String(row.consultancyId || '') !== cid) throw new Error('Sponsor not found in your Library.');
+      line = outreachLine(row);
+      list = outreachAdd(st.consultOutreach, line, v.name || (v.owner ? 'Kevin' : ''));
+    } else if (action === 'remove') {
+      list = outreachRemove(st.consultOutreach, lid);
+    } else throw new Error('Unknown action.');
+    fresh.settings = { ...st, consultOutreach: list };
+    await wixData.update('Organizations', fresh, OPTS);
+    await _consAudit(action === 'add' ? 'Outreach list: added' : 'Outreach list: removed', org, line ? line.name : lid.slice(0, 120), v);
+    return { ok: true, outreach: list, name: line ? line.name : '' };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });
