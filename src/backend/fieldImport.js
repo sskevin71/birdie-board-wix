@@ -7,7 +7,7 @@ const HEADERS = {
   last: ['last', 'last name', 'lastname', 'surname'],
   first: ['first', 'first name', 'firstname'],
   ghin: ['ghin', 'ghin #', 'ghin number', 'ghin no', 'ghin no.', 'ghin id', 'member #', 'usga #'],
-  hcp: ['hcp', 'hc', 'handicap', 'tourn hcp', 'tournament handicap', 'tournament hcp', 'course handicap', 'playing handicap', 'ph', 'ch', 'tourn. hcp', 'mga hc', 'plays to'],
+  hcp: ['hcp', 'hc', 'handicap', 'tourn hcp', 'tournament handicap', 'tournament hcp', 'course handicap', 'playing handicap', 'ph', 'ch', 'tourn. hcp', 'mga hc', 'plays to', 'mga competition hcp', 'mga competition handicap', 'mga competition', 'mga competition hcp (white)'],
   index: ['index', 'hi', 'handicap index', 'ghin index', 'h.i.', 'world handicap index', 'whi', 'usga index', 'hcp index', 'handicap index (whi)'],
   tee: ['tee', 'tees', 'tee box'],
   team: ['team', 'group', 'pair', 'team #', 'partner group'],
