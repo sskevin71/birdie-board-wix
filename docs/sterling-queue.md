@@ -16,6 +16,10 @@ How it works
 
 ## Open items
 
+- **S-014 · Dec 9 2026, 1:30 PM Central · Kevin Squyres (owner) for Kurt Lilley (president), reviewing the Sterling MGA home · URGENT (immediate release, site right within 24 hours) · Status: OPEN**
+  - What they want: Who's playing list off the home page (a button to its own screen); always the next two events with description and rules; handicap names GHIN Handicap Index / Course Handicap / MGA Tournament Handicap / MGA Competition Handicap ("MGA Score Average" gone everywhere); the "How you got your MGA Competition Handicap" math table off home (Explain My Handicap button stays); Kurt's index is +1.5 but shows +11.5 — fix the cause, plus handicaps round .5 away from zero (+1.5 → +2, +0.5 → +1); layout: Welcome + news left, next two events then My Handicap right; My Season shows each tournament: signed up, played, hole-in-one paid, skins paid, missed ones red, and "you now owe $N".
+  - Plan, tests and "done when": BUILD-AGENT.md, "KEVIN'S ORDERS, Dec 9 2026 (1:30 PM Central …)", items 1-7.
+
 - **S-006 · Dec 7 2026, 10:06 AM Central · REQUEST, Kevin's answer to S-003's naming question (approved, build it) · NORMAL · Status: BUILDING (build agent run 2036 Dec 8; four numbers LIVE 10748aa per Kevin's Dec 8 order; item 4 board adjustment box LIVE 61c15a7 (/board Handicaps → Member tees & birthdays → a member); 'Explain my handicap' button and math box: another session's branch hcp-front2)**
   - Who: Kevin Squyres (owner), answering the president's "switch the Tournament and Competition handicap verbiage".
   - What he wants (his words, in short): the handicap section shows three numbers only: (1) the GHIN Handicap Index, (2) one Course Handicap for the member's course and tee box, (3) the MGA Tournament Handicap. In that section an icon "Explain my handicap" opens the member's MGA tournament recordable scores for the last 12 months and shows how the rule applies: the average of the lowest 2 of the last 5, or the 1 lowest when there are fewer than 5.
