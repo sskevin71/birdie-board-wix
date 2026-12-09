@@ -63,7 +63,9 @@ def first_ok(given, full):
 
 def person(tok):
     """'Herber, Ryon' | 'Ryon Herber' | 'G Chapman' | 'Brown, E.' | 'Reed B' | 'Smith J.' | 'Bonneau' -> (last, first|None)."""
-    t = re.sub(r'\s+', ' ', tok.replace('"', '').strip(' .,-'))
+    t = re.sub(r'\([^)]*\)', '', tok)
+    t = re.sub(r'^([A-Z])\.(?=[A-Z])', r'\1. ', t.strip())        # 'K.Squyres' -> 'K. Squyres'
+    t = re.sub(r'\s+', ' ', t.replace('"', '').strip(' .,-'))
     t = re.sub(r'\s*-\s*(Gross|Net)$', '', t, flags=re.I)
     t = re.sub(r'\b(Jr|Sr|II|III)\.?$', '', t).strip(' ,')
     if not t:
@@ -84,7 +86,7 @@ def person(tok):
 
 def split_unit(name):
     """A printed winner line -> list of person strings (teams split; 'Last, First' kept whole)."""
-    s = re.sub(r'\((?:tied|t)[^)]*\)', '', name, flags=re.I)
+    s = re.sub(r'\([^)]*\)', '', name)
     s = re.sub(r'\s*-\s*(Gross|Net)\s*$', '', s, flags=re.I).strip()
     if re.match(r'^(Red|Blue|White) Team$', s, re.I) or not re.search(r'[A-Za-z]', s):
         return []
@@ -176,12 +178,21 @@ def lines_for(ev):
                 side.append({'type': 'Closest to the pin', 'hole': r[2] if len(r) > 2 else None, 'who': r[1], 'amount': money(r[0])})
             continue
         fl_seq += 1
-        cols = [c.lower() for c in (b.get('columns') or ['prize', 'player', 'score'])]
-        width = max(len(r) for r in b['rows'])
+        brows = list(b['rows'])
+        HEAD = {'prize', 'team prize', 'player', 'players', 'team', 'score', 'place', 'name', 'hole', 'points', ''}
+        cols = b.get('columns')
+        while brows and all(c.strip().lower() in HEAD for c in brows[0]):   # a header row inside the block
+            cols = brows.pop(0)
+        if not brows:
+            continue
+        cols = [c.lower() for c in (cols or ['prize', 'player', 'score'])]
+        width = max(len(r) for r in brows)
         ci = lambda pat, d: next((i for i, c in enumerate(cols) if re.search(pat, c)), d)
-        ip, iw, isc, ipl = ci(r'prize', 0), ci(r'player|team|name', 1 if width > 1 else 0), ci(r'score', None), ci(r'place', None)
+        ip, isc, ipl = ci(r'prize', 0), ci(r'score', None), ci(r'place', None)
+        iw = ci(r'^(players?|team|name)$', None)
+        iw = iw if iw is not None else ci(r'^(?!.*prize).*(player|team|name)', 1 if width > 1 else 0)
         ents = []
-        for r in b['rows']:
+        for r in brows:
             g = lambda i: r[i] if i is not None and i < len(r) else ''
             who = g(iw)
             if not who and ipl is None and len(r) > 1:
@@ -191,9 +202,21 @@ def lines_for(ev):
             pl = g(ipl) if ipl is not None else ''
             ents.append({'prize': money(g(ip)), 'prizeText': g(ip), 'player': who, 'score': num(g(isc)) if isc is not None else None,
                          'placeLabel': pl or None})
-        fl = b['flight'] if b['flight'] else (100 + fl_seq)
+        ORD = r'^(tie(d)?\s+)?((first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\b|\d+(st|nd|rd|th)\b)'
+        if not b['flight'] and re.match(ORD, title, re.I):
+            # sections named by finishing place ('First', 'Tie 2nd', 'Third, Fourth and Fifth'): one overall list
+            fl, card = 99, 'Overall'
+            for x in ents:
+                x['placeLabel'] = x.get('placeLabel') or title
+        else:
+            fl, card = (b['flight'] if b['flight'] else 100 + fl_seq), (None if b['flight'] else title)
         for x in rank(ents, 'Overall'):
-            res.append({'flight': fl, 'title': None if b['flight'] else title, 'kind': 'Overall', **x})
+            if fl == 99:
+                m = re.search(r'(\d+)', x['placeLabel'] or '')
+                words = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth']
+                w = next((i + 1 for i, k in enumerate(words) if re.match(k, (x['placeLabel'] or '').lower())), None)
+                x['_place'] = int(m.group(1)) if m else (w or x['_place'])
+            res.append({'flight': fl, 'title': card, 'kind': 'Overall', **x})
     for note in ev['notes']:
         side.extend(side_from_note(note))
     return res, side
