@@ -1,0 +1,2995 @@
+{
+ "2-Man Modified Pinehurst": [
+  {
+   "season": 2017,
+   "date": "2017-01-14",
+   "title": "2-Man Modified Pinehurst (Pick Your Partner)",
+   "players": 139,
+   "web": 139,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2017-01-14-2-man-modified-pinehurst-pick-your-partner",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-01-13",
+   "title": "2-Man Modified Pinehurst",
+   "players": 102,
+   "web": 102,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2018-01-13-2-man-modified-pinehurst",
+   "oldResultsId": "old-2018-01-13-2-man-modified-pinehurst"
+  },
+  {
+   "season": 2019,
+   "date": "2019-01-12",
+   "title": "2-Man Modified Pinehurst",
+   "players": 118,
+   "web": 118,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2019-01-12-2-man-modified-pinehurst",
+   "oldResultsId": "old-2019-01-12-2-man-modified-pinehurst"
+  },
+  {
+   "season": 2020,
+   "date": "2020-01-11",
+   "title": "2-Man Modified Pinehurst",
+   "players": 100,
+   "web": 99,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2020-01-11-2-man-modified-pinehurst",
+   "oldResultsId": "old-2020-01-11-2-man-modified-pinehurst"
+  },
+  {
+   "season": 2021,
+   "date": "2021-01-09",
+   "title": "2-Man Modified Pinehurst",
+   "players": 104,
+   "web": 102,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2021-01-09-2-man-modified-pinehurst",
+   "oldResultsId": "old-2021-01-09-2-man-modified-pinehurst"
+  },
+  {
+   "season": 2022,
+   "date": "2022-01-08",
+   "title": "2-Man Modified Pinehurst",
+   "players": 109,
+   "web": 103,
+   "proShop": 6,
+   "problems": 6,
+   "id": "2022-01-08-2-man-modified-pinehurst",
+   "oldResultsId": "old-2022-01-08-2-man-modified-pinehurst"
+  },
+  {
+   "season": 2023,
+   "date": "2023-01-14",
+   "title": "2-Man Modified Pinehurst",
+   "players": 129,
+   "web": 127,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2023-01-14-2-man-modified-pinehurst",
+   "oldResultsId": "old-2023-01-14-2-man-modified-pinehurst"
+  },
+  {
+   "season": 2024,
+   "date": "2024-01-13",
+   "title": "2-Man Modified Pinehurst",
+   "players": 96,
+   "web": 90,
+   "proShop": 6,
+   "problems": 6,
+   "id": "2024-01-13-2-man-modified-pinehurst",
+   "oldResultsId": "old-2024-01-13-2-man-modified-pinehurst"
+  },
+  {
+   "season": 2025,
+   "date": "2025-01-11",
+   "title": "2-Man Modified Pinehurst",
+   "players": 103,
+   "web": 103,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2025-01-11-2-man-modified-pinehurst",
+   "oldResultsId": "old-2025-01-11-2-man-modified-pinehurst"
+  },
+  {
+   "season": 2026,
+   "date": "2026-01-10",
+   "title": "2-Man Modified Pinehurst",
+   "players": 128,
+   "web": 127,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2026-01-10-2-man-modified-pinehurst",
+   "oldResultsId": "old-2026-01-10-2-man-modified-pinehurst"
+  }
+ ],
+ "2-Man Pick Your Partner": [
+  {
+   "season": 2011,
+   "date": "2011-03-12",
+   "title": "2-Man Pick Your Partner",
+   "players": 87,
+   "web": 78,
+   "proShop": 9,
+   "problems": 8,
+   "id": "2011-03-12-2-man-pick-your-partner",
+   "oldResultsId": "old-2011-03-12-2-man-pick-your-partner"
+  }
+ ],
+ "2-Man Scramble": [
+  {
+   "season": 2012,
+   "date": "2012-04-14",
+   "title": "2-Man Scramble",
+   "players": 100,
+   "web": 99,
+   "proShop": 1,
+   "problems": 2,
+   "id": "2012-04-14-2-man-scramble",
+   "oldResultsId": "old-2012-04-14-2-man-scramble"
+  },
+  {
+   "season": 2013,
+   "date": "2013-02-09",
+   "title": "2-Man Scramble",
+   "players": 136,
+   "web": 130,
+   "proShop": 6,
+   "problems": 5,
+   "id": "2013-02-09-2-man-scramble",
+   "oldResultsId": "old-2013-02-09-2-man-scramble"
+  }
+ ],
+ "2-Man Scramble - Lunch and Meeting": [
+  {
+   "season": 2014,
+   "date": "2014-02-08",
+   "title": "2-Man Scramble - Lunch and Meeting",
+   "players": 128,
+   "web": 128,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2014-02-08-2-man-scramble-lunch-and-meeting",
+   "oldResultsId": "old-2014-02-08-2-man-scramble-lunch-and-meeting"
+  }
+ ],
+ "2-Man Shamble (Gross and Net)": [
+  {
+   "season": 2015,
+   "date": "2015-02-14",
+   "title": "2-Man Shamble (Gross and Net)",
+   "players": 120,
+   "web": 120,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2015-02-14-2-man-shamble-gross-and-net",
+   "oldResultsId": null
+  }
+ ],
+ "3-Man A-B-C Proshop Pick Em Scramble": [
+  {
+   "season": 2017,
+   "date": "2017-02-11",
+   "title": "3-Man A-B-C Proshop Pick Em Scramble",
+   "players": 142,
+   "web": 141,
+   "proShop": 1,
+   "problems": 0,
+   "id": "2017-02-11-3-man-a-b-c-proshop-pick-em-scramble",
+   "oldResultsId": null
+  }
+ ],
+ "A, B, C": [
+  {
+   "season": 2009,
+   "date": "2009-04-11",
+   "title": "A, B, C",
+   "players": 99,
+   "web": 93,
+   "proShop": 6,
+   "problems": 3,
+   "id": "2009-04-11-a-b-c",
+   "oldResultsId": "old-2009-04-11-a-b-c"
+  }
+ ],
+ "A-B-C 2 Best Ball": [
+  {
+   "season": 2022,
+   "date": "2022-02-12",
+   "title": "A-B-C 2 Best Ball",
+   "players": 119,
+   "web": 113,
+   "proShop": 6,
+   "problems": 6,
+   "id": "2022-02-12-a-b-c-2-best-ball",
+   "oldResultsId": "old-2022-02-12-a-b-c-2-best-ball"
+  },
+  {
+   "season": 2023,
+   "date": "2023-02-11",
+   "title": "A-B-C 2 Best Ball",
+   "players": 120,
+   "web": 116,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2023-02-11-a-b-c-2-best-ball",
+   "oldResultsId": "old-2023-02-11-a-b-c-2-best-ball"
+  }
+ ],
+ "A-B-C Draft Scramble/Shamble": [
+  {
+   "season": 2024,
+   "date": "2024-02-10",
+   "title": "A-B-C Draft Scramble/Shamble",
+   "players": 69,
+   "web": 69,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2024-02-10-a-b-c-draft-scramble-shamble",
+   "oldResultsId": "old-2024-02-10-a-b-c-draft-scramble-shamble"
+  }
+ ],
+ "A-B-C-D Draft": [
+  {
+   "season": 2009,
+   "date": "2009-07-11",
+   "title": "A-B-C-D Draft",
+   "players": 80,
+   "web": 71,
+   "proShop": 9,
+   "problems": 4,
+   "id": "2009-07-11-a-b-c-d-draft",
+   "oldResultsId": "old-2009-07-11-a-b-c-d-draft"
+  },
+  {
+   "season": 2010,
+   "date": "2010-07-09",
+   "title": "A-B-C-D Draft",
+   "players": 90,
+   "web": 84,
+   "proShop": 6,
+   "problems": 5,
+   "id": "2010-07-09-a-b-c-d-draft",
+   "oldResultsId": "old-2010-07-09-a-b-c-d-draft"
+  },
+  {
+   "season": 2011,
+   "date": "2011-07-08",
+   "title": "A-B-C-D Draft",
+   "players": 93,
+   "web": 87,
+   "proShop": 6,
+   "problems": 2,
+   "id": "2011-07-08-a-b-c-d-draft",
+   "oldResultsId": "old-2011-07-08-a-b-c-d-draft"
+  },
+  {
+   "season": 2012,
+   "date": "2012-11-10",
+   "title": "A-B-C-D Tournament",
+   "players": 73,
+   "web": 65,
+   "proShop": 8,
+   "problems": 1,
+   "id": "2012-11-10-a-b-c-d-tournament",
+   "oldResultsId": "old-2012-11-10-a-b-c-d-tournament"
+  },
+  {
+   "season": 2013,
+   "date": "2013-04-13",
+   "title": "Spring A-B-C-D Draft",
+   "players": 116,
+   "web": 103,
+   "proShop": 13,
+   "problems": 0,
+   "id": "2013-04-13-spring-a-b-c-d-draft",
+   "oldResultsId": "old-2013-04-13-spring-a-b-c-d-draft"
+  },
+  {
+   "season": 2013,
+   "date": "2013-04-14",
+   "title": "Spring A-B-C-D Draft",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2013-04-14-spring-a-b-c-d-draft",
+   "oldResultsId": "old-2013-04-14-spring-a-b-c-d-draft"
+  },
+  {
+   "season": 2018,
+   "date": "2018-02-10",
+   "title": "A-B-C-D One Day (Draft) Tournament",
+   "players": 113,
+   "web": 113,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2018-02-10-a-b-c-d-one-day-draft-tournament",
+   "oldResultsId": "old-2018-02-10-a-b-c-d-one-day-draft-tournament"
+  },
+  {
+   "season": 2019,
+   "date": "2019-02-09",
+   "title": "A-B-C-D One Day (Draft) Tournament",
+   "players": 92,
+   "web": 92,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2019-02-09-a-b-c-d-one-day-draft-tournament",
+   "oldResultsId": "old-2019-02-09-a-b-c-d-one-day-draft-tournament"
+  },
+  {
+   "season": 2020,
+   "date": "2020-02-08",
+   "title": "A-B-C-D One Day (Draft) Tournament",
+   "players": 91,
+   "web": 88,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2020-02-08-a-b-c-d-one-day-draft-tournament",
+   "oldResultsId": "old-2020-02-08-a-b-c-d-one-day-draft-tournament"
+  },
+  {
+   "season": 2020,
+   "date": "2020-07-11",
+   "title": "A-B-C-D Draft 2 x 2 Scramble",
+   "players": 76,
+   "web": 74,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2020-07-11-a-b-c-d-draft-2-x-2-scramble",
+   "oldResultsId": "old-2020-07-11-a-b-c-d-draft-2-x-2-scramble"
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-25",
+   "title": "A-B-C-D One Day (Draft) Tournament",
+   "players": 79,
+   "web": 73,
+   "proShop": 6,
+   "problems": 6,
+   "id": "2021-09-25-a-b-c-d-one-day-draft-tournament",
+   "oldResultsId": "old-2021-09-25-a-b-c-d-one-day-draft-tournament"
+  }
+ ],
+ "Back-to-Front - Individual Stroke Play": [
+  {
+   "season": 2011,
+   "date": "2011-02-12",
+   "title": "Back-to-Front - Individual Stroke Play",
+   "players": 83,
+   "web": 72,
+   "proShop": 11,
+   "problems": 8,
+   "id": "2011-02-12-back-to-front-individual-stroke-play",
+   "oldResultsId": "old-2011-02-12-back-to-front-individual-stroke-play"
+  }
+ ],
+ "Birdie Mania": [
+  {
+   "season": 2025,
+   "date": "2025-05-10",
+   "title": "Birdie Mania",
+   "players": 93,
+   "web": 87,
+   "proShop": 6,
+   "problems": 6,
+   "id": "2025-05-10-birdie-mania",
+   "oldResultsId": "old-2025-05-10-birdie-mania"
+  },
+  {
+   "season": 2026,
+   "date": "2026-05-09",
+   "title": "Birdie Mania",
+   "players": 83,
+   "web": 75,
+   "proShop": 8,
+   "problems": 8,
+   "id": "2026-05-09-birdie-mania",
+   "oldResultsId": "old-2026-05-09-birdie-mania"
+  }
+ ],
+ "Birdie-Mania": [
+  {
+   "season": 2023,
+   "date": "2023-05-13",
+   "title": "Birdie-Mania",
+   "players": 88,
+   "web": 88,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2023-05-13-birdie-mania",
+   "oldResultsId": "old-2023-05-13-birdie-mania"
+  },
+  {
+   "season": 2024,
+   "date": "2024-05-11",
+   "title": "Birdie-Mania",
+   "players": 78,
+   "web": 77,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2024-05-11-birdie-mania",
+   "oldResultsId": "old-2024-05-11-birdie-mania"
+  }
+ ],
+ "Bubba Ball Mulligan Classic": [
+  {
+   "season": 2016,
+   "date": "2016-06-11",
+   "title": "Bubba Ball Mulligan Classic",
+   "players": 96,
+   "web": 87,
+   "proShop": 9,
+   "problems": 3,
+   "id": "2016-06-11-bubba-ball-mulligan-classic",
+   "oldResultsId": "old-2016-06-11-bubba-ball-mulligan-classic"
+  }
+ ],
+ "December event (Christmas Classic / Santa's Revenge)": [
+  {
+   "season": 2009,
+   "date": "2009-12-12",
+   "title": "Christmas Classic",
+   "players": 69,
+   "web": 62,
+   "proShop": 7,
+   "problems": 1,
+   "id": "2009-12-12-christmas-classic",
+   "oldResultsId": "old-2009-12-12-christmas-classic-2"
+  },
+  {
+   "season": 2010,
+   "date": "2010-12-11",
+   "title": "Christmas Classic",
+   "players": 81,
+   "web": 76,
+   "proShop": 5,
+   "problems": 0,
+   "id": "2010-12-11-christmas-classic",
+   "oldResultsId": "old-2010-12-11-christmas-classic"
+  },
+  {
+   "season": 2010,
+   "date": "2010-12-12",
+   "title": "Christmas Classic",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2010-12-12-christmas-classic",
+   "oldResultsId": null
+  },
+  {
+   "season": 2011,
+   "date": "2011-12-10",
+   "title": "Christmas Classic-Player of the Year Shootout",
+   "players": 76,
+   "web": 74,
+   "proShop": 2,
+   "problems": 0,
+   "id": "2011-12-10-christmas-classic-player-of-the-year-shootout",
+   "oldResultsId": "old-2011-12-10-christmas-classic-player-of-the-year-shootout"
+  },
+  {
+   "season": 2012,
+   "date": "2012-12-08",
+   "title": "MGA Christmas Classic",
+   "players": 81,
+   "web": 79,
+   "proShop": 2,
+   "problems": 1,
+   "id": "2012-12-08-mga-christmas-classic",
+   "oldResultsId": "old-2012-12-08-mga-christmas-classic"
+  },
+  {
+   "season": 2013,
+   "date": "2013-12-14",
+   "title": "Christmas Classic",
+   "players": 80,
+   "web": 77,
+   "proShop": 3,
+   "problems": 0,
+   "id": "2013-12-14-christmas-classic",
+   "oldResultsId": "old-2013-12-14-christmas-classic"
+  },
+  {
+   "season": 2014,
+   "date": "2014-12-13",
+   "title": "Christmas Classic - Lunch",
+   "players": 92,
+   "web": 91,
+   "proShop": 1,
+   "problems": 3,
+   "id": "2014-12-13-christmas-classic-lunch",
+   "oldResultsId": "old-2014-12-13-christmas-classic-lunch"
+  },
+  {
+   "season": 2015,
+   "date": "2015-12-12",
+   "title": "Individual Stroke Play (Christmas Classic) (Lunch following Play)",
+   "players": 101,
+   "web": 89,
+   "proShop": 12,
+   "problems": 4,
+   "id": "2015-12-12-individual-stroke-play-christmas-classic-lunch-following-play",
+   "oldResultsId": "old-2015-12-12-individual-stroke-play-christmas-classic-lunch-following-pla"
+  },
+  {
+   "season": 2016,
+   "date": "2016-12-10",
+   "title": "Christmas Classic",
+   "players": 90,
+   "web": 84,
+   "proShop": 6,
+   "problems": 5,
+   "id": "2016-12-10-christmas-classic",
+   "oldResultsId": "old-2016-12-10-christmas-classic"
+  },
+  {
+   "season": 2017,
+   "date": "2017-12-09",
+   "title": "Christmas Classic",
+   "players": 98,
+   "web": 98,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2017-12-09-christmas-classic",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-12-08",
+   "title": "Christmas Screw Yourself Classic",
+   "players": 89,
+   "web": 89,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2018-12-08-christmas-screw-yourself-classic",
+   "oldResultsId": "old-2018-12-08-christmas-screw-yourself-classic"
+  },
+  {
+   "season": 2019,
+   "date": "2019-12-14",
+   "title": "Christmas Screw Yourself Classic",
+   "players": 87,
+   "web": 85,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2019-12-14-christmas-screw-yourself-classic",
+   "oldResultsId": "old-2019-12-14-christmas-screw-yourself-classic"
+  },
+  {
+   "season": 2020,
+   "date": "2020-12-12",
+   "title": "Christmas 3-Man Scramble",
+   "players": 109,
+   "web": 0,
+   "proShop": 109,
+   "problems": 4,
+   "id": "2020-12-12-christmas-3-man-scramble",
+   "oldResultsId": "old-2020-12-12-christmas-3-man-scramble"
+  },
+  {
+   "season": 2021,
+   "date": "2021-12-11",
+   "title": "Christmas 3-Man Scramble",
+   "players": 117,
+   "web": 0,
+   "proShop": 117,
+   "problems": 2,
+   "id": "2021-12-11-christmas-3-man-scramble",
+   "oldResultsId": "old-2021-12-11-christmas-3-man-scramble"
+  },
+  {
+   "season": 2022,
+   "date": "2022-12-10",
+   "title": "Christmas 3-Man Scramble",
+   "players": 113,
+   "web": 0,
+   "proShop": 113,
+   "problems": 0,
+   "id": "2022-12-10-christmas-3-man-scramble",
+   "oldResultsId": "old-2022-12-10-christmas-3-man-scramble"
+  },
+  {
+   "season": 2023,
+   "date": "2023-12-09",
+   "title": "Christmas 3-Man Scramble",
+   "players": 119,
+   "web": 0,
+   "proShop": 119,
+   "problems": 0,
+   "id": "2023-12-09-christmas-3-man-scramble",
+   "oldResultsId": "old-2023-12-09-christmas-3-man-scramble"
+  },
+  {
+   "season": 2024,
+   "date": "2024-12-14",
+   "title": "Christmas 3-Man Scramble",
+   "players": 110,
+   "web": 0,
+   "proShop": 110,
+   "problems": 0,
+   "id": "2024-12-14-christmas-3-man-scramble",
+   "oldResultsId": "old-2024-12-14-christmas-3-man-scramble"
+  },
+  {
+   "season": 2025,
+   "date": "2025-12-13",
+   "title": "Christmas Classic",
+   "players": 114,
+   "web": 0,
+   "proShop": 114,
+   "problems": 0,
+   "id": "2025-12-13-christmas-classic",
+   "oldResultsId": "old-2025-12-13-christmas-classic"
+  }
+ ],
+ "Father's Day Classic": [
+  {
+   "season": 2022,
+   "date": "2022-06-11",
+   "title": "Father's Day Classic",
+   "players": 93,
+   "web": 89,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2022-06-11-father-s-day-classic",
+   "oldResultsId": "old-2022-06-11-father-s-day-classic"
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-10",
+   "title": "Father's Day Classic",
+   "players": 104,
+   "web": 102,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2023-06-10-father-s-day-classic",
+   "oldResultsId": "old-2023-06-10-father-s-day-classic"
+  }
+ ],
+ "HNGC MGA Stroke Play Championship": [
+  {
+   "season": 2009,
+   "date": "2009-09-12",
+   "title": "HNGC MGA Stroke Play Championship",
+   "players": 71,
+   "web": 67,
+   "proShop": 4,
+   "problems": 2,
+   "id": "2009-09-12-hngc-mga-stroke-play-championship",
+   "oldResultsId": "old-2009-09-12-hngc-mga-stroke-play-championship"
+  }
+ ],
+ "Handicap Roster": [
+  {
+   "season": 2021,
+   "date": "2021-12-31",
+   "title": "Handicap Roster",
+   "players": 189,
+   "web": 0,
+   "proShop": 189,
+   "problems": 0,
+   "id": "2021-12-31-handicap-roster",
+   "oldResultsId": null
+  }
+ ],
+ "Harvest Moon": [
+  {
+   "season": 2013,
+   "date": "2013-11-09",
+   "title": "Harvest Moon A-B-C-D Draft",
+   "players": 93,
+   "web": 83,
+   "proShop": 10,
+   "problems": 1,
+   "id": "2013-11-09-harvest-moon-a-b-c-d-draft",
+   "oldResultsId": "old-2013-11-09-harvest-moon-a-b-c-d-draft"
+  },
+  {
+   "season": 2014,
+   "date": "2014-11-07",
+   "title": "Harvest Moon A-B-C-D Draft Party",
+   "players": 50,
+   "web": 50,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2014-11-07-harvest-moon-a-b-c-d-draft-party",
+   "oldResultsId": "old-2014-11-07-harvest-moon-a-b-c-d-draft-party"
+  },
+  {
+   "season": 2014,
+   "date": "2014-11-08",
+   "title": "Harvest Moon A-B-C-D Draft",
+   "players": 96,
+   "web": 80,
+   "proShop": 16,
+   "problems": 2,
+   "id": "2014-11-08-harvest-moon-a-b-c-d-draft",
+   "oldResultsId": "old-2014-11-08-harvest-moon-a-b-c-d-draft"
+  },
+  {
+   "season": 2015,
+   "date": "2015-11-13",
+   "title": "Harvest Moon A-B-C-D Draft Party",
+   "players": 95,
+   "web": 76,
+   "proShop": 19,
+   "problems": 0,
+   "id": "2015-11-13-harvest-moon-a-b-c-d-draft-party",
+   "oldResultsId": "old-2015-11-13-harvest-moon-a-b-c-d-draft-party"
+  },
+  {
+   "season": 2015,
+   "date": "2015-11-14",
+   "title": "Harvest Moon A-B-C-D Tournament",
+   "players": 103,
+   "web": 70,
+   "proShop": 33,
+   "problems": 2,
+   "id": "2015-11-14-harvest-moon-a-b-c-d-tournament",
+   "oldResultsId": "old-2015-11-14-harvest-moon-a-b-c-d-tournament"
+  },
+  {
+   "season": 2016,
+   "date": "2016-11-12",
+   "title": "Harvest Moon A-B-C-D Draft",
+   "players": 96,
+   "web": 86,
+   "proShop": 10,
+   "problems": 0,
+   "id": "2016-11-12-harvest-moon-a-b-c-d-draft",
+   "oldResultsId": "old-2016-11-12-harvest-moon-a-b-c-d-draft"
+  },
+  {
+   "season": 2017,
+   "date": "2017-11-03",
+   "title": "Harvest Moon A-B-C-D Draft Party",
+   "players": 83,
+   "web": 83,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2017-11-03-harvest-moon-a-b-c-d-draft-party",
+   "oldResultsId": null
+  },
+  {
+   "season": 2017,
+   "date": "2017-11-04",
+   "title": "Harvest Moon A-B-C-D Tournament",
+   "players": 93,
+   "web": 92,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2017-11-04-harvest-moon-a-b-c-d-tournament",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-11-10",
+   "title": "Harvest Moon A-B-C-D Draft",
+   "players": 81,
+   "web": 79,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2018-11-10-harvest-moon-a-b-c-d-draft",
+   "oldResultsId": "old-2018-11-10-harvest-moon-a-b-c-d-draft"
+  }
+ ],
+ "Heaven & Hell": [
+  {
+   "season": 2021,
+   "date": "2021-05-08",
+   "title": "Heaven & Hell",
+   "players": 113,
+   "web": 109,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2021-05-08-heaven-hell",
+   "oldResultsId": "old-2021-05-08-heaven-hell"
+  },
+  {
+   "season": 2022,
+   "date": "2022-05-14",
+   "title": "Heaven & Hell",
+   "players": 96,
+   "web": 96,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2022-05-14-heaven-hell",
+   "oldResultsId": "old-2022-05-14-heaven-hell"
+  }
+ ],
+ "Heaven and Hell": [
+  {
+   "season": 2019,
+   "date": "2019-05-11",
+   "title": "Heaven and Hell",
+   "players": 80,
+   "web": 80,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2019-05-11-heaven-and-hell",
+   "oldResultsId": "old-2019-05-11-heaven-and-hell"
+  },
+  {
+   "season": 2020,
+   "date": "2020-01-01",
+   "title": "Heaven and Hell - Tournament Canceled",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2020-01-01-heaven-and-hell-tournament-canceled",
+   "oldResultsId": null
+  }
+ ],
+ "Hotter than Hell 6/6/6": [
+  {
+   "season": 2024,
+   "date": "2024-08-10",
+   "title": "Hotter than Hell Classic",
+   "players": 98,
+   "web": 98,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2024-08-10-hotter-than-hell-classic",
+   "oldResultsId": "old-2024-08-10-hotter-than-hell-classic"
+  },
+  {
+   "season": 2025,
+   "date": "2025-08-09",
+   "title": "Hotter than Hell 6/6/6",
+   "players": 106,
+   "web": 106,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2025-08-09-hotter-than-hell-6-6-6",
+   "oldResultsId": "old-2025-08-09-hotter-than-hell-6-6-6"
+  },
+  {
+   "season": 2026,
+   "date": "2026-06-27",
+   "title": "Hotter than Hell 6-6-6",
+   "players": 107,
+   "web": 101,
+   "proShop": 6,
+   "problems": 6,
+   "id": "2026-06-27-hotter-than-hell-6-6-6",
+   "oldResultsId": "old-2026-06-27-hotter-than-hell-6-6-6"
+  }
+ ],
+ "Individual Quota Points": [
+  {
+   "season": 2011,
+   "date": "2011-08-13",
+   "title": "Individual Quota Points",
+   "players": 77,
+   "web": 74,
+   "proShop": 3,
+   "problems": 0,
+   "id": "2011-08-13-individual-quota-points",
+   "oldResultsId": "old-2011-08-13-individual-quota-points"
+  }
+ ],
+ "Individual Stableford-Quota Points": [
+  {
+   "season": 2010,
+   "date": "2010-05-22",
+   "title": "Individual Stableford-Quota Points",
+   "players": 77,
+   "web": 72,
+   "proShop": 5,
+   "problems": 0,
+   "id": "2010-05-22-individual-stableford-quota-points",
+   "oldResultsId": "old-2010-05-22-individual-stableford-quota-points"
+  }
+ ],
+ "Individual Stroke Play (President's Revenge)": [
+  {
+   "season": 2015,
+   "date": "2015-03-14",
+   "title": "Individual Stroke Play (President's Revenge)",
+   "players": 106,
+   "web": 91,
+   "proShop": 15,
+   "problems": 7,
+   "id": "2015-03-14-individual-stroke-play-president-s-revenge",
+   "oldResultsId": null
+  }
+ ],
+ "Individual Stroke Play (Screw Yourself) (One Man Modified Scramble)": [
+  {
+   "season": 2015,
+   "date": "2015-05-09",
+   "title": "Individual Stroke Play (Screw Yourself) (One Man Modified Scramble)",
+   "players": 102,
+   "web": 95,
+   "proShop": 7,
+   "problems": 0,
+   "id": "2015-05-09-individual-stroke-play-screw-yourself-one-man-modified-scramble",
+   "oldResultsId": null
+  }
+ ],
+ "Individual Stroke Play - 2 day event": [
+  {
+   "season": 2015,
+   "date": "2015-09-12",
+   "title": "Individual Stroke Play - 2 day event",
+   "players": 85,
+   "web": 76,
+   "proShop": 9,
+   "problems": 0,
+   "id": "2015-09-12-individual-stroke-play-2-day-event",
+   "oldResultsId": null
+  }
+ ],
+ "Kickoff Classic": [
+  {
+   "season": 2009,
+   "date": "2009-01-10",
+   "title": "Individual Gross and Net (MGA Kickoff and Annual Meeting)",
+   "players": 94,
+   "web": 0,
+   "proShop": 94,
+   "problems": 94,
+   "id": "2009-01-10-individual-gross-and-net-mga-kickoff-and-annual-meeting",
+   "oldResultsId": "old-2009-01-10-individual-gross-and-net-mga-kickoff-and-annual-meeting"
+  },
+  {
+   "season": 2010,
+   "date": "2010-01-16",
+   "title": "Individual Gross and Net (MGA Kickoff and Annual Meeting)",
+   "players": 67,
+   "web": 58,
+   "proShop": 9,
+   "problems": 12,
+   "id": "2010-01-16-individual-gross-and-net-mga-kickoff-and-annual-meeting",
+   "oldResultsId": "old-2010-01-16-individual-gross-and-net-mga-kickoff-and-annual-meeting"
+  },
+  {
+   "season": 2011,
+   "date": "2011-01-08",
+   "title": "MGA Kickoff Classic and Annual Meeting",
+   "players": 85,
+   "web": 77,
+   "proShop": 8,
+   "problems": 5,
+   "id": "2011-01-08-mga-kickoff-classic-and-annual-meeting",
+   "oldResultsId": "old-2011-01-08-mga-kickoff-classic-and-annual-meeting"
+  },
+  {
+   "season": 2012,
+   "date": "2012-01-14",
+   "title": "MGA Kickoff Classic and Annual Meeting",
+   "players": 109,
+   "web": 88,
+   "proShop": 21,
+   "problems": 19,
+   "id": "2012-01-14-mga-kickoff-classic-and-annual-meeting",
+   "oldResultsId": "old-2012-01-14-mga-kickoff-classic-and-annual-meeting"
+  },
+  {
+   "season": 2013,
+   "date": "2013-01-12",
+   "title": "2013 Kickoff Classic - 4-Man Scramble",
+   "players": 115,
+   "web": 77,
+   "proShop": 38,
+   "problems": 14,
+   "id": "2013-01-12-2013-kickoff-classic-4-man-scramble",
+   "oldResultsId": "old-2013-01-12-2013-kickoff-classic-4-man-scramble"
+  },
+  {
+   "season": 2014,
+   "date": "2014-01-11",
+   "title": "2014 Kickoff Classic",
+   "players": 103,
+   "web": 90,
+   "proShop": 13,
+   "problems": 9,
+   "id": "2014-01-11-2014-kickoff-classic",
+   "oldResultsId": "old-2014-01-11-2014-kickoff-classic"
+  },
+  {
+   "season": 2015,
+   "date": "2015-01-24",
+   "title": "2-Man Scramble (2015 Kickoff Classic)(Pick Your Own Partner)",
+   "players": 124,
+   "web": 110,
+   "proShop": 14,
+   "problems": 14,
+   "id": "2015-01-24-2-man-scramble-2015-kickoff-classic-pick-your-own-partner",
+   "oldResultsId": null
+  },
+  {
+   "season": 2016,
+   "date": "2016-01-09",
+   "title": "Kickoff Classic - Individual Stroke Play",
+   "players": 112,
+   "web": 91,
+   "proShop": 21,
+   "problems": 2,
+   "id": "2016-01-09-kickoff-classic-individual-stroke-play",
+   "oldResultsId": "old-2016-01-09-kickoff-classic-individual-stroke-play"
+  }
+ ],
+ "MGA Horse Race": [
+  {
+   "season": 2020,
+   "date": "2020-12-13",
+   "title": "MGA Horse Race",
+   "players": 106,
+   "web": 0,
+   "proShop": 106,
+   "problems": 1,
+   "id": "2020-12-13-mga-horse-race",
+   "oldResultsId": "old-2020-12-13-mga-horse-race"
+  },
+  {
+   "season": 2021,
+   "date": "2021-12-12",
+   "title": "MGA Horse Race",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2021-12-12-mga-horse-race",
+   "oldResultsId": "old-2021-12-12-mga-horse-race"
+  },
+  {
+   "season": 2022,
+   "date": "2022-12-11",
+   "title": "MGA Horse Race",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2022-12-11-mga-horse-race",
+   "oldResultsId": "old-2022-12-11-mga-horse-race"
+  },
+  {
+   "season": 2026,
+   "date": "2026-11-22",
+   "title": "MGA Horse Race",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2026-11-22-mga-horse-race",
+   "oldResultsId": null
+  }
+ ],
+ "MGA Masters": [
+  {
+   "season": 2014,
+   "date": "2014-04-12",
+   "title": "MGA Masters - 36 Holes",
+   "players": 103,
+   "web": 96,
+   "proShop": 7,
+   "problems": 1,
+   "id": "2014-04-12-mga-masters-36-holes",
+   "oldResultsId": "old-2014-04-12-mga-masters-36-holes"
+  },
+  {
+   "season": 2015,
+   "date": "2015-04-11",
+   "title": "Individual Stroke Play (MGA Masters) (36 Holes)",
+   "players": 96,
+   "web": 90,
+   "proShop": 6,
+   "problems": 1,
+   "id": "2015-04-11-individual-stroke-play-mga-masters-36-holes",
+   "oldResultsId": null
+  },
+  {
+   "season": 2016,
+   "date": "2016-04-09",
+   "title": "MGA Masters (36 Holes)",
+   "players": 103,
+   "web": 95,
+   "proShop": 8,
+   "problems": 1,
+   "id": "2016-04-09-mga-masters-36-holes",
+   "oldResultsId": "old-2016-04-09-mga-masters-36-holes"
+  },
+  {
+   "season": 2017,
+   "date": "2017-04-08",
+   "title": "MGA Masters (Two-Day)",
+   "players": 111,
+   "web": 111,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2017-04-08-mga-masters-two-day",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-04-14",
+   "title": "MGA Masters",
+   "players": 107,
+   "web": 106,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2018-04-14-mga-masters",
+   "oldResultsId": "old-2018-04-14-mga-masters"
+  },
+  {
+   "season": 2019,
+   "date": "2019-04-13",
+   "title": "MGA Masters",
+   "players": 97,
+   "web": 97,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2019-04-13-mga-masters",
+   "oldResultsId": "old-2019-04-13-mga-masters"
+  },
+  {
+   "season": 2020,
+   "date": "2020-01-01",
+   "title": "MGA Masters",
+   "players": 22,
+   "web": 22,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2020-01-01-mga-masters",
+   "oldResultsId": null
+  },
+  {
+   "season": 2020,
+   "date": "2020-11-14",
+   "title": "MGA Masters",
+   "players": 88,
+   "web": 86,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2020-11-14-mga-masters",
+   "oldResultsId": "old-2020-11-14-mga-masters"
+  },
+  {
+   "season": 2021,
+   "date": "2021-04-10",
+   "title": "MGA Masters",
+   "players": 102,
+   "web": 99,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2021-04-10-mga-masters",
+   "oldResultsId": "old-2021-04-10-mga-masters"
+  },
+  {
+   "season": 2022,
+   "date": "2022-04-09",
+   "title": "MGA Masters",
+   "players": 123,
+   "web": 114,
+   "proShop": 9,
+   "problems": 9,
+   "id": "2022-04-09-mga-masters",
+   "oldResultsId": "old-2022-04-09-mga-masters"
+  },
+  {
+   "season": 2023,
+   "date": "2023-03-11",
+   "title": "MGA Masters",
+   "players": 114,
+   "web": 113,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2023-03-11-mga-masters",
+   "oldResultsId": "old-2023-03-11-mga-masters"
+  },
+  {
+   "season": 2024,
+   "date": "2024-04-13",
+   "title": "MGA Masters",
+   "players": 77,
+   "web": 75,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2024-04-13-mga-masters",
+   "oldResultsId": "old-2024-04-13-mga-masters"
+  },
+  {
+   "season": 2025,
+   "date": "2025-04-12",
+   "title": "MGA Masters",
+   "players": 96,
+   "web": 94,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2025-04-12-mga-masters",
+   "oldResultsId": "old-2025-04-12-mga-masters"
+  },
+  {
+   "season": 2026,
+   "date": "2026-04-11",
+   "title": "MGA Masters",
+   "players": 99,
+   "web": 96,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2026-04-11-mga-masters",
+   "oldResultsId": "old-2026-04-11-mga-masters"
+  }
+ ],
+ "MGA Match Play Championship": [
+  {
+   "season": 2009,
+   "date": "2009-05-02",
+   "title": "HNGC MGA Match Play Club Championship",
+   "players": 72,
+   "web": 66,
+   "proShop": 6,
+   "problems": 3,
+   "id": "2009-05-02-hngc-mga-match-play-club-championship",
+   "oldResultsId": "old-2009-05-02-hngc-mga-match-play-club-championship"
+  },
+  {
+   "season": 2010,
+   "date": "2010-04-10",
+   "title": "HNGC MGA Match Play Club Championship",
+   "players": 65,
+   "web": 61,
+   "proShop": 4,
+   "problems": 3,
+   "id": "2010-04-10-hngc-mga-match-play-club-championship",
+   "oldResultsId": "old-2010-04-10-hngc-mga-match-play-club-championship"
+  },
+  {
+   "season": 2010,
+   "date": "2010-09-20",
+   "title": "Pick Your Partner 2-Man Match Play Tournament",
+   "players": 57,
+   "web": 57,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2010-09-20-pick-your-partner-2-man-match-play-tournament",
+   "oldResultsId": "old-2010-09-20-pick-your-partner-2-man-match-play-tournament"
+  },
+  {
+   "season": 2011,
+   "date": "2011-04-09",
+   "title": "HNGC MGA Match Play Club Championship",
+   "players": 75,
+   "web": 67,
+   "proShop": 8,
+   "problems": 5,
+   "id": "2011-04-09-hngc-mga-match-play-club-championship",
+   "oldResultsId": "old-2011-04-09-hngc-mga-match-play-club-championship"
+  },
+  {
+   "season": 2012,
+   "date": "2012-03-03",
+   "title": "MGA Match Play Championship",
+   "players": 83,
+   "web": 78,
+   "proShop": 5,
+   "problems": 0,
+   "id": "2012-03-03-mga-match-play-championship",
+   "oldResultsId": "old-2012-03-03-mga-match-play-championship"
+  },
+  {
+   "season": 2013,
+   "date": "2013-03-02",
+   "title": "MGA Match Play Championship",
+   "players": 87,
+   "web": 78,
+   "proShop": 9,
+   "problems": 2,
+   "id": "2013-03-02-mga-match-play-championship",
+   "oldResultsId": "old-2013-03-02-mga-match-play-championship"
+  },
+  {
+   "season": 2013,
+   "date": "2013-03-03",
+   "title": "MGA Match Play Championship",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2013-03-03-mga-match-play-championship",
+   "oldResultsId": "old-2013-03-03-mga-match-play-championship"
+  },
+  {
+   "season": 2013,
+   "date": "2013-03-09",
+   "title": "MGA Match Play Championship",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2013-03-09-mga-match-play-championship",
+   "oldResultsId": "old-2013-03-09-mga-match-play-championship"
+  },
+  {
+   "season": 2013,
+   "date": "2013-03-10",
+   "title": "MGA Match Play Championship",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2013-03-10-mga-match-play-championship",
+   "oldResultsId": "old-2013-03-10-mga-match-play-championship"
+  },
+  {
+   "season": 2014,
+   "date": "2014-03-01",
+   "title": "MGA Match Play Championship",
+   "players": 95,
+   "web": 92,
+   "proShop": 3,
+   "problems": 0,
+   "id": "2014-03-01-mga-match-play-championship",
+   "oldResultsId": "old-2014-03-01-mga-match-play-championship"
+  },
+  {
+   "season": 2014,
+   "date": "2014-03-02",
+   "title": "MGA Match Play Championship",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2014-03-02-mga-match-play-championship",
+   "oldResultsId": "old-2014-03-02-mga-match-play-championship"
+  },
+  {
+   "season": 2015,
+   "date": "2015-06-06",
+   "title": "MGA Match Play Championship",
+   "players": 87,
+   "web": 78,
+   "proShop": 9,
+   "problems": 2,
+   "id": "2015-06-06-mga-match-play-championship",
+   "oldResultsId": null
+  },
+  {
+   "season": 2016,
+   "date": "2016-05-07",
+   "title": "MGA Match Play Championship",
+   "players": 78,
+   "web": 70,
+   "proShop": 8,
+   "problems": 1,
+   "id": "2016-05-07-mga-match-play-championship",
+   "oldResultsId": "old-2016-05-07-mga-match-play-championship"
+  },
+  {
+   "season": 2017,
+   "date": "2017-06-03",
+   "title": "MGA Match Play Championship",
+   "players": 78,
+   "web": 78,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2017-06-03-mga-match-play-championship",
+   "oldResultsId": null
+  },
+  {
+   "season": 2017,
+   "date": "2017-06-10",
+   "title": "MGA Match Play Championship (Championship and Consolation Brackets)",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2017-06-10-mga-match-play-championship-championship-and-consolation-brackets",
+   "oldResultsId": null
+  },
+  {
+   "season": 2017,
+   "date": "2017-06-11",
+   "title": "MGA Match Play Championship (Championship and Consolation Brackets Finals)",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2017-06-11-mga-match-play-championship-championship-and-consolation-brackets-finals",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-06-02",
+   "title": "MGA Match Play Championship",
+   "players": 84,
+   "web": 84,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2018-06-02-mga-match-play-championship",
+   "oldResultsId": "old-2018-06-02-mga-match-play-championship"
+  },
+  {
+   "season": 2019,
+   "date": "2019-11-02",
+   "title": "MGA Match Play Championship",
+   "players": 61,
+   "web": 57,
+   "proShop": 4,
+   "problems": 3,
+   "id": "2019-11-02-mga-match-play-championship",
+   "oldResultsId": "old-2019-11-02-mga-match-play-championship"
+  },
+  {
+   "season": 2020,
+   "date": "2020-11-08",
+   "title": "MGA Match Play Championship (August-November)",
+   "players": 88,
+   "web": 88,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2020-11-08-mga-match-play-championship-august-november",
+   "oldResultsId": "old-2020-11-08-mga-match-play-championship-august-november"
+  },
+  {
+   "season": 2021,
+   "date": "2021-11-07",
+   "title": "MGA Match Play Championship (August-November)",
+   "players": 95,
+   "web": 0,
+   "proShop": 95,
+   "problems": 95,
+   "id": "2021-11-07-mga-match-play-championship-august-november",
+   "oldResultsId": "old-2021-11-07-mga-match-play-championship-august-november"
+  },
+  {
+   "season": 2022,
+   "date": "2022-06-25",
+   "title": "Match Play Qualifier",
+   "players": 84,
+   "web": 82,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2022-06-25-match-play-qualifier",
+   "oldResultsId": "old-2022-06-25-match-play-qualifier"
+  },
+  {
+   "season": 2023,
+   "date": "2023-06-24",
+   "title": "Match Play Qualifier",
+   "players": 79,
+   "web": 78,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2023-06-24-match-play-qualifier",
+   "oldResultsId": "old-2023-06-24-match-play-qualifier"
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-23",
+   "title": "MGA Match Play Championship Semi-Finals",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2023-09-23-mga-match-play-championship-semi-finals",
+   "oldResultsId": "old-2023-09-23-mga-match-play-championship-semi-finals"
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-24",
+   "title": "MGA Match Play Championship Finals",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2023-09-24-mga-match-play-championship-finals",
+   "oldResultsId": "old-2023-09-24-mga-match-play-championship-finals"
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-22",
+   "title": "Match Play Qualifier",
+   "players": 74,
+   "web": 72,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2024-06-22-match-play-qualifier",
+   "oldResultsId": "old-2024-06-22-match-play-qualifier"
+  },
+  {
+   "season": 2025,
+   "date": "2025-02-08",
+   "title": "Match Play Championship - Qualifier",
+   "players": 67,
+   "web": 64,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2025-02-08-match-play-championship-qualifier",
+   "oldResultsId": "old-2025-02-08-match-play-championship-qualifier"
+  },
+  {
+   "season": 2025,
+   "date": "2025-02-22",
+   "title": "Match Play Championship Weekend 1",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2025-02-22-match-play-championship-weekend-1",
+   "oldResultsId": "old-2025-02-22-match-play-championship-weekend-1"
+  },
+  {
+   "season": 2025,
+   "date": "2025-03-01",
+   "title": "Match Play Championship Weekend 2",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2025-03-01-match-play-championship-weekend-2",
+   "oldResultsId": "old-2025-03-01-match-play-championship-weekend-2"
+  }
+ ],
+ "MGA Member-Member Championship": [
+  {
+   "season": 2012,
+   "date": "2012-08-11",
+   "title": "MGA Member-Member Championship",
+   "players": 86,
+   "web": 82,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2012-08-11-mga-member-member-championship",
+   "oldResultsId": "old-2012-08-11-mga-member-member-championship"
+  },
+  {
+   "season": 2013,
+   "date": "2013-08-10",
+   "title": "MGA Member-Member Championship",
+   "players": 112,
+   "web": 110,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2013-08-10-mga-member-member-championship",
+   "oldResultsId": "old-2013-08-10-mga-member-member-championship"
+  },
+  {
+   "season": 2014,
+   "date": "2014-08-09",
+   "title": "MGA Member-Member Championship",
+   "players": 100,
+   "web": 100,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2014-08-09-mga-member-member-championship",
+   "oldResultsId": "old-2014-08-09-mga-member-member-championship"
+  },
+  {
+   "season": 2015,
+   "date": "2015-08-08",
+   "title": "MGA Member-Member Championship",
+   "players": 140,
+   "web": 140,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2015-08-08-mga-member-member-championship",
+   "oldResultsId": null
+  },
+  {
+   "season": 2016,
+   "date": "2016-08-13",
+   "title": "MGA Member-Member Championship",
+   "players": 123,
+   "web": 123,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2016-08-13-mga-member-member-championship",
+   "oldResultsId": "old-2016-08-13-mga-member-member-championship"
+  },
+  {
+   "season": 2017,
+   "date": "2017-08-12",
+   "title": "MGA Member-Member Championship",
+   "players": 124,
+   "web": 124,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2017-08-12-mga-member-member-championship",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-08-11",
+   "title": "MGA Member-Member Championship",
+   "players": 101,
+   "web": 101,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2018-08-11-mga-member-member-championship",
+   "oldResultsId": "old-2018-08-11-mga-member-member-championship"
+  },
+  {
+   "season": 2019,
+   "date": "2019-08-03",
+   "title": "MGA Member-Member Championship",
+   "players": 104,
+   "web": 104,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2019-08-03-mga-member-member-championship",
+   "oldResultsId": "old-2019-08-03-mga-member-member-championship"
+  },
+  {
+   "season": 2020,
+   "date": "2020-08-08",
+   "title": "MGA Member-Member Championship",
+   "players": 100,
+   "web": 99,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2020-08-08-mga-member-member-championship",
+   "oldResultsId": "old-2020-08-08-mga-member-member-championship"
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-14",
+   "title": "MGA Member-Member Championship",
+   "players": 118,
+   "web": 115,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2021-08-14-mga-member-member-championship",
+   "oldResultsId": "old-2021-08-14-mga-member-member-championship"
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-13",
+   "title": "MGA Member-Member Championship",
+   "players": 108,
+   "web": 108,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2022-08-13-mga-member-member-championship",
+   "oldResultsId": "old-2022-08-13-mga-member-member-championship"
+  },
+  {
+   "season": 2023,
+   "date": "2023-08-12",
+   "title": "MGA Member-Member Championship",
+   "players": 120,
+   "web": 120,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2023-08-12-mga-member-member-championship",
+   "oldResultsId": "old-2023-08-12-mga-member-member-championship"
+  },
+  {
+   "season": 2024,
+   "date": "2024-06-08",
+   "title": "MGA Member-Member Championship",
+   "players": 104,
+   "web": 100,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2024-06-08-mga-member-member-championship",
+   "oldResultsId": "old-2024-06-08-mga-member-member-championship"
+  },
+  {
+   "season": 2025,
+   "date": "2025-06-14",
+   "title": "MGA Member-Member Championship",
+   "players": 124,
+   "web": 123,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2025-06-14-mga-member-member-championship",
+   "oldResultsId": "old-2025-06-14-mga-member-member-championship"
+  },
+  {
+   "season": 2026,
+   "date": "2026-06-13",
+   "title": "MGA Member-Member Championship",
+   "players": 122,
+   "web": 117,
+   "proShop": 5,
+   "problems": 5,
+   "id": "2026-06-13-mga-member-member-championship",
+   "oldResultsId": "old-2026-06-13-mga-member-member-championship"
+  }
+ ],
+ "MGA Presidents Cup": [
+  {
+   "season": 2010,
+   "date": "2010-06-12",
+   "title": "MGA Presidents Cup",
+   "players": 72,
+   "web": 72,
+   "proShop": 0,
+   "problems": 1,
+   "id": "2010-06-12-mga-presidents-cup",
+   "oldResultsId": "old-2010-06-12-mga-presidents-cup"
+  }
+ ],
+ "MGA Ryder Cup": [
+  {
+   "season": 2009,
+   "date": "2009-06-13",
+   "title": "MGA Ryder Cup",
+   "players": 74,
+   "web": 68,
+   "proShop": 6,
+   "problems": 5,
+   "id": "2009-06-13-mga-ryder-cup",
+   "oldResultsId": "old-2009-06-13-mga-ryder-cup"
+  },
+  {
+   "season": 2013,
+   "date": "2013-06-08",
+   "title": "Sterling MGA Cup (Ryder Cup Format)",
+   "players": 104,
+   "web": 92,
+   "proShop": 12,
+   "problems": 4,
+   "id": "2013-06-08-sterling-mga-cup-ryder-cup-format",
+   "oldResultsId": "old-2013-06-08-sterling-mga-cup-ryder-cup-format"
+  },
+  {
+   "season": 2026,
+   "date": "2026-08-08",
+   "title": "Sterling MGA Ryder Cup",
+   "players": 116,
+   "web": 116,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2026-08-08-sterling-mga-ryder-cup",
+   "oldResultsId": "old-2026-08-08-sterling-mga-ryder-cup"
+  }
+ ],
+ "MGA Shootout": [
+  {
+   "season": 2017,
+   "date": "2017-12-10",
+   "title": "MGA Shootout",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2017-12-10-mga-shootout",
+   "oldResultsId": null
+  }
+ ],
+ "MGA Shootout (Top 24 From Points List)": [
+  {
+   "season": 2016,
+   "date": "2016-12-11",
+   "title": "MGA Shootout (Top 24 From Points List)",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2016-12-11-mga-shootout-top-24-from-points-list",
+   "oldResultsId": "old-2016-12-11-mga-shootout-top-24-from-points-list"
+  }
+ ],
+ "MGA Sterling Cup Matches": [
+  {
+   "season": 2014,
+   "date": "2014-06-14",
+   "title": "MGA Sterling Cup Matches",
+   "players": 88,
+   "web": 82,
+   "proShop": 6,
+   "problems": 0,
+   "id": "2014-06-14-mga-sterling-cup-matches",
+   "oldResultsId": "old-2014-06-14-mga-sterling-cup-matches"
+  }
+ ],
+ "Member-Guest": [
+  {
+   "season": 2009,
+   "date": "2009-10-09",
+   "title": "Member-Guest",
+   "players": 87,
+   "web": 82,
+   "proShop": 5,
+   "problems": 0,
+   "id": "2009-10-09-member-guest",
+   "oldResultsId": "old-2009-10-09-member-guest"
+  },
+  {
+   "season": 2012,
+   "date": "2012-10-11",
+   "title": "Sterling CC Member-Guest",
+   "players": 62,
+   "web": 51,
+   "proShop": 11,
+   "problems": 0,
+   "id": "2012-10-11-sterling-cc-member-guest",
+   "oldResultsId": "old-2012-10-11-sterling-cc-member-guest"
+  },
+  {
+   "season": 2013,
+   "date": "2013-10-10",
+   "title": "Sterling CC Member-Guest",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2013-10-10-sterling-cc-member-guest",
+   "oldResultsId": null
+  },
+  {
+   "season": 2013,
+   "date": "2013-10-11",
+   "title": "Sterling CC Member-Guest",
+   "players": 45,
+   "web": 44,
+   "proShop": 1,
+   "problems": 0,
+   "id": "2013-10-11-sterling-cc-member-guest",
+   "oldResultsId": "old-2013-10-11-sterling-cc-member-guest"
+  },
+  {
+   "season": 2014,
+   "date": "2014-07-25",
+   "title": "1/2 Day Member-Guest",
+   "players": 33,
+   "web": 23,
+   "proShop": 10,
+   "problems": 0,
+   "id": "2014-07-25-1-2-day-member-guest",
+   "oldResultsId": null
+  },
+  {
+   "season": 2014,
+   "date": "2014-10-09",
+   "title": "Sterling CC Member-Guest",
+   "players": 51,
+   "web": 24,
+   "proShop": 27,
+   "problems": 0,
+   "id": "2014-10-09-sterling-cc-member-guest",
+   "oldResultsId": "old-2014-10-09-sterling-cc-member-guest"
+  },
+  {
+   "season": 2015,
+   "date": "2015-10-09",
+   "title": "Sterling CC Member-Guest",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2015-10-09-sterling-cc-member-guest",
+   "oldResultsId": null
+  },
+  {
+   "season": 2016,
+   "date": "2016-10-07",
+   "title": "Sterling CC Member-Guest",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2016-10-07-sterling-cc-member-guest",
+   "oldResultsId": "old-2016-10-07-sterling-cc-member-guest"
+  },
+  {
+   "season": 2017,
+   "date": "2017-11-10",
+   "title": "Sterling CC Member-Guest (Sign-up in Pro Shop only)",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2017-11-10-sterling-cc-member-guest-sign-up-in-pro-shop-only",
+   "oldResultsId": null
+  },
+  {
+   "season": 2022,
+   "date": "2022-10-07",
+   "title": "Member-Guest",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2022-10-07-member-guest",
+   "oldResultsId": "old-2022-10-07-member-guest"
+  },
+  {
+   "season": 2023,
+   "date": "2023-10-13",
+   "title": "Member-Guest",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2023-10-13-member-guest",
+   "oldResultsId": "old-2023-10-13-member-guest"
+  },
+  {
+   "season": 2026,
+   "date": "2026-10-08",
+   "title": "Sterling CC Member-Guest",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2026-10-08-sterling-cc-member-guest",
+   "oldResultsId": null
+  }
+ ],
+ "Par 3 - Superintendents Revenge": [
+  {
+   "season": 2012,
+   "date": "2012-05-12",
+   "title": "Par 3 - Superintendents Revenge",
+   "players": 73,
+   "web": 63,
+   "proShop": 10,
+   "problems": 6,
+   "id": "2012-05-12-par-3-superintendents-revenge",
+   "oldResultsId": "old-2012-05-12-par-3-superintendents-revenge"
+  }
+ ],
+ "Pick Your Partner 2-Man Better Ball (Flighted)": [
+  {
+   "season": 2009,
+   "date": "2009-02-14",
+   "title": "Pick Your Partner 2-Man Better Ball (Flighted)",
+   "players": 106,
+   "web": 102,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2009-02-14-pick-your-partner-2-man-better-ball-flighted",
+   "oldResultsId": "old-2009-02-14-pick-your-partner-2-man-better-ball-flighted"
+  }
+ ],
+ "Pick Your Partner 2-Man International Stableford": [
+  {
+   "season": 2009,
+   "date": "2009-08-08",
+   "title": "Pick Your Partner 2-Man International Stableford",
+   "players": 93,
+   "web": 89,
+   "proShop": 4,
+   "problems": 6,
+   "id": "2009-08-08-pick-your-partner-2-man-international-stableford",
+   "oldResultsId": "old-2009-08-08-pick-your-partner-2-man-international-stableford"
+  },
+  {
+   "season": 2010,
+   "date": "2010-08-14",
+   "title": "Pick Your Partner 2-Man International Stableford",
+   "players": 92,
+   "web": 75,
+   "proShop": 17,
+   "problems": 0,
+   "id": "2010-08-14-pick-your-partner-2-man-international-stableford",
+   "oldResultsId": "old-2010-08-14-pick-your-partner-2-man-international-stableford"
+  }
+ ],
+ "Pick Your Partner 2-Man Scramble and Best Ball": [
+  {
+   "season": 2009,
+   "date": "2009-04-25",
+   "title": "Pick Your Partner 2-Man Scramble and Best Ball",
+   "players": 92,
+   "web": 87,
+   "proShop": 5,
+   "problems": 5,
+   "id": "2009-04-25-pick-your-partner-2-man-scramble-and-best-ball",
+   "oldResultsId": "old-2009-04-25-pick-your-partner-2-man-scramble-and-best-ball"
+  }
+ ],
+ "Pick Your Partner 2-Man Scramble, Best Ball, Alternate Shot": [
+  {
+   "season": 2009,
+   "date": "2009-11-14",
+   "title": "Pick Your Partner 2-Man Scramble, Best Ball, Alternate Shot",
+   "players": 82,
+   "web": 80,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2009-11-14-pick-your-partner-2-man-scramble-best-ball-alternate-shot",
+   "oldResultsId": "old-2009-11-14-pick-your-partner-2-man-scramble-best-ball-alternate-shot"
+  },
+  {
+   "season": 2010,
+   "date": "2010-11-13",
+   "title": "Pick Your Partner 2-Man Scramble, Best Ball, Alternate Shot",
+   "players": 81,
+   "web": 81,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2010-11-13-pick-your-partner-2-man-scramble-best-ball-alternate-shot",
+   "oldResultsId": "old-2010-11-13-pick-your-partner-2-man-scramble-best-ball-alternate-shot"
+  }
+ ],
+ "Pick Your Partner 2-Man Scramble-Best Ball-Alternate Shot": [
+  {
+   "season": 2011,
+   "date": "2011-11-12",
+   "title": "Pick Your Partner 2-Man Scramble-Best Ball-Alternate Shot",
+   "players": 88,
+   "web": 82,
+   "proShop": 6,
+   "problems": 5,
+   "id": "2011-11-12-pick-your-partner-2-man-scramble-best-ball-alternate-shot",
+   "oldResultsId": "old-2011-11-12-pick-your-partner-2-man-scramble-best-ball-alternate-shot"
+  }
+ ],
+ "President's Revenge": [
+  {
+   "season": 2014,
+   "date": "2014-05-10",
+   "title": "President's Revenge",
+   "players": 86,
+   "web": 80,
+   "proShop": 6,
+   "problems": 0,
+   "id": "2014-05-10-president-s-revenge",
+   "oldResultsId": "old-2014-05-10-president-s-revenge"
+  }
+ ],
+ "Presidents Cup": [
+  {
+   "season": 2011,
+   "date": "2011-06-11",
+   "title": "Presidents Cup",
+   "players": 80,
+   "web": 78,
+   "proShop": 2,
+   "problems": 1,
+   "id": "2011-06-11-presidents-cup",
+   "oldResultsId": "old-2011-06-11-presidents-cup"
+  }
+ ],
+ "Red, White, Blue": [
+  {
+   "season": 2010,
+   "date": "2010-02-13",
+   "title": "Red, White, Blue (Flighted)",
+   "players": 75,
+   "web": 67,
+   "proShop": 8,
+   "problems": 15,
+   "id": "2010-02-13-red-white-blue-flighted",
+   "oldResultsId": "old-2010-02-13-red-white-blue-flighted"
+  },
+  {
+   "season": 2012,
+   "date": "2012-02-11",
+   "title": "Red, White, Blue",
+   "players": 86,
+   "web": 77,
+   "proShop": 9,
+   "problems": 2,
+   "id": "2012-02-11-red-white-blue",
+   "oldResultsId": "old-2012-02-11-red-white-blue"
+  },
+  {
+   "season": 2013,
+   "date": "2013-07-13",
+   "title": "Red, White, Blue",
+   "players": 100,
+   "web": 90,
+   "proShop": 10,
+   "problems": 2,
+   "id": "2013-07-13-red-white-blue",
+   "oldResultsId": "old-2013-07-13-red-white-blue"
+  },
+  {
+   "season": 2014,
+   "date": "2014-07-12",
+   "title": "Red, White, Blue",
+   "players": 102,
+   "web": 95,
+   "proShop": 7,
+   "problems": 2,
+   "id": "2014-07-12-red-white-blue",
+   "oldResultsId": "old-2014-07-12-red-white-blue"
+  },
+  {
+   "season": 2015,
+   "date": "2015-07-11",
+   "title": "Individual Stroke Play (Red, White & Blue)",
+   "players": 116,
+   "web": 106,
+   "proShop": 10,
+   "problems": 1,
+   "id": "2015-07-11-individual-stroke-play-red-white-blue",
+   "oldResultsId": null
+  },
+  {
+   "season": 2016,
+   "date": "2016-07-09",
+   "title": "Red, White, Blue",
+   "players": 109,
+   "web": 100,
+   "proShop": 9,
+   "problems": 2,
+   "id": "2016-07-09-red-white-blue",
+   "oldResultsId": "old-2016-07-09-red-white-blue"
+  },
+  {
+   "season": 2017,
+   "date": "2017-07-08",
+   "title": "Red, White, Blue",
+   "players": 114,
+   "web": 113,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2017-07-08-red-white-blue",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-07-14",
+   "title": "Red, White, Blue - 2 man Shamble",
+   "players": 128,
+   "web": 128,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2018-07-14-red-white-blue-2-man-shamble",
+   "oldResultsId": "old-2018-07-14-red-white-blue-2-man-shamble"
+  },
+  {
+   "season": 2019,
+   "date": "2019-07-13",
+   "title": "Red, White, Blue - 2 man Shamble",
+   "players": 102,
+   "web": 99,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2019-07-13-red-white-blue-2-man-shamble",
+   "oldResultsId": "old-2019-07-13-red-white-blue-2-man-shamble"
+  },
+  {
+   "season": 2021,
+   "date": "2021-07-10",
+   "title": "Red, White, Blue - 2 man Shamble",
+   "players": 114,
+   "web": 112,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2021-07-10-red-white-blue-2-man-shamble",
+   "oldResultsId": "old-2021-07-10-red-white-blue-2-man-shamble"
+  },
+  {
+   "season": 2022,
+   "date": "2022-07-09",
+   "title": "Red, White, Blue",
+   "players": 108,
+   "web": 105,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2022-07-09-red-white-blue",
+   "oldResultsId": "old-2022-07-09-red-white-blue"
+  },
+  {
+   "season": 2023,
+   "date": "2023-07-08",
+   "title": "Red, White & Blue 2-Man Shamble",
+   "players": 132,
+   "web": 129,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2023-07-08-red-white-blue-2-man-shamble",
+   "oldResultsId": "old-2023-07-08-red-white-blue-2-man-shamble"
+  },
+  {
+   "season": 2024,
+   "date": "2024-07-13",
+   "title": "Red, White & Blue 2-Man Shamble",
+   "players": 112,
+   "web": 110,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2024-07-13-red-white-blue-2-man-shamble",
+   "oldResultsId": "old-2024-07-13-red-white-blue-2-man-shamble"
+  },
+  {
+   "season": 2025,
+   "date": "2025-07-12",
+   "title": "Red, White, Blue",
+   "players": 108,
+   "web": 106,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2025-07-12-red-white-blue",
+   "oldResultsId": "old-2025-07-12-red-white-blue"
+  },
+  {
+   "season": 2026,
+   "date": "2026-07-11",
+   "title": "Red, White and Blue 2-man Shamble",
+   "players": 118,
+   "web": 116,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2026-07-11-red-white-and-blue-2-man-shamble",
+   "oldResultsId": "old-2026-07-11-red-white-and-blue-2-man-shamble"
+  }
+ ],
+ "Revised June Tournament - Heaven & Hell": [
+  {
+   "season": 2020,
+   "date": "2020-06-13",
+   "title": "Revised June Tournament - Heaven & Hell",
+   "players": 89,
+   "web": 83,
+   "proShop": 6,
+   "problems": 6,
+   "id": "2020-06-13-revised-june-tournament-heaven-hell",
+   "oldResultsId": "old-2020-06-13-revised-june-tournament-heaven-hell"
+  }
+ ],
+ "Rust Buster": [
+  {
+   "season": 2025,
+   "date": "2025-02-08",
+   "title": "Rust Buster",
+   "players": 117,
+   "web": 107,
+   "proShop": 10,
+   "problems": 10,
+   "id": "2025-02-08-rust-buster",
+   "oldResultsId": "old-2025-02-08-rust-buster"
+  },
+  {
+   "season": 2026,
+   "date": "2026-02-14",
+   "title": "Rust Buster",
+   "players": 97,
+   "web": 95,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2026-02-14-rust-buster",
+   "oldResultsId": "old-2026-02-14-rust-buster"
+  }
+ ],
+ "SCC Club Championship": [
+  {
+   "season": 2010,
+   "date": "2010-03-13",
+   "title": "2-Man Club Championship",
+   "players": 95,
+   "web": 63,
+   "proShop": 32,
+   "problems": 33,
+   "id": "2010-03-13-2-man-club-championship",
+   "oldResultsId": "old-2010-03-13-2-man-club-championship"
+  },
+  {
+   "season": 2010,
+   "date": "2010-09-11",
+   "title": "HNGC MGA Stroke Play Club Championship",
+   "players": 73,
+   "web": 70,
+   "proShop": 3,
+   "problems": 0,
+   "id": "2010-09-11-hngc-mga-stroke-play-club-championship",
+   "oldResultsId": "old-2010-09-11-hngc-mga-stroke-play-club-championship"
+  },
+  {
+   "season": 2011,
+   "date": "2011-05-14",
+   "title": "2-Man Club Championship",
+   "players": 80,
+   "web": 76,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2011-05-14-2-man-club-championship",
+   "oldResultsId": "old-2011-05-14-2-man-club-championship"
+  },
+  {
+   "season": 2011,
+   "date": "2011-09-10",
+   "title": "HNGC MGA Stroke Play Club Championship",
+   "players": 85,
+   "web": 82,
+   "proShop": 3,
+   "problems": 2,
+   "id": "2011-09-10-hngc-mga-stroke-play-club-championship",
+   "oldResultsId": "old-2011-09-10-hngc-mga-stroke-play-club-championship"
+  },
+  {
+   "season": 2012,
+   "date": "2012-09-15",
+   "title": "Sterling CC Club Championship",
+   "players": 75,
+   "web": 73,
+   "proShop": 2,
+   "problems": 0,
+   "id": "2012-09-15-sterling-cc-club-championship",
+   "oldResultsId": "old-2012-09-15-sterling-cc-club-championship"
+  },
+  {
+   "season": 2013,
+   "date": "2013-09-14",
+   "title": "Sterling CC Club Championship",
+   "players": 95,
+   "web": 89,
+   "proShop": 6,
+   "problems": 0,
+   "id": "2013-09-14-sterling-cc-club-championship",
+   "oldResultsId": "old-2013-09-14-sterling-cc-club-championship"
+  },
+  {
+   "season": 2014,
+   "date": "2014-09-13",
+   "title": "Sterling CC Club Championship",
+   "players": 106,
+   "web": 86,
+   "proShop": 20,
+   "problems": 0,
+   "id": "2014-09-13-sterling-cc-club-championship",
+   "oldResultsId": "old-2014-09-13-sterling-cc-club-championship"
+  },
+  {
+   "season": 2016,
+   "date": "2016-09-10",
+   "title": "Sterling CC Club Championship",
+   "players": 76,
+   "web": 67,
+   "proShop": 9,
+   "problems": 0,
+   "id": "2016-09-10-sterling-cc-club-championship",
+   "oldResultsId": "old-2016-09-10-sterling-cc-club-championship"
+  },
+  {
+   "season": 2017,
+   "date": "2017-10-14",
+   "title": "Sterling CC Club Championship",
+   "players": 88,
+   "web": 83,
+   "proShop": 5,
+   "problems": 5,
+   "id": "2017-10-14-sterling-cc-club-championship",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-09-08",
+   "title": "SCC Club Championship",
+   "players": 78,
+   "web": 75,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2018-09-08-scc-club-championship",
+   "oldResultsId": "old-2018-09-08-scc-club-championship"
+  },
+  {
+   "season": 2019,
+   "date": "2019-09-14",
+   "title": "SCC Club Championship",
+   "players": 86,
+   "web": 81,
+   "proShop": 5,
+   "problems": 5,
+   "id": "2019-09-14-scc-club-championship",
+   "oldResultsId": "old-2019-09-14-scc-club-championship"
+  },
+  {
+   "season": 2020,
+   "date": "2020-09-12",
+   "title": "SCC Club Championship",
+   "players": 84,
+   "web": 83,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2020-09-12-scc-club-championship",
+   "oldResultsId": "old-2020-09-12-scc-club-championship"
+  },
+  {
+   "season": 2021,
+   "date": "2021-09-11",
+   "title": "SCC Club Championship",
+   "players": 90,
+   "web": 87,
+   "proShop": 3,
+   "problems": 3,
+   "id": "2021-09-11-scc-club-championship",
+   "oldResultsId": "old-2021-09-11-scc-club-championship"
+  },
+  {
+   "season": 2022,
+   "date": "2022-09-10",
+   "title": "SCC Club Championship",
+   "players": 79,
+   "web": 73,
+   "proShop": 6,
+   "problems": 6,
+   "id": "2022-09-10-scc-club-championship",
+   "oldResultsId": "old-2022-09-10-scc-club-championship"
+  },
+  {
+   "season": 2023,
+   "date": "2023-09-09",
+   "title": "SCC Club Championship",
+   "players": 97,
+   "web": 97,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2023-09-09-scc-club-championship",
+   "oldResultsId": "old-2023-09-09-scc-club-championship"
+  },
+  {
+   "season": 2024,
+   "date": "2024-09-14",
+   "title": "SCC Club Championship",
+   "players": 84,
+   "web": 83,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2024-09-14-scc-club-championship",
+   "oldResultsId": "old-2024-09-14-scc-club-championship"
+  },
+  {
+   "season": 2025,
+   "date": "2025-09-13",
+   "title": "SCC Club Championship",
+   "players": 100,
+   "web": 100,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2025-09-13-scc-club-championship",
+   "oldResultsId": "old-2025-09-13-scc-club-championship"
+  },
+  {
+   "season": 2026,
+   "date": "2026-09-12",
+   "title": "SCC Club Championship",
+   "players": 90,
+   "web": 90,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2026-09-12-scc-club-championship",
+   "oldResultsId": "old-2026-09-12-scc-club-championship"
+  }
+ ],
+ "SCC Senior Club Championship": [
+  {
+   "season": 2009,
+   "date": "2009-06-27",
+   "title": "MGA Senior Club Championship",
+   "players": 33,
+   "web": 31,
+   "proShop": 2,
+   "problems": 1,
+   "id": "2009-06-27-mga-senior-club-championship",
+   "oldResultsId": "old-2009-06-27-mga-senior-club-championship"
+  },
+  {
+   "season": 2010,
+   "date": "2010-06-26",
+   "title": "MGA Senior Club Championship",
+   "players": 29,
+   "web": 29,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2010-06-26-mga-senior-club-championship",
+   "oldResultsId": "old-2010-06-26-mga-senior-club-championship"
+  },
+  {
+   "season": 2011,
+   "date": "2011-10-29",
+   "title": "Senior Club Championship - Individual Stroke Play",
+   "players": 32,
+   "web": 31,
+   "proShop": 1,
+   "problems": 0,
+   "id": "2011-10-29-senior-club-championship-individual-stroke-play",
+   "oldResultsId": "old-2011-10-29-senior-club-championship-individual-stroke-play"
+  },
+  {
+   "season": 2012,
+   "date": "2012-10-27",
+   "title": "Sterling CC Senior Club Championship",
+   "players": 30,
+   "web": 25,
+   "proShop": 5,
+   "problems": 0,
+   "id": "2012-10-27-sterling-cc-senior-club-championship",
+   "oldResultsId": "old-2012-10-27-sterling-cc-senior-club-championship"
+  },
+  {
+   "season": 2013,
+   "date": "2013-10-26",
+   "title": "Sterling CC Senior Club Championship (Ages 50+)",
+   "players": 53,
+   "web": 49,
+   "proShop": 4,
+   "problems": 0,
+   "id": "2013-10-26-sterling-cc-senior-club-championship-ages-50",
+   "oldResultsId": "old-2013-10-26-sterling-cc-senior-club-championship-ages-50"
+  },
+  {
+   "season": 2014,
+   "date": "2014-10-25",
+   "title": "Senior Club Championship Individual Stroke Play",
+   "players": 60,
+   "web": 56,
+   "proShop": 4,
+   "problems": 0,
+   "id": "2014-10-25-senior-club-championship-individual-stroke-play",
+   "oldResultsId": "old-2014-10-25-senior-club-championship-individual-stroke-play"
+  },
+  {
+   "season": 2015,
+   "date": "2015-10-31",
+   "title": "Individual Stroke Play (Sterling Senior Club Championship)",
+   "players": 74,
+   "web": 62,
+   "proShop": 12,
+   "problems": 0,
+   "id": "2015-10-31-individual-stroke-play-sterling-senior-club-championship",
+   "oldResultsId": null
+  },
+  {
+   "season": 2016,
+   "date": "2016-08-27",
+   "title": "Senior Club Championship Individual Stroke Play (50+)",
+   "players": 73,
+   "web": 58,
+   "proShop": 15,
+   "problems": 0,
+   "id": "2016-08-27-senior-club-championship-individual-stroke-play-50",
+   "oldResultsId": "old-2016-08-27-senior-club-championship-individual-stroke-play-50"
+  },
+  {
+   "season": 2017,
+   "date": "2017-08-26",
+   "title": "Senior Club Championship Individual Stroke Play",
+   "players": 62,
+   "web": 62,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2017-08-26-senior-club-championship-individual-stroke-play",
+   "oldResultsId": null
+  },
+  {
+   "season": 2017,
+   "date": "2017-08-27",
+   "title": "Senior Club Championship Individual Stroke Play",
+   "players": 0,
+   "web": 0,
+   "proShop": 0,
+   "problems": null,
+   "id": "2017-08-27-senior-club-championship-individual-stroke-play",
+   "oldResultsId": null
+  },
+  {
+   "season": 2017,
+   "date": "2017-09-23",
+   "title": "Senior Club Championship Individual Stroke Play",
+   "players": 66,
+   "web": 66,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2017-09-23-senior-club-championship-individual-stroke-play",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-08-25",
+   "title": "SCC Senior Club Championship",
+   "players": 70,
+   "web": 70,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2018-08-25-scc-senior-club-championship",
+   "oldResultsId": "old-2018-08-25-scc-senior-club-championship"
+  },
+  {
+   "season": 2019,
+   "date": "2019-08-24",
+   "title": "SCC Senior Club Championship",
+   "players": 65,
+   "web": 65,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2019-08-24-scc-senior-club-championship",
+   "oldResultsId": "old-2019-08-24-scc-senior-club-championship"
+  },
+  {
+   "season": 2020,
+   "date": "2020-08-22",
+   "title": "SCC Senior Club Championship",
+   "players": 60,
+   "web": 60,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2020-08-22-scc-senior-club-championship",
+   "oldResultsId": "old-2020-08-22-scc-senior-club-championship"
+  },
+  {
+   "season": 2021,
+   "date": "2021-08-28",
+   "title": "SCC Senior Club Championship",
+   "players": 67,
+   "web": 67,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2021-08-28-scc-senior-club-championship",
+   "oldResultsId": "old-2021-08-28-scc-senior-club-championship"
+  },
+  {
+   "season": 2022,
+   "date": "2022-08-27",
+   "title": "SCC Senior Club Championship",
+   "players": 68,
+   "web": 68,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2022-08-27-scc-senior-club-championship",
+   "oldResultsId": "old-2022-08-27-scc-senior-club-championship"
+  },
+  {
+   "season": 2023,
+   "date": "2023-05-06",
+   "title": "SCC Senior Club Championship (Ages 50+)",
+   "players": 76,
+   "web": 76,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2023-05-06-scc-senior-club-championship-ages-50",
+   "oldResultsId": "old-2023-05-06-scc-senior-club-championship-ages-50"
+  },
+  {
+   "season": 2024,
+   "date": "2024-05-04",
+   "title": "SCC Senior Club Championship (Ages 50+)",
+   "players": 68,
+   "web": 68,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2024-05-04-scc-senior-club-championship-ages-50",
+   "oldResultsId": "old-2024-05-04-scc-senior-club-championship-ages-50"
+  },
+  {
+   "season": 2025,
+   "date": "2025-05-03",
+   "title": "SCC Senior Club Championship",
+   "players": 66,
+   "web": 66,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2025-05-03-scc-senior-club-championship",
+   "oldResultsId": "old-2025-05-03-scc-senior-club-championship"
+  },
+  {
+   "season": 2026,
+   "date": "2026-05-02",
+   "title": "SCC Senior Club Championship",
+   "players": 63,
+   "web": 63,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2026-05-02-scc-senior-club-championship",
+   "oldResultsId": "old-2026-05-02-scc-senior-club-championship"
+  }
+ ],
+ "St. Patrick's Day Classic": [
+  {
+   "season": 2017,
+   "date": "2017-03-11",
+   "title": "St Patrick Classic",
+   "players": 124,
+   "web": 124,
+   "proShop": 0,
+   "problems": 3,
+   "id": "2017-03-11-st-patrick-classic",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-03-10",
+   "title": "St. Patrick Classic",
+   "players": 110,
+   "web": 109,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2018-03-10-st-patrick-classic",
+   "oldResultsId": "old-2018-03-10-st-patrick-classic"
+  },
+  {
+   "season": 2019,
+   "date": "2019-03-09",
+   "title": "St. Patrick Classic",
+   "players": 95,
+   "web": 95,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2019-03-09-st-patrick-classic",
+   "oldResultsId": "old-2019-03-09-st-patrick-classic"
+  },
+  {
+   "season": 2020,
+   "date": "2020-03-14",
+   "title": "St. Patrick Classic",
+   "players": 95,
+   "web": 88,
+   "proShop": 7,
+   "problems": 7,
+   "id": "2020-03-14-st-patrick-classic",
+   "oldResultsId": "old-2020-03-14-st-patrick-classic"
+  },
+  {
+   "season": 2021,
+   "date": "2021-03-13",
+   "title": "St. Patrick Classic",
+   "players": 113,
+   "web": 109,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2021-03-13-st-patrick-classic",
+   "oldResultsId": "old-2021-03-13-st-patrick-classic"
+  },
+  {
+   "season": 2022,
+   "date": "2022-03-12",
+   "title": "St. Patrick Classic",
+   "players": 84,
+   "web": 79,
+   "proShop": 5,
+   "problems": 5,
+   "id": "2022-03-12-st-patrick-classic",
+   "oldResultsId": "old-2022-03-12-st-patrick-classic"
+  },
+  {
+   "season": 2023,
+   "date": "2023-04-08",
+   "title": "St. Patrick \"Hangover Open\"",
+   "players": 97,
+   "web": 95,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2023-04-08-st-patrick-hangover-open",
+   "oldResultsId": "old-2023-04-08-st-patrick-hangover-open"
+  },
+  {
+   "season": 2024,
+   "date": "2024-03-09",
+   "title": "St. Patrick",
+   "players": 91,
+   "web": 89,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2024-03-09-st-patrick",
+   "oldResultsId": "old-2024-03-09-st-patrick"
+  },
+  {
+   "season": 2025,
+   "date": "2025-03-08",
+   "title": "St. Patrick's Day Classic",
+   "players": 100,
+   "web": 91,
+   "proShop": 9,
+   "problems": 9,
+   "id": "2025-03-08-st-patrick-s-day-classic",
+   "oldResultsId": "old-2025-03-08-st-patrick-s-day-classic"
+  },
+  {
+   "season": 2026,
+   "date": "2026-03-14",
+   "title": "St. Patrick Classic",
+   "players": 98,
+   "web": 96,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2026-03-14-st-patrick-classic",
+   "oldResultsId": "old-2026-03-14-st-patrick-classic"
+  }
+ ],
+ "Sterling MGA Cup": [
+  {
+   "season": 2012,
+   "date": "2012-06-09",
+   "title": "Sterling MGA Cup",
+   "players": 90,
+   "web": 77,
+   "proShop": 13,
+   "problems": 4,
+   "id": "2012-06-09-sterling-mga-cup",
+   "oldResultsId": "old-2012-06-09-sterling-mga-cup"
+  }
+ ],
+ "Summer Solstice": [
+  {
+   "season": 2019,
+   "date": "2019-06-08",
+   "title": "Summer Solstice A-B-C-D Draft",
+   "players": 96,
+   "web": 96,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2019-06-08-summer-solstice-a-b-c-d-draft",
+   "oldResultsId": "old-2019-06-08-summer-solstice-a-b-c-d-draft"
+  },
+  {
+   "season": 2021,
+   "date": "2021-06-12",
+   "title": "Summer Solstice A-B-C-D Draft",
+   "players": 112,
+   "web": 112,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2021-06-12-summer-solstice-a-b-c-d-draft",
+   "oldResultsId": "old-2021-06-12-summer-solstice-a-b-c-d-draft"
+  }
+ ],
+ "Superintendents Revenge - Par 3 Challenge": [
+  {
+   "season": 2013,
+   "date": "2013-05-11",
+   "title": "Superintendents Revenge - Par 3 Challenge",
+   "players": 98,
+   "web": 93,
+   "proShop": 5,
+   "problems": 2,
+   "id": "2013-05-11-superintendents-revenge-par-3-challenge",
+   "oldResultsId": "old-2013-05-11-superintendents-revenge-par-3-challenge"
+  }
+ ],
+ "The Fall Classic": [
+  {
+   "season": 2025,
+   "date": "2025-09-27",
+   "title": "The Fall Classic",
+   "players": 84,
+   "web": 82,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2025-09-27-the-fall-classic",
+   "oldResultsId": "old-2025-09-27-the-fall-classic"
+  },
+  {
+   "season": 2026,
+   "date": "2026-09-26",
+   "title": "The Fall Classic",
+   "players": 81,
+   "web": 79,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2026-09-26-the-fall-classic",
+   "oldResultsId": "old-2026-09-26-the-fall-classic"
+  }
+ ],
+ "The Heat Classic": [
+  {
+   "season": 2025,
+   "date": "2025-06-28",
+   "title": "The Heat Classic",
+   "players": 104,
+   "web": 100,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2025-06-28-the-heat-classic",
+   "oldResultsId": "old-2025-06-28-the-heat-classic"
+  }
+ ],
+ "Turkey Trot / Gobbler": [
+  {
+   "season": 2021,
+   "date": "2021-11-13",
+   "title": "Turkey Trot Finale",
+   "players": 86,
+   "web": 84,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2021-11-13-turkey-trot-finale",
+   "oldResultsId": "old-2021-11-13-turkey-trot-finale"
+  },
+  {
+   "season": 2022,
+   "date": "2022-11-12",
+   "title": "Turkey Trot Finale",
+   "players": 62,
+   "web": 61,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2022-11-12-turkey-trot-finale",
+   "oldResultsId": "old-2022-11-12-turkey-trot-finale"
+  },
+  {
+   "season": 2023,
+   "date": "2023-11-11",
+   "title": "Turkey Trot Finale",
+   "players": 56,
+   "web": 56,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2023-11-11-turkey-trot-finale",
+   "oldResultsId": "old-2023-11-11-turkey-trot-finale"
+  },
+  {
+   "season": 2024,
+   "date": "2024-11-09",
+   "title": "Turkey Trot Finale",
+   "players": 82,
+   "web": 78,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2024-11-09-turkey-trot-finale",
+   "oldResultsId": "old-2024-11-09-turkey-trot-finale"
+  },
+  {
+   "season": 2025,
+   "date": "2025-11-08",
+   "title": "The Gobbler",
+   "players": 92,
+   "web": 88,
+   "proShop": 4,
+   "problems": 4,
+   "id": "2025-11-08-the-gobbler",
+   "oldResultsId": "old-2025-11-08-the-gobbler"
+  },
+  {
+   "season": 2026,
+   "date": "2026-11-14",
+   "title": "The Turkey Trot",
+   "players": 86,
+   "web": 86,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2026-11-14-the-turkey-trot",
+   "oldResultsId": "old-2026-11-14-the-turkey-trot"
+  }
+ ],
+ "Two-Man 6-6-6": [
+  {
+   "season": 2017,
+   "date": "2017-05-13",
+   "title": "Two-Man 6-6-6",
+   "players": 141,
+   "web": 140,
+   "proShop": 1,
+   "problems": 1,
+   "id": "2017-05-13-two-man-6-6-6",
+   "oldResultsId": null
+  },
+  {
+   "season": 2018,
+   "date": "2018-05-12",
+   "title": "Two-Man 6-6-6",
+   "players": 117,
+   "web": 115,
+   "proShop": 2,
+   "problems": 2,
+   "id": "2018-05-12-two-man-6-6-6",
+   "oldResultsId": "old-2018-05-12-two-man-6-6-6"
+  }
+ ],
+ "Two-Man 6-6-6 (Pick Your Partner)": [
+  {
+   "season": 2016,
+   "date": "2016-03-12",
+   "title": "Two-Man 6-6-6 (Pick Your Partner)",
+   "players": 122,
+   "web": 122,
+   "proShop": 0,
+   "problems": 0,
+   "id": "2016-03-12-two-man-6-6-6-pick-your-partner",
+   "oldResultsId": "old-2016-03-12-two-man-6-6-6-pick-your-partner"
+  }
+ ],
+ "Two-Man Shamble (Pick Your Partner)": [
+  {
+   "season": 2016,
+   "date": "2016-02-13",
+   "title": "Two-Man Shamble (Pick Your Partner)",
+   "players": 138,
+   "web": 134,
+   "proShop": 4,
+   "problems": 5,
+   "id": "2016-02-13-two-man-shamble-pick-your-partner",
+   "oldResultsId": "old-2016-02-13-two-man-shamble-pick-your-partner"
+  }
+ ]
+}

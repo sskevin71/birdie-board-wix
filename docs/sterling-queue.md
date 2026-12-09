@@ -16,6 +16,22 @@ How it works
 
 ## Open items
 
+- **S-012 · Dec 8 2026, 8:30 PM Central · REQUEST from Kevin (owner), in chat · NORMAL · Status: OPEN**
+  - Who: Kevin Squyres (owner), while looking at the old sterlingmga.org admin site's sign-up statistics.
+  - What he said (short): "Let's put that as an icon under the admin page … we want this data available. So for our board meeting for the Masters of 2027, when we click on Masters 2026 or any other Masters, previous years, we want to see statistics: who signed in, who signed up, how fast it signed up, all that good stuff."
+  - Data: done in this commit, nothing to copy again. `data/sterling/old-site-signup-stats/` holds the old site's whole Tournament Analyzer for 2009–2026 (261 events, totals checked against the old site's own; see its README). The old site kept no sign-up times, so old events have counts and names, not speed.
+  - Plan:
+    1. Load the data: a CMS collection `SignupStats` (one row per old event from `events.json`, `_id` = its `id`, `oldSite: true`, `organizationId: sterling-mga`) and the season rows (`stats.json` summary + byMonth, one row per season, kind `season`). Member rows (`members-by-season.json`, 3,365) go in the same collection with kind `member`, or are read from the repo file by the backend if that is simpler. Wix connector or a load script like `scripts/old-site-results/load.py`; never touch Events, Results or members' rows.
+    2. /board → Today: a new tile **"Sign-up stats"** in the same icon set and frame as the other Today tiles (Kevin's Dec 3 button rule). Board admins only (any boardArea), Kevin as owner; read only.
+    3. The screen, three views:
+       - **By event (the board-meeting view):** pick an event family (MGA Masters, Member-Member, Club Championship, December event …; list from `family`) and see every year side by side: date, players, web / pro shop, sign-up problems, weather report and note, and a link to that year's results sheet (`oldResultsId` → the old-results Events row's `resultsPdf`). Tap a year for that event: the people the pro shop signed up, cancellations, no shows, walk ins.
+       - **By season:** the old analyzer's page, rebuilt: year totals (events, players, unique players, web vs pro shop, problems, no shows, walk ins, cancellations) and the month table; seasons 2009 → today in a picker, newest first, with players per season as a simple bar row.
+       - **Members:** search a name → events played per season, web vs pro shop.
+    4. From the Birdie Board Solutions era on (the site's own Entries rows have `signedUpAt`): the same screens work out, per event, **who signed up and when**: time sign-up opened, first sign-up, how long to reach 50% and 100% of the field (or of the cap), sign-ups per day as a small chart, waitlist size, withdrawals, and the list of names in the order they signed up. Old events show "Sign-up times were not kept on the old site" in that place.
+  - Done when: a board admin on /board taps "Sign-up stats", picks MGA Masters and sees each Masters from the old site with its numbers and results link, the 2009–2026 season totals match `stats.json`, and a 2026 BBS event shows its sign-up timeline from Entries.
+  - Test: a local test of the screen with mock data (season, family, member, an old event with no times, a new event with times) at 390 and 1280; smoke check text "Sign-up stats" on /board; add the block id to tests/smoke.mjs `BLOCKS`.
+  - Not on the old site, not copied: the old admin's "Export Player Roster" (it may change data when opened, so it was left alone). If Kevin wants old rosters per event, he can export them himself and drop the files in `data/sterling/old-site-signup-stats/source/`.
+
 - **S-011 · Dec 7 2026, 1:20 PM Central · BROKEN (left over from S-008) · NORMAL · Status: OPEN**
   - Who: found by the Sterling agent while checking S-008 (Kevin's order Dec 7: "Plays to" goes away on every member and board screen and printed sheet).
   - What is wrong: two screens outside the members app and /board still say "Plays to": the Event Center (src/public/eventCenterApp.js: the pairings/tee column header "Plays to" and the player line "Plays to N" / "Plays gross (no handicap)") and the scorer capture screen (src/public/captureApp.js: "Plays to N from the <tee> tees", the optional box placeholder "Plays to (handicap, optional)" and its aria-label).

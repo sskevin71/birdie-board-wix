@@ -1,0 +1,7883 @@
+[
+ {
+  "date": "2009-01-10",
+  "course": null,
+  "title": "Individual Gross and Net (MGA Kickoff and Annual Meeting)",
+  "notes": null,
+  "players": 94,
+  "web": 0,
+  "proShop": 94,
+  "problems": 94,
+  "report": null,
+  "id": "2009-01-10-individual-gross-and-net-mga-kickoff-and-annual-meeting",
+  "season": 2009,
+  "family": "Kickoff Classic",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [
+   {
+    "member": "Charlie Ackerman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chris Allen",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Reggie Alston",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jason Anawaty",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Bartels",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Wayne Beck",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Lloyd Belcher",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Charlie Bertani",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Brett Bidinger",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Boortz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Bowman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Doug Bunn",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Robert Burch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ken Cantu",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chad Carroll",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Phil Carroll",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Adrian Cavestany",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chapie Chapman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Don Chitty",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Cilia",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Charles Claudet",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kyle Cooper",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kent Corrigan",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Charles Cotter",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dave Crafton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Craig",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dalton Davis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Warren Davis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Michael Deo",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Thomas Dukes",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gary Duncan",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bill Dwyer",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ralph Edwards",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Fasci",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mitch Fein",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Donnie Fick",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Reginald Fields",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Papa Joe Folkers",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "J.P. Fulks",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Gaecke",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ross Gonzales",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Don Governale",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Terry Grace",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Greuter",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gerald Groszkowski",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jim Harred",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Hayward",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ryon Herber",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Johnny Hines",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ed Hinojosa",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Lee Hinojosa",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "George Horton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Hutch Hutchison",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Kelley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Paul Kessler",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Inkon Kim",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Eric Kjol",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tom Kuder",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Stuart Lamp",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Marc Langland",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chris Larsen",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jason Lodes",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Longoria",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mitch Lowery",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bill Malone",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Barry Maltz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mitch Masterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kevin McCraw",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Messmer",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Richard Molloy",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bevo Mueller",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Augie Neff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jesse Ocampo",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Paterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Patterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeff Pool",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ron Reese",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Reischl",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Sammy Roberson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Keith Roberts",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bernie Robinson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Troy Rountree",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Aaron Rud",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ryan Russell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Sammons",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Sanchez",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Nilo Sangalang",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Abel Sosa",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jimmy Vandagriff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Vincent",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cooper Wallach",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Weidenheft",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeff Welch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Willett",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-01-10-individual-gross-and-net-mga-kickoff-and-annual-meeting"
+ },
+ {
+  "date": "2009-02-14",
+  "course": "National Course",
+  "title": "Pick Your Partner 2-Man Better Ball (Flighted)",
+  "notes": null,
+  "players": 106,
+  "web": 102,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2009-02-14-pick-your-partner-2-man-better-ball-flighted",
+  "season": 2009,
+  "family": "Pick Your Partner 2-Man Better Ball (Flighted)",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Bryan Campbell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ed Hinojosa",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Lee Hinojosa",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "George Horton",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-02-14-pick-your-partner-2-man-better-ball-flighted"
+ },
+ {
+  "date": "2009-04-11",
+  "course": "Sterling Course",
+  "title": "A, B, C",
+  "notes": null,
+  "players": 99,
+  "web": 93,
+  "proShop": 6,
+  "problems": 3,
+  "report": {
+   "temp": 70,
+   "weather": "Mostly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2009-04-11-a-b-c",
+  "season": 2009,
+  "family": "A, B, C",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Carl Bilsky",
+    "problem": "Walk In"
+   },
+   {
+    "member": "Don Chitty",
+    "problem": "Walk In"
+   },
+   {
+    "member": "Mike Craig",
+    "problem": "Walk In"
+   }
+  ],
+  "oldResultsId": "old-2009-04-11-a-b-c"
+ },
+ {
+  "date": "2009-04-25",
+  "course": null,
+  "title": "Pick Your Partner 2-Man Scramble and Best Ball",
+  "notes": null,
+  "players": 92,
+  "web": 87,
+  "proShop": 5,
+  "problems": 5,
+  "report": {
+   "temp": 85,
+   "weather": "Partly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": null
+  },
+  "id": "2009-04-25-pick-your-partner-2-man-scramble-and-best-ball",
+  "season": 2009,
+  "family": "Pick Your Partner 2-Man Scramble and Best Ball",
+  "proShopShare": 5,
+  "webShare": 95,
+  "signUpProblems": [
+   {
+    "member": "David Bowman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dan Chades",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Brian Leung",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Melvin Peaco",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Michael Peaco",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-04-25-pick-your-partner-2-man-scramble-and-best-ball"
+ },
+ {
+  "date": "2009-05-02",
+  "course": "National Course",
+  "title": "HNGC MGA Match Play Club Championship",
+  "notes": null,
+  "players": 72,
+  "web": 66,
+  "proShop": 6,
+  "problems": 3,
+  "report": {
+   "temp": 85,
+   "weather": "Partly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2009-05-02-hngc-mga-match-play-club-championship",
+  "season": 2009,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 8,
+  "webShare": 92,
+  "signUpProblems": [
+   {
+    "member": "Karl Emery",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Reginald Fields",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "George Horton",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-05-02-hngc-mga-match-play-club-championship"
+ },
+ {
+  "date": "2009-06-13",
+  "course": "National Course",
+  "title": "MGA Ryder Cup",
+  "notes": null,
+  "players": 74,
+  "web": 68,
+  "proShop": 6,
+  "problems": 5,
+  "report": null,
+  "id": "2009-06-13-mga-ryder-cup",
+  "season": 2009,
+  "family": "MGA Ryder Cup",
+  "proShopShare": 8,
+  "webShare": 92,
+  "signUpProblems": [
+   {
+    "member": "Dalton Davis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Reginald Fields",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bill Henry",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Billy Kubiak",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jesse Ocampo",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-06-13-mga-ryder-cup"
+ },
+ {
+  "date": "2009-06-27",
+  "course": null,
+  "title": "MGA Senior Club Championship",
+  "notes": null,
+  "players": 33,
+  "web": 31,
+  "proShop": 2,
+  "problems": 1,
+  "report": null,
+  "id": "2009-06-27-mga-senior-club-championship",
+  "season": 2009,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Warren Davis",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-06-27-mga-senior-club-championship"
+ },
+ {
+  "date": "2009-07-11",
+  "course": "Sterling Course",
+  "title": "A-B-C-D Draft",
+  "notes": null,
+  "players": 80,
+  "web": 71,
+  "proShop": 9,
+  "problems": 4,
+  "report": null,
+  "id": "2009-07-11-a-b-c-d-draft",
+  "season": 2009,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 11,
+  "webShare": 89,
+  "signUpProblems": [
+   {
+    "member": "Dan Chades",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jesse Pekema",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jimmy Vandagriff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Willett",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2009-07-11-a-b-c-d-draft"
+ },
+ {
+  "date": "2009-08-08",
+  "course": null,
+  "title": "Pick Your Partner 2-Man International Stableford",
+  "notes": null,
+  "players": 93,
+  "web": 89,
+  "proShop": 4,
+  "problems": 6,
+  "report": null,
+  "id": "2009-08-08-pick-your-partner-2-man-international-stableford",
+  "season": 2009,
+  "family": "Pick Your Partner 2-Man International Stableford",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Dave Crafton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Donnie Fick",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Paul Kessler",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Augie Neff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jesse Pekema",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Willett",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2009-08-08-pick-your-partner-2-man-international-stableford"
+ },
+ {
+  "date": "2009-09-12",
+  "course": null,
+  "title": "HNGC MGA Stroke Play Championship",
+  "notes": null,
+  "players": 71,
+  "web": 67,
+  "proShop": 4,
+  "problems": 2,
+  "report": null,
+  "id": "2009-09-12-hngc-mga-stroke-play-championship",
+  "season": 2009,
+  "family": "HNGC MGA Stroke Play Championship",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Jim Braddick",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jim Harred",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-09-12-hngc-mga-stroke-play-championship"
+ },
+ {
+  "date": "2009-10-09",
+  "course": "National Course",
+  "title": "Member-Guest",
+  "notes": null,
+  "players": 87,
+  "web": 82,
+  "proShop": 5,
+  "problems": 0,
+  "report": null,
+  "id": "2009-10-09-member-guest",
+  "season": 2009,
+  "family": "Member-Guest",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [],
+  "oldResultsId": "old-2009-10-09-member-guest"
+ },
+ {
+  "date": "2009-11-14",
+  "course": "Sterling Course",
+  "title": "Pick Your Partner 2-Man Scramble, Best Ball, Alternate Shot",
+  "notes": null,
+  "players": 82,
+  "web": 80,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2009-11-14-pick-your-partner-2-man-scramble-best-ball-alternate-shot",
+  "season": 2009,
+  "family": "Pick Your Partner 2-Man Scramble, Best Ball, Alternate Shot",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Richard Molloy",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Sanchez",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-11-14-pick-your-partner-2-man-scramble-best-ball-alternate-shot"
+ },
+ {
+  "date": "2009-12-12",
+  "course": null,
+  "title": "Christmas Classic",
+  "notes": null,
+  "players": 69,
+  "web": 62,
+  "proShop": 7,
+  "problems": 1,
+  "report": null,
+  "id": "2009-12-12-christmas-classic",
+  "season": 2009,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [
+   {
+    "member": "Ed Hinojosa",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2009-12-12-christmas-classic-2"
+ },
+ {
+  "date": "2010-01-16",
+  "course": "National Course",
+  "title": "Individual Gross and Net (MGA Kickoff and Annual Meeting)",
+  "notes": null,
+  "players": 67,
+  "web": 58,
+  "proShop": 9,
+  "problems": 12,
+  "report": {
+   "temp": 40,
+   "weather": "Mostly Cloudy",
+   "wind": "Breezy",
+   "cartPath": null
+  },
+  "id": "2010-01-16-individual-gross-and-net-mga-kickoff-and-annual-meeting",
+  "season": 2010,
+  "family": "Kickoff Classic",
+  "proShopShare": 13,
+  "webShare": 87,
+  "signUpProblems": [
+   {
+    "member": "Jeff Brame",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Don Chitty",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Craig",
+    "problem": "Walk In"
+   },
+   {
+    "member": "J.P. Fulks",
+    "problem": "No Show"
+   },
+   {
+    "member": "Terry Grace",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Hector Haroz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tim Hinrichs",
+    "problem": "Walk In"
+   },
+   {
+    "member": "Scott Johnson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Papa K Kuder",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Robert Muller",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Tackett",
+    "problem": "Walk In"
+   },
+   {
+    "member": "Jimmy Vandagriff",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2010-01-16-individual-gross-and-net-mga-kickoff-and-annual-meeting"
+ },
+ {
+  "date": "2010-02-13",
+  "course": "Sterling Course",
+  "title": "Red, White, Blue (Flighted)",
+  "notes": "Moved tournament back due to Stacey Gaecke's Memorial Service. Cloudy and cold in the morning",
+  "players": 75,
+  "web": 67,
+  "proShop": 8,
+  "problems": 15,
+  "report": {
+   "temp": 45,
+   "weather": "Mostly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": null
+  },
+  "id": "2010-02-13-red-white-blue-flighted",
+  "season": 2010,
+  "family": "Red, White, Blue",
+  "proShopShare": 11,
+  "webShare": 89,
+  "signUpProblems": [
+   {
+    "member": "David Bowman",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Jeff Brame",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Charles Cotter",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Bill Dwyer",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Reginald Fields",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Terry Grace",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Hector Haroz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Johnson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Papa K Kuder",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Jason Rausch",
+    "problem": "Walk In"
+   },
+   {
+    "member": "Silas Roberson",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Bernie Robinson",
+    "problem": "Walk In"
+   },
+   {
+    "member": "Abel Sosa",
+    "problem": "Walk In"
+   },
+   {
+    "member": "Troy Turner",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Mike Weidenheft",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2010-02-13-red-white-blue-flighted"
+ },
+ {
+  "date": "2010-03-13",
+  "course": "Sterling Course",
+  "title": "2-Man Club Championship",
+  "notes": null,
+  "players": 95,
+  "web": 63,
+  "proShop": 32,
+  "problems": 33,
+  "report": {
+   "temp": 75,
+   "weather": "Sunny",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2010-03-13-2-man-club-championship",
+  "season": 2010,
+  "family": "SCC Club Championship",
+  "proShopShare": 34,
+  "webShare": 66,
+  "signUpProblems": [
+   {
+    "member": "Greg Bartels",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Larry Boortz",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Ed Brown",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Chad Carroll",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Don Chitty",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "John Cilia",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Charles Claudet",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Kyle Cooper",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Dave Crafton",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Bill Dwyer",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Christopoher Eads",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Hector Haroz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jim Harred",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Tom Hott",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Scott Johnson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Kelley",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Papa K Kuder",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Marc Langland",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Jason Lodes",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Mitch Masterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Messmer",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Robert Muller",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jesse Ocampo",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jesse Pekema",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Karl Rieger",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "David Rodriguez",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Troy Rountree",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Nilo Sangalang",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Jay Schmieder",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Rocky Swain",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "John Vincent",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cooper Wallach",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Mike Willett",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2010-03-13-2-man-club-championship"
+ },
+ {
+  "date": "2010-04-10",
+  "course": null,
+  "title": "HNGC MGA Match Play Club Championship",
+  "notes": null,
+  "players": 65,
+  "web": 61,
+  "proShop": 4,
+  "problems": 3,
+  "report": null,
+  "id": "2010-04-10-hngc-mga-match-play-club-championship",
+  "season": 2010,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Don Chitty",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Mark Harmon",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Paterson",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2010-04-10-hngc-mga-match-play-club-championship"
+ },
+ {
+  "date": "2010-05-22",
+  "course": "Sterling Course",
+  "title": "Individual Stableford-Quota Points",
+  "notes": null,
+  "players": 77,
+  "web": 72,
+  "proShop": 5,
+  "problems": 0,
+  "report": null,
+  "id": "2010-05-22-individual-stableford-quota-points",
+  "season": 2010,
+  "family": "Individual Stableford-Quota Points",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [],
+  "oldResultsId": "old-2010-05-22-individual-stableford-quota-points"
+ },
+ {
+  "date": "2010-06-12",
+  "course": null,
+  "title": "MGA Presidents Cup",
+  "notes": null,
+  "players": 72,
+  "web": 72,
+  "proShop": 0,
+  "problems": 1,
+  "report": {
+   "temp": 95,
+   "weather": "Sunny",
+   "wind": "Breezy",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2010-06-12-mga-presidents-cup",
+  "season": 2010,
+  "family": "MGA Presidents Cup",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [
+   {
+    "member": "Paul Kessler",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2010-06-12-mga-presidents-cup"
+ },
+ {
+  "date": "2010-06-26",
+  "course": "National Course",
+  "title": "MGA Senior Club Championship",
+  "notes": null,
+  "players": 29,
+  "web": 29,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2010-06-26-mga-senior-club-championship",
+  "season": 2010,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2010-06-26-mga-senior-club-championship"
+ },
+ {
+  "date": "2010-07-09",
+  "course": null,
+  "title": "A-B-C-D Draft",
+  "notes": "Hot",
+  "players": 90,
+  "web": 84,
+  "proShop": 6,
+  "problems": 5,
+  "report": {
+   "temp": 95,
+   "weather": "Sunny",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2010-07-09-a-b-c-d-draft",
+  "season": 2010,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Lloyd Belcher",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Ron Hauck",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ed Hinojosa",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Tom Yandre",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Tom Yandre",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2010-07-09-a-b-c-d-draft"
+ },
+ {
+  "date": "2010-08-14",
+  "course": null,
+  "title": "Pick Your Partner 2-Man International Stableford",
+  "notes": null,
+  "players": 92,
+  "web": 75,
+  "proShop": 17,
+  "problems": 0,
+  "report": {
+   "temp": 95,
+   "weather": "Partly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2010-08-14-pick-your-partner-2-man-international-stableford",
+  "season": 2010,
+  "family": "Pick Your Partner 2-Man International Stableford",
+  "proShopShare": 18,
+  "webShare": 82,
+  "signUpProblems": [],
+  "oldResultsId": "old-2010-08-14-pick-your-partner-2-man-international-stableford"
+ },
+ {
+  "date": "2010-09-11",
+  "course": null,
+  "title": "HNGC MGA Stroke Play Club Championship",
+  "notes": null,
+  "players": 73,
+  "web": 70,
+  "proShop": 3,
+  "problems": 0,
+  "report": null,
+  "id": "2010-09-11-hngc-mga-stroke-play-club-championship",
+  "season": 2010,
+  "family": "SCC Club Championship",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [],
+  "oldResultsId": "old-2010-09-11-hngc-mga-stroke-play-club-championship"
+ },
+ {
+  "date": "2010-09-20",
+  "course": null,
+  "title": "Pick Your Partner 2-Man Match Play Tournament",
+  "notes": null,
+  "players": 57,
+  "web": 57,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2010-09-20-pick-your-partner-2-man-match-play-tournament",
+  "season": 2010,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2010-09-20-pick-your-partner-2-man-match-play-tournament"
+ },
+ {
+  "date": "2010-11-13",
+  "course": "National Course",
+  "title": "Pick Your Partner 2-Man Scramble, Best Ball, Alternate Shot",
+  "notes": null,
+  "players": 81,
+  "web": 81,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2010-11-13-pick-your-partner-2-man-scramble-best-ball-alternate-shot",
+  "season": 2010,
+  "family": "Pick Your Partner 2-Man Scramble, Best Ball, Alternate Shot",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2010-11-13-pick-your-partner-2-man-scramble-best-ball-alternate-shot"
+ },
+ {
+  "date": "2010-12-11",
+  "course": null,
+  "title": "Christmas Classic",
+  "notes": null,
+  "players": 81,
+  "web": 76,
+  "proShop": 5,
+  "problems": 0,
+  "report": null,
+  "id": "2010-12-11-christmas-classic",
+  "season": 2010,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [],
+  "oldResultsId": "old-2010-12-11-christmas-classic"
+ },
+ {
+  "date": "2010-12-12",
+  "course": null,
+  "title": "Christmas Classic",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2010-12-12-christmas-classic",
+  "season": 2010,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2011-01-08",
+  "course": null,
+  "title": "MGA Kickoff Classic and Annual Meeting",
+  "notes": null,
+  "players": 85,
+  "web": 77,
+  "proShop": 8,
+  "problems": 5,
+  "report": {
+   "temp": 55,
+   "weather": "Sunny",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2011-01-08-mga-kickoff-classic-and-annual-meeting",
+  "season": 2011,
+  "family": "Kickoff Classic",
+  "proShopShare": 9,
+  "webShare": 91,
+  "signUpProblems": [
+   {
+    "member": "Doug Bowen",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ralph Cox",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Jackson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Longoria",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bernie Robinson",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2011-01-08-mga-kickoff-classic-and-annual-meeting"
+ },
+ {
+  "date": "2011-02-12",
+  "course": null,
+  "title": "Back-to-Front - Individual Stroke Play",
+  "notes": null,
+  "players": 83,
+  "web": 72,
+  "proShop": 11,
+  "problems": 8,
+  "report": null,
+  "id": "2011-02-12-back-to-front-individual-stroke-play",
+  "season": 2011,
+  "family": "Back-to-Front - Individual Stroke Play",
+  "proShopShare": 13,
+  "webShare": 87,
+  "signUpProblems": [
+   {
+    "member": "Ralph Cox",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dalton Davis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bill Henry",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Johnny Hines",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Myers",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Silas Roberson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bernie Robinson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Sam Sakowitz",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2011-02-12-back-to-front-individual-stroke-play"
+ },
+ {
+  "date": "2011-03-12",
+  "course": null,
+  "title": "2-Man Pick Your Partner",
+  "notes": null,
+  "players": 87,
+  "web": 78,
+  "proShop": 9,
+  "problems": 8,
+  "report": {
+   "temp": 76,
+   "weather": "Partly Cloudy",
+   "wind": "Breezy",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2011-03-12-2-man-pick-your-partner",
+  "season": 2011,
+  "family": "2-Man Pick Your Partner",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [
+   {
+    "member": "Chris Allen",
+    "problem": "Walk In"
+   },
+   {
+    "member": "Steven Curry",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dalton Davis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Robert Muller",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bernie Robinson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Joe Segura",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Vincent",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cooper Wallach",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2011-03-12-2-man-pick-your-partner"
+ },
+ {
+  "date": "2011-04-09",
+  "course": null,
+  "title": "HNGC MGA Match Play Club Championship",
+  "notes": null,
+  "players": 75,
+  "web": 67,
+  "proShop": 8,
+  "problems": 5,
+  "report": {
+   "temp": 85,
+   "weather": "Sunny",
+   "wind": "Breezy",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2011-04-09-hngc-mga-match-play-club-championship",
+  "season": 2011,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 11,
+  "webShare": 89,
+  "signUpProblems": [
+   {
+    "member": "Chris Allen",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Doug Bowen",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dalton Davis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bernie Robinson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Joe Segura",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2011-04-09-hngc-mga-match-play-club-championship"
+ },
+ {
+  "date": "2011-05-14",
+  "course": null,
+  "title": "2-Man Club Championship",
+  "notes": null,
+  "players": 80,
+  "web": 76,
+  "proShop": 4,
+  "problems": 4,
+  "report": {
+   "temp": 85,
+   "weather": "Sunny",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2011-05-14-2-man-club-championship",
+  "season": 2011,
+  "family": "SCC Club Championship",
+  "proShopShare": 5,
+  "webShare": 95,
+  "signUpProblems": [
+   {
+    "member": "Ralph Edwards",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "David Kelley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Barry Maltz",
+    "problem": "Web Sign Up"
+   },
+   {
+    "member": "Bernie Robinson",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2011-05-14-2-man-club-championship"
+ },
+ {
+  "date": "2011-06-11",
+  "course": null,
+  "title": "Presidents Cup",
+  "notes": null,
+  "players": 80,
+  "web": 78,
+  "proShop": 2,
+  "problems": 1,
+  "report": null,
+  "id": "2011-06-11-presidents-cup",
+  "season": 2011,
+  "family": "Presidents Cup",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Jesse Ocampo",
+    "problem": "No Show"
+   }
+  ],
+  "oldResultsId": "old-2011-06-11-presidents-cup"
+ },
+ {
+  "date": "2011-07-08",
+  "course": null,
+  "title": "A-B-C-D Draft",
+  "notes": null,
+  "players": 93,
+  "web": 87,
+  "proShop": 6,
+  "problems": 2,
+  "report": null,
+  "id": "2011-07-08-a-b-c-d-draft",
+  "season": 2011,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Jim Harred",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Joe Segura",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2011-07-08-a-b-c-d-draft"
+ },
+ {
+  "date": "2011-08-13",
+  "course": null,
+  "title": "Individual Quota Points",
+  "notes": null,
+  "players": 77,
+  "web": 74,
+  "proShop": 3,
+  "problems": 0,
+  "report": null,
+  "id": "2011-08-13-individual-quota-points",
+  "season": 2011,
+  "family": "Individual Quota Points",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [],
+  "oldResultsId": "old-2011-08-13-individual-quota-points"
+ },
+ {
+  "date": "2011-09-10",
+  "course": null,
+  "title": "HNGC MGA Stroke Play Club Championship",
+  "notes": null,
+  "players": 85,
+  "web": 82,
+  "proShop": 3,
+  "problems": 2,
+  "report": null,
+  "id": "2011-09-10-hngc-mga-stroke-play-club-championship",
+  "season": 2011,
+  "family": "SCC Club Championship",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Barry Maltz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ryan Russell",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2011-09-10-hngc-mga-stroke-play-club-championship"
+ },
+ {
+  "date": "2011-10-29",
+  "course": null,
+  "title": "Senior Club Championship - Individual Stroke Play",
+  "notes": null,
+  "players": 32,
+  "web": 31,
+  "proShop": 1,
+  "problems": 0,
+  "report": null,
+  "id": "2011-10-29-senior-club-championship-individual-stroke-play",
+  "season": 2011,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [],
+  "oldResultsId": "old-2011-10-29-senior-club-championship-individual-stroke-play"
+ },
+ {
+  "date": "2011-11-12",
+  "course": null,
+  "title": "Pick Your Partner 2-Man Scramble-Best Ball-Alternate Shot",
+  "notes": null,
+  "players": 88,
+  "web": 82,
+  "proShop": 6,
+  "problems": 5,
+  "report": null,
+  "id": "2011-11-12-pick-your-partner-2-man-scramble-best-ball-alternate-shot",
+  "season": 2011,
+  "family": "Pick Your Partner 2-Man Scramble-Best Ball-Alternate Shot",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Jamie Ankrom",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Hector Haroz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ronn Kudlacek",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gary Turnbow",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeff Wright",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2011-11-12-pick-your-partner-2-man-scramble-best-ball-alternate-shot"
+ },
+ {
+  "date": "2011-12-10",
+  "course": null,
+  "title": "Christmas Classic-Player of the Year Shootout",
+  "notes": null,
+  "players": 76,
+  "web": 74,
+  "proShop": 2,
+  "problems": 0,
+  "report": null,
+  "id": "2011-12-10-christmas-classic-player-of-the-year-shootout",
+  "season": 2011,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [],
+  "oldResultsId": "old-2011-12-10-christmas-classic-player-of-the-year-shootout"
+ },
+ {
+  "date": "2012-01-14",
+  "course": null,
+  "title": "MGA Kickoff Classic and Annual Meeting",
+  "notes": null,
+  "players": 109,
+  "web": 88,
+  "proShop": 21,
+  "problems": 19,
+  "report": null,
+  "id": "2012-01-14-mga-kickoff-classic-and-annual-meeting",
+  "season": 2012,
+  "family": "Kickoff Classic",
+  "proShopShare": 19,
+  "webShare": 81,
+  "signUpProblems": [
+   {
+    "member": "Mark Applegate",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Regis Blando",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Cameron",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Richard Cannon",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Warren Conley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kyle Cooper",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Matt Cradick",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Reginald Fields",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jason Howell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ramone Manalili",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Martin Martinez",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Micetich",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jack Myers",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Robert Roderman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Brian Saad",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gary Turnbow",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Henry Weissenborn",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeff Wright",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tom Yandre",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2012-01-14-mga-kickoff-classic-and-annual-meeting"
+ },
+ {
+  "date": "2012-02-11",
+  "course": null,
+  "title": "Red, White, Blue",
+  "notes": null,
+  "players": 86,
+  "web": 77,
+  "proShop": 9,
+  "problems": 2,
+  "report": null,
+  "id": "2012-02-11-red-white-blue",
+  "season": 2012,
+  "family": "Red, White, Blue",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [
+   {
+    "member": "Tom Russo",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Richard Terry",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2012-02-11-red-white-blue"
+ },
+ {
+  "date": "2012-03-03",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 83,
+  "web": 78,
+  "proShop": 5,
+  "problems": 0,
+  "report": null,
+  "id": "2012-03-03-mga-match-play-championship",
+  "season": 2012,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [],
+  "oldResultsId": "old-2012-03-03-mga-match-play-championship"
+ },
+ {
+  "date": "2012-04-14",
+  "course": null,
+  "title": "2-Man Scramble",
+  "notes": null,
+  "players": 100,
+  "web": 99,
+  "proShop": 1,
+  "problems": 2,
+  "report": null,
+  "id": "2012-04-14-2-man-scramble",
+  "season": 2012,
+  "family": "2-Man Scramble",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Ryan Russell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Steranko",
+    "problem": "No Show"
+   }
+  ],
+  "oldResultsId": "old-2012-04-14-2-man-scramble"
+ },
+ {
+  "date": "2012-05-12",
+  "course": null,
+  "title": "Par 3 - Superintendents Revenge",
+  "notes": null,
+  "players": 73,
+  "web": 63,
+  "proShop": 10,
+  "problems": 6,
+  "report": null,
+  "id": "2012-05-12-par-3-superintendents-revenge",
+  "season": 2012,
+  "family": "Par 3 - Superintendents Revenge",
+  "proShopShare": 14,
+  "webShare": 86,
+  "signUpProblems": [
+   {
+    "member": "Jeff Brame",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Fasci",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Reggie Fields",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Hayward",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jason Howell",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Jesse Ocampo",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2012-05-12-par-3-superintendents-revenge"
+ },
+ {
+  "date": "2012-06-09",
+  "course": null,
+  "title": "Sterling MGA Cup",
+  "notes": null,
+  "players": 90,
+  "web": 77,
+  "proShop": 13,
+  "problems": 4,
+  "report": null,
+  "id": "2012-06-09-sterling-mga-cup",
+  "season": 2012,
+  "family": "Sterling MGA Cup",
+  "proShopShare": 14,
+  "webShare": 86,
+  "signUpProblems": [
+   {
+    "member": "Jamie Ankrom",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Charles Bertani",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Joe Dempsey",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Adam Nobles",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2012-06-09-sterling-mga-cup"
+ },
+ {
+  "date": "2012-08-11",
+  "course": null,
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 86,
+  "web": 82,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2012-08-11-mga-member-member-championship",
+  "season": 2012,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 5,
+  "webShare": 95,
+  "signUpProblems": [
+   {
+    "member": "Pete Erickson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chad Feris",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gary Kirkes",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Murray",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2012-08-11-mga-member-member-championship"
+ },
+ {
+  "date": "2012-09-15",
+  "course": null,
+  "title": "Sterling CC Club Championship",
+  "notes": null,
+  "players": 75,
+  "web": 73,
+  "proShop": 2,
+  "problems": 0,
+  "report": null,
+  "id": "2012-09-15-sterling-cc-club-championship",
+  "season": 2012,
+  "family": "SCC Club Championship",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [],
+  "oldResultsId": "old-2012-09-15-sterling-cc-club-championship"
+ },
+ {
+  "date": "2012-10-11",
+  "course": null,
+  "title": "Sterling CC Member-Guest",
+  "notes": null,
+  "players": 62,
+  "web": 51,
+  "proShop": 11,
+  "problems": 0,
+  "report": null,
+  "id": "2012-10-11-sterling-cc-member-guest",
+  "season": 2012,
+  "family": "Member-Guest",
+  "proShopShare": 18,
+  "webShare": 82,
+  "signUpProblems": [],
+  "oldResultsId": "old-2012-10-11-sterling-cc-member-guest"
+ },
+ {
+  "date": "2012-10-27",
+  "course": null,
+  "title": "Sterling CC Senior Club Championship",
+  "notes": null,
+  "players": 30,
+  "web": 25,
+  "proShop": 5,
+  "problems": 0,
+  "report": null,
+  "id": "2012-10-27-sterling-cc-senior-club-championship",
+  "season": 2012,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 17,
+  "webShare": 83,
+  "signUpProblems": [],
+  "oldResultsId": "old-2012-10-27-sterling-cc-senior-club-championship"
+ },
+ {
+  "date": "2012-11-10",
+  "course": null,
+  "title": "A-B-C-D Tournament",
+  "notes": null,
+  "players": 73,
+  "web": 65,
+  "proShop": 8,
+  "problems": 1,
+  "report": null,
+  "id": "2012-11-10-a-b-c-d-tournament",
+  "season": 2012,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 11,
+  "webShare": 89,
+  "signUpProblems": [
+   {
+    "member": "Ralph Edwards",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2012-11-10-a-b-c-d-tournament"
+ },
+ {
+  "date": "2012-12-08",
+  "course": null,
+  "title": "MGA Christmas Classic",
+  "notes": null,
+  "players": 81,
+  "web": 79,
+  "proShop": 2,
+  "problems": 1,
+  "report": null,
+  "id": "2012-12-08-mga-christmas-classic",
+  "season": 2012,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Chuck Winfree",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2012-12-08-mga-christmas-classic"
+ },
+ {
+  "date": "2013-01-12",
+  "course": null,
+  "title": "2013 Kickoff Classic - 4-Man Scramble",
+  "notes": null,
+  "players": 115,
+  "web": 77,
+  "proShop": 38,
+  "problems": 14,
+  "report": null,
+  "id": "2013-01-12-2013-kickoff-classic-4-man-scramble",
+  "season": 2013,
+  "family": "Kickoff Classic",
+  "proShopShare": 33,
+  "webShare": 67,
+  "signUpProblems": [
+   {
+    "member": "Julio Ayuso",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Doug Bell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Clay Brasher",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Cho",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Matt Clark",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kyle Cooper",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeff Green",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Kelley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Longoria",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Paterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Piszko",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Steranko",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "CDub Winfree",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chuck Winfree",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2013-01-12-2013-kickoff-classic-4-man-scramble"
+ },
+ {
+  "date": "2013-02-09",
+  "course": null,
+  "title": "2-Man Scramble",
+  "notes": null,
+  "players": 136,
+  "web": 130,
+  "proShop": 6,
+  "problems": 5,
+  "report": null,
+  "id": "2013-02-09-2-man-scramble",
+  "season": 2013,
+  "family": "2-Man Scramble",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Tom Fulton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Kelley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Paterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Steranko",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Wilkerson",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2013-02-09-2-man-scramble"
+ },
+ {
+  "date": "2013-03-02",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 87,
+  "web": 78,
+  "proShop": 9,
+  "problems": 2,
+  "report": null,
+  "id": "2013-03-02-mga-match-play-championship",
+  "season": 2013,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [
+   {
+    "member": "Jason Travis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Wilkerson",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2013-03-02-mga-match-play-championship"
+ },
+ {
+  "date": "2013-03-03",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2013-03-03-mga-match-play-championship",
+  "season": 2013,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-03-03-mga-match-play-championship"
+ },
+ {
+  "date": "2013-03-09",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2013-03-09-mga-match-play-championship",
+  "season": 2013,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-03-09-mga-match-play-championship"
+ },
+ {
+  "date": "2013-03-10",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2013-03-10-mga-match-play-championship",
+  "season": 2013,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-03-10-mga-match-play-championship"
+ },
+ {
+  "date": "2013-04-13",
+  "course": null,
+  "title": "Spring A-B-C-D Draft",
+  "notes": null,
+  "players": 116,
+  "web": 103,
+  "proShop": 13,
+  "problems": 0,
+  "report": null,
+  "id": "2013-04-13-spring-a-b-c-d-draft",
+  "season": 2013,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 11,
+  "webShare": 89,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-04-13-spring-a-b-c-d-draft"
+ },
+ {
+  "date": "2013-04-14",
+  "course": null,
+  "title": "Spring A-B-C-D Draft",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2013-04-14-spring-a-b-c-d-draft",
+  "season": 2013,
+  "family": "A-B-C-D Draft",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-04-14-spring-a-b-c-d-draft"
+ },
+ {
+  "date": "2013-05-11",
+  "course": null,
+  "title": "Superintendents Revenge - Par 3 Challenge",
+  "notes": null,
+  "players": 98,
+  "web": 93,
+  "proShop": 5,
+  "problems": 2,
+  "report": null,
+  "id": "2013-05-11-superintendents-revenge-par-3-challenge",
+  "season": 2013,
+  "family": "Superintendents Revenge - Par 3 Challenge",
+  "proShopShare": 5,
+  "webShare": 95,
+  "signUpProblems": [
+   {
+    "member": "Marc Langland",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Messmer",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2013-05-11-superintendents-revenge-par-3-challenge"
+ },
+ {
+  "date": "2013-06-08",
+  "course": null,
+  "title": "Sterling MGA Cup (Ryder Cup Format)",
+  "notes": null,
+  "players": 104,
+  "web": 92,
+  "proShop": 12,
+  "problems": 4,
+  "report": null,
+  "id": "2013-06-08-sterling-mga-cup-ryder-cup-format",
+  "season": 2013,
+  "family": "MGA Ryder Cup",
+  "proShopShare": 12,
+  "webShare": 88,
+  "signUpProblems": [
+   {
+    "member": "Mark Applegate",
+    "problem": "No Show"
+   },
+   {
+    "member": "Kyle Cooper",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ron May",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ira Soderberg",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2013-06-08-sterling-mga-cup-ryder-cup-format"
+ },
+ {
+  "date": "2013-07-13",
+  "course": null,
+  "title": "Red, White, Blue",
+  "notes": null,
+  "players": 100,
+  "web": 90,
+  "proShop": 10,
+  "problems": 2,
+  "report": null,
+  "id": "2013-07-13-red-white-blue",
+  "season": 2013,
+  "family": "Red, White, Blue",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [
+   {
+    "member": "Jamie Ankrom",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Wally Marker",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2013-07-13-red-white-blue"
+ },
+ {
+  "date": "2013-08-10",
+  "course": null,
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 112,
+  "web": 110,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2013-08-10-mga-member-member-championship",
+  "season": 2013,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Joe Franzese",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tom McNeill",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2013-08-10-mga-member-member-championship"
+ },
+ {
+  "date": "2013-09-14",
+  "course": null,
+  "title": "Sterling CC Club Championship",
+  "notes": null,
+  "players": 95,
+  "web": 89,
+  "proShop": 6,
+  "problems": 0,
+  "report": null,
+  "id": "2013-09-14-sterling-cc-club-championship",
+  "season": 2013,
+  "family": "SCC Club Championship",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-09-14-sterling-cc-club-championship"
+ },
+ {
+  "date": "2013-10-10",
+  "course": null,
+  "title": "Sterling CC Member-Guest",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2013-10-10-sterling-cc-member-guest",
+  "season": 2013,
+  "family": "Member-Guest",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2013-10-11",
+  "course": null,
+  "title": "Sterling CC Member-Guest",
+  "notes": null,
+  "players": 45,
+  "web": 44,
+  "proShop": 1,
+  "problems": 0,
+  "report": null,
+  "id": "2013-10-11-sterling-cc-member-guest",
+  "season": 2013,
+  "family": "Member-Guest",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-10-11-sterling-cc-member-guest"
+ },
+ {
+  "date": "2013-10-26",
+  "course": null,
+  "title": "Sterling CC Senior Club Championship (Ages 50+)",
+  "notes": null,
+  "players": 53,
+  "web": 49,
+  "proShop": 4,
+  "problems": 0,
+  "report": null,
+  "id": "2013-10-26-sterling-cc-senior-club-championship-ages-50",
+  "season": 2013,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 8,
+  "webShare": 92,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-10-26-sterling-cc-senior-club-championship-ages-50"
+ },
+ {
+  "date": "2013-11-09",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Draft",
+  "notes": null,
+  "players": 93,
+  "web": 83,
+  "proShop": 10,
+  "problems": 1,
+  "report": null,
+  "id": "2013-11-09-harvest-moon-a-b-c-d-draft",
+  "season": 2013,
+  "family": "Harvest Moon",
+  "proShopShare": 11,
+  "webShare": 89,
+  "signUpProblems": [
+   {
+    "member": "David Fasci",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2013-11-09-harvest-moon-a-b-c-d-draft"
+ },
+ {
+  "date": "2013-12-14",
+  "course": null,
+  "title": "Christmas Classic",
+  "notes": null,
+  "players": 80,
+  "web": 77,
+  "proShop": 3,
+  "problems": 0,
+  "report": null,
+  "id": "2013-12-14-christmas-classic",
+  "season": 2013,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [],
+  "oldResultsId": "old-2013-12-14-christmas-classic"
+ },
+ {
+  "date": "2014-01-11",
+  "course": null,
+  "title": "2014 Kickoff Classic",
+  "notes": null,
+  "players": 103,
+  "web": 90,
+  "proShop": 13,
+  "problems": 9,
+  "report": null,
+  "id": "2014-01-11-2014-kickoff-classic",
+  "season": 2014,
+  "family": "Kickoff Classic",
+  "proShopShare": 13,
+  "webShare": 87,
+  "signUpProblems": [
+   {
+    "member": "Charlie Cotter",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ryan Hippert",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Johnson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tom McNeill",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Poe",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Sanchez",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kevin Squyres",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Taggart",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeff Wright",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2014-01-11-2014-kickoff-classic"
+ },
+ {
+  "date": "2014-02-08",
+  "course": null,
+  "title": "2-Man Scramble - Lunch and Meeting",
+  "notes": null,
+  "players": 128,
+  "web": 128,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2014-02-08-2-man-scramble-lunch-and-meeting",
+  "season": 2014,
+  "family": "2-Man Scramble - Lunch and Meeting",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-02-08-2-man-scramble-lunch-and-meeting"
+ },
+ {
+  "date": "2014-03-01",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 95,
+  "web": 92,
+  "proShop": 3,
+  "problems": 0,
+  "report": null,
+  "id": "2014-03-01-mga-match-play-championship",
+  "season": 2014,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-03-01-mga-match-play-championship"
+ },
+ {
+  "date": "2014-03-02",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2014-03-02-mga-match-play-championship",
+  "season": 2014,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-03-02-mga-match-play-championship"
+ },
+ {
+  "date": "2014-04-12",
+  "course": null,
+  "title": "MGA Masters - 36 Holes",
+  "notes": null,
+  "players": 103,
+  "web": 96,
+  "proShop": 7,
+  "problems": 1,
+  "report": null,
+  "id": "2014-04-12-mga-masters-36-holes",
+  "season": 2014,
+  "family": "MGA Masters",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Tom McNeill",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2014-04-12-mga-masters-36-holes"
+ },
+ {
+  "date": "2014-05-10",
+  "course": null,
+  "title": "President's Revenge",
+  "notes": null,
+  "players": 86,
+  "web": 80,
+  "proShop": 6,
+  "problems": 0,
+  "report": null,
+  "id": "2014-05-10-president-s-revenge",
+  "season": 2014,
+  "family": "President's Revenge",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-05-10-president-s-revenge"
+ },
+ {
+  "date": "2014-06-14",
+  "course": null,
+  "title": "MGA Sterling Cup Matches",
+  "notes": null,
+  "players": 88,
+  "web": 82,
+  "proShop": 6,
+  "problems": 0,
+  "report": null,
+  "id": "2014-06-14-mga-sterling-cup-matches",
+  "season": 2014,
+  "family": "MGA Sterling Cup Matches",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-06-14-mga-sterling-cup-matches"
+ },
+ {
+  "date": "2014-07-12",
+  "course": null,
+  "title": "Red, White, Blue",
+  "notes": null,
+  "players": 102,
+  "web": 95,
+  "proShop": 7,
+  "problems": 2,
+  "report": null,
+  "id": "2014-07-12-red-white-blue",
+  "season": 2014,
+  "family": "Red, White, Blue",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Regis Blando",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chad Carroll",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2014-07-12-red-white-blue"
+ },
+ {
+  "date": "2014-07-25",
+  "course": null,
+  "title": "1/2 Day Member-Guest",
+  "notes": null,
+  "players": 33,
+  "web": 23,
+  "proShop": 10,
+  "problems": 0,
+  "report": null,
+  "id": "2014-07-25-1-2-day-member-guest",
+  "season": 2014,
+  "family": "Member-Guest",
+  "proShopShare": 30,
+  "webShare": 70,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2014-08-09",
+  "course": null,
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 100,
+  "web": 100,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2014-08-09-mga-member-member-championship",
+  "season": 2014,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-08-09-mga-member-member-championship"
+ },
+ {
+  "date": "2014-09-13",
+  "course": null,
+  "title": "Sterling CC Club Championship",
+  "notes": null,
+  "players": 106,
+  "web": 86,
+  "proShop": 20,
+  "problems": 0,
+  "report": null,
+  "id": "2014-09-13-sterling-cc-club-championship",
+  "season": 2014,
+  "family": "SCC Club Championship",
+  "proShopShare": 19,
+  "webShare": 81,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-09-13-sterling-cc-club-championship"
+ },
+ {
+  "date": "2014-10-09",
+  "course": null,
+  "title": "Sterling CC Member-Guest",
+  "notes": null,
+  "players": 51,
+  "web": 24,
+  "proShop": 27,
+  "problems": 0,
+  "report": null,
+  "id": "2014-10-09-sterling-cc-member-guest",
+  "season": 2014,
+  "family": "Member-Guest",
+  "proShopShare": 53,
+  "webShare": 47,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-10-09-sterling-cc-member-guest"
+ },
+ {
+  "date": "2014-10-25",
+  "course": null,
+  "title": "Senior Club Championship Individual Stroke Play",
+  "notes": null,
+  "players": 60,
+  "web": 56,
+  "proShop": 4,
+  "problems": 0,
+  "report": null,
+  "id": "2014-10-25-senior-club-championship-individual-stroke-play",
+  "season": 2014,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-10-25-senior-club-championship-individual-stroke-play"
+ },
+ {
+  "date": "2014-11-07",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Draft Party",
+  "notes": null,
+  "players": 50,
+  "web": 50,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2014-11-07-harvest-moon-a-b-c-d-draft-party",
+  "season": 2014,
+  "family": "Harvest Moon",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2014-11-07-harvest-moon-a-b-c-d-draft-party"
+ },
+ {
+  "date": "2014-11-08",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Draft",
+  "notes": null,
+  "players": 96,
+  "web": 80,
+  "proShop": 16,
+  "problems": 2,
+  "report": null,
+  "id": "2014-11-08-harvest-moon-a-b-c-d-draft",
+  "season": 2014,
+  "family": "Harvest Moon",
+  "proShopShare": 17,
+  "webShare": 83,
+  "signUpProblems": [
+   {
+    "member": "Jon Southern",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Williams",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2014-11-08-harvest-moon-a-b-c-d-draft"
+ },
+ {
+  "date": "2014-12-13",
+  "course": null,
+  "title": "Christmas Classic - Lunch",
+  "notes": null,
+  "players": 92,
+  "web": 91,
+  "proShop": 1,
+  "problems": 3,
+  "report": {
+   "temp": 68,
+   "weather": "Mostly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2014-12-13-christmas-classic-lunch",
+  "season": 2014,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Julio Ayuso",
+    "problem": "Cancel"
+   },
+   {
+    "member": "Bob Paterson",
+    "problem": "Cancel"
+   },
+   {
+    "member": "John Wood",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2014-12-13-christmas-classic-lunch"
+ },
+ {
+  "date": "2015-01-24",
+  "course": null,
+  "title": "2-Man Scramble (2015 Kickoff Classic)(Pick Your Own Partner)",
+  "notes": null,
+  "players": 124,
+  "web": 110,
+  "proShop": 14,
+  "problems": 14,
+  "report": null,
+  "id": "2015-01-24-2-man-scramble-2015-kickoff-classic-pick-your-own-partner",
+  "season": 2015,
+  "family": "Kickoff Classic",
+  "proShopShare": 11,
+  "webShare": 89,
+  "signUpProblems": [
+   {
+    "member": "Chris Allen",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Clay Brasher",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Randy Dorsey",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Peter Erickson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Charly Espinosa",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Gaecke",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ramon Manalili",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jose Mora",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Paul Nettell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mario Roberson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Sewell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ron Skinner",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Wood",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeff Wright",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-02-14",
+  "course": null,
+  "title": "2-Man Shamble (Gross and Net)",
+  "notes": null,
+  "players": 120,
+  "web": 120,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2015-02-14-2-man-shamble-gross-and-net",
+  "season": 2015,
+  "family": "2-Man Shamble (Gross and Net)",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-03-14",
+  "course": null,
+  "title": "Individual Stroke Play (President's Revenge)",
+  "notes": null,
+  "players": 106,
+  "web": 91,
+  "proShop": 15,
+  "problems": 7,
+  "report": null,
+  "id": "2015-03-14-individual-stroke-play-president-s-revenge",
+  "season": 2015,
+  "family": "Individual Stroke Play (President's Revenge)",
+  "proShopShare": 14,
+  "webShare": 86,
+  "signUpProblems": [
+   {
+    "member": "Richard Chudacoff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "CRAFTY Crafton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ralph Edwards",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Josh Hook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Paterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mario Roberson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Vineyard",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-04-11",
+  "course": null,
+  "title": "Individual Stroke Play (MGA Masters) (36 Holes)",
+  "notes": null,
+  "players": 96,
+  "web": 90,
+  "proShop": 6,
+  "problems": 1,
+  "report": null,
+  "id": "2015-04-11-individual-stroke-play-mga-masters-36-holes",
+  "season": 2015,
+  "family": "MGA Masters",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Mario Roberson",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-05-09",
+  "course": null,
+  "title": "Individual Stroke Play (Screw Yourself) (One Man Modified Scramble)",
+  "notes": null,
+  "players": 102,
+  "web": 95,
+  "proShop": 7,
+  "problems": 0,
+  "report": null,
+  "id": "2015-05-09-individual-stroke-play-screw-yourself-one-man-modified-scramble",
+  "season": 2015,
+  "family": "Individual Stroke Play (Screw Yourself) (One Man Modified Scramble)",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-06-06",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 87,
+  "web": 78,
+  "proShop": 9,
+  "problems": 2,
+  "report": null,
+  "id": "2015-06-06-mga-match-play-championship",
+  "season": 2015,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [
+   {
+    "member": "Craig Hohmann",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mario Roberson",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-07-11",
+  "course": null,
+  "title": "Individual Stroke Play (Red, White & Blue)",
+  "notes": null,
+  "players": 116,
+  "web": 106,
+  "proShop": 10,
+  "problems": 1,
+  "report": null,
+  "id": "2015-07-11-individual-stroke-play-red-white-blue",
+  "season": 2015,
+  "family": "Red, White, Blue",
+  "proShopShare": 9,
+  "webShare": 91,
+  "signUpProblems": [
+   {
+    "member": "Mario Roberson",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-08-08",
+  "course": null,
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 140,
+  "web": 140,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2015-08-08-mga-member-member-championship",
+  "season": 2015,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-09-12",
+  "course": null,
+  "title": "Individual Stroke Play - 2 day event",
+  "notes": null,
+  "players": 85,
+  "web": 76,
+  "proShop": 9,
+  "problems": 0,
+  "report": null,
+  "id": "2015-09-12-individual-stroke-play-2-day-event",
+  "season": 2015,
+  "family": "Individual Stroke Play - 2 day event",
+  "proShopShare": 11,
+  "webShare": 89,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-10-09",
+  "course": null,
+  "title": "Sterling CC Member-Guest",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2015-10-09-sterling-cc-member-guest",
+  "season": 2015,
+  "family": "Member-Guest",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-10-31",
+  "course": null,
+  "title": "Individual Stroke Play (Sterling Senior Club Championship)",
+  "notes": null,
+  "players": 74,
+  "web": 62,
+  "proShop": 12,
+  "problems": 0,
+  "report": null,
+  "id": "2015-10-31-individual-stroke-play-sterling-senior-club-championship",
+  "season": 2015,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 16,
+  "webShare": 84,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2015-11-13",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Draft Party",
+  "notes": null,
+  "players": 95,
+  "web": 76,
+  "proShop": 19,
+  "problems": 0,
+  "report": null,
+  "id": "2015-11-13-harvest-moon-a-b-c-d-draft-party",
+  "season": 2015,
+  "family": "Harvest Moon",
+  "proShopShare": 20,
+  "webShare": 80,
+  "signUpProblems": [],
+  "oldResultsId": "old-2015-11-13-harvest-moon-a-b-c-d-draft-party"
+ },
+ {
+  "date": "2015-11-14",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Tournament",
+  "notes": null,
+  "players": 103,
+  "web": 70,
+  "proShop": 33,
+  "problems": 2,
+  "report": null,
+  "id": "2015-11-14-harvest-moon-a-b-c-d-tournament",
+  "season": 2015,
+  "family": "Harvest Moon",
+  "proShopShare": 32,
+  "webShare": 68,
+  "signUpProblems": [
+   {
+    "member": "Bob Barker",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Billy Sosa",
+    "problem": "No Show"
+   }
+  ],
+  "oldResultsId": "old-2015-11-14-harvest-moon-a-b-c-d-tournament"
+ },
+ {
+  "date": "2015-12-12",
+  "course": null,
+  "title": "Individual Stroke Play (Christmas Classic) (Lunch following Play)",
+  "notes": null,
+  "players": 101,
+  "web": 89,
+  "proShop": 12,
+  "problems": 4,
+  "report": {
+   "temp": 73,
+   "weather": "Mostly Cloudy",
+   "wind": "Breezy",
+   "cartPath": null
+  },
+  "id": "2015-12-12-individual-stroke-play-christmas-classic-lunch-following-play",
+  "season": 2015,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 12,
+  "webShare": 88,
+  "signUpProblems": [
+   {
+    "member": "Steve Burns",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jim Daniel",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bill Malone",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jack Myers",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2015-12-12-individual-stroke-play-christmas-classic-lunch-following-pla"
+ },
+ {
+  "date": "2016-01-09",
+  "course": null,
+  "title": "Kickoff Classic - Individual Stroke Play",
+  "notes": null,
+  "players": 112,
+  "web": 91,
+  "proShop": 21,
+  "problems": 2,
+  "report": null,
+  "id": "2016-01-09-kickoff-classic-individual-stroke-play",
+  "season": 2016,
+  "family": "Kickoff Classic",
+  "proShopShare": 19,
+  "webShare": 81,
+  "signUpProblems": [
+   {
+    "member": "Kurt Martin",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dale Scott",
+    "problem": "No Show"
+   }
+  ],
+  "oldResultsId": "old-2016-01-09-kickoff-classic-individual-stroke-play"
+ },
+ {
+  "date": "2016-02-13",
+  "course": null,
+  "title": "Two-Man Shamble (Pick Your Partner)",
+  "notes": null,
+  "players": 138,
+  "web": 134,
+  "proShop": 4,
+  "problems": 5,
+  "report": null,
+  "id": "2016-02-13-two-man-shamble-pick-your-partner",
+  "season": 2016,
+  "family": "Two-Man Shamble (Pick Your Partner)",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Steve Campbell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Doug Johnson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "No Show"
+   },
+   {
+    "member": "Nathan Riggs",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Weidenheft",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2016-02-13-two-man-shamble-pick-your-partner"
+ },
+ {
+  "date": "2016-03-12",
+  "course": null,
+  "title": "Two-Man 6-6-6 (Pick Your Partner)",
+  "notes": null,
+  "players": 122,
+  "web": 122,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2016-03-12-two-man-6-6-6-pick-your-partner",
+  "season": 2016,
+  "family": "Two-Man 6-6-6 (Pick Your Partner)",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2016-03-12-two-man-6-6-6-pick-your-partner"
+ },
+ {
+  "date": "2016-04-09",
+  "course": null,
+  "title": "MGA Masters (36 Holes)",
+  "notes": null,
+  "players": 103,
+  "web": 95,
+  "proShop": 8,
+  "problems": 1,
+  "report": null,
+  "id": "2016-04-09-mga-masters-36-holes",
+  "season": 2016,
+  "family": "MGA Masters",
+  "proShopShare": 8,
+  "webShare": 92,
+  "signUpProblems": [
+   {
+    "member": "Bill Malone",
+    "problem": "No Show"
+   }
+  ],
+  "oldResultsId": "old-2016-04-09-mga-masters-36-holes"
+ },
+ {
+  "date": "2016-05-07",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 78,
+  "web": 70,
+  "proShop": 8,
+  "problems": 1,
+  "report": null,
+  "id": "2016-05-07-mga-match-play-championship",
+  "season": 2016,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [
+   {
+    "member": "Gerry Groszkowski",
+    "problem": "Cancel"
+   }
+  ],
+  "oldResultsId": "old-2016-05-07-mga-match-play-championship"
+ },
+ {
+  "date": "2016-06-11",
+  "course": null,
+  "title": "Bubba Ball Mulligan Classic",
+  "notes": null,
+  "players": 96,
+  "web": 87,
+  "proShop": 9,
+  "problems": 3,
+  "report": null,
+  "id": "2016-06-11-bubba-ball-mulligan-classic",
+  "season": 2016,
+  "family": "Bubba Ball Mulligan Classic",
+  "proShopShare": 9,
+  "webShare": 91,
+  "signUpProblems": [
+   {
+    "member": "Mike Craig",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Vincent",
+    "problem": "No Show"
+   },
+   {
+    "member": "Doug Williams",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2016-06-11-bubba-ball-mulligan-classic"
+ },
+ {
+  "date": "2016-07-09",
+  "course": null,
+  "title": "Red, White, Blue",
+  "notes": null,
+  "players": 109,
+  "web": 100,
+  "proShop": 9,
+  "problems": 2,
+  "report": null,
+  "id": "2016-07-09-red-white-blue",
+  "season": 2016,
+  "family": "Red, White, Blue",
+  "proShopShare": 8,
+  "webShare": 92,
+  "signUpProblems": [
+   {
+    "member": "Guy Goodspeed",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Don Holt",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2016-07-09-red-white-blue"
+ },
+ {
+  "date": "2016-08-13",
+  "course": null,
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 123,
+  "web": 123,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2016-08-13-mga-member-member-championship",
+  "season": 2016,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2016-08-13-mga-member-member-championship"
+ },
+ {
+  "date": "2016-08-27",
+  "course": null,
+  "title": "Senior Club Championship Individual Stroke Play (50+)",
+  "notes": null,
+  "players": 73,
+  "web": 58,
+  "proShop": 15,
+  "problems": 0,
+  "report": null,
+  "id": "2016-08-27-senior-club-championship-individual-stroke-play-50",
+  "season": 2016,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 21,
+  "webShare": 79,
+  "signUpProblems": [],
+  "oldResultsId": "old-2016-08-27-senior-club-championship-individual-stroke-play-50"
+ },
+ {
+  "date": "2016-09-10",
+  "course": null,
+  "title": "Sterling CC Club Championship",
+  "notes": null,
+  "players": 76,
+  "web": 67,
+  "proShop": 9,
+  "problems": 0,
+  "report": null,
+  "id": "2016-09-10-sterling-cc-club-championship",
+  "season": 2016,
+  "family": "SCC Club Championship",
+  "proShopShare": 12,
+  "webShare": 88,
+  "signUpProblems": [],
+  "oldResultsId": "old-2016-09-10-sterling-cc-club-championship"
+ },
+ {
+  "date": "2016-10-07",
+  "course": null,
+  "title": "Sterling CC Member-Guest",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2016-10-07-sterling-cc-member-guest",
+  "season": 2016,
+  "family": "Member-Guest",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2016-10-07-sterling-cc-member-guest"
+ },
+ {
+  "date": "2016-11-12",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Draft",
+  "notes": null,
+  "players": 96,
+  "web": 86,
+  "proShop": 10,
+  "problems": 0,
+  "report": null,
+  "id": "2016-11-12-harvest-moon-a-b-c-d-draft",
+  "season": 2016,
+  "family": "Harvest Moon",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [],
+  "oldResultsId": "old-2016-11-12-harvest-moon-a-b-c-d-draft"
+ },
+ {
+  "date": "2016-12-10",
+  "course": null,
+  "title": "Christmas Classic",
+  "notes": null,
+  "players": 90,
+  "web": 84,
+  "proShop": 6,
+  "problems": 5,
+  "report": {
+   "temp": 50,
+   "weather": "Mostly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": null
+  },
+  "id": "2016-12-10-christmas-classic",
+  "season": 2016,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Fred Boatman",
+    "problem": "No Show"
+   },
+   {
+    "member": "David Piszko",
+    "problem": "No Show"
+   },
+   {
+    "member": "Kevin Squyres",
+    "problem": "No Show"
+   },
+   {
+    "member": "John Tackett",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Weikman",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2016-12-10-christmas-classic"
+ },
+ {
+  "date": "2016-12-11",
+  "course": null,
+  "title": "MGA Shootout (Top 24 From Points List)",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2016-12-11-mga-shootout-top-24-from-points-list",
+  "season": 2016,
+  "family": "MGA Shootout (Top 24 From Points List)",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2016-12-11-mga-shootout-top-24-from-points-list"
+ },
+ {
+  "date": "2017-01-14",
+  "course": null,
+  "title": "2-Man Modified Pinehurst (Pick Your Partner)",
+  "notes": null,
+  "players": 139,
+  "web": 139,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2017-01-14-2-man-modified-pinehurst-pick-your-partner",
+  "season": 2017,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-02-11",
+  "course": null,
+  "title": "3-Man A-B-C Proshop Pick Em Scramble",
+  "notes": null,
+  "players": 142,
+  "web": 141,
+  "proShop": 1,
+  "problems": 0,
+  "report": null,
+  "id": "2017-02-11-3-man-a-b-c-proshop-pick-em-scramble",
+  "season": 2017,
+  "family": "3-Man A-B-C Proshop Pick Em Scramble",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-03-11",
+  "course": null,
+  "title": "St Patrick Classic",
+  "notes": null,
+  "players": 124,
+  "web": 124,
+  "proShop": 0,
+  "problems": 3,
+  "report": null,
+  "id": "2017-03-11-st-patrick-classic",
+  "season": 2017,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [
+   {
+    "member": "Jeff Atkinson",
+    "problem": "No Show"
+   },
+   {
+    "member": "Papa K Kuder",
+    "problem": "No Show"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "No Show"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-04-08",
+  "course": null,
+  "title": "MGA Masters (Two-Day)",
+  "notes": null,
+  "players": 111,
+  "web": 111,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2017-04-08-mga-masters-two-day",
+  "season": 2017,
+  "family": "MGA Masters",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-05-13",
+  "course": null,
+  "title": "Two-Man 6-6-6",
+  "notes": null,
+  "players": 141,
+  "web": 140,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2017-05-13-two-man-6-6-6",
+  "season": 2017,
+  "family": "Two-Man 6-6-6",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "John Gilbert",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-06-03",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 78,
+  "web": 78,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2017-06-03-mga-match-play-championship",
+  "season": 2017,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-06-10",
+  "course": null,
+  "title": "MGA Match Play Championship (Championship and Consolation Brackets)",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2017-06-10-mga-match-play-championship-championship-and-consolation-brackets",
+  "season": 2017,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-06-11",
+  "course": null,
+  "title": "MGA Match Play Championship (Championship and Consolation Brackets Finals)",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2017-06-11-mga-match-play-championship-championship-and-consolation-brackets-finals",
+  "season": 2017,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-07-08",
+  "course": null,
+  "title": "Red, White, Blue",
+  "notes": null,
+  "players": 114,
+  "web": 113,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2017-07-08-red-white-blue",
+  "season": 2017,
+  "family": "Red, White, Blue",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Jason Mass",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-08-12",
+  "course": null,
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 124,
+  "web": 124,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2017-08-12-mga-member-member-championship",
+  "season": 2017,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-08-26",
+  "course": null,
+  "title": "Senior Club Championship Individual Stroke Play",
+  "notes": null,
+  "players": 62,
+  "web": 62,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2017-08-26-senior-club-championship-individual-stroke-play",
+  "season": 2017,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-08-27",
+  "course": null,
+  "title": "Senior Club Championship Individual Stroke Play",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2017-08-27-senior-club-championship-individual-stroke-play",
+  "season": 2017,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-09-23",
+  "course": null,
+  "title": "Senior Club Championship Individual Stroke Play",
+  "notes": null,
+  "players": 66,
+  "web": 66,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2017-09-23-senior-club-championship-individual-stroke-play",
+  "season": 2017,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-10-14",
+  "course": null,
+  "title": "Sterling CC Club Championship",
+  "notes": null,
+  "players": 88,
+  "web": 83,
+  "proShop": 5,
+  "problems": 5,
+  "report": null,
+  "id": "2017-10-14-sterling-cc-club-championship",
+  "season": 2017,
+  "family": "SCC Club Championship",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Ryan Clarke",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Eric Kjol",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chris Larsen",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jason Lodes",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cooper Wallach",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-11-03",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Draft Party",
+  "notes": null,
+  "players": 83,
+  "web": 83,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2017-11-03-harvest-moon-a-b-c-d-draft-party",
+  "season": 2017,
+  "family": "Harvest Moon",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-11-04",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Tournament",
+  "notes": null,
+  "players": 93,
+  "web": 92,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2017-11-04-harvest-moon-a-b-c-d-tournament",
+  "season": 2017,
+  "family": "Harvest Moon",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Jimmy Vandagriff",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-11-10",
+  "course": null,
+  "title": "Sterling CC Member-Guest (Sign-up in Pro Shop only)",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2017-11-10-sterling-cc-member-guest-sign-up-in-pro-shop-only",
+  "season": 2017,
+  "family": "Member-Guest",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-12-09",
+  "course": null,
+  "title": "Christmas Classic",
+  "notes": null,
+  "players": 98,
+  "web": 98,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2017-12-09-christmas-classic",
+  "season": 2017,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2017-12-10",
+  "course": null,
+  "title": "MGA Shootout",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2017-12-10-mga-shootout",
+  "season": 2017,
+  "family": "MGA Shootout",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2018-01-13",
+  "course": null,
+  "title": "2-Man Modified Pinehurst",
+  "notes": null,
+  "players": 102,
+  "web": 102,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2018-01-13-2-man-modified-pinehurst",
+  "season": 2018,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2018-01-13-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2018-02-10",
+  "course": null,
+  "title": "A-B-C-D One Day (Draft) Tournament",
+  "notes": null,
+  "players": 113,
+  "web": 113,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2018-02-10-a-b-c-d-one-day-draft-tournament",
+  "season": 2018,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2018-02-10-a-b-c-d-one-day-draft-tournament"
+ },
+ {
+  "date": "2018-03-10",
+  "course": null,
+  "title": "St. Patrick Classic",
+  "notes": null,
+  "players": 110,
+  "web": 109,
+  "proShop": 1,
+  "problems": 1,
+  "report": {
+   "temp": 80,
+   "weather": "Sunny",
+   "wind": "No Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2018-03-10-st-patrick-classic",
+  "season": 2018,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Troy Rountree",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2018-03-10-st-patrick-classic"
+ },
+ {
+  "date": "2018-04-14",
+  "course": null,
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 107,
+  "web": 106,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2018-04-14-mga-masters",
+  "season": 2018,
+  "family": "MGA Masters",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Mike Vineyard",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2018-04-14-mga-masters"
+ },
+ {
+  "date": "2018-05-12",
+  "course": null,
+  "title": "Two-Man 6-6-6",
+  "notes": null,
+  "players": 117,
+  "web": 115,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2018-05-12-two-man-6-6-6",
+  "season": 2018,
+  "family": "Two-Man 6-6-6",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Bob Anderson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Don Holt",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2018-05-12-two-man-6-6-6"
+ },
+ {
+  "date": "2018-06-02",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": null,
+  "players": 84,
+  "web": 84,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2018-06-02-mga-match-play-championship",
+  "season": 2018,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2018-06-02-mga-match-play-championship"
+ },
+ {
+  "date": "2018-07-14",
+  "course": null,
+  "title": "Red, White, Blue - 2 man Shamble",
+  "notes": null,
+  "players": 128,
+  "web": 128,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2018-07-14-red-white-blue-2-man-shamble",
+  "season": 2018,
+  "family": "Red, White, Blue",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2018-07-14-red-white-blue-2-man-shamble"
+ },
+ {
+  "date": "2018-08-11",
+  "course": null,
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 101,
+  "web": 101,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2018-08-11-mga-member-member-championship",
+  "season": 2018,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2018-08-11-mga-member-member-championship"
+ },
+ {
+  "date": "2018-08-25",
+  "course": null,
+  "title": "SCC Senior Club Championship",
+  "notes": null,
+  "players": 70,
+  "web": 70,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2018-08-25-scc-senior-club-championship",
+  "season": 2018,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2018-08-25-scc-senior-club-championship"
+ },
+ {
+  "date": "2018-09-08",
+  "course": null,
+  "title": "SCC Club Championship",
+  "notes": null,
+  "players": 78,
+  "web": 75,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2018-09-08-scc-club-championship",
+  "season": 2018,
+  "family": "SCC Club Championship",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Mike Craig",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jamie O'Neill",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Renwick",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2018-09-08-scc-club-championship"
+ },
+ {
+  "date": "2018-11-10",
+  "course": null,
+  "title": "Harvest Moon A-B-C-D Draft",
+  "notes": null,
+  "players": 81,
+  "web": 79,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2018-11-10-harvest-moon-a-b-c-d-draft",
+  "season": 2018,
+  "family": "Harvest Moon",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Rocky Montoney",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Fred Segundo",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2018-11-10-harvest-moon-a-b-c-d-draft"
+ },
+ {
+  "date": "2018-12-08",
+  "course": null,
+  "title": "Christmas Screw Yourself Classic",
+  "notes": null,
+  "players": 89,
+  "web": 89,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2018-12-08-christmas-screw-yourself-classic",
+  "season": 2018,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2018-12-08-christmas-screw-yourself-classic"
+ },
+ {
+  "date": "2019-01-12",
+  "course": null,
+  "title": "2-Man Modified Pinehurst",
+  "notes": null,
+  "players": 118,
+  "web": 118,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2019-01-12-2-man-modified-pinehurst",
+  "season": 2019,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2019-01-12-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2019-02-09",
+  "course": null,
+  "title": "A-B-C-D One Day (Draft) Tournament",
+  "notes": "Tournament played lift/clean/place and rake and place in bunkers. Greens medium fast.",
+  "players": 92,
+  "web": 92,
+  "proShop": 0,
+  "problems": 0,
+  "report": {
+   "temp": 42,
+   "weather": "Overcast",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2019-02-09-a-b-c-d-one-day-draft-tournament",
+  "season": 2019,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2019-02-09-a-b-c-d-one-day-draft-tournament"
+ },
+ {
+  "date": "2019-03-09",
+  "course": null,
+  "title": "St. Patrick Classic",
+  "notes": null,
+  "players": 95,
+  "web": 95,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2019-03-09-st-patrick-classic",
+  "season": 2019,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2019-03-09-st-patrick-classic"
+ },
+ {
+  "date": "2019-04-13",
+  "course": null,
+  "title": "MGA Masters",
+  "notes": "Saturday was overcast, windy and warm - Sunday was clear, windy and cold ->warm.",
+  "players": 97,
+  "web": 97,
+  "proShop": 0,
+  "problems": 0,
+  "report": {
+   "temp": 48,
+   "weather": "Sunny",
+   "wind": "Breezy",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2019-04-13-mga-masters",
+  "season": 2019,
+  "family": "MGA Masters",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2019-04-13-mga-masters"
+ },
+ {
+  "date": "2019-05-11",
+  "course": null,
+  "title": "Heaven and Hell",
+  "notes": "Wet conditions but no rain until tournament concluded.",
+  "players": 80,
+  "web": 80,
+  "proShop": 0,
+  "problems": 0,
+  "report": {
+   "temp": 70,
+   "weather": "Overcast",
+   "wind": "Light Wind",
+   "cartPath": null
+  },
+  "id": "2019-05-11-heaven-and-hell",
+  "season": 2019,
+  "family": "Heaven and Hell",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2019-05-11-heaven-and-hell"
+ },
+ {
+  "date": "2019-06-08",
+  "course": null,
+  "title": "Summer Solstice A-B-C-D Draft",
+  "notes": "Conditions were hot, course was dry, greens fast and pins in tough spots.",
+  "players": 96,
+  "web": 96,
+  "proShop": 0,
+  "problems": 0,
+  "report": {
+   "temp": 92,
+   "weather": "Sunny",
+   "wind": "No Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2019-06-08-summer-solstice-a-b-c-d-draft",
+  "season": 2019,
+  "family": "Summer Solstice",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2019-06-08-summer-solstice-a-b-c-d-draft"
+ },
+ {
+  "date": "2019-07-13",
+  "course": null,
+  "title": "Red, White, Blue - 2 man Shamble",
+  "notes": null,
+  "players": 102,
+  "web": 99,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2019-07-13-red-white-blue-2-man-shamble",
+  "season": 2019,
+  "family": "Red, White, Blue",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Lloyd Belcher",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Robert Burch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Stan Wright",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2019-07-13-red-white-blue-2-man-shamble"
+ },
+ {
+  "date": "2019-08-03",
+  "course": null,
+  "title": "MGA Member-Member Championship",
+  "notes": "Good conditions, light breeze, recent rains and aeration left fairways soft, greens mildly bumpy.",
+  "players": 104,
+  "web": 104,
+  "proShop": 0,
+  "problems": 0,
+  "report": {
+   "temp": 90,
+   "weather": "Partly Cloudy",
+   "wind": "No Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2019-08-03-mga-member-member-championship",
+  "season": 2019,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2019-08-03-mga-member-member-championship"
+ },
+ {
+  "date": "2019-08-24",
+  "course": null,
+  "title": "SCC Senior Club Championship",
+  "notes": null,
+  "players": 65,
+  "web": 65,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2019-08-24-scc-senior-club-championship",
+  "season": 2019,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2019-08-24-scc-senior-club-championship"
+ },
+ {
+  "date": "2019-09-14",
+  "course": null,
+  "title": "SCC Club Championship",
+  "notes": "Some rain during week softened greens and fairways (fairways only somewhat). Greens fast and true.",
+  "players": 86,
+  "web": 81,
+  "proShop": 5,
+  "problems": 5,
+  "report": {
+   "temp": 92,
+   "weather": "Sunny",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2019-09-14-scc-club-championship",
+  "season": 2019,
+  "family": "SCC Club Championship",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Geno Moore",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gordon Norwood",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jamie O'Neill",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Renwick",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Lance Thrower",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2019-09-14-scc-club-championship"
+ },
+ {
+  "date": "2019-11-02",
+  "course": null,
+  "title": "MGA Match Play Championship",
+  "notes": "Course in excellent condition. All 4 days cool in the mornings to perfect in the afternoons.",
+  "players": 61,
+  "web": 57,
+  "proShop": 4,
+  "problems": 3,
+  "report": {
+   "temp": 50,
+   "weather": "Sunny",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2019-11-02-mga-match-play-championship",
+  "season": 2019,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Chapie Chapman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Tackett",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Vincent",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2019-11-02-mga-match-play-championship"
+ },
+ {
+  "date": "2019-12-14",
+  "course": null,
+  "title": "Christmas Screw Yourself Classic",
+  "notes": null,
+  "players": 87,
+  "web": 85,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2019-12-14-christmas-screw-yourself-classic",
+  "season": 2019,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Ryan Dellacrosse",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Tackett",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2019-12-14-christmas-screw-yourself-classic"
+ },
+ {
+  "date": "2020-01-01",
+  "course": null,
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 22,
+  "web": 22,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2020-01-01-mga-masters",
+  "season": 2020,
+  "family": "MGA Masters",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2020-01-01",
+  "course": null,
+  "title": "Heaven and Hell - Tournament Canceled",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2020-01-01-heaven-and-hell-tournament-canceled",
+  "season": 2020,
+  "family": "Heaven and Hell",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2020-01-11",
+  "course": null,
+  "title": "2-Man Modified Pinehurst",
+  "notes": "One and a half inches of rain prior night. Played ball up in all but hazard areas.",
+  "players": 100,
+  "web": 99,
+  "proShop": 1,
+  "problems": 1,
+  "report": {
+   "temp": 48,
+   "weather": "Mostly Cloudy",
+   "wind": "Windy",
+   "cartPath": null
+  },
+  "id": "2020-01-11-2-man-modified-pinehurst",
+  "season": 2020,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Joie Folkers",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-01-11-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2020-02-08",
+  "course": null,
+  "title": "A-B-C-D One Day (Draft) Tournament",
+  "notes": null,
+  "players": 91,
+  "web": 88,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2020-02-08-a-b-c-d-one-day-draft-tournament",
+  "season": 2020,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Armando Deschamps",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Rocky Montoney",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Williams",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-02-08-a-b-c-d-one-day-draft-tournament"
+ },
+ {
+  "date": "2020-03-14",
+  "course": null,
+  "title": "St. Patrick Classic",
+  "notes": "Course still in rough winter condition. Played ball \"up\".",
+  "players": 95,
+  "web": 88,
+  "proShop": 7,
+  "problems": 7,
+  "report": {
+   "temp": 74,
+   "weather": "Partly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2020-03-14-st-patrick-classic",
+  "season": 2020,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Mike Craig",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Terry Grace",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mak Gupta",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Marc Langland",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Octavio Medina",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Lance Thrower",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jimmy Vandagriff",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-03-14-st-patrick-classic"
+ },
+ {
+  "date": "2020-06-13",
+  "course": "Sterling Course",
+  "title": "Revised June Tournament - Heaven & Hell",
+  "notes": null,
+  "players": 89,
+  "web": 83,
+  "proShop": 6,
+  "problems": 6,
+  "report": null,
+  "id": "2020-06-13-revised-june-tournament-heaven-hell",
+  "season": 2020,
+  "family": "Revised June Tournament - Heaven & Hell",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Max Hill",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Eric Morgan",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Paterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Don Roseberry",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Sepulveda",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Lance Thrower",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-06-13-revised-june-tournament-heaven-hell"
+ },
+ {
+  "date": "2020-07-11",
+  "course": "Sterling Course",
+  "title": "A-B-C-D Draft 2 x 2 Scramble",
+  "notes": null,
+  "players": 76,
+  "web": 74,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2020-07-11-a-b-c-d-draft-2-x-2-scramble",
+  "season": 2020,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Tim Large",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Reed",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-07-11-a-b-c-d-draft-2-x-2-scramble"
+ },
+ {
+  "date": "2020-08-08",
+  "course": "Sterling Course",
+  "title": "MGA Member-Member Championship",
+  "notes": "Good conditions, played ball down except in bunkers.",
+  "players": 100,
+  "web": 99,
+  "proShop": 1,
+  "problems": 1,
+  "report": {
+   "temp": 90,
+   "weather": "Sunny",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2020-08-08-mga-member-member-championship",
+  "season": 2020,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Terry Childs",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-08-08-mga-member-member-championship"
+ },
+ {
+  "date": "2020-08-22",
+  "course": "Sterling Course",
+  "title": "SCC Senior Club Championship",
+  "notes": null,
+  "players": 60,
+  "web": 60,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2020-08-22-scc-senior-club-championship",
+  "season": 2020,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2020-08-22-scc-senior-club-championship"
+ },
+ {
+  "date": "2020-09-12",
+  "course": null,
+  "title": "SCC Club Championship",
+  "notes": null,
+  "players": 84,
+  "web": 83,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2020-09-12-scc-club-championship",
+  "season": 2020,
+  "family": "SCC Club Championship",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Edmundo Caravello",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-09-12-scc-club-championship"
+ },
+ {
+  "date": "2020-11-08",
+  "course": "Sterling Course",
+  "title": "MGA Match Play Championship (August-November)",
+  "notes": null,
+  "players": 88,
+  "web": 88,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2020-11-08-mga-match-play-championship-august-november",
+  "season": 2020,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2020-11-08-mga-match-play-championship-august-november"
+ },
+ {
+  "date": "2020-11-14",
+  "course": "Sterling Course",
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 88,
+  "web": 86,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2020-11-14-mga-masters",
+  "season": 2020,
+  "family": "MGA Masters",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "David Piszko",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "JC Young",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-11-14-mga-masters"
+ },
+ {
+  "date": "2020-12-12",
+  "course": "Sterling Course",
+  "title": "Christmas 3-Man Scramble",
+  "notes": null,
+  "players": 109,
+  "web": 0,
+  "proShop": 109,
+  "problems": 4,
+  "report": null,
+  "id": "2020-12-12-christmas-3-man-scramble",
+  "season": 2020,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [
+   {
+    "member": "Richard Barnett",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Armando Deschamps",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Eric Morgan",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ron Skinner",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-12-12-christmas-3-man-scramble"
+ },
+ {
+  "date": "2020-12-13",
+  "course": "Sterling Course",
+  "title": "MGA Horse Race",
+  "notes": null,
+  "players": 106,
+  "web": 0,
+  "proShop": 106,
+  "problems": 1,
+  "report": null,
+  "id": "2020-12-13-mga-horse-race",
+  "season": 2020,
+  "family": "MGA Horse Race",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [
+   {
+    "member": "Richard Barnett",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2020-12-13-mga-horse-race"
+ },
+ {
+  "date": "2021-01-09",
+  "course": null,
+  "title": "2-Man Modified Pinehurst",
+  "notes": null,
+  "players": 104,
+  "web": 102,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2021-01-09-2-man-modified-pinehurst",
+  "season": 2021,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Pete Romer",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Villarreal",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-01-09-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2021-03-13",
+  "course": "Sterling Course",
+  "title": "St. Patrick Classic",
+  "notes": null,
+  "players": 113,
+  "web": 109,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2021-03-13-st-patrick-classic",
+  "season": 2021,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Ralph Cox",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Kelley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tim Large",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gordon Norwood",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-03-13-st-patrick-classic"
+ },
+ {
+  "date": "2021-04-10",
+  "course": "Sterling Course",
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 102,
+  "web": 99,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2021-04-10-mga-masters",
+  "season": 2021,
+  "family": "MGA Masters",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "James Cameron",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Craig",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chris Sparkman",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-04-10-mga-masters"
+ },
+ {
+  "date": "2021-05-08",
+  "course": "Sterling Course",
+  "title": "Heaven & Hell",
+  "notes": null,
+  "players": 113,
+  "web": 109,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2021-05-08-heaven-hell",
+  "season": 2021,
+  "family": "Heaven & Hell",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Peter Erickson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "George Horton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Octavio Medina",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cory Schneider",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-05-08-heaven-hell"
+ },
+ {
+  "date": "2021-06-12",
+  "course": "Sterling Course",
+  "title": "Summer Solstice A-B-C-D Draft",
+  "notes": null,
+  "players": 112,
+  "web": 112,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2021-06-12-summer-solstice-a-b-c-d-draft",
+  "season": 2021,
+  "family": "Summer Solstice",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2021-06-12-summer-solstice-a-b-c-d-draft"
+ },
+ {
+  "date": "2021-07-10",
+  "course": "Sterling Course",
+  "title": "Red, White, Blue - 2 man Shamble",
+  "notes": null,
+  "players": 114,
+  "web": 112,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2021-07-10-red-white-blue-2-man-shamble",
+  "season": 2021,
+  "family": "Red, White, Blue",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Mike Craig",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kurt Martin",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-07-10-red-white-blue-2-man-shamble"
+ },
+ {
+  "date": "2021-08-14",
+  "course": "Sterling Course",
+  "title": "MGA Member-Member Championship",
+  "notes": "Hot and humid conditions. Lots of water needed and used. Everyone survived!",
+  "players": 118,
+  "web": 115,
+  "proShop": 3,
+  "problems": 3,
+  "report": {
+   "temp": 94,
+   "weather": "Partly Cloudy",
+   "wind": "Light Wind",
+   "cartPath": "No Restrictions"
+  },
+  "id": "2021-08-14-mga-member-member-championship",
+  "season": 2021,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Clay Brasher",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Terry Grace",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Marc Langland",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-08-14-mga-member-member-championship"
+ },
+ {
+  "date": "2021-08-28",
+  "course": "Sterling Course",
+  "title": "SCC Senior Club Championship",
+  "notes": null,
+  "players": 67,
+  "web": 67,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2021-08-28-scc-senior-club-championship",
+  "season": 2021,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2021-08-28-scc-senior-club-championship"
+ },
+ {
+  "date": "2021-09-11",
+  "course": "Sterling Course",
+  "title": "SCC Club Championship",
+  "notes": null,
+  "players": 90,
+  "web": 87,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2021-09-11-scc-club-championship",
+  "season": 2021,
+  "family": "SCC Club Championship",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kevin Squyres",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "JC Young",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-09-11-scc-club-championship"
+ },
+ {
+  "date": "2021-09-25",
+  "course": "Sterling Course",
+  "title": "A-B-C-D One Day (Draft) Tournament",
+  "notes": null,
+  "players": 79,
+  "web": 73,
+  "proShop": 6,
+  "problems": 6,
+  "report": null,
+  "id": "2021-09-25-a-b-c-d-one-day-draft-tournament",
+  "season": 2021,
+  "family": "A-B-C-D Draft",
+  "proShopShare": 8,
+  "webShare": 92,
+  "signUpProblems": [
+   {
+    "member": "Dick Cannon",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Terry Grace",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ira Soderberg",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ira Soderberg",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Shawn Touchet",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Villarreal",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-09-25-a-b-c-d-one-day-draft-tournament"
+ },
+ {
+  "date": "2021-11-07",
+  "course": "Sterling Course",
+  "title": "MGA Match Play Championship (August-November)",
+  "notes": null,
+  "players": 95,
+  "web": 0,
+  "proShop": 95,
+  "problems": 95,
+  "report": null,
+  "id": "2021-11-07-mga-match-play-championship-august-november",
+  "season": 2021,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [
+   {
+    "member": "Preston Abbey",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Richard Barnett",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Brett Bidinger",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ian Blair",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Bonham",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Boortz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ed Brown",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Glynn Brown",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Robert Burch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Burns",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Cameron",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Edmundo Caravello",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Phil Carroll",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Chambers",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chapie Chapman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Terry Childs",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kyle Cooper",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tal DeBauche",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Armando Deschamps",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Billy Devitt",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Randy Dorsey",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Duff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Egliht",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Patrick Erickson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Peter Erickson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Feeley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Brandon Finken",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Joie Folkers",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeffrey Foster",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Fryar",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Gaecke",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Gilbert",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ronnie Gray",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gerry Groszkowski",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Guidon",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mak Gupta",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Hector Haroz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ron Hauck",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bill Henry",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Max Hill",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tony Hogg",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jason Howell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Doug Johnson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Rick Jones",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Kelley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Nauman Khan",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chong Kim",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gary Kirkes",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Eric Kjol",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kristopher Kooken",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Papa K Kuder",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Joe Lyle",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Malloch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ramonito Manalili",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kurt Martin",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "OC mechanic Medina",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Nick Miihlbach",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Doug Miksch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Rocky Montoney",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Augie Neff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Adam Nobles",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Danny Pack",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Travis Parker",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Paterson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Sean Prather",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Paul Quebedeaux",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Will Rau",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jimmy Dollar Ritsema",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Alan Roach",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cade Roberts",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Zip Rodgers",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Don Roseberry",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Brian Saad",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cory Schneider",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Fred Segundo",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Sepulveda",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Casey Sharrett",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ron Skinner",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Duane Slatter",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ira Soderberg",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jon Southern",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chris Sparkman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Stuchly",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Lance Thrower",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "luan Tran",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jason Travis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jimmy Vandagriff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Moe Vines",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Vineyard",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeffrey Welch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Wilkerson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Willett",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Doug Williams",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Wood",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-11-07-mga-match-play-championship-august-november"
+ },
+ {
+  "date": "2021-11-13",
+  "course": "Sterling Course",
+  "title": "Turkey Trot Finale",
+  "notes": null,
+  "players": 86,
+  "web": 84,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2021-11-13-turkey-trot-finale",
+  "season": 2021,
+  "family": "Turkey Trot / Gobbler",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Rocky Montoney",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jimmy Vandagriff",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-11-13-turkey-trot-finale"
+ },
+ {
+  "date": "2021-12-11",
+  "course": "Sterling Course",
+  "title": "Christmas 3-Man Scramble",
+  "notes": null,
+  "players": 117,
+  "web": 0,
+  "proShop": 117,
+  "problems": 2,
+  "report": null,
+  "id": "2021-12-11-christmas-3-man-scramble",
+  "season": 2021,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [
+   {
+    "member": "Bruce Hogg",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Fred Segundo",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2021-12-11-christmas-3-man-scramble"
+ },
+ {
+  "date": "2021-12-12",
+  "course": null,
+  "title": "MGA Horse Race",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2021-12-12-mga-horse-race",
+  "season": 2021,
+  "family": "MGA Horse Race",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2021-12-12-mga-horse-race"
+ },
+ {
+  "date": "2021-12-31",
+  "course": "National Course",
+  "title": "Handicap Roster",
+  "notes": null,
+  "players": 189,
+  "web": 0,
+  "proShop": 189,
+  "problems": 0,
+  "report": null,
+  "id": "2021-12-31-handicap-roster",
+  "season": 2021,
+  "family": "Handicap Roster",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2022-01-08",
+  "course": "Sterling Course",
+  "title": "2-Man Modified Pinehurst",
+  "notes": null,
+  "players": 109,
+  "web": 103,
+  "proShop": 6,
+  "problems": 6,
+  "report": null,
+  "id": "2022-01-08-2-man-modified-pinehurst",
+  "season": 2022,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Ryan Clarke",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Malloch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Alan Roach",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cory Schneider",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Hefty Weidenheft",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "JC Young",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-01-08-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2022-02-12",
+  "course": "Sterling Course",
+  "title": "A-B-C 2 Best Ball",
+  "notes": null,
+  "players": 119,
+  "web": 113,
+  "proShop": 6,
+  "problems": 6,
+  "report": null,
+  "id": "2022-02-12-a-b-c-2-best-ball",
+  "season": 2022,
+  "family": "A-B-C 2 Best Ball",
+  "proShopShare": 5,
+  "webShare": 95,
+  "signUpProblems": [
+   {
+    "member": "Dick Cannon",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ryan Clarke",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dave Crafton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Craig",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Eric Morgan",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scot Williams",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-02-12-a-b-c-2-best-ball"
+ },
+ {
+  "date": "2022-03-12",
+  "course": "Sterling Course",
+  "title": "St. Patrick Classic",
+  "notes": null,
+  "players": 84,
+  "web": 79,
+  "proShop": 5,
+  "problems": 5,
+  "report": null,
+  "id": "2022-03-12-st-patrick-classic",
+  "season": 2022,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Armando Deschamps",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Billy Devitt",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Hector Haroz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kristopher Kooken",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "OC mechanic Medina",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-03-12-st-patrick-classic"
+ },
+ {
+  "date": "2022-04-09",
+  "course": "Sterling Course",
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 123,
+  "web": 114,
+  "proShop": 9,
+  "problems": 9,
+  "report": null,
+  "id": "2022-04-09-mga-masters",
+  "season": 2022,
+  "family": "MGA Masters",
+  "proShopShare": 7,
+  "webShare": 93,
+  "signUpProblems": [
+   {
+    "member": "Warren Conley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ryan Dellacrosse",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Armando Deschamps",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Nigel Evans",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Raul Gonzalez",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Terry Grace",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Brian McCarthy",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Shea Pinder",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Sean Prather",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-04-09-mga-masters"
+ },
+ {
+  "date": "2022-05-14",
+  "course": "Sterling Course",
+  "title": "Heaven & Hell",
+  "notes": null,
+  "players": 96,
+  "web": 96,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2022-05-14-heaven-hell",
+  "season": 2022,
+  "family": "Heaven & Hell",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2022-05-14-heaven-hell"
+ },
+ {
+  "date": "2022-06-11",
+  "course": "Sterling Course",
+  "title": "Father's Day Classic",
+  "notes": null,
+  "players": 93,
+  "web": 89,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2022-06-11-father-s-day-classic",
+  "season": 2022,
+  "family": "Father's Day Classic",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Ryan Clarke",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Eric Kjol",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tim Large",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Longoria",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-06-11-father-s-day-classic"
+ },
+ {
+  "date": "2022-06-25",
+  "course": "Sterling Course",
+  "title": "Match Play Qualifier",
+  "notes": null,
+  "players": 84,
+  "web": 82,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2022-06-25-match-play-qualifier",
+  "season": 2022,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Pete Romer",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-06-25-match-play-qualifier"
+ },
+ {
+  "date": "2022-07-09",
+  "course": "Sterling Course",
+  "title": "Red, White, Blue",
+  "notes": null,
+  "players": 108,
+  "web": 105,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2022-07-09-red-white-blue",
+  "season": 2022,
+  "family": "Red, White, Blue",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Richard Barnett",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Luis Gurrieres",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Marc Langland",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-07-09-red-white-blue"
+ },
+ {
+  "date": "2022-08-13",
+  "course": "Sterling Course",
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 108,
+  "web": 108,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2022-08-13-mga-member-member-championship",
+  "season": 2022,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2022-08-13-mga-member-member-championship"
+ },
+ {
+  "date": "2022-08-27",
+  "course": "Sterling Course",
+  "title": "SCC Senior Club Championship",
+  "notes": null,
+  "players": 68,
+  "web": 68,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2022-08-27-scc-senior-club-championship",
+  "season": 2022,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2022-08-27-scc-senior-club-championship"
+ },
+ {
+  "date": "2022-09-10",
+  "course": "Sterling Course",
+  "title": "SCC Club Championship",
+  "notes": null,
+  "players": 79,
+  "web": 73,
+  "proShop": 6,
+  "problems": 6,
+  "report": null,
+  "id": "2022-09-10-scc-club-championship",
+  "season": 2022,
+  "family": "SCC Club Championship",
+  "proShopShare": 8,
+  "webShare": 92,
+  "signUpProblems": [
+   {
+    "member": "Clay Brasher",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Larry Guidon",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "OC mechanic Medina",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scott Megason",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Halley Spencer",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jason Travis",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-09-10-scc-club-championship"
+ },
+ {
+  "date": "2022-10-07",
+  "course": null,
+  "title": "Member-Guest",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2022-10-07-member-guest",
+  "season": 2022,
+  "family": "Member-Guest",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2022-10-07-member-guest"
+ },
+ {
+  "date": "2022-11-12",
+  "course": "Sterling Course",
+  "title": "Turkey Trot Finale",
+  "notes": null,
+  "players": 62,
+  "web": 61,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2022-11-12-turkey-trot-finale",
+  "season": 2022,
+  "family": "Turkey Trot / Gobbler",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Mark Longoria",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2022-11-12-turkey-trot-finale"
+ },
+ {
+  "date": "2022-12-10",
+  "course": "Sterling Course",
+  "title": "Christmas 3-Man Scramble",
+  "notes": null,
+  "players": 113,
+  "web": 0,
+  "proShop": 113,
+  "problems": 0,
+  "report": null,
+  "id": "2022-12-10-christmas-3-man-scramble",
+  "season": 2022,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [],
+  "oldResultsId": "old-2022-12-10-christmas-3-man-scramble"
+ },
+ {
+  "date": "2022-12-11",
+  "course": null,
+  "title": "MGA Horse Race",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2022-12-11-mga-horse-race",
+  "season": 2022,
+  "family": "MGA Horse Race",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2022-12-11-mga-horse-race"
+ },
+ {
+  "date": "2023-01-14",
+  "course": "Sterling Course",
+  "title": "2-Man Modified Pinehurst",
+  "notes": null,
+  "players": 129,
+  "web": 127,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2023-01-14-2-man-modified-pinehurst",
+  "season": 2023,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Joseph curcio",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Willett",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2023-01-14-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2023-02-11",
+  "course": "Sterling Course",
+  "title": "A-B-C 2 Best Ball",
+  "notes": null,
+  "players": 120,
+  "web": 116,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2023-02-11-a-b-c-2-best-ball",
+  "season": 2023,
+  "family": "A-B-C 2 Best Ball",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Randy Dorsey",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Elliott Gray",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tim Large",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ryan Quinn",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2023-02-11-a-b-c-2-best-ball"
+ },
+ {
+  "date": "2023-03-11",
+  "course": "Sterling Course",
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 114,
+  "web": 113,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2023-03-11-mga-masters",
+  "season": 2023,
+  "family": "MGA Masters",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Ryan Quinn",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2023-03-11-mga-masters"
+ },
+ {
+  "date": "2023-04-08",
+  "course": "Sterling Course",
+  "title": "St. Patrick \"Hangover Open\"",
+  "notes": null,
+  "players": 97,
+  "web": 95,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2023-04-08-st-patrick-hangover-open",
+  "season": 2023,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Tim Large",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2023-04-08-st-patrick-hangover-open"
+ },
+ {
+  "date": "2023-05-06",
+  "course": "Sterling Course",
+  "title": "SCC Senior Club Championship (Ages 50+)",
+  "notes": null,
+  "players": 76,
+  "web": 76,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2023-05-06-scc-senior-club-championship-ages-50",
+  "season": 2023,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-05-06-scc-senior-club-championship-ages-50"
+ },
+ {
+  "date": "2023-05-13",
+  "course": "Sterling Course",
+  "title": "Birdie-Mania",
+  "notes": null,
+  "players": 88,
+  "web": 88,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2023-05-13-birdie-mania",
+  "season": 2023,
+  "family": "Birdie-Mania",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-05-13-birdie-mania"
+ },
+ {
+  "date": "2023-06-10",
+  "course": "Sterling Course",
+  "title": "Father's Day Classic",
+  "notes": null,
+  "players": 104,
+  "web": 102,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2023-06-10-father-s-day-classic",
+  "season": 2023,
+  "family": "Father's Day Classic",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Kevin Catchings",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "OC mechanic Medina",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2023-06-10-father-s-day-classic"
+ },
+ {
+  "date": "2023-06-24",
+  "course": "Sterling Course",
+  "title": "Match Play Qualifier",
+  "notes": null,
+  "players": 79,
+  "web": 78,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2023-06-24-match-play-qualifier",
+  "season": 2023,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Dave Crafton",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2023-06-24-match-play-qualifier"
+ },
+ {
+  "date": "2023-07-08",
+  "course": "Sterling Course",
+  "title": "Red, White & Blue 2-Man Shamble",
+  "notes": null,
+  "players": 132,
+  "web": 129,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2023-07-08-red-white-blue-2-man-shamble",
+  "season": 2023,
+  "family": "Red, White, Blue",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Dave Crafton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Dickey",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kristopher Kooken",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2023-07-08-red-white-blue-2-man-shamble"
+ },
+ {
+  "date": "2023-08-12",
+  "course": "Sterling Course",
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 120,
+  "web": 120,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2023-08-12-mga-member-member-championship",
+  "season": 2023,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-08-12-mga-member-member-championship"
+ },
+ {
+  "date": "2023-09-09",
+  "course": "Sterling Course",
+  "title": "SCC Club Championship",
+  "notes": null,
+  "players": 97,
+  "web": 97,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2023-09-09-scc-club-championship",
+  "season": 2023,
+  "family": "SCC Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-09-09-scc-club-championship"
+ },
+ {
+  "date": "2023-09-23",
+  "course": null,
+  "title": "MGA Match Play Championship Semi-Finals",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2023-09-23-mga-match-play-championship-semi-finals",
+  "season": 2023,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-09-23-mga-match-play-championship-semi-finals"
+ },
+ {
+  "date": "2023-09-24",
+  "course": null,
+  "title": "MGA Match Play Championship Finals",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2023-09-24-mga-match-play-championship-finals",
+  "season": 2023,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-09-24-mga-match-play-championship-finals"
+ },
+ {
+  "date": "2023-10-13",
+  "course": null,
+  "title": "Member-Guest",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2023-10-13-member-guest",
+  "season": 2023,
+  "family": "Member-Guest",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-10-13-member-guest"
+ },
+ {
+  "date": "2023-11-11",
+  "course": "Sterling Course",
+  "title": "Turkey Trot Finale",
+  "notes": null,
+  "players": 56,
+  "web": 56,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2023-11-11-turkey-trot-finale",
+  "season": 2023,
+  "family": "Turkey Trot / Gobbler",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-11-11-turkey-trot-finale"
+ },
+ {
+  "date": "2023-12-09",
+  "course": "Sterling Course",
+  "title": "Christmas 3-Man Scramble",
+  "notes": null,
+  "players": 119,
+  "web": 0,
+  "proShop": 119,
+  "problems": 0,
+  "report": null,
+  "id": "2023-12-09-christmas-3-man-scramble",
+  "season": 2023,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [],
+  "oldResultsId": "old-2023-12-09-christmas-3-man-scramble"
+ },
+ {
+  "date": "2024-01-13",
+  "course": "Sterling Course",
+  "title": "2-Man Modified Pinehurst",
+  "notes": null,
+  "players": 96,
+  "web": 90,
+  "proShop": 6,
+  "problems": 6,
+  "report": null,
+  "id": "2024-01-13-2-man-modified-pinehurst",
+  "season": 2024,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Horace Cobb",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Andy Coulter",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "DEAN Deffner",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Ron Skinner",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gary Wardwell",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Adam Wilder",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-01-13-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2024-02-10",
+  "course": "Sterling Course",
+  "title": "A-B-C Draft Scramble/Shamble",
+  "notes": null,
+  "players": 69,
+  "web": 69,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2024-02-10-a-b-c-draft-scramble-shamble",
+  "season": 2024,
+  "family": "A-B-C Draft Scramble/Shamble",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2024-02-10-a-b-c-draft-scramble-shamble"
+ },
+ {
+  "date": "2024-03-09",
+  "course": "Sterling Course",
+  "title": "St. Patrick",
+  "notes": null,
+  "players": 91,
+  "web": 89,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2024-03-09-st-patrick",
+  "season": 2024,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Malloch",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-03-09-st-patrick"
+ },
+ {
+  "date": "2024-04-13",
+  "course": "Sterling Course",
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 77,
+  "web": 75,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2024-04-13-mga-masters",
+  "season": 2024,
+  "family": "MGA Masters",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Glynn Brown",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-04-13-mga-masters"
+ },
+ {
+  "date": "2024-05-04",
+  "course": "Sterling Course",
+  "title": "SCC Senior Club Championship (Ages 50+)",
+  "notes": null,
+  "players": 68,
+  "web": 68,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2024-05-04-scc-senior-club-championship-ages-50",
+  "season": 2024,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2024-05-04-scc-senior-club-championship-ages-50"
+ },
+ {
+  "date": "2024-05-11",
+  "course": "Sterling Course",
+  "title": "Birdie-Mania",
+  "notes": null,
+  "players": 78,
+  "web": 77,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2024-05-11-birdie-mania",
+  "season": 2024,
+  "family": "Birdie-Mania",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "John Gilbert",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-05-11-birdie-mania"
+ },
+ {
+  "date": "2024-06-08",
+  "course": "Sterling Course",
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 104,
+  "web": 100,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2024-06-08-mga-member-member-championship",
+  "season": 2024,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Rick Jones",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tim Large",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kevin Squyres",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Shawn Touchet",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-06-08-mga-member-member-championship"
+ },
+ {
+  "date": "2024-06-22",
+  "course": "Sterling Course",
+  "title": "Match Play Qualifier",
+  "notes": null,
+  "players": 74,
+  "web": 72,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2024-06-22-match-play-qualifier",
+  "season": 2024,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Kevin Catchings",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Zachary Mcilwain",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-06-22-match-play-qualifier"
+ },
+ {
+  "date": "2024-07-13",
+  "course": "Sterling Course",
+  "title": "Red, White & Blue 2-Man Shamble",
+  "notes": null,
+  "players": 112,
+  "web": 110,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2024-07-13-red-white-blue-2-man-shamble",
+  "season": 2024,
+  "family": "Red, White, Blue",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Matt Bain",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Terry",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-07-13-red-white-blue-2-man-shamble"
+ },
+ {
+  "date": "2024-08-10",
+  "course": "Sterling Course",
+  "title": "Hotter than Hell Classic",
+  "notes": null,
+  "players": 98,
+  "web": 98,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2024-08-10-hotter-than-hell-classic",
+  "season": 2024,
+  "family": "Hotter than Hell 6/6/6",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2024-08-10-hotter-than-hell-classic"
+ },
+ {
+  "date": "2024-09-14",
+  "course": "Sterling Course",
+  "title": "SCC Club Championship",
+  "notes": null,
+  "players": 84,
+  "web": 83,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2024-09-14-scc-club-championship",
+  "season": 2024,
+  "family": "SCC Club Championship",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Aaron Hawley",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-09-14-scc-club-championship"
+ },
+ {
+  "date": "2024-11-09",
+  "course": "Sterling Course",
+  "title": "Turkey Trot Finale",
+  "notes": null,
+  "players": 82,
+  "web": 78,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2024-11-09-turkey-trot-finale",
+  "season": 2024,
+  "family": "Turkey Trot / Gobbler",
+  "proShopShare": 5,
+  "webShare": 95,
+  "signUpProblems": [
+   {
+    "member": "Greg Bartels",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Gilbert",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tim Large",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Gordon Norwood",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2024-11-09-turkey-trot-finale"
+ },
+ {
+  "date": "2024-12-14",
+  "course": "Sterling Course",
+  "title": "Christmas 3-Man Scramble",
+  "notes": null,
+  "players": 110,
+  "web": 0,
+  "proShop": 110,
+  "problems": 0,
+  "report": null,
+  "id": "2024-12-14-christmas-3-man-scramble",
+  "season": 2024,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [],
+  "oldResultsId": "old-2024-12-14-christmas-3-man-scramble"
+ },
+ {
+  "date": "2025-01-11",
+  "course": "Sterling Course",
+  "title": "2-Man Modified Pinehurst",
+  "notes": null,
+  "players": 103,
+  "web": 103,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2025-01-11-2-man-modified-pinehurst",
+  "season": 2025,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2025-01-11-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2025-02-08",
+  "course": "Sterling Course",
+  "title": "Rust Buster",
+  "notes": null,
+  "players": 117,
+  "web": 107,
+  "proShop": 10,
+  "problems": 10,
+  "report": null,
+  "id": "2025-02-08-rust-buster",
+  "season": 2025,
+  "family": "Rust Buster",
+  "proShopShare": 9,
+  "webShare": 91,
+  "signUpProblems": [
+   {
+    "member": "Nestor Alvarez",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Bartels",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Zach Brooks",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Edmundo Caravello",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Kyle Johnson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Malloch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jaime Rodriguez",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Frenando Solis",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jean Carlo Vera",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Rigo Villarroel",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-02-08-rust-buster"
+ },
+ {
+  "date": "2025-02-08",
+  "course": "Sterling Course",
+  "title": "Match Play Championship - Qualifier",
+  "notes": null,
+  "players": 67,
+  "web": 64,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2025-02-08-match-play-championship-qualifier",
+  "season": 2025,
+  "family": "MGA Match Play Championship",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Nestor Alvarez",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Longoria",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Rigo Villarroel",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-02-08-match-play-championship-qualifier"
+ },
+ {
+  "date": "2025-02-22",
+  "course": null,
+  "title": "Match Play Championship Weekend 1",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2025-02-22-match-play-championship-weekend-1",
+  "season": 2025,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2025-02-22-match-play-championship-weekend-1"
+ },
+ {
+  "date": "2025-03-01",
+  "course": null,
+  "title": "Match Play Championship Weekend 2",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2025-03-01-match-play-championship-weekend-2",
+  "season": 2025,
+  "family": "MGA Match Play Championship",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": "old-2025-03-01-match-play-championship-weekend-2"
+ },
+ {
+  "date": "2025-03-08",
+  "course": "Sterling Course",
+  "title": "St. Patrick's Day Classic",
+  "notes": null,
+  "players": 100,
+  "web": 91,
+  "proShop": 9,
+  "problems": 9,
+  "report": null,
+  "id": "2025-03-08-st-patrick-s-day-classic",
+  "season": 2025,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 9,
+  "webShare": 91,
+  "signUpProblems": [
+   {
+    "member": "Kendall Acosta",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Bowman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Gilbert",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Marc Langland",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Greg Malloch",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Joe Murray",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Pete Romer",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Shawn Touchet",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-03-08-st-patrick-s-day-classic"
+ },
+ {
+  "date": "2025-04-12",
+  "course": "Sterling Course",
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 96,
+  "web": 94,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2025-04-12-mga-masters",
+  "season": 2025,
+  "family": "MGA Masters",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Steve Feeley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "David Kelley",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-04-12-mga-masters"
+ },
+ {
+  "date": "2025-05-03",
+  "course": "Sterling Course",
+  "title": "SCC Senior Club Championship",
+  "notes": null,
+  "players": 66,
+  "web": 66,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2025-05-03-scc-senior-club-championship",
+  "season": 2025,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2025-05-03-scc-senior-club-championship"
+ },
+ {
+  "date": "2025-05-10",
+  "course": "Sterling Course",
+  "title": "Birdie Mania",
+  "notes": null,
+  "players": 93,
+  "web": 87,
+  "proShop": 6,
+  "problems": 6,
+  "report": null,
+  "id": "2025-05-10-birdie-mania",
+  "season": 2025,
+  "family": "Birdie Mania",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "Richard Barnett",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Bob Duff",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Aaron Hawley",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Tom Miller",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Shawn Touchet",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-05-10-birdie-mania"
+ },
+ {
+  "date": "2025-06-14",
+  "course": "Sterling Course",
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 124,
+  "web": 123,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2025-06-14-mga-member-member-championship",
+  "season": 2025,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Mark Sepulveda",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-06-14-mga-member-member-championship"
+ },
+ {
+  "date": "2025-06-28",
+  "course": "Sterling Course",
+  "title": "The Heat Classic",
+  "notes": null,
+  "players": 104,
+  "web": 100,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2025-06-28-the-heat-classic",
+  "season": 2025,
+  "family": "The Heat Classic",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Kevin Catchings",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Marc Langland",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Pete Romer",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jon Southern",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-06-28-the-heat-classic"
+ },
+ {
+  "date": "2025-07-12",
+  "course": "Sterling Course",
+  "title": "Red, White, Blue",
+  "notes": null,
+  "players": 108,
+  "web": 106,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2025-07-12-red-white-blue",
+  "season": 2025,
+  "family": "Red, White, Blue",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "George Horton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jeffrey Welch",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-07-12-red-white-blue"
+ },
+ {
+  "date": "2025-08-09",
+  "course": "Sterling Course",
+  "title": "Hotter than Hell 6/6/6",
+  "notes": null,
+  "players": 106,
+  "web": 106,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2025-08-09-hotter-than-hell-6-6-6",
+  "season": 2025,
+  "family": "Hotter than Hell 6/6/6",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2025-08-09-hotter-than-hell-6-6-6"
+ },
+ {
+  "date": "2025-09-13",
+  "course": "Sterling Course",
+  "title": "SCC Club Championship",
+  "notes": null,
+  "players": 100,
+  "web": 100,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2025-09-13-scc-club-championship",
+  "season": 2025,
+  "family": "SCC Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2025-09-13-scc-club-championship"
+ },
+ {
+  "date": "2025-09-27",
+  "course": "Sterling Course",
+  "title": "The Fall Classic",
+  "notes": null,
+  "players": 84,
+  "web": 82,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2025-09-27-the-fall-classic",
+  "season": 2025,
+  "family": "The Fall Classic",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Robert Beevers",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Josh Smith",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-09-27-the-fall-classic"
+ },
+ {
+  "date": "2025-11-08",
+  "course": "Sterling Course",
+  "title": "The Gobbler",
+  "notes": null,
+  "players": 92,
+  "web": 88,
+  "proShop": 4,
+  "problems": 4,
+  "report": null,
+  "id": "2025-11-08-the-gobbler",
+  "season": 2025,
+  "family": "Turkey Trot / Gobbler",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "Dave Crafton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Carvel Jasmin",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Steve Johnson",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chris McDaniel",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2025-11-08-the-gobbler"
+ },
+ {
+  "date": "2025-12-13",
+  "course": "Sterling Course",
+  "title": "Christmas Classic",
+  "notes": null,
+  "players": 114,
+  "web": 0,
+  "proShop": 114,
+  "problems": 0,
+  "report": null,
+  "id": "2025-12-13-christmas-classic",
+  "season": 2025,
+  "family": "December event (Christmas Classic / Santa's Revenge)",
+  "proShopShare": 100,
+  "webShare": 0,
+  "signUpProblems": [],
+  "oldResultsId": "old-2025-12-13-christmas-classic"
+ },
+ {
+  "date": "2026-01-10",
+  "course": "Sterling Course",
+  "title": "2-Man Modified Pinehurst",
+  "notes": null,
+  "players": 128,
+  "web": 127,
+  "proShop": 1,
+  "problems": 1,
+  "report": null,
+  "id": "2026-01-10-2-man-modified-pinehurst",
+  "season": 2026,
+  "family": "2-Man Modified Pinehurst",
+  "proShopShare": 1,
+  "webShare": 99,
+  "signUpProblems": [
+   {
+    "member": "Scott Messmer",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-01-10-2-man-modified-pinehurst"
+ },
+ {
+  "date": "2026-02-14",
+  "course": "Sterling Course",
+  "title": "Rust Buster",
+  "notes": null,
+  "players": 97,
+  "web": 95,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2026-02-14-rust-buster",
+  "season": 2026,
+  "family": "Rust Buster",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Greg Bartels",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jon Southern",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-02-14-rust-buster"
+ },
+ {
+  "date": "2026-03-14",
+  "course": "Sterling Course",
+  "title": "St. Patrick Classic",
+  "notes": null,
+  "players": 98,
+  "web": 96,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2026-03-14-st-patrick-classic",
+  "season": 2026,
+  "family": "St. Patrick's Day Classic",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "Mack Hoehner",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-03-14-st-patrick-classic"
+ },
+ {
+  "date": "2026-04-11",
+  "course": "Sterling Course",
+  "title": "MGA Masters",
+  "notes": null,
+  "players": 99,
+  "web": 96,
+  "proShop": 3,
+  "problems": 3,
+  "report": null,
+  "id": "2026-04-11-mga-masters",
+  "season": 2026,
+  "family": "MGA Masters",
+  "proShopShare": 3,
+  "webShare": 97,
+  "signUpProblems": [
+   {
+    "member": "Corey Hansen",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Hector Haroz",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Casey Sharrett",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-04-11-mga-masters"
+ },
+ {
+  "date": "2026-05-02",
+  "course": "Sterling Course",
+  "title": "SCC Senior Club Championship",
+  "notes": null,
+  "players": 63,
+  "web": 63,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2026-05-02-scc-senior-club-championship",
+  "season": 2026,
+  "family": "SCC Senior Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2026-05-02-scc-senior-club-championship"
+ },
+ {
+  "date": "2026-05-09",
+  "course": "Sterling Course",
+  "title": "Birdie Mania",
+  "notes": null,
+  "players": 83,
+  "web": 75,
+  "proShop": 8,
+  "problems": 8,
+  "report": null,
+  "id": "2026-05-09-birdie-mania",
+  "season": 2026,
+  "family": "Birdie Mania",
+  "proShopShare": 10,
+  "webShare": 90,
+  "signUpProblems": [
+   {
+    "member": "Greg Bartels",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Cilia",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dave Crafton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mike Fryar",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Paul Kessler",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Longoria",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Chris McDaniel",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-05-09-birdie-mania"
+ },
+ {
+  "date": "2026-06-13",
+  "course": "Sterling Course",
+  "title": "MGA Member-Member Championship",
+  "notes": null,
+  "players": 122,
+  "web": 117,
+  "proShop": 5,
+  "problems": 5,
+  "report": null,
+  "id": "2026-06-13-mga-member-member-championship",
+  "season": 2026,
+  "family": "MGA Member-Member Championship",
+  "proShopShare": 4,
+  "webShare": 96,
+  "signUpProblems": [
+   {
+    "member": "David Buckey",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mack Hoehner",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "John Laird",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Terry",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Scot Williams",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-06-13-mga-member-member-championship"
+ },
+ {
+  "date": "2026-06-27",
+  "course": "Sterling Course",
+  "title": "Hotter than Hell 6-6-6",
+  "notes": null,
+  "players": 107,
+  "web": 101,
+  "proShop": 6,
+  "problems": 6,
+  "report": null,
+  "id": "2026-06-27-hotter-than-hell-6-6-6",
+  "season": 2026,
+  "family": "Hotter than Hell 6/6/6",
+  "proShopShare": 6,
+  "webShare": 94,
+  "signUpProblems": [
+   {
+    "member": "James Cameron",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Dan Helton",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Rayce McGee",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Cory Schneider",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Jake Williford",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-06-27-hotter-than-hell-6-6-6"
+ },
+ {
+  "date": "2026-07-11",
+  "course": "Sterling Course",
+  "title": "Red, White and Blue 2-man Shamble",
+  "notes": null,
+  "players": 118,
+  "web": 116,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2026-07-11-red-white-and-blue-2-man-shamble",
+  "season": 2026,
+  "family": "Red, White, Blue",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "David Bowman",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Paul Kessler",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-07-11-red-white-and-blue-2-man-shamble"
+ },
+ {
+  "date": "2026-08-08",
+  "course": "Sterling Course",
+  "title": "Sterling MGA Ryder Cup",
+  "notes": null,
+  "players": 116,
+  "web": 116,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2026-08-08-sterling-mga-ryder-cup",
+  "season": 2026,
+  "family": "MGA Ryder Cup",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2026-08-08-sterling-mga-ryder-cup"
+ },
+ {
+  "date": "2026-09-12",
+  "course": "Sterling Course",
+  "title": "SCC Club Championship",
+  "notes": null,
+  "players": 90,
+  "web": 90,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2026-09-12-scc-club-championship",
+  "season": 2026,
+  "family": "SCC Club Championship",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2026-09-12-scc-club-championship"
+ },
+ {
+  "date": "2026-09-26",
+  "course": "Sterling Course",
+  "title": "The Fall Classic",
+  "notes": null,
+  "players": 81,
+  "web": 79,
+  "proShop": 2,
+  "problems": 2,
+  "report": null,
+  "id": "2026-09-26-the-fall-classic",
+  "season": 2026,
+  "family": "The Fall Classic",
+  "proShopShare": 2,
+  "webShare": 98,
+  "signUpProblems": [
+   {
+    "member": "James Lashbrook",
+    "problem": "Shop Sign Up"
+   },
+   {
+    "member": "Mark Longoria",
+    "problem": "Shop Sign Up"
+   }
+  ],
+  "oldResultsId": "old-2026-09-26-the-fall-classic"
+ },
+ {
+  "date": "2026-10-08",
+  "course": null,
+  "title": "Sterling CC Member-Guest",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2026-10-08-sterling-cc-member-guest",
+  "season": 2026,
+  "family": "Member-Guest",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ },
+ {
+  "date": "2026-11-14",
+  "course": "Sterling Course",
+  "title": "The Turkey Trot",
+  "notes": null,
+  "players": 86,
+  "web": 86,
+  "proShop": 0,
+  "problems": 0,
+  "report": null,
+  "id": "2026-11-14-the-turkey-trot",
+  "season": 2026,
+  "family": "Turkey Trot / Gobbler",
+  "proShopShare": 0,
+  "webShare": 100,
+  "signUpProblems": [],
+  "oldResultsId": "old-2026-11-14-the-turkey-trot"
+ },
+ {
+  "date": "2026-11-22",
+  "course": null,
+  "title": "MGA Horse Race",
+  "notes": null,
+  "players": 0,
+  "web": 0,
+  "proShop": 0,
+  "problems": null,
+  "report": null,
+  "onlyInTotals": true,
+  "id": "2026-11-22-mga-horse-race",
+  "season": 2026,
+  "family": "MGA Horse Race",
+  "proShopShare": null,
+  "webShare": null,
+  "signUpProblems": [],
+  "oldResultsId": null
+ }
+]
