@@ -1,0 +1,44 @@
+# B122 (Dec 1 list; Kevin, Dec 8: "film the demo code in GitHub's browser with its script on"). Films the made-up demo
+# (src/backend/demoPage.js) in a real browser here on GitHub's servers and makes the 15-second home loop and the
+# scoring tour (tests/clips/make-clips.mjs). The files are kept as this run's artifact and on branch 'clips'
+# (folder clips/). Nothing goes on the site. Run by hand:
+#   gh api -X POST repos/sskevin71/birdie-board-wix/actions/workflows/make-clips.yml/dispatches -f ref=main
+name: Make clips
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: make-clips
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser and ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1 >/dev/null
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Film
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          mkdir -p /tmp/pw/tests/clips /tmp/pw/src/backend && cp tests/clips/make-clips.mjs /tmp/pw/tests/clips/ && cp src/backend/demoPage.js /tmp/pw/src/backend/
+          cd /tmp/pw && node tests/clips/make-clips.mjs "$GITHUB_WORKSPACE/clips"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clips
+          path: clips/
+      - name: Keep on branch clips
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B clips
+          git add clips/
+          git commit -m "B122 clips filmed from the made-up demo (run ${{ github.run_id }})"
+          git push -f origin clips
