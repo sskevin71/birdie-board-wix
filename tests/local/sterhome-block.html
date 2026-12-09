@@ -190,7 +190,9 @@ function evTeam(tm, size){
 }
 function evTime(ev){
   if (!ev.startTime) return '';
-  return /shotgun/i.test(String(ev.startType || '')) ? ev.startTime + ' shotgun start' : 'Tee times from ' + ev.startTime;
+  var t = String(ev.startTime).trim(), m = /^(\d{1,2}):?(\d{2})$/.exec(t); /* "0900" / "9:00" -> "9:00 AM" */
+  if (m) { var hh = Number(m[1]); t = ((hh + 11) % 12 + 1) + ':' + m[2] + (hh < 12 ? ' AM' : ' PM'); }
+  return /shotgun/i.test(String(ev.startType || '')) ? t + ' shotgun start' : 'Tee times from ' + t;
 }
 function rulesHtml(ev){
   /* S-014 (Kevin, Dec 9 2026): the event's rules on its card, from the Events row (backend _homeRules = the rules sheet's words). */

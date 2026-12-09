@@ -16,7 +16,7 @@ How it works
 
 ## Open items
 
-- **S-014 · Dec 9 2026, 1:30 PM Central · Kevin Squyres (owner) for Kurt Lilley (president), reviewing the Sterling MGA home · URGENT (immediate release, site right within 24 hours) · Status: OPEN**
+- **S-014 · Dec 9 2026, 1:30 PM Central · Kevin Squyres (owner) for Kurt Lilley (president), reviewing the Sterling MGA home · URGENT (immediate release, site right within 24 hours) · Status: BUILDING (build agent run 1337 Dec 9, branch s014-home)**
   - What they want: Who's playing list off the home page (a button to its own screen); always the next two events with description and rules; handicap names GHIN Handicap Index / Course Handicap / MGA Tournament Handicap / MGA Competition Handicap ("MGA Score Average" gone everywhere); the "How you got your MGA Competition Handicap" math table off home (Explain My Handicap button stays); Kurt's index is +1.5 but shows +11.5 — fix the cause, plus handicaps round .5 away from zero (+1.5 → +2, +0.5 → +1); layout: Welcome + news left, next two events then My Handicap right; My Season shows each tournament: signed up, played, hole-in-one paid, skins paid, missed ones red, and "you now owe $N".
   - Plan, tests and "done when": BUILD-AGENT.md, "KEVIN'S ORDERS, Dec 9 2026 (1:30 PM Central …)", items 1-7.
 
