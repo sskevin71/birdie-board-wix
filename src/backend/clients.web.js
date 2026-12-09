@@ -662,7 +662,7 @@ export const consultantAddClient = webMethod(Permissions.SiteMember, async (cons
 // this consultancy (orgId must be a consultancy: an Organizations row with settings.consultants); anyone else gets an error.
 // Rows: CMS collection ConsultantLibrary filtered on consultancyId (filled in step 1b, K-SBS-9). If the collection is not
 // there yet or is empty, the answer says empty and the screen shows 'being moved'. Never public, no page, no sitemap.
-import { libraryAccess, libraryAnswer } from 'backend/consLibrary';
+import { libraryAccess, libraryAnswer, libraryLoadRows } from 'backend/consLibrary';
 export const consultantLibrary = webMethod(Permissions.SiteMember, async (orgId, opts) => {
   try {
     const v = await viewer();
@@ -676,5 +676,26 @@ export const consultantLibrary = webMethod(Permissions.SiteMember, async (orgId,
       while (res.hasNext() && rows.length < 10000) { res = await res.next(); rows = rows.concat(res.items); }
     } catch (e) { rows = []; } // collection not made yet (step 1b)
     return libraryAnswer(rows, opts || {});
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});
+
+// DESK-004 step 1b (K-SBS-9, Kevin approved Dec 8 2026): Kevin loads the desk's Library file on the Library screen, one part
+// (up to 300 rows) a call. Kevin (the owner) only; the company must be a consultancy. Rows are saved by a fixed _id
+// (backend/consLibrary libRowId), so loading the same file twice saves the same rows over themselves and adds nothing.
+// Admin-only collection, read through consultantLibrary only. Nothing here contacts anyone.
+export const consultantLibraryLoad = webMethod(Permissions.SiteMember, async (orgId, rows) => {
+  try {
+    const v = await viewer();
+    if (!v.loggedIn || !v.owner) throw new Error('Only Kevin can load the Library file.');
+    const id = String(orgId || '');
+    const org = /^[a-z0-9-]{1,80}$/i.test(id) ? await wixData.get('Organizations', id, OPTS).catch(() => null) : null;
+    if (!org || !Array.isArray((org.settings || {}).consultants)) throw new Error('The Library belongs to a consulting company.');
+    const p = libraryLoadRows(rows, id);
+    let inserted = 0, updated = 0, failed = 0;
+    if (p.rows.length) {
+      const r = await wixData.bulkSave('ConsultantLibrary', p.rows, OPTS);
+      inserted = r.inserted || 0; updated = r.updated || 0; failed = (r.errors || []).length;
+    }
+    return { ok: true, inserted, updated, failed, skipped: p.skipped, kinds: p.kinds };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });

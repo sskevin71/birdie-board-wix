@@ -194,6 +194,7 @@ function libHtml(){
     + '<label>Sponsor industry<select id="csLin"><option value="">Any industry</option></select></label>'
     + '<label class="cs-lchk"><input type="checkbox" id="csLc"> Has published contact</label>'
     + '<button type="button" class="btn ghost cs-more" data-cs="libclear">Clear filters</button>'
+    + (C && C.owner ? '<details class="cs-lr" id="csLload"><summary><b>Load the desk\'s Library file</b><span class="cs-s">Kevin only</span></summary><div class="cs-ld"><p class="cs-s">Pick the Library file the build agent put in your Google Drive (bbs-library-sbs.json). It is saved in parts; loading it again changes nothing new. Nothing is sent to anyone.</p><label>Library file<input type="file" id="csLfile" accept=".json,application/json"></label><p class="cs-s" id="csLlmsg" role="status" aria-live="polite"></p></div></details>' : '')
     + '<div class="cs-ltabs" id="csLtabs" role="tablist" aria-label="Library tabs"></div><div id="csLout" aria-live="polite"><p class="cs-s" role="status">Loading the Library…</p></div></div>';
 }
 function lsrc(u, i){ u = String(u || ''); return /^https:\/\//i.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">source ' + (i + 1) + '</a>' : ''; }
@@ -222,6 +223,21 @@ function renderLib(){
   out.innerHTML = rows.length ? rows.map(lrow).join('') + (LB.more ? '<p class="cs-s">' + LB.more + ' more: search to narrow the list.</p>' : '') : '<p class="cs-s">Nothing matches on this tab.</p>';
   out.addEventListener('toggle', function(ev){ var dd = ev.target; if (dd.open) Array.prototype.forEach.call(out.querySelectorAll('details[open]'), function(o){ if (o !== dd) o.open = false; }); }, true);
 }
+/* DESK-004 step 1b (K-SBS-9, Kevin approved Dec 8 2026): Kevin loads the desk's Library file here, 300 rows a part,
+   one part at a time (backend consultantLibraryLoad: Kevin only; fixed row ids, so a second load adds nothing). */
+var LL = null;
+function llMsg(t, err){ var el = document.getElementById('csLlmsg'); if (el) { el.textContent = t; el.className = 'cs-s' + (err ? ' cs-msg err' : ''); } }
+function llNext(){ if (!LL) return; if (LL.i >= LL.rows.length) { var k = LL.kinds, t = 'Done: ' + LL.rows.length + ' rows read, ' + LL.ins + ' new, ' + LL.upd + ' saved again' + (LL.skip ? ', ' + LL.skip + ' skipped' : '') + (LL.fail ? ', ' + LL.fail + ' failed' : '') + '. ' + Object.keys(k).map(function(x){ return x + ' ' + k[x]; }).join(', ') + '.'; LL = null; llMsg(t, false); LB = null; loadLib(); return; }
+  var part = LL.rows.slice(LL.i, LL.i + 300); llMsg('Loading part ' + (Math.floor(LL.i / 300) + 1) + ' of ' + Math.ceil(LL.rows.length / 300) + '…', false); send({ type: 'bbs-cons-libload', part: LL.i, rows: part }); }
+function llFile(f){ if (!f || LL) return; var rd = new FileReader();
+  rd.onload = function(){ var j = null; try { j = JSON.parse(String(rd.result || '')); } catch (e) { j = null; }
+    if (!j || j.format !== 'bbs-library-1' || !Array.isArray(j.rows) || !j.rows.length) { llMsg('This is not the Library file (bbs-library-sbs.json).', true); return; }
+    LL = { rows: j.rows, i: 0, ins: 0, upd: 0, skip: 0, fail: 0, kinds: {} }; llNext(); };
+  rd.onerror = function(){ llMsg('Could not read the file.', true); }; rd.readAsText(f); }
+document.addEventListener('change', function(e){ if (e.target && e.target.id === 'csLfile') llFile(e.target.files && e.target.files[0]); });
+window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type !== 'bbs-cons-libloaded' || !LL || m.part !== LL.i) return; var d = m.data || {};
+  if (!d.ok) { var at = LL.i; LL = null; llMsg('Stopped at row ' + (at + 1) + ': ' + (d.error || 'could not load') + '. Pick the file again to carry on (rows already saved stay).', true); return; }
+  LL.ins += d.inserted || 0; LL.upd += d.updated || 0; LL.skip += d.skipped || 0; LL.fail += d.failed || 0; Object.keys(d.kinds || {}).forEach(function(k){ LL.kinds[k] = (LL.kinds[k] || 0) + d.kinds[k]; }); LL.i += 300; llNext(); });
 function loadClient(){ CD = null; send({ type: 'bbs-cons-client', org: cl }); }
 function isHome(){ var m = document.getElementById('main'); return !!m && !m.querySelector('.crumb') && !m.querySelector('.empty'); }
 function place(){

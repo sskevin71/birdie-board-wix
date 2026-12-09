@@ -47,3 +47,36 @@ export function libraryAnswer(rows, opts) {
     industries: uniq(all.filter(x => x.kind === 'sponsor').map(x => (x.data || {}).ind))
   };
 }
+
+// DESK-004 step 1b (K-SBS-9, Kevin approved Dec 8 2026): moving the desk's Library into ConsultantLibrary.
+// The desk's lib documents are too big to pass through the Wix connector, so Kevin loads one file (made by the build agent
+// from the desk, kept in his own Drive, never in this repo) on the Library screen. The file:
+//   { format: 'bbs-library-1', consultancyId, rows: [{ kind, deskId, name, city, state, data }] }
+// Each row gets a fixed _id from its company, kind and desk id, so loading the same file again changes nothing new
+// (rows are saved over themselves). Kevin only (the page and the backend both check).
+export const LIB_FILE_FORMAT = 'bbs-library-1';
+export const LIB_LOAD_MAX = 300; // rows per call from the screen
+const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
+export function libRowId(consultancyId, kind, deskId) {
+  const safe = s => String(s || '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+  return ('lib-' + safe(consultancyId) + '-' + safe(kind) + '-' + safe(deskId)).slice(0, 200);
+}
+/** Rows from the file as CMS rows (only the five kinds, a desk id and a name each; anything else is counted as skipped). */
+export function libraryLoadRows(rows, consultancyId) {
+  const cid = String(consultancyId || '');
+  if (!/^[a-z0-9-]{1,80}$/i.test(cid)) throw new Error('No company.');
+  const list = Array.isArray(rows) ? rows : [];
+  if (list.length > LIB_LOAD_MAX) throw new Error('Too many rows in one part.');
+  const out = [], kinds = {}; let skipped = 0; const seen = new Set();
+  list.forEach(r => {
+    const kind = r && String(r.kind || ''), deskId = r && clip(r.deskId, 120), name = r && clip(r.name, 300).trim();
+    const data = r && r.data && typeof r.data === 'object' && !Array.isArray(r.data) ? r.data : {};
+    if (!LIB_KINDS.includes(kind) || !deskId || !name || JSON.stringify(data).length > 60000) { skipped++; return; }
+    const _id = libRowId(cid, kind, deskId);
+    if (seen.has(_id)) { skipped++; return; }
+    seen.add(_id);
+    out.push({ _id, consultancyId: cid, kind, deskId, name, city: clip(r.city, 120), state: clip(r.state, 40), data });
+    kinds[kind] = (kinds[kind] || 0) + 1;
+  });
+  return { rows: out, skipped, kinds };
+}

@@ -2,7 +2,7 @@
 // bbs-cons1 on /signature-brand-strategies). Made-up sample rows only: Library rows and contacts never go in this repo.
 // usage: node tests/local/codec2.mjs dec src/public/clientApp.js HOME_HTML /tmp/home.html && node tests/local/cons-library.mjs /tmp/home.html
 import fs from 'fs'; import os from 'os'; import path from 'path';
-import { libraryAccess, libraryAnswer } from '../../src/backend/consLibrary.js';
+import { libraryAccess, libraryAnswer, libraryLoadRows, libRowId, LIB_LOAD_MAX } from '../../src/backend/consLibrary.js';
 import { openClient } from './client-harness.mjs';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const throws = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } };
@@ -43,6 +43,21 @@ ok(libraryAnswer(R, { type: 'Charity', tab: 'events' }).rows.map(r => r.name).jo
 ok(libraryAnswer(R, { ind: 'Construction', tab: 'sponsors' }).rows.map(r => r.name).join() === 'Sample Roofing', 'sponsor industry filter');
 ok(a1.types.join() === 'Charity,Corporate' && a1.industries.join() === 'Banking,Construction', 'filter choices');
 ok(libraryAnswer(R, { tab: 'nope' }).tab === 'clubs', 'unknown tab: Courses & clubs');
+
+// Step 1b (K-SBS-9): the Library file Kevin loads (made-up rows)
+const F = [{ kind: 'club', deskId: 'k1', name: 'Sample Oaks', city: 'Sampleton', state: 'TX', data: { m: 'Sample Mgmt', cs: [{ n: 'Oaks' }] } },
+  { kind: 'person', deskId: 'p 9/1', name: 'Sam Sample', data: { e: 'sam@example.com' } },
+  { kind: 'tournament', deskId: 't1', name: 'Sample Open', data: { ty: 'Charity' } },
+  { kind: 'sponsor', deskId: 's1', name: 'Sample Co', data: { ind: 'Banking' } },
+  { kind: 'person', deskId: 'p 9/1', name: 'Sam Sample again', data: {} },
+  { kind: 'secret', deskId: 'x', name: 'Not a kind' }, { kind: 'club', deskId: '', name: 'No id' }, { kind: 'club', deskId: 'k2', name: '  ' }];
+const L = libraryLoadRows(F, CO);
+ok(L.rows.length === 4 && L.skipped === 4 && L.kinds.club === 1 && L.kinds.person === 1 && L.kinds.tournament === 1 && L.kinds.sponsor === 1, 'load: four kinds kept, unknown kind / no id / no name / repeat skipped');
+ok(L.rows.every(r => r.consultancyId === CO && /^lib-sample-consultancy-/.test(r._id)) && L.rows[1]._id === 'lib-sample-consultancy-person-p-9-1', 'load: fixed ids from company, kind and desk id');
+ok(JSON.stringify(libraryLoadRows(F, CO).rows) === JSON.stringify(L.rows), 'load: the same file gives the same rows (a second load adds nothing)');
+ok(libRowId(CO, 'club', 'a') !== libRowId('other-co', 'club', 'a'), 'load: ids differ by company');
+ok(throws(() => libraryLoadRows(F, ''), /No company/) && throws(() => libraryLoadRows(new Array(LIB_LOAD_MAX + 1).fill(F[0]), CO), /Too many/), 'load: no company or too big a part is refused');
+ok(libraryAnswer(L.rows, { tab: 'people' }).rows[0].name === 'Sam Sample', 'load: loaded rows show on the Library screen');
 
 // Screen
 const html = process.argv[2];
@@ -85,7 +100,36 @@ if (html) {
       ok(/Management/.test(d1) && /Courses: Pines \(par 72\)/.test(d1) && /source 1/.test(d1), tag + ': a row opens to its details');
       ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), tag + ': no sideways scroll with a row open');
     }
+    ok((await page.$$('#csLload')).length === 0, tag + ': a consultant does not see the Library file loader');
     ok(!errs.length, tag + ': no page errors ' + errs.join(' | '));
+    await browser.close();
+  }
+  // Kevin (owner): the loader, parts of 300, done line, the Library asked again
+  const fo = path.join(os.tmpdir(), 'cons-lib-mocks-owner.js');
+  fs.writeFileSync(fo, base + '\nCLIENT.c_lib = JSON.parse(JSON.stringify(CLIENT.home)); CLIENT.c_lib.cons = ' + JSON.stringify(Object.assign({}, cons, { owner: true })) + ';\n');
+  const big = []; for (let i = 0; i < 650; i++) big.push({ kind: i % 2 ? 'club' : 'person', deskId: 'd' + i, name: 'Sample ' + i, data: {} });
+  const ff = path.join(os.tmpdir(), 'bbs-library-sample.json'); fs.writeFileSync(ff, JSON.stringify({ format: 'bbs-library-1', consultancyId: CO, rows: big }));
+  const fbad = path.join(os.tmpdir(), 'not-library.json'); fs.writeFileSync(fbad, JSON.stringify({ rows: [] }));
+  for (const w of [390, 1280]) {
+    const { browser, page, errs } = await openClient(html, fo, 'c_lib', w);
+    await page.waitForTimeout(400);
+    const parts = []; let asks = 0;
+    await page.exposeFunction('__load', (part, rows) => { parts.push([part, rows.length]); const p = libraryLoadRows(rows, CO); return { ok: true, inserted: p.rows.length, updated: 0, failed: 0, skipped: p.skipped, kinds: p.kinds }; });
+    await page.exposeFunction('__lib2', o => { asks++; return libraryAnswer([], o); });
+    await page.evaluate(() => addEventListener('message', async e => { const m = e.data || {};
+      if (m.type === 'bbs-cons-lib' && m.opts) postMessage({ type: 'bbs-cons-lib', data: await window.__lib2(m.opts) }, '*');
+      if (m.type === 'bbs-cons-libload') postMessage({ type: 'bbs-cons-libloaded', part: m.part, data: await window.__load(m.part, m.rows) }, '*'); }));
+    await page.click('#bbsCons [data-cs="library"]'); await page.waitForTimeout(400);
+    ok((await page.$$('#csLload')).length === 1, 'owner ' + w + ': Kevin sees the Library file loader');
+    await page.click('#csLload summary'); await page.waitForTimeout(150);
+    await page.setInputFiles('#csLfile', fbad); await page.waitForTimeout(300);
+    ok(/not the Library file/.test(await page.$eval('#csLlmsg', e => e.textContent)) && parts.length === 0, 'owner ' + w + ': a wrong file is refused, nothing sent');
+    await page.setInputFiles('#csLfile', ff); await page.waitForTimeout(1200);
+    const msg = await page.$eval('#csLlmsg', e => e.textContent);
+    ok(parts.map(p => p.join(':')).join() === '0:300,300:300,600:50', 'owner ' + w + ': sent in three parts of up to 300, one after another');
+    ok(/Done: 650 rows read, 650 new/.test(msg) && /person 325/.test(msg) && /club 325/.test(msg) && asks >= 2, 'owner ' + w + ': done line with counts per kind, Library asked again');
+    ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), 'owner ' + w + ': no sideways scroll');
+    ok(!errs.length, 'owner ' + w + ': no page errors ' + errs.join(' | '));
     await browser.close();
   }
 }
