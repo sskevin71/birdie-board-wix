@@ -52,7 +52,7 @@ for (const w of [390, 1280]) {
   ok(JSON.stringify(b.nums) === '["12.4","16","14","14"]' && b.views === 1, w + ' picking the Black tee box changes Course, MGA Tournament and Plays to (' + JSON.stringify(b.nums) + ')');
   await page.selectOption('#shTeeSel', '2'); await page.waitForTimeout(200);
   ok(s.tee === '2' && /Handicaps loaded/.test(s.loaded), w + ' starts on his own tee (White) and shows the date of the last handicap load');
-  ok(/412\.5/.test(s.season) && /14th of 120/.test(s.season) && /187\.5/.test(s.season) && /In the field now/.test(s.season) && /\$1,234\.50/.test(s.season) && /In the club/.test(s.season), w + ' My Season: POY points, place, behind 1st, Horse Race, HIO pot and club (' + s.season + ')');
+  ok(/412\.5/.test(s.season) && /14th of 120/.test(s.season) && /187\.5/.test(s.season) && /\$1,234\.50/.test(s.season) && /📊 My Results/.test(s.season), w + ' My Season (S-015: short): POY points, place, behind 1st, HIO pot, My Results icon (' + s.season + ')');
   ok(!s.ec && !s.play && !s.hcWhy && !s.other && !s.hioCard, w + ' no My Event Center, Play a round, How did I get this handicap, Playing somewhere else or HIO card on the home');
   ok(!s.tiles.some(t => /calendar|news|routes\.help/.test(t)) && s.tiles.some(t => /results/.test(t)) && s.tiles.some(t => /policies/.test(t)), w + ' tiles: no Calendar, News or Help; Results and Policies stay');
   ok(s.side && s.menuBtn && !s.ev27bar, w + ' no sideways scroll, ☰ in the header, the old 2027 bar is folded into the home');

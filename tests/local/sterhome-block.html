@@ -134,6 +134,34 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 .sh-whof .sh-need{display:inline-block;font-size:17px;font-weight:800;color:#8a1c1c}
 .sh-whof .sh-fh{font-size:19px;font-weight:900;color:#0B1F33;margin:10px 0 6px}
 .sh-whof .sh-myteam{margin:8px 0;padding:10px 12px;border:3px solid #C9A86A;border-radius:12px;background:#FBF8F1}
+/* S-015 (Kevin, Dec 9 2026): short event cards, the My Season banner, My Results for the whole year */
+#shUpcoming .sh-evs{padding:8px 0 10px}
+#shUpcoming .sh-evs .t{font-size:21px}
+#shUpcoming .sh-evline{font-size:18px;font-weight:700;color:#0B1F33;margin:2px 0 4px}
+#shUpcoming .sh-evs .sh-in{font-size:18px;margin:2px 0 6px}
+#shUpcoming .sh-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 6px}
+#shUpcoming .sh-not{font-size:18px;font-weight:800;color:#8a1c1c}
+#shUpcoming .sh-opn{font-size:17px;font-weight:700;color:#5b3d00}
+#shUpcoming .sh-st .sh-sign{width:auto;min-height:44px;margin:0;padding:6px 18px}
+#shUpcoming .sh-evb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#shUpcoming .sh-evb button{width:100%;min-height:48px;margin:0;font-size:17px;font-weight:800;padding:6px 8px}
+#shUpcoming .sh-evb button:only-child{grid-column:1/-1}
+#shSeason .sh-ban{margin:0 0 8px;padding:12px 14px;border-radius:12px;background:#0B1F33;color:#fff;font-size:18px;font-weight:800;line-height:1.35}
+#shSeason .sh-ban.ok{background:#1f5d3a}
+#shSeason .sh-l{font-size:17px;line-height:1.4;margin:2px 0;color:#0B1F33}
+#shSeason .sh-l b{font-weight:900}
+#shSeason .sh-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}
+#shSeason .sh-hd h3{margin:0}
+#shSeason .sh-mr{flex:none;min-height:44px;margin:0;padding:6px 12px;font-size:17px;font-weight:800;width:auto}
+.sh-yr .sh-tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 10px;text-align:center}
+@media(min-width:700px){.sh-yr .sh-tot{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sh-yr .sh-tot div{border:2px solid #E6DFCC;border-radius:12px;padding:6px 4px;background:#FBF9F3}
+.sh-yr .sh-tot div.owe{border-color:#B3261E;background:#FBE3E0}
+.sh-yr .sh-tot b{display:block;font-size:26px;line-height:1.1;color:#0B1F33}
+.sh-yr .sh-tot span{display:block;font-size:16px;color:#5b6660}
+.sh-yr .sh-se{margin:0 0 10px}
+.sh-yr .sh-se div{display:flex;justify-content:space-between;gap:10px;font-size:17px;padding:5px 0;border-bottom:1px solid #F0EBDD}
+.sh-yr .sh-se div b{color:#0B1F33;text-align:right}
 /* S-014 item 7: My Season — what I paid and what I owe */
 .sh-paid .sh-owe{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#0B1F33;color:#fff;font-size:19px;font-weight:800;line-height:1.35}
 .sh-paid .sh-owe.ok{background:#1f5d3a}
@@ -150,6 +178,7 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 .sh-paid .sh-rows{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
 </style>
 <script id="bbs-s014">/* Sterling queue S-014 (Kevin, Dec 9 2026): marker for the site check (tests/smoke.mjs) */</script>
+<script id="bbs-s015">/* Sterling queue S-015 (Kevin, Dec 9 2026, 2:47 PM): marker for the site check (tests/smoke.mjs) */</script>
 <script id="bbs-sterhome">
 (function(){
 /* Birdie Board Solutions - Sterling queue S-003 (Kevin, Dec 5 2026; the Sterling MGA president's notes). For a signed-in
@@ -200,7 +229,7 @@ function rulesHtml(ev){
   if (!r.length) return '<div class="sh-rules"><p class="muted" style="font-size:17px;margin:0">Rules for this event are not posted yet.</p></div>';
   return '<div class="sh-rules"><h4>Rules</h4>' + r.map(function(x){ return '<div class="sh-rl"><b>' + e(x.label) + '</b>' + x.lines.map(function(l){ return '<span>' + e(l) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
 }
-function evHtml(ev){
+function evFull(ev){
   /* S-014 (Kevin, Dec 9 2026, 1:30 PM, with Kurt): the whole who's-playing list is NOT on the home page (it replaces the Dec 8
      "pack it all on one page" rule): one button "👥 Who's playing (N)" opens it on its own screen (go('shWho', id)). Each card
      carries name, date, start time, format, entry fee, sign-up open/close dates, the description and the rules. */
@@ -227,6 +256,49 @@ function evHtml(ev){
   html += rulesHtml(ev);
   return html + '</div>';
 }
+/* S-015 (Kevin, Dec 9 2026, 2:47 PM: "we've got to shorten this up a bit on this page"): each of the next two events is a
+   short card: name, one line of day / date / start, the member's status ("You're in" with his team, or "Not signed up" and
+   Sign Up), "👥 Who's playing (N)" and "📋 Details". Format, rules, description, fees, sign-up dates etc. are behind Details
+   (its own screen, go('shDet', id), the same content S-014 put on the card). */
+function evDay(ev){
+  var o = { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'America/Chicago' }, a = new Date(ev.startDate), b = ev.endDate ? new Date(ev.endDate) : null;
+  if (isNaN(a)) return '';
+  var t = a.toLocaleDateString('en-US', o);
+  if (b && !isNaN(b) && String(ev.endDate).slice(0,10) !== String(ev.startDate).slice(0,10)) t += ' – ' + b.toLocaleDateString('en-US', o);
+  return t;
+}
+function evStart(ev){
+  if (!ev.startTime) return '';
+  var t = String(ev.startTime).trim(), m = /^(\d{1,2}):?(\d{2})$/.exec(t);
+  if (m) { var hh = Number(m[1]); t = ((hh + 11) % 12 + 1) + ':' + m[2] + (hh < 12 ? ' AM' : ' PM'); }
+  return (/shotgun/i.test(String(ev.startType || '')) ? 'Shotgun ' : 'Tee times from ') + t;
+}
+function evMates(ev){
+  var mine = (ev.field || []).filter(function(x){ return x && x.mine; })[0];
+  if (!mine || !mine.players) return '';
+  return mine.players.filter(function(p){ return !p.me; }).map(function(p){ return p.name; }).join(', ');
+}
+function evHtml(ev){
+  var hr = typeof isHorseRace === 'function' && isHorseRace(ev);
+  var me = ev.myEntry && (ev.myEntry.teeTime || ev.myEntry.startingHole) ? (ev.myEntry.startingHole ? 'Starting hole ' + ev.myEntry.startingHole : 'Tee time ' + ev.myEntry.teeTime) : '';
+  var inn = ev.state === 'cancel' || ev.state === 'lockedIn', mates = inn ? evMates(ev) : '';
+  var st = hr ? (typeof horseRaceNote === 'function' ? horseRaceNote(ev) : '')
+    : inn ? '<div class="sh-in">✅ You\'re in' + (ev.myEntry && ev.myEntry.status === 'waitlist' ? ' (waitlist)' : '') + (mates ? ' · with ' + e(mates) : '') + (me ? ' · ' + e(me) : '') + '</div>'
+    : ev.state === 'open' ? '<div class="sh-st"><span class="sh-not">Not signed up</span><button class="big sh-sign" type="button" data-sh-sign="' + e(ev._id) + '">Sign Up</button></div>'
+    : ev.opensLabel ? '<div class="sh-st"><span class="sh-not">Not signed up</span><span class="sh-opn">🗓 ' + e(ev.opensLabel) + '</span></div>'
+    : '<div class="sh-st"><span class="sh-not">Not signed up</span></div>';
+  var line = [evDay(ev), evStart(ev)].filter(Boolean).join(' · ');
+  var who = !ev.draft && ((ev.field || []).length || ev.fieldLimit) ? '<button class="big alt sh-who bb-noic" type="button" data-sh-who="' + e(ev._id) + '">👥 Who\'s playing (' + (ev.players || 0) + ')</button>' : '';
+  return '<div class="sh-ev sh-evs"><div class="t">' + e(ev.title) + '</div>' + (line ? '<div class="sh-evline">' + e(line) + '</div>' : '') + st
+    + '<div class="sh-evb">' + who + '<button class="big alt sh-det bb-noic" type="button" data-sh-det="' + e(ev._id) + '">📋 Details</button></div></div>';
+}
+routes.shDet = async function(id){
+  var d = dash(); if (!d && typeof call === 'function') { try { d = await call('getDashboard'); } catch(x){} }
+  var ev = ((d && d.nextEvents) || []).filter(function(x){ return x && x._id === id; })[0];
+  var hd = (typeof back === 'function' ? back() : '') + '<h2>Event details</h2>';
+  if (!ev) { app.innerHTML = hd + '<p class="muted">This event is no longer coming up.</p>'; return; }
+  app.innerHTML = hd + '<div class="card" id="shUpcoming"><div id="shDet">' + evFull(ev) + '</div></div>';
+};
 /* S-014: Who's playing on its own screen (go('shWho', eventId): lands at the top, survives a refresh, Back returns home). */
 routes.shWho = async function(id){
   var d = dash(); if (!d && typeof call === 'function') { try { d = await call('getDashboard'); } catch(x){} }
@@ -325,6 +397,44 @@ function seasonHtml(d){
   } else rows.push(['Hole-in-One pot', cm === null ? '…' : '–']);
   return rows.map(function(r){ return '<div><span>' + e(r[0]) + '</span><b>' + e(r[1]) + '</b></div>'; }).join('');
 }
+/* S-015 item 2 (Kevin, Dec 9 2026): My Season on home = one short banner (what he owes at the next qualifying event and why,
+   worked out by the backend: mySeasonList.banner from checkIn.js memberDues) and the POY points / place in one or two lines. */
+function seasonShort(d){
+  var s = d.season || {}, p = cache.poy, cm = cache.cm, ps = cache.ps;
+  var ban = ps === null || ps === undefined ? '<div class="sh-ban" id="shOwe">Working out what you owe…</div>'
+    : !ps ? '' : '<div class="sh-ban' + (ps.dues && ps.dues.total > 0 && ps.dues.backTotal > 0 ? '' : ' ok') + '" id="shOwe">' + e(ps.banner || ps.owe || '') + '</div>';
+  var l1 = 'POY points <b>' + e(P(s.points || 0)) + '</b> · ' + e(s.rankText ? 'place ' + s.rankText : 'not ranked yet');
+  if (p && p.list && p.list.length) {
+    var lead = p.list[0], me = null, i; for (i = 0; i < p.list.length; i++) if (p.list[i].memberId && p.list[i].memberId === p.myId) { me = p.list[i]; break; }
+    var my = me ? Number(me.points) || 0 : Number(s.points) || 0;
+    l1 += ' · ' + (lead && Number(lead.points) > my ? e(P(Math.round((Number(lead.points) - my) * 100) / 100)) + ' behind 1st' : me ? 'you lead' : '');
+  }
+  var l2 = cm && cm.h1On !== false ? 'Hole-in-One pot <b>' + e(M((cm.year ? cm.potCash : cm.pot) || 0)) + '</b>' : '';
+  return ban + '<div class="sh-l">' + l1.replace(/ · $/, '') + '</div>' + (l2 ? '<div class="sh-l">' + l2 + '</div>' : '');
+}
+/* S-015 item 3: My Results = everything for the year (one row per season event: date, event, signed up, played, finish, POY
+   points, money won, skins paid / won, hole-in-one paid; totals on top; red = owed until paid). Backend mySeasonList. */
+function yearHtml(){
+  var p = cache.ps, d = dash(), s = (d && d.season) || {};
+  var more = d ? '<div class="sh-se" id="shSeasonR">' + seasonHtml(d) + '</div>' : ''; /* S-009 Hole-in-One line, Horse Race, behind 1st: one tap from home */
+  if (p === null || p === undefined) return '<p class="muted">Loading your year…</p>' + more;
+  if (!p || !p.rows) return more + '<p class="muted">Your tournament list could not be loaded.</p>';
+  var t = p.totals || {}, owe = p.dues ? Number(p.dues.total) || 0 : 0;
+  var tot = '<div class="sh-tot"><div><b>' + e(P(t.points || 0)) + '</b><span>POY points</span></div><div><b>' + e(s.rankText || '–') + '</b><span>POY place</span></div>'
+    + '<div><b>' + e(M(t.won || 0)) + '</b><span>Money won' + (t.skinsWon ? ' (+ ' + e(M(t.skinsWon)) + ' skins)' : '') + '</span></div>'
+    + '<div class="' + (owe > 0 ? 'owe' : '') + '"><b>' + e(M(owe)) + '</b><span>Owed' + (p.next ? ' at ' + e(p.next.title) : '') + '</span></div></div>' + more;
+  var ic = function(v){ return v === 'paid' ? '✓ paid' : v === 'not paid' ? '✗ not paid' : v; };
+  return (p.banner ? '<div class="sh-owe' + (owe > 0 && p.dues && p.dues.backTotal > 0 ? '' : ' ok') + '" id="shOweR">' + e(p.banner) + '</div>' : '') + tot
+    + (p.rows.length ? '<div class="sh-rows">' + p.rows.map(function(r){
+      var su = r.signedUp ? 'Signed up ' + D(r.signedUp) : (r.past ? 'Did not sign up' : 'Not signed up yet');
+      var sk = ic(r.skins) + (r.skinsWon ? ' · won ' + M(r.skinsWon) : '');
+      return '<div class="sh-pr' + (r.red ? ' red' : '') + '"><div class="t">' + e(r.title) + ' <small>' + e(evDates(r)) + '</small></div>'
+        + '<div class="g"><span>' + e(su) + '</span><span>Played: <b>' + e(r.played) + '</b></span>' + (r.finish ? '<span>Finish: <b>' + e(r.finish) + '</b></span>' : '')
+        + (r.past ? '<span>POY points: <b>' + e(P(r.points || 0)) + '</b></span><span>Money won: <b>' + e(r.wonText || '–') + '</b></span>' : '')
+        + '<span>Skins: <b>' + e(sk) + '</b></span><span>Hole-in-One: <b>' + e(ic(r.hio)) + '</b></span><span>Paid: <b>' + e(r.paidText) + '</b></span></div>'
+        + (r.red && r.why ? '<div class="why">⚠ ' + e(r.why) + '</div>' : r.waived ? '<div class="muted" style="font-size:16px">Waived by the board</div>' : '') + '</div>';
+    }).join('') + '</div>' : '<p class="muted">No MGA tournaments on the schedule yet.</p>');
+}
 /* S-014 item 7 (Kevin, Dec 9 2026): My Season — what I paid and what I owe, one row per MGA tournament (backend mySeasonList). */
 function paidHtml(){
   var p = cache.ps;
@@ -362,8 +472,7 @@ function draw(app, d){
     + '<div class="sh-cols"><div class="sh-left">' + '<div class="card" id="shWelcome"><div class="sh-wel">Welcome ' + e((d.member && d.member.firstName) || '') + ',<span>your latest news headlines</span></div>' + newsHtml() + '</div>' + '</div><div class="sh-right">'
     + '<div class="card" id="shUpcoming"><h3>Upcoming Event' + (ev.length > 1 ? 's' : '') + '</h3>' + (ev.length ? ev.map(evHtml).join('') : '<p class="muted">No upcoming events posted yet.</p>') + '</div>'
     + '<div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + '<button class="big" type="button" id="shScoresBtn">📊 Explain My Handicap<small>every MGA score, last 12 months, and the math</small></button></div>'
-    + '<div class="card sh-se" id="shSeason"><h3>My Season</h3>' + seasonHtml(d) + '</div>'
-    + '<div class="card sh-paid" id="shPaid"><h3>My ' + e((cache.ps && cache.ps.season) || '') + ' Tournaments: paid and owed</h3>' + paidHtml() + '</div>'
+    + '<div class="card" id="shSeason"><div class="sh-hd"><h3>My ' + e((cache.ps && cache.ps.season) || '') + ' Season</h3><button class="big alt sh-mr bb-noic" type="button" id="shMyRes" aria-label="My Results: the whole year">📊 My Results</button></div>' + seasonShort(d) + '</div>'
     + '</div></div>';
   if (box.getAttribute('data-h') !== html) { box.setAttribute('data-h', html); box.innerHTML = html; }
 }
@@ -474,6 +583,8 @@ document.addEventListener('click', function(ev){
   if ((x = t.closest('#shAll27'))) { ev.preventDefault(); var b = document.querySelector('#bbsEv27Bar button'); if (b) b.click(); return; }
   if ((x = t.closest('[data-sh-sign]'))) { ev.preventDefault(); if (typeof startSignup === 'function') startSignup(x.getAttribute('data-sh-sign')); return; }
   if ((x = t.closest('#shScoresBtn'))) { ev.preventDefault(); go('shScores'); return; }
+  if ((x = t.closest('[data-sh-det]'))) { ev.preventDefault(); go('shDet', x.getAttribute('data-sh-det')); return; }
+  if ((x = t.closest('#shMyRes'))) { ev.preventDefault(); var dd = dash(); if (dd && dd.member) go('player', dd.member._id); return; }
   if ((x = t.closest('[data-sh-who]'))) { ev.preventDefault(); go('shWho', x.getAttribute('data-sh-who')); return; }
   if ((x = t.closest('[data-sh-more]'))) { ev.preventDefault(); var p = document.getElementById(x.getAttribute('data-sh-more')); if (p) p.classList.remove('sh-cut'); x.remove(); return; }
   if ((x = t.closest('[data-sh-mode]'))) { ev.preventDefault(); sc.mode = x.getAttribute('data-sh-mode'); sc.all = false; shDraw(); return; }
@@ -491,8 +602,10 @@ document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') togg
       var pid = String(id || ''), ci = pid.lastIndexOf(':'); if (ci > 0 && /^\d{4}$/.test(pid.slice(ci + 1))) pid = pid.slice(0, ci);
       if (d && ster() && d.member && pid === d.member._id && !document.getElementById('shPaidR')) {
         if (!cache.ps) { try { cache.ps = await call('mySeasonList'); } catch(x){ cache.ps = false; } }
-        var c = document.createElement('div'); c.className = 'card sh-paid'; c.id = 'shPaidR';
-        c.innerHTML = '<h3>My ' + e((cache.ps && cache.ps.season) || '') + ' Tournaments: paid and owed</h3>' + paidHtml();
+        if (!cache.cm) { try { cache.cm = await call('clubMoneyMine'); } catch(x){ cache.cm = false; } }
+        if (!cache.poy) { try { cache.poy = await call('poy', new Date().getFullYear()); } catch(x){ cache.poy = false; } }
+        var c = document.createElement('div'); c.className = 'card sh-paid sh-yr'; c.id = 'shPaidR';
+        c.innerHTML = '<h3>My ' + e((cache.ps && cache.ps.season) || '') + ' year</h3>' + yearHtml(); /* S-015 item 3 */
         var h2 = app.querySelector('h2'); if (h2 && h2.nextSibling) app.insertBefore(c, h2.nextSibling); else app.appendChild(c);
       }
     } catch(x){}

@@ -1,4 +1,5 @@
 // Checks P4 item 15 on the Sterling MGA home (bbs-sterhome, My Season): Hole-in-One pot as cash collected, paid through, owed.
+// S-015 (Dec 9 2026): the home's My Season is a short banner; these lines are on My Results (go('player', my id), #shSeasonR).
 // usage: node tests/local/mem-hio.mjs <members.html>
 import { open } from './harness.mjs';
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -18,8 +19,9 @@ for (const [name, cm, want, owe] of cases) {
   const f = '/tmp/mem-hio-mocks.js';
   fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + `\nDASH.org.title = 'Sterling Sample MGA';\nMOCK.clubMoneyMine = ${JSON.stringify(cm)};\n`);
   const { browser, page, errs } = await open(process.argv[2], f, 390); page.setDefaultTimeout(8000);
-  await page.waitForSelector('#shHome #shSeason', { timeout: 10000 }).catch(() => null); await page.waitForTimeout(1800);
-  const t = await page.evaluate(() => (document.getElementById('shSeason') || {}).textContent || '');
+  await page.waitForSelector('#shHome #shSeason', { timeout: 10000 }).catch(() => null); await page.waitForTimeout(1200);
+  await page.evaluate(() => go('player', 'm1')); await page.waitForSelector('#shSeasonR', { timeout: 8000 }).catch(() => null); await page.waitForTimeout(500);
+  const t = await page.evaluate(() => (document.getElementById('shSeasonR') || {}).textContent || '');
   ok(want.test(t), name + ': ' + t.slice(t.indexOf('Hole'), t.indexOf('Hole') + 140));
   ok(cm.year ? /Hole-in-One pot\$120/.test(t) : /Hole-in-One pot\$300/.test(t), name + ': pot ' + (cm.year ? 'is the cash collected' : 'as before'));
   ok(owe ? owe.test(t) : !/I owe/.test(t), name + ': owed line ' + (owe ? 'shown' : 'not shown'));

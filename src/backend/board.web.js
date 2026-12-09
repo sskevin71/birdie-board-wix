@@ -37,6 +37,7 @@ import { computeSkins, skinGames } from 'backend/skins';
 import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/find';
 import { poyStandings } from 'backend/results';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, seasonOf as hioSeason } from 'backend/hioClub';
+import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
 import { horseRaceStandings } from 'backend/horserace';
 import { electionBoardView, electionSave, electionNomineeAction, electionAnnounce } from 'backend/messageCenter';
 
@@ -56,14 +57,14 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
+    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
     handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
-    money: 'boardH1CheckInSave boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
+    money: 'boardH1CheckInSave boardCheckInSave boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
     minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
     members: 'boardDecideMembership',
     roles: 'boardSaveRoles'
@@ -3637,6 +3638,112 @@ export const boardH1CheckInSave = webMethod(Permissions.SiteMember, async (event
   return { ok: true, plan, message: lastFirst(m) + ': $' + plan.total + ' cash for ' + n + ' event' + (n === 1 ? '' : 's') + ' recorded.' };
 });
 
+/* ===================================================================================================
+   S-015 (Kevin, Dec 9 2026, 2:47 PM Central): check-in sign-off sheet and the upload after the event.
+   How the board does it: at every tournament they sit in the clubhouse, members pay $20 skins and $5 hole-in-one, and the
+   board ticks a printed list. boardCheckInSheet: the field A–Z, each player's Hole-in-One back pay with why (backend/checkIn.js
+   memberDues, hioMemberYear's rule; skins have no back pay: Kevin, Dec 9 3:10 PM), this event's hole-in-one and skins, a total.
+   boardCheckInSave: a board admin of the group (or Kevin) records who paid what and who played, row by row, each row confirmed
+   on screen. Money is recorded in the ClubCharges ledger (collected / waived lines, the same rows the Hole-in-One check-in
+   writes), and on the entry (Entries.checkIn + checkInLog). Never changes results, scores or prize money. Nothing moves money.
+   =================================================================================================== */
+const _ciName = m => ((m.firstName || '') + ' ' + (m.lastName || '')).trim();
+const _ciPaid = st => st === 'collected' || st === 'paid_out';
+async function _ciContext(eventId, s) {
+  const { ev, season, evs } = await _h1Season(eventId, s);
+  const entries = (await ALL(wixData.query('Entries').eq('eventId', ev._id).hasSome('status', ['entered', 'WD', 'NS'])));
+  const ids = [...new Set(entries.filter(e => e.memberId && !e.isGuest).map(e => e.memberId))];
+  const seasonIds = evs.map(e => e._id);
+  const [lines, results, past] = await Promise.all([
+    ids.length ? ALL(wixData.query('ClubCharges').eq('organizationId', ORG).hasSome('memberId', ids)) : [],
+    ids.length && seasonIds.length ? ALL(wixData.query('Results').hasSome('eventId', seasonIds).hasSome('memberId', ids)) : [],
+    ids.length && seasonIds.length ? ALL(wixData.query('Entries').hasSome('eventId', seasonIds).hasSome('memberId', ids)) : [],
+  ]);
+  const playedOf = id => new Set(results.filter(r => r.memberId === id && String(r.status || '').toUpperCase() !== 'NS').map(r => r.eventId)
+    .concat(past.filter(e => e.memberId === id && e.checkIn && e.checkIn.played === true).map(e => e.eventId)));
+  const dues = id => memberDues({ seasonEvents: evs, target: ev, charges: lines.filter(l => l.memberId === id), rule: s.rule, h1Fee: s.h1Fee, h1On: s.h1On !== false,
+    skinsAmount: e => skinsDue(e, s.skinsPerDay), playedIds: [...playedOf(id)] });
+  return { ev, season, evs, entries, lines, dues };
+}
+export const boardCheckInSheet = webMethod(Permissions.SiteMember, async (eventId) => {
+  await _cmbBoard('boardCheckInSheet');
+  const { s } = await _cmbSettings();
+  const { ev, season, evs, entries, dues } = await _ciContext(eventId, s);
+  const seen = new Set(), players = [];
+  for (const en of entries) {
+    const key = en.memberId && !en.isGuest ? en.memberId : 'e:' + en._id;
+    if (seen.has(key)) continue; seen.add(key);
+    const guest = !en.memberId || !!en.isGuest;
+    const d = guest ? null : dues(en.memberId);
+    const ci = en.checkIn || null;
+    players.push({ entryId: en._id, memberId: guest ? null : en.memberId, name: en.playerName || '', guest, status: en.status,
+      backHio: d ? d.hioBack : null, why: d ? d.why : '', thisHio: d ? d.thisHio : 0, thisSkins: d ? d.thisSkins : 0,
+      hioHere: d ? d.hioHere : false, skinsHere: d ? d.skinsHere : false, hioPaidHere: d ? d.hioPaidHere : false, skinsPaidHere: d ? d.skinsPaidHere : false,
+      backTotal: d ? d.backTotal : 0, total: d ? d.total : 0, owesBack: !!(d && d.backTotal > 0),
+      saved: ci ? { hio: !!ci.hioPaid, skins: !!ci.skinsPaid, backHio: !!ci.backHioPaid, played: ci.played === true ? true : ci.played === false ? false : null, by: ci.by || '', at: ci.at || null, waived: ci.waived || null } : null });
+  }
+  const sortKey = p => String(p.name || '').toLowerCase();
+  players.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+  const hioOn = s.h1On !== false && evs.some(e => e._id === ev._id);
+  return { event: { _id: ev._id, title: ev.title, startDate: ev.startDate, endDate: ev.endDate || null }, season, hioOn, hioFee: hioOn ? hioFee(ev, s.rule, s.h1Fee) : 0,
+    skins: skinsDue(ev, s.skinsPerDay), startsOn: s.rule.starts, players,
+    owedBack: players.filter(p => p.owesBack).length, total: Math.round(players.reduce((t, p) => t + (p.total || 0), 0) * 100) / 100 };
+});
+async function _ciLine(m, ev, forEv, type, amount, status, note, by) {
+  const key = type + '|' + m._id + '|' + forEv._id;
+  const live = await wixData.query('ClubCharges').eq('chargeKey', key).ne('status', 'void').find(SA).then(r => r.items).catch(() => []);
+  const open = live.find(l => l.status === 'open');
+  if (live.some(l => _ciPaid(l.status) || l.status === 'waived')) return 0;
+  if (open && status === 'collected') { open.status = 'collected'; open.collectedAt = new Date(); open.changedBy = by; open.note = (open.note ? open.note + ' · ' : '') + note; await wixData.update('ClubCharges', open, SA); return 1; }
+  const voided = await wixData.query('ClubCharges').eq('chargeKey', key).eq('status', 'void').count(SA).catch(() => 0);
+  const row = { _id: ('cm-' + type + '-' + m._id + '-' + forEv._id + '-' + voided).slice(0, 180), organizationId: ORG, season: hioSeason(forEv), memberId: m._id, playerName: lastFirst(m),
+    eventId: ev._id, eventTitle: ev.title, forEventId: forEv._id, forEventTitle: forEv.title, type, qty: 1, rate: amount, amount: Math.round(Number(amount || 0) * 100) / 100,
+    status, collectedAt: status === 'collected' ? new Date() : null, chargeKey: key, note, createdBy: by };
+  try { await wixData.insert('ClubCharges', row, SA); return 1; } catch (e) { return 0; }
+}
+export const boardCheckInSave = webMethod(Permissions.SiteMember, async (eventId, rows = [], source = 'screen') => {
+  const me = await _cmbBoard('boardCheckInSave');
+  _vaNoWrite(me);
+  const { s } = await _cmbSettings();
+  const { ev, evs, entries, lines, dues } = await _ciContext(eventId, s);
+  const by = _ciName(me), at = new Date(), out = [];
+  const src = source === 'photo' ? 'photo of the ticked sheet' : 'ticked on screen';
+  for (const r of (Array.isArray(rows) ? rows : []).slice(0, 300)) {
+    if (!r || r.confirmed !== true) { out.push({ entryId: r && r.entryId, ok: false, message: 'Not confirmed: not saved.' }); continue; }
+    const en = entries.find(e => e._id === r.entryId);
+    if (!en) { out.push({ entryId: r.entryId, ok: false, message: 'Not in this event.' }); continue; }
+    const done = [];
+    const m = en.memberId && !en.isGuest ? await wixData.get('Members', en.memberId, SA).catch(() => null) : null;
+    if (m && m.organizationId === ORG) {
+      const d = dues(m._id);
+      if (r.hio && d.hioHere && !d.hioPaidHere) {
+        const mine = lines.filter(l => l.memberId === m._id && l.status !== 'void');
+        const plan = hioCheckInPlan(mine, evs, ev._id, 1, s.rule, s.h1Fee);
+        for (const id of plan.mark) { const x = mine.find(l => l._id === id); if (x) { x.status = 'collected'; x.collectedAt = at; x.changedBy = by; x.note = (x.note ? x.note + ' · ' : '') + 'Cash at check-in, ' + ev.title; await wixData.update('ClubCharges', x, SA); } }
+        for (const l of plan.add) await _ciLine(m, ev, evs.find(e => e._id === l.forEventId) || ev, 'h1_event_fee', l.amount, 'collected', 'Cash at check-in', by);
+        done.push('hole-in-one ' + ciMoney(d.thisHio));
+      }
+      if (r.skins && d.skinsHere && !d.skinsPaidHere) { if (await _ciLine(m, ev, ev, 'skins', d.thisSkins, 'collected', 'Cash at check-in', by)) done.push('skins ' + ciMoney(d.thisSkins)); }
+      const reason = (x) => String(x || '').trim().slice(0, 200);
+      const back = d.hioBack, waive = reason(r.waiveHio);
+      if (back && back.events.length) {
+        if (r.backHio) { let n = 0; for (const be of back.events) { const fe = evs.find(e => e._id === be._id); if (fe && await _ciLine(m, ev, fe, 'h1_back_pay', be.fee, 'collected', 'Back pay at check-in, ' + ev.title, by)) n++; }
+          if (n) done.push('hole-in-one back pay ' + ciMoney(back.amount)); }
+        else if (waive) { let n = 0; for (const be of back.events) { const fe = evs.find(e => e._id === be._id); if (fe && await _ciLine(m, ev, fe, 'h1_waived', 0, 'waived', 'Waived by ' + by + ' at check-in, ' + ev.title + ': ' + waive, by)) n++; }
+          if (n) done.push('hole-in-one back pay waived (' + waive + ')'); }
+      }
+    }
+    const prev = en.checkIn || {};
+    const waived = Object.assign({}, prev.waived || {}, r.waiveHio && !r.backHio ? { hio: String(r.waiveHio).slice(0, 200) } : {});
+    const ci = { hioPaid: !!(prev.hioPaid || r.hio), skinsPaid: !!(prev.skinsPaid || r.skins), backHioPaid: !!(prev.backHioPaid || r.backHio),
+      played: r.played === true ? true : r.played === false ? false : (prev.played === undefined ? null : prev.played), waived: Object.keys(waived).length ? waived : null, by, at, source: src };
+    const log = (Array.isArray(en.checkInLog) ? en.checkInLog : []).concat([{ at, by, source: src, ticked: { hio: !!r.hio, skins: !!r.skins, backHio: !!r.backHio, played: r.played === true ? 'yes' : r.played === false ? 'no' : '' }, recorded: done, waiveHio: r.waiveHio || '' }]).slice(-30);
+    await wixData.update('Entries', Object.assign({}, en, { checkIn: ci, checkInLog: log }), SA); // only these two fields change; status, scores and results stay
+    out.push({ entryId: en._id, ok: true, name: en.playerName || '', message: (en.playerName || '') + ': ' + (done.length ? done.join(', ') : 'saved (nothing new to record)') + '.' });
+  }
+  const n = out.filter(x => x.ok).length;
+  return { ok: true, saved: n, rows: out, message: n + ' player' + (n === 1 ? '' : 's') + ' saved' + (out.length > n ? ', ' + (out.length - n) + ' not saved' : '') + '.' };
+});
 export const boardClubMoneyCsv = webMethod(Permissions.SiteMember, async (f = {}) => {
   await _cmbBoard('boardClubMoneyCsv');
   const rows = await _cmbRows(f);
