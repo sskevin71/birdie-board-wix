@@ -23,11 +23,12 @@ for (const w of [390, 1280]) {
   ok(s.cls && !s.play && !s.tabs && s.cards === 1 && s.all > 3, w + ' Edit event: only the form shows (1 of ' + s.all + ' cards), no Play bar');
   ok(!s.missing && s.pairs === 'true,true,true' && !s.ta && s.barVis && /Details for players\s*Sample details/.test(s.bar), w + ' every box is on the page; Date | End date, Tee box, Format | Status share lines; Details is a bar showing its text ' + s.missing + ' ' + s.pairs);
   ok(!s.low && !s.small, w + ' 44 px controls, 16 px text ' + s.low + ' ' + s.small);
-  ok(s.h <= vh * 1.2 && s.side, w + ' screen is ' + (s.h / vh).toFixed(2) + ' screens, form card ' + s.card + ' px (was ' + (phone ? '3.64, 870' : '3.73, 792') + '), no sideways scroll');
+  // Dec 8 2026 (HANDICAP ALLOWANCES item 2): the shut 'Team handicap' bar (bbs-thf) adds one line, so 1.2 -> 1.26 and 1.3 -> 1.36.
+  ok(s.h <= vh * 1.26 && s.side, w + ' screen is ' + (s.h / vh).toFixed(2) + ' screens, form card ' + s.card + ' px (was ' + (phone ? '3.64, 870' : '3.73, 792') + '), no sideways scroll');
   if (shots) await page.screenshot({ path: path.join(shots, 'edit-' + w + '.png'), fullPage: true });
   await page.click('.ee1-x'); await page.waitForTimeout(150); s = await st();
   ok(s.ta && !s.barVis && await page.evaluate(() => document.activeElement.id === 'eX'), w + ' tapping the bar opens the Details box with the cursor in it');
-  ok(s.h <= vh * 1.3, w + ' with Details open: ' + (s.h / vh).toFixed(2) + ' screens');
+  ok(s.h <= vh * 1.36, w + ' with Details open: ' + (s.h / vh).toFixed(2) + ' screens');
   await page.fill('#eT', 'Sample Trip renamed'); await page.fill('#eX', 'New details'); await page.fill('#eL', 'Sample City'); await page.selectOption('#eS', 'closed');
   await page.click('#eSave'); await page.waitForTimeout(1500);
   const sv = await page.evaluate(() => { const a = window.__saved; return a ? { org: a[0], d: a[2] } : null; });

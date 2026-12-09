@@ -23,7 +23,7 @@ import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'back
 import { shownYears } from 'backend/budgetView';
 import { BIZ_KIND, BIZ_SECTIONS, bizArea, bizSection, cleanBizDoc, finalMinutesText } from 'backend/bizDocs';
 import { normDrives } from 'backend/drives';
-import { teamHandicap, isTeamEvent, normTeamHcpMethod } from 'backend/teamHandicap';
+import { teamHandicap, isTeamEvent, normTeamHcpMethod, teamHcpForm, applyTeamHcpForm, teamHcpMethod as _thMethod } from 'backend/teamHandicap';
 import { ctpFromText, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
@@ -2144,7 +2144,7 @@ function _gMain(evs) {
     return evs.slice().sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0))[0] || null;
 }
 
-function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true } : null; }
+function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, teamSize: Number(e.teamSize) || 1, unit: e.unit || '', handicapAllowance: e.handicapAllowance == null ? null : e.handicapAllowance, teamHcpMethod: _thMethod(e), course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true } : null; }
 
 // Nov 28 2026 (Kevin): a group whose tile opens a hub page shows the hub's name on the dashboard. Display only; the Organizations row is not changed.
 const GROUP_TILE_TITLES = { 'bill-henry-ryder-cup': 'Bill Henry' };
@@ -2233,6 +2233,7 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     if (p.location != null) ev.location = String(p.location).slice(0, 160);
     if (p.format != null) ev.format = String(p.format).slice(0, 300);
     if (p.minDrives !== undefined) ev.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026: minimum drives per player
+    if (p.teamHcp) applyTeamHcpForm(ev, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026): team size, allowance, team handicap method; sent only when the organizer changed the box
     if (p.details != null) ev.description = String(p.details).slice(0, 4000);
     if (p.status != null) ev.status = String(p.status).slice(0, 40);
     if (p.publicListing !== undefined) { // B127: private by default; only a group admin turns the public summary on
@@ -2977,6 +2978,7 @@ export const groupAddEvent = webMethod(Permissions.SiteMember, async (orgId, pat
     const row = { title, organizationId: org._id, startDate, endDate, courseName: s(p.course, 120), courseId: s(p.courseId, 200), teeName: s(p.tee, 60), location: s(p.location, 160), format: s(p.format, 300), description: s(p.details, 4000), status };
     if (startDate) row.season = startDate.getFullYear();
     if (p.minDrives !== undefined) row.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026
+    if (p.teamHcp) applyTeamHcpForm(row, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026)
     const ev = await wixData.insert('Events', row, SA);
     await auditIfOwner('Added event', org._id, ev.title || ev._id, viewingAs);
     return { ok: true, eventId: ev._id };

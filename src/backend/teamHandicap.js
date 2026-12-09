@@ -26,8 +26,10 @@ export function isTeamEvent(ev) {
 
 /** 'pct' or 'usga' (only when the event asked for it). */
 export function teamHcpMethod(ev) {
-  const d = (ev && ev.details) || {};
-  return d.teamHcpMethod === 'usga' ? 'usga' : 'pct';
+  const d = (ev && ev.details && typeof ev.details === 'object') ? ev.details : {};
+  // My Event Center events may keep their details as text, so their choice sits on the row itself (teamHcpMethod).
+  const m = d.teamHcpMethod != null ? d.teamHcpMethod : (ev && ev.teamHcpMethod);
+  return m === 'usga' ? 'usga' : 'pct';
 }
 
 /** Normalise what an event form sends: 'usga' or 'pct'. */
@@ -70,4 +72,33 @@ export function teamHcpWords(ev) {
 export function teamNet(gross, th) {
   if (gross == null || !th || th.value == null) return null;
   return Math.round((Number(gross) - th.value) * 10) / 10;
+}
+
+/**
+ * My Event Center forms (Add event, Edit event, charity Set up / edit event): 'Team handicap' box (HANDICAP ALLOWANCES item 2,
+ * Kevin Dec 7 2026). The form sends { size: 1-4, allowance: '' | 1-100, method: 'pct' | 'usga' } only when the organizer
+ * changed the box. Returns the clean values or throws a message for the organizer.
+ */
+export function teamHcpForm(x) {
+  if (!x || typeof x !== 'object') return null;
+  const size = Math.round(Number(x.size));
+  if (!(size >= 1 && size <= 4)) throw new Error('Pick how many players are on a team (1 to 4).');
+  let allowance = null;
+  if (x.allowance !== '' && x.allowance != null) {
+    const a = Number(x.allowance);
+    if (isNaN(a) || a <= 0 || a > 100) throw new Error('Handicap allowance is a percent from 1 to 100 (leave it blank for 100%).');
+    allowance = Math.round(a * 10) / 10;
+  }
+  return { size, allowance, method: size >= 2 ? normTeamHcpMethod(x.method) : 'pct' };
+}
+
+/** Puts a clean teamHcpForm onto an Events row (changes only these fields). */
+export function applyTeamHcpForm(ev, f) {
+  if (!ev || !f) return ev;
+  ev.teamSize = f.size;
+  ev.unit = f.size >= 2 ? 'team' : 'player';
+  ev.handicapAllowance = f.allowance;
+  if (ev.details && typeof ev.details === 'object') { ev.details = Object.assign({}, ev.details, { teamHcpMethod: f.method }); if ('teamHcpMethod' in ev) ev.teamHcpMethod = f.method; }
+  else ev.teamHcpMethod = f.method;
+  return ev;
 }

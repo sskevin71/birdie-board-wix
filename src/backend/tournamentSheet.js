@@ -44,7 +44,8 @@ export function competitionLines(ev, d) {
   if (d.maxHandicap != null && d.maxHandicap !== '') lines.push(`Maximum handicap: ${d.maxHandicap}.`);
   // Team events (Kevin, Dec 7 2026): the team handicap method names itself (own copy of teamHcpWords in backend/teamHandicap.js; this file has no imports).
   const team = Number(ev.teamSize) >= 2 || String(ev.unit || '').toLowerCase() === 'team';
-  if (team && d.teamHcpMethod === 'usga') lines.push('Team handicap: USGA scramble split by player (4 players 25/20/15/10%, 3 players 30/20/10%, 2 players 35/15%, lowest handicap first).');
+  const thm = d.teamHcpMethod != null ? d.teamHcpMethod : ev.teamHcpMethod; // My Event Center events keep it on the row
+  if (team && thm === 'usga') lines.push('Team handicap: USGA scramble split by player (4 players 25/20/15/10%, 3 players 30/20/10%, 2 players 35/15%, lowest handicap first).');
   else if (team) lines.push(`Team handicap: ${ev.handicapAllowance && Number(ev.handicapAllowance) > 0 ? Number(ev.handicapAllowance) : 100}% of the team's total handicap.`);
   else if (ev.handicapAllowance && Number(ev.handicapAllowance) !== 100) lines.push(`Handicap allowance: ${ev.handicapAllowance}%.`);
   return lines;

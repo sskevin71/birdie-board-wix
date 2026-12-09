@@ -25,7 +25,7 @@ for (const w of [390, 1280]) {
   ok(s.tabs === 'Logo Event* Course Fees Levels(10) Sponsors(14) Extras(4) Contests(5) Details', w + ' nine icon tiles with counts, Event chosen (' + s.tabs + ')');
   ok(s.cards === 'Event' && s.save && !s.play, w + ' only the Event card shows, with Save and Cancel; the Play bar is hidden');
   ok(await page.evaluate(() => { const t = [...document.querySelectorAll('#ce1Nav button')], r = e => e.getBoundingClientRect(); return t.filter(x => Math.abs(r(x).top - r(t[0]).top) < 4).length; }) === (phone ? 3 : 9), w + ' tiles ' + (phone ? 3 : 9) + ' across');
-  fits(s, phone ? 1.4 : 1.3, phone ? '23.2' : '15.0', 'Set up / edit event');
+  fits(s, phone ? 1.45 : 1.3, phone ? '23.2' : '15.0', 'Set up / edit event'); // 1.4 -> 1.45 on a phone: the shut 'Team handicap' bar (bbs-thf, Dec 8 2026)
   ok(!s.small && !s.low, w + ' Event: 16 px text, 44 px controls (' + s.small + ',' + s.low + ')');
   if (shots) await page.screenshot({ path: path.join(shots, 'ched-event-' + w + '.png'), fullPage: true });
   for (const [name, card, max] of [['Logo', 'Event logo', 1.3], ['Course', 'Course', 1.3], ['Fees', 'Field, fees & sign-up', 1.5], ['Extras', 'Extras for sale', 1.4], ['Contests', 'On-course contests', 1.3], ['Details', 'Details for players', 1.3]]) {

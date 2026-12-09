@@ -1,0 +1,105 @@
+<style id="bbs-thf-css">
+/* HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026): team handicap choice on My Event Center's event forms */
+.thf-box{margin:8px 0 0;padding:0 8px;border:1px solid #d9d3c3;border-radius:10px;background:#FBF8F1;font-size:16px}
+.thf-box>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-size:16px;line-height:1.25;padding:4px 0}
+.thf-box>summary::-webkit-details-marker{display:none}
+.thf-box>summary::after{content:'\25BE';margin-left:auto;color:#C9A86A;padding-left:6px}
+.thf-box[open]>summary::after{content:'\25B4'}
+.thf-box .thf-sum{color:#5b6660;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
+.thf-box .thf-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.thf-box .thf-row[hidden]{display:none}
+.thf-box label{display:flex;flex-direction:column;gap:2px;font-size:16px;margin:0;font-weight:600}
+.thf-box select,.thf-box input,#bbsGV .thf-box select,#bbsGV .thf-box input,.cf .thf-box select,.cf .thf-box input{min-height:44px;font-size:16px;max-width:100%;width:auto}
+#bbsGV .thf-box input,.cf .thf-box input,.thf-box input{width:7.5em}
+.thf-box .thf-hint{color:#5b6660;margin:4px 0 8px;line-height:1.35}
+.thf-box .thf-err{color:#9a3b1b;font-weight:700;margin-bottom:8px}
+#bbsAE .f.x.shut .thf-box{display:none}
+/* Found with this item: on Edit event and a charity event's Event card the Minimum drives tick box took the whole width
+   (#bbsGV input / .cf input width:100% beat the drives block's own 24 px), squeezing its words to nothing on a phone. */
+#bbsGV .md-box .md-tick input,.cf .md-box .md-tick input,#bbsAE .md-box .md-tick input{width:24px;min-width:24px;height:44px;min-height:0;padding:0;margin:0;flex:0 0 auto}
+#bbsGV .md-box select,.cf .md-box select,#bbsAE .md-box select{width:auto;max-width:100%}
+</style>
+<script id="bbs-thf">
+(function(){
+/* Birdie Board Solutions - team handicap on My Event Center's event forms (HANDICAP ALLOWANCES item 2, Kevin Dec 7 2026:
+   "the USGA per-player scramble split is an option any client can pick on an event ... Add a choice beside it on every event
+   form (/board event form, My Event Center Add / Edit event, charity set-up)"). The /board form has it (bbs-thm). Here a
+   'Team handicap' box sits under the Minimum drives box of Add event (amd), Edit event (emd) and a charity event's Set up /
+   edit event (cmd): Team size (individual, 2, 3 or 4 players), Handicap allowance % (blank = 100%) and, for teams,
+   '% of team total' or 'USGA scramble split by player'. Shut it is one line (compact rule) naming the choice. The site works the team handicap out (backend/teamHandicap.js);
+   nobody types it. The box goes with the save (patch.teamHcp) only when the organizer changed it, so an untouched event
+   keeps exactly what it had. Values come from the event (groupPage event teamSize, handicapAllowance, teamHcpMethod). */
+if (window.__bbsThf) return; window.__bbsThf = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var pageReq = {}, cur = null;
+function fmt(x){ return String(Math.round(Number(x) * 10) / 10); }
+function words(size, a, m){
+  var pct = (a === '' || a == null || isNaN(Number(a)) || Number(a) <= 0) ? 100 : Number(a);
+  if (size >= 2 && m === 'usga') return 'The site works out each team’s handicap: USGA split by player, lowest handicap first (4 players 25/20/15/10%, 3 players 30/20/10%, 2 players 35/15%).';
+  if (size >= 2) return 'The site works out each team’s handicap: ' + fmt(pct) + '% of the team’s total handicap.';
+  return pct === 100 ? 'Each player plays to his full handicap.' : 'Each player plays to ' + fmt(pct) + '% of his handicap.';
+}
+function short(size, a, m){
+  var pct = (a === '' || a == null || isNaN(Number(a)) || Number(a) <= 0) ? 100 : Number(a);
+  if (size < 2) return pct === 100 ? 'Individual' : 'Individual \u00b7 ' + fmt(pct) + '%';
+  return size + '-player teams \u00b7 ' + (m === 'usga' ? 'USGA split' : fmt(pct) + '% of total');
+}
+function html(p, ev){
+  var size = Math.max(1, Math.min(4, Number(ev && ev.teamSize) || 1)), a = ev && ev.handicapAllowance != null && ev.handicapAllowance !== '' ? ev.handicapAllowance : '', m = ev && ev.teamHcpMethod === 'usga' ? 'usga' : 'pct';
+  var so = [[1,'Individual (no teams)'],[2,'2-player teams'],[3,'3-player teams'],[4,'4-player teams']].map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === size ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+  return '<details class="thf-box" data-thf="' + p + '" data-dirty="0"><summary><b>\ud83d\udc65 Team handicap</b><span class="thf-sum" id="' + p + 'ThU">' + E(short(size, a, m)) + '</span></summary>'
+    + '<div class="thf-row"><label for="' + p + 'ThS">Teams<select id="' + p + 'ThS">' + so + '</select></label>'
+    + '<label for="' + p + 'ThA">Handicap allowance %<input id="' + p + 'ThA" type="number" inputmode="decimal" min="1" max="100" step="any" placeholder="100" value="' + E(a) + '"></label></div>'
+    + '<div class="thf-row" id="' + p + 'ThMr"' + (size >= 2 ? '' : ' hidden') + '><label for="' + p + 'ThM">Team handicap worked out as<select id="' + p + 'ThM"><option value="pct"' + (m === 'pct' ? ' selected' : '') + '>% of team total</option><option value="usga"' + (m === 'usga' ? ' selected' : '') + '>USGA scramble split by player</option></select></label></div>'
+    + '<div class="thf-hint" id="' + p + 'ThH">' + E(words(size, a, m)) + '</div><div class="thf-err" id="' + p + 'ThE" hidden></div></details>';
+}
+function read(box){
+  var p = box.getAttribute('data-thf'), q = function(s){ return box.querySelector('#' + p + s); };
+  return { size: Number(q('ThS').value) || 1, allowance: String(q('ThA').value || '').trim(), method: q('ThM').value === 'usga' ? 'usga' : 'pct' };
+}
+window.thfRead = function(p){ var b = document.querySelector('.thf-box[data-thf="' + p + '"]'); return b && b.getAttribute('data-dirty') === '1' ? read(b) : undefined; };
+function refresh(box){
+  var p = box.getAttribute('data-thf'), v = read(box), err = '';
+  box.querySelector('#' + p + 'ThMr').hidden = v.size < 2;
+  if (v.allowance !== '' && (isNaN(Number(v.allowance)) || Number(v.allowance) <= 0 || Number(v.allowance) > 100)) err = 'Handicap allowance is a percent from 1 to 100 (leave it blank for 100%).';
+  box.querySelector('#' + p + 'ThH').textContent = words(v.size, v.allowance, v.method);
+  box.querySelector('#' + p + 'ThU').textContent = short(v.size, v.allowance, v.method);
+  var e = box.querySelector('#' + p + 'ThE'); e.textContent = err; e.hidden = !err;
+}
+function place(){
+  ['amd', 'emd', 'cmd'].forEach(function(p){
+    var md = document.querySelector('.md-box[data-md="' + p + '"]'); if (!md || !md.parentNode) return;
+    var box = document.querySelector('.thf-box[data-thf="' + p + '"]');
+    if (!box) { var t = document.createElement('div'); t.innerHTML = html(p, p === 'amd' ? null : (cur || null)); box = t.firstChild; }
+    if (md.nextSibling !== box) md.parentNode.insertBefore(box, md.nextSibling);
+  });
+}
+function hook(){
+  var s = window.send; if (typeof s !== 'function' || s.__thf) return;
+  var w = function(m){
+    try {
+      if (m && m.type === 'gcall') {
+        if (m.fn === 'groupPage') pageReq[m.id] = 1;
+        var patch = m.fn === 'groupAddEvent' ? m.args && m.args[1] : (m.fn === 'groupSaveEvent' ? m.args && m.args[2] : null);
+        if (patch && typeof patch === 'object' && 'title' in patch && !('teamHcp' in patch)) {
+          var v = m.fn === 'groupAddEvent' ? window.thfRead('amd') : (window.thfRead('emd') || window.thfRead('cmd'));
+          if (v) patch.teamHcp = v;
+        }
+      }
+    } catch(e){}
+    return s.apply(this, arguments);
+  };
+  for (var k in s) { try { w[k] = s[k]; } catch(e){} }
+  w.__thf = 1; window.send = w;
+}
+window.addEventListener('message', function(ev){
+  var m = ev.data || {}; if (m.type !== 'gresult' || !pageReq[m.id]) return;
+  delete pageReq[m.id];
+  if (m.ok && m.data && m.data.event) cur = m.data.event;
+});
+document.addEventListener('input', function(e){ var b = e.target && e.target.closest && e.target.closest('.thf-box'); if (b) { b.setAttribute('data-dirty', '1'); refresh(b); } });
+document.addEventListener('change', function(e){ var b = e.target && e.target.closest && e.target.closest('.thf-box'); if (b) { b.setAttribute('data-dirty', '1'); refresh(b); } });
+hook(); place();
+try { new MutationObserver(function(){ hook(); place(); }).observe(document.body, { childList: true, subtree: true }); } catch(e){}
+})();
+</script>
