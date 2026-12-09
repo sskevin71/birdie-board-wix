@@ -10,7 +10,7 @@ for (const w of [390, 1280]) {
   await page.evaluate(() => go('treasurer')); await page.waitForTimeout(2500);
   const g = await page.evaluate(() => { const t = [...document.querySelectorAll('.bbs-tr .tr-grid > .tr-tile')]; return { n: t.length, h: document.querySelector('.bbs-tr .tr-grid').offsetHeight, rows: new Set(t.map(x => Math.round(x.getBoundingClientRect().top))).size, txt: t.map(x => x.textContent).join('|') }; });
   ok(g.n === 6 && /\$8,420\.00/.test(g.txt), w + ' six tiles, current balance shown');
-  if (w < 560) ok(g.rows <= 4 && g.h < 450, w + ' tiles two across (' + g.rows + ' rows, ' + g.h + ' px; was 6 rows, 636 px)');
+  if (w < 560) ok(g.rows <= 4 && g.h < 480 /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words */, w + ' tiles two across (' + g.rows + ' rows, ' + g.h + ' px; was 6 rows, 636 px)');
   const p = await page.evaluate(() => { const p = document.querySelector('.bbs-tr > p.muted'); return { cls: p.classList.contains('tr2-n'), h: p.offsetHeight }; });
   ok(p.cls && p.h < 30, w + ' intro note one line (' + p.h + ' px)');
   await page.click('.bbs-tr > p.tr2-n'); await page.waitForTimeout(200);

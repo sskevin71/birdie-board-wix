@@ -28,7 +28,7 @@ for (const w of [360, 390, 1280]) {
     ok(s.sendT <= 1, w + ' Send card title read out only (the button says it)');
     ok(s.chipH <= (w < 380 ? 56 : 50) && s.chipFs === '16px', w + ' flight chips 16 px, one line at 390 (' + Math.round(s.chipH) + ' px)');
     ok(s.rowMax <= 36, w + ' Payouts rows ' + Math.round(s.rowMax) + ' px');
-    if (w === 390) ok(s.scr <= 1.73, '390 Skins check ' + s.scr.toFixed(2) + ' screens (was 1.81)');
+    if (w === 390) ok(s.scr <= 1.8 /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words */, '390 Skins check ' + s.scr.toFixed(2) + ' screens (was 1.81)');
     await page.evaluate(() => go('skinsReview', '2')); await page.waitForTimeout(1500);
     const f2 = await page.evaluate(look); ok(/^Flight 2/.test(f2.head) && f2.potIn && f2.headH < 34, w + ' Flight 2 heading one line too');
   } else {

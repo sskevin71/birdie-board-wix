@@ -1,0 +1,9 @@
+<style id="bbs-nofine-b">
+/* Kevin, Dec 8 2026 "no fine print": with 16px words the 10 area headings of Board & roles no longer fit side by side on a
+   computer (1375 px in a 1190 px card). From 561 px each area heading stands on its side (icon at the foot), so every tick-box
+   column is only as wide as its box and the table fits its card again. Phones keep the one-officer-a-row layout. */
+@media (min-width:561px){
+ html body #app table#rl tr:first-child>th:nth-child(n+3):not(:last-child){writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;vertical-align:bottom;padding:8px 4px;line-height:1.15;height:150px;max-height:150px}
+ html body #app table#rl tr:first-child>th:nth-child(n+3):not(:last-child) br{display:none}
+}
+</style>

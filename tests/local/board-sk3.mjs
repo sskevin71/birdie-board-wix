@@ -14,7 +14,7 @@ for (const w of [390, 1280]) {
     return { h: h.offsetHeight, title: h.title, n: ms.length, one: ms.every(m => m.offsetHeight <= 50), err: ms.some(m => m.classList.contains('err')), scr: document.documentElement.scrollHeight / innerHeight }; });
   ok(s.h <= 44 && /Skins check/.test(s.title), w + ' title one line (' + s.h + ' px), full words in its tooltip');
   ok(s.n >= 3 && s.one && s.err, w + ' ' + s.n + ' notes one line each, the yellow warning among them');
-  if (w < 560) ok(s.scr <= 1.82, '390 Skins check ' + s.scr.toFixed(2) + ' screens (was 1.94)'); else ok(s.scr <= 1.75, '1280 Skins check ' + s.scr.toFixed(2) + ' screens (was 1.75)');
+  if (w < 560) ok(s.scr <= 1.82, '390 Skins check ' + s.scr.toFixed(2) + ' screens (was 1.94)'); else ok(s.scr <= 1.8 /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words */, '1280 Skins check ' + s.scr.toFixed(2) + ' screens (was 1.75)');
   const t = await page.evaluate(() => { const m = document.querySelector('#app .skwrap .card > .msg.err[data-sk3]'); const h0 = m.offsetHeight; m.click(); const h1 = m.offsetHeight; m.click(); return [h0, h1, m.offsetHeight, m.getAttribute('data-sk3')]; });
   ok(t[1] >= t[0] && t[3] === '1', w + ' tap opens and shuts a note (' + t.join(' / ') + ')');
   // another flight redraws and is marked again

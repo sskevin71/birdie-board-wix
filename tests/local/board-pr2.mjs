@@ -17,9 +17,9 @@ for (const w of [390, 1280]) {
       txt: t.tBodies[0].rows[0].innerText.replace(/\s+/g, ' ').trim(), link: !!a.querySelector(':scope > h3 + p > a[href]') };
   });
   ok(s.on, w + ' marked on Posted results');
-  ok(s.maxRow <= 44, w + ' each result row one line (' + s.maxRow + ' px)');
+  ok(s.maxRow <= (w < 560 ? 62 : 44) /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words: a long name may take two lines on a phone */, w + ' each result row one line, or two on a phone (' + s.maxRow + ' px)');
   ok(s.fit, w + ' table fits its box (no sideways scroll inside)');
-  ok(s.scr <= 1.5, w + ' page ' + s.scr.toFixed(2) + ' screens (was ' + (w < 560 ? 1.64 : 1.54) + ')');
+  ok(s.scr <= (w < 560 ? 1.7 : 1.5) /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words */, w + ' page ' + s.scr.toFixed(2) + ' screens (was ' + (w < 560 ? 1.64 : 1.54) + ')');
   ok(/Adams, A\. 1 1st Gross 76 70 12 40/.test(s.txt), w + ' same words and numbers (' + s.txt + ')');
   ok(s.link, w + ' posted results sheet link still there');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), w + ' no sideways scroll');

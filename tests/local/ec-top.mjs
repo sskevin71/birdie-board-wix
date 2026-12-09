@@ -44,7 +44,7 @@ for (const w of [390, 1280]) {
       const g1 = await page.evaluate(() => { const d = document.getElementById('mgDay'), l = d.previousElementSibling, n = document.querySelector('#bbsMG > .mgn'); return { al: d.getAttribute('aria-label'), lh: l.offsetHeight, nh: n.offsetHeight, card: document.getElementById('bbsMG').offsetHeight }; });
       await page.click('#bbsMG > .mgn'); await page.waitForTimeout(120);
       const nh2 = await page.evaluate(() => document.querySelector('#bbsMG > .mgn').offsetHeight);
-      ok(g1.al === 'Golf day' && g1.lh <= 1 && g1.nh <= 20 && (phone ? nh2 > g1.nh : nh2 >= g1.nh), w + ' Make groups: Golf day has no label over it; the note is one line and opens on a tap; card ' + g1.card + ' px (was ' + (phone ? 715 : 512) + ')');
+      ok(g1.al === 'Golf day' && g1.lh <= 1 && g1.nh <= 24 /* Kevin, Dec 8 2026: 16px words, one line is 22 px */ && (phone ? nh2 > g1.nh : nh2 >= g1.nh), w + ' Make groups: Golf day has no label over it; the note is one line and opens on a tap; card ' + g1.card + ' px (was ' + (phone ? 715 : 512) + ')');
       await page.click('#gvBk'); await page.waitForTimeout(700);
       const back = await page.evaluate(() => ({ gv: document.getElementById('bbsGV').style.display, cls: document.body.classList.contains('bbs-gv1'), tiles: !!(document.getElementById('bbsQk') || {}).offsetParent }));
       ok(back.gv !== 'block' && !back.cls && back.tiles, w + ' ‹ goes back to the home screen with its three gold tiles');

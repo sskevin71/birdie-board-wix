@@ -30,7 +30,7 @@ for (const w of [390, 1280]) {
   await fits(1.45, phone ? '16.2' : '10.7', 'a client');
   await page.click('#bbsCL > .cd >> nth=3 >> h3'); await page.waitForTimeout(250); s = await cq();
   ok(/Pages\|/.test(s.bars) && /Members \(130\)\*$/.test(s.bars) && s.li === 6 && s.more === 'Show all 60' && s.q, w + ' client: tapping Members opens it alone: 6 people, "Show all 60", the search box');
-  await fits(phone ? 2.05 : 1.75, phone ? '16.2' : '10.7', 'a client with Members open');
+  await fits(phone ? 2.15 /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words */ : 1.75, phone ? '16.2' : '10.7', 'a client with Members open');
   ok(await page.evaluate(() => { const l = [...document.querySelectorAll('#bbsCL .li')].filter(e => e.offsetParent), b = l[1].querySelector('button'), d = l[1].firstElementChild; return b.getBoundingClientRect().left >= d.getBoundingClientRect().right - 1 && b.offsetHeight >= 44 && document.documentElement.scrollWidth <= innerWidth; }), w + ' client: View as sits to the right of the name, 44 px');
   await page.fill('#bbsClQ', 'Person 12'); await page.waitForTimeout(400); s = await cq();
   ok(s.li === 11 && !s.more && /Members \(130\)\*$/.test(s.bars) && await page.evaluate(() => document.activeElement.id === 'bbsClQ'), w + ' client: typing a name shows every match (' + s.li + '), the card stays open and the box keeps the cursor');

@@ -19,7 +19,7 @@ for (const w of [360, 390, 1280]) {
   ok(s.words && s.shutRows === 0, w + ' words kept; shut flights stay shut');
   if (w < 560) {
     ok(s.trTop === s.ppTop && s.trW < s.cardW * 0.55 && s.wordAbove, w + ' Tie rule and Points places side by side, words over them (row ' + s.rowH + ' px)');
-    if (w === 390) ok(s.scr <= 1.5, '390 Flights suggest ' + s.scr.toFixed(2) + ' screens (was 1.55)');
+    if (w === 390) ok(s.scr <= 1.53 /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words */, '390 Flights suggest ' + s.scr.toFixed(2) + ' screens (was 1.55)');
   } else ok(!s.wordAbove, w + ' computer: words beside the drop-downs as before');
   await page.selectOption('#fl > .card.scp1-on select[id^="tr"]', 'split'); await page.selectOption('#fl > .card.scp1-on select[id^="pp"]', '4');
   ok(await page.evaluate(() => { const on = document.querySelector('#fl > .card.scp1-on'); return on.querySelector('select[id^="tr"]').value === 'split' && on.querySelector('select[id^="pp"]').value === '4'; }), w + ' drop-downs still pick');

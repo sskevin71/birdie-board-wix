@@ -40,7 +40,7 @@ for (const w of [360, 390, 1280]) {
   if (w < 560) {
     ok(g.g && g.row0 && g.h7 && g.h13, w + ' one grid six across: holes 1-6, 7-12, 13-18');
     ok(g.minW >= 44 && g.minH >= 40, w + ' hole boxes ' + Math.round(g.minW) + ' x ' + Math.round(g.minH) + ' px');
-    if (w === 390) { const sc = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight); ok(sc <= 1.7, '390 skins card ' + sc.toFixed(2) + ' screens (was 1.91)'); }
+    if (w === 390) { const sc = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight); ok(sc <= 1.75 /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words */, '390 skins card ' + sc.toFixed(2) + ' screens (was 1.91)'); }
   } else ok(g.desk, w + ' computer: two hole grids (front and back nine) as before');
   ok(/Out \d+/.test(g.tot) && /In \d+/.test(g.tot), w + ' totals line still works: ' + g.tot);
   if (w === 390) {

@@ -31,7 +31,7 @@ for (const w of [390, 1280]) {
     await page.evaluate(() => document.querySelector('#app > .card.rl1 > p:not(.bd1-n)').click()); await page.waitForTimeout(300);
     ok(await page.evaluate(() => document.querySelector('#app > .card.rl1 > p.bd1-n').offsetHeight === 0), '390 tap again: it hides');
   } else {
-    ok(s.scr <= 1.8, '1280 Board & roles ' + s.scr.toFixed(2) + ' screens (was 1.93)');
+    ok(s.scr <= 1.9 /* Kevin, Dec 8 2026: no text under 16px; limit raised for the bigger words; area headings stand on their side (bbs-nofine-b) */, '1280 Board & roles ' + s.scr.toFixed(2) + ' screens (was 1.93)');
     ok(s.tw <= s.cw + 1, '1280 officers table fits its card (' + s.tw + ' / ' + s.cw + ', was 1211 / 1190)');
     ok(s.rm >= 6 && s.rmOk, '1280 each Remove is a 44 px+ icon button, word kept for screen readers (' + s.rm + ')');
     ok(s.em >= 2 && s.emOne, '1280 email lines one line (' + s.em + ')');
