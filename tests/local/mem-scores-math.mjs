@@ -23,7 +23,7 @@ for (const w of [390, 1280]) {
   const { browser, page, errs } = await open(process.argv[2], f, w); page.setDefaultTimeout(8000);
   await page.waitForSelector('#shScoresBtn', { timeout: 10000 }); await page.waitForTimeout(800);
   await page.click('#shScoresBtn'); await page.waitForTimeout(1200);
-  const r = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#shList .sh-row')].map(x => x.innerText.replace(/\s+/g, ' ')), sub: (document.querySelector('#app h2 + p') || {}).textContent || '', math: (document.getElementById('shMath') || {}).innerText || '', after: !!document.querySelector('#shList + #shMath, #shList ~ #shMath'), side: document.documentElement.scrollWidth <= innerWidth }));
+  const r = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#shList .sh-row')].map(x => x.innerText.replace(/\s+/g, ' ')), sub: (document.querySelector('#app h2 ~ p.muted') || {}).textContent || '', math: (document.getElementById('shMath') || {}).innerText || '', after: !!document.querySelector('#shList + #shMath, #shList ~ #shMath'), side: document.documentElement.scrollWidth <= innerWidth }));
   const row = (re) => r.rows.find(x => re.test(x)) || '';
   ok(/played · no stroke score on file/.test(row(/Ryder Cup/)) && !/did not play/.test(row(/Ryder Cup/)), w + ' Ryder Cup: played, not "did not play" — ' + row(/Ryder Cup/));
   ok(/played · no stroke score on file/.test(row(/Club Championship/)), w + ' Club Championship: played — ' + row(/Club Championship/));
@@ -32,8 +32,8 @@ for (const w of [390, 1280]) {
   ok(/MGA Masters · Day 2.*Gross 98.*Handicap score 88.*✓ counts/.test(row(/Day 2/)), w + ' Masters Day 2 on its own line, marked as counting — ' + row(/Day 2/));
   ok(/✓ counts/.test(row(/Fall Classic/)) && r.rows.filter(x => /✓ counts/.test(x)).length === 2, w + ' the two scores that count are marked');
   ok(/4 of 5 MGA events played/.test(r.sub), w + ' "4 of 5 MGA events played" (Ryder Cup and Club Championship count as played) — ' + r.sub);
-  ok(r.after && /How your MGA Tournament Handicap is worked out/.test(r.math) && /Best 2: 88 \+ 88 = 176\. Average 176 ÷ 2 = 88\./.test(r.math) && /Score average: 16/.test(r.math) && /the lower of your Course Handicap 18 and your score average 16 = 16/.test(r.math), w + ' the math under the list');
-  ok(/^How your MGA Tournament Handicap is worked out\s*Your MGA Tournament Handicap: 16 \(White tees\)/.test(r.math), w + ' S-007: the number on file (same as the home tile) heads the math');
+  ok(r.after && /Your MGA scores used for your handicap/.test(r.math) && /Best 2: 88 \+ 88 = 176\. Average 176 ÷ 2 = 88\./.test(r.math) && /Score average: 16/.test(r.math) && /the lower of your Course Handicap 18 and your score average 16 = 16/.test(r.math), w + ' the math under the list');
+  ok(/^Your MGA scores used for your handicap\s*Your MGA Tournament Handicap: 16 \(White tees\)/.test(r.math), w + ' S-007: the number on file (same as the home tile) heads the math');
   ok(/Veterans Classic\s*93 \(site\)/.test(r.math), w + ' a round scored on this site is marked (site) ' + r.math.slice(0, 300));
   ok(/Not counted yet, no handicap score on file: Veterans Classic/.test(r.math), w + ' a round with no handicap score on file is named');
   await page.click('[data-sh-mode="all"]'); await page.waitForTimeout(400);
