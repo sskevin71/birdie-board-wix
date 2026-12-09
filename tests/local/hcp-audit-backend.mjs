@@ -34,4 +34,27 @@ console.log((tb ? 'FAIL ' : 'ok   ') + 'teamHandicap 15% of the team total = app
   let cb = 0, cn = 0;
   for (let i = -50; i <= 540; i++) for (let k = 0; k < tees.length; k++) { cn++; const ix = i / 10; if (P(tees, k, ix) !== H.courseHandicap(ix, tees[k])) { cb++; if (cb < 4) console.log('FAIL capture playsTo', ix, tees[k], P(tees, k, ix), H.courseHandicap(ix, tees[k])); } }
   console.log((cb ? 'FAIL ' : 'ok   ') + `captureApp playsTo = courseHandicap (${cn} cases, ${cb} differ)`); bad += cb; }
+// The six event apps (one shared bundle) and rackApp: Course Handicap and allowance = handicaps.js (run 2236 Dec 8)
+{ const dec = (f) => JSON.parse(fs.readFileSync(path.join(root, 'src/public', f), 'utf8').match(/export const \w+ = ("[\s\S]*");\s*$/)[1]);
+  const block = (h, at) => { let i = h.indexOf('{', at), d = 0; for (let j = i; j < h.length; j++) { if (h[j] === '{') d++; else if (h[j] === '}' && !--d) return h.slice(at, j + 1); } };
+  const tees = [{ slope: 125, rating: 70.4, par: 72 }, { slope: 117, rating: 67.9, par: 72 }, { slope: 112, rating: 65.1, par: 72 }, { slope: 123, rating: 69.6, par: 72 }, { slope: 131, rating: 71.8, par: 71 }, { slope: 113, rating: 72, par: 72 }];
+  for (const f of ['tripApp.js', 'groupsApp.js', 'willettApp.js', 'ryderApp.js', 'santaApp.js', 'mgApp.js']) {
+    const h = dec(f);
+    const at = h.search(/function \w+\(e,t,n\)\{if\(e==null\|\|e===""\)return null;let o=Number\(t\?\.slope\)\|\|113/);
+    const C = new Function('return (' + block(h, at) + ')')();
+    let cb = 0, cn = 0;
+    for (let i = -50; i <= 540; i++) for (const t of tees) { cn++; const ix = i / 10; if (C(ix, t, t.par) !== H.courseHandicap(ix, t)) { cb++; if (cb < 4) console.log('FAIL', f, 'course', ix, t, C(ix, t, t.par), H.courseHandicap(ix, t)); } }
+    const am = h.match(/(\w+)=\(e,t=100\)=>e==null\|\|e===""\|\|!Number\.isFinite\(Number\(e\)\)\?0:[\s\S]{0,200}?\(Number\(e\)\*\(Number\(t\)\|\|100\)\/100\)/);
+    const A = am ? new Function('return (' + am[0].slice(am[1].length + 1) + ')')() : null;
+    let ab = 0, an = 0;
+    if (!A) { ab++; console.log('FAIL', f, 'allowance helper not found'); }
+    else for (let i = -100; i <= 540; i++) for (const p of [10, 15, 20, 25, 35, 50, 75, 80, 85, 90, 100]) { an++; const x = i / 10, hh = Math.round(x); if (A(hh, p) !== H.applyAllowance(hh, p)) { ab++; if (ab < 4) console.log('FAIL', f, 'allowance', hh, p, A(hh, p), H.applyAllowance(hh, p)); } }
+    console.log((cb + ab ? 'FAIL ' : 'ok   ') + `${f} course handicap (${cn} cases, ${cb} differ), allowance (${an} cases, ${ab} differ)`); bad += cb + ab;
+  }
+  const rk = dec('rackApp.js'), rm = rk.match(/\$e=\(t,s\)=>t&&t\.hcp!=null&&t\.hcp!==""\?[\s\S]{0,200}?\/100\):0;/);
+  const R = rm ? new Function('return (' + rm[0].slice(3, -1) + ')')() : null;
+  let rb = 0, rn = 0;
+  if (!R) { rb++; console.log('FAIL rackApp allowance not found'); }
+  else for (let hh = -10; hh <= 54; hh++) for (const p of [10, 25, 50, 75, 80, 85, 90, 100]) { rn++; if (R({ hcp: hh }, { hcpPct: p }) !== H.applyAllowance(hh, p)) { rb++; if (rb < 4) console.log('FAIL rack', hh, p); } }
+  console.log((rb ? 'FAIL ' : 'ok   ') + `rackApp allowance = applyAllowance (${rn} cases, ${rb} differ)`); bad += rb; }
 if (bad || tb) { console.log('FAIL'); process.exit(1); } console.log('PASS');
