@@ -23,13 +23,13 @@ for (const w of [390, 1280]) {
       clip: q('#app .qa .btn').filter(e => vis(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)).length, h2: !!document.querySelector('#app > h2') }; });
   let s = await st();
   ok(s.h <= 1.5 && s.side, w + ' Today is ' + s.h.toFixed(2) + ' screens (was ' + (phone ? '3.28' : '2.90') + '; 1.5 or less), no sideways scroll');
-  ok(s.tiles === 13 && (phone ? s.shown === 8 && s.more === '⋯More (5)' && s.cols === 3 : s.shown === 13 && !s.more && s.cols === 7), w + ' 13 tiles on the page; ' + (phone ? '8 show with a "More (5)" tile, 3 across' : 'all 13 show, 7 across') + ': ' + s.shown + ' ' + s.more + ' ' + s.cols);
+  ok(s.tiles === 14 && (phone ? s.shown === 8 && s.more === '⋯More (6)' && s.cols === 3 : s.shown === 14 && !s.more && s.cols === 7), w + ' 14 tiles on the page; ' + (phone ? '8 show with a "More (6)" tile, 3 across' : 'all 14 show, 7 across') + ': ' + s.shown + ' ' + s.more + ' ' + s.cols);
   ok(s.sentBar === 'Sent for this event (12)' && s.sentOpen === false && s.sentRows === 0, w + ' "Sent for this event (12)" is a shut bar');
   ok(/^💵 New P&L from the club's accountant: Sample P&L, last month$/.test(s.pnBar) && s.pnBtns === 0, w + ' the P&L notice is a shut bar with its title: ' + s.pnBar);
   ok(s.find && s.chips === 0 && s.label === 'Quick searches|Event', w + ' Find and Quick searches share a line; both unlabeled controls have a spoken name');
   ok(/40 entered · 2 waitlist/.test(s.info) && /Pairings: not sent yet/.test(s.info) && /Results: not published/.test(s.info) && /Sample Event 1 · Sun, Jan 10, 2027/.test(s.infoAll) && (phone ? !/Sample Event 1/.test(s.info) : /Sample Event 1/.test(s.info)), w + ' event facts: counts, pairings and results show' + (phone ? '; the name and date are in the drop-down above' : ' under the name and date'));
   ok(!s.low && !s.small && !s.clip && s.h2, w + ' 44 px controls, 16 px text, no cut tile label; the Today heading is still on the page for screen readers ' + [s.low, s.small, s.clip]);
-  if (phone) { await page.click('#app .qa .td1-more'); await T(200); s = await st(); ok(s.shown === 13 && !s.more, w + ' More shows all 13 tiles'); }
+  if (phone) { await page.click('#app .qa .td1-more'); await T(200); s = await st(); ok(s.shown === 14 && !s.more, w + ' More shows all 14 tiles'); }
   await page.evaluate(() => [...document.querySelectorAll('#app > .card.td1-c')].pop().querySelector('.td1-t').click()); await T(200); s = await st();
   ok(s.sentOpen === true && s.sentRows === 6, w + ' the Sent bar opens (6 rows, then Show all)');
   await page.click('#bb_pnl_notice .td1-t'); await T(200); s = await st();
@@ -37,7 +37,7 @@ for (const w of [390, 1280]) {
   await page.click('#app .findbar > .bbs-qtoggle'); await T(300); s = await st();
   ok(s.chips === 11, w + ' Quick searches still opens its 11 searches');
   await page.evaluate(() => { go('events') }); await T(1200); await page.evaluate(() => { go('home') }); await T(2000); s = await st();
-  ok(s.sentOpen === true && s.pnBtns === 2 && (phone ? s.shown === 13 : true), w + ' choices are kept when Today is drawn again');
+  ok(s.sentOpen === true && s.pnBtns === 2 && (phone ? s.shown === 14 : true), w + ' choices are kept when Today is drawn again');
   const role = await page.evaluate(() => { const r = document.querySelector('#app .bb-myrole'); const a = r.scrollWidth > r.clientWidth; r.click(); return [a, r.classList.contains('td1-open'), r.getAttribute('aria-expanded')].join(); });
   ok(/,true,true$/.test(role), w + ' the role line opens on a tap: ' + role);
   await page.click('#app .qa .btn.big >> nth=5'); await T(800);

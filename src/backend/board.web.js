@@ -10,6 +10,7 @@ import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { rosterCheck } from 'backend/rosterCheck';
+import { familyList, familyYears, oldEventRow, seasonList, memberSearch, signupTimeline, familyOf } from 'backend/signupStats';
 import { consultantViewAsCheck, viewAsOrgIds } from 'backend/consultant';
 import { applyAllowance } from 'backend/handicaps';
 import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved } from 'backend/mga.web';
@@ -55,7 +56,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck',
+    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
@@ -4420,6 +4421,73 @@ export const boardRosterCheck = webMethod(Permissions.SiteMember, async () => {
     const [roster, club] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', ORG)), ALL(wixData.query('Members').eq('organizationId', CLUB_LIST_ORG))]);
     const r = rosterCheck(roster, club, { sameName: _clSameName, lastKey: _clLastKey, typeEligible });
     return { ...r, at: new Date() };
+});
+/** Sterling queue S-012 (Kevin, Dec 8 2026): "Sign-up stats" for board meetings, read only (area view).
+ *  Old sterlingmga.org events (2009-2026) come from CMS collection SignupStats (loaded insert-only by
+ *  scripts/old-site-signup-stats/load.mjs); Birdie Board Solutions events from their own Entries rows (signedUpAt).
+ *  opts.view: 'home' (families, seasons, recent events) | 'family' {family} | 'old' {id} | 'event' {id} | 'season' {season} | 'members' {q} */
+async function _ssOldEvents() { return ALL(wixData.query('SignupStats').eq('kind', 'event').eq('organizationId', ORG)); }
+async function _ssPdfOf() {
+    const evs = await ALL(wixData.query('Events').eq('organizationId', ORG).isNotEmpty('resultsPdf'));
+    const m = new Map(evs.map(e => [e._id, e.resultsPdf]));
+    return id => (id && m.get(id)) || null;
+}
+async function _ssBbsEvents() { // this site's own MGA events that have sign-ups (not the old-site imports)
+    const evs = await ALL(wixData.query('Events').eq('organizationId', ORG).ne('oldSite', true));
+    return evs.filter(e => !String(e._id).startsWith('old-') && e.status !== 'cancelled');
+}
+const _ssDay = d => { const x = d ? new Date(d) : null; return x && !isNaN(x) ? x.toISOString().slice(0, 10) : ''; };
+export const boardSignupStats = webMethod(Permissions.SiteMember, async (opts) => {
+    await admin('boardSignupStats');
+    opts = opts || {};
+    const view = String(opts.view || 'home');
+    if (view === 'home') {
+        const [olds, seasons, bbs] = await Promise.all([_ssOldEvents(), ALL(wixData.query('SignupStats').eq('kind', 'season').eq('organizationId', ORG)), _ssBbsEvents()]);
+        const fams = familyList(olds);
+        const names = fams.map(f => f.family);
+        const now = Date.now();
+        const recent = bbs.filter(e => e.startDate && new Date(e.startDate) <= new Date(now + 400 * 864e5))
+            .sort((a, b) => new Date(b.startDate) - new Date(a.startDate)).slice(0, 40)
+            .map(e => ({ id: e._id, title: e.title, date: _ssDay(e.startDate), family: familyOf(e.title, names), status: e.status || '' }));
+        for (const f of fams) f.bbs = recent.filter(r => r.family === f.family).length;
+        return { families: fams, seasons: seasonList(seasons).map(s => ({ season: s.season, players: s.players, events: s.events })), recent, loaded: olds.length > 0 };
+    }
+    if (view === 'family') {
+        const family = String(opts.family || '');
+        const [olds, pdfOf, bbs] = await Promise.all([_ssOldEvents(), _ssPdfOf(), _ssBbsEvents()]);
+        const names = familyList(olds).map(f => f.family);
+        const years = familyYears(olds, family, pdfOf).map(y => ({ ...y, shopSignUps: y.shopSignUps.length, cancellations: y.cancellations.length, noShows: y.noShows.length, walkIns: y.walkIns.length, otherProblems: y.otherProblems.length }));
+        const ours = bbs.filter(e => familyOf(e.title, names) === family).sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+        const counts = await Promise.all(ours.map(e => wixData.query('Entries').eq('eventId', e._id).ne('status', 'cancelled').count(SA).catch(() => null)));
+        return { family, years, bbs: ours.map((e, i) => ({ id: e._id, title: e.title, date: _ssDay(e.startDate), players: counts[i], status: e.status || '', resultsPdf: e.resultsPdf || null })) };
+    }
+    if (view === 'old') {
+        const r = (await wixData.query('SignupStats').eq('kind', 'event').eq('key', String(opts.id || '')).limit(1).find(SA)).items[0];
+        if (!r) throw new Error('That event is not in the old site statistics.');
+        const pdfOf = await _ssPdfOf();
+        return oldEventRow(r, pdfOf((r.data || {}).oldResultsId));
+    }
+    if (view === 'event') {
+        const ev = await wixData.get('Events', String(opts.id || ''), SA).catch(() => null);
+        if (!ev || ev.organizationId !== ORG) throw new Error('Event not found.');
+        const entries = await ALL(wixData.query('Entries').eq('eventId', ev._id));
+        return { id: ev._id, title: ev.title, date: _ssDay(ev.startDate), status: ev.status || '', resultsPdf: ev.resultsPdf || null, timeline: signupTimeline(ev, entries) };
+    }
+    if (view === 'season') {
+        const r = (await wixData.query('SignupStats').eq('kind', 'season').eq('season', Number(opts.season)).limit(1).find(SA)).items[0];
+        if (!r) throw new Error('No statistics for that season.');
+        const olds = await ALL(wixData.query('SignupStats').eq('kind', 'event').eq('season', Number(opts.season)));
+        const s = seasonList([r])[0];
+        return { ...s, eventList: olds.map(o => oldEventRow(o)).sort((a, b) => (a.date < b.date ? -1 : 1)).map(o => ({ id: o.id, date: o.date, title: o.title, players: o.players, web: o.web, proShop: o.proShop, onlyInTotals: o.onlyInTotals })) };
+    }
+    if (view === 'members') {
+        const words = String(opts.q || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return { rows: [] };
+        const longest = words.slice().sort((a, b) => b.length - a.length)[0];
+        const rows = await ALL(wixData.query('SignupStats').eq('kind', 'member').contains('name', longest));
+        return { rows: memberSearch(rows, words.join(' ')) };
+    }
+    throw new Error('Unknown view.');
 });
 export const boardClubListSave = webMethod(Permissions.SiteMember, async (data) => {
     const m = await admin('boardClubListSave'); _vaNoWrite(m);

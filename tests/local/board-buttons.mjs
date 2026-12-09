@@ -33,9 +33,9 @@ for (const w of [390, 1280]) {
     if (t === "go('home')") {
       await page.evaluate(() => { const m = document.querySelector('#app .qa .td1-more'); if (m && m.offsetParent) m.click(); }); await page.waitForTimeout(200); // bbs-td1: on a phone 8 tiles show until More is tapped
       const ic = await page.evaluate(() => [...document.querySelectorAll('#app .qa .btn.big')].map(b => { const i = b.querySelector('.bb-ic.bbpro'); if (!i) return 'none'; const c = getComputedStyle(i); return [i.offsetWidth, i.offsetHeight, c.boxShadow, c.backgroundColor, c.color, c.borderTopLeftRadius].join('|'); }));
-      ok(ic.length === 13 && new Set(ic).size === 1 && ic[0] !== 'none', w + ' Today: 13 tiles, each with an icon in the same frame (' + new Set(ic).size + ' kinds)');
+      ok(ic.length === 14 && new Set(ic).size === 1 && ic[0] !== 'none', w + ' Today: 14 tiles, each with an icon in the same frame (' + new Set(ic).size + ' kinds)');
       const fills = await page.evaluate(() => [...document.querySelectorAll('#app .qa .btn.big')].map(b => getComputedStyle(b).backgroundColor + getComputedStyle(b).borderTopColor));
-      ok(new Set(fills).size === 2 && fills.filter(f => /^rgb\(11, 31, 51\)rgb\(201, 168, 106\)/.test(f)).length === 12, w + ' Today: 12 navy tiles with a gold border and the red Course alert tile');
+      ok(new Set(fills).size === 2 && fills.filter(f => /^rgb\(11, 31, 51\)rgb\(201, 168, 106\)/.test(f)).length === 13, w + ' Today: 13 navy tiles with a gold border and the red Course alert tile');
     }
     if (t === "go('race')") { await page.evaluate(() => hrToggle(document.querySelector('#app .qa .btn.alt').id.slice(4))); await page.waitForTimeout(300); const hr = await page.evaluate(() => document.querySelectorAll('#app .qa .btn:not(.alt)').length === 1 && getComputedStyle(document.querySelector('#app .qa .btn:not(.alt)')).backgroundColor === 'rgb(11, 31, 51)' && getComputedStyle(document.querySelector('#app .qa .btn.alt')).backgroundColor === 'rgb(248, 246, 239)' || [...document.querySelectorAll('#app .qa .btn')].map(b => b.className + getComputedStyle(b).backgroundColor).join(' ; ')); ok(hr === true, w + ' Horse race: a tapped player turns navy, the others stay ivory ' + (hr === true ? '' : hr)); }
     const dn = await page.$('#bb_dlg_no'); if (dn) await dn.click().catch(() => 0);

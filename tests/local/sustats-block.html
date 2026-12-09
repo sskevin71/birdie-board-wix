@@ -1,0 +1,133 @@
+<style id="bbs-sustats-css">
+/* Sterling queue S-012 (Kevin, Dec 8 2026): /board Sign-up stats. */
+#app .ss-seg{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+#app .ss-seg button{flex:1 1 0;min-height:44px;font-size:16px;border:1px solid #c9bfa6;background:#fff;border-radius:10px;padding:6px 8px;cursor:pointer}
+#app .ss-seg button[aria-pressed="true"]{background:#0B1F33;color:#fff;border-color:#0B1F33}
+#app .ss-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;margin:0;border:0;border-top:1px solid #eee;background:#fff;font-size:16px;text-align:left;cursor:pointer;color:inherit}
+#app .ss-row:first-child{border-top:0}
+#app .ss-row small{color:#5a6470;font-size:15px;white-space:nowrap}
+#app .ss-list{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0;max-height:60vh;overflow:auto}
+#app .ss-g{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0}
+#app .ss-g>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:16px;cursor:pointer}
+#app .ss-g>summary small{color:#5a6470;font-size:15px}
+#app .ss-in{padding:0 12px 10px;font-size:16px}
+#app .ss-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}
+#app .ss-kv div{background:#F8F6EF;border-radius:8px;padding:6px 8px;font-size:15px;line-height:1.25}
+#app .ss-kv b{display:block;font-size:20px;color:#0B1F33}
+#app .ss-bars{display:flex;align-items:flex-end;gap:3px;height:90px;margin:8px 0;overflow-x:auto;padding-bottom:2px}
+#app .ss-bars span{flex:1 0 14px;min-width:14px;background:#C9A86A;border-radius:3px 3px 0 0;position:relative}
+#app .ss-bars span[data-on="1"]{background:#0B1F33}
+#app .ss-ax{display:flex;justify-content:space-between;font-size:15px;color:#5a6470}
+#app .ss-names{columns:2 160px;font-size:16px;margin:4px 0 8px}
+#app .ss-tbl{width:100%;border-collapse:collapse;font-size:15px}
+#app .ss-tbl th,#app .ss-tbl td{padding:6px 4px;border-top:1px solid #eee;text-align:right}
+#app .ss-tbl th:first-child,#app .ss-tbl td:first-child{text-align:left}
+#app .ss-find{display:flex;gap:6px;margin:8px 0}
+#app .ss-find input{flex:1;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid #c9bfa6;border-radius:10px}
+#app .ss-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#app .ss-btns .btn{min-height:44px}
+</style>
+<script id="bbs-sustats">
+(function(){
+/* Birdie Board Solutions - /board (Sterling queue S-012, Kevin Dec 8 2026: "we want this data available ... when we
+   click on Masters 2026 or any other Masters, previous years, we want to see statistics"). Today tile 'Sign-up stats'
+   -> screen go('sustats', arg). Read only (backend boardSignupStats, area view: any board officer and Kevin).
+   arg: '' = By event (families) | 'season' | 'members' | 'f~<family>' | 's~<season>' | 'o~<old event id>' | 'e~<event id>'.
+   Old events (2009-2026, the old sterlingmga.org Tournament Analyzer) have counts and names, no sign-up times;
+   this site's events show who signed up and when, from their own entries. Adds only. */
+if (window.__bbsSuStats) return; window.__bbsSuStats = 1;
+try { if (typeof BB_BTN_ICONS !== 'undefined') BB_BTN_ICONS.unshift(['sign-up stats', '📊', 'blue']); } catch(x){}
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dShort(s){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||'')); return m ? MON[+m[2]-1] + ' ' + (+m[3]) + ', ' + m[1] : ''; }
+function when(v){ if (!v) return ''; var d = new Date(v && v.$date || v); if (isNaN(d)) return ''; try { return d.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch(x){ return d.toISOString().slice(0,16).replace('T',' '); } }
+function kv(pairs){ return '<div class="ss-kv">' + pairs.filter(function(p){ return p && p[1] !== null && p[1] !== undefined && p[1] !== ''; }).map(function(p){ return '<div><b>' + E(p[1]) + '</b>' + E(p[0]) + '</div>'; }).join('') + '</div>'; }
+function seg(on){ return '<div class="ss-seg" role="group" aria-label="Show">' + [['','By event'],['season','By season'],['members','Members']].map(function(x){ return '<button type="button" data-ss-go="' + x[0] + '" aria-pressed="' + (on === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
+function back(arg, label){ return '<div class="ss-btns"><button type="button" class="btn alt" data-ss-go="' + E(arg) + '">‹ ' + E(label) + '</button></div>'; }
+function names(t, L){ return '<details class="ss-g"><summary><span>' + E(t) + '</span><small>' + L.length + '</small></summary><div class="ss-in">' + (L.length ? '<div class="ss-names">' + L.map(function(n){ return '<div>' + E(n) + '</div>'; }).join('') + '</div>' : '<p class="muted">None.</p>') + '</div></details>'; }
+function bars(list, val, lab, onKey){ var mx = 1; list.forEach(function(x){ mx = Math.max(mx, val(x)); });
+  return '<div class="ss-bars" aria-hidden="true">' + list.map(function(x){ return '<span style="height:' + Math.max(3, Math.round(val(x) / mx * 86)) + 'px"' + (onKey && onKey(x) ? ' data-on="1"' : '') + ' title="' + E(lab(x)) + '"></span>'; }).join('') + '</div>'; }
+function weather(r){ if (!r) return ''; return [r.temp != null && r.temp !== '' ? r.temp + '°' : '', r.weather, r.wind ? 'wind ' + r.wind : '', r.cartPath ? 'cart path ' + r.cartPath : ''].filter(Boolean).join(' · '); }
+function oldYearBody(y){
+  return kv([['players', y.players], ['web', y.web + ' (' + y.webShare + '%)'], ['pro shop', y.proShop + ' (' + y.proShopShare + '%)'], ['sign-up problems', y.problems]])
+    + (y.report ? '<p>Weather: ' + E(weather(y.report)) + '</p>' : '') + (y.notes ? '<p>Note: ' + E(y.notes) + '</p>' : '')
+    + (y.onlyInTotals ? '<p class="muted">Counted in the season totals only (not on the old month pages).</p>' : '')
+    + '<p class="muted">' + E(y.timesNote || 'Sign-up times were not kept on the old site.') + '</p>'
+    + '<div class="ss-btns">' + (y.resultsPdf ? '<a class="btn alt" href="' + E(y.resultsPdf) + '" target="_blank" rel="noopener">📄 Results sheet</a>' : '') + '<button type="button" class="btn alt" data-ss-go="o~' + E(y.id) + '">👥 Who (pro shop, cancels, no shows, walk ins)</button></div>';
+}
+function tl(t, ev){
+  var h = kv([['signed up', t.signedUp], ['field limit', t.cap], ['waitlist', t.waitlist], ['withdrew', t.withdrawals]]);
+  h += '<p>' + (t.opens ? 'Sign-up opened <b>' + E(when(t.opens)) + '</b>.<br>' : 'No sign-up open date on the event.<br>')
+    + (t.first ? 'First sign-up ' + E(when(t.first.at)) + (t.first.after ? ' (' + E(t.first.after) + ' after it opened)' : '') + '.<br>' : 'Nobody has signed up yet.<br>')
+    + (t.half ? 'Half the field (' + Math.ceil(t.target / 2) + ') by ' + E(when(t.half.at)) + (t.half.after ? ', ' + E(t.half.after) : '') + '.<br>' : '')
+    + (t.cap ? (t.full ? 'Full (' + t.cap + ') by ' + E(when(t.full.at)) + (t.full.after ? ', ' + E(t.full.after) : '') + '.' : 'Not full yet (' + t.signedUp + ' of ' + t.cap + ').') : 'No field limit set.') + '</p>';
+  if (t.perDay && t.perDay.length) h += '<b>Sign-ups per day</b>' + bars(t.perDay, function(x){ return x.n; }, function(x){ return dShort(x.day) + ': ' + x.n; }) + '<div class="ss-ax"><span>' + E(dShort(t.perDay[0].day)) + '</span><span>' + E(dShort(t.perDay[t.perDay.length-1].day)) + '</span></div>';
+  h += '<details class="ss-g"><summary><span>In the order they signed up</span><small>' + t.order.length + '</small></summary><div class="ss-list" style="margin:0 8px 8px">'
+    + (t.order.length ? t.order.map(function(o){ return '<div class="ss-row" style="cursor:default"><span>' + o.n + '. ' + E(o.name) + (o.guest ? ' · guest' : '') + '</span><small>' + E(when(o.at)) + (o.status && o.status !== 'entered' ? ' · ' + E(o.status === 'cancelled' ? 'withdrew' : o.status) : '') + '</small></div>'; }).join('') : '<p class="muted" style="padding:8px">None yet.</p>') + '</div></details>';
+  return h;
+}
+R.sustats = async function(arg){
+  arg = arg == null ? '' : String(arg);
+  var app = document.getElementById('app'), k = arg.split('~')[0], v = arg.slice(k.length + 1);
+  var mine = function(){ return S.cur === 'sustats'; };
+  if (k === 'f') {
+    var d = await call('boardSignupStats', { view: 'family', family: v }); if (!mine()) return;
+    app.innerHTML = '<h2>' + E(d.family) + '</h2><p class="muted">Every year side by side, newest first. Tap a year to open it.</p>'
+      + (d.bbs.length ? '<b>On this site</b><div class="ss-list">' + d.bbs.map(function(b){ return '<button type="button" class="ss-row" data-ss-go="e~' + E(b.id) + '"><span>' + E(b.title) + '</span><small>' + E(dShort(b.date)) + (b.players != null ? ' · ' + b.players + ' signed up' : '') + '</small></button>'; }).join('') + '</div>' : '')
+      + '<b>Old site</b>' + (d.years.length ? d.years.map(function(y){ return '<details class="ss-g"><summary><span>' + E(y.season) + ' · ' + E(y.title) + '</span><small>' + E(dShort(y.date)) + ' · ' + y.players + '</small></summary><div class="ss-in">' + oldYearBody(y) + '</div></details>'; }).join('') : '<p class="muted">No old-site years for this event.</p>')
+      + back('', 'All events');
+    return;
+  }
+  if (k === 'o') {
+    var y = await call('boardSignupStats', { view: 'old', id: v }); if (!mine()) return;
+    app.innerHTML = '<h2>' + E(y.title) + '</h2><p class="muted">' + E(dShort(y.date)) + (y.course ? ' · ' + E(y.course) : '') + ' · old site</p>' + oldYearBody(y).replace(/<button[^>]*data-ss-go="o~[^"]*"[^>]*>[\s\S]*?<\/button>/, '')
+      + names('Signed up by the pro shop', y.shopSignUps) + names('Cancellations', y.cancellations) + names('No shows', y.noShows) + names('Walk ins', y.walkIns)
+      + (y.otherProblems.length ? names('Other sign-up notes', y.otherProblems.map(function(p){ return p.member + ' · ' + p.problem; })) : '')
+      + back('f~' + y.family, y.family || 'Back');
+    return;
+  }
+  if (k === 'e') {
+    var x = await call('boardSignupStats', { view: 'event', id: v }); if (!mine()) return;
+    app.innerHTML = '<h2>' + E(x.title) + '</h2><p class="muted">' + E(dShort(x.date)) + ' · who signed up and when</p>' + tl(x.timeline, x)
+      + (x.resultsPdf ? '<div class="ss-btns"><a class="btn alt" href="' + E(x.resultsPdf) + '" target="_blank" rel="noopener">📄 Results sheet</a></div>' : '') + back('', 'All events');
+    return;
+  }
+  if (k === 's' || k === 'season') {
+    var h = await call('boardSignupStats', { view: 'home' }); if (!mine()) return;
+    var ss = h.seasons, cur = k === 's' ? Number(v) : (ss[0] && ss[0].season);
+    var s = cur ? await call('boardSignupStats', { view: 'season', season: cur }) : null; if (!mine()) return;
+    var sm = (s && s.summary) || {};
+    var asc = ss.slice().reverse();
+    app.innerHTML = '<h2>Sign-up stats</h2>' + seg('season')
+      + '<b>Players per season</b>' + bars(asc, function(x){ return x.players; }, function(x){ return x.season + ': ' + x.players + ' players'; }, function(x){ return x.season === cur; })
+      + '<div class="ss-ax"><span>' + (asc[0] ? asc[0].season : '') + '</span><span>' + (asc.length ? asc[asc.length-1].season : '') + '</span></div>'
+      + '<label class="bbs-evlabel" for="ssSeason">Season</label><select id="ssSeason" style="min-height:44px;font-size:16px;width:100%">' + ss.map(function(x){ return '<option value="' + x.season + '"' + (x.season === cur ? ' selected' : '') + '>' + x.season + ' · ' + x.events + ' events · ' + x.players + ' players</option>'; }).join('') + '</select>'
+      + (s ? kv([['events', sm.eventsToDate], ['players', sm.totalPlayers], ['different players', sm.uniqueParticipants], ['web sign-ups', sm.webSignUps], ['pro shop sign-ups', sm.proShopSignUps], ['sign-up problems', sm.totalSignUpProblems], ['no shows', sm.noShows], ['walk ins', sm.walkIns], ['cancellations', sm.cancellations]])
+        + '<details class="ss-g"><summary><span>By month</span><small>' + s.byMonth.filter(function(m){ return m.events; }).length + ' months</small></summary><div class="ss-in"><table class="ss-tbl"><tr><th>Month</th><th>Events</th><th>Players</th><th>Avg</th><th>Temp</th></tr>'
+        + s.byMonth.filter(function(m){ return m.events; }).map(function(m){ return '<tr><td>' + E(m.month) + '</td><td>' + m.events + '</td><td>' + m.totalPlayers + '</td><td>' + m.avgPlayers + '</td><td>' + (m.avgTemp != null ? m.avgTemp + '°' : '') + '</td></tr>'; }).join('') + '</table></div></details>'
+        + '<details class="ss-g"><summary><span>Events</span><small>' + s.eventList.length + '</small></summary><div class="ss-list" style="margin:0 8px 8px">' + s.eventList.map(function(o){ return '<button type="button" class="ss-row" data-ss-go="o~' + E(o.id) + '"><span>' + E(o.title) + '</span><small>' + E(dShort(o.date)) + ' · ' + o.players + '</small></button>'; }).join('') + '</div></details>' : '<p class="muted">No seasons loaded.</p>');
+    return;
+  }
+  if (k === 'members') {
+    app.innerHTML = '<h2>Sign-up stats</h2>' + seg('members') + '<p class="muted">Find a member: events played each season on the old site (2009-2026), through the web or the pro shop.</p>'
+      + '<form class="ss-find" id="ssFind"><input id="ssQ" type="search" placeholder="Last or first name" aria-label="Name" autocomplete="off"><button class="btn" type="submit">Find</button></form><div id="ssOut"></div>';
+    return;
+  }
+  var d0 = await call('boardSignupStats', { view: 'home' }); if (!mine()) return;
+  app.innerHTML = '<h2>Sign-up stats</h2>' + seg('')
+    + (d0.loaded ? '' : '<div class="msg err">The old site\'s statistics are not loaded yet.</div>')
+    + '<p class="muted">Pick an event to see every year side by side. Old site 2009-2026: players, web or pro shop, problems, weather. This site: who signed up and when.</p>'
+    + (d0.recent.length ? '<details class="ss-g"><summary><span>This site\'s events</span><small>' + d0.recent.length + '</small></summary><div class="ss-list" style="margin:0 8px 8px">' + d0.recent.map(function(r){ return '<button type="button" class="ss-row" data-ss-go="e~' + E(r.id) + '"><span>' + E(r.title) + '</span><small>' + E(dShort(r.date)) + '</small></button>'; }).join('') + '</div></details>' : '')
+    + '<div class="ss-list">' + d0.families.map(function(f){ return '<button type="button" class="ss-row" data-ss-go="f~' + E(f.family) + '"><span>' + E(f.family) + '</span><small>' + f.years + (f.years === 1 ? ' year' : ' years') + (f.bbs ? ' + ' + f.bbs + ' here' : '') + '</small></button>'; }).join('') + '</div>';
+};
+document.addEventListener('click', function(e){ if (typeof S === 'undefined' || S.cur !== 'sustats') return; var t = e.target && e.target.closest ? e.target.closest('[data-ss-go]') : null; if (!t) return; e.preventDefault(); go('sustats', t.getAttribute('data-ss-go')); });
+document.addEventListener('change', function(e){ if (typeof S === 'undefined' || S.cur !== 'sustats') return; if (e.target && e.target.id === 'ssSeason') go('sustats', 's~' + e.target.value); });
+document.addEventListener('submit', async function(e){ if (!e.target || e.target.id !== 'ssFind') return; e.preventDefault();
+  var out = document.getElementById('ssOut'), q = (document.getElementById('ssQ') || {}).value || ''; if (!q.trim()) return; out.innerHTML = '<p class="muted">Looking…</p>';
+  try { var r = await call('boardSignupStats', { view: 'members', q: q });
+    out.innerHTML = r.rows.length ? r.rows.map(function(m){ return '<details class="ss-g"><summary><span>' + E(m.name) + '</span><small>' + m.events + ' events · ' + m.seasons.length + ' seasons</small></summary><div class="ss-in"><table class="ss-tbl"><tr><th>Season</th><th>Events</th><th>Web</th><th>Pro shop</th></tr>'
+      + m.seasons.map(function(s){ return '<tr><td>' + s.season + '</td><td>' + s.events + '</td><td>' + s.web + '</td><td>' + s.proShop + '</td></tr>'; }).join('') + '</table></div></details>'; }).join('') : '<p class="muted">No one by that name on the old site.</p>';
+  } catch(x){ out.innerHTML = '<div class="msg err">' + E(x.message || x) + '</div>'; } });
+document.addEventListener('toggle', function(e){ var t = e.target; if (!t || !t.classList || !t.classList.contains('ss-g') || !t.open || typeof S === 'undefined' || S.cur !== 'sustats') return; document.querySelectorAll('#app details.ss-g[open]').forEach(function(o){ if (o !== t && !o.contains(t) && !t.contains(o)) o.open = false; }); }, true);
+})();
+</script>
