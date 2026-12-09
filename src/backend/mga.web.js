@@ -30,6 +30,7 @@ import { brandFor, eventBrandFor } from 'backend/clientBrand';
 import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
+import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
 const hcpTxt = x => { if (x === null || x === undefined || x === '') return x; const n = Number(x); return isFinite(n) && n < 0 ? '+' + Math.abs(n) : x; };
@@ -283,11 +284,41 @@ export const partnerOptions = webMethod(Permissions.SiteMember, async (eventId, 
     latestHandicaps(orgId),
     ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist'])),
   ]);
-  const taken = new Set(entries.filter(e => !e.partnerPending).map(e => e.memberId));
+  // Kevin, Dec 8 2026: a member already in the event (alone, in a pair or a full team) is not offered as a new partner
+  // (that made a second entry for him); a team that still needs players is joined from 'Join a team' (teamPickInfo).
+  const taken = _jtEntered(entries);
+  const ev = await wixData.get('Events', eventId, SA).catch(() => null);
+  const pt = ev ? await _playsToMap(ev, members, hmap) : new Map();
   return members.filter(m => m._id !== member._id && !taken.has(m._id)).map(m => {
-    const h = hmap.get(m._id);
-    return { _id: m._id, label: `${lastFirst(m)} — MGA ${h && h.competitionHandicap != null ? hcpTxt(h.competitionHandicap) : '–'} · GHIN ${h && h.index != null ? hcpTxt(h.index) : '–'}`, mga: h ? h.competitionHandicap : null, ghin: h ? h.index : null };
+    const h = hmap.get(m._id), p = pt.has(m._id) ? pt.get(m._id) : null;
+    return { _id: m._id, label: `${lastFirst(m)} — plays to ${p != null ? hcpTxt(p) : '–'} · Index ${h && h.index != null ? hcpTxt(h.index) : '–'}`, playsTo: p, mga: h ? h.competitionHandicap : null, ghin: h ? h.index : null };
   });
+});
+
+/** Plays-to handicap of each member for this event on his default tee (same rule as sign-up: playerTournamentHandicap). */
+async function _playsToMap(ev, members, hmap) {
+  const all = await tees(), offered = eventTees(ev, all);
+  const org = ev.organizationId ? await wixData.get('Organizations', ev.organizationId, SA).catch(() => null) : null;
+  const out = new Map();
+  for (const m of members) {
+    const h = hmap.get(m._id), tee = defaultTee(ev, offered, m);
+    const ch = h && tee ? courseHandicap(h.index, tee) : null;
+    out.set(m._id, tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? h.adjustment : 0, tee, baseTee(all, m.chosenTee, org && org.homeCourse)));
+  }
+  return out;
+}
+
+/** Sign Up screen (Kevin, Dec 8 2026): my plays-to, the partner limit, and the teams in this event that still need players,
+ *  each player with his plays-to handicap, so a member can join a single or a pair and see the gap before he confirms. */
+export const teamPickInfo = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => {
+  const member = await requireMe(orgId);
+  const ev = await wixData.get('Events', eventId, SA);
+  if (!ev || (ev.organizationId && ev.organizationId !== orgId)) return { teams: [] };
+  const [entries, hmap] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist'])), latestHandicaps(orgId)]);
+  const me = (await _playsToMap(ev, [member], hmap)).get(member._id);
+  const teams = _jtOpenTeams(entries, ev.teamSize || 1).filter(t => !t.memberIds.includes(member._id))
+    .map(t => ({ teamId: t.teamId, spots: t.spots, status: t.status, players: t.players.map(p => ({ name: p.name, playsTo: p.playsTo, guest: p.guest })), label: _jtLabel(t) }));
+  return { limit: ev.partnerHandicapLimit || 8, teamSize: ev.teamSize || 1, me: me != null ? me : null, teams };
 });
 
 // ---------- Open events: Sterling members who are not in the MGA, and players from another club (Kevin, Dec 3 2026) ----------
@@ -402,7 +433,20 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   for (const id of partnerIds) partnerMembers.set(id, await wixData.get('Members', id, SA));
   const teeOf = id => memberTee(id === member._id ? member : partnerMembers.get(id));
 
-  if (partnerIds.length) {
+  // Kevin, Dec 8 2026: nobody already in the event is signed up a second time as someone's partner.
+  const evEntries = await ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist']));
+  const inEvent = _jtEntered(evEntries);
+  for (const id of partnerIds) if (inEvent.has(id)) { const pm = partnerMembers.get(id); return { ok: false, message: (pm ? fullName(pm) : 'That player') + ' is already signed up. Pick his team under \u201cJoin a team that needs players\u201d.' }; }
+  // Join a team that still needs players (extras.joinTeamId: a teamId, or 'entry:<id>' for a player signed up with no team).
+  const joinId = teamSize > 1 && extras && extras.joinTeamId ? String(extras.joinTeamId) : null;
+  const joinTeam = joinId ? _jtOpenTeams(evEntries, teamSize).find(t => t.teamId === joinId) || null : null;
+  const guestCount = teamSize > 1 && ev.guestsAllowed ? [].concat((extras && extras.guests) || []).filter(g => g && (g.clubId || String(g.name || '').trim())).length : 0;
+  if (joinId) {
+    const mine = [];
+    for (const id of [member._id, ...partnerIds]) mine.push(await playerTournamentHandicap(id, ev, hmap, teeOf(id)));
+    const jc = _jtCheck(joinTeam, teamSize, 1 + partnerIds.length + guestCount, mine, ev.partnerHandicapLimit || 8);
+    if (!jc.ok) return { ok: false, message: jc.message };
+  } else if (partnerIds.length) {
     const hcps = [];
     for (const id of [member._id, ...partnerIds]) hcps.push(await playerTournamentHandicap(id, ev, hmap, teeOf(id)));
     const check = partnerGapCheck(hcps, ev.partnerHandicapLimit || 8);
@@ -411,10 +455,13 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
 
   const active = await ALL(wixData.query('Entries').eq('eventId', eventId).eq('status', 'entered'));
   const unitsEntered = teamSize > 1 ? new Set(active.map(e => e.teamId || e._id)).size : active.length;
-  const full = ev.fieldLimit && unitsEntered >= ev.fieldLimit;
+  // Joining a team takes no new spot in the field: the joiners get the team's own status (entered or waitlist).
+  const full = joinTeam ? joinTeam.status === 'waitlist' : ev.fieldLimit && unitsEntered >= ev.fieldLimit;
   const waitCount = full ? (await wixData.query('Entries').eq('eventId', eventId).eq('status', 'waitlist').count(SA)) : 0;
-  const teamId = teamSize > 1 ? `${eventId}-${member._id}-${now.getTime()}` : null;
+  const teamEntries = joinTeam ? evEntries.filter(e => (e.teamId || ('entry:' + e._id)) === joinTeam.teamId) : [];
+  const teamId = teamSize > 1 ? (joinTeam && !joinTeam.teamId.startsWith('entry:') ? joinTeam.teamId : `${eventId}-${member._id}-${now.getTime()}`) : null;
   const ids = [member._id, ...partnerIds];
+  const already = teamEntries.length, waitPos = joinTeam && teamEntries[0] && teamEntries[0].waitlistPosition ? teamEntries[0].waitlistPosition : waitCount + 1;
   // Open events (Kevin, Dec 3 2026): a team spot can also go to a Sterling member who is not in the MGA (picked from the
   // club list) or to a player from another club (name and Handicap Index typed in). Only when the event allows guests.
   const guestRows = teamSize > 1 && ev.guestsAllowed ? await _openGuests((extras && extras.guests) || [], teamSize - ids.length, eventId, orgId) : [];
@@ -424,10 +471,10 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
     const m = id === member._id ? member : partnerMembers.get(id);
     rows.push({
       organizationId: orgId, eventId, teamId, memberId: id, playerName: lastFirst(m), signedUpAt: now,
-      partnerPending: teamSize > 1 && ids.length + guestRows.length < teamSize, status: full ? 'waitlist' : 'entered',
-      waitlistPosition: full ? waitCount + 1 : null, feeOwed: ev.entryFee || 0, feeCharged: false,
+      partnerPending: teamSize > 1 && already + ids.length + guestRows.length < teamSize, status: full ? 'waitlist' : 'entered',
+      waitlistPosition: full ? waitPos : null, feeOwed: ev.entryFee || 0, feeCharged: false,
       tournamentHandicap: await playerTournamentHandicap(id, ev, hmap, teeOf(id)), teeChoice: teeOf(id) ? teeOf(id).title : null,
-      courseHandicapUsed: teeOf(id) && hmap.get(id) ? courseHandicap(hmap.get(id).index, teeOf(id)) : null, isCaptain: id === member._id,
+      courseHandicapUsed: teeOf(id) && hmap.get(id) ? courseHandicap(hmap.get(id).index, teeOf(id)) : null, isCaptain: id === member._id && !joinTeam,
       skins: id === member._id && !!(extras && extras.skins) && (!!skinsInfo(ev, null).skins || _cmSkinsOffered(ev)), // Kevin, Nov 28: skins tick box on every tournament
       ...(byBoard ? { addedByBoard: true, addedFrom: 'signed up by ' + byBoard + ' (board)' } : {}),
     });
@@ -436,11 +483,20 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   }
   for (const g of guestRows) rows.push({
     organizationId: orgId, eventId, teamId, memberId: null, playerName: null, guestName: g.name, isGuest: true, guestFrom: g.from, guestClubMemberId: g.clubId || null, guestIndex: g.hci,
-    signedUpAt: now, partnerPending: ids.length + guestRows.length < teamSize, status: full ? 'waitlist' : 'entered', waitlistPosition: full ? waitCount + 1 : null,
+    signedUpAt: now, partnerPending: already + ids.length + guestRows.length < teamSize, status: full ? 'waitlist' : 'entered', waitlistPosition: full ? waitPos : null,
     feeOwed: ev.entryFee || 0, feeCharged: false, tournamentHandicap: g.hci != null ? Math.round(g.hci) : 36,
     handicapSource: g.hci != null ? 'Handicap Index ' + g.hci + (g.clubId && !g.hciTyped ? ' from the club list' : ' typed at sign-up') + '; the board confirms it' : 'default 36', addedFrom: 'signed up by ' + fullName(member)
   });
   await wixData.bulkInsert('Entries', rows, SA);
+  if (joinTeam) { // the players already on the team: same teamId, and no longer waiting for partners once the team is full
+    const nowFull = already + rows.length >= teamSize;
+    for (const e of teamEntries) {
+      const patch = {};
+      if (e.teamId !== teamId) patch.teamId = teamId;
+      if (!!e.partnerPending !== !nowFull) patch.partnerPending = !nowFull;
+      if (Object.keys(patch).length) await wixData.update('Entries', { ...e, ...patch }, SA);
+    }
+  }
 let _cmNote = ''; try { _cmNote = await _cmAfterSignup(ev, member, full, extras, orgId); } catch (e) { _cmNote = ''; } // Kevin, Nov 28: skins + Hole-in-One Club charges
   const myTee = teeOf(member._id);
   return { ok: true, clubMoney: _cmNote || null, waitlisted: !!full, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap, message: signupConfirmText({ full: !!full, waitPos: waitCount + 1, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap }) };
