@@ -1,0 +1,52 @@
+<style id="bbs-hadj-css">
+/* Sterling queue S-006 item 4 (Kevin, Dec 7 2026): the board's handicap adjustment on a member's row */
+#app .hadj-c select{min-height:44px;font-size:16px;width:auto}
+#app .hadj-c input{font-size:16px;width:100%;box-sizing:border-box;min-height:44px}
+#app .hadj-n{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}
+@media (min-width:700px){#app .hadj-n{grid-template-columns:repeat(4,1fr)}}
+#app .hadj-n div{background:#F8F6EF;border:1px solid #d9d3c3;border-radius:10px;padding:6px 8px;text-align:center;font-size:15px;color:#0B1F33}
+#app .hadj-n div b{display:block;font-size:24px}
+#app .hadj-n div.hl{background:#FBF3DC;border:2px solid #C9A86A}
+#app .hadj-c .gt-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>
+<script id="bbs-hadj">
+/* Sterling queue S-006 item 4 (Kevin, Dec 7 2026: "On the admin side we should be able to type in the manual adjustment").
+   /board → Handicaps → Member tees & birthdays → Find a member → his row: a card 'Handicap adjustment' under Birthday and
+   default tee: his four numbers (GHIN Index, Course Handicap, MGA Tournament Handicap, Plays to), an adjustment picked from
+   -10..+10 strokes (0 = none, nothing typed wrong) and a short reason; Save → backend boardHcpAdjustSave (area handicaps,
+   checked on the server). Plays to = the lower of Course and MGA Tournament, plus the adjustment, on every screen. */
+(function(){
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function H(x){ return x == null || x === '' ? '–' : (Number(x) < 0 ? '+' + Math.abs(Number(x)) : String(x)); }
+function A(x){ x = Number(x) || 0; return x === 0 ? 'none' : (x > 0 ? '+' + x : '−' + Math.abs(x)) + ' stroke' + (Math.abs(x) === 1 ? '' : 's'); }
+var busy = false;
+function card(r){
+  var opts = ''; for (var i = -10; i <= 10; i++) opts += '<option value="' + i + '"' + (i === (Number(r.adjustment) || 0) ? ' selected' : '') + '>' + (i === 0 ? '0 (none)' : (i > 0 ? '+' + i : '−' + Math.abs(i))) + '</option>';
+  var when = r.at ? new Date(r.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  return '<div class="card hadj-c" data-hadj="' + E(r.id) + '"><b>Handicap adjustment</b>'
+    + '<div class="hadj-n"><div>GHIN Index<b>' + E(H(r.index)) + '</b></div><div>Course Handicap<b>' + E(H(r.ch)) + '</b></div><div>MGA Tournament<b>' + E(H(r.comp)) + '</b></div><div class="hl">Plays to<b>' + E(H(r.play)) + '</b></div></div>'
+    + '<p class="muted">Plays to = the lower of his Course Handicap and MGA Tournament Handicap' + (r.tee ? ' (' + E(r.tee) + ' tees)' : '') + ', plus the board\'s adjustment. Now: ' + E(A(r.adjustment)) + (r.note ? ' · ' + E(r.note) : '') + (r.by ? ' · ' + E(r.by) + (when ? ', ' + E(when) : '') : '') + '.</p>'
+    + (r.hasRow ? '<label for="hadjSel">Adjustment (strokes)</label><select id="hadjSel">' + opts + '</select><label for="hadjNote">Reason (short)</label><input id="hadjNote" maxlength="140" value="' + E(r.note) + '" placeholder="e.g. board decision, Dec meeting">'
+      + '<div class="gt-btns"><button type="button" class="btn" id="hadjSave">Save adjustment</button></div>'
+      : '<p class="muted">No handicap is on file for him yet, so there is nothing to adjust.</p>')
+    + '<div id="hadjMsg" role="status"></div></div>';
+}
+async function add(){
+  if (busy || typeof S === 'undefined' || S.cur !== 'goldtees') return;
+  var f = document.querySelector('#app .gt-f[data-mid]'); if (!f || document.querySelector('#app [data-hadj]')) return;
+  busy = true;
+  try { var r = await call('boardHcpAdjust', f.getAttribute('data-mid')); if (document.querySelector('#app [data-hadj]') || !f.isConnected) return; f.insertAdjacentHTML('afterend', card(r)); }
+  catch(x){ f.insertAdjacentHTML('afterend', '<div class="card hadj-c" data-hadj=""><b>Handicap adjustment</b><p class="muted">' + E(x.message || x) + '</p></div>'); }
+  finally { busy = false; }
+}
+function wire(){ var app = document.getElementById('app'); if (!app) return setTimeout(wire, 300); new MutationObserver(function(){ add(); }).observe(app, { childList: true, subtree: true }); add(); }
+wire();
+document.addEventListener('click', async function(e){
+  var t = e.target && e.target.closest ? e.target.closest('#hadjSave') : null; if (!t) return;
+  var c = t.closest('[data-hadj]'), v = document.getElementById('hadjSel').value, n = document.getElementById('hadjNote').value, msg = document.getElementById('hadjMsg');
+  t.disabled = true;
+  try { var r = await call('boardHcpAdjustSave', c.getAttribute('data-hadj'), Number(v), n); c.outerHTML = card(r); var m2 = document.getElementById('hadjMsg'); if (m2) m2.innerHTML = '<div class="msg ok">Saved: adjustment ' + E(A(r.adjustment)) + '. Plays to ' + E(H(r.play)) + '.</div>'; }
+  catch(x){ t.disabled = false; if (msg) msg.innerHTML = '<div class="msg err">' + E(x.message || x) + '</div>'; }
+});
+})();
+</script>

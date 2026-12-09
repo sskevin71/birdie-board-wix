@@ -55,11 +55,11 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck',
+    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
-    handicaps: 'boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
+    handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
     money: 'boardH1CheckInSave boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
@@ -4521,6 +4521,43 @@ export const boardMemberTeeSave = webMethod(Permissions.SiteMember, async (id, p
     }
     const saved = await wixData.update('Members', m, SA);
     return _gtRow(saved, today);
+});
+// ---- Sterling queue S-006 item 4 (Kevin, Dec 7 2026: "On the admin side we should be able to type in the manual adjustment") ----
+// The board's handicap adjustment on a member's latest Handicaps row (fields adjustment / adjustmentNote, already used by
+// handicapOnTee / tournamentHandicap everywhere: Plays to = the lower of Course and MGA Tournament, plus the adjustment).
+// A whole number of strokes -10..+10 picked from a list; who and when are kept on the row (adjustmentBy, adjustmentAt,
+// adjustmentLog). The check is here (area handicaps), never in the page. Nothing else on the row changes.
+const _HADJ_LOG = 20;
+async function _hadjView(m) {
+    const h = (await wixData.query('Handicaps').eq('memberId', m._id).descending('asOf').limit(1).find(SA)).items[0] || null;
+    const allTees = await ALL(wixData.query('Tees').eq('courseId', 'sterling')).catch(() => []);
+    const base = baseTee(allTees, m.chosenTee, 'sterling');
+    const n = h && base ? handicapOnTee(h.index ?? null, h.competitionHandicap ?? null, h.adjustment || 0, base, base) : null;
+    return { id: m._id, name: `${m.firstName || ''} ${m.lastName || ''}`.trim(), hasRow: !!h, tee: base ? base.title : null,
+        index: h ? h.index ?? null : null, ch: n ? n.ch : null, comp: n ? n.comp : (h ? h.competitionHandicap ?? null : null), play: n ? n.play : null,
+        adjustment: h ? Number(h.adjustment) || 0 : 0, note: h ? h.adjustmentNote || '' : '', by: h ? h.adjustmentByName || '' : '', at: h ? h.adjustmentAt || null : null,
+        asOf: h ? h.asOf || null : null };
+}
+export const boardHcpAdjust = webMethod(Permissions.SiteMember, async (id) => {
+    await admin('boardHcpAdjust');
+    return _hadjView(await _gtMember(id));
+});
+export const boardHcpAdjustSave = webMethod(Permissions.SiteMember, async (id, adj, note) => {
+    const me = await admin('boardHcpAdjustSave'); _vaNoWrite(me);
+    const a = Number(adj);
+    if (!Number.isInteger(a) || a < -10 || a > 10) throw new Error('Pick an adjustment from -10 to +10 strokes (0 = none).');
+    const why = String(note || '').trim().slice(0, 140);
+    const m = await _gtMember(id);
+    const h = (await wixData.query('Handicaps').eq('memberId', m._id).descending('asOf').limit(1).find(SA)).items[0];
+    if (!h) throw new Error('No handicap is on file for this member yet, so there is nothing to adjust. Load the handicaps first.');
+    const byName = `${me.firstName || ''} ${me.lastName || ''}`.trim();
+    const was = Number(h.adjustment) || 0;
+    const at = new Date().toISOString();
+    h.adjustment = a; h.adjustmentNote = a ? why : ''; h.adjustmentBy = me._id; h.adjustmentByName = byName; h.adjustmentAt = at;
+    h.adjustmentLog = [{ at, by: me._id, byName, from: was, to: a, note: why }].concat(Array.isArray(h.adjustmentLog) ? h.adjustmentLog : []).slice(0, _HADJ_LOG);
+    await wixData.update('Handicaps', h, SA);
+    await auditIfOwner('Handicap adjustment', ORG, `${m.firstName || ''} ${m.lastName || ''}: ${was} -> ${a}${why ? ' (' + why + ')' : ''}`, '');
+    return _hadjView(m);
 });
 /** Yes: his default tee becomes Gold. Not now: the line leaves Today; the board can still change his tee on his member row. */
 export const boardGoldAnswer = webMethod(Permissions.SiteMember, async (id, answer) => {
