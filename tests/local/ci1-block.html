@@ -48,7 +48,8 @@
      (boardCheckInSave, money area, board admin or Kevin). The site does not read the ticks itself.
    - A waived back-pay line needs a reason (kept on the ledger line and the entry's log).
    - Skins have no back pay (Kevin, Dec 9 2026, 3:10 PM): $20 at an event he plays, never owed for a missed one.
-   Opened from Club money (beside ⛳ Check-in) and from an event's page in Events. Backend boardCheckInSheet /
+   Opened from Club money (beside ⛳ Check-in; a tournament picker on top, next event first; not on the event form, which B128
+   keeps short on a phone). Backend boardCheckInSheet /
    boardCheckInSave. Never changes results, scores or prize money. Adds only. */
 if (window.__bbsCi1) return; window.__bbsCi1 = 1;
 function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -65,9 +66,6 @@ function addBtn(where, id, before){ if (!where || document.getElementById(id)) r
 if (R.cmoney && !R.cmoney.__ci1) { var _c = R.cmoney; R.cmoney = keep(async function(){ var r = await _c.apply(this, arguments);
   try { if (S.cur !== 'cmoney') return r; var h = app.querySelector('h2'), pot = h ? h.nextElementSibling : null; if (pot && pot.classList.contains('card')) addBtn(pot.lastElementChild || pot, 'ciOpenCm'); } catch(x){}
   return r; }, _c); R.cmoney.__ci1 = 1; }
-if (R.events && !R.events.__ci1) { var _e = R.events; R.events = keep(async function(id){ var r = await _e.apply(this, arguments);
-  try { if (S.cur !== 'events' || !id || id === '_new') return r; var h = app.querySelector('h2'); if (h) { var b = addBtn(h, 'ciOpenEv', true); if (b) b.setAttribute('data-ci-ev', id); } } catch(x){}
-  return r; }, _e); R.events.__ci1 = 1; }
 /* ---- the screen ---- */
 function rowHtml(p){
   var t = C.ticks[p.entryId] || {}, sv = p.saved;
@@ -152,7 +150,7 @@ document.addEventListener('change', function(e){
 });
 document.addEventListener('click', async function(e){
   var b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b || typeof S === 'undefined') return;
-  if (b.id === 'ciOpenCm' || b.id === 'ciOpenEv') { e.preventDefault(); go('ci', b.getAttribute('data-ci-ev') || ''); return; }
+  if (b.id === 'ciOpenCm') { e.preventDefault(); go('ci', ''); return; }
   if (S.cur !== 'ci') return;
   if (b.id === 'ciBack') { go('cmoney'); return; }
   if (b.id === 'ciPrint') { printSheet(); return; }
