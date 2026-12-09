@@ -1,0 +1,57 @@
+<style id="bbs-ppl1-css">
+#bbsAH .ppl1-s{display:none}
+@media screen and (max-width:520px){
+#bbsAH .ppl1-s{display:inline}
+#bbsAH>label.ppl1-l{display:inline-block;width:62px;vertical-align:middle;margin:0}
+#bbsAH>label.ppl1-l+#ahC,#bbsAH>label.ppl1-l+#ahT{display:inline-block;width:calc(100% - 66px);vertical-align:middle;margin:0 0 8px}
+#bbsAH>.ahn.ppl1-a{display:none}
+#bbsAH .ahw th.n{white-space:normal;line-height:1.2;padding-left:4px;padding-right:4px;width:62px}
+#bbsAH .ahw td.n{padding-left:4px;padding-right:4px}
+#bbsAH .ahw td:first-child{line-height:1.25}
+#bbsAH>.ahn.ppl1-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:4px 0 0}
+#bbsAH>.ahn.ppl1-n.ppl1-o{white-space:normal;overflow:visible}
+#bbsGV .cd.ppl1-h td:first-child{white-space:nowrap}
+#bbsMG.ppl1-g #mgDay{display:inline-block;width:calc(50% - 4px);vertical-align:middle;margin:0 8px 8px 0}
+#bbsMG.ppl1-g>label.mgsw{display:inline-flex;width:calc(50% - 4px);vertical-align:middle;margin:0 0 8px;line-height:1.2}
+#bbsMG.ppl1-g .mg1-g>details{padding:6px 8px}
+#bbsMG.ppl1-g .mgchips{margin:0 0 8px}
+#bbsMG.ppl1-g .mg1-g{margin:0 0 8px}
+#bbsGV .cd.ppl1-h th,#bbsGV .cd.ppl1-h td{padding-left:5px;padding-right:5px}
+}
+</style>
+<script id="bbs-ppl1">
+(function(){
+/* Birdie Board Solutions - My Event Center, a group / trip / game page, Players tab, card "Every player's handicap",
+   on a phone (Kevin's compact-screen rule, B128; run 0636 Dec 9 2026: the tab was 1.77 phone screens).
+   1. Course and Tee: the label sits to the left of its box (one line each, not two); the labels are tied to their
+      boxes for screen readers.
+   2. The table's GHIN index / Plays to headings may take two lines, so a player's name keeps one line.
+   3. "Only this group's admins see this card" joins the note under the table; that note is one line ending "…":
+      tap it to read all of it (tap again to shut it).
+   4. Groups tab, Make groups: the Golf day drop-down and "Avoid repeat pairings" share one line; the five rule bars
+      (Couples, ladies' tees, Always / Never pair, Back-to-back) have a little less padding.
+   5. Event tab, card "Your handicap at <course>": a tee's name and yards keep one line (the other columns wrap their
+      headings instead), so each tee is one short row.
+   Display only: nothing is fetched or saved, every box and button works as before. Phones only (520 px and less).
+   To undo, remove this block and the style above it. */
+if(window.__bbsPpl1)return;window.__bbsPpl1=1;
+var ADM='Only this group’s admins see this card.';
+function tick(){[].forEach.call(document.querySelectorAll('#bbsGV .cd:not(.ppl1-h)>h3'),function(h){if(/^Your handicap at /.test(h.textContent||''))h.parentNode.classList.add('ppl1-h')});
+ var m=document.getElementById('bbsMG');if(m){var d=m.querySelector(':scope>#mgDay'),sw=m.querySelector(':scope>label.mgsw');if(d&&sw&&matchMedia('(max-width:520px)').matches){if(d.nextElementSibling!==sw)m.insertBefore(sw,d.nextSibling);m.classList.add('ppl1-g')}else m.classList.remove('ppl1-g')}
+ var c=document.getElementById('bbsAH');if(!c)return;
+ var kids=[].slice.call(c.children),seenW=false;
+ kids.forEach(function(e,i){
+  if(e.tagName==='LABEL'){var n=kids[i+1];if(n&&(n.id==='ahC'||n.id==='ahT')){if(!e.classList.contains('ppl1-l'))e.classList.add('ppl1-l');if(e.htmlFor!==n.id)e.htmlFor=n.id}}
+  if(e.classList&&e.classList.contains('ahw'))seenW=true;
+  if(e.classList&&e.classList.contains('ahn')){
+   if(!seenW&&(e.textContent||'').trim()===ADM){if(!e.classList.contains('ppl1-a'))e.classList.add('ppl1-a');return}
+   if(seenW&&!e.classList.contains('ppl1-n')){e.classList.add('ppl1-n');e.setAttribute('role','button');e.tabIndex=0;e.setAttribute('aria-expanded','false');
+    var t=function(){var o=e.classList.toggle('ppl1-o');e.setAttribute('aria-expanded',o?'true':'false')};
+    e.addEventListener('click',t);e.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();t()}})}
+  }});
+ var a=c.querySelector(':scope>.ahn.ppl1-a'),n=c.querySelector(':scope>.ahn.ppl1-n');
+ if(a&&n&&!n.getAttribute('data-ppl1')){n.setAttribute('data-ppl1','1');var sp=document.createElement('span');sp.className='ppl1-s';sp.textContent=ADM+' ';n.insertBefore(sp,n.firstChild)}
+}
+setInterval(tick,300);
+})();
+</script>
