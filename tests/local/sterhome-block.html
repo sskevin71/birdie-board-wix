@@ -64,6 +64,18 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 .sh-math p{margin:8px 0 0;line-height:1.4}
 .sh-math .sh-mhead{margin:0 0 8px;font-size:20px;font-weight:800}
 .sh-math .sh-miss{color:#9a3b1b}
+/* Kevin, Dec 8 2026 (for Kurt): the handicap math, big and bold, on the home page under My Handicap and first on Explain My Handicap. */
+.sh-big{margin:12px 0 4px;padding:14px;border:3px solid #C9A86A;border-radius:14px;background:#FBF8F1;color:#0B1F33}
+.sh-big h4{margin:0 0 10px;font-size:22px;font-weight:900;line-height:1.2}
+.sh-big .sh-st{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:2px solid #E6DFCC;font-size:19px;font-weight:700;line-height:1.3}
+.sh-big .sh-st b{font-size:24px;font-weight:900;white-space:nowrap;text-align:right}
+.sh-big .sh-st small{display:block;font-size:15px;font-weight:600;color:#5b6660}
+.sh-big .sh-win{margin-top:12px;padding:12px 14px;border-radius:12px;background:#0B1F33;color:#fff;border:0;font-size:21px;font-weight:900}
+.sh-big .sh-win b{color:#C9A86A;font-size:34px}
+.sh-big .sh-win small{color:#E9E2CF}
+.sh-big.sh-wait{font-size:18px;font-weight:700}
+#shHcp button.big#shScoresBtn{flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding-top:8px;padding-bottom:8px}
+#shHcp button.big small{display:block;font-size:14px;font-weight:600;opacity:.85}
 .sh-row .r small{display:block;font-weight:400;color:#5b6660;font-size:14px}
 .sh-rows{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
 .sh-all{width:100%;min-height:48px;margin:10px 0}
@@ -86,7 +98,7 @@ function dash(){ try { return state && state.dash || null; } catch(x){ return nu
 /* Sterling MGA only: the member is on the roster and the MGA on file is a Sterling one (every other client keeps today's home). */
 function ster(){ var d = dash(); return !!(d && d.onRoster && d.org && /sterling/i.test(String(d.org.title || ''))); }
 function nav(to){ try { window.parent.postMessage({ bb: 1, type: 'nav', to: to }, '*'); } catch(x){} }
-var cache = { key: '', news: null, poy: null, cm: null }, isBoard = null, busy = false;
+var cache = { key: '', news: null, poy: null, cm: null, hm: null }, isBoard = null, busy = false;
 function D(x){ return x ? (typeof day === 'function' ? day(x) : String(x)) : ''; }
 function DY(x){ return x ? (typeof dayY === 'function' ? dayY(x) : String(x)) : ''; }
 function M(n){ return typeof money === 'function' ? money(n) : '$' + n; }
@@ -113,6 +125,36 @@ function evHtml(ev){
   return '<div class="sh-ev"><div class="t">' + e(ev.title) + '</div><div class="d">' + e(evDates(ev)) + '</div>'
     + (line || desc ? '<p>' + e(desc || line) + (desc && line ? '<br><small class="muted">' + e(line) + '</small>' : '') + '</p>' : '') + act + '</div>';
 }
+/* Kevin, Dec 8 2026 (for Kurt Lilley): "without clicking on anything, it should be clear right there on the home page what
+   they have, what they're playing to, and why." The same working as Explain My Handicap (backend _myHcpMathOnFile): the
+   scores that count, their average minus par, the Course Handicap, and the lower of the two = what he plays to. */
+function bigMath(M){
+  if (M === null || M === undefined) return '<div class="sh-big sh-wait" id="shBig">Working out your handicap…</div>';
+  if (!M) return '';
+  var o = M.onFile || {}, h = function(v){ if (v == null || v === '' || isNaN(Number(v))) return '–'; var n = Number(v); return n < 0 ? '+' + Math.abs(n) : String(n); };
+  var r1 = function(x){ return String(Math.round(x * 10) / 10); };
+  var last = M.last || [], cnt = last.filter(function(x){ return x.counts; }), sc = cnt.map(function(x){ return x.score; });
+  var par = M.par || 72, rows = [];
+  var own = o.own != null ? o.own : M.handicap, comp = o.comp != null ? o.comp : own, ch = o.ch, play = o.play != null ? o.play : M.shown, adj = Number(o.adjustment) || 0;
+  if (sc.length) {
+    var which = last.length >= 5 ? 'Your best ' + sc.length + ' of your last 5 MGA scores' : sc.length === 1 ? (last.length === 1 ? 'Your one MGA score in the last 12 months' : 'Your lowest of ' + last.length + ' MGA scores') : 'Your best ' + sc.length + ' of ' + last.length + ' MGA scores';
+    rows.push([which + '<small>' + cnt.map(function(x){ return e(x.event) + (x.days > 1 ? ' Day ' + e(x.day) : ''); }).join(' · ') + '</small>', sc.map(e).join(' + ')]);
+    var avg = Number(M.average), diff = avg - par;
+    if (sc.length > 1) rows.push(['Average', e(sc.reduce(function(a, b){ return a + b; }, 0)) + ' ÷ ' + sc.length + ' = ' + e(r1(avg))]);
+    rows.push(['Minus par', e(r1(avg)) + ' − ' + e(par) + ' = ' + e(r1(diff))]);
+    rows.push(['Your score average' + (r1(diff) === String(M.handicap) ? '' : '<small>' + e(r1(diff)) + ' rounded</small>'), e(h(M.handicap))]);
+  } else rows.push(['MGA scores in the last 12 months<small>none yet, so your Course Handicap is what you play to</small>', '0']);
+  if (!M.same && own != null) rows.push(['Score average on file<small>the board\u2019s next handicap update brings it in line with your scores</small>', e(h(own))]);
+  if (comp != null && own != null && comp !== own) rows.push(['Score average moved to your ' + e(o.tee || 'own') + ' tees', e(h(own)) + ' → ' + e(h(comp))]);
+  if (ch != null) rows.push(['Course Handicap' + (o.tee ? '<small>' + e(o.tee) + ' tees</small>' : ''), e(h(ch))]);
+  var html = '<div class="sh-big" id="shBig"><h4>How you got your handicap</h4>' + rows.map(function(r){ return '<div class="sh-st"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
+  if (play != null) {
+    var low = ch == null ? comp : comp == null ? ch : Math.min(Number(ch), Number(comp));
+    var why = ch != null && comp != null ? 'the lower of ' + e(h(ch)) + ' and ' + e(h(comp)) : '';
+    html += '<div class="sh-st sh-win"><span>You play to' + (why || adj ? '<small>' + why + (adj ? (why ? ', ' : '') + 'board adjustment ' + (adj > 0 ? '+' : '−') + Math.abs(adj) + ' (' + e(h(low)) + ' → ' + e(h(play)) + ')' : '') + '</small>' : '') + '</span><b>' + e(h(play)) + '</b></div>';
+  }
+  return html + '</div>';
+}
 function hcNums(d){
   /* Sterling queue S-008 as Kevin set it (Dec 7 2026, 12:40 PM: "Ignore Kurt on that, 3 numbers as planned"): three numbers only,
      GHIN Handicap Index, Course Handicap and MGA Tournament Handicap, the last two on the member's own tee at the home course
@@ -126,7 +168,7 @@ function hcNums(d){
   var asOf = hc.asOf ? new Date(hc.asOf) : null;
   var sub = (mine ? e(mine.tee) + ' tees' + (mine.course ? ' · ' + e(mine.course) : '') : '') + (asOf && !isNaN(asOf) ? (mine ? ' · ' : '') + 'Handicaps loaded ' + e(asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : '');
   var why = mine && play != null ? 'MGA Tournament Handicap = the lower of your Course Handicap and your score average' + (mine.ch != null && comp != null && Number(play) !== Math.min(Number(mine.ch), Number(comp)) ? ', with the board adjustment' : '') : '';
-  if (why) sub = why + (sub ? ' · ' + sub : '');
+  if (why && cache.hm === false) sub = why + (sub ? ' · ' + sub : '');
   return '<div class="sh-nums sh-n3"><div><b>' + f(hc.index) + '</b><span>GHIN Handicap Index</span></div><div><b>' + f(mine && mine.ch) + '</b><span>Course Handicap</span></div><div><b>' + f(play) + '</b><span>MGA Tournament Handicap</span></div></div>'
     + (sub ? '<div class="muted sh-hcsub" style="font-size:14px;text-align:center;margin-top:4px">' + sub + '</div>' : '');
 }
@@ -177,7 +219,7 @@ function draw(app, d){
   var html = tiles + (yb ? '<button class="big alt sh-27 bb-noic" type="button" id="shAll27">📅 ' + e(yb) + '</button>' : '')
     + '<div class="card" id="shWelcome"><div class="sh-wel">Welcome ' + e((d.member && d.member.firstName) || '') + ',<span>your latest news headlines</span></div>' + newsHtml() + '</div>'
     + '<div class="card" id="shUpcoming"><h3>Upcoming Event' + (ev.length > 1 ? 's' : '') + '</h3>' + (ev.length ? ev.map(evHtml).join('') : '<p class="muted">No upcoming events posted yet.</p>') + '</div>'
-    + '<div class="sh-two"><div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + '<button class="big" type="button" id="shScoresBtn">📋 My MGA Tournament Scores</button></div>'
+    + '<div class="sh-two"><div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + bigMath(cache.hm) + '<button class="big" type="button" id="shScoresBtn">📋 Explain My Handicap<small>every MGA score, last 12 months</small></button></div>'
     + '<div class="card sh-se" id="shSeason"><h3>My Season</h3>' + seasonHtml(d) + '</div></div>';
   if (box.getAttribute('data-h') !== html) { box.setAttribute('data-h', html); box.innerHTML = html; }
 }
@@ -201,10 +243,11 @@ function hideOld(app){
 function load(d){
   var key = String(d.updatedAt || '') + '|' + ((d.member && d.member._id) || '');
   if (cache.key === key) return;
-  cache = { key: key, news: null, poy: null, cm: null };
+  cache = { key: key, news: null, poy: null, cm: null, hm: null };
   var redraw = function(){ tick(); };
   call('newsList', false).then(function(n){ cache.news = n || []; redraw(); }).catch(function(){ cache.news = []; redraw(); });
   call('poy', new Date().getFullYear()).then(function(p){ cache.poy = p || false; redraw(); }).catch(function(){ cache.poy = false; redraw(); });
+  call('myHandicapMath').then(function(m){ cache.hm = m || false; redraw(); }).catch(function(){ cache.hm = false; redraw(); });
   call('clubMoneyMine').then(function(c){ cache.cm = c || false; redraw(); }).catch(function(){ cache.cm = false; redraw(); });
 }
 /* ---- ☰ menu in the header ---- */
@@ -261,11 +304,11 @@ function shDraw(){
   var mathHtml = function(){ if (!M || sc.mode !== 'me') return '';
     var l = (M.last || []).map(function(x){ return '<div class="sh-ml' + (x.counts ? ' on' : '') + '"><span>' + e(DY(x.date)) + ' · ' + e(x.event) + (x.days > 1 ? ' · Day ' + e(x.day) : '') + '</span><span>' + e(x.score) + (x.how && x.how !== 'on file' ? ' (site)' : '') + (x.counts ? ' ✓' : '') + '</span></div>'; }).join('');
     var miss = (M.missing || []).map(function(x){ return e(x.event) + (x.days > 1 ? ' Day ' + e(x.day) : '') + ' (' + e(DY(x.date)) + ', gross ' + e(x.gross) + ')'; });
-    return '<div class="sh-math" id="shMath"><h3>How your MGA Tournament Handicap is worked out</h3>' + (M.head ? '<p class="sh-mhead" id="shMHead">' + e(M.head) + '</p>' : '') + (l ? '<div>' + l + '</div>' : '')
+    return '<div class="sh-math" id="shMath"><h3>Your MGA scores used for your handicap</h3>' + (M.head ? '<p class="sh-mhead" id="shMHead">' + e(M.head) + '</p>' : '') + (l ? '<div>' + l + '</div>' : '')
       + (M.lines || []).map(function(t){ return '<p>' + e(t) + '</p>'; }).join('')
       + (miss.length ? '<p class="sh-miss">Not counted yet, no handicap score on file: ' + miss.join('; ') + '.</p>' : '') + '</div>'; };
   var body = show.map(function(r){ return '<div class="sh-row"><div class="l">' + (sc.mode === 'me' ? '<b>' + evl(r) + '</b>' : '<b>' + e(r.name) + '</b><small>' + evl(r) + '</small>') + '<small>' + e(DY(r.date)) + '</small></div><div class="r">' + sco(r) + '</div></div>'; }).join('');
-  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>My MGA Tournament Scores</h2><p class="muted">' + (d.season === 'last12' ? 'Last 12 months' + (d.since ? ' (since ' + e(DY(d.since)) + ')' : '') : e(d.season || '') + ' season') + ' · newest first' + (sc.mode === 'me' && d.events ? ' · ' + (function(){ var pl = {}; mine.forEach(function(r){ if (!r.dnp && (!r.status || r.noScore)) pl[r.eventId] = 1; }); return Object.keys(pl).length; })() + ' of ' + d.events.length + ' MGA events played' : '') + '</p>'
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>Explain My Handicap</h2>' + (sc.mode === 'me' ? bigMath(M || false) : '') + '<p class="muted">' + (d.season === 'last12' ? 'Last 12 months' + (d.since ? ' (since ' + e(DY(d.since)) + ')' : '') : e(d.season || '') + ' season') + ' · newest first' + (sc.mode === 'me' && d.events ? ' · ' + (function(){ var pl = {}; mine.forEach(function(r){ if (!r.dnp && (!r.status || r.noScore)) pl[r.eventId] = 1; }); return Object.keys(pl).length; })() + ' of ' + d.events.length + ' MGA events played' : '') + '</p>'
     + '<div class="sh-sw" role="group" aria-label="Whose scores"><button type="button" class="bb-noic" data-sh-mode="me" aria-pressed="' + (sc.mode === 'me') + '">My scores</button><button type="button" class="bb-noic" data-sh-mode="all" aria-pressed="' + (sc.mode === 'all') + '">Everyone</button></div>'
     + (sc.mode === 'all' ? '<input class="sh-find" id="shFind" placeholder="Find a name or a tournament" autocomplete="off" value="' + e(sc.q) + '">' : '')
     + '<div id="shList">' + (show.length ? '<div class="sh-rows">' + body + '</div>' : '<p class="muted">' + (sc.mode === 'me' ? 'No MGA tournament scores for you in the last 12 months yet.' : 'No scores found.') + '</p>') + '</div>'

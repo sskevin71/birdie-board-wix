@@ -73,7 +73,7 @@ for (const w of [390, 1280]) {
   await page.evaluate(() => go('home')); await page.waitForSelector('#shScoresBtn'); await page.waitForTimeout(800);
   await page.click('#shScoresBtn'); await page.waitForTimeout(1200);
   let r = await page.evaluate(() => ({ h: (document.querySelector('#app h2') || {}).textContent, rows: document.querySelectorAll('#shList .sh-row').length, t: (document.querySelector('#shList') || {}).innerText || '' }));
-  ok(/My MGA Tournament Scores/.test(r.h) && r.rows === 4 && /Gross 80/.test(r.t), w + ' My scores: my three rows with Gross and Net and one missed event (' + r.rows + ')');
+  ok(/Explain My Handicap/.test(r.h) && r.rows === 4 && /Gross 80/.test(r.t), w + ' My scores: my three rows with Gross and Net and one missed event (' + r.rows + ')');
   ok(/Gross 80\s*Counts as 86/.test(r.t) && (r.t.match(/Counts as/g) || []).length === 1, w + ' Kevin Dec 6: a Birdie Mania score shows gross and "Counts as" (moved to the White tee); others do not');
   r = await page.evaluate(() => ({ y: window.__scY, sub: (document.querySelector('#app h2 + p') || {}).textContent || '', first: ((document.querySelector('#shList .sh-row') || {}).innerText || '').replace(/\s+/g, ' ') }));
   ok(r.y === 'last12' && /Last 12 months/.test(r.sub) && /3 of 4 MGA events played/.test(r.sub), w + ' P1 item 3: last 12 months, "3 of 4 MGA events played" (' + r.sub + ')');

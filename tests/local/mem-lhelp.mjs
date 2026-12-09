@@ -33,7 +33,7 @@ for (const w of [390, 1280]) {
   ok(s.side && s.small === 0, w + ' no sideways scroll, buttons 44 px');
   if (w === 390) await page.screenshot({ path: '/tmp/w/lhelp-login-390.png' });
   await page.click('[data-lh-t="see"]'); await page.waitForTimeout(200); s = await look(page);
-  ok(/My Handicap/.test(s.text) && /My MGA Tournament Scores/.test(s.text) && /did not play/.test(s.text) && /All 2027 events/.test(s.text), w + ' What you see lists the MGA Home parts');
+  ok(/My Handicap/.test(s.text) && /Explain My Handicap/.test(s.text) && /How you got your handicap/.test(s.text) && /did not play/.test(s.text) && /All 2027 events/.test(s.text), w + ' What you see lists the MGA Home parts');
   await page.click('[data-lh-t="sign"]'); await page.waitForTimeout(200); s = await look(page);
   ok(/Sunday, January 10, 2027, at 12:00 AM Central/.test(s.text) && /Rust Buster on Saturday, February 13/.test(s.text) && /Sign Up opens Sun, Jan 10/.test(s.text) && /January 9 2-Man Modified Pinehurst stays on the old site/.test(s.text), w + ' Sign-up: opens Jan 10, Rust Buster first, Jan 9 on the old site');
   if (w === 390) await page.screenshot({ path: '/tmp/w/lhelp-sign-390.png' });
