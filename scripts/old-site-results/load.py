@@ -385,6 +385,9 @@ def main(mode):
         res, side = lines_for(e)
         season = int(site_ev.get('season') or e['season'])
         date = {'$date': e['date'] + 'T17:00:00.000Z'}
+        # Kevin, Dec 8 2026: on an event that counts for Player of the Year (the 2026 Turkey Trot), the old site's
+        # points are finish points only; every player listed also gets the event's participation points.
+        part = (site_ev.get('participationPoints') if site_ev.get('participationPoints') is not None else 2) if site_ev.get('countsForPOY') else 0
         for i, r in enumerate(res):
             people = split_unit(r['player']) or [r['player']]
             unit = '%s-u%03d' % (target, i)
@@ -404,8 +407,8 @@ def main(mode):
                              'memberId': mid, 'playerName': disp, 'isGuest': False, 'status': 'played',
                              'gross': score if r['kind'] in ('Gross', 'Overall') else None, 'net': score if r['kind'] == 'Net' else None,
                              'placeKind': r['kind'], 'place': r['_place'], 'tied': r['_tied'], 'placeText': r['_placeText'],
-                             'prize': r['prize'] or 0, 'prizeText': r.get('prizeText') or '', 'points': num(r.get('points')) or 0,
-                             'finishPoints': num(r.get('points')) or 0, 'participationPoints': 0, 'team': team,
+                             'prize': r['prize'] or 0, 'prizeText': r.get('prizeText') or '', 'points': round((num(r.get('points')) or 0) + part, 2),
+                             'finishPoints': num(r.get('points')) or 0, 'participationPoints': part, 'team': team,
                              'override': True, 'overrideNote': NOTE, 'oldSite': True})
         for k, s in enumerate(side):
             people = [] if s.get('note') else split_unit(s['who'])
