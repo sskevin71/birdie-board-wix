@@ -51,6 +51,9 @@
 #bbsCons .cs-form{background:var(--ivory);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px}
 #bbsCons .cs-form label{display:block;font-size:16px;color:var(--ink);margin:0 0 8px}
 #bbsCons .cs-form input{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;margin:4px 0 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+#bbsCons #csProp textarea{display:block;width:100%;box-sizing:border-box;font-size:16px;margin:4px 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-family:inherit}
+#bbsCons #csProp .cs-lchk{display:flex;gap:8px;align-items:flex-start;min-height:44px}
+#bbsCons #csProp .cs-lchk input{width:22px;height:22px;min-height:0;flex:none;margin:2px 0 0}
 #bbsCons .cs-form select{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;margin:4px 0 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 #bbsCons .cs-adr{display:grid;grid-template-columns:1fr;gap:0 8px}
 @media (min-width:700px){#bbsCons .cs-adr{grid-template-columns:1fr 1fr}}
@@ -152,9 +155,56 @@ function clientHtml(){
   var ad = CD.admins || [], va = CD.viewAs || [];
   h += '<h3 class="cs-sh">Admins</h3><p class="cs-s">' + (ad.length ? ad.map(esc).join(', ') : 'No admins yet.') + ' Add or remove admins in My Event Center.</p>';
   /* SBS-007 (Dec 7 2026): View as an admin of this client (My Event Center as they see it, until Exit; the server checks each call) */
+  h += propHtml();
   if (va.length) h += '<div class="cs-va">' + va.map(function(a, i){ return '<button type="button" class="btn ghost" data-csv="' + i + '" aria-label="View My Event Center as ' + esc(a.name) + '">👁 View as ' + esc(a.name) + '</button>'; }).join('') + '</div><p class="cs-s">See exactly what they see, to help them live. Anything you change is saved as you and logged.</p>';
   return h;
 }
+/* DESK-004 step 3 (Dec 9 2026): the desk's proposal and agreement draft on the client screen. The page code asks backend
+   consultantClientProposal (owner or a consultant of this client): Save keeps it on the client (settings.consultProposal);
+   the draft text comes back from the server (backend/proposal.js, the desk's own words). Nothing is sent: Copy, then
+   'I sent it today' records the date. */
+var pOpenP = false, prBusy = false, prMsg = '', prErr = false;
+function propHtml(){
+  var P = CD && CD.proposal; if (!P) return '';
+  var p = P.saved || {}, tf = p.techFee || {}, sv = P.services || [], ro = P.routes || {};
+  var n = function(id, lab, v, step){ return '<label>' + lab + '<input type="number" inputmode="decimal" min="0" step="' + (step || 50) + '" id="' + id + '" value="' + esc(v === '' || v == null ? '' : v) + '"></label>'; };
+  var dt = function(id, lab, v){ return '<label>' + lab + '<input type="date" id="' + id + '" value="' + esc(v || '') + '"></label>'; };
+  var h = '<details class="cs-lr" id="csProp"' + (pOpenP ? ' open' : '') + '><summary><b>📝 Proposal and agreement</b><span class="cs-s">' + (p.sentAt ? 'Sent ' + esc(day(p.sentAt + 'T12:00:00Z')) : P.hasSaved ? 'Draft saved' : 'Draft') + '</span></summary><div class="cs-ld">'
+    + '<p class="cs-s">Type your fee and pick your services; the draft fills in ' + (P.eventTitle ? esc(P.eventTitle) : 'the event') + ', who pays what and the Birdie Board Solutions technology fee line. Nothing is sent: copy it into your own email or document.</p>'
+    + '<div class="cs-form">' + n('prFee', 'Your fee ($)', p.fee) + n('prDep', 'Deposit ($, optional)', p.deposit) + dt('prDepD', 'Deposit due', p.depositDue) + dt('prBal', 'Balance due', p.balanceDue)
+    + '<label>Proposal good for (days)<input type="number" inputmode="numeric" min="1" max="365" id="prValid" value="' + esc(p.validDays || 30) + '"></label>'
+    + '<p class="cs-t">Services</p>' + sv.map(function(x){ return '<label class="cs-lchk"><input type="checkbox" data-prsvc="' + esc(x[0]) + '"' + ((p.services || []).indexOf(x[0]) >= 0 ? ' checked' : '') + '> ' + esc(x[1]) + '</label>'; }).join('')
+    + '<label>Other services (one per line)<textarea id="prExtra" maxlength="1200" rows="3">' + esc(p.extra || '') + '</textarea></label>'
+    + '<p class="cs-t">Birdie Board Solutions technology fee</p><p class="cs-s">Paid through the event, covered by a sponsorship. ' + (P.tech ? 'For ' + P.golfers + ' golfers: $' + Number(P.tech).toLocaleString('en-US') + '.' : 'No technology fee set for this event yet.') + '</p>'
+    + n('prPer', 'Per golfer ($)', tf.perGolfer, 1) + n('prMin', 'Minimum ($)', tf.min) + n('prCap', 'Cap ($)', tf.cap)
+    + '<label>Covered by (sponsor level)<input type="text" id="prCov" maxlength="80" value="' + esc(tf.coveredBy || '') + '" placeholder="e.g. Scoring / Live Leaderboard"></label>'
+    + '<label>How golfers, sponsors and donors pay<select id="prRoute">' + Object.keys(ro).map(function(k){ return '<option value="' + k + '"' + (p.route === k ? ' selected' : '') + '>' + esc(ro[k]) + '</option>'; }).join('') + '</select></label>'
+    + '<button type="button" class="btn" id="prSave"' + (prBusy ? ' disabled' : '') + '>Save and update the draft</button></div>'
+    + '<label class="cs-s" for="prTxt">The draft (select and copy)</label><textarea id="prTxt" readonly rows="12" style="width:100%;box-sizing:border-box;font-size:15px;min-height:220px">' + esc(P.text || '') + '</textarea>'
+    + '<div class="cs-acts"><button type="button" class="btn" id="prCopy">Copy the proposal</button>' + (p.sentAt ? '<button type="button" class="btn ghost" id="prUnsent"' + (prBusy ? ' disabled' : '') + '>Undo sent</button>' : '<button type="button" class="btn ghost" id="prSent"' + (prBusy ? ' disabled' : '') + '>I sent it today</button>') + '</div>'
+    + '<p class="cs-s">Read it over and have the agreement reviewed before anyone signs. After you send it yourself, record the date.</p>'
+    + (prMsg ? '<p class="cs-msg' + (prErr ? ' err' : '') + '" role="' + (prErr ? 'alert' : 'status') + '" id="prMsg">' + esc(prMsg) + '</p>' : '') + '</div></details>';
+  return h;
+}
+function propVals(){ var g = function(id){ var el = document.getElementById(id); return el ? String(el.value).trim() : ''; };
+  return { fee: g('prFee'), deposit: g('prDep'), depositDue: g('prDepD'), balanceDue: g('prBal'), validDays: g('prValid'), extra: (document.getElementById('prExtra') || {}).value || '',
+    services: [].map.call(document.querySelectorAll('[data-prsvc]'), function(x){ return x.checked ? x.getAttribute('data-prsvc') : ''; }).filter(Boolean),
+    techFee: { perGolfer: g('prPer'), min: g('prMin'), cap: g('prCap'), coveredBy: g('prCov') }, route: g('prRoute') }; }
+document.addEventListener('toggle', function(e){ if (e.target && e.target.id === 'csProp') pOpenP = e.target.open; }, true);
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target.closest('#prSave,#prSent,#prUnsent,#prCopy') : null; if (!t || !CD || prBusy) return;
+  e.preventDefault();
+  if (t.id === 'prCopy') { var ta = document.getElementById('prTxt'); var done = function(ok){ prMsg = ok ? 'Copied. Paste it into your own email or document.' : 'Select the draft and copy it.'; prErr = !ok; var m = document.getElementById('prMsg'); if (m) { m.textContent = prMsg; } else redraw(); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(function(){ done(true); }, function(){ ta.select(); done(document.execCommand && document.execCommand('copy')); }); return; } } catch (er) {}
+    ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (er) { ok = false; } done(ok); return; }
+  prBusy = true; prErr = false; prMsg = 'Saving…'; pOpenP = true;
+  var patch = t.id === 'prSave' ? propVals() : null, sent = t.id === 'prSent' ? true : t.id === 'prUnsent' ? false : undefined;
+  if (patch === null) patch = propVals(); // sent / undo also keeps what is typed
+  redraw(); send({ type: 'bbs-cons-prop', org: cl, patch: patch, sent: sent });
+});
+window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type !== 'bbs-cons-proped' || open !== 'client' || m.org !== cl || !CD) return;
+  prBusy = false; prErr = !m.ok; prMsg = m.ok ? (m.sent === true ? 'Recorded as sent today.' + (m.stage === 'proposal' ? ' The client moved to Proposal sent.' : '') : m.sent === false ? 'Undone.' : 'Saved. The draft below is up to date.') : (m.error || 'Could not save.');
+  if (m.ok && m.proposal) CD.proposal = m.proposal; pOpenP = true; redraw(); });
 /* SBS-006: Add client: name, kind, contact name (name only), the client's own admins (name + email, only to match their
    sign-in; invites are held, nothing is sent). The backend (consultantAddClient) makes the client (hidden from Google,
    status setup, run by this consultancy) and one draft event with no date and no prices, then the desk opens it. */

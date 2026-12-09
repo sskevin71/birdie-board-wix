@@ -1,6 +1,6 @@
 // Birdie Board Solutions client home: signature-brand-strategies. The embed #html1 shows the client home app (HOME_HTML in public/clientApp.js);
 // data and admin-only saves come from backend/clients.web.js (clientHome, clientHomeSave).
-import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent, consultantAddClient, consultantLibrary, consultantLibraryLoad, consultantClientStage } from 'backend/clients.web';
+import { clientHome, clientHomeSave, consultantHome, consultantClient, consultantClientAddEvent, consultantClientCopyEvent, consultantAddClient, consultantLibrary, consultantLibraryLoad, consultantClientStage, consultantClientProposal } from 'backend/clients.web';
 import { HOME_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { session } from 'wix-storage-frontend';
@@ -69,6 +69,12 @@ $w.onReady(function () {
       // DESK-004 step 1b (K-SBS-9): Kevin loads the desk's Library file, one part a message (backend: Kevin only)
       let r; try { r = await consultantLibraryLoad(ORG, Array.isArray(m.rows) ? m.rows.slice(0, 300) : []); } catch (e) { r = { ok: false, error: 'Could not load this part. Please try again.' }; }
       frame.postMessage({ type: 'bbs-cons-libloaded', part: m.part, data: r || { ok: false, error: 'Could not load this part.' } });
+    } else if (m.type === 'bbs-cons-prop') {
+      // DESK-004 step 3 (Dec 9 2026): save the proposal draft / mark it sent (backend checks she is a consultant of that client; nothing is sent)
+      const org = String(m.org || '');
+      let r; try { r = await consultantClientProposal(org, m.patch || null, m.sent === true ? true : m.sent === false ? false : undefined); } catch (e) { r = { ok: false, error: 'Could not save. Please try again.' }; }
+      data = null;
+      frame.postMessage({ type: 'bbs-cons-proped', org, ok: !!(r && r.ok), error: r && r.error, proposal: r && r.proposal, stage: r && r.stage, sent: m.sent });
     } else if (m.type === 'bbs-cons-stage') {
       // DESK-004 step 4 (Dec 7 2026): Pipeline stage and next step for one client (backend checks she is a consultant of it)
       const org = String(m.org || '');

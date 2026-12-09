@@ -605,7 +605,9 @@ export const consultantClient = webMethod(Permissions.SiteMember, async (orgId) 
     // SBS-007: the admins she can View as (name + the email on this client's own list; the server checks again on every view-as call)
     const viewAs = (Array.isArray(st.adminList) ? st.adminList : []).filter(a => a && a.email && /^[^@\s]+@[^@\s]+$/.test(String(a.email)) && !/^(sskevin71@gmail\.com|sskevin71@yahoo\.com)$/i.test(String(a.email).trim()) && !/^kevin squyres$/i.test(String(a.name || '').trim()))
       .slice(0, 20).map(a => ({ name: String(a.name || a.email).slice(0, 80), email: String(a.email).trim().toLowerCase() }));
-    return { ok: true, owner: !!v.owner, org: { id: org._id, title: org.title || org._id, logoUrl: org.logoUrl || org.logo || '', status: flags.join(' · ') || 'active', charity, page: CONS_CLIENT_PAGES[org._id] || '' }, admins, viewAs, events };
+    let proposal = null; // DESK-004 step 3: the saved proposal and its draft (never blocks the client screen)
+    try { proposal = await _proposalFor(org, evs, v); } catch (e) { proposal = null; }
+    return { ok: true, owner: !!v.owner, org: { id: org._id, title: org.title || org._id, logoUrl: org.logoUrl || org.logo || '', status: flags.join(' · ') || 'active', charity, page: CONS_CLIENT_PAGES[org._id] || '' }, admins, proposal, viewAs, events };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });
 export const consultantClientAddEvent = webMethod(Permissions.SiteMember, async (orgId, patch) => {
@@ -752,5 +754,50 @@ export const charitySponsorAnswer = webMethod(Permissions.Anyone, async (eventId
     if (v.owner) { try { await ownerAudit(what, ev.organizationId || '', ev._id, ''); } catch (e) {} }
     else { const o = await wixData.get('Organizations', String(ev.organizationId || ''), OPTS).catch(() => null); await _consAudit(what, o, ev._id, v); }
     return { ok: true, request: r.req, sponsors: r.sponsors, requests: r.list };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});
+
+// DESK-004 step 3 (Kevin, Dec 8 2026, K-SBS-10): the desk's proposal and agreement draft on a consultant's client screen.
+// Saved on the client's Organizations row as settings.consultProposal (fee, deposit, dates, services, the event's
+// technology fee per golfer / minimum / cap / covering sponsor, payment route). The draft text is the desk's own
+// (backend/proposal.js proposalText): the client's next event (else its newest), the consultancy's name, tagline and
+// published contact line. Drafts only: nothing is sent. 'I sent it today' records the date; a client at 'Lead' moves to
+// 'Proposal sent' (as on the desk). Owner or a consultant of that client only (_consClientCheck).
+import { propOf, cleanProposal, proposalText, SERVICES, ROUTES } from 'backend/proposal';
+async function _proposalFor(org, evs, v) {
+  const st = org.settings || {};
+  const t = d => { const x = new Date(d && d.$date ? d.$date : d); return isNaN(x) ? 0 : x.getTime(); };
+  const now = Date.now();
+  const list = (evs || []).filter(e => e && e.status !== 'cancelled');
+  const next = list.filter(e => t(e.startDate) >= now - 864e5).sort((a, b) => t(a.startDate) - t(b.startDate))[0]
+    || list.slice().sort((a, b) => (t(b.startDate) || 0) - (t(a.startDate) || 0))[0] || null;
+  const cid = String(st.runBy || (v.consultancy && v.consultancy.consultancyId) || '');
+  const co = /^[a-z0-9-]{1,80}$/i.test(cid) ? await wixData.get('Organizations', cid, OPTS).catch(() => null) : null;
+  const home = (co && co.settings && co.settings.home) || {};
+  const brand = { name: co ? (co.title || '') : '', tagline: home.tagline || (co && co.settings && co.settings.tagline) || '', phone: '', email: String(home.contactLine || '').slice(0, 160) };
+  const ch = next && next.gameSettings && next.gameSettings.charity || {};
+  const event = next ? { title: next.title || '', date: next.startDate || null, course: next.courseName || '', format: next.format || '', fieldSize: Number(next.fieldLimit) || null, cause: ch.beneficiary || '' } : {};
+  const p = propOf(st.consultProposal);
+  const today = new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const d = proposalText({ brand, org: org.title || org._id, event, proposal: p, today });
+  return { saved: p, hasSaved: !!st.consultProposal, text: d.text, tech: d.tech, golfers: d.golfers, eventTitle: event.title || '', services: SERVICES, routes: ROUTES };
+}
+export const consultantClientProposal = webMethod(Permissions.SiteMember, async (orgId, patch, sent) => {
+  try {
+    const { v, org } = await _consClientCheck(orgId);
+    const fresh = await wixData.get('Organizations', org._id, OPTS);
+    const st = fresh.settings || {};
+    const p = cleanProposal(patch == null ? st.consultProposal : patch, v.name || (v.owner ? 'Kevin' : ''));
+    if (sent === true) p.sentAt = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+    else if (sent === false) p.sentAt = '';
+    else p.sentAt = propOf(st.consultProposal).sentAt;
+    const upd = { ...st, consultProposal: p };
+    if (sent === true && st.consultStage && st.consultStage.stage === 'lead') upd.consultStage = { ...st.consultStage, stage: 'proposal', nextStep: 'Follow up for a signature', at: new Date().toISOString(), by: String(v.name || '').slice(0, 80) };
+    fresh.settings = upd;
+    await wixData.update('Organizations', fresh, OPTS);
+    await _consAudit(sent === true ? 'Proposal marked sent' : sent === false ? 'Proposal sent date undone' : 'Proposal saved', org, p.fee !== '' ? 'fee ' + p.fee : '', v);
+    let evs = [];
+    try { evs = (await wixData.query('Events').eq('organizationId', org._id).limit(1000).find(OPTS)).items; } catch (e) { evs = []; }
+    return { ok: true, proposal: await _proposalFor(fresh, evs, v), stage: (upd.consultStage || {}).stage || '' };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });
