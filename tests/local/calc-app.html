@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charity golf fundraising calculator</title>
+<style>
+:root{--navy:#0B1F33;--gold:#C9A86A;--ivory:#F8F6EF;--line:#d9d3c3;--muted:#4f5a66;--green:#1f6b3a;--red:#a1262b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--ivory);color:var(--navy);font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:4px 0 4px}
+.sub{color:var(--muted);margin:0 0 12px;line-height:1.4}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.grid{grid-template-columns:1.25fr 1fr;align-items:start}.out{position:sticky;top:12px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.f{padding:8px 0;border-top:1px solid #eee}.f:first-of-type{border-top:0}
+.f label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:600}
+.f small{display:block;color:var(--muted);font-weight:400;font-size:15px;margin-top:2px}
+.f .in{display:flex;align-items:center;gap:10px;margin-top:6px}
+.f input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--navy)}
+.f .num{display:flex;align-items:center;border:1px solid #c9bfa6;border-radius:10px;background:#fff;min-height:46px;padding:0 8px;width:128px;flex:none}
+.f .num span{color:var(--muted)}
+.f input[type=number]{border:0;font-size:17px;width:100%;min-height:44px;background:transparent;color:var(--navy);padding:0 4px}
+.f input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.big{font-size:34px;font-weight:800;margin:2px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #eee}
+.row:first-child{border-top:0}
+.row b{font-variant-numeric:tabular-nums}
+.net{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;margin:10px 0}
+.net small{color:#e6dcc6;font-size:15px}
+.net.neg{background:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.alt{background:#fff;color:var(--navy)}
+.note{color:var(--muted);font-size:15px;line-height:1.4}
+.ok{color:var(--green);font-weight:600;min-height:22px}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#eee;margin:8px 0 2px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:15px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+</style></head><body>
+<div class="wrap">
+<h1>Charity golf fundraising calculator</h1>
+<p class="sub">Slide or type your own numbers to see what your tournament could raise for your charity. Example numbers are filled in: change them to yours. Nothing you type is saved or sent.</p>
+<div class="grid">
+ <form class="card" id="calc" aria-label="Your numbers" onsubmit="return false">
+  <div class="f" data-k="players" data-min="0" data-max="288" data-step="4" data-v="72" data-money="0"><label for="n_players">Players<small>Golfers in the field</small></label></div>
+  <div class="f" data-k="fee" data-min="0" data-max="1000" data-step="5" data-v="150" data-money="1"><label for="n_fee">Entry fee per player<small>What each golfer pays</small></label></div>
+  <div class="f" data-k="sponsors" data-min="0" data-max="100000" data-step="250" data-v="5000" data-money="1"><label for="n_sponsors">Sponsor income<small>All sponsors together: title, hole, cart, lunch</small></label></div>
+  <div class="f" data-k="extras" data-min="0" data-max="200" data-step="5" data-v="20" data-money="1"><label for="n_extras">Mulligans and raffle per player<small>Average a golfer spends on the day</small></label></div>
+  <div class="f" data-k="course" data-min="0" data-max="300" data-step="5" data-v="60" data-money="1"><label for="n_course">Course cost per player<small>Green fee and cart the course charges you</small></label></div>
+  <div class="f" data-k="food" data-min="0" data-max="200" data-step="1" data-v="25" data-money="1"><label for="n_food">Food per player<small>Breakfast, lunch, drinks</small></label></div>
+  <div class="f" data-k="prizes" data-min="0" data-max="20000" data-step="100" data-v="1500" data-money="1"><label for="n_prizes">Prizes and awards<small>Trophies, prizes, gift cards (total)</small></label></div>
+ </form>
+ <section class="card out" aria-label="What you raise" aria-live="polite">
+  <div class="row"><span>Entry fees</span><b id="o_entry"></b></div>
+  <div class="row"><span>Sponsors</span><b id="o_sponsors"></b></div>
+  <div class="row"><span>Mulligans and raffle</span><b id="o_extras"></b></div>
+  <div class="row"><span><b>Raised in all</b></span><b id="o_gross"></b></div>
+  <div class="row"><span>Course</span><b id="o_course"></b></div>
+  <div class="row"><span>Food</span><b id="o_food"></b></div>
+  <div class="row"><span>Prizes</span><b id="o_prizes"></b></div>
+  <div class="row"><span><b>Costs in all</b></span><b id="o_costs"></b></div>
+  <div class="net" id="netBox"><small>To your charity</small><div class="big" id="o_net"></div><small id="o_per"></small></div>
+  <div class="bar" aria-hidden="true"><i id="b_net" style="background:#1f6b3a"></i><i id="b_cost" style="background:#C9A86A"></i></div>
+  <div class="legend" aria-hidden="true"><span style="--c:#1f6b3a">to the charity</span><span style="--c:#C9A86A">costs</span></div>
+  <div class="btns"><button type="button" class="btn" id="send">✉️ Send me this</button><button type="button" class="btn alt" id="reset">↺ Example numbers</button></div>
+  <p class="ok" id="ok" role="status"></p>
+  <p class="note">"Send me this" copies your numbers and opens our contact form: paste them in and we will get back to you. The page itself emails nothing.</p>
+ </section>
+</div>
+</div>
+<script>
+(function(){
+var F=[].slice.call(document.querySelectorAll('.f')),V={};
+function money(n){var neg=n<0;n=Math.round(Math.abs(n));return (neg?'−':'')+'$'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function clamp(f,v){var mn=+f.dataset.min,mx=1e7;v=Number(v);if(!isFinite(v))v=0;return Math.min(mx,Math.max(mn,v))}
+F.forEach(function(f){var k=f.dataset.k,m=f.dataset.money==='1';V[k]=+f.dataset.v;
+ var d=document.createElement('div');d.className='in';
+ d.innerHTML='<input type="range" id="r_'+k+'" min="'+f.dataset.min+'" max="'+f.dataset.max+'" step="'+f.dataset.step+'" aria-label="'+f.querySelector('label').firstChild.textContent+' slider"><span class="num">'+(m?'<span>$</span>':'')+'<input type="number" inputmode="numeric" id="n_'+k+'" min="'+f.dataset.min+'" step="any"></span>';
+ f.appendChild(d);
+ var r=d.querySelector('input[type=range]'),n=d.querySelector('input[type=number]');
+ r.addEventListener('input',function(){V[k]=+r.value;n.value=r.value;calc()});
+ n.addEventListener('input',function(){if(n.value==='')return;V[k]=clamp(f,n.value);r.value=Math.min(+f.dataset.max,V[k]);calc()});
+ n.addEventListener('change',function(){V[k]=clamp(f,n.value);n.value=V[k];r.value=Math.min(+f.dataset.max,V[k]);calc()});
+});
+function put(){F.forEach(function(f){var k=f.dataset.k;document.getElementById('r_'+k).value=Math.min(+f.dataset.max,V[k]);document.getElementById('n_'+k).value=V[k]})}
+var R={};
+function calc(){var p=V.players;R={entry:p*V.fee,sponsors:V.sponsors,extras:p*V.extras,course:p*V.course,food:p*V.food,prizes:V.prizes};
+ R.gross=R.entry+R.sponsors+R.extras;R.costs=R.course+R.food+R.prizes;R.net=R.gross-R.costs;
+ ['entry','sponsors','extras','gross','course','food','prizes','costs','net'].forEach(function(k){document.getElementById('o_'+k).textContent=money(R[k])});
+ document.getElementById('o_per').textContent=p?money(R.net/p)+' for each player in the field':'';
+ document.getElementById('netBox').classList.toggle('neg',R.net<0);
+ var t=Math.max(R.gross,R.costs,1),nn=Math.max(0,R.net);document.getElementById('b_net').style.width=(nn/t*100)+'%';document.getElementById('b_cost').style.width=(Math.min(R.costs,R.gross)/t*100)+'%';
+ window.__calc=R}
+function text(){return 'Charity golf fundraising calculator\n'+V.players+' players, entry fee '+money(V.fee)+', sponsors '+money(V.sponsors)+', mulligans and raffle '+money(V.extras)+' a player\nCourse '+money(V.course)+' a player, food '+money(V.food)+' a player, prizes '+money(V.prizes)+'\nRaised '+money(R.gross)+', costs '+money(R.costs)+', to the charity '+money(R.net)}
+document.getElementById('reset').onclick=function(){F.forEach(function(f){V[f.dataset.k]=+f.dataset.v});put();calc()};
+document.getElementById('send').onclick=function(){var t=text(),ok=document.getElementById('ok');
+ function go(){ok.textContent='Your numbers are copied: paste them into the contact form.';try{parent.postMessage({type:'calc-send',text:t},'*')}catch(e){}}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(go,function(){fallback();go()})}else{fallback();go()}}catch(e){fallback();go()}
+ function fallback(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}};
+put();calc();
+try{parent.postMessage({type:'ready'},'*')}catch(e){}
+})();
+</script>
+</body></html>
