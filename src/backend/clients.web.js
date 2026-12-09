@@ -469,6 +469,7 @@ export const charityGet = webMethod(Permissions.Anyone, async (eventId) => {
   if (admin) { // B116 piece 2 (run 0636 Dec 7 2026): the rules sheet's lines, from the event's own settings only
     let rules = { drives: '', local: [] };
     try { rules = { drives: drivesText(ev.minDrives), local: ruleLines(ev.details && typeof ev.details === 'object' ? ev.details : {}), howTo: formatHowTo(ev.format) }; } catch (e) { /* keep empty */ }
+    try { await _srSyncOnLoad(ev, c); } catch (e) { /* a mark only; never stops the page */ }
     return { ok: true, admin: true, event: { ...event, rules }, charity: c };
   }
   return { ok: true, admin: false, event, charity: { beneficiary: c.beneficiary || '', goal: c.goal || null, sponsors: (c.sponsors || []).filter(s => s && s.company).map(s => ({ company: s.company, level: s.level || '' })), packages: publicPackages(c), raised: publicRaised(c) } };
@@ -496,9 +497,14 @@ export const charitySave = webMethod(Permissions.Anyone, async (eventId, key, va
   if (key === '__many') { for (const k of Object.keys(value || {})) { if (CH_KEYS.includes(k)) patch[k] = value[k]; } }
   else if (CH_KEYS.includes(key)) patch[key] = value;
   else throw new Error('Not a setup item');
+  delete patch.sponsorRequests; // B114 part 2: sign-ups change only through charitySponsorRequest / charitySponsorAnswer
+  const fresh = await wixData.get('Events', eventId, OPTS);
+  if (Array.isArray(patch.sponsors)) { // B114 part 2: a screen loaded before a sign-up was confirmed keeps that sponsor
+    const fc = (fresh.gameSettings || {}).charity || {};
+    if (Array.isArray(fc.sponsorRequests) && fc.sponsorRequests.length) { const k = keepConfirmed(patch.sponsors, fc.sponsorRequests, fc.sponsors); patch.sponsors = k.sponsors; patch.sponsorRequests = k.requests; }
+  }
   const s = JSON.stringify(patch);
   if (s.length > 300000) throw new Error('That is too big to save.');
-  const fresh = await wixData.get('Events', eventId, OPTS);
   fresh.gameSettings = { ...(fresh.gameSettings || {}), charity: { ...((fresh.gameSettings || {}).charity || {}), ...JSON.parse(s) } };
   await wixData.update('Events', fresh, OPTS);
   if (v.owner) { try { await ownerAudit('Charity event setup: ' + Object.keys(patch).join(', '), ev.organizationId || '', eventId, ''); } catch (e) {} }
@@ -697,5 +703,54 @@ export const consultantLibraryLoad = webMethod(Permissions.SiteMember, async (or
       inserted = r.inserted || 0; updated = r.updated || 0; failed = (r.errors || []).length;
     }
     return { ok: true, inserted, updated, failed, skipped: p.skipped, kinds: p.kinds };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});
+
+// B114 part 2 (Kevin, Dec 8 2026): sponsor sign-up on the charity event page. A visitor picks a package the organizers
+// show (packages.show on, not sold out) and sends company, contact name, email, phone (optional) and a note. Kept on the
+// event as gameSettings.charity.sponsorRequests (status new). Organizers Confirm (a sponsor at that level, not paid) or
+// Decline. Nothing is charged, nothing is emailed or texted to anyone (hard rule); the organizers answer the company themselves.
+import { cleanRequest, addRequest, answerRequest, keepConfirmed } from 'backend/sponsorRequest';
+const _srId = () => 'sr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function _srSyncOnLoad(ev, c) {
+  const reqs = Array.isArray(c.sponsorRequests) ? c.sponsorRequests : [];
+  const ids = new Set((c.sponsors || []).map(x => x && String(x.id || '')));
+  if (!reqs.some(r => r && r.status === 'confirmed' && r.sponsorId && !r.synced && ids.has(String(r.sponsorId)))) return;
+  const fresh = await wixData.get('Events', ev._id, OPTS);
+  const fc = (fresh.gameSettings || {}).charity || {};
+  const fids = new Set((fc.sponsors || []).map(x => x && String(x.id || '')));
+  fc.sponsorRequests = (fc.sponsorRequests || []).map(r => (r && r.status === 'confirmed' && r.sponsorId && fids.has(String(r.sponsorId))) ? { ...r, synced: true } : r);
+  fresh.gameSettings = { ...(fresh.gameSettings || {}), charity: fc };
+  await wixData.update('Events', fresh, OPTS);
+}
+export const charitySponsorRequest = webMethod(Permissions.Anyone, async (eventId, form) => {
+  try {
+    const ev = await _chLoad(eventId);
+    if (ev.visibility !== 'public') throw new Error('This event is private.');
+    const fresh = await wixData.get('Events', ev._id, OPTS);
+    const c = (fresh.gameSettings || {}).charity || {};
+    const req = cleanRequest(form, publicPackages(c), Date.now(), _srId());
+    const a = addRequest(c.sponsorRequests, req);
+    if (!a.repeat) {
+      fresh.gameSettings = { ...(fresh.gameSettings || {}), charity: { ...c, sponsorRequests: a.list } };
+      await wixData.update('Events', fresh, OPTS);
+    }
+    return { ok: true, level: a.req.level, company: a.req.company, repeat: a.repeat };
+  } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
+});
+export const charitySponsorAnswer = webMethod(Permissions.Anyone, async (eventId, reqId, action) => {
+  try {
+    const ev = await _chLoad(eventId);
+    const v = await viewer();
+    if (!(await _chAdmin(ev, v))) throw new Error('Only the event organizers can answer sponsor sign-ups.');
+    const fresh = await wixData.get('Events', ev._id, OPTS);
+    const c = (fresh.gameSettings || {}).charity || {};
+    const r = answerRequest(c.sponsorRequests, c.sponsors, c.tiers, reqId, String(action || ''), v.name || v.email || '', Date.now(), 'sp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    fresh.gameSettings = { ...(fresh.gameSettings || {}), charity: { ...c, sponsorRequests: r.list, sponsors: r.sponsors } };
+    await wixData.update('Events', fresh, OPTS);
+    const what = 'Sponsor sign-up ' + r.req.status + ': ' + r.req.company + ' (' + r.req.level + ')';
+    if (v.owner) { try { await ownerAudit(what, ev.organizationId || '', ev._id, ''); } catch (e) {} }
+    else { const o = await wixData.get('Organizations', String(ev.organizationId || ''), OPTS).catch(() => null); await _consAudit(what, o, ev._id, v); }
+    return { ok: true, request: r.req, sponsors: r.sponsors, requests: r.list };
   } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
 });

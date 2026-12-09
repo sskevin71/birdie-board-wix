@@ -41,4 +41,37 @@ for (const w of [390, 1280]) {
   ok(await height(page) <= 1.5 && await page.evaluate(() => document.querySelectorAll('#pkg-pub .pkg-r').length === 4 && document.querySelector('#pkg-pub .pkg-r').offsetHeight > 0), w + ' packages open ' + await height(page) + ' screens');
   ok(!errs.length, w + ' visitor no page errors ' + errs.join(' | ')); await browser.close();
 }
+// B114 part 2: sponsor sign-up (visitor) and the organizers' Sponsor sign-ups bar
+for (const w of [390, 1280]) {
+  let { browser, page, errs } = await open(file, mk('window.__CHV={public:1,pkg:1};'), w); await page.waitForTimeout(1200);
+  await page.click('#pkg-pub .ch1-bar'); await page.waitForTimeout(300);
+  let r = await page.evaluate(() => [...document.querySelectorAll('#pkg-pub [data-pkgl]')].map(b => b.getAttribute('data-pkgl')).join());
+  ok(r === 'Eagle,Birdie,In kind', w + ' visitor: a sign-up button on each open level, none on sold out ' + r);
+  await page.click('#pkg-pub [data-pkgl="Birdie"]'); await page.waitForTimeout(300);
+  r = await page.evaluate(() => ({ f: !!document.getElementById('pkg-form'), lv: (document.getElementById('pkg-lv') || {}).value, opts: [...document.querySelectorAll('#pkg-lv option')].map(o => o.textContent).join(), shown: (document.querySelector('#pkg-pub .pkg-r') || {}).offsetHeight > 0, side: document.documentElement.scrollWidth > innerWidth + 1, small: [...document.querySelectorAll('#pkg-form input:not([tabindex="-1"]),#pkg-form select,#pkg-form button')].filter(x => x.offsetHeight < 44).length }));
+  ok(r.f && r.lv === 'Birdie' && r.opts === 'Eagle,Birdie,In kind' && r.shown && !r.side && r.small === 0, w + ' visitor: form opens on that level, packages still open, no sideways scroll, boxes 44 px ' + JSON.stringify(r));
+  await page.fill('#pkg-co', 'Sample Plumbing'); await page.fill('#pkg-cn', 'Kim Sample'); await page.fill('#pkg-em', 'nope'); await page.click('#pkg-send'); await page.waitForTimeout(400);
+  r = await page.evaluate(() => ({ m: document.getElementById('pkg-fmsg').textContent, f: !!document.getElementById('pkg-form') }));
+  ok(/email address/.test(r.m) && r.f, w + ' visitor: a bad email shows the server\'s words, form kept ' + r.m);
+  await page.fill('#pkg-em', 'kim@example.com'); await page.fill('#pkg-nt', 'Hole 3 please'); await page.click('#pkg-send'); await page.waitForTimeout(400);
+  r = await page.evaluate(() => ({ sent: window.__req[window.__req.length - 1], m: (document.getElementById('pkg-fmsg') || {}).textContent || '', f: !!document.getElementById('pkg-form'), b: document.querySelectorAll('#pkg-pub [data-pkgl]').length }));
+  ok(r.sent.level === 'Birdie' && r.sent.company === 'Sample Plumbing' && r.sent.email === 'kim@example.com' && r.sent.note === 'Hole 3 please' && r.sent.website === '' && /Thank you/.test(r.m) && /Nothing was charged/.test(r.m) && !r.f && r.b === 0, w + ' visitor: sends the form, thank-you line, form and buttons gone ' + JSON.stringify(r).slice(0, 200));
+  ok(!errs.length, w + ' visitor sign-up no page errors ' + errs.join(' | ')); await browser.close();
+  ({ browser, page, errs } = await open(file, mk('window.__CHV={reqs:1};'), w)); await page.waitForTimeout(1200);
+  await page.click('[role=tab]:has-text("Sponsor levels")'); await page.waitForTimeout(500);
+  r = await page.evaluate(() => { const c = document.getElementById('spr-card'); return { n: c && document.getElementById('spr-n').textContent, next: c && c.nextElementSibling && c.nextElementSibling.id, open: c && c.open }; });
+  ok(r.n === '2 new' && r.next === 'pkg-card' && r.open === false, w + ' organizer: Sponsor sign-ups bar before Packages, 2 new, shut ' + JSON.stringify(r));
+  ok(await height(page) <= 1.5, w + ' Sponsor levels with sign-ups ' + await height(page) + ' screens');
+  await page.click('#spr-card>summary'); await page.waitForTimeout(200);
+  r = await page.evaluate(() => [...document.querySelectorAll('#spr-card .spr-r')].map(x => x.getAttribute('data-spr')).join());
+  ok(r === 'r1,r2,r0', w + ' organizer: new sign-ups first, then answered ones ' + r);
+  await page.click('#spr-card [data-spr="r1"] [data-spra="confirm"]'); await page.waitForTimeout(400);
+  r = await page.evaluate(() => ({ a: window.__ans[0], m: document.getElementById('spr-msg').textContent, n: document.getElementById('spr-n').textContent, open: document.getElementById('spr-card').open, done: document.querySelector('#spr-card [data-spr="r1"]').textContent }));
+  ok(r.a[0] === 'r1' && r.a[1] === 'confirm' && /Confirmed: Sample Roofing Co/.test(r.m) && r.n === '1 new' && r.open && /Confirmed by Sample Organizer/.test(r.done), w + ' organizer: Confirm answers r1, 1 new left ' + JSON.stringify(r));
+  ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), w + ' organizer: no sideways scroll');
+  ok(!errs.length, w + ' organizer sign-ups no page errors ' + errs.join(' | ')); await browser.close();
+  ({ browser, page, errs } = await open(file, mk(''), w)); await page.waitForTimeout(1200);
+  await page.click('[role=tab]:has-text("Sponsor levels")'); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => !document.getElementById('spr-card')), w + ' organizer, no sign-ups: no bar'); await browser.close();
+}
 console.log(bad ? 'FAILED ' + bad : 'ALL PASS');

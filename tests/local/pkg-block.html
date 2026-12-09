@@ -15,19 +15,34 @@
 #pkg-pub .pkg-t b{flex:1;min-width:0}
 #pkg-pub .pkg-so{color:#8a1c1c;font-weight:700}
 #pkg-pub .pkg-i{margin:2px 0 0;color:#33413a;white-space:pre-line}
+/* B114 part 2 (Dec 9 2026): sponsor sign-up (visitors) and sign-ups to answer (organizers). */
+#pkg-pub .pkg-go{margin-top:6px}
+#pkg-pub .pkg-f label,#spr-card .spr-l{display:block;font-size:16px;font-weight:700;margin:8px 0 2px}
+#pkg-pub .pkg-f input,#pkg-pub .pkg-f textarea,#pkg-pub .pkg-f select{width:100%;box-sizing:border-box;min-height:44px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #9aa6a0;border-radius:10px}
+#pkg-pub .pkg-f .pkg-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#pkg-pub .pkg-btns,#spr-card .pkg-btns{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+#pkg-pub .pkg-ok{color:#1f5f2a;font-weight:700}
+#pkg-pub .pkg-err,#spr-card .pkg-err{color:#8a1c1c;font-weight:700}
+#spr-card>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+#spr-card>summary::-webkit-details-marker{display:none}
+#spr-card>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:3px solid #C9A86A;border-bottom:3px solid #C9A86A;transform:rotate(45deg)}
+#spr-card[open]>summary::after{transform:rotate(-135deg)}
+#spr-card .spr-r{border-top:1px solid var(--line,#dde3d8);padding:8px 0;font-size:16px;overflow-wrap:anywhere}
+#spr-card .spr-r p{margin:2px 0}
 </style>
 <script id="bbs-pkg">
 // B114 part 1 (run 0436 Dec 7 2026): see the comment in bbs-pkg-css. Saves charity key 'packages' {show, included:{level: text}};
-// the server sends visitors the packages (publicPackages in clients.web.js) only while show is on. Sponsor sign-up is not built (Waiting on Kevin).
+// the server sends visitors the packages (publicPackages in clients.web.js) only while show is on. B114 part 2 (Dec 9 2026): sponsor sign-up form + organizers' Sponsor sign-ups bar (charitySponsorRequest / charitySponsorAnswer).
 (function () {
   var admin = null, evId = '', tiers = [], pkg = { show: false, included: {} }, pub = [], cid = 0, msg = '', busy = false;
+  var reqs = [], fLv = '', fMsg = '', fErr = false, fDone = false, rMsg = '', rBusy = false; // B114 part 2
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function call(fn) { var args = [].slice.call(arguments, 1); return new Promise(function (res, rej) { var id = 'pkg' + (++cid); function on(e) { var m = e.data || {}; if (m.type === 'result' && m.id === id) { removeEventListener('message', on); m.ok ? res(m.data) : rej(new Error(m.error || 'failed')); } } addEventListener('message', on); try { window.parent.postMessage({ bb: 1, type: 'call', id: id, fn: fn, args: args }, '*'); } catch (e) { rej(e); } }); }
   addEventListener('message', function (e) {
     var m = e.data || {}, d = m.data;
     if (m.type !== 'result' || !m.ok || !d || !d.event || !d.charity || typeof d.admin !== 'boolean') return;
     admin = d.admin; evId = String(d.event.id || '');
-    if (admin) { tiers = d.charity.tiers || []; var p = d.charity.packages || {}; pkg = { show: p.show === true, included: Object.assign({}, p.included || {}) }; }
+    if (admin) { tiers = d.charity.tiers || []; var p = d.charity.packages || {}; pkg = { show: p.show === true, included: Object.assign({}, p.included || {}) }; reqs = Array.isArray(d.charity.sponsorRequests) ? d.charity.sponsorRequests : []; }
     else pub = Array.isArray(d.charity.packages) ? d.charity.packages : [];
     setTimeout(draw, 30);
   });
@@ -57,15 +72,52 @@
     c = document.createElement('div'); c.className = 'ch-card'; c.id = 'pkg-pub';
     var h = '<h3>Sponsor packages</h3>';
     pub.forEach(function (p) {
-      h += '<div class="pkg-r"><div class="pkg-t"><b>' + esc(p.level) + '</b>' + (p.price ? '<span>' + money(p.price) + '</span>' : '') + (p.left === 0 ? '<span class="pkg-so">Sold out</span>' : p.left ? '<span class="mut">' + p.left + ' left</span>' : '') + '</div>' + (p.included ? '<p class="pkg-i">' + esc(p.included) + '</p>' : '') + '</div>';
+      h += '<div class="pkg-r"><div class="pkg-t"><b>' + esc(p.level) + '</b>' + (p.price ? '<span>' + money(p.price) + '</span>' : '') + (p.left === 0 ? '<span class="pkg-so">Sold out</span>' : p.left ? '<span class="mut">' + p.left + ' left</span>' : '') + '</div>' + (p.included ? '<p class="pkg-i">' + esc(p.included) + '</p>' : '')
+        + (p.left !== 0 && !fDone ? '<button type="button" class="ch-btn pkg-go" data-pkgl="' + esc(p.level) + '">✍️ Sponsor at this level</button>' : '') + '</div>';
     });
+    h += formHtml();
     c.innerHTML = h;
     if (after && after.nextSibling) main.insertBefore(c, after.nextSibling); else main.appendChild(c);
+  }
+  // B114 part 2: the sign-up form (visitors). Saves a request only; the organizers confirm it and answer the company.
+  function formHtml() {
+    if (fDone) return '<p class="pkg-ok" id="pkg-fmsg" role="status">' + esc(fMsg) + '</p>';
+    if (!fLv) return '';
+    var lv = pub.filter(function (p) { return p.left !== 0; }).map(function (p) { return '<option' + (p.level === fLv ? ' selected' : '') + '>' + esc(p.level) + '</option>'; }).join('');
+    return '<form class="pkg-f" id="pkg-form" novalidate><p class="mut">Sign up as a sponsor. The organizers confirm it and get in touch with you. Nothing is charged here.</p>'
+      + '<label for="pkg-lv">Package</label><select id="pkg-lv" name="level">' + lv + '</select>'
+      + '<label for="pkg-co">Company or name for the sign</label><input id="pkg-co" name="company" maxlength="120" autocomplete="organization" required>'
+      + '<label for="pkg-cn">Your name</label><input id="pkg-cn" name="contact" maxlength="80" autocomplete="name" required>'
+      + '<label for="pkg-em">Email</label><input id="pkg-em" name="email" type="email" maxlength="190" autocomplete="email" required>'
+      + '<label for="pkg-ph">Phone (optional)</label><input id="pkg-ph" name="phone" type="tel" maxlength="30" autocomplete="tel">'
+      + '<label for="pkg-nt">Note (optional)</label><textarea id="pkg-nt" name="note" maxlength="400" rows="2"></textarea>'
+      + '<div class="pkg-hp" aria-hidden="true"><label for="pkg-ws">Leave empty</label><input id="pkg-ws" name="website" tabindex="-1" autocomplete="off"></div>'
+      + '<div class="pkg-btns"><button type="submit" class="ch-btn gold" id="pkg-send">Send sign-up</button><button type="button" class="ch-btn" id="pkg-x">Cancel</button><span id="pkg-fmsg" role="status" class="' + (fErr ? 'pkg-err' : 'mut') + '">' + esc(fMsg) + '</span></div></form>';
+  }
+  function redrawPub() { var c = document.getElementById('pkg-pub'); if (c) c.remove(); draw(); }
+  // B114 part 2: sign-ups for the organizers to answer (Sponsor levels tab, a bar before Packages)
+  function reqCard(main) {
+    var c = document.getElementById('spr-card'), pk = document.getElementById('pkg-card');
+    var open = c ? c.open : false; if (c) c.remove();
+    if (!reqs.length) return;
+    var nw = reqs.filter(function (r) { return r && r.status === 'new'; });
+    c = document.createElement('details'); c.className = 'ch-card'; c.id = 'spr-card'; c.open = open;
+    var h = '<summary>📥 Sponsor sign-ups · <span id="spr-n">' + nw.length + ' new</span></summary>';
+    h += '<p class="mut">From the event page. Confirm adds the company to Sponsors at that level, not paid. Nothing is sent: answer them yourself.</p>';
+    var list = nw.concat(reqs.filter(function (r) { return r && r.status !== 'new'; }).slice(-5).reverse());
+    list.forEach(function (r) {
+      h += '<div class="spr-r" data-spr="' + esc(r.id) + '"><p><b>' + esc(r.company) + '</b> · ' + esc(r.level) + ' · <span class="mut">' + esc(String(r.at || '').slice(0, 10)) + '</span></p>'
+        + '<p>' + esc(r.contact) + ' · <a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' + (r.phone ? ' · ' + esc(r.phone) : '') + '</p>' + (r.note ? '<p class="mut">' + esc(r.note) + '</p>' : '')
+        + (r.status === 'new' ? '<div class="pkg-btns"><button type="button" class="ch-btn gold" data-spra="confirm">✅ Confirm</button><button type="button" class="ch-btn" data-spra="decline">Decline</button></div>' : '<p class="mut">' + (r.status === 'confirmed' ? '✅ Confirmed' : 'Declined') + (r.answeredBy ? ' by ' + esc(r.answeredBy) : '') + '</p>') + '</div>';
+    });
+    h += '<p id="spr-msg" role="status" class="' + (/^Not /.test(rMsg) ? 'pkg-err' : 'mut') + '">' + esc(rMsg) + '</p>';
+    c.innerHTML = h;
+    if (pk && pk.parentNode === main) main.insertBefore(c, pk); else main.appendChild(c);
   }
   function draw() {
     var main = document.querySelector('.ch-main'); if (!main || admin === null) return;
     var t = selTab();
-    if (admin && /^\S*\s*Sponsor levels$/.test(t) && !busy) orgCard(main);
+    if (admin && /^\S*\s*Sponsor levels$/.test(t) && !busy) { orgCard(main); var rc = document.getElementById('spr-card'), pk = document.getElementById('pkg-card'); if (!rBusy && (reqs.length ? !(rc && rc.nextElementSibling === pk) : rc)) reqCard(main); }
     if (!admin && /Event home$/.test(t)) pubCard(main);
   }
   document.addEventListener('input', function (e) { var t = e.target; if (t && t.matches && t.matches('#pkg-card textarea')) pkg.included[t.getAttribute('data-lv')] = t.value; });
@@ -77,6 +129,29 @@
     busy = true; b.disabled = true; document.getElementById('pkg-msg').textContent = 'Saving…';
     call('charitySave', evId, 'packages', val).then(function () { pkg = val; msg = 'Saved. ' + (val.show ? 'Visitors see the packages on Event home.' : 'Packages are not shown to visitors.'); }, function (er) { msg = 'Not saved: ' + (er.message || er); })
       .then(function () { busy = false; b.disabled = false; var m = document.getElementById('pkg-msg'); if (m) m.textContent = msg; var st = document.getElementById('pkg-st'); if (st) st.textContent = pkg.show ? 'On' : 'Off'; });
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var go = t.closest('[data-pkgl]'); if (go) { fLv = go.getAttribute('data-pkgl'); fMsg = ''; fErr = false; redrawPub(); var f = document.getElementById('pkg-co'); if (f) { f.focus(); } return; }
+    if (t.closest('#pkg-x')) { fLv = ''; fMsg = ''; redrawPub(); return; }
+    var a = t.closest('[data-spra]'); if (a && !rBusy) {
+      var row = a.closest('[data-spr]'), id = row && row.getAttribute('data-spr'), act = a.getAttribute('data-spra');
+      rBusy = true; [].forEach.call(row.querySelectorAll('button'), function (b) { b.disabled = true; });
+      call('charitySponsorAnswer', evId, id, act).then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || 'could not save');
+        reqs = r.requests || reqs; rMsg = act === 'confirm' ? 'Confirmed: ' + r.request.company + ' is on Sponsors (' + r.request.level + ', not paid). Reload the page to see it on the Sponsors tab.' : 'Declined: ' + r.request.company + '.';
+      }).catch(function (er) { rMsg = 'Not saved: ' + (er.message || er); }).then(function () { rBusy = false; var main = document.querySelector('.ch-main'); if (main) reqCard(main); var c = document.getElementById('spr-card'); if (c) c.open = true; });
+    }
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f || f.id !== 'pkg-form') return; e.preventDefault();
+    var b = document.getElementById('pkg-send'); if (b.disabled) return;
+    var val = {}; ['level', 'company', 'contact', 'email', 'phone', 'note', 'website'].forEach(function (k) { var x = f.elements[k]; val[k] = x ? x.value : ''; });
+    b.disabled = true; var m = document.getElementById('pkg-fmsg'); m.className = 'mut'; m.textContent = 'Sending…';
+    call('charitySponsorRequest', evId, val).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.error) || 'Not sent.');
+      fDone = true; fErr = false; fMsg = 'Thank you. Your sign-up for ' + r.level + ' is with the organizers; they will confirm it and get in touch. Nothing was charged.'; redrawPub();
+    }).catch(function (er) { b.disabled = false; fErr = true; fMsg = er.message || String(er); var mm = document.getElementById('pkg-fmsg'); if (mm) { mm.className = 'pkg-err'; mm.textContent = fMsg; } });
   });
   var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(draw, 60); });
   mo.observe(document.documentElement, { childList: true, subtree: true });
