@@ -1,0 +1,90 @@
+<style id="bbs-join1-css">
+.jt-card{border:2px solid #C9A86A;border-radius:12px;padding:10px 12px;margin:10px 0;background:#FBF8F1}
+.jt-card>b{display:block;font-size:17px;margin-bottom:4px}
+.jt-card select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;min-height:48px;padding:8px 10px;border:2px solid var(--line,#c9c2b0);border-radius:10px;margin:4px 0;background:#fff}
+.jt-team{margin:6px 0 0;padding:0;list-style:none}
+.jt-team li{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;font-size:17px}
+.jt-team li:nth-child(odd){background:#fff}
+.jt-hcp{display:inline-block;min-width:44px;text-align:center;font-weight:800;border-radius:8px;padding:2px 8px;background:#0B1F33;color:#F8F6EF;font-size:16px;white-space:nowrap}
+.jt-pick{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:17px}
+.jt-gap{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:17px;font-weight:700;line-height:1.35}
+.jt-gap.ok{background:#E8F3EC;border-left:6px solid #1f5d3a;color:#173f29}
+.jt-gap.no{background:#FBEAEA;border-left:6px solid #9b1c1c;color:#6e1414}
+.jt-gap small{display:block;font-weight:500;font-size:15px}
+[data-jt-hide]{display:none !important}
+</style>
+<script id="bbs-join1">
+/* Join a team that needs players + handicaps beside every pick (Kevin, Dec 8 2026): "they should be able to pick any singles they
+   want to play with ... when they click on somebody, like John Southern, his handicap information should pop up on the side of his
+   name, like it does in the old site ... so folks can make sure that they're only an 8-stroke differential away."
+   On the Sign Up screen of a team event: (1) a 'Join a team that needs players' list (singles and pairs already signed up, each
+   with his plays-to handicap); (2) the plays-to handicap beside every partner picked; (3) a live line with everyone's handicap and
+   the gap against the event's limit. The server checks everything again (backend teamPickInfo, signUp extras.joinTeamId). */
+(function(){
+if(window.__bbsJoin1)return;window.__bbsJoin1=1;
+if(typeof call!=='function'||typeof window.startSignup!=='function')return;
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var F=function(v){return v==null||v===''?'–':(Number(v)<0?'+'+Math.abs(Number(v)):String(v))};
+var info=null,evId=null,join=null;
+function slots(){ /* each partner spot: the open-event box, or the plain label + select */
+  var boxes=[].slice.call(document.querySelectorAll('#app .op-slot'));
+  if(boxes.length)return boxes.map(function(b){return {el:b,sel:b.querySelector('[data-op-pane="mga"] select')}});
+  return [].slice.call(document.querySelectorAll('#app select')).filter(function(s){return /^p\d+$/.test(s.id)}).map(function(s){var w=s.closest('.jt-wrap');if(!w){w=document.createElement('div');w.className='jt-wrap';var lab=document.querySelector('label[for="'+s.id+'"]');s.parentNode.insertBefore(w,lab||s);if(lab)w.appendChild(lab);w.appendChild(s);}return {el:w,sel:s}});
+}
+function playsOf(sel){ if(!sel||!sel.value)return null; var o=sel.options[sel.selectedIndex];var m=/plays to (\+?-?[\d.]+)/.exec(o?o.textContent:'');if(!m)return null;var t=m[1];return t.charAt(0)==='+'?-Number(t.slice(1)):Number(t)}
+function nameOf(sel){var o=sel.options[sel.selectedIndex];return o?o.textContent.split(' — ')[0]:''}
+function badge(sl){
+  var b=sl.el.querySelector('.jt-pick');
+  if(!sl.sel||!sl.sel.value||sl.el.closest('[data-mode]')&&sl.el.getAttribute('data-mode')!=='mga'){if(b)b.remove();return}
+  var p=playsOf(sl.sel);
+  if(!b){b=document.createElement('div');b.className='jt-pick';b.setAttribute('aria-live','polite');sl.sel.parentNode.insertBefore(b,sl.sel.nextSibling)}
+  b.innerHTML='<span>'+E(nameOf(sl.sel))+' plays to</span><span class="jt-hcp">'+E(F(p))+'</span>';
+}
+function draw(){
+  if(!info)return;
+  var ss=slots(),room=join?join.spots-1:ss.length;
+  ss.forEach(function(sl,i){var hide=i>=room;if(hide){sl.el.setAttribute('data-jt-hide','');if(sl.sel)sl.sel.value='';[].forEach.call(sl.el.querySelectorAll('input,select'),function(x){if(x.type!=='checkbox')x.value=''})}else sl.el.removeAttribute('data-jt-hide');badge(sl)});
+  var list=document.getElementById('jtTeam');
+  if(list)list.innerHTML=join?join.players.map(function(p){return '<li><span>'+E(p.name)+(p.guest?' <span class="muted" style="font-size:14px">(guest)</span>':'')+'</span><span class="jt-hcp">'+E(F(p.playsTo))+'</span></li>'}).join(''):'';
+  var people=[{n:'You',h:info.me}];
+  if(join)join.players.forEach(function(p){people.push({n:p.name.split(',')[0],h:p.playsTo})});
+  ss.forEach(function(sl,i){if(i<room&&sl.sel&&sl.sel.value&&!(sl.el.getAttribute('data-mode')&&sl.el.getAttribute('data-mode')!=='mga'))people.push({n:nameOf(sl.sel).split(',')[0],h:playsOf(sl.sel)})});
+  var g=document.getElementById('jtGap');if(!g)return;
+  var nums=people.map(function(p){return p.h}).filter(function(v){return v!=null&&isFinite(v)});
+  if(people.length<2){g.className='jt-gap';g.innerHTML='<small>Pick a team or partners and their handicaps show here. Partners must be within '+info.limit+' strokes.</small>';return}
+  var gap=nums.length>1?Math.max.apply(null,nums)-Math.min.apply(null,nums):0,good=gap<=info.limit;
+  g.className='jt-gap '+(good?'ok':'no');
+  g.innerHTML=people.map(function(p){return E(p.n)+' '+E(F(p.h))}).join(' · ')
+    +'<small>'+(good?'✓ Gap '+gap+' strokes: within the '+info.limit+'-stroke limit.':'✗ Gap '+gap+' strokes: more than the '+info.limit+'-stroke limit. Pick someone else.')+(nums.length<people.length?' A player with no handicap on file is not counted.':'')+'</small>';
+}
+async function enhance(eventId){
+  var ss=slots();if(!ss.length)return;
+  var r=await call('teamPickInfo',eventId).catch(function(){return null});
+  if(!r||!(r.teamSize>1)||evId!==eventId||document.getElementById('jtCard'))return;
+  info=r;join=null;
+  var first=slots()[0].el;
+  var card=document.createElement('div');card.className='jt-card';card.id='jtCard';
+  card.innerHTML='<b>Join a team that needs players</b>'
+    +(r.teams.length?'<select id="jtSel" aria-label="Join a team that needs players"><option value="">— No, start my own team —</option>'+r.teams.map(function(t){return '<option value="'+E(t.teamId)+'">'+E(t.label)+'</option>'}).join('')+'</select>'
+      :'<p class="muted" style="margin:4px 0">No team is looking for players right now. Start your own team below.</p>')
+    +'<ul class="jt-team" id="jtTeam"></ul><p style="margin:8px 0 0;font-size:17px">You play to <span class="jt-hcp">'+E(F(r.me))+'</span></p>';
+  first.parentNode.insertBefore(card,first);
+  var gap=document.createElement('div');gap.id='jtGap';gap.className='jt-gap';gap.setAttribute('aria-live','polite');
+  var lastSlot=slots().slice(-1)[0].el;lastSlot.parentNode.insertBefore(gap,lastSlot.nextSibling);
+  var s=document.getElementById('jtSel');
+  if(s)s.addEventListener('change',function(){join=r.teams.filter(function(t){return t.teamId===s.value})[0]||null;draw()});
+  draw();
+}
+document.addEventListener('change',function(e){if(info&&e.target&&e.target.closest&&e.target.closest('#app')&&e.target.id!=='jtSel')draw()});
+document.addEventListener('click',function(e){if(info&&e.target&&e.target.closest&&e.target.closest('[data-op-mode]'))setTimeout(draw,0)});
+var _ss=window.startSignup;
+window.startSignup=async function(eventId){evId=eventId;info=null;join=null;var r=await _ss.apply(this,arguments);try{await enhance(eventId)}catch(x){}return r};
+/* Send the chosen team with the sign-up (both Confirm paths end in call('signUp', …, extras)). */
+var _call=window.call;
+window.call=function(name){var a=[].slice.call(arguments);
+  if(name==='signUp'&&info&&a[1]===evId){ /* the plain Confirm reads every select on the screen: never send a team id as a partner */
+    var tids=info.teams.map(function(t){return t.teamId});a[2]=[].concat(a[2]||[]).filter(function(v){return v&&tids.indexOf(v)<0});
+    if(join){var ex=Object.assign({},a[5]||{});ex.joinTeamId=join.teamId;while(a.length<6)a.push(undefined);a[5]=ex}}
+  return _call.apply(this,a)};
+})();
+</script>
