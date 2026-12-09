@@ -105,7 +105,7 @@ window.__bbsQRsvg=window.__bbsQRsvg||svg;
     } else if (kind === 'rules') {
       var ev = d.event || {}, ru = ev.rules || {}, loc = (ru.local || []).filter(Boolean), cts = ((d.charity && d.charity.contests) || []).filter(function (c) { return c && c.type; });
       h += '<section class="prt-sheet">' + top + '<h2>Rules sheet</h2><div class="prt-rules">';
-      h += '<h3>Format</h3><p>' + esc(ev.format || 'Not set on the event') + (ev.startType ? ' · ' + esc(ev.startType) + ' start' : '') + '</p>' + (ru.drives ? '<p><b>' + esc(ru.drives) + '</b></p>' : '');
+      h += '<h3>Format</h3><p>' + esc(ev.format || 'Not set on the event') + (ev.startType ? ' · ' + esc(ev.startType) + ' start' : '') + '</p>' + (ru.howTo ? '<p class="prt-how">' + esc(ru.howTo) + '</p>' : '') + (ru.drives ? '<p><b>' + esc(ru.drives) + '</b></p>' : '');
       if (cts.length) h += '<h3>Contests</h3><ul>' + cts.map(function (c) { return '<li>' + esc(c.type) + (c.hole ? ' · hole ' + esc(c.hole) : '') + (c.sponsor ? ' · sponsored by ' + esc(c.sponsor) : '') + '</li>'; }).join('') + '</ul>';
       h += '<h3>Local rules</h3>' + (loc.length ? '<ul>' + loc.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p>No local rules on file for this event. Ask the committee.</p>');
       h += '<h3>Notes from the committee</h3><div class="prt-ln"></div><div class="prt-ln"></div><div class="prt-ln"></div></div>' + qr(boardUrl(), 'Scan for your scorecard and the live leaderboard') + '<p class="prt-foot">Powered by Birdie Board Solutions</p></section>';

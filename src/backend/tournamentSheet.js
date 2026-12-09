@@ -72,6 +72,28 @@ export function ruleLines(d) {
   return out.concat((d.customRules || []).filter(Boolean));
 }
 
+/**
+ * Dec 1 list B116 (Kevin approved Dec 8 2026): a short plain-English 'how it's played' line for the event's format,
+ * worded from the USGA Rules of Golf (Rules 3, 21, 22, 23) and the site's own format catalog. '' for a format not listed
+ * (match play, horse race, a format typed in other words): the sheet then prints nothing of its own.
+ */
+export const FORMAT_HOWTO = [
+  { key: 'modified-pinehurst', test: /modified\s+(pinehurst|chapman)/i, text: 'Both players tee off, then each plays his partner\'s tee shot and keeps playing that ball until it is holed. The team scores the better of the two balls on each hole.' },
+  { key: 'pinehurst', test: /pinehurst|chapman/i, text: 'Both players tee off, then each plays his partner\'s tee shot. The team picks the better of those two balls, and the partners take turns hitting it until it is holed.' },
+  { key: 'shamble', test: /shamble/i, text: 'Every player tees off and the team picks the best drive. From there each player plays his own ball into the hole; the event\'s rules say which scores count for the team.' },
+  { key: 'scramble', test: /scramble/i, text: 'Every player tees off and the team picks the best shot; every player plays the next shot from that spot, again and again until the ball is holed. The team records one score a hole.' },
+  { key: 'alternate-shot', test: /alternate[\s-]*shot|foursomes/i, text: 'Partners play one ball and take turns hitting it: one tees off on the odd-numbered holes, the other on the even-numbered holes, and they alternate shots until the ball is holed.' },
+  { key: 'best-ball', test: /best[\s-]*ball|better[\s-]*ball|four[\s-]*ball/i, text: 'Each player plays his own ball the whole hole. The team\'s score on a hole is the lowest score of its players (for net, after each player\'s handicap strokes).' },
+  { key: 'stableford', test: /stableford/i, text: 'Points are scored on each hole for the score against par: double bogey or worse 0, bogey 1, par 2, birdie 3, eagle 4, albatross 5. The most points wins.' },
+  { key: 'stroke-play', test: /stroke[\s-]*play|medal|individual/i, text: 'Each player plays his own ball on every hole and counts every stroke. The lowest total for the round wins.' },
+];
+export function formatHowTo(format) {
+  const f = String(format || '');
+  if (!f.trim() || /match[\s-]*play|horse[\s-]*race|ryder/i.test(f)) return '';
+  const hit = FORMAT_HOWTO.find(x => x.test.test(f));
+  return hit ? hit.text : '';
+}
+
 /** Time line, e.g. "9:00 AM Shotgun Start" or "Tee times from 8:00 AM". */
 export function timeLine(ev) {
   if (!ev.startTime) return '';
@@ -93,6 +115,7 @@ export function buildSheet(ev, course) {
   add('Check-In', d.checkIn);
   add('Range', d.rangeOpens ? `Range opens at ${d.rangeOpens}` : '');
   add('Format', [ev.format ? `The format is ${ev.format}` : '', drivesText(ev.minDrives), ...(d.formatNotes || []), ...competitionLines(ev, d)]);
+  add("How It's Played", formatHowTo(ev.format)); // B116 (Kevin, Dec 8 2026)
   add('Tees', teeLines(ev, d));
   add('Carts', d.carts);
   add('Side Games', d.sideGames);

@@ -40,7 +40,7 @@ for (const w of [390, 1280]) {
   await page.click('#prt-close');
   await page.click('#prt-rules'); await page.waitForTimeout(300);
   r = await page.evaluate(() => { const s = document.querySelector('#prt-rep section.prt-sheet'); return { svgs: s ? s.querySelectorAll('svg').length : 0, t: s && s.textContent.replace(/\s+/g, ' ') }; });
-  ok(r.svgs === 1 && /Format ?4-man scramble · Shotgun start/.test(r.t) && /Minimum 2 drives per player over 18 holes/.test(r.t) && /Closest to the pin · hole 3 · sponsored by Sample Sponsor 3/.test(r.t) && /Lift, clean and place/.test(r.t) && /14-club limit/.test(r.t) && /Notes from the committee/.test(r.t), w + ' rules sheet: format, drives, contests, local rules, QR ' + JSON.stringify(r).slice(0, 260));
+  ok(r.svgs === 1 && /Format ?4-man scramble · Shotgun start/.test(r.t) && /Every player tees off and the team picks the best shot/.test(r.t) && /Minimum 2 drives per player over 18 holes/.test(r.t) && /Closest to the pin · hole 3 · sponsored by Sample Sponsor 3/.test(r.t) && /Lift, clean and place/.test(r.t) && /14-club limit/.test(r.t) && /Notes from the committee/.test(r.t), w + ' rules sheet: format, drives, contests, local rules, QR ' + JSON.stringify(r).slice(0, 260));
   await page.click('#prt-close');
   await page.click('[role=tab]:has-text("Money")'); await page.waitForTimeout(500);
   ok(await page.evaluate(() => !document.getElementById('prt-card')), w + ' Money: no Printables bar');
@@ -48,7 +48,7 @@ for (const w of [390, 1280]) {
   ({ browser, page, errs } = await open(file, mk('window.__CHV={noRules:1};'), w)); await page.waitForTimeout(1500);
   await page.click('[role=tab]:has-text("signed up")'); await page.waitForTimeout(1300); await page.click('#prt-card>summary'); await page.click('#prt-rules'); await page.waitForTimeout(300);
   r = await page.evaluate(() => document.querySelector('#prt-rep section.prt-sheet').textContent.replace(/\s+/g, ' '));
-  ok(/No local rules on file for this event/.test(r) && !/Minimum/.test(r), w + ' rules sheet with none on file says so ' + r.slice(0, 160));
+  ok(/No local rules on file for this event/.test(r) && !/Minimum/.test(r) && !/team picks the best shot/.test(r), w + ' rules sheet with none on file says so ' + r.slice(0, 160));
   await browser.close();
   ({ browser, page, errs } = await open(file, mk('window.__CHV={public:1};'), w)); await page.waitForTimeout(1300);
   ok(await page.evaluate(() => !document.getElementById('prt-card')), w + ' visitor: no Printables');
