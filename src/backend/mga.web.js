@@ -194,6 +194,37 @@ async function courseLinks(org) {
   return (ev) => { const c = map.get(ev.courseId || (org && org.homeCourse) || 'sterling') || {}; return { courseUrl: c.url || (org && org.clubWebsite) || null, coursePhone: c.phone || null, clubName: c.name || null }; };
 }
 
+/** "Sun, Dec 13" (Central); with time, "Thu, Dec 10, 6 PM". */
+function _ctDay(d, time) {
+  const o = { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' };
+  if (time) { o.hour = 'numeric'; o.minute = '2-digit'; }
+  return new Date(d).toLocaleString('en-US', o).replace(':00', '');
+}
+
+/** The field of each upcoming event for the home (Kevin, Dec 8 2026): teams with names and handicaps, mine first. */
+async function _homeFields(evs, myId) {
+  const out = new Map();
+  if (!evs.length) return out;
+  const entries = await ALL(wixData.query('Entries').hasSome('eventId', evs.map(e => e._id)).hasSome('status', ['entered', 'waitlist']));
+  for (const ev of evs) {
+    const teams = new Map();
+    for (const en of entries.filter(x => x.eventId === ev._id)) {
+      const key = en.teamId || en._id;
+      if (!teams.has(key)) teams.set(key, { players: [], waitlist: en.status === 'waitlist', mine: false, open: !!en.partnerPending });
+      const tm = teams.get(key);
+      tm.players.push({ name: en.playerName || en.guestName || '', hcp: en.tournamentHandicap ?? null, me: en.memberId === myId });
+      if (en.memberId === myId) tm.mine = true;
+    }
+    const all = [...teams.values()];
+    all.forEach(tm => tm.players.sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || String(a.name).localeCompare(String(b.name))));
+    const last = (tm) => String((tm.players[0] || {}).name || '').split(/\s+/).pop();
+    const field = all.filter(tm => !tm.waitlist).sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || last(a).localeCompare(last(b)));
+    const players = field.reduce((n, tm) => n + tm.players.length, 0);
+    out.set(ev._id, { field, players, waitCount: all.filter(tm => tm.waitlist).reduce((n, tm) => n + tm.players.length, 0) });
+  }
+  return out;
+}
+
 export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEFAULT_ORG) => {
   const [org, member] = await Promise.all([getOrg(orgId), me(orgId)]);
   if (!member) return { onRoster: false, org: { title: org.title } };
@@ -219,7 +250,14 @@ export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEF
     tees: allTees.map(t => { const n = handicapOnTee(index, h ? h.competitionHandicap : null, h ? (h.adjustment || 0) : 0, t, hcBase); return { course: t.courseName, tee: t.title, color: t.color, ch: n.ch, comp: n.comp, play: n.play, mine: hcBase ? t._id === hcBase._id : !!(member.chosenTee && String(member.chosenTee).toLowerCase() === String(t.title).toLowerCase()) } }),
   };
   const entryByEvent = new Map(myEntries.map(e => [e.eventId, e]));
-  const nextEvents = events.filter(e => e.status !== 'draft').slice(0, 3).map(e => ({
+  // Kevin, Dec 8 2026 10:38 PM: the home's Upcoming Events show the next few MGA events, a coming event still in draft
+  // included when it has a sign-up open date ("Sign-up opens Sun, Dec 13"), and for each one the whole field (who is
+  // playing, the teams, their handicaps) with my own team on top, so nothing needs a click.
+  const upList = events.filter(e => e.status !== 'draft' || (e.signupOpens && !/^practice/i.test(String(e.title || '')))).slice(0, 3);
+  const fieldBy = await _homeFields(upList.filter(e => e.status !== 'draft'), member._id);
+  const nextEvents = upList.map(e => ({ ...(fieldBy.get(e._id) || {}), fieldLimit: e.fieldLimit || null, teamSize: e.teamSize || 1, draft: e.status === 'draft',
+    opensLabel: e.signupOpens && now < new Date(e.signupOpens) ? 'Sign-up opens ' + _ctDay(e.signupOpens) : '',
+    closesLabel: e.deadline && now < new Date(e.deadline) ? 'Sign-up closes ' + _ctDay(e.deadline, true) : '',
     _id: e._id, title: e.title, startDate: e.startDate, endDate: e.endDate || null, courseName: e.courseName, startType: e.startType, startTime: e.startTime,
     description: e.description ? String(e.description).slice(0, 400) : null, // S-003 (Dec 5 2026): the Sterling home's Upcoming Event card
     format: e.format, entryFee: e.entryFee, deadline: e.deadline, ...signupState(e, entryByEvent.get(e._id), now), ...linkFor(e), ...hrInfo(e, member._id),

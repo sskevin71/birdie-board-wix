@@ -86,7 +86,7 @@ for (const w of [390, 1280]) {
   ok(r.lk >= 2 && r.lkTops === 1 && !r.lkSmall, w + ' event results: the ' + r.lk + ' links under the heading are side by side');
   ok(r.seg === 1 && r.g === 1 && r.n === 0, w + ' event results: the open flight shows Gross only, with a Gross | Net switch');
   ok(/Closest to the pin/.test(r.bar) && /6$/.test(r.bar) && r.barOpen === 'false' && r.sideRows === 0, w + ' event results: Closest to the pin & skins is a shut bar with its count');
-  fits(r, phone ? 1.6 : 1.55, phone ? '2.7' : '2.5', 'event results');
+  fits(r, phone ? 1.7 : 1.55, phone ? '2.7' : '2.5', 'event results'); // phone 1.6 -> 1.7: no text under 16px (Kevin, Dec 8 2026)
   await page.click('.r2-seg button[data-r2="n"]'); await page.waitForTimeout(200); r = await rq(); ok(r.g === 0 && r.n === 1, w + ' event results: Net shows the net table');
   await page.click('h3.bbs-cx-sec >> nth=2'); await page.waitForTimeout(250); r = await rq(); ok(r.seg === 1 && r.g === 0 && r.n === 1 && await page.evaluate(() => /Flight 3/.test(document.querySelector('h3.bbs-cx-sec[aria-expanded="true"]').textContent)), w + ' event results: another flight opens on Net as well');
   await page.click('h3.r2-bar'); await page.waitForTimeout(200); r = await rq(); ok(r.barOpen === 'true' && r.sideRows === 7, w + ' event results: the bar opens the closest-to-the-pin and skins table');

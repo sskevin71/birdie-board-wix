@@ -10,7 +10,7 @@
 .jt-gap{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:17px;font-weight:700;line-height:1.35}
 .jt-gap.ok{background:#E8F3EC;border-left:6px solid #1f5d3a;color:#173f29}
 .jt-gap.no{background:#FBEAEA;border-left:6px solid #9b1c1c;color:#6e1414}
-.jt-gap small{display:block;font-weight:500;font-size:15px}
+.jt-gap small{display:block;font-weight:500;font-size:17px}
 [data-jt-hide]{display:none !important}
 </style>
 <script id="bbs-join1">
@@ -45,7 +45,7 @@ function draw(){
   var ss=slots(),room=join?join.spots-1:ss.length;
   ss.forEach(function(sl,i){var hide=i>=room;if(hide){sl.el.setAttribute('data-jt-hide','');if(sl.sel)sl.sel.value='';[].forEach.call(sl.el.querySelectorAll('input,select'),function(x){if(x.type!=='checkbox')x.value=''})}else sl.el.removeAttribute('data-jt-hide');badge(sl)});
   var list=document.getElementById('jtTeam');
-  if(list)list.innerHTML=join?join.players.map(function(p){return '<li><span>'+E(p.name)+(p.guest?' <span class="muted" style="font-size:14px">(guest)</span>':'')+'</span><span class="jt-hcp">'+E(F(p.playsTo))+'</span></li>'}).join(''):'';
+  if(list)list.innerHTML=join?join.players.map(function(p){return '<li><span>'+E(p.name)+(p.guest?' <span class="muted" style="font-size:16px">(guest)</span>':'')+'</span><span class="jt-hcp">'+E(F(p.playsTo))+'</span></li>'}).join(''):'';
   var people=[{n:'You',h:info.me}];
   if(join)join.players.forEach(function(p){people.push({n:p.name.split(',')[0],h:p.playsTo})});
   ss.forEach(function(sl,i){if(i<room&&sl.sel&&sl.sel.value&&!(sl.el.getAttribute('data-mode')&&sl.el.getAttribute('data-mode')!=='mga'))people.push({n:nameOf(sl.sel).split(',')[0],h:playsOf(sl.sel)})});

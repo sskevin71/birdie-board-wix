@@ -43,7 +43,7 @@ for (const w of [390, 1280]) {
   ok(o.every(x => x >= 0) && o[0] < o[1] && (w >= 1100 ? (o[1] === o[2] && s.upL > s.welL) : o[1] < o[2]) && o[2] < o[3], w + ' order: All 2027 events, Welcome, Upcoming Event' + (w >= 1100 ? ' (beside Welcome on a wide screen, bbs-wide)' : '') + ', My Handicap (' + JSON.stringify(o) + ')');
   ok(w < 760 ? s.seaT > s.hcpT : (s.seaL > s.hcpL && Math.abs(s.seaT - s.hcpT) < 4), w + ' My Season ' + (w < 760 ? 'under' : 'beside') + ' My Handicap');
   ok(s.news === 3 && s.newsOpen && s.readMore, w + ' Welcome: 3 news items open, long text has Read more');
-  ok(s.events === 2 && s.sign && s.youreIn, w + ' Upcoming: two events in the same week, Sign Up on one, You\'re in with the hole on the other');
+  ok(s.events === 3 && s.sign && s.youreIn, w + ' Upcoming: the next three events (Kevin, Dec 8 2026), Sign Up on one, You\'re in with the hole on the other');
   ok(JSON.stringify(s.nums) === '["12.4","12","10","10"]' && s.labels === 'GHIN Handicap Index|Course Handicap (White)|MGA Score Average|MGA Competition Handicap' && /10\s*MGA Competition Handicap/.test(s.hl) && s.scoresBtn, w + ' Kevin + Kurt Dec 7: four numbers, the 4th (Plays to, the lower one) highlighted, on his own White tee (' + JSON.stringify(s.nums) + ' ' + s.labels + ')');
   ok(/MGA Competition Handicap 10: the lower of Course 12 and MGA Score Average 10/.test(s.hcsub) && !/Plays to|Tournament/.test(s.hcsub + s.labels), w + ' the line under says why (' + s.hcsub + ')');
   await page.selectOption('#shTeeSel', '0'); await page.waitForTimeout(200);

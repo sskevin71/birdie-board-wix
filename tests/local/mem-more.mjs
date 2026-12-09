@@ -44,7 +44,7 @@ for (const w of [390, 1280]) {
   s = await lq();
   ok(s.seg === 'Flight 1,Flight 2*,Flight 3,Flight 4' && s.shown === 'Flight 2', w + ' live: four flight buttons, your flight showing');
   ok(!s.mine && /Your scorecard/.test(s.bar) && /Gross 84/.test(s.bar) && /Net 72/.test(s.bar) && s.tv, w + ' live: your scorecard is one bar with gross and net (' + s.bar + ')');
-  await fits(1.5, phone ? '3.7' : '3.9', 'live board');
+  await fits(1.6, phone ? '3.7' : '3.9', 'live board'); // 1.5 -> 1.6: no text under 16px (Kevin, Dec 8 2026)
   await page.click('.m1-mine'); await page.waitForTimeout(200); s = await lq(); ok(s.mine, w + ' live: the bar opens your scorecard');
   await page.click('.m1-mine'); await page.click('.m1-seg button >> nth=2'); await page.waitForTimeout(200); s = await lq(); ok(s.shown === 'Flight 3' && !s.mine, w + ' live: tapping Flight 3 shows it alone');
   await page.click('#bbsLive .flt:not(.m1-h) button[data-card] >> nth=0'); await page.waitForTimeout(500); s = await lq();

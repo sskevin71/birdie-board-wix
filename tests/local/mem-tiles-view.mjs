@@ -15,7 +15,7 @@ const mk = (view, ev) => { const f = path.join(os.tmpdir(), 'mem-tv-' + (view ||
 var HOST = function (m, post) { if (m.type === 'view') window.__view = [m.view || '', m.arg || ''];
   if (m.type === 'nav') window.__nav = m.to;
   if (m.type === 'ready') post({ bb: 1, type: 'init', loggedIn: true, view: ${JSON.stringify(view || '')}, viewEvent: ${JSON.stringify(ev || '')}, base: 'https://example.invalid' }); };`); return f; };
-const TILES = [/All 2027 events/, /My MGA Tournament Scores/, /^📝\s*Sign Up$/, /Who's Playing/, /Message the board/, /^⛳\s*Handicaps$/, /^📇\s*Contacts$/, /^🏆\s*Results$/, /POY Leaderboard/, /My Results/];
+const TILES = [/All 2027 events/, /Explain My Handicap/, /^📝\s*Sign Up$/, /Who's Playing/, /Message the board/, /^⛳\s*Handicaps$/, /^📇\s*Contacts$/, /^🏆\s*Results$/, /POY Leaderboard/, /My Results/];
 const MORE = [/My History/, /Directory/, /Policies/, /Rules helper/, /My Account/, /MGA Business/];
 const head = (p) => p.evaluate(() => [...document.querySelectorAll('#app h2, #app h1')].filter(x => x.offsetHeight).map(x => x.textContent.trim()).join(' / '));
 const click = async (p, re) => { await p.locator('button:visible').filter({ hasText: re }).first().click({ timeout: 5000 }); await p.waitForTimeout(1800); };

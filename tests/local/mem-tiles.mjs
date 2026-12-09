@@ -13,7 +13,7 @@ var HOST = function (m, post) { window.__host = (window.__host || []).concat([m.
   if (m.type === 'ready') post({ bb: 1, type: 'init', loggedIn: true, view: '', base: 'https://example.invalid' }); };`);
 // label on the home -> words the screen's heading must carry (or the page it asks the site to open)
 const EXPECT = [
-  [/All 2027 events/, /All 2027 events/], [/My MGA Tournament Scores/, /My MGA Tournament Scores/], [/^📝\s*Sign Up$/, /^Sign Up/],
+  [/All 2027 events/, /All 2027 events/], [/Explain My Handicap/, /Explain My Handicap/], [/^📝\s*Sign Up$/, /^Sign Up/],
   [/Who's Playing/, /Who's Playing/], [/Message the board/, /Message the board/], [/^⛳\s*Handicaps$/, /Handicaps/],
   [/^📇\s*Contacts$/, /Contact/], [/^🏆\s*Results$/, /Results/], [/POY Leaderboard/, /Player of the Year/], [/My Results/, /—/],
   [/MGA ADMIN/, 'nav /board'],
