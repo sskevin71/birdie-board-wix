@@ -1,0 +1,35 @@
+<style id="bbs-sk7-css">
+/* B128 (Dec 9 2026, run 1036): /board skins card on a phone (560 px and narrower). The hole label over each box
+   ('10 par 4') wrapped to two lines on holes 7-18 (row 83 px against 64 px for holes 1-6). On a phone the label is one
+   line: the hole number and 'p4' (the words 'par 4' stay in the page for screen readers and as the label's title).
+   On a computer nothing changes. */
+@media screen and (max-width:560px){
+ #skcard .sk5-g label>span[data-sk7]{white-space:nowrap}
+ #skcard .sk5-g label>span[data-sk7]>small{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ #skcard .sk5-g label>span[data-sk7]:after{content:' ' attr(data-sk7);font-weight:400;opacity:.8}
+}
+</style>
+<script id="bbs-sk7">
+(function(){
+/* Birdie Board Solutions - /board (B128 compact pass, Dec 9 2026, run 1036). In an open skins card (#skcard, made into
+   one grid by bbs-sk5) marks each hole label's span with data-sk7 = 'p' + the par read from its small ('par 4' -> 'p4')
+   and gives the label the full words as its title. Adds only; the boxes, typing, totals and Save are untouched. */
+if (window.__bbsSk7) return; window.__bbsSk7 = 1;
+var busy = false;
+function deco(){ busy = false; try {
+  var c = document.getElementById('skcard'); if (!c) return;
+  [].forEach.call(c.querySelectorAll('.sk5-g label > span'), function(sp){
+    var sm = sp.querySelector(':scope > small'); if (!sm) return;
+    var m = /par\s*(\d+)/i.exec(sm.textContent || ''); if (!m) return;
+    var v = 'p' + m[1]; if (sp.getAttribute('data-sk7') !== v) sp.setAttribute('data-sk7', v);
+    var lab = sp.parentNode, t = 'Hole ' + [].filter.call(sp.childNodes, function(x){ return x.nodeType === 3; }).map(function(x){ return x.nodeValue; }).join('').trim() + ', par ' + m[1];
+    if (lab && lab.title !== t) lab.title = t;
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 60); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300);
+  try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){}
+  soon(); }
+watch();
+})();
+</script>
