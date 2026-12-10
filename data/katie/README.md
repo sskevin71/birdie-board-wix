@@ -1,0 +1,5 @@
+# Katie Schaefer player page data (KS items, docs/katie-player-queue.md)
+
+- tour-events.json (KS-004): the tour library for her My Events tab. `tours` = the organizers in the plan doc (TAPPS, Legends Junior Tour / TGA, Southern and Northern Texas PGA, AJGA, TJGT, Hurricane, PKB) with their schedule and app links; `loaded` says whether their events are in the file yet. `events` = events read from each tour's public schedule page on the `checked` date (`source` is that page). Anything a tour page does not say is null and shows "to confirm" on the page. No fees, prices, contact details or addresses.
+- Sync path: after editing tour-events.json run `node tests/local/ks-tours-sync.mjs`, which writes src/backend/tourLibrary.js (the copy the site reads); `node tests/local/ks-tours-sync.mjs --check` and tests/local/ks-cal.mjs fail if the two differ. Pushing to main publishes it. Nothing is written in Wix by hand.
+- Her own picks (tours ticked, "I'm in", watching, events she adds herself) are not in this folder: the page saves them on her own Organizations row (settings.playerCal) through backend/playerCal.web.js.

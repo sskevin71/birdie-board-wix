@@ -16,7 +16,8 @@ var __GP = GP; GP = function (orgId) {
   if (orgId === 'player-two') return { org: { id: 'player-two', title: 'Sample Player', type: 'player', kind: 'group', logoUrl: null }, role: 'admin', events: [gev('pl1', 'Sample Junior Invitational', 30), gev('pl0', 'Sample Girls Open', -40)], event: gev('pl1', 'Sample Junior Invitational', 30), admins: [], viewerIsOwner: false };
   return __GP(orgId); };
 MOCK.groupPage = function (orgId) { return GP(orgId); };
-MOCK.myGroups = GROUPS;`;
+MOCK.myGroups = GROUPS;
+MOCK.playerCalGet = function () { return { tours: [], library: [], calendar: [], reminders: [], changed: [], libraryUpdated: '' }; }; // KS-004 calendar, empty (ks-cal.mjs tests it fully)`;
 const mocks = path.join(os.tmpdir(), 'ks-mocks-' + process.pid + '.js');
 fs.writeFileSync(mocks, fs.readFileSync(path.join(here, 'ec-mocks.js'), 'utf8') + extra);
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
@@ -37,7 +38,7 @@ for (const w of [390, 768, 1280]) {
   ok(s.first, w + ' player card sits at the top of the group screen');
   ok(s.side, w + ' no sideways scroll');
   await page.click('#bbsPl [data-pt="ev"]'); await page.waitForTimeout(600); s = await st(page);
-  ok(/No events on your page yet/.test(s.pane), w + ' My Events with no events: says so and what comes next');
+  ok(/Start with ✅ My tours/.test(s.pane), w + ' My Events with no events: says so and what to do first (KS-004 calendar)');
   await page.click('#bbsPl [data-pt="st"]'); await page.waitForTimeout(600); s = await st(page);
   ok(/stats round/.test(s.pane) && !/No events/.test(s.pane), w + ' My Stats tab opens its panel');
   await page.click('#bbsPl [data-pt="tr"]'); await page.waitForTimeout(600); s = await st(page);

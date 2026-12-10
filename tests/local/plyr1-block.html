@@ -8,26 +8,90 @@
 if(window.__bbsPl)return;window.__bbsPl=1;
 var PLAYERS={'cayti-shaffer':{name:'Katie Schaefer',college:{school:'Hardin-Simmons University',team:'Cowgirls',town:'Abilene, Texas',level:'NCAA Division III',conf:'American Southwest Conference',from:'fall 2027'}}};
 var TABS=[['ev','📅','My Events'],['st','📊','My Stats'],['tr','🏆','Trophy Case'],['co','🎓','College']];
-var S={x:null,req:null,tab:'',dirty:true,org:'',st:null,stReq:null,stErr:'',stView:'sum'};
+var S={x:null,req:null,tab:'',dirty:true,org:'',st:null,stReq:null,stErr:'',stView:'sum',cal:null,calReq:null,calErr:'',calMsg:'',evView:'cal',cs:null,csReq:null,csQ:'',form:{}};
 var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function hook(){var s=window.send;if(typeof s!=='function'||s.__pl)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage'){S.req=m.id;S.dirty=true}}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__pl=1;window.send=w}
 window.addEventListener('message',function(ev){var m=ev.data||{};
  if(m.type==='gresult'&&S.stReq&&m.id===S.stReq){S.stReq=null;if(m.ok){S.st=m.data||null;S.stErr=''}else S.stErr=m.error||'Your stats could not load. Try again.';S.dirty=true;return}
+ if(m.type==='gresult'&&S.calReq&&m.id===S.calReq){S.calReq=null;if(m.ok){S.cal=m.data||null;S.calErr=''}else S.calErr=m.error||'Your calendar could not load. Try again.';S.dirty=true;return}
+ if(m.type==='gresult'&&S.csReq&&m.id===S.csReq){S.csReq=null;S.cs=m.ok&&Array.isArray(m.data)?m.data:[];S.dirty=true;return}
  if(m.type!=='gresult'||m.id!==S.req)return;S.req=null;S.x=m.ok?m.data:null;S.dirty=true;
- var id=S.x&&S.x.org&&S.x.org.id;if(id&&id!==S.org){S.org=id;S.tab='';S.st=null;S.stErr='';try{S.tab=sessionStorage.getItem('bbsPl:'+id)||'';S.stView=sessionStorage.getItem('bbsPlSv')||'sum'}catch(e){}}});
+ var id=S.x&&S.x.org&&S.x.org.id;if(id&&id!==S.org){S.org=id;S.tab='';S.st=null;S.stErr='';S.cal=null;S.calErr='';try{S.tab=sessionStorage.getItem('bbsPl:'+id)||'';S.stView=sessionStorage.getItem('bbsPlSv')||'sum';S.evView=sessionStorage.getItem('bbsPlEv')||'cal'}catch(e){}}});
 function cfg(){var x=S.x;if(!x||!x.org||!x.org.id)return null;var p=PLAYERS[x.org.id];if(p)return p;
  if(String(x.org.type||'').toLowerCase()==='player')return {name:x.org.title||'',college:null};return null}
 function nice(d){if(!d)return '';try{return new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
 function soon(t){return '<div class="pln">'+t+'</div>'}
 function pane(p){var x=S.x,t=S.tab;
- if(t==='ev'){var L=(x.events||[]).slice(0,12);
-  if(!L.length)return '<h3>📅 My Events</h3>'+soon('No events on your page yet. Next on the build list: one calendar for every tour you play (TAPPS, Legends Junior Tour, Southern and Northern Texas PGA, AJGA, TJGT and more), with “I’m in”, entry reminders and Leaderboard buttons.');
-  return '<h3>📅 My Events</h3><div class="pll">'+L.map(function(e){return '<button type="button" class="ple" data-ev="'+E(e.id)+'"><b>'+E(e.title||'Event')+'</b><span>'+E([nice(e.startDate),e.course].filter(Boolean).join(' · '))+'</span></button>'}).join('')+'</div>'}
+ if(t==='ev')return cal();
  if(t==='st')return stats();
  if(t==='tr')return '<h3>🏆 Trophy Case</h3>'+soon('Coming: one entry per event with your result, finish and to-par, honors and a journal line, and a one-page season summary.');
  if(t==='co'){var c=p.college;if(!c)return '<h3>🎓 College</h3>'+soon('No college added yet.');
   return '<h3>🎓 '+E(c.school)+'</h3><div class="plk"><div>Team</div><div>'+E(c.team)+'</div><div>Where</div><div>'+E(c.town)+'</div><div>Level</div><div>'+E(c.level)+'</div><div>Conference</div><div>'+E(c.conf)+'</div><div>Starts</div><div>'+E(c.from)+'</div></div>'+soon('Coming: coaches, the home course (Live Oak Golf Club), practice facilities, results and ranking, and the courses around Abilene.')}
  return ''}
+/* KS-004 (Dec 10 2026): My Events, one calendar for every tour. The tour library is repo data (data/katie/tour-events.json,
+   backend tourLibrary.js); her tours, "I'm in", watching and her own events are kept on her player row (backend playerCal.web.js).
+   Calendar: her events with Open in tour app / Leaderboard / Event page; entry reminders for events she watches; a flag when a
+   tour moves a date or posts a link. Tour library: events of her tours. My tours: tick boxes. Add event: by hand, course type-ahead. */
+var EVV=[['cal','📅','Calendar'],['lib','📚','Tour library'],['tours','✅','My tours'],['add','➕','Add event']];
+function calCall(fn,args){if(S.calReq||typeof window.send!=='function')return false;S.calReq='kscal'+Date.now().toString(36);try{window.send({type:'gcall',id:S.calReq,fn:fn,args:args})}catch(e){S.calReq=null;S.calErr='Your calendar could not load.';return false}return true}
+function span(e){if(!e.start)return 'Dates to confirm';var a=nice(e.start);if(e.end&&e.end!==e.start){var b=new Date(e.end+'T12:00:00'),c=new Date(e.start+'T12:00:00');a=c.getMonth()===b.getMonth()&&c.getFullYear()===b.getFullYear()?c.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'–'+b.getDate()+', '+b.getFullYear():c.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' – '+nice(e.end)}return a}
+function inDays(d){return d===0?'today':d===1?'tomorrow':d>0?'in '+d+' days':d===-1?'yesterday':Math.abs(d)+' days ago'}
+function lk(u,t,cls){return u?'<a class="pcb'+(cls?' '+cls:'')+'" target="_blank" rel="noopener" href="'+E(u)+'">'+t+'</a>':''}
+function evCard(e,lib){var l=e.links||{},meta=[span(e),[e.course,e.city].filter(Boolean).join(', ')||(e.start?'':'Host course to confirm')].filter(Boolean).join(' · ');
+ var h='<div class="pce'+(e.changed?' chg':'')+'"><div class="pct"><b>'+E(e.title)+'</b>'+(e.level?'<i>'+E(e.level)+'</i>':'')+(e.changed?'<i class="pcx">Changed</i>':'')+'</div><span>'+E(meta)+'</span>';
+ var sub=[e.mine?'Added by you':e.tourName,e.entryOpens?'Entry opens '+nice(e.entryOpens):'',e.entryCloses?'closes '+nice(e.entryCloses):''].filter(Boolean);if(sub.length)h+='<span>'+E(sub.join(' · '))+'</span>';
+ if(e.practice)h+='<span>Practice round: '+E(e.practice)+'</span>';if(e.notes)h+='<span class="pcn">'+E(e.notes)+'</span>';
+ if(e.changed)h+='<span class="pcn">The tour changed this event since you last looked (dates, course or links). Check the tour page.</span>';
+ h+='<div class="pcr">';
+ if(!e.mine)h+='<button type="button" class="pcb'+(e.in?' on':'')+'" data-in="'+E(e.id)+'" aria-pressed="'+e.in+'">'+(e.in?'✓ I’m in':'I’m in')+'</button>'+(lib||!e.in?'<button type="button" class="pcb'+(e.eye?' on':'')+'" data-eye="'+E(e.id)+'" aria-pressed="'+e.eye+'">'+(e.eye?'👀 Watching':'Watch')+'</button>':'');
+ h+=lk(l.app,'Open in tour app')+lk(l.leaderboard&&l.leaderboard!==l.event?l.leaderboard:'','Leaderboard')+lk(l.event,e.mine?'Event link':'Event page · Leaderboard');
+ if(e.changed)h+='<button type="button" class="pcb" data-seen="'+E(e.id)+'">Got it</button>';
+ if(e.mine)h+='<button type="button" class="pcb pcd" data-rm="'+E(e.id)+'">Remove</button>';
+ return h+'</div></div>'}
+function cal(){var hd='<h3>📅 My Events</h3><div class="psv pcv" role="tablist">'+EVV.map(function(b){return '<button type="button" data-evv="'+b[0]+'" class="'+(S.evView===b[0]?'on':'')+'"><span aria-hidden="true">'+b[1]+'</span> '+b[2]+'</button>'}).join('')+'</div>';
+ if(S.calMsg)hd+='<div class="pln pcm" role="status">'+E(S.calMsg)+'</div>';
+ if(S.calErr&&!S.cal)return hd+soon(E(S.calErr));
+ if(!S.cal){calCall('playerCalGet',[S.org]);return hd+'<div class="pln">Loading your calendar…</div>'}
+ var c=S.cal,v=S.evView,mineT=(c.tours||[]).filter(function(t){return t.mine});
+ if(S.calErr)hd+=soon(E(S.calErr));
+ if(v==='tours')return hd+'<div class="pln">Tick the tours you play. Their events show in the Tour library, where you tap “I’m in”.</div><div class="pll">'+(c.tours||[]).map(function(t){return '<button type="button" class="ple pck'+(t.mine?' on':'')+'" data-tour="'+E(t.id)+'" aria-pressed="'+t.mine+'"><b>'+(t.mine?'☑ ':'☐ ')+E(t.name)+'</b><span>'+E(t.what)+'</span><span>'+E(t.app)+(t.count?' · '+t.count+' event'+(t.count>1?'s':'')+' in the library':' · events not in the library yet')+'</span></button>'}).join('')+'</div>';
+ if(v==='lib'){if(!mineT.length)return hd+soon('Tick your tours first (✅ My tours). Then their events show here.');
+  var h=hd;mineT.forEach(function(t){var L=(c.library||[]).filter(function(e){return e.tour===t.id&&!e.done});
+   h+='<h4>'+E(t.name)+'</h4>';if(t.scheduleUrl)h+='<div class="pcr">'+lk(t.scheduleUrl,'Tour schedule')+lk(t.appUrl&&t.appUrl!==t.scheduleUrl?t.appUrl:'','Open in tour app')+'</div>';
+   if(!L.length)h+=soon(t.loaded?'No upcoming events from this tour in the library.':'This tour’s events are not in the library yet. Open its schedule, or add an event by hand (➕ Add event).');
+   else h+='<div class="pll">'+L.map(function(e){return evCard(e,true)}).join('')+'</div>'});
+  return h+'<div class="pln">From the tours’ public schedule pages'+(c.libraryUpdated?', checked '+E(nice(c.libraryUpdated)):'')+'. Anything a tour has not posted shows “to confirm”. Enter each event on the tour’s own site or app.</div>'}
+ if(v==='add'){var f=S.form;return hd+'<div class="pcf"><label>Event name<input id="pcT" maxlength="100" value="'+E(f.title||'')+'" placeholder="e.g. TAPPS district tournament"></label>'+
+  '<div class="pc2"><label>First day<input id="pcS" type="date" value="'+E(f.start||'')+'"></label><label>Last day<input id="pcE" type="date" value="'+E(f.end||'')+'"></label></div>'+
+  '<label>Course<input id="pcC" maxlength="120" autocomplete="off" value="'+E(f.course||'')+'" placeholder="Start typing the course name"></label>'+(f.courseId?'<div class="pcs">✓ '+E(f.course)+(f.city?', '+E(f.city):'')+' (from the course library)</div>':'')+
+  (S.cs&&S.cs.length&&!f.courseId?'<div class="pcl">'+S.cs.slice(0,8).map(function(x,i){return '<button type="button" class="pcb" data-cs="'+i+'">'+E(x.name)+(x.city?' · '+E(x.city):'')+(x.state?' '+E(x.state):'')+'</button>'}).join('')+'</div>':'')+
+  '<label>Tour<select id="pcR"><option value="">Not a tour event / other</option>'+(c.tours||[]).map(function(t){return '<option value="'+E(t.id)+'"'+(f.tour===t.id?' selected':'')+'>'+E(t.name)+'</option>'}).join('')+'</select></label>'+
+  '<label>Link (optional)<input id="pcL" type="url" maxlength="300" value="'+E(f.link||'')+'" placeholder="https://"></label>'+
+  '<button type="button" class="plgo" data-add="1">Add to my calendar</button></div>'}
+ var up=(c.calendar||[]).filter(function(e){return !e.done}),past=(c.calendar||[]).filter(function(e){return e.done}).reverse(),h=hd,ch=(c.calendar||[]).concat(c.library||[]).filter(function(e){return e.changed});
+ if(ch.length)h+='<div class="pln pcw">🔔 '+ch.length+' of your events changed since you last looked. They are marked “Changed” below.</div>';
+ if((c.reminders||[]).length)h+='<h4>⏰ Entry reminders</h4><div class="pll">'+c.reminders.slice(0,10).map(function(r){return '<div class="ple"><b>'+E(r.word)+' '+E(nice(r.date))+' · '+E(inDays(r.days))+'</b><span>'+E(r.title)+(r.tourName?' · '+E(r.tourName):'')+'</span></div>'}).join('')+'</div>';
+ h+='<h4>Coming up</h4>';
+ if(!up.length)h+=soon(mineT.length?'Nothing on your calendar yet. Open 📚 Tour library and tap “I’m in” on the events you have entered, or “Watch” for entry reminders.':'Start with ✅ My tours: tick the tours you play, then tap “I’m in” on your events in 📚 Tour library. Anything else, add with ➕ Add event.');
+ else h+='<div class="pll">'+up.map(function(e){return evCard(e,false)}).join('')+'</div>';
+ var watch=(c.library||[]).filter(function(e){return e.eye&&!e.done});if(watch.length)h+='<h4>👀 Watching</h4><div class="pll">'+watch.map(function(e){return evCard(e,true)}).join('')+'</div>';
+ var site=(S.x.events||[]).slice(0,12);if(site.length)h+='<h4>On Birdie Board Solutions</h4><div class="pll">'+site.map(function(e){return '<button type="button" class="ple" data-ev="'+E(e.id)+'"><b>'+E(e.title||'Event')+'</b><span>'+E([nice(e.startDate),e.course].filter(Boolean).join(' · '))+'</span></button>'}).join('')+'</div>';
+ if(past.length)h+='<details class="pcp"><summary>Done ('+past.length+')</summary><div class="pll">'+past.map(function(e){return evCard(e,false)}).join('')+'</div></details>';
+ return h}
+function calSave(patch,msg){S.calMsg='';if(!calCall('playerCalSave',[S.org,patch]))return;S.calMsg=msg||'';S.dirty=true;tick()}
+var csT=null;function courseSearch(q){clearTimeout(csT);S.csQ=q;if(q.length<2){S.cs=null;return}csT=setTimeout(function(){if(typeof window.send!=='function')return;S.csReq='kscs'+Date.now().toString(36);try{window.send({type:'gcall',id:S.csReq,fn:'groupCourseSearch',args:[q]})}catch(e){S.csReq=null}},300)}
+function formRead(c){var g=function(id){var el=c.querySelector('#'+id);return el?el.value:''};var f=S.form;f.title=g('pcT');f.start=g('pcS');f.end=g('pcE');f.tour=g('pcR');f.link=g('pcL');var cc=g('pcC');if(cc!==f.course){f.course=cc;f.courseId='';f.city=''}}
+function wireCal(c){[].forEach.call(c.querySelectorAll('[data-evv]'),function(b){b.onclick=function(){S.evView=b.getAttribute('data-evv');S.calMsg='';try{sessionStorage.setItem('bbsPlEv',S.evView)}catch(e){}S.dirty=true;tick()}});
+ [].forEach.call(c.querySelectorAll('[data-tour]'),function(b){b.onclick=function(){var id=b.getAttribute('data-tour'),T=(S.cal.tours||[]).filter(function(t){return t.mine}).map(function(t){return t.id});T=T.indexOf(id)>=0?T.filter(function(x){return x!==id}):T.concat(id);calSave({tours:T},'Saved your tours.')}});
+ [].forEach.call(c.querySelectorAll('[data-in]'),function(b){b.onclick=function(){var on=b.getAttribute('aria-pressed')!=='true';calSave({'in':b.getAttribute('data-in'),on:on},on?'On your calendar.':'Taken off your calendar.')}});
+ [].forEach.call(c.querySelectorAll('[data-eye]'),function(b){b.onclick=function(){var on=b.getAttribute('aria-pressed')!=='true';calSave({eye:b.getAttribute('data-eye'),on:on},on?'Watching: entry dates show as reminders.':'No longer watching.')}});
+ [].forEach.call(c.querySelectorAll('[data-seen]'),function(b){b.onclick=function(){calSave({seen:b.getAttribute('data-seen')},'')}});
+ [].forEach.call(c.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){calSave({remove:b.getAttribute('data-rm')},'Removed.')}});
+ var ci=c.querySelector('#pcC');if(ci){if(S.csFocus){ci.focus();try{ci.setSelectionRange(ci.value.length,ci.value.length)}catch(e){}S.csFocus=false}ci.oninput=function(){formRead(c);courseSearch(ci.value.trim());S.csFocus=true}}
+ [].forEach.call(c.querySelectorAll('#pcT,#pcS,#pcE,#pcR,#pcL'),function(el){el.onchange=function(){formRead(c)}});
+ [].forEach.call(c.querySelectorAll('[data-cs]'),function(b){b.onclick=function(){formRead(c);var x=S.cs[+b.getAttribute('data-cs')];if(x){S.form.course=x.name;S.form.courseId=x.id;S.form.city=x.city||''}S.cs=null;S.dirty=true;tick()}});
+ var ad=c.querySelector('[data-add]');if(ad)ad.onclick=function(){formRead(c);var f=S.form;if(!String(f.title||'').trim()){S.calMsg='Give the event a name.';S.dirty=true;tick();return}if(!f.start){S.calMsg='Pick the first day of the event.';S.dirty=true;tick();return}
+  calSave({add:{title:f.title,start:f.start,end:f.end,course:f.course,courseId:f.courseId,city:f.city,tour:f.tour,link:f.link}},'Added to your calendar.');S.form={};S.evView='cal';try{sessionStorage.setItem('bbsPlEv','cal')}catch(e){}}}
 /* KS-003 (Dec 9 2026): My Stats. Her own stats rounds ("Play a round now", Everything on) rolled up by the site
    (backend playerStats.web.js playerStatsMine, math in backend/statsRollup.js). Nothing here is shared or changed. */
 function loadStats(){if(S.stReq||typeof window.send!=='function')return;S.stReq='ksst'+Date.now().toString(36);try{window.send({type:'gcall',id:S.stReq,fn:'playerStatsMine',args:[]})}catch(e){S.stReq=null;S.stErr='Your stats could not load.'}}
@@ -57,10 +121,11 @@ function stats(){var go='<button type="button" class="plgo" data-go="round">⛳ 
 function html(p){var h='<div class="plh"><div class="plt">⛳ '+E(p.name)+'</div><div class="pls">Player page · your events, your numbers, your memories</div></div><div class="plb" role="tablist">';
  TABS.forEach(function(t){h+='<button type="button" role="tab" class="plx'+(S.tab===t[0]?' on':'')+'" aria-selected="'+(S.tab===t[0])+'" data-pt="'+t[0]+'"><i aria-hidden="true">'+t[1]+'</i><span>'+t[2]+'</span></button>'});
  h+='</div>';if(S.tab)h+='<div class="plp" role="tabpanel">'+pane(p)+'</div>';return h}
-function wire(c){[].forEach.call(c.querySelectorAll('[data-pt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-pt');S.tab=S.tab===t?'':t;if(S.tab==='st'&&!S.stReq){S.st=null;S.stErr=''}try{sessionStorage.setItem('bbsPl:'+S.org,S.tab)}catch(e){}S.dirty=true;tick()}});
+function wire(c){[].forEach.call(c.querySelectorAll('[data-pt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-pt');S.tab=S.tab===t?'':t;if(S.tab==='st'&&!S.stReq){S.st=null;S.stErr=''}if(S.tab==='ev'&&!S.calReq){S.cal=null;S.calErr='';S.calMsg=''}try{sessionStorage.setItem('bbsPl:'+S.org,S.tab)}catch(e){}S.dirty=true;tick()}});
  [].forEach.call(c.querySelectorAll('[data-sv]'),function(b){b.onclick=function(){S.stView=b.getAttribute('data-sv');try{sessionStorage.setItem('bbsPlSv',S.stView)}catch(e){}S.dirty=true;tick()}});
  [].forEach.call(c.querySelectorAll('[data-go]'),function(b){b.onclick=function(){try{window.send({type:'playRound'})}catch(e){}}});
- [].forEach.call(c.querySelectorAll('[data-ev]'),function(b){b.onclick=function(){if(typeof window.__bbsOpenGroup==='function')try{window.__bbsOpenGroup(S.org,b.getAttribute('data-ev'))}catch(e){}}})}
+ [].forEach.call(c.querySelectorAll('[data-ev]'),function(b){b.onclick=function(){if(typeof window.__bbsOpenGroup==='function')try{window.__bbsOpenGroup(S.org,b.getAttribute('data-ev'))}catch(e){}}});
+ wireCal(c)}
 function css(){if(document.getElementById('bbsPlCss'))return;var s=document.createElement('style');s.id='bbsPlCss';
  s.textContent='#bbsGV #bbsPl{padding:0;overflow:hidden;border:1.5px solid #C9A86A}#bbsPl .plh{background:#0B1F33;color:#fff;padding:14px 16px}#bbsPl .plt{font-size:20px;font-weight:700}#bbsPl .pls{font-size:15px;color:#E9DDC0;margin-top:2px}'+
  '#bbsPl .plb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px}#bbsPl .plx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border:1.5px solid #E6DFCC;border-radius:12px;background:#FBF8F1;color:#0B1F33;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;padding:8px 4px;text-align:center}'+
@@ -69,7 +134,7 @@ function css(){if(document.getElementById('bbsPlCss'))return;var s=document.crea
  '#bbsPl .plk{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}#bbsPl .plk div:nth-child(odd){color:#5b6470}#bbsPl h4{margin:14px 0 6px;font-size:16px;color:#0B1F33}#bbsPl .psv{display:flex;gap:6px;margin:0 0 10px}#bbsPl .psv button{flex:1;min-height:44px;border:1.5px solid #E6DFCC;border-radius:22px;background:#FBF8F1;color:#0B1F33;font:inherit;font-size:15px;font-weight:600;cursor:pointer}#bbsPl .psv button.on{background:#0B1F33;color:#fff;border-color:#0B1F33}'+
  '#bbsPl .psg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#bbsPl .pst{border:1.5px solid #E6DFCC;border-radius:12px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}#bbsPl .pst b{font-size:24px;color:#0B1F33}#bbsPl .pst span{font-size:15px;color:#3d4652;font-weight:600}#bbsPl .pst em{font-style:normal;font-size:14px;color:#5b6470}'+
  '#bbsPl .psw{overflow-x:auto}#bbsPl .pstb{width:100%;border-collapse:collapse;font-size:15px}#bbsPl .pstb th,#bbsPl .pstb td{padding:6px 4px;border-bottom:1px solid #F3EEE2;text-align:right;white-space:nowrap}#bbsPl .pstb th:first-child,#bbsPl .pstb td:first-child{text-align:left;white-space:normal}'+
- '#bbsPl .plgo{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#C9A86A;color:#0B1F33;font:inherit;font-size:16px;font-weight:700;cursor:pointer}@media(max-width:420px){#bbsPl .plx{font-size:14px}}';document.head.appendChild(s)}
+ '#bbsPl .plgo{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#C9A86A;color:#0B1F33;font:inherit;font-size:16px;font-weight:700;cursor:pointer}#bbsPl .pcv{flex-wrap:wrap}#bbsPl .pcv button{flex:1 1 120px}#bbsPl .pce{border:1.5px solid #E6DFCC;border-radius:10px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}#bbsPl .pce.chg{border-color:#a76a00;background:#FFF8EA}#bbsPl .pce>span{font-size:15px;color:#5b6470;overflow-wrap:anywhere}#bbsPl .pce .pcn{color:#3d4652}#bbsPl .pct{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:16px;color:#0B1F33}#bbsPl .pct i{font-style:normal;font-size:13px;font-weight:600;background:#F3EEE2;border-radius:10px;padding:1px 8px;color:#5b4a1f}#bbsPl .pct i.pcx{background:#a76a00;color:#fff}#bbsPl .pcr,#bbsPl .pcl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#bbsPl .pcb{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid #E6DFCC;border-radius:22px;background:#FBF8F1;color:#0B1F33;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}#bbsPl .pcb.on{background:#0B1F33;color:#fff;border-color:#0B1F33}#bbsPl .pcb.pcd{color:#b3261e}#bbsPl .pck.on{border-color:#0B1F33;background:#F4F6F9}#bbsPl .pcw{background:#FFF1D6}#bbsPl .pcm{background:#EAF4EC}#bbsPl .pcp{margin-top:12px}#bbsPl .pcp summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:#0B1F33}#bbsPl .pcf{display:grid;gap:10px}#bbsPl .pcf label{display:grid;gap:4px;font-size:15px;font-weight:600;color:#3d4652}#bbsPl .pcf input,#bbsPl .pcf select{min-height:44px;border:1.5px solid #E6DFCC;border-radius:10px;padding:0 10px;font:inherit;font-size:16px;background:#fff;color:#14202c;width:100%;min-width:0}#bbsPl .pc2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#bbsPl .pcs{font-size:15px;color:#1f7a3d}@media(max-width:420px){#bbsPl .plx{font-size:14px}}';document.head.appendChild(s)}
 function tick(){hook();var v=document.getElementById('bbsGV'),c=document.getElementById('bbsPl'),p=cfg();
  var show=!!(v&&v.style.display==='block'&&p&&v.querySelector('#gvBk')&&!v.querySelector('#eCan'));
  if(!show){if(c)c.parentNode.removeChild(c);return}
