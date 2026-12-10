@@ -16,6 +16,7 @@
 .ltb-nine th:first-child,.ltb-nine td:first-child{width:22%;text-align:left;padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ltb-nine td.ltb-c{background:#e8f2dc;font-weight:700}
 .ltb-nine tr.ltb-bb td{font-weight:700;background:#f4f1e6}
+.ltb-nine tr.ltb-par td{color:var(--navy);background:#eef2f7}
 #ltCfbLb .btn.sm{font-size:16px;min-height:44px}
 #ltCfbLb .ltb-nine th,#ltCfbLb .ltb-nine td{font-size:16px}
 </style>
@@ -24,8 +25,9 @@
    (old Le Triomphe page). This is a preview on made-up sample teams so golfers and admins can see how the live board and the team
    scorecard read: each hole the team counts the lower of its two scores (best ball), Round 1 + Round 2 = 36-hole total, standings by
    flight. Facts not confirmed by the golf shop are not guessed: scoring (gross or net) is to confirm, so the preview counts gross;
-   hole pars are not on file (the course is par 72, the club's published fact), so totals are shown against 72 a round and the
-   scorecard has no par line. Nothing is saved or sent. Uses ltCfb3 (flights) when it is on the page. */
+   totals are shown against par 72 a round (the club's published par). Run 0036 Dec 10: the scorecard carries a Par line from the
+   club's own card (LT_CLUB.holes, 18 named holes, 36 out / 36 in), passed in as html(club); without it (or if the card does not add up
+   to 72) the card has no par line. Nothing is saved or sent. Uses ltCfb3 (flights) when it is on the page. */
 window.ltCfb4 = (function(){
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   var PAR = 72;
@@ -55,20 +57,25 @@ window.ltCfb4 = (function(){
       var upto = (fi === 0 && k === 1) ? 14 : ((fi === 2 && k === 0) ? 9 : 18);
       out.push({ a: t.a, b: t.b, idx: t.idx, flight: fi + 1, r1: [card(r, base, 18), card(r, base + 0.2, 18)], r2: [card(r, base, upto), card(r, base + 0.1, upto)] }); }); });
     return out; }
-  var STATE = { rnd: 2, open: null };
+  var STATE = { rnd: 2, open: null, pars: null };
+  /* Hole pars from the club's card: [[hole, name, par], ...]; used only when there are 18 and they add up to the course par. */
+  function setClub(club){ var h = club && club.holes; if (!h || h.length !== 18) { STATE.pars = null; return; }
+    var p = h.slice().sort(function(x, y){ return x[0] - y[0]; }).map(function(x){ return Number(x[2]); });
+    STATE.pars = p.every(function(v){ return v >= 3 && v <= 6; }) && p.reduce(function(t, v){ return t + v; }, 0) === PAR ? p : null; }
   function nine(lab, p1, p2, rr, from){ var cols = []; for (var i = from; i < from + 9; i++) cols.push(i);
     var sum = function(a){ var n = 0, any = false; cols.forEach(function(i){ if (a[i] != null){ n += Number(a[i]); any = true; } }); return any ? n : ''; };
     var row = function(name, a, side){ return '<tr><td title="' + esc(name) + '">' + esc(name) + '</td>' + cols.map(function(i){ var c = rr.who[i] === side || rr.who[i] === 'both';
       return '<td' + (c && a[i] != null ? ' class="ltb-c"' : '') + '>' + (a[i] == null ? '' : a[i]) + '</td>'; }).join('') + '<td>' + sum(a) + '</td></tr>'; };
+    var P = STATE.pars, parRow = P ? '<tr class="ltb-par"><td>Par</td>' + cols.map(function(i){ return '<td>' + P[i] + '</td>'; }).join('') + '<td>' + sum(P) + '</td></tr>' : '';
     return '<table class="ltb-nine" aria-label="' + esc(lab) + '"><tr><th>Hole</th>' + cols.map(function(i){ return '<th>' + (i + 1) + '</th>'; }).join('') + '<th>' + (from ? 'In' : 'Out') + '</th></tr>' +
-      row(p1.name, p1.h, 'a') + row(p2.name, p2.h, 'b') +
+      parRow + row(p1.name, p1.h, 'a') + row(p2.name, p2.h, 'b') +
       '<tr class="ltb-bb"><td>Best ball</td>' + cols.map(function(i){ return '<td>' + (rr.holes[i] == null ? '' : rr.holes[i]) + '</td>'; }).join('') + '<td>' + sum(rr.holes) + '</td></tr></table>'; }
   function scorecard(r){ var t = r.t, n = STATE.rnd, rr = n === 1 ? r.r1 : r.r2, sc = n === 1 ? t.r1 : t.r2;
     var p1 = { name: t.a, h: sc[0] }, p2 = { name: t.b, h: sc[1] };
     return '<div class="ltb-sc" data-lbcard><h4>' + esc(t.a) + ' / ' + esc(t.b) + ' · Round ' + n + '</h4>' +
       '<p class="muted">Shaded = the score that counts (best ball). Round ' + n + ': ' + (rr.total == null ? 'not started' : rr.total + (rr.thru === 18 ? ' (par 72)' : ' thru ' + rr.thru)) + '.</p>' +
       nine('Holes 1 to 9', p1, p2, rr, 0) + nine('Holes 10 to 18', p1, p2, rr, 9) +
-      '<p class="muted">Hole pars from the club\'s card to confirm, so no par line yet.</p>' +
+      (STATE.pars ? '<p class="muted">Par line from the club\'s card (men\'s par 72).</p>' : '<p class="muted">Hole pars not loaded, so no par line.</p>') +
       '<p><button class="btn sm ghost" data-lbclose>Close scorecard</button></p></div>'; }
   function board(){ var s = standings(sample()), fls = {}; s.forEach(function(r){ (fls[r.t.flight] = fls[r.t.flight] || []).push(r); });
     return Object.keys(fls).sort().map(function(f){ var rows = standings(fls[f].map(function(r){ return r.t; }));
@@ -81,13 +88,13 @@ window.ltCfb4 = (function(){
     '<div class="ltb-tabs" role="group" aria-label="Scorecard round"><button class="btn sm ghost" data-lbrnd="1" aria-pressed="' + (STATE.rnd === 1) + '">Round 1 card</button><button class="btn sm ghost" data-lbrnd="2" aria-pressed="' + (STATE.rnd === 2) + '">Round 2 card</button></div>' +
     '<div data-lbout>' + board() + '</div>' +
     '<p class="muted">To confirm with the golf shop: scoring (the preview counts gross; net or gross with handicap flights), number of flights, ties. Sample data only: not saved and not sent.</p>'; }
-  function html(){ return '<details class="card" id="ltCfbLb"><summary><b>📊 Live board and scorecard · preview</b></summary><div data-lbbody>' + body() + '</div></details>'; }
+  function html(club){ if (club !== undefined) setClub(club); return '<details class="card" id="ltCfbLb"><summary><b>📊 Live board and scorecard · preview</b></summary><div data-lbbody>' + body() + '</div></details>'; }
   function wire(){ var d = document.getElementById('ltCfbLb'); if (!d || d.__w) return; d.__w = 1;
     d.addEventListener('click', function(ev){ var el = ev.target.closest ? ev.target.closest('[data-lbteam],[data-lbrnd],[data-lbclose]') : null; if (!el || !d.contains(el)) return;
       if (el.hasAttribute('data-lbteam')){ var k = el.getAttribute('data-lbteam'); STATE.open = STATE.open === k ? null : k; }
       else if (el.hasAttribute('data-lbrnd')) STATE.rnd = Number(el.getAttribute('data-lbrnd')) === 1 ? 1 : 2;
       else STATE.open = null;
       d.querySelector('[data-lbbody]').innerHTML = body(); }); }
-  return { best: best, round: round, team: team, standings: standings, toPar: toPar, sample: sample, html: html, wire: wire };
+  return { setClub: setClub, pars: function(){ return STATE.pars; }, best: best, round: round, team: team, standings: standings, toPar: toPar, sample: sample, html: html, wire: wire };
 })();
 </script><!--/bbs-blk:ltcfb4-->

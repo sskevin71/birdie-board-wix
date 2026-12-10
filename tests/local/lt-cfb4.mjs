@@ -27,6 +27,12 @@ fs.writeFileSync(f, 'var CLIENT = { admin: ' + JSON.stringify(mk(true)) + ', pla
   ok(r.empty[0] === null && r.empty[1] === 0 && r.part[0] === 38 && r.part[1] === 9, 'round not started = none; under way = thru 9');
   ok(JSON.stringify(r.st) === JSON.stringify([['X', 'T1', 'E'], ['Y', 'T1', 'E'], ['Z', 3, '+18'], ['W', 4, 'thru 28']]), '36 holes against 72 a round, ties share a place, teams still out after: ' + JSON.stringify(r.st));
   ok(r.sm.n === 8 && r.sm.fl === 3 && !r.sm.j && r.sm.out === 2, 'sample: 8 teams in 3 flights (team with one index left out), 2 still on the course');
+  const pc = await page.evaluate((holes) => { const L = window.ltCfb4; const out = {};
+    L.setClub({ holes }); out.good = (L.pars() || []).join(',');
+    L.setClub({ holes: holes.slice(0, 17) }); out.short = L.pars();
+    L.setClub({ holes: holes.map((h, i) => i ? h : [h[0], h[1], 4]) }); out.bad = L.pars();
+    L.setClub(null); out.none = L.pars(); L.setClub({ holes }); return out; }, LT_CLUB.holes);
+  ok(pc.good === '5,4,3,4,5,3,5,3,4,4,3,5,4,5,4,3,4,4' && pc.short === null && pc.bad === null && pc.none === null, 'pars: from the club card only when 18 holes add up to 72');
   ok(!errs.length, 'no page errors'); await browser.close(); }
 for (const admin of [true, false]) for (const w of [390, 1280]) {
   const { browser, page, errs } = await openClient(html, f, admin ? 'admin' : 'player', w);
@@ -42,9 +48,11 @@ for (const admin of [true, false]) for (const w of [390, 1280]) {
   await page.click('#ltCfbLb [data-lbteam]'); await page.waitForTimeout(150);
   const c = await page.evaluate(() => { const k = document.querySelector('#ltCfbLb [data-lbcard]'); if (!k) return null;
     const bb = [...k.querySelectorAll('tr.ltb-bb')].map(tr => [...tr.cells].slice(1, 10).map(td => td.textContent));
-    const rows = [...k.querySelectorAll('table')].map(t => [...t.rows].slice(1, 3).map(tr => [...tr.cells].slice(1, 10).map(td => td.textContent)));
+    const rows = [...k.querySelectorAll('table')].map(t => [...t.rows].filter(tr => !tr.classList.contains('ltb-par')).slice(1, 3).map(tr => [...tr.cells].slice(1, 10).map(td => td.textContent)));
     const okBest = rows.every((t, ti) => t[0].every((v, i) => v === '' || String(Math.min(Number(v), Number(t[1][i]))) === bb[ti][i]));
-    return { t: k.textContent, tables: k.querySelectorAll('table').length, shaded: k.querySelectorAll('td.ltb-c').length, okBest }; });
+    const par = [...k.querySelectorAll('tr.ltb-par')].map(tr => [...tr.cells].slice(1).map(td => td.textContent).join(','));
+    return { t: k.textContent, tables: k.querySelectorAll('table').length, shaded: k.querySelectorAll('td.ltb-c').length, okBest, par }; });
+  ok(c && JSON.stringify(c.par) === JSON.stringify(['5,4,3,4,5,3,5,3,4,36', '4,3,5,4,5,4,3,4,4,36']) && /Par line from the club's card/.test(c.t) && !/to confirm, so no par line/.test(c.t), tag + ': Par line from the club card (36 out / 36 in) ' + JSON.stringify(c && c.par));
   ok(c && c.tables === 2 && c.shaded >= 18 && c.okBest && /Round 2/.test(c.t), tag + ': tap a team: Round 2 scorecard, two nines, best ball row = lower of the two, counting scores shaded');
   await page.click('#ltCfbLb [data-lbrnd="1"]'); await page.waitForTimeout(150);
   ok(await page.evaluate(() => /Round 1/.test((document.querySelector('#ltCfbLb [data-lbcard]') || {}).textContent || '')), tag + ': Round 1 card button switches the card');
