@@ -1,0 +1,48 @@
+<!--bbs-blk:ltmev3--><style id="bbs-ltmev3-css">
+/* LT-004 / LT-005 piece 3 (Le Triomphe queue, Dec 10 2026): flight builder preview for the partner events. Reuses .ltf-* from bbs-ltcfb3. */
+#ltMevFb textarea{width:100%;min-height:150px;font:inherit;font-size:16px;box-sizing:border-box;padding:8px;border:1px solid var(--line);border-radius:8px}
+#ltMevFb select{font:inherit;font-size:16px;min-height:44px;max-width:100%}
+#ltMevFb .muted{font-size:15px}#ltMevFb .btn.sm{font-size:15px;min-height:44px}
+#ltMevFb>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+</style>
+<script id="bbs-ltmev3">
+/* LT-004 / LT-005 piece 3 (Le Triomphe queue, Dec 10 2026): admins of /le-triomphe-club get a 'Flight builder · preview' on the
+   Member-Guest & Member-Member screen for the three partner events (mg-2027, mm-2027, fmm-2027). The club has published no flight
+   method, start times or group size for these events, so the preview says so: it suggests flights by combined handicap index (the
+   way the Cajun Four Ball is flighted, window.ltCfb3) and groups of two teams, both to confirm with the golf shop. No times are shown.
+   Golfers see nothing new. Nothing is saved or sent. */
+window.ltMev3 = (function(){
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var EV = { 'mg-2027': { name: 'Member-Guest', who: ['Member', 'Guest'] }, 'mm-2027': { name: "Men's Member-Member", who: ['Member', 'Member'] },
+    'fmm-2027': { name: 'Fall Member-Member', who: ['Member', 'Member'] } };
+  var SAMPLE = { 'mg-2027': ['Sample Member A / Sample Guest A, 6.4, 9.0', 'Sample Member B / Sample Guest B, 14.2, 18.5', 'Sample Member C / Sample Guest C, +0.8, 4.1',
+      'Sample Member D / Sample Guest D, 11.0, 12.6', 'Sample Member E / Sample Guest E, 20.3, 16.0', 'Sample Member F / Sample Guest F, 8.7, 7.9', 'Sample Member G / Sample Guest G, 3.5'],
+    'mm-2027': ['Sample A1 / Sample A2, 5.0, 8.2', 'Sample B1 / Sample B2, 12.1, 10.4', 'Sample C1 / Sample C2, 17.6, 21.0', 'Sample D1 / Sample D2, 2.2, +1.0',
+      'Sample E1 / Sample E2, 9.9, 13.3', 'Sample F1 / Sample F2, 15.5, 14.0', 'Sample G1 / Sample G2, 7.4'] };
+  SAMPLE['fmm-2027'] = SAMPLE['mm-2027'];
+  function fmt(n){ return n < 0 ? '+' + Math.abs(n).toFixed(1) : n.toFixed(1); }
+  function tn(t){ return esc(t.a || '?') + ' / ' + esc(t.b || '?'); }
+  function builder(){ return '<details class="card" id="ltMevFb"><summary><b>🛠️ Flight builder · preview</b></summary>' +
+    '<p class="muted">Try flights and groups for a partner event. Nothing is saved or sent. One team a line: Name / Name, index, index (a plus handicap as +1.5).</p>' +
+    '<div class="ltf-row"><label>Event <select data-mev="ev" aria-label="Event">' + Object.keys(EV).map(function(k){ return '<option value="' + k + '">' + esc(EV[k].name) + '</option>'; }).join('') + '</select></label></div>' +
+    '<textarea data-mev="teams" aria-label="Teams, one a line: Name / Name, index, index" placeholder="Member / Guest, 8.4, 12.1"></textarea>' +
+    '<div class="ltf-row"><button class="btn sm ghost" data-mevsample>Load sample teams</button><label>Flights <select data-mev="n" aria-label="Number of flights (to confirm)">' +
+    [1, 2, 3, 4, 5, 6].map(function(n){ return '<option' + (n === 2 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+    '<button class="btn sm" data-mevbuild>Build flights</button></div><div data-mevout></div></details>'; }
+  function out(ev, text, n){ var L = window.ltCfb3; if (!L) return '<p class="muted">Flight tools not loaded.</p>';
+    var E = EV[ev] || EV['mm-2027'], t = L.parse(text), fl = L.flights(t, n), g = L.groups(fl), miss = t.filter(function(x){ return x.idx == null; });
+    if (!t.length) return '<p class="muted">Type the teams or load the sample teams first.</p>';
+    return '<h4>' + esc(E.name) + ' · flights</h4><p class="muted">Suggested: lowest combined handicap index first, split evenly. How the club flights this event is to confirm with the golf shop.</p>' +
+      (fl.length ? '<div class="ltf-g">' + fl.map(function(f, i){ return '<div class="ltf-f"><h4>Flight ' + (i + 1) + ' · ' + f.length + ' teams</h4>' +
+        f.map(function(x){ return '<div class="ltf-r"><b>' + tn(x) + '</b><span>' + fmt(x.idx) + '</span></div>'; }).join('') + '</div>'; }).join('') + '</div>' : '<p class="muted">No team has both indexes yet.</p>') +
+      (miss.length ? '<p class="muted" data-mevmiss>Needs both handicap indexes (' + esc(E.who[0]) + ' and ' + esc(E.who[1]) + '), left out: ' + miss.map(tn).join('; ') + '</p>' : '') +
+      (g.length ? '<h4>Groups</h4><p class="muted">Two teams from the same flight a group. Group size, start (shotgun or tee times) and times to confirm with the golf shop.</p>' + g.map(function(x, i){
+        return '<div class="ltf-s"><b>Group ' + (i + 1) + '</b> · Flight ' + x.flight + '<br>' + tn(x.t1) + '<br>' + (x.t2 ? tn(x.t2) : '<span class="muted">One team: add a team or join another group</span>') + '</div>'; }).join('') : '') +
+      '<p class="muted">Preview only: not saved and not sent.</p>'; }
+  function wire(){ var d = document.getElementById('ltMevFb'); if (!d) return; var ev = d.querySelector('[data-mev="ev"]'), ta = d.querySelector('[data-mev="teams"]'),
+      sel = d.querySelector('[data-mev="n"]'), o = d.querySelector('[data-mevout]'); function go(){ o.innerHTML = out(ev.value, ta.value, sel.value); }
+    d.querySelector('[data-mevsample]').onclick = function(){ ta.value = (SAMPLE[ev.value] || []).join('\n'); go(); };
+    d.querySelector('[data-mevbuild]').onclick = go; sel.onchange = function(){ if (ta.value.trim()) go(); }; ev.onchange = function(){ if (ta.value.trim()) go(); }; }
+  return { EV: EV, SAMPLE: SAMPLE, builder: builder, out: out, wire: wire };
+})();
+</script><!--/bbs-blk:ltmev3-->
