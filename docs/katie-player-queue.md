@@ -14,7 +14,7 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
 
 ## Open items
 
-- **KS-005 · Dec 9 2026 · Kevin's plan (calendar link, change flags) · NORMAL · Status: OPEN**
+- **KS-005 · Dec 9 2026 · Kevin's plan (calendar link, change flags) · NORMAL · Status: BUILDING (run Dec 10 2026, 5:05 AM Central)**
   - Wanted: her calendar as a subscription link she adds once to her phone or Google calendar; events that changed (date moved, pairings or tee times posted) flagged on her page.
   - Plan: an .ics feed from a /_functions endpoint for her "I'm in" events (settings.playerCal on her row, library in backend/tourLibrary.js, built by backend/playerCalCore.js), behind an unguessable per-person link with a "new link" button. The Changed flag itself went LIVE with KS-004.
   - Done when: the feed opens in a calendar app with her events.

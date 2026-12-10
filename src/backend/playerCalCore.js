@@ -9,13 +9,20 @@ const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !i
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const uniq = a => [...new Set(a)];
 
-export function emptyCal() { return { tours: [], in: [], eye: [], added: [], seen: {} }; }
+export function emptyCal() { return { tours: [], in: [], eye: [], added: [], seen: {}, feed: '' }; }
+/** KS-005: her calendar link's secret part (hex, made by the backend); a new one replaces the old, '' = no link. */
+export function feedKeyOk(k) { return typeof k === 'string' && /^[a-f0-9]{32,64}$/.test(k); }
+/** Player pages: Katie Schaefer's row, and any Organizations row of type "player". */
+export const PLAYER_ORGS = ['cayti-shaffer'];
+export function isPlayerOrg(org) { return !!org && (PLAYER_ORGS.includes(org._id) || String(org.type || '').toLowerCase() === 'player'); }
+/** The name her screens use (Kevin's spelling for her row until he answers the spelling question). */
+export function playerName(org) { return org && org._id === 'cayti-shaffer' ? 'Katie Schaefer' : str(org && org.title, 80) || 'Player'; }
 
 export function cleanCal(c) {
     const x = c && typeof c === 'object' ? c : {};
     const arr = v => Array.isArray(v) ? v.map(s => str(s, 80)).filter(Boolean) : [];
     return { tours: uniq(arr(x.tours)), in: uniq(arr(x.in)), eye: uniq(arr(x.eye)), added: Array.isArray(x.added) ? x.added.filter(a => a && a.id && a.title && isDate(a.start)) : [],
-        seen: x.seen && typeof x.seen === 'object' && !Array.isArray(x.seen) ? x.seen : {} };
+        seen: x.seen && typeof x.seen === 'object' && !Array.isArray(x.seen) ? x.seen : {}, feed: feedKeyOk(x.feed) ? x.feed : '' };
 }
 
 /** What a library event looks like, for the change flag: dates, course, entry dates, practice round and links. */
@@ -91,5 +98,57 @@ export function calView(saved, lib, today) {
         }
     }
     reminders.sort((a, b) => a.date.localeCompare(b.date));
-    return { tours, library, calendar, reminders, changed: libE.filter(e => e.changed).map(e => e.id), libraryUpdated: lib.updated || '' };
+    return { tours, library, calendar, reminders, changed: libE.filter(e => e.changed).map(e => e.id), libraryUpdated: lib.updated || '', feed: c.feed };
+}
+
+/* KS-005: her calendar as a subscription feed (iCalendar, RFC 5545). Her "I'm in" events and the events she added, as all-day
+   events; for events she watches, the entry-open and entry-close days. No money, no contact details, nothing about anyone else. */
+function icsText(v) { return String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsDate(d) { return d.replace(/-/g, ''); }
+function nextDay(d) { const t = new Date(Date.parse(d + 'T12:00:00Z') + DAY); return t.toISOString().slice(0, 10); }
+/** Fold a content line at 75 octets (UTF-8), continuation lines start with one space. */
+export function icsFold(line) {
+    const out = []; let cur = '', n = 0;
+    for (const ch of line) {
+        const cp = ch.codePointAt(0), b = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+        if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; n = 0; }
+        cur += ch; n += b;
+    }
+    out.push(cur);
+    return out.join('\r\n ');
+}
+export function icsFeed(saved, lib, opts) {
+    const o = opts || {}, now = new Date(o.now || Date.now());
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const v = calView(saved, lib, now.toISOString().slice(0, 10));
+    const name = str(o.name, 80) || 'Player';
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Birdie Board Solutions//Player calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        'X-WR-CALNAME:' + icsText(name + ' golf · Birdie Board Solutions'), 'X-WR-TIMEZONE:America/Chicago',
+        'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H'];
+    const ev = (uid, start, end, summary, loc, desc, url) => {
+        L.push('BEGIN:VEVENT', 'UID:' + uid + '@birdieboardsolutions.com', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + icsDate(start), 'DTEND;VALUE=DATE:' + icsDate(nextDay(end && end >= start ? end : start)),
+            'SUMMARY:' + icsText(summary), 'TRANSP:TRANSPARENT');
+        if (loc) L.push('LOCATION:' + icsText(loc));
+        if (desc) L.push('DESCRIPTION:' + icsText(desc));
+        if (url) L.push('URL:' + url);
+        L.push('END:VEVENT');
+    };
+    const okUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
+    for (const e of v.calendar) {
+        if (!e.start) continue;
+        const l = e.links || {}, url = okUrl(l.event) || okUrl(l.leaderboard) || okUrl(l.app);
+        const desc = [e.tourName || (e.mine ? 'Added by you' : ''), e.level, e.practice ? 'Practice round: ' + e.practice : '', e.notes,
+            okUrl(l.app) && l.app !== url ? 'Tour app: ' + l.app : '', okUrl(l.leaderboard) && l.leaderboard !== url ? 'Leaderboard: ' + l.leaderboard : '',
+            okUrl(l.pairings) ? 'Pairings: ' + l.pairings : '', okUrl(l.hardCard) ? 'Rules sheet: ' + l.hardCard : '',
+            'From her player page on Birdie Board Solutions'].filter(Boolean).join('\n');
+        ev(e.id, e.start, e.end, '⛳ ' + e.title, [e.course, e.city].filter(Boolean).join(', '), desc, url);
+    }
+    const watched = new Set(cleanCal(saved).eye);
+    for (const e of (lib.events || []).filter(x => watched.has(x.id))) {
+        const link = okUrl((e.links || {}).event);
+        if (e.entryOpens) ev(e.id + '-entry-opens', e.entryOpens, null, 'Entry opens: ' + e.title, '', 'Enter on the tour\'s own site or app.', link);
+        if (e.entryCloses) ev(e.id + '-entry-closes', e.entryCloses, null, 'Entry closes: ' + e.title, '', 'Last day to enter on the tour\'s own site or app.', link);
+    }
+    L.push('END:VCALENDAR');
+    return L.map(icsFold).join('\r\n') + '\r\n';
 }

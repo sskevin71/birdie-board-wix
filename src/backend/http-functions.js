@@ -365,3 +365,23 @@ export async function post_sponsorViews(request) {
     return badRequest({ headers: J, body: { ok: false, error: 'Not kept.' } });
   }
 }
+
+// KS-005 (Kevin's plan for Katie Schaefer's player page, docs/katie-player-queue.md): her calendar as a subscription link she adds
+// once to her phone or Google calendar. GET /_functions/playerCal/<player row id>/<secret>.ics. The secret is made on her
+// My Events tab ("Make my calendar link"); "New link" replaces it and the old link stops working. Anything else: not found.
+import { icsFeed, feedKeyOk, isPlayerOrg, cleanCal, playerName } from 'backend/playerCalCore';
+import { TOUR_LIBRARY } from 'backend/tourLibrary';
+export async function get_playerCal(request) {
+  const nf = () => notFound({ headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }, body: 'Not found' });
+  const p = (request && request.path) || [];
+  const orgId = String(p[0] || '').slice(0, 100), key = String(p[1] || '').replace(/\.ics$/i, '');
+  if (!orgId || !feedKeyOk(key)) return nf();
+  const org = await wixData.get('Organizations', orgId, SA).catch(() => null);
+  if (!isPlayerOrg(org)) return nf();
+  const cal = cleanCal((org.settings || {}).playerCal);
+  if (!cal.feed || cal.feed.length !== key.length) return nf();
+  let diff = 0; for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ cal.feed.charCodeAt(i);
+  if (diff) return nf();
+  return ok({ headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="golf-calendar.ics"', 'Cache-Control': 'private, max-age=900', 'X-Robots-Tag': 'noindex' },
+    body: icsFeed(cal, TOUR_LIBRARY, { name: playerName(org) }) });
+}
