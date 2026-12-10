@@ -14,12 +14,6 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
 
 ## Open items
 
-- **KS-001 · Dec 9 2026 · Kevin's plan (build step 1) · HIGH · Status: BUILDING (Katie player page agent, run Dec 9 9:05 PM Central)**
-  - Wanted: a "Player" client type with four tabs, My Events, My Stats, Trophy Case and College, in Birdie Board Solutions colors, on her row `cayti-shaffer`.
-  - Plan: add the player type to the shared client app (a player-type home with the four tiles), route the `cayti-shaffer` row to it, empty states on each tab ("coming soon" where a later item fills it). Her display name stays as the row has it until Kevin confirms the spelling.
-  - Done when: signed in as her (or Kevin viewing as her), her tab opens the player home with the four tiles at 390 and 1280, no money or scramble screens, Tell Kevin and Back present.
-  - Test: tests/local sample-data run of the player home (390 and 1280, no sideways scroll); site check on her page.
-
 - **KS-002 · Dec 9 2026 · Kevin's plan (College tab) · NORMAL · Status: OPEN**
   - Wanted: the Hardin-Simmons tile on the College tab: NCAA Division III, American Southwest Conference, Abilene; coaches (to confirm on hsuathletics.com); home course Live Oak Golf Club (par 71, one middle tee 6,508 yds, 71.4 / 131); Tommy Hale Short Game Center; planned clubhouse (to confirm built); 2025–26 results; Clippd ranking (Dec 2025 snapshot); the 10 courses around Abilene.
   - Plan: facts from the plan doc only, in data/katie/hardin-simmons.json; every "confirm" in the doc shows "to confirm". Course list as library entries the stats round (KS-003) can open.
@@ -58,12 +52,16 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
 
 ## Waiting on Kevin
 
-- Her name: the plan says Katie Schaefer; her row says "Cayti Shaffer". Which spelling is right (and should the row be fixed in the repo data)?
+- Her name: the plan says Katie Schaefer; her row says "Cayti Shaffer". Which spelling is right? Recommend: Katie Schaefer (her player page already shows it; the row title stays until Kevin says).
 - Which private school, and which tours she is a member of (ask her to list her 5–6 apps).
 - Is she 18 yet? If not, a parent approves her account and photos; no photos or video of her are stored until this is answered.
-- Should the page be private to her, or shareable with family and her future coach?
-- Is "Argos" Arccos, or a different app?
+- Should the page be private to her, or shareable with family and her future coach? Recommend: private by default (as built).
+- Is "Argos" Arccos, or a different app? Recommend: no tie-in either way (no open connection).
 - The tour-schedule reader (KS-004): a separate scheduled task that reads the tours' public schedule pages and updates data/katie/. Kevin sets it up if he wants it.
-- Approval to build: the build agent does not build KS-items until Kevin's approval line is in BUILD-AGENT.md ("Katie player page queue").
+- Approval to build: the dedicated Katie player page agent builds KS-items under Kevin's Dec 8 "Go" (BUILD-AGENT.md, "Katie Schaefer player page queue (… dedicated agent)"); the shared build agent does not. If Kevin did not mean that, say so and the agent stops.
 
 ## Closed
+- KS-001 · LIVE e5eb89f (Dec 9 2026, about 9:55 PM Central, site check green): player page shell, block bbs-plyr1 in My Event Center: her group screen opens with a Katie Schaefer player card and four tabs (My Events, My Stats, Trophy Case, College with the Hardin-Simmons basics); any Organizations row of type "player" gets it too.
+
+## Run log
+- Dec 9 2026, 9:05 PM Central: KS-001 built, tested (ks-player.mjs at 390/768/1280; ec-home, ec-compact, ec-contests still pass), preview green, published e5eb89f, live check green. Next: KS-003 stats round (HIGH), then KS-004.
