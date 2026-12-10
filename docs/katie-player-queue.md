@@ -14,7 +14,7 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
 
 ## Open items
 
-- **KS-002 · Dec 9 2026 · Kevin's plan (College tab) · NORMAL · Status: OPEN**
+- **KS-002 · Dec 9 2026 · Kevin's plan (College tab) · NORMAL · Status: BUILDING (Dec 10 2026, 3:05 AM Central run)**
   - Wanted: the Hardin-Simmons tile on the College tab: NCAA Division III, American Southwest Conference, Abilene; coaches (to confirm on hsuathletics.com); home course Live Oak Golf Club (par 71, one middle tee 6,508 yds, 71.4 / 131); Tommy Hale Short Game Center; planned clubhouse (to confirm built); 2025–26 results; Clippd ranking (Dec 2025 snapshot); the 10 courses around Abilene.
   - Plan: facts from the plan doc only, in data/katie/hardin-simmons.json; every "confirm" in the doc shows "to confirm". Course list as library entries the stats round (KS-003) can open.
   - Done when: the tile opens the summary; nothing stated beyond the doc.

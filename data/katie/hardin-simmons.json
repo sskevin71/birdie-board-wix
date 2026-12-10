@@ -1,0 +1,62 @@
+{
+  "about": "KS-002 College tab (Hardin-Simmons tile). Facts copied from the plan doc 'Katie Schaefer — player page game plan' (Dec 8 2026), sections 'Hardin-Simmons tile' and '10 courses around Abilene'. Where the doc says confirm/check, the field 'confirm' holds what is still to confirm. libraryId = the BBCourses row id when the course is already in the site's course library (read Dec 10 2026), else null. No addresses, contact details or prices.",
+  "checked": "2026-12-08",
+  "planDoc": "https://claude.ai/artifact/CbZcg3cNfryGQhHqNn3BeB",
+  "school": "Hardin-Simmons University",
+  "team": "Cowgirls",
+  "town": "Abilene, Texas",
+  "level": "NCAA Division III",
+  "conf": "American Southwest Conference",
+  "from": "fall 2027",
+  "team_facts": [
+    { "k": "Division / conference", "v": "NCAA Division III, American Southwest Conference (ASC). Division III offers no athletic scholarships.", "confirm": null, "src": null },
+    { "k": "Coaches", "v": "Head coach Bart Craig; assistant Emily Watson (per NCSA)", "confirm": "Confirm on hsuathletics.com", "src": "https://www.ncsasports.org/athletic-scholarships/womens-golf/texas/hardinsimmons-university" },
+    { "k": "Home event", "v": "Hosts the Abilene Intercollegiate at Live Oak Golf Club (Oct 2025)", "confirm": null, "src": "https://www.golfnow.com/courses/1501452" },
+    { "k": "On-campus practice", "v": "Tommy Hale Short Game Center: putting green, chipping green, a fairway and two sand bunkers", "confirm": null, "src": "https://hsuathletics.com/facilities/tommy-hale-short-game-center/7" },
+    { "k": "Planned clubhouse", "v": "Next to the short-game center: simulators, indoor hitting bays, club repair shop, locker rooms, coaches' offices", "confirm": "Is it built yet?", "src": "https://www.hsutx.edu/wp-content/uploads/2023/07/Golf-Clubhouse-Leave-Behind.pdf" },
+    { "k": "Courses the team uses", "v": "A Hardin-Simmons signee said the team has access to three courses; Live Oak is the confirmed one", "confirm": "The other two courses", "src": null },
+    { "k": "Where scores post", "v": "Scoreboard powered by Clippd (NCAA's official scoring and rankings)", "confirm": null, "src": "https://scoreboard.clippd.com/information/about" }
+  ],
+  "results": {
+    "season": "2025–26",
+    "lines": [
+      { "v": "Won the Space City Classic (Gus Wortham GC, Houston, March 2026)", "src": "https://hsuathletics.com/news/2026/3/10/womens-golf-cowgirls-claim-space-city-classic.aspx" },
+      { "v": "3rd at the Pine Dunes Invitational", "src": null },
+      { "v": "Played the ASC Championship at White Bluff, Whitney (May 2026)", "src": null }
+    ],
+    "ranking": { "v": "#42 nationally, #8 in the DIII West region on Clippd Scoreboard", "asOf": "Dec 2025 snapshot", "src": "https://scoreboard.clippd.com/teams/3976" },
+    "schedule": "When the 2027–28 schedule posts, it loads into her calendar the same way as her junior tours."
+  },
+  "home": {
+    "name": "Live Oak Golf Club",
+    "formerly": "Diamondback",
+    "town": "Abilene",
+    "libraryId": "live-oak-golf-club-abilene-tx",
+    "design": "Charles Coody design, opened Nov 1, 1999",
+    "par": 71,
+    "tips": "About 6,977 yards from the tips",
+    "middleTee": "One middle tee plays 6,508 yards, rating 71.4 / slope 131",
+    "notes": "Bentgrass greens, Bermuda fairways; reviewers call it hilly and long to walk.",
+    "confirm": "Hole-by-hole yardages: the scorecard still has to come from the club",
+    "src": "https://www.teeoff.com/tee-times/facility/16871-live-oak-golf-club/search"
+  },
+  "nearby_note": "Within about an hour of campus. Private clubs need a member or the coach to set up play. Drive times are rough estimates from campus.",
+  "nearby": [
+    { "name": "Abilene Country Club — Fairway Oaks", "town": "Abilene", "access": "Private", "notes": "Par 72, 7,136 yds from the blue, 75.4 / 136; Ron Garl and Charles Coody design", "libraryId": "abilene-country-club-south-abilene-tx" },
+    { "name": "Abilene Country Club — second 18", "town": "Abilene", "access": "Private", "notes": "The club has two championship 18s; ACU's women host their West Texas Classic at ACC", "libraryId": "abilene-country-club-north-abilene-tx" },
+    { "name": "Maxwell Municipal", "town": "Abilene", "access": "Public", "notes": "1934 Dave Bennett design, par 71; city muni", "libraryId": "maxwell-golf-course-abilene-tx" },
+    { "name": "Mesquite Grove GC", "town": "Dyess AFB", "access": "Military", "notes": "On base, about 15 min; check guest rules", "libraryId": "mesquite-grove-golf-course-dyess-afb-tx" },
+    { "name": "Willow Creek Golf Center", "town": "Abilene", "access": "Public", "notes": "9-hole par 27 (1,163 yds) plus range — short-game work", "libraryId": "willow-creek-golf-center-abilene-tx" },
+    { "name": "Shady Oaks GC", "town": "Baird", "access": "Public", "notes": "18 holes, par 70, 6,245 yds; about 25 min east", "libraryId": "shady-oaks-golf-course-baird" },
+    { "name": "Tin Cup Country Club", "town": "Merkel", "access": "Semi-private", "notes": "About 20 min west", "libraryId": "tin-cup-country-club-merkel-tx" },
+    { "name": "Tangle Oaks Golf Club", "town": "Hawley", "access": "Semi-private", "notes": "About 25 min north", "libraryId": null },
+    { "name": "Lake Sweetwater Municipal", "town": "Sweetwater", "access": "Public", "notes": "About 45 min west", "libraryId": "lake-sweetwater-municipal-golf-course-sweetwater-tx" },
+    { "name": "Stamford Golf & Country Club", "town": "Stamford", "access": "Semi-private", "notes": "About 45 min north", "libraryId": "stamford-golf-country-club-stamford-tx" }
+  ],
+  "also_nearby": [
+    { "name": "Anson Golf Course", "town": "Anson", "libraryId": "anson-golf-course-anson-tx" },
+    { "name": "Sweetwater Country Club", "town": "Sweetwater", "libraryId": "sweetwater-country-club-sweetwater-tx" },
+    { "name": "Albany Golf Club", "town": "Albany", "libraryId": "albany-golf-club-albany-tx" },
+    { "name": "White Bluff (Whitney), where the ASC Championship has been played", "town": "Whitney", "libraryId": "white-bluff-new" }
+  ]
+}
