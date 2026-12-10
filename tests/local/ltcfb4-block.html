@@ -1,0 +1,93 @@
+<!--bbs-blk:ltcfb4--><style id="bbs-ltcfb4-css">
+/* LT-003 piece 4 (Le Triomphe queue, Dec 9 2026): Cajun Four Ball live board and team scorecard, preview on sample data. */
+#ltCfbLb>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#ltCfbLb .muted{font-size:15px}
+.ltb-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ltb-tabs button{min-height:44px;font-size:16px}
+.ltb-tabs button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.ltb-f{border:1px solid var(--line);border-left:4px solid #87BA45;border-radius:8px;background:#fff;padding:4px 10px;margin:8px 0}
+.ltb-f h4{margin:4px 0;font-size:16px;color:var(--navy)}
+.ltb-r{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;padding:4px 0;font:inherit;font-size:16px;text-align:left;cursor:pointer;color:inherit}
+.ltb-r b{overflow-wrap:anywhere;font-weight:600}.ltb-r .ltb-s{white-space:nowrap;text-align:right}
+.ltb-sc{margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 10px}
+.ltb-sc h4{margin:4px 0;font-size:16px;color:var(--navy)}
+.ltb-nine{width:100%;border-collapse:collapse;table-layout:fixed;margin:6px 0;font-size:16px}
+.ltb-nine th,.ltb-nine td{border:1px solid var(--line);text-align:center;padding:3px 0}
+.ltb-nine th:first-child,.ltb-nine td:first-child{width:22%;text-align:left;padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ltb-nine td.ltb-c{background:#e8f2dc;font-weight:700}
+.ltb-nine tr.ltb-bb td{font-weight:700;background:#f4f1e6}
+#ltCfbLb .btn.sm{font-size:16px;min-height:44px}
+#ltCfbLb .ltb-nine th,#ltCfbLb .ltb-nine td{font-size:16px}
+</style>
+<script id="bbs-ltcfb4">
+/* LT-003 piece 4 (Le Triomphe queue, Dec 9 2026). The Cajun Four Ball is a two-man best ball over 36 holes, 18 each day, flighted
+   (old Le Triomphe page). This is a preview on made-up sample teams so golfers and admins can see how the live board and the team
+   scorecard read: each hole the team counts the lower of its two scores (best ball), Round 1 + Round 2 = 36-hole total, standings by
+   flight. Facts not confirmed by the golf shop are not guessed: scoring (gross or net) is to confirm, so the preview counts gross;
+   hole pars are not on file (the course is par 72, the club's published fact), so totals are shown against 72 a round and the
+   scorecard has no par line. Nothing is saved or sent. Uses ltCfb3 (flights) when it is on the page. */
+window.ltCfb4 = (function(){
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var PAR = 72;
+  /* Best ball of one hole: the lower of the two scores; one missing = the other; both missing = none. */
+  function best(a, b){ var x = (a == null || a === '') ? null : Number(a), y = (b == null || b === '') ? null : Number(b);
+    if (x == null) return y; if (y == null) return x; return Math.min(x, y); }
+  /* One round: p1 and p2 are 18 hole scores (null = not played yet). Returns best-ball holes, total, holes played and which player counted. */
+  function round(p1, p2){ var h = [], who = [], tot = 0, thru = 0;
+    for (var i = 0; i < 18; i++){ var b = best(p1[i], p2[i]); h.push(b); who.push(b == null ? '' : (p1[i] != null && Number(p1[i]) === b ? (p2[i] != null && Number(p2[i]) === b ? 'both' : 'a') : 'b'));
+      if (b != null){ tot += b; thru++; } }
+    return { holes: h, who: who, total: thru ? tot : null, thru: thru }; }
+  /* Team standing over both rounds: to par = strokes minus 72 for every full round played (a round under way counts no par). */
+  function team(t){ var r1 = round(t.r1[0], t.r1[1]), r2 = round(t.r2[0], t.r2[1]), strokes = (r1.total || 0) + (r2.total || 0), done = (r1.thru === 18 ? 1 : 0) + (r2.thru === 18 ? 1 : 0);
+    return { t: t, r1: r1, r2: r2, strokes: (r1.thru || r2.thru) ? strokes : null, thru: r1.thru + r2.thru, full: done === 2 && r1.thru + r2.thru === 36 }; }
+  /* Standings: most holes played first only when tied on strokes over the same holes; otherwise lowest strokes over 36 for finished
+     teams, and teams still out shown by holes played. Ties share a place (T). */
+  function standings(list){ var s = list.map(team).sort(function(x, y){ return (y.thru === 36) - (x.thru === 36) || (x.strokes == null) - (y.strokes == null) || (x.thru === y.thru ? x.strokes - y.strokes : y.thru - x.thru) || String(x.t.a).localeCompare(String(y.t.a)); });
+    var pos = 0; s.forEach(function(r, i){ var prev = s[i - 1]; if (!prev || prev.strokes !== r.strokes || prev.thru !== r.thru) pos = i + 1; r.pos = r.strokes == null ? '' : pos; });
+    var tie = s.map(function(r){ return r.pos && s.filter(function(x){ return x.pos === r.pos; }).length > 1; }); s.forEach(function(r, i){ if (tie[i]) r.pos = 'T' + r.pos; }); return s; }
+  function toPar(r){ if (r.thru !== 36) return 'thru ' + r.thru; var d = r.strokes - 2 * PAR; return d === 0 ? 'E' : (d > 0 ? '+' + d : String(d)); }
+  /* Made-up sample scores (fixed, so every visitor sees the same board). */
+  function seq(seed){ var x = seed; return function(){ x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
+  function card(rnd, base, upto){ var o = []; for (var i = 0; i < 18; i++){ if (i >= upto){ o.push(null); continue; } var v = rnd(); o.push(Math.max(3, Math.min(8, Math.round(base + v * 2.6 - 0.9)))); } return o; }
+  function sample(){ var L = window.ltCfb3; var teams = L ? L.parse(L.SAMPLE.join('\n')) : [];
+    var fl = L ? L.flights(teams, 3) : [teams]; var out = [];
+    fl.forEach(function(f, fi){ f.forEach(function(t, k){ var r = seq(17 + fi * 31 + k * 7), base = 3.9 + (fi * 0.35) + k * 0.05;
+      var upto = (fi === 0 && k === 1) ? 14 : ((fi === 2 && k === 0) ? 9 : 18);
+      out.push({ a: t.a, b: t.b, idx: t.idx, flight: fi + 1, r1: [card(r, base, 18), card(r, base + 0.2, 18)], r2: [card(r, base, upto), card(r, base + 0.1, upto)] }); }); });
+    return out; }
+  var STATE = { rnd: 2, open: null };
+  function nine(lab, p1, p2, rr, from){ var cols = []; for (var i = from; i < from + 9; i++) cols.push(i);
+    var sum = function(a){ var n = 0, any = false; cols.forEach(function(i){ if (a[i] != null){ n += Number(a[i]); any = true; } }); return any ? n : ''; };
+    var row = function(name, a, side){ return '<tr><td title="' + esc(name) + '">' + esc(name) + '</td>' + cols.map(function(i){ var c = rr.who[i] === side || rr.who[i] === 'both';
+      return '<td' + (c && a[i] != null ? ' class="ltb-c"' : '') + '>' + (a[i] == null ? '' : a[i]) + '</td>'; }).join('') + '<td>' + sum(a) + '</td></tr>'; };
+    return '<table class="ltb-nine" aria-label="' + esc(lab) + '"><tr><th>Hole</th>' + cols.map(function(i){ return '<th>' + (i + 1) + '</th>'; }).join('') + '<th>' + (from ? 'In' : 'Out') + '</th></tr>' +
+      row(p1.name, p1.h, 'a') + row(p2.name, p2.h, 'b') +
+      '<tr class="ltb-bb"><td>Best ball</td>' + cols.map(function(i){ return '<td>' + (rr.holes[i] == null ? '' : rr.holes[i]) + '</td>'; }).join('') + '<td>' + sum(rr.holes) + '</td></tr></table>'; }
+  function scorecard(r){ var t = r.t, n = STATE.rnd, rr = n === 1 ? r.r1 : r.r2, sc = n === 1 ? t.r1 : t.r2;
+    var p1 = { name: t.a, h: sc[0] }, p2 = { name: t.b, h: sc[1] };
+    return '<div class="ltb-sc" data-lbcard><h4>' + esc(t.a) + ' / ' + esc(t.b) + ' · Round ' + n + '</h4>' +
+      '<p class="muted">Shaded = the score that counts (best ball). Round ' + n + ': ' + (rr.total == null ? 'not started' : rr.total + (rr.thru === 18 ? ' (par 72)' : ' thru ' + rr.thru)) + '.</p>' +
+      nine('Holes 1 to 9', p1, p2, rr, 0) + nine('Holes 10 to 18', p1, p2, rr, 9) +
+      '<p class="muted">Hole pars from the club\'s card to confirm, so no par line yet.</p>' +
+      '<p><button class="btn sm ghost" data-lbclose>Close scorecard</button></p></div>'; }
+  function board(){ var s = standings(sample()), fls = {}; s.forEach(function(r){ (fls[r.t.flight] = fls[r.t.flight] || []).push(r); });
+    return Object.keys(fls).sort().map(function(f){ var rows = standings(fls[f].map(function(r){ return r.t; }));
+      return '<div class="ltb-f"><h4>Flight ' + f + '</h4>' + rows.map(function(r){ var k = r.t.a;
+        return '<button class="ltb-r" data-lbteam="' + esc(k) + '" aria-expanded="' + (STATE.open === k) + '"><span>' + esc(r.pos) + '</span><b>' + esc(r.t.a) + ' / ' + esc(r.t.b) + '</b>' +
+          '<span class="ltb-s">' + (r.r1.total == null ? '–' : r.r1.total) + ' · ' + (r.r2.total == null ? '–' : r.r2.total) + ' · <b>' + toPar(r) + '</b></span></button>' +
+          (STATE.open === k ? scorecard(r) : ''); }).join('') + '</div>'; }).join(''); }
+  function body(){ return '<p class="muted">How the board will read on event days, shown with made-up sample teams. Each hole the team counts the lower of its two scores; Round 1 + Round 2 = the 36-hole total, by flight.</p>' +
+    '<p class="muted">Columns: place, team, Round 1 · Round 2 · total against par (72 a round), or holes played so far. Tap a team for its scorecard.</p>' +
+    '<div class="ltb-tabs" role="group" aria-label="Scorecard round"><button class="btn sm ghost" data-lbrnd="1" aria-pressed="' + (STATE.rnd === 1) + '">Round 1 card</button><button class="btn sm ghost" data-lbrnd="2" aria-pressed="' + (STATE.rnd === 2) + '">Round 2 card</button></div>' +
+    '<div data-lbout>' + board() + '</div>' +
+    '<p class="muted">To confirm with the golf shop: scoring (the preview counts gross; net or gross with handicap flights), number of flights, ties. Sample data only: not saved and not sent.</p>'; }
+  function html(){ return '<details class="card" id="ltCfbLb"><summary><b>📊 Live board and scorecard · preview</b></summary><div data-lbbody>' + body() + '</div></details>'; }
+  function wire(){ var d = document.getElementById('ltCfbLb'); if (!d || d.__w) return; d.__w = 1;
+    d.addEventListener('click', function(ev){ var el = ev.target.closest ? ev.target.closest('[data-lbteam],[data-lbrnd],[data-lbclose]') : null; if (!el || !d.contains(el)) return;
+      if (el.hasAttribute('data-lbteam')){ var k = el.getAttribute('data-lbteam'); STATE.open = STATE.open === k ? null : k; }
+      else if (el.hasAttribute('data-lbrnd')) STATE.rnd = Number(el.getAttribute('data-lbrnd')) === 1 ? 1 : 2;
+      else STATE.open = null;
+      d.querySelector('[data-lbbody]').innerHTML = body(); }); }
+  return { best: best, round: round, team: team, standings: standings, toPar: toPar, sample: sample, html: html, wire: wire };
+})();
+</script><!--/bbs-blk:ltcfb4-->
