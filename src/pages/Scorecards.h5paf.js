@@ -1,7 +1,7 @@
 // Birdie Board Solutions — Scorecards page (/scorecards?event=<eventId>) for ANY event, any organization.
 // The embed #html1 shows the capture + live board app (public/captureApp.js). All reads/writes go through
 // the existing scorecard functions in backend/mga.web.js, which check who may capture/edit on the server.
-import { storeSterlingLookup } from 'backend/clients.web';
+import { storeSterlingLookup, charityTvRaised } from 'backend/clients.web';
 import * as mga from 'backend/mga.web';
 import { APP_HTML } from 'public/captureApp';
 import { authentication } from 'wix-members-frontend';
@@ -38,7 +38,8 @@ if (m.bb && m.type === 'top') { try { frame.scrollTo(); } catch (e) {} return; }
     } else if (m.type === 'call') {
       // Sterling member look-up (Nov 28 2026): type a name on the new-round screen, pick the member, his index fills in.
       if (m.fn === 'storeSterlingLookup') { try { const data = await storeSterlingLookup(...(Array.isArray(m.args) ? m.args : [])); frame.postMessage({ type: 'result', id: m.id, ok: true, data }); } catch (e) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); } return; }
-     
+      // B115 TV part (Dec 10 2026): raised so far on a charity event's Clubhouse TV (read only; answers {charity:false} for other events).
+      if (m.fn === 'charityTvRaised') { try { const data = await charityTvRaised(...(Array.isArray(m.args) ? m.args.slice(0, 1) : [])); frame.postMessage({ type: 'result', id: m.id, ok: true, data }); } catch (e) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); } return; }
       if (!ALLOWED.includes(m.fn)) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: 'Unknown action' }); return; }
       try {
         const data = await mga[m.fn](...(Array.isArray(m.args) ? m.args : []));

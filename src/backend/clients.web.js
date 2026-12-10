@@ -474,6 +474,18 @@ export const charityGet = webMethod(Permissions.Anyone, async (eventId) => {
   }
   return { ok: true, admin: false, event, charity: { beneficiary: c.beneficiary || '', goal: c.goal || null, sponsors: (c.sponsors || []).filter(s => s && s.company).map(s => ({ company: s.company, level: s.level || '' })), packages: publicPackages(c), raised: publicRaised(c) } };
 });
+// B115 TV part (run 0836 Dec 10 2026): the Clubhouse TV on /scorecards (block bbs-tvraise in captureApp.js) shows raised
+// so far for a charity event, by the same rule as the event page: only while the organizer's switch showRaised is on, and
+// for a private event only to its organizers. An event with no charity setup answers {charity:false} (the TV stops asking).
+export const charityTvRaised = webMethod(Permissions.Anyone, async (eventId) => {
+  let ev;
+  try { ev = await _chLoad(eventId); } catch (e) { return { charity: false }; }
+  if (ev.visibility !== 'public') { const v = await viewer(); if (!(await _chAdmin(ev, v))) return { charity: true, raised: null, goal: null }; }
+  const c = ev.gameSettings.charity || {};
+  const raised = publicRaised(c);
+  const g = Number(String(c.goal == null ? '' : c.goal).replace(/[$,\s]/g, ''));
+  return { charity: true, raised, goal: raised != null && Number.isFinite(g) && g > 0 ? Math.round(g) : null };
+});
 // B113 piece 4 (run 0436 Dec 7 2026): the organizers' sponsor views. Adds up the event's SponsorViews rows (kept by
 // /_functions/sponsorViews from the event page, block bbs-spv) per sponsor and placement, with the sponsor report lines
 // (event, date, field size = players signed up, numbers only; never a price). Organizers of the event only; read only.

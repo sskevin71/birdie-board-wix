@@ -1,0 +1,46 @@
+<style id="bbs-tvraise-css">
+/* B115 TV part (Dec 10 2026, run 0836): on the Clubhouse TV of a charity event (/scorecards?event=<id>&view=tv) a gold strip
+   under the TV header shows '$N raised' (and 'of the $X goal' with a bar when the event has a goal), only while the organizer
+   has 'Raised so far on the event page' on (the same switch and the same sum as the event page, backend publicRaised).
+   Every other event (Sterling MGA and the rest) shows nothing new. */
+#bbsTvR{display:flex;align-items:center;gap:16px;padding:8px 24px;border-bottom:2px solid rgba(201,168,106,.45);font-variant-numeric:tabular-nums}
+#bbsTvR[hidden]{display:none}
+#bbsTvR .tvr-t{white-space:nowrap;font-size:max(16px,var(--tvf2,18px));font-weight:700;color:var(--ivory,#fff)}
+#bbsTvR .tvr-t b{color:var(--gold,#C9A86A);font-size:max(18px,var(--tvf1,22px))}
+#bbsTvR .tvr-bar{flex:1;min-width:60px;height:14px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
+#bbsTvR .tvr-bar>i{display:block;height:100%;background:var(--gold,#C9A86A);border-radius:999px}
+@media (max-width:600px){#bbsTvR{flex-wrap:wrap;gap:6px;padding:8px 12px}#bbsTvR .tvr-t{white-space:normal}#bbsTvR .tvr-bar{flex:1 0 100%}}
+</style>
+<script id="bbs-tvraise">
+(function(){
+/* Birdie Board Solutions - /scorecards Clubhouse TV, charity events only (B115 TV part). Asks the page for
+   charityTvRaised(eventId) when the TV opens and every 60 seconds while it is open. The answer is
+   {charity:false} for an event with no charity setup (it then never asks again), {charity:true, raised:null} while the
+   organizer's switch is off (nothing shows), or {charity:true, raised:N, goal:X|null}. Read only; adds only. */
+if(window.__bbsTvR)return;window.__bbsTvR=1;
+var EV='',n=0,pend={},t=null,no=false,last='';
+function post(m){m.bb=1;try{window.parent.postMessage(m,'*')}catch(e){}}
+function call(fn){var a=[].slice.call(arguments,1);return new Promise(function(res,rej){var id='tvr'+(++n);pend[id]={res:res,rej:rej};post({type:'call',id:id,fn:fn,args:a})})}
+function money(v){return '$'+Math.round(Number(v)||0).toLocaleString('en-US')}
+function on(){return !!(document.body&&document.body.classList.contains('bbs-tv-on'))}
+function strip(){var tv=document.getElementById('bbsTv');if(!tv)return null;var s=document.getElementById('bbsTvR');
+ if(!s){s=document.createElement('div');s.id='bbsTvR';s.hidden=true;s.setAttribute('role','status');var m=document.getElementById('bbsTvM');tv.insertBefore(s,m||null)}return s}
+function relayout(){try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+function show(d){var s=strip();if(!s)return;var key='';
+ if(d&&d.charity&&typeof d.raised==='number'&&isFinite(d.raised)){
+  var g=typeof d.goal==='number'&&d.goal>0?d.goal:0,pc=g?Math.max(0,Math.min(100,Math.round(d.raised/g*100))):0;
+  key=d.raised+'|'+g;
+  if(key!==last){s.innerHTML='<span class="tvr-t"><b>'+money(d.raised)+'</b> raised'+(g?' of the '+money(g)+' goal':' so far')+'</span>'+(g?'<span class="tvr-bar" aria-hidden="true"><i style="width:'+pc+'%"></i></span>':'')}
+  if(s.hidden){s.hidden=false;relayout()}
+ }else if(!s.hidden){s.hidden=true;relayout()}
+ last=key}
+function ask(){if(no||!EV||!on())return;call('charityTvRaised',EV).then(function(d){if(d&&d.charity===false){no=true;clearInterval(t);show(null);return}show(d)}).catch(function(){/* keep what shows; try again next time */})}
+function watch(){if(!document.body)return setTimeout(watch,200);var was=false;
+ try{new MutationObserver(function(){var o=on();if(o&&!was){ask();clearInterval(t);if(!no)t=setInterval(ask,60000)}else if(!o&&was)clearInterval(t);was=o}).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}
+ if(on()){was=true;ask();t=setInterval(ask,60000)}}
+window.addEventListener('message',function(e){var m=e.data||{};
+ if(m.type==='init'){var ev=String(m.eventId||'');if(ev!==EV){EV=ev;no=false;last='';var s=document.getElementById('bbsTvR');if(s&&!s.hidden){s.hidden=true;relayout()}if(on())ask()}}
+ else if(m.type==='result'&&pend[m.id]){var p=pend[m.id];delete pend[m.id];m.ok?p.res(m.data):p.rej(new Error(m.error||''))}});
+watch();
+})();
+</script>
