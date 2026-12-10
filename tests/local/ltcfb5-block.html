@@ -1,0 +1,36 @@
+<!--bbs-blk:ltcfb5--><style id="bbs-ltcfb5-css">
+/* LT-003 piece 5 (Le Triomphe queue, Dec 9 2026): Cajun Four Ball sponsors and a photos placeholder. */
+#ltCfbSp>summary,#ltCfbPh>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#ltCfbSp .muted,#ltCfbPh .muted{font-size:16px}
+.lts-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:8px 0}
+.lts-c{border:1px dashed #A9A277;border-radius:8px;background:#fff;padding:8px 10px;font-size:16px;min-width:0}
+.lts-c.lts-on{border-style:solid;border-color:#002B1D}
+.lts-c .lts-k{display:block;font-size:16px;color:var(--navy);font-weight:700}
+.lts-c b{display:block;overflow-wrap:anywhere}
+.lts-c span.lts-n{display:block}
+</style>
+<script id="bbs-ltcfb5">
+/* LT-003 piece 5 (Le Triomphe queue, Dec 9 2026). Sponsors and photos for the Cajun Four Ball, from the old Le Triomphe page
+   (docs/le-triomphe-artifact/index.html V.sponsors and V.gallery), facts only:
+   - TABASCO® was named presenting sponsor of the first Cajun Four Ball in 2013; current sponsors are to be confirmed by the club.
+   - The old page's sponsor spots (presenting, leaderboard, hole) are shown as spots to confirm, with no names, prices or 'available'.
+   - Photos: no picture is stored here (the old page's photos were not copied); players' phone photos and the club's course photos
+     come once the club shares them and photo sharing is opened for the event. Nothing is saved, sent or uploaded from these bars. */
+window.ltCfb5 = (function(){
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var SPOTS = [
+    ['Presenting sponsor', 'TABASCO® (2013)', 'Named presenting sponsor of the first Cajun Four Ball in 2013. 2027: to confirm with the club.', true],
+    ['Leaderboard sponsor', 'To confirm', 'Name on every flight board.', false],
+    ['Hole sponsors', 'To confirm', '18 holes, Firefox to Triumph.', false]
+  ];
+  function sponsors(){ return '<details class="card" id="ltCfbSp"><summary><b>🤝 Sponsors</b></summary>' +
+    '<p class="muted">Thank you to our sponsors. Current sponsors to be confirmed by the club.</p>' +
+    '<div class="lts-g">' + SPOTS.map(function(s){ return '<div class="lts-c' + (s[3] ? ' lts-on' : '') + '"><span class="lts-k">' + esc(s[0]) + '</span><b>' + esc(s[1]) + '</b><span class="lts-n">' + esc(s[2]) + '</span></div>'; }).join('') + '</div>' +
+    '<p class="muted">To confirm with the club: 2027 sponsors, sponsor spots and what each includes. Live scoring, flights and results on this page: Birdie Board Solutions.</p></details>'; }
+  function photos(){ return '<details class="card" id="ltCfbPh"><summary><b>📷 Photos · coming</b></summary>' +
+    '<p class="muted">The Cajun Four Ball photo gallery goes here: players add photos from their phones during the weekend, and the club\'s own course photos can be added once the club shares the files.</p>' +
+    '<p class="muted">No photos yet; nothing can be uploaded here until photo sharing is opened for the event.</p></details>'; }
+  function html(){ return sponsors() + photos(); }
+  return { html: html, SPOTS: SPOTS };
+})();
+</script><!--/bbs-blk:ltcfb5-->
