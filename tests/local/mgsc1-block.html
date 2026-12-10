@@ -1,0 +1,10 @@
+<style id="bbs-mgsc1">
+/* B128 (run 0436 Dec 10): Member-Guest Scorecard, the hole-by-hole grid one size tighter so the course score screen fits 1.5 screens.
+   Boxes stay 44 px tall (tap size), cells lose their extra padding. Display only. */
+table.mg-holes>thead>tr>th,table.mg-holes>tbody>tr>td,[data-pe2sc] table.mg-holes>thead>tr>th,[data-pe2sc] table.mg-holes>tbody>tr>td{padding:0 2px!important}
+table.mg-holes>thead>tr>th{line-height:1.1}
+.mg-holes input{min-height:44px;height:44px}
+/* only on the Scorecard screen (the one with the hole grid): cards a little closer together */
+[class$="-main"]:has(.mg-holes) .mg-card{margin-top:6px;margin-bottom:6px}
+[class$="-main"]:has(.mg-holes) .mg-card:has(>.mg-vs){padding-top:10px;padding-bottom:10px}
+</style>
