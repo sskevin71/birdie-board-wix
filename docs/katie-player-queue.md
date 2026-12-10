@@ -14,7 +14,7 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
 
 ## Open items
 
-- **KS-001 · Dec 9 2026 · Kevin's plan (build step 1) · HIGH · Status: OPEN**
+- **KS-001 · Dec 9 2026 · Kevin's plan (build step 1) · HIGH · Status: BUILDING (Katie player page agent, run Dec 9 9:05 PM Central)**
   - Wanted: a "Player" client type with four tabs, My Events, My Stats, Trophy Case and College, in Birdie Board Solutions colors, on her row `cayti-shaffer`.
   - Plan: add the player type to the shared client app (a player-type home with the four tiles), route the `cayti-shaffer` row to it, empty states on each tab ("coming soon" where a later item fills it). Her display name stays as the row has it until Kevin confirms the spelling.
   - Done when: signed in as her (or Kevin viewing as her), her tab opens the player home with the four tiles at 390 and 1280, no money or scramble screens, Tell Kevin and Back present.

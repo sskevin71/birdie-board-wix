@@ -1,0 +1,50 @@
+<script id="bbs-plyr1">
+/* KS-001 Player page shell (Kevin, Dec 8 2026; docs/katie-player-queue.md). A "Player" page for an individual competitive junior / college golfer:
+   four icon tabs, My Events, My Stats, Trophy Case and College, in Birdie Board Solutions colours, at the top of that player's group screen.
+   Shown for an Organizations row whose type is "player", and for the rows listed in PLAYERS below (Katie Schaefer's row is "cayti-shaffer",
+   type "individual golfer"; the other trial golfers keep their normal group screen). No money games, scrambles or side bets here.
+   It only watches the groupPage calls (like bbs-copyev) and adds one card (id bbsPl). Later KS items fill the tabs. */
+(function(){
+if(window.__bbsPl)return;window.__bbsPl=1;
+var PLAYERS={'cayti-shaffer':{name:'Katie Schaefer',college:{school:'Hardin-Simmons University',team:'Cowgirls',town:'Abilene, Texas',level:'NCAA Division III',conf:'American Southwest Conference',from:'fall 2027'}}};
+var TABS=[['ev','📅','My Events'],['st','📊','My Stats'],['tr','🏆','Trophy Case'],['co','🎓','College']];
+var S={x:null,req:null,tab:'',dirty:true,org:''};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function hook(){var s=window.send;if(typeof s!=='function'||s.__pl)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage'){S.req=m.id;S.dirty=true}}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__pl=1;window.send=w}
+window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='gresult'||m.id!==S.req)return;S.req=null;S.x=m.ok?m.data:null;S.dirty=true;
+ var id=S.x&&S.x.org&&S.x.org.id;if(id&&id!==S.org){S.org=id;S.tab='';try{S.tab=sessionStorage.getItem('bbsPl:'+id)||''}catch(e){}}});
+function cfg(){var x=S.x;if(!x||!x.org||!x.org.id)return null;var p=PLAYERS[x.org.id];if(p)return p;
+ if(String(x.org.type||'').toLowerCase()==='player')return {name:x.org.title||'',college:null};return null}
+function nice(d){if(!d)return '';try{return new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
+function soon(t){return '<div class="pln">'+t+'</div>'}
+function pane(p){var x=S.x,t=S.tab;
+ if(t==='ev'){var L=(x.events||[]).slice(0,12);
+  if(!L.length)return '<h3>📅 My Events</h3>'+soon('No events on your page yet. Next on the build list: one calendar for every tour you play (TAPPS, Legends Junior Tour, Southern and Northern Texas PGA, AJGA, TJGT and more), with “I’m in”, entry reminders and Leaderboard buttons.');
+  return '<h3>📅 My Events</h3><div class="pll">'+L.map(function(e){return '<button type="button" class="ple" data-ev="'+E(e.id)+'"><b>'+E(e.title||'Event')+'</b><span>'+E([nice(e.startDate),e.course].filter(Boolean).join(' · '))+'</span></button>'}).join('')+'</div>'}
+ if(t==='st')return '<h3>📊 My Stats</h3>'+soon('Coming next: a stats round you start yourself, a few taps a hole (tee shot, approach, around the green, putts), and the numbers the site works out for you: fairways %, greens in regulation %, scrambling, sand saves, putts per round, par-3/4/5 averages and trends.');
+ if(t==='tr')return '<h3>🏆 Trophy Case</h3>'+soon('Coming: one entry per event with your result, finish and to-par, honors and a journal line, and a one-page season summary.');
+ if(t==='co'){var c=p.college;if(!c)return '<h3>🎓 College</h3>'+soon('No college added yet.');
+  return '<h3>🎓 '+E(c.school)+'</h3><div class="plk"><div>Team</div><div>'+E(c.team)+'</div><div>Where</div><div>'+E(c.town)+'</div><div>Level</div><div>'+E(c.level)+'</div><div>Conference</div><div>'+E(c.conf)+'</div><div>Starts</div><div>'+E(c.from)+'</div></div>'+soon('Coming: coaches, the home course (Live Oak Golf Club), practice facilities, results and ranking, and the courses around Abilene.')}
+ return ''}
+function html(p){var h='<div class="plh"><div class="plt">⛳ '+E(p.name)+'</div><div class="pls">Player page · your events, your numbers, your memories</div></div><div class="plb" role="tablist">';
+ TABS.forEach(function(t){h+='<button type="button" role="tab" class="plx'+(S.tab===t[0]?' on':'')+'" aria-selected="'+(S.tab===t[0])+'" data-pt="'+t[0]+'"><i aria-hidden="true">'+t[1]+'</i><span>'+t[2]+'</span></button>'});
+ h+='</div>';if(S.tab)h+='<div class="plp" role="tabpanel">'+pane(p)+'</div>';return h}
+function wire(c){[].forEach.call(c.querySelectorAll('[data-pt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-pt');S.tab=S.tab===t?'':t;try{sessionStorage.setItem('bbsPl:'+S.org,S.tab)}catch(e){}S.dirty=true;tick()}});
+ [].forEach.call(c.querySelectorAll('[data-ev]'),function(b){b.onclick=function(){if(typeof window.__bbsOpenGroup==='function')try{window.__bbsOpenGroup(S.org,b.getAttribute('data-ev'))}catch(e){}}})}
+function css(){if(document.getElementById('bbsPlCss'))return;var s=document.createElement('style');s.id='bbsPlCss';
+ s.textContent='#bbsGV #bbsPl{padding:0;overflow:hidden;border:1.5px solid #C9A86A}#bbsPl .plh{background:#0B1F33;color:#fff;padding:14px 16px}#bbsPl .plt{font-size:20px;font-weight:700}#bbsPl .pls{font-size:15px;color:#E9DDC0;margin-top:2px}'+
+ '#bbsPl .plb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px}#bbsPl .plx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border:1.5px solid #E6DFCC;border-radius:12px;background:#FBF8F1;color:#0B1F33;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;padding:8px 4px;text-align:center}'+
+ '#bbsPl .plx i{font-style:normal;font-size:24px}#bbsPl .plx.on{background:#0B1F33;color:#fff;border-color:#0B1F33}#bbsPl .plp{padding:0 16px 16px}#bbsPl .plp h3{margin:4px 0 8px;font-size:18px;color:#0B1F33}#bbsPl .pln{font-size:16px;line-height:1.45;color:#3d4652;background:#FBF4E4;border-radius:10px;padding:10px 12px;margin-top:8px}'+
+ '#bbsPl .pll{display:grid;gap:8px}#bbsPl .ple{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;text-align:left;border:1.5px solid #E6DFCC;border-radius:10px;background:#fff;padding:10px 12px;font-family:inherit;font-size:16px;line-height:1.3;color:#0B1F33;cursor:pointer}#bbsPl .ple span{font-size:15px;color:#5b6470}'+
+ '#bbsPl .plk{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}#bbsPl .plk div:nth-child(odd){color:#5b6470}@media(max-width:420px){#bbsPl .plx{font-size:14px}}';document.head.appendChild(s)}
+function tick(){hook();var v=document.getElementById('bbsGV'),c=document.getElementById('bbsPl'),p=cfg();
+ var show=!!(v&&v.style.display==='block'&&p&&v.querySelector('#gvBk')&&!v.querySelector('#eCan'));
+ if(!show){if(c)c.parentNode.removeChild(c);return}
+ css();if(!c||c.parentNode!==v){if(c)c.parentNode.removeChild(c);c=document.createElement('div');c.className='cd';c.id='bbsPl';
+  var hd=v.querySelector(':scope > .hd'),bk=v.querySelector('#gvBk'),at=hd||(bk&&bk.parentNode===v?bk:null);
+  if(at&&at.nextSibling)v.insertBefore(c,at.nextSibling);else if(at)v.appendChild(c);else v.insertBefore(c,v.firstChild);S.dirty=true}
+ var h2=v.querySelector(':scope > .hd h2'),t0=S.x.org.title||'';if(h2&&p.name&&t0&&t0!==p.name&&h2.innerHTML.indexOf(E(t0))>=0)h2.innerHTML=h2.innerHTML.split(E(t0)).join(E(p.name));
+ if(!S.dirty)return;var h;try{h=html(p)}catch(e){return}S.dirty=false;c.innerHTML=h;wire(c)}
+hook();setInterval(tick,400);
+})();
+</script>
