@@ -20,12 +20,6 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
   - Done when: the tile opens the summary; nothing stated beyond the doc.
   - Test: sample-data run, data file vs screen.
 
-- **KS-003 · Dec 9 2026 · Kevin's plan (build step 2) · HIGH · Status: BUILDING (Katie player page agent, Dec 9 2026 11:05 PM Central run)**
-  - Wanted: a stats round she starts herself, a few taps a hole: tee shot (Fairway, Left, Right, Bunker L/R, Penalty, OB, optional club), approach (Green, Short, Long, Left, Right, Bunker, optional distance), around the green (up-and-down, sand save, chips), putts (count, first-putt length bucket), score and penalty strokes.
-  - Plan: reuse the existing round and hole-by-hole screens (Nov 27 standing rule: any member starts a round); add the stat taps; a My Stats page with fairways %, GIR %, scrambling %, sand saves %, putts per round and per GIR, 3-putts, penalty strokes, par-3/4/5 averages, miss directions, trends by event, course and month. Strokes gained is later, not now. Her stats are hers only.
-  - Done when: a sample 18-hole round rolls up to the right numbers.
-  - Test: a tests/local math test on a known round (each percentage checked by hand).
-
 - **KS-004 · Dec 9 2026 · Kevin's plan (build step 3) · HIGH · Status: OPEN**
   - Wanted: one calendar for every tour. Setup: she ticks her tours (TAPPS, Legends Junior Tour / TGA, Southern Texas PGA, Northern Texas PGA, AJGA, TJGT, Hurricane / PKB). A tour library of events (name, dates, host course, city, entry open / close, practice-round date, links to pairings, hard card, leaderboard). "I'm in" puts an event on her calendar; entry dates show as reminders. Manual add with the course type-ahead. "Open in tour app" and "Leaderboard" buttons on each event.
   - Plan: the library is repo data, data/katie/tour-events.json (one file per tour if large), shown on My Events. Filling it from the tours' public schedule pages is a separate scheduled reader Kevin sets up (see Waiting on Kevin); until then the file holds only events the plan doc names, dates "to confirm" where not stated (e.g. TAPPS 1A/2A state Apr 19–20 2027, Cottonwood Creek, Waco).
@@ -61,7 +55,9 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
 - Approval to build: the dedicated Katie player page agent builds KS-items under Kevin's Dec 8 "Go" (BUILD-AGENT.md, "Katie Schaefer player page queue (… dedicated agent)"); the shared build agent does not. If Kevin did not mean that, say so and the agent stops.
 
 ## Closed
+- KS-003 · LIVE cd938d4 (Dec 9 2026, about 11:40 PM Central, live site check 80 ok / 0 FAIL): stats round. With "Everything" on, the hole-by-hole screen (Play a round now and event scoring, for everybody) adds Approach (Green, Short, Long, Left, Right, Bunker), Up and down and Sand save (Yes / No), a First putt length drop-down, and Bunker L / R, Penalty and OB on the tee shot. My Stats on her player page shows her own stats rounds rolled up: scoring average, fairways, greens in regulation, scrambling, sand saves, putts per round and per GIR, 3-putts, penalty strokes, par 3/4/5 averages, miss tendencies, and Trends by month, course and event, plus a Rounds list and a Start a stats round button. Not yet: the optional club and approach distance taps; her event rounds (Entries) in the roll-up; Kevin seeing her numbers (today each signed-in player sees only her own).
 - KS-001 · LIVE e5eb89f (Dec 9 2026, about 9:55 PM Central, site check green): player page shell, block bbs-plyr1 in My Event Center: her group screen opens with a Katie Schaefer player card and four tabs (My Events, My Stats, Trophy Case, College with the Hardin-Simmons basics); any Organizations row of type "player" gets it too.
 
 ## Run log
 - Dec 9 2026, 9:05 PM Central: KS-001 built, tested (ks-player.mjs at 390/768/1280; ec-home, ec-compact, ec-contests still pass), preview green, published e5eb89f, live check green. Next: KS-003 stats round (HIGH), then KS-004.
+- Dec 9 2026, 11:05 PM Central: no new Tell Kevin or help rows from Katie or her page. KS-003 built and tested (ks-stats.mjs: every roll-up figure on a hand-worked round, My Stats at 390/768/1280, hole screen taps saved at 390/1280; ks-player, ec-home, ec-compact, ec-contests, sc-compact, sc-lang still pass), preview green (its check rerun once after a browser-install hiccup on GitHub), published cd938d4, live check green. The preview branch ks-003 could not be deleted from here (remote refused); harmless. Next: KS-004 tour library and her calendar (HIGH).
