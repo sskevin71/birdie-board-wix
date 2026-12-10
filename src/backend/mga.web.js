@@ -2182,7 +2182,10 @@ export const removeSub = webMethod(Permissions.SiteMember, async (eventId, subMe
 function _hhInt(v, max) { if (v === '' || v === null || v === undefined) return null; const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n <= max ? n : null; }
 function _hhStat(s) {
   if (!s || typeof s !== 'object') return null;
-  const o = { putts: _hhInt(s.putts, 9), chips: _hhInt(s.chips, 9), sand: _hhInt(s.sand, 9), pen: _hhInt(s.pen, 9), fw: ['hit', 'left', 'right'].includes(s.fw) ? s.fw : null };
+  const o = { putts: _hhInt(s.putts, 9), chips: _hhInt(s.chips, 9), sand: _hhInt(s.sand, 9), pen: _hhInt(s.pen, 9), fw: ['hit', 'left', 'right', 'bl', 'br', 'pen', 'ob'].includes(s.fw) ? s.fw : null,
+    // KS-003 (Dec 9 2026): the stats round's extra taps: approach, up-and-down, sand save, first-putt length (backend/statsRollup.js reads them).
+    app: ['green', 'short', 'long', 'left', 'right', 'bunker'].includes(s.app) ? s.app : null, ud: s.ud === true || s.ud === false ? s.ud : null,
+    ss: s.ss === true || s.ss === false ? s.ss : null, fpl: ['0-3', '3-6', '6-10', '10-20', '20-35', '35+'].includes(s.fpl) ? s.fpl : null };
   return Object.values(o).some(x => x !== null) ? o : null;
 }
 function _hhStatList(list) { return Array.from({ length: 18 }, (_, i) => _hhStat(Array.isArray(list) ? list[i] : null)); }

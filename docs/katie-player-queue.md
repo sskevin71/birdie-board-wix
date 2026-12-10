@@ -20,7 +20,7 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
   - Done when: the tile opens the summary; nothing stated beyond the doc.
   - Test: sample-data run, data file vs screen.
 
-- **KS-003 · Dec 9 2026 · Kevin's plan (build step 2) · HIGH · Status: OPEN**
+- **KS-003 · Dec 9 2026 · Kevin's plan (build step 2) · HIGH · Status: BUILDING (Katie player page agent, Dec 9 2026 11:05 PM Central run)**
   - Wanted: a stats round she starts herself, a few taps a hole: tee shot (Fairway, Left, Right, Bunker L/R, Penalty, OB, optional club), approach (Green, Short, Long, Left, Right, Bunker, optional distance), around the green (up-and-down, sand save, chips), putts (count, first-putt length bucket), score and penalty strokes.
   - Plan: reuse the existing round and hole-by-hole screens (Nov 27 standing rule: any member starts a round); add the stat taps; a My Stats page with fairways %, GIR %, scrambling %, sand saves %, putts per round and per GIR, 3-putts, penalty strokes, par-3/4/5 averages, miss directions, trends by event, course and month. Strokes gained is later, not now. Her stats are hers only.
   - Done when: a sample 18-hole round rolls up to the right numbers.

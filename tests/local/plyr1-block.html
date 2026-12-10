@@ -8,11 +8,13 @@
 if(window.__bbsPl)return;window.__bbsPl=1;
 var PLAYERS={'cayti-shaffer':{name:'Katie Schaefer',college:{school:'Hardin-Simmons University',team:'Cowgirls',town:'Abilene, Texas',level:'NCAA Division III',conf:'American Southwest Conference',from:'fall 2027'}}};
 var TABS=[['ev','📅','My Events'],['st','📊','My Stats'],['tr','🏆','Trophy Case'],['co','🎓','College']];
-var S={x:null,req:null,tab:'',dirty:true,org:''};
+var S={x:null,req:null,tab:'',dirty:true,org:'',st:null,stReq:null,stErr:'',stView:'sum'};
 var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function hook(){var s=window.send;if(typeof s!=='function'||s.__pl)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage'){S.req=m.id;S.dirty=true}}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__pl=1;window.send=w}
-window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='gresult'||m.id!==S.req)return;S.req=null;S.x=m.ok?m.data:null;S.dirty=true;
- var id=S.x&&S.x.org&&S.x.org.id;if(id&&id!==S.org){S.org=id;S.tab='';try{S.tab=sessionStorage.getItem('bbsPl:'+id)||''}catch(e){}}});
+window.addEventListener('message',function(ev){var m=ev.data||{};
+ if(m.type==='gresult'&&S.stReq&&m.id===S.stReq){S.stReq=null;if(m.ok){S.st=m.data||null;S.stErr=''}else S.stErr=m.error||'Your stats could not load. Try again.';S.dirty=true;return}
+ if(m.type!=='gresult'||m.id!==S.req)return;S.req=null;S.x=m.ok?m.data:null;S.dirty=true;
+ var id=S.x&&S.x.org&&S.x.org.id;if(id&&id!==S.org){S.org=id;S.tab='';S.st=null;S.stErr='';try{S.tab=sessionStorage.getItem('bbsPl:'+id)||'';S.stView=sessionStorage.getItem('bbsPlSv')||'sum'}catch(e){}}});
 function cfg(){var x=S.x;if(!x||!x.org||!x.org.id)return null;var p=PLAYERS[x.org.id];if(p)return p;
  if(String(x.org.type||'').toLowerCase()==='player')return {name:x.org.title||'',college:null};return null}
 function nice(d){if(!d)return '';try{return new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
@@ -21,22 +23,53 @@ function pane(p){var x=S.x,t=S.tab;
  if(t==='ev'){var L=(x.events||[]).slice(0,12);
   if(!L.length)return '<h3>📅 My Events</h3>'+soon('No events on your page yet. Next on the build list: one calendar for every tour you play (TAPPS, Legends Junior Tour, Southern and Northern Texas PGA, AJGA, TJGT and more), with “I’m in”, entry reminders and Leaderboard buttons.');
   return '<h3>📅 My Events</h3><div class="pll">'+L.map(function(e){return '<button type="button" class="ple" data-ev="'+E(e.id)+'"><b>'+E(e.title||'Event')+'</b><span>'+E([nice(e.startDate),e.course].filter(Boolean).join(' · '))+'</span></button>'}).join('')+'</div>'}
- if(t==='st')return '<h3>📊 My Stats</h3>'+soon('Coming next: a stats round you start yourself, a few taps a hole (tee shot, approach, around the green, putts), and the numbers the site works out for you: fairways %, greens in regulation %, scrambling, sand saves, putts per round, par-3/4/5 averages and trends.');
+ if(t==='st')return stats();
  if(t==='tr')return '<h3>🏆 Trophy Case</h3>'+soon('Coming: one entry per event with your result, finish and to-par, honors and a journal line, and a one-page season summary.');
  if(t==='co'){var c=p.college;if(!c)return '<h3>🎓 College</h3>'+soon('No college added yet.');
   return '<h3>🎓 '+E(c.school)+'</h3><div class="plk"><div>Team</div><div>'+E(c.team)+'</div><div>Where</div><div>'+E(c.town)+'</div><div>Level</div><div>'+E(c.level)+'</div><div>Conference</div><div>'+E(c.conf)+'</div><div>Starts</div><div>'+E(c.from)+'</div></div>'+soon('Coming: coaches, the home course (Live Oak Golf Club), practice facilities, results and ranking, and the courses around Abilene.')}
  return ''}
+/* KS-003 (Dec 9 2026): My Stats. Her own stats rounds ("Play a round now", Everything on) rolled up by the site
+   (backend playerStats.web.js playerStatsMine, math in backend/statsRollup.js). Nothing here is shared or changed. */
+function loadStats(){if(S.stReq||typeof window.send!=='function')return;S.stReq='ksst'+Date.now().toString(36);try{window.send({type:'gcall',id:S.stReq,fn:'playerStatsMine',args:[]})}catch(e){S.stReq=null;S.stErr='Your stats could not load.'}}
+function P(v,suf){return v===null||v===undefined?'–':(Math.round(v*10)/10)+(suf||'')}
+function of(a){return a&&a[1]?a[0]+' of '+a[1]:''}
+function tile(l,v,sub){return '<div class="pst"><b>'+v+'</b><span>'+l+'</span>'+(sub?'<em>'+sub+'</em>':'')+'</div>'}
+var NAMES={short:'short',long:'long',left:'left',right:'right',bunker:'in the bunker'};
+function stats(){var go='<button type="button" class="plgo" data-go="round">⛳ Start a stats round</button>';
+ if(S.stErr)return '<h3>📊 My Stats</h3>'+soon(E(S.stErr))+go;
+ if(!S.st){loadStats();return '<h3>📊 My Stats</h3><div class="pln">Working out your numbers…</div>'}
+ var x=S.st.summary||{},tr=S.st.trends||{};
+ if(!x.rounds)return '<h3>📊 My Stats</h3>'+soon('No stats rounds yet. Start one on any course: pick your tee box, then a few taps a hole (tee shot, approach, up and down, sand save, putts and first-putt length). Keep scoring officially in your tour app; this is your own stat book.')+go;
+ var vw=['sum','Numbers'],v2=['tr','Trends'],v3=['rd','Rounds'],h='<h3>📊 My Stats</h3><div class="psv" role="tablist">'+[vw,v2,v3].map(function(b){return '<button type="button" data-sv="'+b[0]+'" class="'+(S.stView===b[0]?'on':'')+'">'+b[1]+'</button>'}).join('')+'</div>';
+ if(S.stView==='tr'){var tb=function(t,L){if(!L||!L.length)return '';return '<h4>'+t+'</h4><div class="psw"><table class="pstb"><tr><th></th><th>Rounds</th><th>Avg</th><th>FW</th><th>GIR</th><th>Putts</th></tr>'+L.slice(0,12).map(function(r){return '<tr><td>'+E(r.key)+'</td><td>'+r.rounds+'</td><td>'+P(r.scoringAvg)+'</td><td>'+P(r.fairwaysPct,'%')+'</td><td>'+P(r.girPct,'%')+'</td><td>'+P(r.puttsPerRound)+'</td></tr>'}).join('')+'</table></div>'};
+  h+=tb('By month',(tr.byMonth||[]).map(function(r){var d=new Date(r.key+'-15T12:00:00');return Object.assign({},r,{key:isNaN(d)?r.key:d.toLocaleDateString('en-US',{month:'short',year:'numeric'})})}))+tb('By course',tr.byCourse)+tb('By event',tr.byEvent)+'<div class="pln">Avg is her scoring average over full 18-hole rounds; FW fairways hit, GIR greens in regulation, Putts per 18 holes.</div>'}
+ else if(S.stView==='rd'){h+='<div class="pll">'+(x.list||[]).slice(0,30).map(function(r){return '<div class="ple"><b>'+E(r.title||'Round')+'</b><span>'+E([nice(r.date),r.course&&r.course!==r.title?r.course:'',r.score!=null?r.score+(r.toPar!=null?' ('+(r.toPar>0?'+':'')+(r.toPar||'E')+')':''):r.holes+' holes'].filter(Boolean).join(' · '))+'</span><span>'+E(['FW '+(r.fwOpp?r.fwHit+'/'+r.fwOpp:'–'),'GIR '+(r.girOpp?r.girHit+'/'+r.girOpp:'–'),'Putts '+(r.puttHoles?r.putts:'–')].join(' · '))+'</span></div>'}).join('')+'</div>'}
+ else{var tm=x.teeMiss||{},am=x.approachMiss||{},miss=[];
+  if(tm.side)miss.push('Tee shots miss '+tm.side+' more often ('+tm.left+' left, '+tm.right+' right)');
+  if(tm.penalty||tm.ob)miss.push('Off the tee: '+(tm.penalty||0)+' penalty, '+(tm.ob||0)+' OB');
+  if(am.most)miss.push('Approaches miss '+NAMES[am.most]+' most ('+['short','long','left','right','bunker'].filter(function(k){return am[k]}).map(function(k){return am[k]+' '+k}).join(', ')+')');
+  h+='<div class="psg">'+tile('Scoring average',P(x.scoringAvg),x.rounds18?x.rounds18+' full round'+(x.rounds18>1?'s':'')+(x.toParAvg!=null?' · '+(x.toParAvg>0?'+':'')+P(x.toParAvg)+' to par':''):'needs an 18-hole round')+
+  tile('Fairways hit',P(x.fairwaysPct,'%'),of(x.fairways))+tile('Greens in regulation',P(x.girPct,'%'),of(x.gir))+tile('Scrambling',P(x.scramblingPct,'%'),of(x.scrambling))+tile('Sand saves',P(x.sandSavePct,'%'),of(x.sandSaves))+
+  tile('Putts per round',P(x.puttsPerRound),'per 18 holes')+tile('Putts per GIR',x.puttsPerGir==null?'–':Number(x.puttsPerGir).toFixed(2),'')+tile('3-putts',x.threePutts||0,x.threePuttsPerRound!=null?P(x.threePuttsPerRound)+' a round':'')+tile('Penalty strokes',x.penalties||0,x.penaltiesPerRound!=null?P(x.penaltiesPerRound)+' a round':'')+
+  tile('Par 3 average',x.par3Avg==null?'–':Number(x.par3Avg).toFixed(2),'')+tile('Par 4 average',x.par4Avg==null?'–':Number(x.par4Avg).toFixed(2),'')+tile('Par 5 average',x.par5Avg==null?'–':Number(x.par5Avg).toFixed(2),'')+'</div>'+
+  (miss.length?'<h4>Miss tendencies</h4><div class="pln">'+miss.map(E).join('<br>')+'</div>':'')+'<div class="pln">From '+x.rounds+' stats round'+(x.rounds>1?'s':'')+' ('+x.holes+' holes). Your numbers are yours only.</div>'}
+ return h+go}
 function html(p){var h='<div class="plh"><div class="plt">⛳ '+E(p.name)+'</div><div class="pls">Player page · your events, your numbers, your memories</div></div><div class="plb" role="tablist">';
  TABS.forEach(function(t){h+='<button type="button" role="tab" class="plx'+(S.tab===t[0]?' on':'')+'" aria-selected="'+(S.tab===t[0])+'" data-pt="'+t[0]+'"><i aria-hidden="true">'+t[1]+'</i><span>'+t[2]+'</span></button>'});
  h+='</div>';if(S.tab)h+='<div class="plp" role="tabpanel">'+pane(p)+'</div>';return h}
-function wire(c){[].forEach.call(c.querySelectorAll('[data-pt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-pt');S.tab=S.tab===t?'':t;try{sessionStorage.setItem('bbsPl:'+S.org,S.tab)}catch(e){}S.dirty=true;tick()}});
+function wire(c){[].forEach.call(c.querySelectorAll('[data-pt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-pt');S.tab=S.tab===t?'':t;if(S.tab==='st'&&!S.stReq){S.st=null;S.stErr=''}try{sessionStorage.setItem('bbsPl:'+S.org,S.tab)}catch(e){}S.dirty=true;tick()}});
+ [].forEach.call(c.querySelectorAll('[data-sv]'),function(b){b.onclick=function(){S.stView=b.getAttribute('data-sv');try{sessionStorage.setItem('bbsPlSv',S.stView)}catch(e){}S.dirty=true;tick()}});
+ [].forEach.call(c.querySelectorAll('[data-go]'),function(b){b.onclick=function(){try{window.send({type:'playRound'})}catch(e){}}});
  [].forEach.call(c.querySelectorAll('[data-ev]'),function(b){b.onclick=function(){if(typeof window.__bbsOpenGroup==='function')try{window.__bbsOpenGroup(S.org,b.getAttribute('data-ev'))}catch(e){}}})}
 function css(){if(document.getElementById('bbsPlCss'))return;var s=document.createElement('style');s.id='bbsPlCss';
  s.textContent='#bbsGV #bbsPl{padding:0;overflow:hidden;border:1.5px solid #C9A86A}#bbsPl .plh{background:#0B1F33;color:#fff;padding:14px 16px}#bbsPl .plt{font-size:20px;font-weight:700}#bbsPl .pls{font-size:15px;color:#E9DDC0;margin-top:2px}'+
  '#bbsPl .plb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px}#bbsPl .plx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border:1.5px solid #E6DFCC;border-radius:12px;background:#FBF8F1;color:#0B1F33;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;padding:8px 4px;text-align:center}'+
  '#bbsPl .plx i{font-style:normal;font-size:24px}#bbsPl .plx.on{background:#0B1F33;color:#fff;border-color:#0B1F33}#bbsPl .plp{padding:0 16px 16px}#bbsPl .plp h3{margin:4px 0 8px;font-size:18px;color:#0B1F33}#bbsPl .pln{font-size:16px;line-height:1.45;color:#3d4652;background:#FBF4E4;border-radius:10px;padding:10px 12px;margin-top:8px}'+
  '#bbsPl .pll{display:grid;gap:8px}#bbsPl .ple{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;text-align:left;border:1.5px solid #E6DFCC;border-radius:10px;background:#fff;padding:10px 12px;font-family:inherit;font-size:16px;line-height:1.3;color:#0B1F33;cursor:pointer}#bbsPl .ple span{font-size:15px;color:#5b6470}'+
- '#bbsPl .plk{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}#bbsPl .plk div:nth-child(odd){color:#5b6470}@media(max-width:420px){#bbsPl .plx{font-size:14px}}';document.head.appendChild(s)}
+ '#bbsPl .plk{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}#bbsPl .plk div:nth-child(odd){color:#5b6470}#bbsPl h4{margin:14px 0 6px;font-size:16px;color:#0B1F33}#bbsPl .psv{display:flex;gap:6px;margin:0 0 10px}#bbsPl .psv button{flex:1;min-height:44px;border:1.5px solid #E6DFCC;border-radius:22px;background:#FBF8F1;color:#0B1F33;font:inherit;font-size:15px;font-weight:600;cursor:pointer}#bbsPl .psv button.on{background:#0B1F33;color:#fff;border-color:#0B1F33}'+
+ '#bbsPl .psg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#bbsPl .pst{border:1.5px solid #E6DFCC;border-radius:12px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}#bbsPl .pst b{font-size:24px;color:#0B1F33}#bbsPl .pst span{font-size:15px;color:#3d4652;font-weight:600}#bbsPl .pst em{font-style:normal;font-size:14px;color:#5b6470}'+
+ '#bbsPl .psw{overflow-x:auto}#bbsPl .pstb{width:100%;border-collapse:collapse;font-size:15px}#bbsPl .pstb th,#bbsPl .pstb td{padding:6px 4px;border-bottom:1px solid #F3EEE2;text-align:right;white-space:nowrap}#bbsPl .pstb th:first-child,#bbsPl .pstb td:first-child{text-align:left;white-space:normal}'+
+ '#bbsPl .plgo{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:#C9A86A;color:#0B1F33;font:inherit;font-size:16px;font-weight:700;cursor:pointer}@media(max-width:420px){#bbsPl .plx{font-size:14px}}';document.head.appendChild(s)}
 function tick(){hook();var v=document.getElementById('bbsGV'),c=document.getElementById('bbsPl'),p=cfg();
  var show=!!(v&&v.style.display==='block'&&p&&v.querySelector('#gvBk')&&!v.querySelector('#eCan'));
  if(!show){if(c)c.parentNode.removeChild(c);return}
