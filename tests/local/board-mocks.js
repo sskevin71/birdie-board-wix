@@ -186,6 +186,8 @@ var ADD={
  boardFbMenuSave:function(d){return {items:((d&&d.items)||[]).length}},boardFbRecipientSave:{},
  boardTreasury:{sample:false,otherUploads:2,months:MONTHS,summary:{period:MONTHS[0].period,currentBalance:MONTHS[0].balance,income:MONTHS[0].income,expenses:MONTHS[0].expenses,lastMonth:{period:MONTHS[1].period,balance:MONTHS[1].balance},lastYear:{period:MONTHS[12].period,balance:MONTHS[12].balance}}},
  boardTreasurySave:function(d){return {label:'sample month '+((d&&d.period)||'')}},
+ /* Treasurer → Budget (run 1235 Dec 13): one plan and one draft budget, so the Treasurer tab measures as it shows signed in */
+ boardBudget:function(){return {list:[{_id:'p1',type:'plan',year:null,period:'2026-12',title:'',opening:5662.57,lines:[{label:'Sample prizes',amount:-300,note:'',flag:''},{label:'Sample banquet',amount:-1200,note:'',flag:''}],note:'',by:'Sample',source:''},{_id:'b1',type:'budget',year:2027,period:'',title:'',opening:5000,lines:[{label:'Sample dues',amount:11400,note:'',flag:''},{label:'Sample prizes',amount:-9000,note:'',flag:''}],note:'',by:'Sample',source:'',show:false}]}},
  /* Owner-only screens (opened with go(); ownerStatus stays {owner:false}) */
  boardOwnerRoster:PEOPLE.map(function(p,i){return {id:p._id,name:p.name,title:p.title,active:i!==11}}),
  boardOwnerProfile:function(id){var p=PEOPLE.filter(function(x){return x._id===id})[0]||PEOPLE[0];return {id:p._id,name:p.name,title:p.title,firstName:'Sample',nickname:'Sam',version:1,events:N(8,function(i){return {id:i<3?'past'+i:'ev'+(i-3),title:i<3?'Sample Past Event '+(i+1):'Sample Event '+(i-2),status:i<3?'played':'entered',place:i===0?'1st Net':'',posted:i<3}})}},

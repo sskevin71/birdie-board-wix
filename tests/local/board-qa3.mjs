@@ -1,5 +1,7 @@
 // B128 (Dec 6 2026, run 1636): /board Today forms (#qa) on a phone (block bbs-qa3): buttons under a form 52 px with 16 px
 // words (Copy message one line), message box 112 px until it has the cursor; a computer as before.
+// Run 1235 Dec 13: bbs-qa4 puts the charge list's three buttons on one row (up to 66 px at 360 when words wrap) and the
+// message box 88 px until tapped; limits here follow it.
 // usage: node tests/local/board-qa3.mjs <board.html>
 import { open } from './harness.mjs';
 import path from 'path'; import { fileURLToPath } from 'url';
@@ -15,9 +17,9 @@ for (const w of [360, 390, 1280]) {
     await page.evaluate(x => eval(x), x); await page.waitForTimeout(1800);
     let s = await page.evaluate(look);
     if (w < 560) {
-      ok(s.hs.length >= 2 && s.hs.every(h => h <= 54) && s.fs.every(f => f >= 16), w + ' ' + name + ': buttons ' + s.hs.join(',') + ' px, words 16 px or more');
+      ok(s.hs.length >= 2 && s.hs.every(h => h <= (name === 'charge form' ? 66 : 54)) && s.fs.every(f => f >= 16), w + ' ' + name + ': buttons ' + s.hs.join(',') + ' px, words 16 px or more');
       ok(s.fits, w + ' ' + name + ': button words not cut');
-      ok(s.ta >= 100 && s.ta <= 114, w + ' ' + name + ': message box ' + s.ta + ' px');
+      ok(s.ta >= 86 && s.ta <= 114, w + ' ' + name + ': message box ' + s.ta + ' px');
       if (w === 390) ok(s.scr <= 1.5, '390 ' + name + ' ' + s.scr.toFixed(2) + ' screens (was ' + was + ')');
       await page.focus('#qa textarea.qa1'); await page.waitForTimeout(400);
       ok(await page.evaluate(() => document.querySelector('#qa textarea.qa1').offsetHeight >= 300), w + ' ' + name + ': message box grows while typing');
