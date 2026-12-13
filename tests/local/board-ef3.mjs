@@ -13,7 +13,7 @@ for (const w of [390, 1280]) {
     const f = [...c.querySelectorAll('.g3 input, .g3 select')].filter(x => x.offsetHeight);
     const rows = [...new Set(f.map(x => Math.round(x.getBoundingClientRect().top / 8)))];
     return { open: c.classList.contains('ef1-open'), n: f.length, rows: rows.length, ids: f.map(x => x.id).join(','), fit: f.every(x => x.getBoundingClientRect().right <= c.getBoundingClientRect().right + 1),
-      title: c.querySelector('#f_title').offsetWidth > c.clientWidth * 0.8, scr: document.documentElement.scrollHeight / innerHeight }; });
+      title: c.querySelector('#f_title').offsetWidth > c.clientWidth * (innerWidth < 560 ? 0.6 : 0.8), /* phone: bbs-ef6 (Dec 13) puts the Name label beside its box */ scr: document.documentElement.scrollHeight / innerHeight }; });
   ok(s.open && s.n === 6, w + ' Basics open with its six boxes (' + s.ids + ')');
   if (w < 560) { ok(s.rows === 3, '390 six boxes in three rows (' + s.rows + ')'); ok(s.scr <= 2.21, '390 event form ' + s.scr.toFixed(2) + ' screens (was 2.27)'); }
   else ok(s.rows === 2, '1280 three across as before (' + s.rows + ' rows)');

@@ -1,0 +1,32 @@
+<style id="bbs-ef6-css">
+/* B128 (Dec 13 2026, run 1035): /board event form (Edit event) on a phone (560 px and narrower) was 1.76 screens with the
+   sample event, the longest /board screen left. Now about 1.5:
+   - '📝 Meeting minutes for this event' sits on the 'Edit event' heading line, worded '📝 Minutes' (the full words stay
+     the button's own text for screen readers; Posted results keeps its own bbs-bres1 rule);
+   - Basics: Name beside its box, 'Second day' and 'Start time' labels on one line (full words kept for screen readers),
+     44 px boxes (the tap size), tighter gaps;
+   - the pinned Save | Cancel | Preview row, the status line, the shut bars and the Saved settings bar 44 px tall.
+   Display only: no field, button, word in the data or save is changed. Computer unchanged. */
+@media screen and (max-width:560px){
+ #app:not(.bres1-pe)>#emBar:has(+h2){float:right;width:auto !important;max-width:55%;margin:0 0 0 8px !important}
+ #app:not(.bres1-pe)>#emBar:has(+h2)>button{min-height:44px;padding:6px 12px;font-size:0}
+ #app:not(.bres1-pe)>#emBar:has(+h2)>button:after{content:'📝 Minutes';font-size:16px}
+ #app:not(.bres1-pe)>#emBar:has(+h2)+h2{clear:none !important;margin:0 0 6px !important;min-height:44px}
+ #app:not(.bres1-pe)>#emBar:has(+h2)+h2::after{display:none}
+ #app>div.row.ef1-act{clear:both}
+ #app>.card.ef1-c.ef1-open:has(#f_title){gap:6px;padding-top:4px !important;padding-bottom:10px !important}
+ #app>.card.ef1-c.ef1-open:has(#f_title) .g3{row-gap:4px}
+ #app>.card.ef1-c.ef1-open:has(#f_title) label{margin:2px 0 3px;line-height:20px}
+ #app>.card.ef1-c.ef1-open:has(#f_title)>.ef1-h{min-height:44px;padding:0}
+ #app>.card.ef1-c.ef1-open:has(#f_title) input:not([type=checkbox]):not([type=radio]),#app>.card.ef1-c.ef1-open:has(#f_title) select{min-height:44px;height:44px}
+ #app>.card.ef1-c.ef1-open:has(#f_title)>div:has(>label[for=f_title]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px}
+ #app>.card.ef1-c.ef1-open:has(#f_title) label[for=f_title]{margin:0}
+ #app>.card.ef1-c label[for=f_endDate],#app>.card.ef1-c label[for=f_startTime]{font-size:0;white-space:nowrap}
+ #app>.card.ef1-c label[for=f_endDate]:after{content:'Second day';font-size:16px}
+ #app>.card.ef1-c label[for=f_startTime]:after{content:'Start time';font-size:16px}
+ #app>.card.ef1-c:not(.ef1-open)>.ef1-h{min-height:44px}
+ #app>div.row.ef1-act[data-ef5]>.btn{min-height:44px !important;padding-top:4px !important;padding-bottom:4px !important}
+ #app>div.row.ef1-act[data-ef5]>#glNote{min-height:24px;line-height:22px;padding-top:1px;padding-bottom:1px}
+ #app>button.ef2-bar{min-height:44px}
+}
+</style>
