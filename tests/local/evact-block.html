@@ -1,0 +1,32 @@
+<style id="bbs-evact-css">
+/* Kevin, Dec 13 2026: /board Today. The picked event's own options, on its card. */
+#app .card .evact{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#app .card .evact .btn{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:8px 10px;font-size:16px;line-height:1.15;white-space:normal}
+/* phone: one 44 px line, words only */
+@media (max-width:560px){#app .card .evact{gap:6px;margin-top:6px}#app .card .evact .btn{flex:1 1 auto;padding:8px 6px;white-space:nowrap}#app .card .evact .bb-ic{display:none !important}}
+/* computer: beside the event's lines, so Today is no taller */
+@media (min-width:1100px){#app .card.evact-c{position:relative;padding-right:500px !important}#app .card.evact-c .evact{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0;flex-wrap:nowrap}#app .card.evact-c .evact .btn{flex:0 0 auto;white-space:nowrap}}
+</style>
+<script id="bbs-evact">
+(function(){
+/* Birdie Board Solutions - /board Today (Kevin, Dec 13 2026). "When I select an event, there are no modification icons for
+   that event. But if I go to Events in the drop down box then I have options. Those options should be the same on this
+   main page when I select an event." The card of the event picked on Today gets the options the Events page gives for an
+   event: Edit event (the same form), Minutes (the event's meeting page) and Current results. They act on the event that
+   is picked at the time of the tap (S.ev). */
+if (window.__bbsEvact) return; window.__bbsEvact = 1;
+var busy = false;
+window.evactGo = function(v){ if (S.ev) go(v, S.ev); };
+function card(){ var s = document.getElementById('evSel'); if (!s) return null; var n = (s.closest('label') || s).nextElementSibling; while (n && !(n.classList && n.classList.contains('card'))) n = n.nextElementSibling; return n; }
+function deco(){ busy = false; try {
+  if (S.cur !== 'home' || !S.ev) return;
+  var c = card(); if (!c || c.querySelector('.evact')) return;
+  var r = document.createElement('div'); r.className = 'row evact';
+  r.innerHTML = '<button type="button" class="btn alt" onclick="evactGo(\'events\')">Edit event</button><button type="button" class="btn alt" onclick="evactGo(\'evmin\')">Minutes</button><button type="button" class="btn alt" onclick="evactGo(\'curres\')">Current results</button>';
+  c.appendChild(r); c.classList.add('evact-c');
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>

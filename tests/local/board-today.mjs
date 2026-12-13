@@ -22,7 +22,8 @@ for (const w of [390, 1280]) {
       small: q('#app .td1-t, #app .qa .btn, #app .bb-hello b, #app .bb-hello span:not(.bb-big), #app .bb-myrole, #app .bbs-evinfo div:not(.row)').filter(e => vis(e) && parseFloat(getComputedStyle(e).fontSize) < 16).length,
       clip: q('#app .qa .btn').filter(e => vis(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)).length, h2: !!document.querySelector('#app > h2') }; });
   let s = await st();
-  ok(s.h <= 1.5 && s.side, w + ' Today is ' + s.h.toFixed(2) + ' screens (was ' + (phone ? '3.28' : '2.90') + '; 1.5 or less), no sideways scroll');
+  /* Dec 13 2026: Kevin asked for the picked event's options (Edit event, Minutes, Current results) on its card: one more 44 px line on a phone. */
+  ok(s.h <= (phone ? 1.58 : 1.5) && s.side, w + ' Today is ' + s.h.toFixed(2) + ' screens (was ' + (phone ? '3.28' : '2.90') + '; ' + (phone ? '1.58' : '1.5') + ' or less), no sideways scroll');
   ok(s.tiles === 15 && (phone ? s.shown === 8 && s.more === '⋯More (7)' && s.cols === 3 : s.shown === 15 && !s.more && s.cols === 7), w + ' 15 tiles on the page (Dec 13: Post news added); ' + (phone ? '8 show with a "More (7)" tile, 3 across' : 'all 15 show, 7 across') + ': ' + s.shown + ' ' + s.more + ' ' + s.cols);
   ok(s.sentBar === 'Sent for this event (12)' && s.sentOpen === false && s.sentRows === 0, w + ' "Sent for this event (12)" is a shut bar');
   ok(/^💵 New P&L from the club's accountant: Sample P&L, last month$/.test(s.pnBar) && s.pnBtns === 0, w + ' the P&L notice is a shut bar with its title: ' + s.pnBar);
