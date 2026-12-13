@@ -1,0 +1,35 @@
+<style id="bbs-evnav-css">
+/* Kevin, Dec 13 2026: /board Edit event, every page of the event as a button under the heading. */
+#app .evnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 10px}
+#app .evnav .btn{min-height:48px;margin:0;padding:8px 10px;font-size:17px;line-height:1.15;white-space:normal;text-align:center;justify-content:center}
+#app .evnav .bb-ic{display:none !important}
+#app .evnav-h{font-size:17px;font-weight:700;margin:6px 0 0}
+@media (max-width:560px){#app .evnav{grid-template-columns:repeat(3,1fr);gap:6px}#app .evnav .btn{min-height:44px;padding:6px 4px;font-size:16px}}
+</style>
+<script id="bbs-evnav">
+(function(){
+/* Birdie Board Solutions - /board Edit event (Kevin, Dec 13 2026). "When you select each tournament, it should have like edit
+   event, and then you should be able to see the field, the flights, everything under edit event... the results, the news,
+   everything... without going to a drop-down box on all pages." Under the Edit event heading: one button a page of THIS
+   event, most used first. A tap makes this event the picked one (S.ev) and opens the page. Not on a new event (no id yet). */
+if (window.__bbsEvnav) return; window.__bbsEvnav = 1;
+var busy = false;
+var PAGES = [['field', 'Field'], ['flights', 'Flights'], ['cards', 'Scorecards'], ['scores', 'Scores & Results'], ['skins', 'Skins'], ['curres', 'Current results'], ['evmin', 'Minutes'], ['sustats', 'Sign-up stats'], ['news', 'News']];
+function evId(){ var b = document.querySelector('#app button[onclick^="saveEvent("]'); var m = b && /saveEvent\('([^']*)'\)/.exec(b.getAttribute('onclick') || ''); return m ? m[1] : ''; }
+window.evnavGo = function(v){ var id = evId() || S.ev; if (!id) return; S.ev = id; if (v === 'curres' || v === 'evmin') go(v, id); else go(v); };
+function deco(){ busy = false; try {
+  if (S.cur !== 'events' || document.querySelector('#app .evnav')) return;
+  var h = [].filter.call(document.querySelectorAll('#app h2'), function(x){ return /Edit event/.test(x.textContent); })[0];
+  var id = evId(); if (!h || !id || !document.getElementById('f_title')) return;
+  var ev = S.events.find(function(e){ return e._id === id; }) || {};
+  var pages = PAGES.slice(); if (/horse\s*race/i.test(String(ev.format || '') + ' ' + String(ev.title || ''))) pages.splice(5, 0, ['race', 'Horse race']);
+  var t = document.createElement('div'); t.className = 'evnav-h'; t.textContent = 'Pages for this event';
+  var d = document.createElement('div'); d.className = 'evnav';
+  d.innerHTML = pages.map(function(p){ return '<button type="button" class="btn alt" onclick="evnavGo(\'' + p[0] + '\')">' + p[1] + '</button>'; }).join('');
+  h.parentNode.insertBefore(d, h.nextSibling); h.parentNode.insertBefore(t, d);
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>

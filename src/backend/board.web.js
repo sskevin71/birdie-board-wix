@@ -27,6 +27,7 @@ import { normDrives } from 'backend/drives';
 import { teamHandicap, isTeamEvent, normTeamHcpMethod, teamHcpForm, applyTeamHcpForm, teamHcpMethod as _thMethod } from 'backend/teamHandicap';
 import { ctpFromText, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
+import { memberTeeFill, importTee } from 'backend/teeFill';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { mediaManager } from 'wix-media-backend';
 import { ensureEventMessages, deliveryStatus, playerNumbers, sendMessage, quickSend, audienceCount, orgInfo, sendEmail, sendText, promoMessage, sendPromo } from 'backend/messageCenter';
@@ -184,8 +185,16 @@ export const boardField = webMethod(Permissions.SiteMember, async (eventId) => {
             if (['cancelled'].includes(e.status)) continue;
             if (withDefaultHandicap(e, (h.get(e.memberId) || {}).index ?? null)) await wixData.update('Entries', e, SA);
         }
-        // Team handicap (Kevin, Dec 7 2026): each team entry carries its team's number and working (backend/teamHandicap.js).
         const ev = await wixData.get('Events', eventId, SA).catch(() => null), th = new Map();
+        // Member's assigned tee (Kevin, Dec 13 2026): a sign-up with no tee takes the tee on the member's record (backend/teeFill.js).
+        // The tee only: a handicap already on the sign-up is not reworked here.
+        try {
+            if (ev && entries.some(e => e.memberId && !e.teeChoice && e.status !== 'cancelled')) {
+                const [mem, tees] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', ORG)), eventTeesFor(ev)]);
+                for (const x of memberTeeFill(entries, new Map(mem.map(m => [m._id, m])), tees)) { x.entry.teeChoice = x.tee; await wixData.update('Entries', x.entry, SA); }
+            }
+        } catch (e) {}
+        // Team handicap (Kevin, Dec 7 2026): each team entry carries its team's number and working (backend/teamHandicap.js).
         if (isTeamEvent(ev)) for (const e of entries) if (e.teamId && !th.has(e.teamId)) th.set(e.teamId, teamHandicap(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD')).map(x => x.tournamentHandicap), ev));
         return entries.map(e => ({ ...e, index: (h.get(e.memberId) || {}).index ?? null, competition: (h.get(e.memberId) || {}).competitionHandicap ?? null, teamHcp: e.teamId && th.has(e.teamId) ? { value: th.get(e.teamId).value, text: th.get(e.teamId).text } : null }));
     })();
@@ -482,7 +491,7 @@ export const boardFieldImport = webMethod(Permissions.SiteMember, async (eventId
             const fields = {
                 tournamentHandicap: r.hcp == null || r.hcp === '' ? null : Number(r.hcp),
                 handicapSource: r.source || null,
-                teeChoice: r.tee || null,
+                teeChoice: importTee(r.tee, m),
                 handicapLocked: fromList,
                 handicapLockedAt: fromList ? now : null,
                 indexUsed: r.index ?? null,

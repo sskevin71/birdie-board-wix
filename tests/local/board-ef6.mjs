@@ -24,7 +24,8 @@ for (const w of [390, 1280]) {
   });
   if (w < 560) {
     /* Dec 13 2026: Kevin asked for a Live scoring switch on this form: one more 44 px line. */
-    ok(s.sc <= 1.56, w + ' event form ' + s.sc.toFixed(2) + ' screens (was 1.76)');
+    /* Dec 13 2026: plus the 'Pages for this event' buttons Kevin asked for under the heading (three rows on a phone). */
+    ok(s.sc <= 1.8, w + ' event form ' + s.sc.toFixed(2) + ' screens (was 1.76)');
     ok(s.emTop === s.h2Top, w + ' Minutes sits on the Edit event line (' + s.emTop + ' / ' + s.h2Top + ')');
     ok(s.h2Right <= s.emLeft, w + ' heading words end before the Minutes button (' + s.h2Right + ' <= ' + s.emLeft + ')');
     ok(/Meeting minutes for this event/.test(s.emText || '') && /Minutes/.test(s.emAfter || ''), w + ' button shows Minutes, keeps its full words (' + s.emText + ')');

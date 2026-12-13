@@ -1,0 +1,26 @@
+<script id="bbs-fld1">
+(function(){
+/* Birdie Board Solutions - /board Field (Kevin, Dec 13 2026). "Under team, it's got some like LE-T38. What does that mean?"
+   The Team column showed the last six characters of the site's own team code. It now names the player's teammates
+   ("with Hurt, O'Connel"), "No team" for a player in a team event who has none, and nothing for an individual event. */
+if (window.__bbsFld1) return; window.__bbsFld1 = 1;
+var busy = false;
+function last(r){ var n = String(r.playerName || r.guestName || '').trim(); if (r.playerName && n.indexOf(',') > 0) return n.split(',')[0].trim(); var p = n.split(/\s+/); return p.length > 1 ? p.slice(1).join(' ') : n; }
+function deco(){ busy = false; try {
+  if (S.cur !== 'field' || !Array.isArray(S.fieldRows)) return;
+  var rows = S.fieldRows.filter(function(r){ return r.status !== 'cancelled'; }), byId = {}, teams = {};
+  rows.forEach(function(r){ byId[r._id] = r; if (r.teamId) (teams[r.teamId] = teams[r.teamId] || []).push(r); });
+  var anyTeam = Object.keys(teams).length > 0;
+  [].forEach.call(document.querySelectorAll('#app button[onclick^="pairUp("]'), function(b){
+    var m = /pairUp\('([^']*)'\)/.exec(b.getAttribute('onclick') || ''), r = m && byId[m[1]], tr = b.closest('tr'); if (!r || !tr) return;
+    var td = tr.children[1]; if (!td) return;
+    var mates = r.teamId ? teams[r.teamId].filter(function(x){ return x._id !== r._id; }).map(last) : [];
+    var t = mates.length ? 'with ' + mates.join(', ') : (anyTeam ? 'No team' : '');
+    if (td.textContent !== t) { td.textContent = t; td.classList.remove('muted'); td.style.fontSize = '16px'; td.title = t; }
+  });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
