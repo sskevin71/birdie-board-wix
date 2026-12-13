@@ -5,7 +5,7 @@
 //   handicap   each player's own numbers  (right after the handicap cutoff — email + text — while he can still cancel)
 //   lastCall   sign up closes tonight     (morning of the deadline)
 // Drafts are written from the event (name, date, time, format, fee, deadline), the season / holiday, and the forecast.
-import { reminderEmail } from 'backend/tournamentSheet';
+import { reminderEmail, clockText } from 'backend/tournamentSheet';
 
 
 /** Golf shows plus handicaps (stored as negatives, e.g. -3.7) as "+3.7". Display only. */
@@ -80,7 +80,8 @@ export function weatherWords(code) {
 export function suggestedMessages(ev, o = {}) {
   const out = [];
   const tagline = [seasonalLine(ev), weatherLine(ev, o.weather)].filter(Boolean).join(' ');
-  const base = { orgTitle: o.orgTitle, siteUrl: o.siteUrl, questionsEmail: o.questionsEmail, supportEmail: o.supportEmail, newsLink: o.newsLink, tagline };
+  const base = { orgTitle: o.orgTitle, orgShort: o.orgShort, clubName: o.clubName, isMGA: o.isMGA, siteUrl: o.siteUrl, questionsEmail: o.questionsEmail, supportEmail: o.supportEmail,
+    questionsLine: o.questionsLine, supportLine: o.supportLine, loginLine: o.loginLine, greeting: o.greeting, signOff: o.signOff, newsLink: o.newsLink, tagline };
   const now = o.now ? new Date(o.now) : new Date();
   const deadline = ev.deadline ? new Date(ev.deadline) : null;
   if (ev.signupOpens) {
@@ -95,30 +96,38 @@ export function suggestedMessages(ev, o = {}) {
     const at = new Date(new Date(o.cutoff).getTime() + 15 * 60e3);
     const late = deadline && at >= deadline;
     out.push({ kind: 'handicap', sendAt: late ? new Date(deadline.getTime() - 24 * HOUR) : at, audience: 'each player entered', perPlayer: true,
-      subject: `Your handicap for ${dayName(ev.startDate)}'s ${ev.title}: {playsTo}`,
+      subject: o.isMGA === false ? `Your handicap for ${dayName(ev.startDate)}'s ${ev.title}: {courseHandicap}` : `Your ${o.orgShort || 'MGA'} Competition Handicap for ${dayName(ev.startDate)}'s ${ev.title}: {playsTo}`,
       text: handicapTemplate(ev, o), sms: smsTemplate(ev, o),
       warning: late ? 'The handicap cutoff is after the cancel deadline, so players would get their numbers too late to withdraw. This message is set for 24 hours before the deadline instead — consider an earlier cutoff.' : null });
   }
   return out.sort((a, b) => a.sendAt - b.sendAt).map(m => ({ ...m, past: m.sendAt < now }));
 }
 
-/** Per-player handicap message (placeholders filled by fillPlayer). */
+/** Per-player handicap message (placeholders filled by fillPlayer). Names per Kevin, Dec 9 2026: GHIN Handicap Index,
+ *  Course Handicap, MGA Tournament Handicap, and MGA Competition Handicap = the lower one, the number he plays to. */
 export function handicapTemplate(ev, o = {}) {
-  const when = `${longDate(ev.startDate)}${ev.startTime ? ` (${ev.startTime}${String(ev.startType).toLowerCase() === 'shotgun' ? ' shotgun' : ' tee times'})` : ''}`;
+  const mga = o.isMGA !== false;
+  const short = o.orgShort || 'MGA';
+  const when = `${longDate(ev.startDate)}${ev.startTime ? ` (${clockText(ev.startTime)}${String(ev.startType).toLowerCase() === 'shotgun' ? ' shotgun' : ' tee times'})` : ''}`;
   return [
     '{firstName},', '',
     `Here are your numbers for the ${ev.title} on ${when}:`, '',
     'Tee: {tee}{teeRatingSlope}',
-    'GHIN Index: {index}  →  Course Handicap from that tee: {courseHandicap}',
-    'MGA Tournament Handicap: {competition}',
-    'You will play to: {playsTo} (the lower of the two)', '',
+    'GHIN Handicap Index: {index}',
+    'Course Handicap from that tee: {courseHandicap}',
+    ...(mga ? [`${short} Tournament Handicap: {competition}`, `${short} Competition Handicap: {playsTo} (the lower of the two: this is your handicap for the event)`] : []), '',
     '{lockedLine}',
-    'Questions? Contact a board member \u2014 please don\u2019t reply to this email.', '',
-    o.orgTitle || 'Sterling Country Club Men’s Golf Association',
+    (o.questionsLine || (mga ? `Questions? Tap Ask the ${short} Board on the ${short} page.` : 'Questions? Contact the event organizer.')) + ' Please don\u2019t reply to this email.', '',
+    o.signOff || o.orgTitle || 'Sterling Country Club MGA',
   ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
 }
 export function smsTemplate(ev, o = {}) {
-  return `${o.orgShort || 'Sterling MGA'} ${ev.title} ${shortDate(ev.startDate)}: you play to {playsTo} from the {tee} tees (Course hcp {courseHandicap}, MGA Tournament {competition}).${o.siteUrl ? ` ${o.siteUrl}` : ''} Questions? Contact a board member.`;
+  const mga = o.isMGA !== false;
+  const short = o.orgShort || 'MGA';
+  const who = o.isSterling !== false && mga ? 'Sterling MGA' : (o.orgTitle || short);
+  return mga
+    ? `${who} ${ev.title} ${shortDate(ev.startDate)}: your ${short} Competition Handicap is {playsTo} from the {tee} tees (Course Handicap {courseHandicap}, ${short} Tournament Handicap {competition}).${o.siteUrl ? ` ${o.siteUrl}` : ''}`
+    : `${who} ${ev.title} ${shortDate(ev.startDate)}: your Course Handicap is {courseHandicap} from the {tee} tees.${o.siteUrl ? ` ${o.siteUrl}` : ''}`;
 }
 
 /** Fill a per-player template. p: {firstName, tee, rating, slope, index, courseHandicap, competition, playsTo, locked} */
@@ -143,8 +152,9 @@ const money2 = n => `$${Number(n).toFixed(2).replace(/\.00$/, '')}`;
  * @returns {{subject, text, sms}}
  */
 export function resultsMessage(ev, flights, skins = [], o = {}) {
-  const org = o.orgTitle || 'Sterling Country Club Men’s Golf Association';
-  const lines = [`${o.orgShort || 'MGA'} Members,`, '', `Here are the results from the ${ev.title} on ${longDate(ev.startDate)}. Thanks to everyone who played${o.thanks ? ` — ${o.thanks}` : ''}.`, ''];
+  const org = o.signOff || o.orgTitle || 'Sterling Country Club MGA';
+  const mga = o.isMGA !== false;
+  const lines = [o.greeting || (mga ? `Dear ${o.orgShort || 'MGA'} Members,` : 'Hi everyone,'), '', `Here are the results from the ${ev.title} on ${longDate(ev.startDate)}. Thanks to everyone who played${o.thanks ? ` — ${o.thanks}` : ''}.`, ''];
   for (const f of flights || []) {
     lines.push(`FLIGHT ${f.number}`);
     for (const [kind, rows] of [['Gross', f.gross || []], ['Net', f.net || []]]) {
@@ -158,24 +168,24 @@ export function resultsMessage(ev, flights, skins = [], o = {}) {
     lines.push(`${String(g.label).toUpperCase()}${g.value ? ` (${money2(g.value)} a skin)` : ''}`);
     lines.push('  ' + g.winners.map(w => `${w.name} ${w.skins}${w.skins > 1 ? ' skins' : ' skin'}${w.money ? ` ${money2(w.money)}` : ''}`).join('; '), '');
   }
-  if (!(flights || []).length && !(skins || []).some(g => g.winners && g.winners.length)) lines.push('Results will be posted on the website.', '');
-  lines.push(`Full results, Player of the Year points and handicaps are on the website${o.siteUrl ? `: ${o.siteUrl}` : ''}.`, '', org);
+  if (!(flights || []).length && !(skins || []).some(g => g.winners && g.winners.length)) lines.push(`Results will be posted on the ${o.pageName || 'website'}.`, '');
+  lines.push(mga ? `Full results, Player of the Year points and handicaps are on the ${o.pageName || 'MGA page'}${o.siteUrl ? `: ${o.siteUrl}` : ''}.` : `Full results are on the ${o.pageName || 'event page'}${o.siteUrl ? `: ${o.siteUrl}` : ''}.`, '', org);
   const winnersShort = (flights || []).map(f => { const w = (f.gross || [])[0], n = (f.net || [])[0]; return `F${f.number}: ${w ? w.player.split(',')[0] : ''}${n ? ` / ${n.player.split(',')[0]} net` : ''}`; }).join('; ');
   return { subject: `Results: ${ev.title} — ${shortDate(ev.startDate)}`, text: lines.join('\n'),
-    sms: `${o.orgShort || 'Sterling MGA'} ${ev.title} results are posted${winnersShort ? `. ${winnersShort}` : ''}${o.siteUrl ? `. ${o.siteUrl}` : ''}`.slice(0, 600) };
+    sms: `${mga && o.isSterling !== false ? 'Sterling MGA' : (o.orgTitle || o.orgShort || 'MGA')} ${ev.title} results are posted${winnersShort ? `. ${winnersShort}` : ''}${o.siteUrl ? `. ${o.siteUrl}` : ''}`.slice(0, 600) };
 }
 
 /** Pairings / tee times for players (and the pro). groups: [{label, start, players:[{name, flight, tee, handicap}]}] */
 export function pairingsMessage(ev, groups, o = {}) {
-  const when = `${longDate(ev.startDate)}${ev.startTime ? `, ${ev.startTime}${String(ev.startType).toLowerCase() === 'shotgun' ? ' shotgun' : ''}` : ''}`;
-  const lines = [o.greeting || `${o.orgShort || 'MGA'} Members,`, '', `Pairings for the ${ev.title} — ${when}:`, ''];
+  const when = `${longDate(ev.startDate)}${ev.startTime ? `, ${clockText(ev.startTime)}${String(ev.startType).toLowerCase() === 'shotgun' ? ' shotgun' : ''}` : ''}`;
+  const lines = [o.greeting || (o.isMGA === false ? 'Hi everyone,' : `Dear ${o.orgShort || 'MGA'} Members,`), '', `Pairings for the ${ev.title} — ${when}:`, ''];
   for (const g of groups || []) {
     lines.push(g.start || g.label);
     for (const p of g.players) lines.push(`  ${p.name}${p.flight ? ` · Flight ${p.flight}` : ''}${p.tee ? ` · ${p.tee}` : ''}${p.handicap != null ? ` · Hcp ${hcpText(p.handicap)}` : ''}`);
     lines.push('');
   }
   if (o.link) lines.push(o.link, '');
-  lines.push(o.orgTitle || 'Sterling Country Club Men’s Golf Association');
+  lines.push(o.signOff || o.orgTitle || 'Sterling Country Club MGA');
   return { subject: `Pairings: ${ev.title} — ${shortDate(ev.startDate)}`, text: lines.join('\n') };
 }
 
@@ -184,12 +194,14 @@ export function fieldMessage(ev, entries, o = {}) {
   const inField = entries.filter(e => e.status === 'entered').map(e => e.playerName || e.guestName).sort((a, b) => a.localeCompare(b));
   const wait = entries.filter(e => e.status === 'waitlist').sort((a, b) => (a.waitlistPosition || 99) - (b.waitlistPosition || 99)).map(e => e.playerName || e.guestName);
   const left = ev.fieldLimit ? ev.fieldLimit - inField.length : null;
-  const when = `${longDate(ev.startDate)}${ev.startTime ? `, ${ev.startTime}${String(ev.startType).toLowerCase() === 'shotgun' ? ' shotgun' : ''}` : ''}`;
-  const lines = [`${o.orgShort || 'MGA'} Members,`, '', `The ${ev.title} is ${when}.${o.tagline ? ' ' + o.tagline : ''}`, ''];
-  if (ev.deadline) lines.push(`Sign up closes ${dayName(ev.deadline)}, ${new Date(ev.deadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric', ...tz })} at ${clock(ev.deadline)}${left !== null ? left > 0 ? ` — ${left} spots left` : ' — the field is full; new sign ups go on the waitlist' : ''}. Sign up on the MGA website${o.siteUrl ? `: ${o.siteUrl}` : ''}.`, '');
+  const when = `${longDate(ev.startDate)}${ev.startTime ? `, ${clockText(ev.startTime)}${String(ev.startType).toLowerCase() === 'shotgun' ? ' shotgun' : ''}` : ''}`;
+  const mga = o.isMGA !== false, page = o.pageName || (mga ? `${o.orgShort || 'MGA'} page` : 'event page');
+  const lines = [o.greeting || (mga ? `Dear ${o.orgShort || 'MGA'} Members,` : 'Hi everyone,'), '', `The ${ev.title} is ${when}.${o.tagline ? ' ' + o.tagline : ''}`, ''];
+  if (ev.deadline) lines.push(`Sign up closes ${dayName(ev.deadline)}, ${new Date(ev.deadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric', ...tz })} at ${clock(ev.deadline)}${left !== null ? left > 0 ? ` — ${left} spots left` : ' — the field is full; new sign ups go on the waitlist' : ''}. ${ev.onlineSignup === false ? ' ' + (ev.signupNote || `Sign up the way the board announced for this event; it is not on the ${page}.`) : ` Sign up on the ${page}${o.siteUrl ? `: ${o.siteUrl}` : ''}.`}`, '');
   lines.push(`SIGNED UP (${inField.length})`, ...(inField.length ? inField : ['No one yet — be the first.']), '');
   if (wait.length) lines.push(`Waitlist: ${wait.join('; ')}`, '');
-  lines.push('Not on the list and meant to be? Sign up on the website or message the board from the app.', '', o.orgTitle || 'Sterling Country Club Men’s Golf Association');
+  if (ev.onlineSignup === false) lines.push(mga ? `Questions? Tap Ask the ${o.orgShort || 'MGA'} Board on the ${page}${o.siteUrl ? `: ${o.siteUrl}` : ''}.` : `Questions? ${o.questionsEmail ? 'Email ' + o.questionsEmail + '.' : 'Contact the organizer.'}`, '', o.signOff || o.orgTitle || 'Sterling Country Club MGA');
+  else lines.push(mga ? `Not on the list and meant to be? Sign up on the ${page}, or tap Ask the ${o.orgShort || 'MGA'} Board there.` : `Not on the list and meant to be? Sign up on the ${page}.${o.questionsEmail ? ` Questions: ${o.questionsEmail}.` : ''}`, '', o.signOff || o.orgTitle || 'Sterling Country Club MGA');
   return { subject: `${ev.title} — ${inField.length} signed up${ev.deadline ? `, sign up closes ${shortDate(ev.deadline)}` : ''}`, text: lines.join('\n'),
     sms: `${ev.title} ${shortDate(ev.startDate)}: ${inField.length} signed up${left > 0 ? `, ${left} spots left` : ''}.${ev.deadline ? ` Sign up closes ${shortDate(ev.deadline)} ${clock(ev.deadline)}` : ''}${o.siteUrl ? ` ${o.siteUrl}` : ''}` };
 }
@@ -197,7 +209,7 @@ export function fieldMessage(ev, entries, o = {}) {
 /** On-the-day alert to everyone in the field (frost delay, rain, shotgun moved, pace of play). */
 export function courseAlertMessage(ev, note, o = {}) {
   const t = String(note || '').trim();
-  return { subject: `${ev.title}: ${t.split(/[.!\n]/)[0].slice(0, 80) || 'Update'}`, text: [`${ev.title} — ${longDate(ev.startDate)}`, '', t || '(type the update)', '', o.orgTitle || 'Sterling Country Club Men’s Golf Association'].join('\n'),
+  return { subject: `${ev.title}: ${t.split(/[.!\n]/)[0].slice(0, 80) || 'Update'}`, text: [`${ev.title} — ${longDate(ev.startDate)}`, '', t || '(type the update)', '', o.signOff || o.orgTitle || 'Sterling Country Club MGA'].join('\n'),
     sms: `${ev.title}: ${t}`.slice(0, 300) };
 }
 

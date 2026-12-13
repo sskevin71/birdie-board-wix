@@ -73,7 +73,7 @@ export async function post_pairings(request) {
    POST /_functions/membership      records the decision; director yes → president; president yes → roster */
 const JOIN_ORG = 'sterling-mga';
 const tok = () => [1, 2, 3, 4].map(() => Math.random().toString(36).slice(2, 10)).join('');
-const siteBase = async (orgId) => { const info = await orgInfo(orgId).catch(() => ({})); return (info.siteUrl || 'https://sskevin71.wixstudio.com/my-site-3/members').replace(/\/members.*$/, ''); };
+const siteBase = async (orgId) => { const info = await orgInfo(orgId).catch(() => ({})); return (info.siteUrl || 'https://www.birdieboardsolutions.com/members?club=sterling-mga').replace(/\/members.*$/, ''); };
 async function orgBits(orgId) {
   const org = await wixData.get('Organizations', orgId, SA).catch(() => null);
   const st = (org && org.settings) || {};
@@ -214,7 +214,7 @@ async function decideMembership(r, role, yes, note, byName) {
       message = `${name} is on the roster.`;
       chat = `${byName === 'president' && o.president ? o.president.name : byName} approved ${name}. Added to the roster${r.ghin ? '' : ' (no GHIN yet: add it on the Handicaps tab)'}.`;
       const base = await siteBase(r.organizationId);
-      await sendEmail({ email: r.email, firstName: r.firstName }, `Welcome to the ${o.title}`, `Welcome aboard, ${r.firstName}!\n\nYou're on the ${o.title} roster. Log in on the Members page with your last name and GHIN number to sign up for events and see results:\n${base}/members`).catch(() => null);
+      await sendEmail({ email: r.email, firstName: r.firstName }, `Welcome to the ${o.title}`, `Welcome aboard, ${r.firstName}!\n\nYou're on the ${o.title} roster. Log in on the Members page with your last name and GHIN number to sign up for events and see results:\n${base}/members?club=${r.organizationId || 'sterling-mga'}`).catch(() => null);
     } else { r.status = 'declined'; message = 'Declined. The request is closed.'; chat = `${o.president ? o.president.name : 'The president'} declined ${name}.${note ? ' Note: ' + note : ''}`; }
   }
   await wixData.update('MembershipRequests', r, SA);

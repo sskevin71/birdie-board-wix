@@ -15,6 +15,7 @@ import { courseHandicap, tournamentHandicap, baseTee } from 'backend/handicaps';
 import { buildSheet as _bbsBuildSheet, ruleLines as _bbsRuleLines, DEFAULT_DETAILS as _bbsDefaults } from 'backend/tournamentSheet';
 import { buildCards as _bbsBuildCards } from 'backend/scorecards';
 import { collections as _bbsCollections } from 'wix-data.v2';
+import { emailIdentity, orgLink, fixOldLinks, isPracticeEvent, autoEmailsOff, STERLING } from 'backend/emailIdentity';
 import { elevate as _bbsElevate } from 'wix-auth';
 // Sterling MGA crest (Media Manager: sterling-mga-crest.png), shown at the top of Sterling MGA emails.
 const _BBS_CREST_IMG = '<img src="https://static.wixstatic.com/media/9c35bb_52c8afd698dd4e82bbad028035b92b96~mv2.png" width="120" alt="Sterling Country Club MGA" style="display:inline-block;border:0;width:120px;height:auto;margin:0 0 12px 0;">';
@@ -41,12 +42,15 @@ export async function weatherForEvent(ev) {
 
 export async function orgInfo(orgId) {
   const org = await wixData.get('Organizations', orgId, SA).catch(() => null);
-  const st = (org && org.settings) || {};
   const news = (await wixData.query('News').eq('organizationId', orgId).isNotEmpty('attachment').descending('updatedAt').limit(1).find(SA)).items[0];
-  const cts = await ALL(wixData.query('Contacts').eq('organizationId', orgId));
-  const email = re => (cts.find(c => re.test(c.role || '')) || {}).email;
-  return { org, orgTitle: org ? org.title : undefined, siteUrl: st.siteUrl || 'https://sskevin71.wixstudio.com/my-site-3/members',
-    newsLink: news ? { title: news.title, url: news.attachment } : null, questionsEmail: st.questionsEmail || email(/president|board|secretary/i), supportEmail: st.supportEmail || email(/website|support/i) };
+  const id = emailIdentity(org || { _id: orgId });
+  // An MGA with no board email in its settings can name one on a Contacts row (role President / Board / Secretary).
+  if (id.isMGA && !id.questionsEmail) {
+    const cts = await ALL(wixData.query('Contacts').eq('organizationId', orgId));
+    const c = cts.find(x => /president|board|secretary/i.test(x.role || '') && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(x.email || '')));
+    if (c) Object.assign(id, emailIdentity({ ...(org || { _id: orgId }), settings: { ...((org && org.settings) || {}), boardEmail: c.email } }));
+  }
+  return { org, ...id, newsLink: news ? { title: news.title, url: news.attachment } : null };
 }
 
 /**
@@ -57,15 +61,18 @@ export async function ensureEventMessages(eventId, { refreshText = false } = {})
   const ev = await wixData.get('Events', eventId, SA);
   if (!ev || ev.status === 'complete') return ALL(wixData.query('EventMessages').eq('eventId', eventId).ascending('sendAt'));
   const info = await orgInfo(ev.organizationId);
+  // Practice and test events get no automatic emails (Kevin, Dec 13 2026).
+  if (isPracticeEvent(ev, info.org)) return ALL(wixData.query('EventMessages').eq('eventId', eventId).ascending('sendAt'));
   const weather = await weatherForEvent(ev);
   const sugg = suggestedMessages(ev, { ...info, weather, cutoff: lockDateFor(ev, info.org) });
   const existing = new Map((await ALL(wixData.query('EventMessages').eq('eventId', eventId))).map(m => [m._id, m]));
+  const off = autoEmailsOff(ev, info.org); // e.g. the Jan 2027 Sterling event: drafts are kept for the board to see, never sent automatically
   for (const s of sugg) {
     const id = `${eventId}-${s.kind}`;
     const cur = existing.get(id);
-    const row = { _id: id, organizationId: ev.organizationId, eventId, kind: s.kind, sendAt: s.sendAt, audience: s.audience, perPlayer: !!s.perPlayer, warning: s.warning || null };
+    const row = { _id: id, organizationId: ev.organizationId, eventId, kind: s.kind, sendAt: s.sendAt, audience: s.audience, perPlayer: !!s.perPlayer, warning: off || s.warning || null };
     if (!cur) await wixData.insert('EventMessages', { ...row, subject: s.subject, text: s.text, sms: s.sms || null, edited: false,
-      status: s.past ? 'skipped' : (s.kind === 'handicap' ? 'approved' : 'suggested'), weather: weather || null }, SA);
+      status: s.past || off ? 'skipped' : (s.kind === 'handicap' && info.isMGA ? 'approved' : 'suggested'), weather: weather || null }, SA);
     else if (cur.status !== 'sent') {
       const keepText = cur.edited && !refreshText;
       await wixData.update('EventMessages', { ...cur, ...row, ...(keepText ? {} : { subject: s.subject, text: s.text, sms: s.sms || cur.sms || null, edited: false, weather: weather || null }) }, SA);
@@ -87,14 +94,21 @@ async function sendEmailReal(to, subject, body, htmlOverride) {
   const send = auth.elevate(emailTransmissions.sendEmailTransmission);
   const r = await send({
     emailSubject: String(subject || '').slice(0, 200),
-    emailHtmlContent: htmlOverride || `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b1f1c">${(!to.organizationId || to.organizationId === 'sterling-mga') && !to.noCrest ? '<div style="margin:0 0 14px 0;">' + _BBS_CREST_IMG + '</div>' : ''}${html}</div>`,
+    emailHtmlContent: htmlOverride || `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b1f1c">${(!to.organizationId || to.organizationId === STERLING) && !to.noCrest ? '<div style="margin:0 0 14px 0;">' + _BBS_CREST_IMG + '</div>' : ''}${html}</div>`,
     emailTextContent: String(body || '').slice(0, 199000) || ' ',
-    senderName: 'Sterling MGA',
+    // The client's own name (Kevin, Dec 13 2026): "Sterling MGA" only on Sterling MGA email.
+    senderName: String(to.senderName || (await _senderFor(to.organizationId))).slice(0, 50),
     toRecipients: [{ emailAddress: String(to.email).trim(), name: [to.firstName, to.lastName].filter(Boolean).join(' ').slice(0, 50) || undefined }],
     type: 'TRANSACTIONAL'
   });
   const t = (r && r.emailTransmission) || r || {};
   return t.status === 'REJECTED' ? { ok: false, reason: 'rejected by Wix' } : { ok: true };
+}
+const _senders = new Map();
+async function _senderFor(orgId) {
+  const id = orgId || STERLING;
+  if (!_senders.has(id)) _senders.set(id, emailIdentity((await wixData.get('Organizations', id, SA).catch(() => null)) || { _id: id }).senderName);
+  return _senders.get(id);
 }
 /** Text: Twilio once MGA_SMS = {"sid":"…","token":"…","from":"+1…"} is set. */
 async function sendTextReal(phone, body) {
@@ -151,10 +165,12 @@ export async function sendMessage(msg) {
   const people = (msg.kind === 'pairings' && !msg.promoId ? await playerNumbers(ev._id) : await audience(msg, ev));
   let emails = 0, texts = 0; const problems = new Set();
   const _pp = (msg.kind === 'pairings' && !msg.promoId) ? await pairingsContext(ev).catch(() => null) : null;
-  for (const p of people) {
+  const orgId = ev.organizationId || msg.organizationId;
+  for (const p0 of people) {
+    const p = { ...p0, organizationId: orgId };
     const subject = msg.perPlayer ? fillPlayer(msg.subject, p) : msg.subject, body = msg.perPlayer ? fillPlayer(msg.text, p) : msg.text;
     if (p.email) { const r = await (() => { const _pe = _pp ? playerPairingEmail(ev, _pp, p) : null; return _pe ? sendEmail(p, _pe.subject, _pe.body, _pe.html) : sendEmail(p, subject, body); })().catch(e => ({ ok: false, reason: String(e.message || e) })); r.ok ? emails++ : problems.add(r.reason); }
-    if ((msg.perPlayer || msg.textAll) && msg.sms && p.cell) { const r = await sendText(p.cell, fillPlayer(msg.sms, p)).catch(e => ({ ok: false, reason: String(e.message || e) })); r.ok ? texts++ : problems.add(r.reason); }
+    if ((msg.perPlayer || msg.textAll) && msg.sms && p.cell) { const r = await sendText(p.cell, fillPlayer(msg.sms, p), orgId).catch(e => ({ ok: false, reason: String(e.message || e) })); r.ok ? texts++ : problems.add(r.reason); }
   }
   const done = emails > 0 || texts > 0;
   await wixData.update('EventMessages', { ...msg, status: done ? 'sent' : msg.status, sentAt: done ? new Date() : null, sentCount: emails, textCount: texts, people: people.length, lastError: [...problems].slice(0, 3).join('; ') || null }, SA);
@@ -169,7 +185,15 @@ export async function jobSendMessages() {
     const ev = m.promoId ? { _id: m.promoId, organizationId: m.organizationId } : await wixData.get('Events', m.eventId, SA).catch(() => null);
     const tooLate = !ev || Date.now() - new Date(m.sendAt).getTime() > 12 * 3600e3 || (m.perPlayer && ev.deadline && new Date() > new Date(ev.deadline)) || (ev.deadline && m.kind !== 'handicap' && m.kind !== 'custom' && new Date() > new Date(ev.deadline));
     if (tooLate) { await wixData.update('EventMessages', { ...m, status: 'missed', lastError: m.lastError || 'Not sent in time' }, SA); continue; }
-    out.push({ id: m._id, ...(await sendMessage(m)) });
+    if (!m.promoId) { const org = await wixData.get('Organizations', ev.organizationId, SA).catch(() => null);
+      const why = autoEmailsOff(ev, org);
+      if (why) { await wixData.update('EventMessages', { ...m, status: 'skipped', lastError: why }, SA); continue; } }
+    // A draft nobody edited is written again from the event just before it goes, so the name, date, link and wording are
+    // the event's own today (a renamed event kept its old name in a saved draft; Kevin, Dec 13 2026).
+    let cur = m;
+    if (!m.edited && !m.promoId && m.eventId) { await ensureEventMessages(m.eventId).catch(() => null); cur = (await wixData.get('EventMessages', m._id, SA).catch(() => null)) || m; }
+    if (cur.status !== 'approved') continue;
+    out.push({ id: m._id, ...(await sendMessage(cur)) });
   }
   // keep suggestions fresh (weather) for events in the next 16 days
   const soon = await ALL(wixData.query('Events').ge('startDate', new Date()).le('startDate', new Date(Date.now() + 16 * 864e5)).ne('status', 'draft'));
@@ -200,14 +224,14 @@ export async function quickSend(eventId, kind, audienceName, subject, text, sms)
 /** Promotion email for another group's event (LGA, FGA, the club). */
 export function promoMessage(p, o = {}) {
   const day = p.date ? new Date(p.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' }) : '';
-  const lines = [`${o.orgShort || 'MGA'} Members,`, '', `${o.reminder ? 'A reminder from' : 'Passing this along from'} ${p.host || 'the club'}: ${p.title}${day ? ` on ${day}` : ''}.`, ''];
+  const lines = [o.greeting || `Dear ${o.orgShort || 'MGA'} Members,`, '', `${o.reminder ? 'A reminder from' : 'Passing this along from'} ${p.host || 'the club'}: ${p.title}${day ? ` on ${day}` : ''}.`, ''];
   if (p.details) lines.push(p.details, '');
   if (p.price) lines.push(`Cost: ${p.price}`);
   if (p.registerBy) lines.push(`Register by ${new Date(p.registerBy).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' })}.`);
   if (p.registerUrl) lines.push(`Register: ${p.registerUrl}`);
   if (p.flyerUrl) lines.push(`Flyer: ${p.flyerUrl}`);
   if (p.contact) lines.push(`Questions: ${p.contact}`);
-  lines.push('', `This is ${p.host || 'the club'}'s event \u2014 sign up through them, not the MGA website.`, '', o.orgTitle || 'Sterling Country Club Men\u2019s Golf Association');
+  lines.push('', `This is ${p.host || 'the club'}'s event \u2014 sign up through them, not the ${o.orgShort || 'MGA'} website.`, '', o.signOff || o.orgTitle || 'Sterling Country Club MGA');
   return { subject: `${o.reminder ? 'Reminder: ' : ''}${p.host ? p.host + ' \u2014 ' : ''}${p.title}${day ? ` (${day})` : ''}`, text: lines.join('\n') };
 }
 /** Send (or schedule) a promotion email to every member. */
@@ -247,7 +271,10 @@ async function testTotalSent(channel) {
   return wixData.query('Outbox').eq('channel', channel).ge('at', since).startsWith('result', 'sent').count(SA).catch(() => 0);
 }
 export async function sendEmail(to, subject, body, html) {
-  to = to || {};
+  to = typeof to === 'string' ? { email: to } : (to || {});
+  // A draft saved before Dec 13 2026 can still hold the old wixstudio address: send the client's own link instead.
+  const _o = { _id: to.organizationId || STERLING };
+  subject = fixOldLinks(subject, _o); body = fixOldLinks(body, _o); if (html) html = fixOldLinks(html, _o);
   const t = await testRoute();
   if (!t) return sendEmailReal(to, subject, body, html);
   const subj = `[TEST for ${to.email || 'no email'}] ${subject}`;
@@ -256,7 +283,8 @@ export async function sendEmail(to, subject, body, html) {
   await outboxLog('email', to.email, t.email, subj.replace(/^\[TEST for [^\]]*\] /, '[TEST] '), body, r.ok ? 'sent' : 'not sent: ' + (r.reason || 'error'));
   return Object.assign({ test: true }, r);
 }
-export async function sendText(phone, body) {
+export async function sendText(phone, body, orgId) {
+  body = fixOldLinks(body, { _id: orgId || STERLING });
   const t = await testRoute();
   if (!t) return sendTextReal(phone, body);
   const key = String(body || '').slice(0, 60);
@@ -389,8 +417,8 @@ export function playerPairingEmail(ev, ctx, person) {
 
   const html = `<div style="background:#F8F6EF;padding:12px 4px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:660px;table-layout:fixed;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #E6DFCC;">
-  <tr><td style="background:${green};padding:22px 22px 20px 22px;">${_BBS_CREST_IMG}
-    <div style="${font}font-size:14px;font-weight:bold;letter-spacing:2px;color:${gold};text-transform:uppercase;">Sterling Country Club MGA</div>
+  <tr><td style="background:${green};padding:22px 22px 20px 22px;">${ctx.orgId && ctx.orgId !== STERLING ? '' : _BBS_CREST_IMG}
+    <div style="${font}font-size:14px;font-weight:bold;letter-spacing:2px;color:${gold};text-transform:uppercase;">${_bbsE(ctx.orgTitle || 'Sterling Country Club MGA')}</div>
     <div style="${font}font-size:30px;font-weight:bold;color:#ffffff;line-height:1.2;margin-top:6px;">${_bbsE(title)}</div>
     <div style="${font}font-size:19px;color:#E9E4D6;margin-top:6px;">${_bbsE([when, courseName].filter(Boolean).join(' · '))}</div>
   </td></tr>
@@ -435,7 +463,8 @@ export async function pairingsContext(ev) {
   cards.forEach(c => (c.players || []).forEach(p => { if (p.flight) (flights[p.flight] = flights[p.flight] || []).push({ name: p.name, handicap: p.handicap }); }));
   const cn = ev.courseName || (course && course.title) || '';
   const venue = (!cn || /sterling/i.test(cn)) ? 'Sterling Country Club' : cn;
-  return { course, cards, sheet, rules, flights, d, venue };
+  const org = await wixData.get('Organizations', ev.organizationId || STERLING, SA).catch(() => null);
+  return { course, cards, sheet, rules, flights, d, venue, orgId: ev.organizationId || STERLING, orgTitle: (org && org.title) || '' };
 }
 
 const _bbsTestBanner = to => `<div style="background:#FFF3CD;border:1px solid #E0C36A;padding:10px 14px;font:16px Arial,Helvetica,sans-serif;color:#5a4500;">Test mode: this was meant for ${String((to && to.firstName) || '').replace(/[<>&]/g, '')} ${String((to && to.lastName) || '').replace(/[<>&]/g, '')}</div>`;
@@ -446,7 +475,8 @@ const _bbsTestBanner = to => `<div style="background:#FFF3CD;border:1px solid #E
 // BoardNominees   `${electionId}-${memberId}`: who was nominated, accepted?, approved for ballot?, incumbent?
 // BoardVoters     `${electionId}-${memberId}`: only records THAT a member voted (one ballot each)
 // BoardVotes      one row per pick with no voter on it, so the vote stays secret
-const ELECTION_PORTAL_URL = 'https://sskevin71.wixstudio.com/my-site-3/members';
+// Each group's own link (Sterling MGA: /members?club=sterling-mga), not the old wixstudio address (Kevin, Dec 13 2026).
+const _elPortal = e => orgLink({ _id: (e && e.organizationId) || STERLING });
 let _elecReady = false;
 async function ensureElectionCollections() {
   if (_elecReady) return;
@@ -520,7 +550,7 @@ function _elNominationEmail(e, m) {
     `Congratulations! You have been nominated for the ${e.title}.`, '',
     `There ${seats === 1 ? 'is 1 seat' : `are ${seats} seats`} open. Before your name can go on the ballot, please let us know if you are willing to serve.`, '',
     `Log in to the member site with your last name and GHIN number, then tap ACCEPT or DECLINE at the top of your home page:`,
-    ELECTION_PORTAL_URL, '',
+    _elPortal(e), '',
     e.votingOpen ? `Voting runs ${_elDay(e.votingOpen)}${e.votingClose ? ' through ' + _elDay(e.votingClose) : ''}.` : '',
     '', 'Thank you for helping keep our MGA strong and active!'
   ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
@@ -528,7 +558,7 @@ function _elNominationEmail(e, m) {
   const html = `<div style="background:#F8F6EF;padding:12px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #E6DFCC;">
 <tr><td style="background:#0B1F33;padding:22px;">${(e && e.organizationId === 'sterling-mga') ? _BBS_CREST_IMG : ''}<div style="${big}font-size:14px;font-weight:bold;letter-spacing:2px;color:#C9A86A;">YOU'VE BEEN NOMINATED</div><div style="${big}font-size:28px;font-weight:bold;color:#fff;margin-top:6px;">${_bbsE(e.title)}</div></td></tr>
 <tr><td style="padding:22px;${big}font-size:21px;line-height:1.5;color:#1b1f1c;">Hi ${_bbsE(m.nickname || m.firstName || '')},<br><br>Congratulations! A fellow member nominated you for the board. There ${seats === 1 ? 'is <b>1 seat</b>' : `are <b>${seats} seats</b>`} open.<br><br>Before your name can go on the ballot, please tell us if you are willing to serve.</td></tr>
-<tr><td style="padding:0 22px 8px 22px;"><a href="${ELECTION_PORTAL_URL}" style="display:block;background:#C9A86A;color:#1b1f1c;text-decoration:none;text-align:center;${big}font-size:24px;font-weight:bold;padding:18px;border-radius:14px;">Accept or decline</a>
+<tr><td style="padding:0 22px 8px 22px;"><a href="${_elPortal(e)}" style="display:block;background:#C9A86A;color:#1b1f1c;text-decoration:none;text-align:center;${big}font-size:24px;font-weight:bold;padding:18px;border-radius:14px;">Accept or decline</a>
 <div style="${big}font-size:17px;color:#4a5550;margin-top:10px;">Log in with your last name and GHIN number. The Accept / Decline buttons are at the top of your home page.</div></td></tr>
 ${e.votingOpen ? `<tr><td style="padding:14px 22px;${big}font-size:20px;color:#1b1f1c;"><b>Voting:</b> ${_bbsE(_elDay(e.votingOpen))}${e.votingClose ? ' &ndash; ' + _bbsE(_elDay(e.votingClose)) : ''}</td></tr>` : ''}
 <tr><td style="padding:10px 22px 24px 22px;${big}font-size:20px;font-weight:bold;color:#0B1F33;">Thank you for helping keep our MGA strong and active!</td></tr></table></div>`;
@@ -669,14 +699,14 @@ function _elAnnounceEmail(e, kind, incumbents) {
   const body = [head, '', ...lines.filter(Boolean), '',
     incumbents.length ? `Up for re-election: ${incumbents.join(', ')}` : '',
     ...dates.map(([a, b]) => `${a}: ${b}`), '',
-    `${voting ? 'Vote' : 'Nominate'} here (log in with your last name and GHIN number):`, ELECTION_PORTAL_URL, '',
+    `${voting ? 'Vote' : 'Nominate'} here (log in with your last name and GHIN number):`, _elPortal(e), '',
     e.note || '', 'Thank you for helping keep our MGA strong and active!'].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
   const html = `<div style="background:#F8F6EF;padding:12px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #E6DFCC;">
 <tr><td style="background:#0B1F33;padding:24px 22px;text-align:center;">${(e && e.organizationId === 'sterling-mga') ? _BBS_CREST_IMG : ''}<div style="${big}font-size:16px;font-weight:bold;letter-spacing:2px;color:#C9A86A;">${_bbsE(String(e.title).toUpperCase())}</div><div style="${big}font-size:32px;font-weight:bold;color:#fff;margin-top:8px;">${head}</div></td></tr>
 <tr><td style="padding:22px;${big}font-size:21px;line-height:1.5;color:#1b1f1c;">${lines.filter(Boolean).map(l => `<p style="margin:0 0 14px 0;">${_bbsE(l)}</p>`).join('')}</td></tr>
 ${incumbents.length ? `<tr><td style="padding:0 22px 10px 22px;"><div style="background:#F8F6EF;border:1px solid #E6DFCC;border-radius:12px;padding:14px 16px;${big}"><div style="font-size:15px;font-weight:bold;letter-spacing:1px;color:#4a5550;">UP FOR RE-ELECTION</div><div style="font-size:22px;font-weight:bold;color:#0B1F33;margin-top:4px;">${incumbents.map(_bbsE).join(', ')}</div></div></td></tr>` : ''}
 ${dates.map(([a, b]) => `<tr><td style="padding:6px 22px;"><div style="background:#FFF6D6;border:3px solid #C9A86A;border-radius:12px;padding:12px 16px;${big}"><div style="font-size:15px;font-weight:bold;letter-spacing:1px;color:#4a5550;">${_bbsE(a.toUpperCase())}</div><div style="font-size:23px;font-weight:bold;color:#0B1F33;margin-top:2px;">${_bbsE(b)}</div></div></td></tr>`).join('')}
-<tr><td style="padding:16px 22px 6px 22px;"><a href="${ELECTION_PORTAL_URL}" style="display:block;background:#0B1F33;color:#fff;text-decoration:none;text-align:center;${big}font-size:24px;font-weight:bold;padding:18px;border-radius:14px;">${voting ? 'Vote now' : 'Nominate a member'}</a>
+<tr><td style="padding:16px 22px 6px 22px;"><a href="${_elPortal(e)}" style="display:block;background:#0B1F33;color:#fff;text-decoration:none;text-align:center;${big}font-size:24px;font-weight:bold;padding:18px;border-radius:14px;">${voting ? 'Vote now' : 'Nominate a member'}</a>
 <div style="${big}font-size:17px;color:#4a5550;margin-top:8px;text-align:center;">Log in with your last name and GHIN number.</div></td></tr>
 ${e.note ? `<tr><td style="padding:10px 22px;${big}font-size:19px;color:#1b1f1c;">${_bbsE(e.note)}</td></tr>` : ''}
 <tr><td style="padding:14px 22px 24px 22px;${big}font-size:20px;font-weight:bold;color:#0B1F33;text-align:center;">Thank you for helping keep our MGA strong and active!</td></tr></table></div>`;

@@ -95,9 +95,17 @@ export function formatHowTo(format) {
 }
 
 /** Time line, e.g. "9:00 AM Shotgun Start" or "Tee times from 8:00 AM". */
+/** "0900" or "13:30" as "9:00 AM" / "1:30 PM" (Kevin, Dec 13 2026: emails said "0900 shotgun"). Other text is kept. */
+export function clockText(t) {
+  const m = String(t == null ? '' : t).trim().match(/^(\d{1,2}):?(\d{2})$/);
+  if (!m) return String(t == null ? '' : t).trim();
+  const h = Number(m[1]), mm = m[2];
+  if (h > 23 || Number(mm) > 59) return String(t).trim();
+  return `${h % 12 || 12}:${mm} ${h < 12 ? 'AM' : 'PM'}`;
+}
 export function timeLine(ev) {
   if (!ev.startTime) return '';
-  return lc(ev.startType) === 'shotgun' ? `${ev.startTime} Shotgun Start` : `Tee times from ${ev.startTime}`;
+  return lc(ev.startType) === 'shotgun' ? `${clockText(ev.startTime)} Shotgun Start` : `Tee times from ${clockText(ev.startTime)}`;
 }
 
 /**
@@ -251,8 +259,10 @@ const longWhen = d => `${longDay(d)} at ${new Date(d).toLocaleTimeString('en-US'
  * @returns {{subject:string, text:string}}
  */
 export function reminderEmail(ev, opts = {}) {
-  const org = opts.orgTitle || 'Sterling Country Club Men’s Golf Association';
-  const short = opts.orgShort || 'MGA';
+  // Kevin, Dec 13 2026: every draft names its own group, event and link; MGA wording only for an MGA.
+  const mga = opts.isMGA !== false;
+  const org = opts.orgTitle || (mga ? 'Sterling Country Club MGA' : 'Birdie Board Solutions');
+  const short = opts.orgShort || (mga ? 'MGA' : org);
   const kind = opts.kind || 'reminder';
   const title = ev.title || 'our next event';
   const when = ev.startDate ? new Date(ev.startDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' }) : '';
@@ -260,25 +270,37 @@ export function reminderEmail(ev, opts = {}) {
   const subject = kind === 'announce' ? `Sign Up Now Open: ${title} — ${when}`
     : kind === 'last-call' ? `Last Call: ${title} Sign Up Closes ${ev.deadline ? longWhen(ev.deadline) : 'Soon'}`
     : `Still Time to Sign Up for ${dayName}’s ${title}!`;
-  const lines = [`${short} Members,`, ''];
-  if (kind === 'announce') lines.push(`Sign up is now open for the ${opts.clubName || 'Sterling Country Club'} ${short} ${title} on ${when}.${opts.tagline ? ' ' + opts.tagline : ''}`);
-  else if (kind === 'last-call') lines.push(`Last call for the ${opts.clubName || 'Sterling Country Club'} ${short} ${title} this ${when}. Sign up closes ${ev.deadline ? `today at ${new Date(ev.deadline).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })}` : 'soon'}.${opts.tagline ? ' ' + opts.tagline : ''}`);
-  else lines.push(`There's still time to get in on the ${opts.clubName || 'Sterling Country Club'} ${short} ${title} this ${when}. If you've been meaning to sign up, now's the time.${opts.tagline ? ' ' + opts.tagline : ''}`);
+  const who = mga ? [opts.clubName, short].filter(Boolean).join(' ') + ' ' : '';
+  const lines = [opts.greeting || (mga ? `Dear ${short} Members,` : 'Hi everyone,'), ''];
+  if (kind === 'announce') lines.push(`Sign up is now open for the ${who}${title} on ${when}.${opts.tagline ? ' ' + opts.tagline : ''}`);
+  else if (kind === 'last-call') lines.push(`Last call for the ${who}${title} this ${when}. Sign up closes ${ev.deadline ? `today at ${new Date(ev.deadline).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })}` : 'soon'}.${opts.tagline ? ' ' + opts.tagline : ''}`);
+  else lines.push(`There's still time to get in on the ${who}${title} this ${when}. If you've been meaning to sign up, now's the time.${opts.tagline ? ' ' + opts.tagline : ''}`);
   lines.push('');
   const facts = [];
   if (ev.startTime) facts.push(timeLine(ev));
   if (ev.format) facts.push(ev.format);
   if (ev.entryFee != null && ev.entryFee !== '') facts.push(`${money(ev.entryFee)} entry fee`);
   if (facts.length && kind === 'announce') lines.push(facts.join(' · '), '');
-  if (ev.deadline) lines.push(`Signups close ${longWhen(ev.deadline)}. All players must register through the ${short} website. Email, text, and verbal signup requests cannot be accepted.`, '');
-  lines.push(`The current ${short} Tournament Handicaps are posted under ${short} News on the website. You will play to the lower of your GHIN Course Handicap and your ${short} Tournament Handicap.`, '');
-  if (opts.teeNote !== false) lines.push('When you sign up, pick the tee you will play — your course handicap is figured from that tee.', '');
+  // An event with online sign-up off (the Jan 9 2027 Pinehurst) must not tell members to sign up on the page.
+  const offline = ev.onlineSignup === false;
+  const how = offline ? (opts.signupHow || ev.signupNote || 'Sign up the way the board announced for this event; it is not on the ' + (mga ? short + ' page' : 'event page') + '.') : '';
+  if (ev.deadline) lines.push(offline ? `Sign up closes ${longWhen(ev.deadline)}. ${how}`
+    : mga ? `Sign up closes ${longWhen(ev.deadline)}. All players must sign up on the ${short} page. Email, text and verbal sign-up requests cannot be accepted.`
+    : `Sign up closes ${longWhen(ev.deadline)}. Sign up on the event page.`, '');
+  else if (offline) lines.push(how, '');
+  if (mga) {
+    lines.push(`Your ${short} Competition Handicap is the lower of your Course Handicap (from your GHIN Handicap Index and the tee you pick) and your ${short} Tournament Handicap. Both are under My Handicap on the ${short} page.`, '');
+    if (opts.teeNote !== false) lines.push('When you sign up, pick the tee you will play — your Course Handicap is figured from that tee.', '');
+  }
   lines.push(`See you ${dayName || 'there'}!`, '');
   if (opts.newsLink && opts.newsLink.url) lines.push(`${opts.newsLink.title || 'Click here'}: ${opts.newsLink.url}`, '');
-  lines.push(org, '', '**************************************************', 'DO NOT REPLY TO THIS EMAIL. THIS IS PART OF AN AUTOMATED SYSTEM AND IS NOT MONITORED.', '',
-    `If you wish to sign up for an event, sign up through the website${opts.siteUrl ? `: ${opts.siteUrl}` : ''}.`, '');
-  if (opts.questionsEmail) lines.push(`If you have a question about the Association, email ${opts.questionsEmail}.`);
-  if (opts.supportEmail) lines.push(`If you have problems or questions about the website, email ${opts.supportEmail}.`);
+  lines.push(opts.signOff || org, '', '**************************************************', 'Please do not reply to this email. Replies are not read.', '',
+    offline ? `Your ${mga ? short + ' page' : 'event page'}${opts.siteUrl ? `: ${opts.siteUrl}` : ''}${opts.loginLine ? ' ' + opts.loginLine : ''}`
+      : `To sign up${mga ? ', go to the ' + short + ' page' : ''}${opts.siteUrl ? `: ${opts.siteUrl}` : '.'}${opts.loginLine ? ' ' + opts.loginLine : ''}`, '');
+  if (opts.questionsLine) lines.push(opts.questionsLine);
+  else if (opts.questionsEmail) lines.push(`Questions? Email ${opts.questionsEmail}.`);
+  if (opts.supportLine) lines.push(opts.supportLine);
+  else if (opts.supportEmail && opts.supportEmail !== opts.questionsEmail) lines.push(`Trouble with the website? Email ${opts.supportEmail}.`);
   lines.push('**************************************************');
   return { subject, text: lines.join('\n') };
 }

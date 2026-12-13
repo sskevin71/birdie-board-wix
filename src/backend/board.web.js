@@ -623,19 +623,9 @@ export const boardFieldCsv = webMethod(Permissions.SiteMember, async (eventId) =
 export const boardEventEmail = webMethod(Permissions.SiteMember, async (ev, kind) => {
     const me = await admin('boardEventEmail');
     return (async () => {
-        const org = await orgOf(me.organizationId);
-        const st = (org && org.settings) || {};
-        const news = (await wixData.query('News').eq('organizationId', me.organizationId || ORG).isNotEmpty('attachment').descending('updatedAt').limit(1).find(SA)).items[0];
-        const contacts = await ALL(wixData.query('Contacts').eq('organizationId', me.organizationId || ORG));
-        const email = r => (contacts.find(c => new RegExp(r, 'i').test(c.role || '')) || {}).email;
-        const mail = reminderEmail(ev || {}, {
-            kind,
-            orgTitle: (org && org.title) || undefined,
-            siteUrl: st.siteUrl || 'https://sskevin71.wixstudio.com/my-site-3/members',
-            newsLink: news ? { title: news.title, url: news.attachment } : null,
-            questionsEmail: st.questionsEmail || email('president|board|secretary'),
-            supportEmail: st.supportEmail || email('website|support')
-        });
+        // Same identity as the automatic drafts (Kevin, Dec 13 2026): the group's own link, board contact and wording.
+        const info = await orgInfo(me.organizationId || ORG);
+        const mail = reminderEmail(ev || {}, { ...info, kind });
         const recipients = await wixData.query('Members').eq('organizationId', me.organizationId || ORG).ne('active', false).isNotEmpty('email').count(SA);
         return { ...mail, recipients };
     })();
@@ -933,7 +923,7 @@ export const boardQuickDraft = webMethod(Permissions.SiteMember, async (eventId,
         }
         if (kind === 'field') { const entries = await ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist'])); return fieldMessage(ev, entries, info); }
         if (kind === 'alert') return courseAlertMessage(ev, '', info);
-        if (kind === 'pairings') { const m = pairingsMessage(ev, await pairingGroups(ev), info); return { ...m, sms: `${ev.title} pairings are out — check your email or the MGA website${info.siteUrl ? `: ${info.siteUrl}` : ''}` }; }
+        if (kind === 'pairings') { const m = pairingsMessage(ev, await pairingGroups(ev), info); return { ...m, sms: `${ev.title} pairings are out — check your email or the ${info.pageName || 'MGA page'}${info.siteUrl ? `: ${info.siteUrl}` : ''}` }; }
         const s = suggestedMessages({ ...ev, signupOpens: null }, { ...info, now: new Date(0) }).find(m => m.kind === kind);
         if (!s) throw new Error('Set a sign up deadline on the event first.');
         return { subject: s.subject, text: s.text, sms: `${ev.title}: sign up closes ${new Date(ev.deadline).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })}${info.siteUrl ? ` — ${info.siteUrl}` : ''}` };
@@ -961,7 +951,7 @@ export const boardSendToPro = webMethod(Permissions.SiteMember, async (eventId, 
         const info = await orgInfo(ev.organizationId || ORG);
         const token = [1, 2, 3, 4].map(() => Math.random().toString(36).slice(2, 10)).join('');
         const groups = await pairingGroups(ev);
-        const base = (info.siteUrl || 'https://sskevin71.wixstudio.com/my-site-3/members').replace(/\/members.*$/, '');
+        const base = (info.siteUrl || 'https://www.birdieboardsolutions.com/members?club=sterling-mga').replace(/\/members.*$/, '');
         const link = `${base}/members?pr=${token}`; // a site page: /_functions pages show as raw code on this domain
         await wixData.insert('ProReviews', {
             _id: token,
@@ -1033,7 +1023,7 @@ export const boardMembershipRequests = webMethod(Permissions.SiteMember, async (
     const me = await admin('boardMembershipRequests');
     return (async () => {
         const info = await orgInfo(ORG).catch(() => ({}));
-        const base = (info.siteUrl || 'https://sskevin71.wixstudio.com/my-site-3/members').replace(/\/members.*$/, '');
+        const base = (info.siteUrl || 'https://www.birdieboardsolutions.com/members?club=sterling-mga').replace(/\/members.*$/, '');
         const can = canDo(me, 'members');
         const rows = (await wixData.query('MembershipRequests').eq('organizationId', ORG).descending('submittedAt').limit(60).find(SA)).items;
         return {
@@ -1138,7 +1128,7 @@ export const boardTellKevin = webMethod(Permissions.SiteMember, async (text, whe
         const who = `${me.nickname || me.firstName} ${me.lastName}`.trim();
         const page = String(where || 'Board').slice(0, 120);
         await wixData.insert('BoardChat', { organizationId: ORG, memberId: 'feedback', memberName: 'Feedback for Kevin', eventId: null, text: `${who}${me.boardTitle ? ' (' + me.boardTitle + ')' : ''}, on ${page}: ${t}`, fromBoard: false, by: who, at: new Date(), seenByBoard: false, seenByPlayer: true }, SA);
-        const _u = 'https://sskevin71.wixstudio.com/my-site-3/board';
+        const _u = 'https://www.birdieboardsolutions.com/board';
         const _sent = await _alertKevin({ who, page, url: _u, text: t, email: String(me.email || ''), title: me.boardTitle || '' }).catch(() => null);
         return { ok: true, sent: _sent };
     })();

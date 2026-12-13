@@ -189,7 +189,7 @@ export const eventBrand = webMethod(Permissions.Anyone, async (eventId) => event
 
 export const submitHelp = webMethod(Permissions.Anyone, async (form) => {
   await wixData.insert('HelpRequests', { organizationId: form.orgId || DEFAULT_ORG, title: form.name, email: form.email, phone: form.phone, message: form.message, status: 'new' }, SA);
-  try { await _alertKevinHelp({ who: String(form.name || 'Someone'), page: 'Login help', url: 'https://sskevin71.wixstudio.com/my-site-3/members', text: String(form.message || '') + (form.phone ? ' (phone ' + form.phone + ')' : ''), email: String(form.email || ''), title: '' }); } catch (e) {}
+  try { await _alertKevinHelp({ who: String(form.name || 'Someone'), page: 'Login help', url: 'https://www.birdieboardsolutions.com/members?club=sterling-mga', text: String(form.message || '') + (form.phone ? ' (phone ' + form.phone + ')' : ''), email: String(form.email || ''), title: '' }); } catch (e) {}
   return { ok: true };
 });
 
@@ -1254,7 +1254,7 @@ export const resultSeasons = webMethod(Permissions.SiteMember, async (memberId =
    so everything renders inside the Members page embed and calls these methods. */
 const MJ_ORG = 'sterling-mga';
 const mjTok = () => [1, 2, 3, 4].map(() => Math.random().toString(36).slice(2, 10)).join('');
-const mjBase = async (orgId) => { const info = await mjOrgInfo(orgId).catch(() => ({})); return (info.siteUrl || 'https://sskevin71.wixstudio.com/my-site-3/members').replace(/\/members.*$/, ''); };
+const mjBase = async (orgId) => { const info = await mjOrgInfo(orgId).catch(() => ({})); return (info.siteUrl || 'https://www.birdieboardsolutions.com/members?club=sterling-mga').replace(/\/members.*$/, ''); };
 async function mjOrg(orgId) {
   const org = await wixData.get('Organizations', orgId, SA).catch(() => null);
   const st = (org && org.settings) || {};
@@ -1356,7 +1356,7 @@ export const membershipDecide = webMethod(Permissions.Anyone, async (token, yes,
       message = `${name} is on the roster.`;
       chat = `${byName} approved ${name}. Added to the roster${r.ghin ? '' : ' (no GHIN yet: add it on the Handicaps tab)'}.`;
       const base = await mjBase(r.organizationId);
-      await mjSendEmail({ email: r.email, firstName: r.firstName }, `Welcome to the ${o.title}`, `Welcome aboard, ${r.firstName}!\n\nYou're on the ${o.title} roster. Log in on the Members page with your last name and GHIN number to sign up for events and see results:\n${base}/members`).catch(() => null);
+      await mjSendEmail({ email: r.email, firstName: r.firstName }, `Welcome to the ${o.title}`, `Welcome aboard, ${r.firstName}!\n\nYou're on the ${o.title} roster. Log in on the Members page with your last name and GHIN number to sign up for events and see results:\n${base}/members?club=${r.organizationId || 'sterling-mga'}`).catch(() => null);
     } else { r.status = 'declined'; message = 'Declined. The request is closed.'; chat = `${byName} declined ${name}.${note ? ' Note: ' + note : ''}`; }
   }
   await wixData.update('MembershipRequests', r, SA);
@@ -1767,7 +1767,7 @@ async function _skinsReadyCheck(ev) {
   await wixData.update('Events', fresh, SA);
   if (!who) return;
   const info = await mjOrgInfo(ev.organizationId).catch(() => null);
-  const base = String((info && info.siteUrl) || 'https://sskevin71.wixstudio.com/my-site-3/members').replace(/\/members.*$/, '');
+  const base = String((info && info.siteUrl) || 'https://www.birdieboardsolutions.com/members?club=sterling-mga').replace(/\/members.*$/, '');
   const msg = 'All ' + ents.length + ' cards are posted for ' + fresh.title + '. Skins are figured by flight. Check the cards and payouts, then tap Send skin results: ' + base + '/board (Skins tab, Open the skins check)';
   if (who.cell) await sendText(who.cell, msg).catch(() => null);
   if (who.email) await mjSendEmail({ email: who.email, firstName: who.firstName || '' }, fresh.title + ': all scores are posted - check skins', msg).catch(() => null);
