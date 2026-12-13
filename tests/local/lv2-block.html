@@ -1,0 +1,26 @@
+<script id="bbs-lv2">
+(function(){
+/* Birdie Board Solutions - /members (Kevin, Dec 13 2026): live scoring can be turned off per event on the board's Edit event
+   form. For such an event the event-day card has no "Score hole by hole" and no "Live leaderboard" button and says why, and
+   the live board (a saved link, say) says scoring is off in place of an empty table. The server refuses both as well. */
+if (window.__bbsLv2) return; window.__bbsLv2 = 1;
+var OFF = {}, LIVEOFF = false, busy = false;
+try { var oc = window.call; if (typeof oc === 'function' && !oc.__lv2) { var wc = function(fn){ var p = oc.apply(this, arguments);
+  if (p && p.then) { if (fn === 'eventDayEvents') p.then(function(d){ OFF = {}; (d || []).forEach(function(x){ if (x && x.liveOff) OFF[x.id] = 1; }); soon(); }, function(){});
+    else if (fn === 'liveLeaderboard') p.then(function(L){ LIVEOFF = !!(L && L.liveOff); soon(); }, function(){}); }
+  return p; }; wc.__lv2 = 1; window.call = wc; } } catch(e){}
+function deco(){ busy = false; try {
+  [].forEach.call(document.querySelectorAll('.bbs-day button[data-holes],.bbs-day button[data-live]'), function(b){
+    var id = b.getAttribute('data-holes') || b.getAttribute('data-live'); if (!OFF[id]) return;
+    var row = b.parentNode; b.parentNode.removeChild(b);
+    if (row && !row.querySelector('.lv2-n')) { var n = document.createElement('div'); n.className = 'lv2-n'; n.style.cssText = 'font-size:16px;flex:1 1 100%'; n.textContent = 'Live scoring is off for this event. Turn in your scorecard as usual; results are posted here.'; row.appendChild(n); } });
+  var L = document.getElementById('bbsLive');
+  if (L) { var m = L.querySelector('.meta'), has = L.querySelector('.lv2-off');
+    if (LIVEOFF && m && !has) { var d = document.createElement('div'); d.className = 'lv2-off'; d.style.cssText = 'font-size:18px;font-weight:700;margin:8px 0;color:#0B1F33'; d.textContent = 'Live scoring is off for this event. Results show here once the board posts them.'; m.style.display = 'none'; m.parentNode.insertBefore(d, m.nextSibling); }
+    else if (!LIVEOFF && has) { has.parentNode.removeChild(has); if (m) m.style.display = ''; } }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 40); }
+function watch(){ var a = document.body; if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>

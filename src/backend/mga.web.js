@@ -1835,11 +1835,15 @@ export const liveLeaderboard = webMethod(Permissions.Anyone, async (eventId) => 
     } catch (e) { official = null; }
   }
   const isEvAdmin = meRow ? await _isEventAdmin(ev, meRow).catch(() => false) : false;
+  // Kevin, Dec 13 2026: live scoring can be turned off per event (Events.liveBoard === 'off', the switch on the board's Edit event form).
+  // Off: players and visitors get no live board until the board publishes the results; the board still sees it.
+  if (_liveOff(ev) && !isEvAdmin && !ev.resultsPublishedAt) return { isAdmin: false, liveOff: true, event: { id: ev._id, title: ev.title, startDate: ev.startDate, logoUrl: await _evLogoUrl(ev) }, pars, si: null, cardsIn: 0, players: entries.length, flights: [], official: [], at: new Date() };
   return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, logoUrl: await _evLogoUrl(ev) }, pars, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, cardsIn, players: entries.length, flights: out, official, at: new Date() };
 });
 
 
 /** Event-day buttons on the member home: events from yesterday through the next 3 days, with whether this person can capture cards. */
+function _liveOff(ev) { return !!ev && String(ev.liveBoard || '').toLowerCase() === 'off'; }
 export const eventDayEvents = webMethod(Permissions.SiteMember, async () => {
   const meRow = await requireMe(DEFAULT_ORG).catch(() => null);
   if (!meRow) return [];
@@ -1847,7 +1851,7 @@ export const eventDayEvents = webMethod(Permissions.SiteMember, async () => {
   const evs = await ALL(wixData.query('Events').eq('organizationId', meRow.organizationId || DEFAULT_ORG).ne('status', 'draft'));
   return evs.filter(e => { const t = new Date(e.startDate).getTime(); return t && t > now - 36 * 3600e3 && t < now + 4 * 864e5; })
     .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
-    .map(e => { const list = Array.isArray(e.captureMembers) ? e.captureMembers : []; return { id: e._id, title: e.title, startDate: e.startDate, canCapture: true }; });
+    .map(e => { const list = Array.isArray(e.captureMembers) ? e.captureMembers : []; return { id: e._id, title: e.title, startDate: e.startDate, canCapture: true, liveOff: _liveOff(e) }; });
 });
 
 
@@ -2237,6 +2241,7 @@ async function _hhCtx(eventId, day) {
   const admins = ((org && org.settings) || {}).adminList || [];
   const admin = who.owner || (!!who.email && admins.some(a => String(a.email || '').toLowerCase() === who.email)) || who.rows.some(r => r.organizationId === ev.organizationId && isAdmin(r));
   const scorer = Array.isArray(ev.captureMembers) && ev.captureMembers.some(id => who.ids.has(id));
+  if (_liveOff(ev) && !admin) throw new Error('Live scoring is turned off for this event. Turn in your scorecard as usual; the board posts the results.');
   if (!admin && !scorer && !people.some(p => p.mine)) throw new Error('Hole-by-hole scoring is for the players and organizers of this event. If you are playing, ask your organizer to add you to the event.');
   // Tee boxes inside events (Kevin, Nov 28 2026: "any round ... we must select tee box"). The event's course and its rated tees are
   // looked up here; each player's tee is his own pick (hhTee), else his sign-up tee, else the tee the event was set up on. A player
