@@ -161,6 +161,7 @@ var ADD={
  /* News & contacts */
  boardContacts:N(10,function(i){return {_id:'ct'+i,title:PN(i),role:TITLES[i],phone:'555-01'+String(10+i),email:MAIL(i)}}),
  boardPostNews:{},boardSaveContact:{},
+ boardNewsList:function(){return (window.__newsRows||[{_id:'welcome',title:'Sample welcome headline',description:'Sample words about the new site.',updatedAt:'2026-11-10T19:01:09.990Z',featured:true,topHeadline:true}])},
  /* Board & roles, membership requests */
  boardRoles:{canEdit:true,areas:AREAS,people:PEOPLE},
  boardSaveRoles:function(p){return {saved:(p||[]).length}},

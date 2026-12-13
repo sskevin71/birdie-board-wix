@@ -57,7 +57,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
+    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
@@ -355,7 +355,24 @@ export const boardPreviewResults = webMethod(Permissions.SiteMember, async (even
 export const boardPublishResults = webMethod(Permissions.SiteMember, async (eventId) => { await admin('boardPublishResults'); return (async () => publishResults(eventId, false))(); });
 export const boardRecalcHandicaps = webMethod(Permissions.SiteMember, async (asOf) => { await admin('boardRecalcHandicaps'); return (async () => recalcHandicapsBylaws(asOf))(); });
 
-export const boardPostNews = webMethod(Permissions.SiteMember, async (n) => { await admin('boardPostNews'); return (async () => wixData.save('News', { _id: n._id || undefined, organizationId: ORG, title: n.title, description: n.description, attachment: n.attachment || null, featured: !!n.featured, topHeadline: !!n.topHeadline, postedAt: n.postedAt ? new Date(n.postedAt) : new Date(), updatedAt: new Date() }, SA))(); });
+// Kevin, Dec 13 2026: Post news did nothing on the board. A new item is saved without an empty _id, a missing headline
+// is refused in words, and the saved item comes back so the board can show it. boardNewsList is what members see.
+export const boardPostNews = webMethod(Permissions.SiteMember, async (n) => {
+    await admin('boardPostNews');
+    n = n || {};
+    const title = String(n.title || '').trim();
+    if (!title) throw new Error('Type a headline first.');
+    const now = new Date();
+    const item = { organizationId: ORG, title, description: String(n.description || '').trim(), attachment: String(n.attachment || '').trim() || null, featured: !!n.featured, topHeadline: !!n.topHeadline, postedAt: n.postedAt ? new Date(n.postedAt) : now, updatedAt: now };
+    if (n._id) item._id = String(n._id);
+    const saved = await wixData.save('News', item, SA);
+    return { _id: saved._id, title: saved.title, updatedAt: saved.updatedAt };
+});
+export const boardNewsList = webMethod(Permissions.SiteMember, async () => {
+    await admin('boardNewsList');
+    const r = await wixData.query('News').eq('organizationId', ORG).descending('updatedAt').limit(20).find(SA);
+    return r.items.map(x => ({ _id: x._id, title: x.title, description: x.description, updatedAt: x.updatedAt, featured: !!x.featured, topHeadline: !!x.topHeadline }));
+});
 export const boardSaveContact = webMethod(Permissions.SiteMember, async (c) => { await admin('boardSaveContact'); return (async () => wixData.save('Contacts', { _id: c._id || undefined, organizationId: ORG, title: c.title, role: c.role, phone: c.phone, email: c.email, sortOrder: c.sortOrder || 99 }, SA))(); });
 export const boardContacts = webMethod(Permissions.SiteMember, async () => { await admin('boardContacts'); return (async () => ALL(wixData.query('Contacts').eq('organizationId', ORG).ascending('sortOrder')))(); });
 

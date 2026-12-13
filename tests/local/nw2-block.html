@@ -1,0 +1,73 @@
+<style id="bbs-nw2-css">
+/* Kevin, Dec 13 2026: /board Post news. The list of what members see, under the Post news form. */
+#app #nw2List .nw2-r{padding:10px 0;border-bottom:1px solid var(--line)}
+#app #nw2List .nw2-r:last-child{border-bottom:0}
+#app #nw2List .nw2-r b{font-size:18px}
+#app #nw2List .nw2-r span{color:var(--muted);font-size:16px;margin-left:8px}
+#app #nw2List .nw2-r p{margin:4px 0 0;font-size:16px}
+</style>
+<script id="bbs-nw2">
+(function(){
+/* Birdie Board Solutions - /board (Kevin, Dec 13 2026). "When we type in news and hit post news, nothing happens."
+   1. Post news: the button says "Post news" (it said "Post", under a bar that said "Post news"); while it sends it says
+      "Posting…"; a failure is shown in words (before, a failure showed nothing at all); after it posts the boxes are
+      emptied and the item is at the top of "On the members' news board now", the same list MGA Home draws from.
+      The bar that holds the form is labelled "Write a news item" (it said "Post news", and tapping it only shut the form).
+   2. Today: a "Post news" tile beside Board chat opens the form with the cursor in the Headline box. */
+if (window.__bbsNw2) return; window.__bbsNw2 = 1;
+var busy = false, posting = false, WANT = false, LIST = null, loading = false;
+function el(i){ return document.getElementById(i); }
+function say(t, err){ var b = el('msg'); if (b) b.innerHTML = '<div class="msg ' + (err ? 'err' : 'ok') + '">' + esc(t) + '</div>'; }
+function when(d){ try { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch(e){ return ''; } }
+function postBtn(){ return document.querySelector('#app button[onclick="postNews()"]'); }
+
+window.postNews = async function(){
+  var t = el('n_t'), title = String((t && t.value) || '').trim();
+  if (!title) { say('Type a headline first, then tap Post news.', true); if (t) t.focus(); return; }
+  if (posting) return; posting = true;
+  var b = postBtn(); if (b) { b.disabled = true; b.textContent = 'Posting…'; }
+  try {
+    await call('boardPostNews', { title: title, description: (el('n_d') || {}).value || '', attachment: (el('n_a') || {}).value || '', featured: !!(el('n_f') || {}).checked, topHeadline: !!(el('n_h') || {}).checked });
+    ['n_t', 'n_d', 'n_a'].forEach(function(i){ if (el(i)) el(i).value = ''; });
+    say('Posted: “' + title + '”. Members see it on MGA Home under their news headlines.');
+    LIST = null; loadList();
+  } catch (e) {
+    say('This news was NOT posted. ' + String((e && e.message) || e), true);
+  }
+  posting = false; b = postBtn(); if (b) { b.disabled = false; b.textContent = 'Post news'; }
+};
+window.nw2Open = function(){ WANT = true; go('news'); };
+
+function listHtml(){
+  if (LIST === null) return '<p class="muted">Loading…</p>';
+  if (!LIST.length) return '<p class="muted">No news posted yet.</p>';
+  return LIST.slice(0, 3).map(function(x){ var d = String(x.description || ''); if (d.length > 160) d = d.slice(0, 160) + '…';
+    return '<div class="nw2-r"><b>' + esc(x.title) + '</b><span>' + esc(when(x.updatedAt)) + (x.featured ? ' · Featured' : '') + '</span>' + (d ? '<p>' + esc(d) + '</p>' : '') + '</div>'; }).join('') + (LIST.length > 3 ? '<p class="muted">MGA Home shows the newest 3. ' + (LIST.length - 3) + ' older on the members\u2019 News page.</p>' : '');
+}
+function drawList(){ var c = el('nw2List'); if (c) { var h = '<b>On the members’ news board now</b>' + listHtml(); if (c.__h !== h) { c.__h = h; c.innerHTML = h; } } }
+function loadList(){ if (loading) return; loading = true; drawList();
+  call('boardNewsList').then(function(r){ LIST = r || []; }).catch(function(){ LIST = false; }).then(function(){ loading = false; var c = el('nw2List'); if (LIST === false) { LIST = null; if (c) c.hidden = true; } else drawList(); }); }
+
+function deco(){ busy = false; try {
+  if (S.cur === 'home') {
+    var chat = document.querySelector('#app .qa button[onclick="go(\'chat\')"]');
+    if (chat && !el('nw2Tile')) { var t = document.createElement('button'); t.id = 'nw2Tile'; t.className = 'btn big alt'; t.setAttribute('onclick', 'nw2Open()'); t.textContent = 'Post news'; chat.parentNode.insertBefore(t, chat.nextSibling);
+      /* Today on a phone (block bbs-td1) shows the first 8 tiles and a More tile: this one is counted with the rest. */
+      var qa = chat.parentNode; if (qa.classList.contains('td1')) { t.classList.add('td1-x'); var m = qa.querySelector('.td1-more'); if (m) m.innerHTML = m.innerHTML.replace(/\((\d+)\)/, function(_, n){ return '(' + (+n + 1) + ')'; }); } }
+    return;
+  }
+  if (S.cur !== 'news') return;
+  var b = postBtn(); if (b && !posting && b.textContent !== 'Post news') b.textContent = 'Post news';
+  var bar = el('nw1Post');
+  if (bar) {
+    var s = bar.querySelector('summary'); if (s && s.textContent.indexOf('Write a news item') < 0) s.textContent = '📰 Write a news item';
+    if (WANT && el('n_t')) { WANT = false; bar.open = true; try { el('n_t').focus(); } catch(e){} }
+    var card = bar.closest('.card');
+    if (card && !el('nw2List')) { var c = document.createElement('div'); c.className = 'card'; c.id = 'nw2List'; card.parentNode.insertBefore(c, card.nextSibling); loadList(); }
+  }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
