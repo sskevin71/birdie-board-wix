@@ -45,7 +45,7 @@ function form(){
     + '<div class="bzd-two"><div><label for="bzdSec">Section</label><select id="bzdSec">' + secs.map(function(s){ return '<option value="' + s.key + '">' + E(s.label) + '</option>'; }).join('') + '</select></div>'
     + '<div><label for="bzdDate">Date</label><input id="bzdDate" type="date" value="' + today + '"></div></div>'
     + '<label for="bzdTitle">Title</label><input id="bzdTitle" maxlength="140" placeholder="e.g. November 2026 statement">'
-    + '<label for="bzdFile">File (PDF, Word, Excel, CSV, text or a picture; up to 12 MB)</label><input id="bzdFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,image/*">'
+    + '<label for="bzdFile">Files (PDF, Word, Excel, CSV, text or pictures; up to 12 MB each; pick several to file them all at once)</label><input id="bzdFile" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,image/*">'
     + '<label for="bzdUrl">or a link (https://…)</label><input id="bzdUrl" type="url" inputmode="url" placeholder="https://">'
     + '<div id="bzdMeetWrap"' + (secs.length && secs[0].key === 'minutes' ? '' : ' hidden') + '><label for="bzdMeet">or a meeting\'s final minutes</label><select id="bzdMeet"><option value="">Pick a meeting</option>' + (B.d.meetings || []).map(function(m){ return '<option value="' + E(m._id) + '">' + E(m.title) + (m.date ? ' · ' + E(day(m.date)) : '') + '</option>'; }).join('') + '</select></div>'
     + '<label for="bzdNote">Note (optional)</label><input id="bzdNote" maxlength="300">'
@@ -72,16 +72,29 @@ document.addEventListener('click', async function(e){
   if (t.id === 'bzdNew') { B.form = true; B.msg = null; draw(); var i = document.getElementById('bzdTitle'); if (i) i.focus(); return; }
   if (t.id === 'bzdCancel') { B.form = false; draw(); return; }
   if (t.id === 'bzdSave') {
-    var v = function(id){ var x = document.getElementById(id); return x ? x.value : ''; }, fi = document.getElementById('bzdFile'), f = fi && fi.files && fi.files[0];
+    var v = function(id){ var x = document.getElementById(id); return x ? x.value : ''; }, fi = document.getElementById('bzdFile'), fs = fi && fi.files ? [].slice.call(fi.files) : [], f = fs[0];
     var doc = { section: v('bzdSec'), title: v('bzdTitle').trim(), date: v('bzdDate'), url: v('bzdUrl').trim(), minutesId: v('bzdSec') === 'minutes' ? v('bzdMeet') : '', note: v('bzdNote').trim() };
-    if (!doc.title) { say('Give the document a title.', true); return; }
+    /* Kevin, Dec 13 2026: pick several files at once. Each is filed as its own document; with several, each is titled by
+       its file name (after the title typed, if any). */
+    var many = fs.length > 1, base = function(n){ return String(n || '').replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim(); };
+    if (!doc.title && !many) { say('Give the document a title.', true); return; }
     if (!f && !doc.url && !doc.minutesId) { say(doc.section === 'minutes' ? 'Choose a file, paste a link or pick a meeting.' : 'Choose a file or paste a link.', true); return; }
+    var big = fs.filter(function(x){ return x.size > 12e6; }); if (big.length) { say((big.length === 1 ? big[0].name + ' is' : big.length + ' files are') + ' over 12 MB. Paste a link instead.', true); return; }
     t.disabled = true; say(f ? 'Uploading ' + f.name + '…' : 'Saving…');
+    if (!many) {
     try {
-      if (f) { if (f.size > 12e6) throw new Error('That file is over 12 MB. Paste a link to it instead.'); var up = await call('boardBizFile', doc.section, f.name, f.type || '', await fileB64(f)); doc.fileUrl = up.fileUrl; doc.fileName = up.name; doc.url = ''; }
+      if (f) { var up = await call('boardBizFile', doc.section, f.name, f.type || '', await fileB64(f)); doc.fileUrl = up.fileUrl; doc.fileName = up.name; doc.url = ''; }
       var r = await call('boardBizDocSave', doc);
       B.form = false; B.open = r.doc.section; B.msg = { t: 'Filed "' + r.doc.title + '". It is hidden from members until you tap Show to members.', bad: false }; await load();
     } catch(x){ t.disabled = false; say(String(x.message || x), true); }
+    return; }
+    var ok = 0, failed = [];
+    for (var k = 0; k < fs.length; k++) { var g = fs[k]; say('Uploading ' + (k + 1) + ' of ' + fs.length + ': ' + g.name + '…');
+      try { var d = Object.assign({}, doc, { title: (doc.title ? doc.title + ' – ' : '') + base(g.name), url: '' }); var u = await call('boardBizFile', doc.section, g.name, g.type || '', await fileB64(g)); d.fileUrl = u.fileUrl; d.fileName = u.name; await call('boardBizDocSave', d); ok++; }
+      catch(x){ failed.push(g.name + ' (' + String(x.message || x) + ')'); } }
+    B.form = !ok; t.disabled = false; B.open = doc.section;
+    B.msg = { t: (ok ? 'Filed ' + ok + ' document' + (ok === 1 ? '' : 's') + '. They are hidden from members until you tap Show to members.' : '') + (failed.length ? (ok ? ' ' : '') + 'Not filed: ' + failed.join('; ') + '.' : ''), bad: !!failed.length };
+    await load();
     return;
   }
   var rw = t.closest('[data-bzd-id]'); if (!rw) return; var id = rw.getAttribute('data-bzd-id');

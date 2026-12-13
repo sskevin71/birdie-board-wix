@@ -95,8 +95,8 @@ function draw(){
   app.innerHTML = '<h2>Check-in sheet</h2>' + pick
     + '<div class="ci-top"><b>' + E(d.event.title) + '</b><span class="muted">' + E(dd(d.event.startDate)) + ' · ' + d.players.length + ' players · ' + d.owedBack + ' owe back pay · ' + (here ? 'this event: ' + E(here) : 'no hole-in-one or skins at this event') + ' · total ' + $m(d.total) + '</span></div><div id="ciMsg"></div>'
     + '<div class="ci-acts"><button type="button" class="btn" id="ciPrint">🖨 Check-in sheet</button><button type="button" class="btn ' + (C.up ? '' : 'alt') + '" id="ciUp" aria-pressed="' + C.up + '">⬆ Upload check-in</button></div>'
-    + (C.up ? '<div class="ci-photo"><label style="display:block;font-weight:800">Photo or PDF of the ticked sheet (optional) <input type="file" id="ciFile" accept="image/*,application/pdf"></label>'
-      + (C.photo ? (C.photoType === 'pdf' ? '<object data="' + E(C.photo) + '" type="application/pdf" aria-label="The ticked sheet"></object>' : '<img src="' + E(C.photo) + '" alt="The ticked sheet">') : '<p class="muted" style="margin:6px 0 0">Tick each row below from the sheet (or straight on screen), then tick ✓ Row checked. Only checked rows are saved. The site does not read the ticks itself.</p>') + '</div>' : '')
+    + (C.up ? '<div class="ci-photo"><label style="display:block;font-weight:800">Photo or PDF of the ticked sheet (optional) <input type="file" id="ciFile" multiple accept="image/*,application/pdf"></label>'
+      + (C.photo ? (C.pages || [{ u: C.photo, t: C.photoType }]).map(function(pg, n, all){ var al = 'The ticked sheet' + (all.length > 1 ? ', page ' + (n + 1) + ' of ' + all.length : ''); return pg.t === 'pdf' ? '<object data="' + E(pg.u) + '" type="application/pdf" aria-label="' + al + '"></object>' : '<img src="' + E(pg.u) + '" alt="' + al + '">'; }).join('') : '<p class="muted" style="margin:6px 0 0">Tick each row below from the sheet (or straight on screen), then tick ✓ Row checked. Only checked rows are saved. The site does not read the ticks itself.</p>') + '</div>' : '')
     + (d.players.length > 6 ? '<input id="ciQ" placeholder="Find a name" aria-label="Find a name" value="' + E(C.q) + '" style="width:100%;min-height:44px;margin:4px 0">' : '')
     + (ps.length ? ps.map(rowHtml).join('') : '<p class="muted">' + (d.players.length ? 'No name matches.' : 'Nobody is in the field yet.') + '</p>')
     + (C.up ? '<div class="ci-save"><button type="button" class="btn" id="ciSave"' + (nConf ? '' : ' disabled') + '>Save ' + nConf + ' checked row' + (nConf === 1 ? '' : 's') + '</button><span class="muted">Saved to the money ledger and each player\'s entry. Results, scores and prize money are not touched.</span></div>' : '')
@@ -107,7 +107,7 @@ R.ci = async function(eventId){
   var L = evs(); C.ev = eventId || C.ev || ((L[0] || {})._id) || '';
   if (!C.ev) { app.innerHTML = '<h2>Check-in sheet</h2><p class="muted">No events yet.</p>'; return; }
   var d = await call('boardCheckInSheet', C.ev); if (S.cur !== 'ci') return;
-  if (!C.d || C.d.event._id !== d.event._id) { C.ticks = {}; C.photo = null; C.q = ''; }
+  if (!C.d || C.d.event._id !== d.event._id) { C.ticks = {}; C.photo = null; C.pages = null; C.q = ''; }
   C.d = d; draw();
 };
 function sheetHtml(d){
@@ -143,8 +143,10 @@ document.addEventListener('change', function(e){
   if (typeof S === 'undefined' || S.cur !== 'ci' || !e.target || !e.target.getAttribute) return;
   var t = e.target;
   if (t.id === 'ciEv') { go('ci', t.value); return; }
-  if (t.id === 'ciFile') { var f = t.files && t.files[0]; if (!f) return; if (f.size > 15e6) { say('That file is too big to show (15 MB at most).', true); return; }
-    var rd = new FileReader(); rd.onload = function(){ C.photo = rd.result; C.photoType = /pdf/i.test(f.type) ? 'pdf' : 'img'; draw(); }; rd.readAsDataURL(f); return; }
+  /* Kevin, Dec 13 2026: pick several pages (photos or PDFs) of the ticked sheet at once; all of them show above the list. */
+  if (t.id === 'ciFile') { var fs = [].slice.call(t.files || []); if (!fs.length) return; var big = fs.filter(function(f){ return f.size > 15e6; }); if (big.length) { say((fs.length > 1 ? big.length + ' of those files are' : 'That file is') + ' too big to show (15 MB at most).', true); return; }
+    Promise.all(fs.map(function(f){ return new Promise(function(res, rej){ var rd = new FileReader(); rd.onload = function(){ res({ u: rd.result, t: /pdf/i.test(f.type) ? 'pdf' : 'img' }); }; rd.onerror = rej; rd.readAsDataURL(f); }); }))
+      .then(function(pg){ C.pages = pg; C.photo = pg[0].u; C.photoType = pg[0].t; draw(); }, function(){ say('Could not open that file.', true); }); return; }
   var k = t.getAttribute('data-ci-t'), id = t.getAttribute('data-ci-id');
   if (k && id) { var o = C.ticks[id] = C.ticks[id] || {}; o[k] = !!t.checked; draw(); }
 });
