@@ -22,6 +22,30 @@ let mocks = fs.readFileSync(path.join(here, '..', 'local', 'mem-mocks.js'), 'utf
 mocks += `
 DASH.org.logoUrl = 'https://static.wixstatic.com/media/9c35bb_52c8afd698dd4e82bbad028035b92b96~mv2.png';
 DASH.org._id = 'sterling-mga'; DASH.org.slug = 'sterling-mga';
+// made-up names in place of "Player 1, Sample" so the screens read like a real club (none is a real member)
+var FN = ["Alan","Bill","Chris","Dan","Ed","Frank","Greg","Hank","Ian","Jim","Ken","Larry","Mike","Ned","Owen","Paul","Rick","Steve","Tom","Vic"];
+var LN = ["Adams","Baker","Carter","Dalton","Ellis","Foster","Grant","Hayes","Irwin","Jensen","Keller","Lowe","Mason","Nolan","Owens","Parker","Quinn","Reed","Stone","Turner","Upton","Vance","Walsh","Young"];
+PN = function (i) { return LN[i % 24] + ", " + FN[(i * 7 + Math.floor(i / 24)) % 20]; };
+var FL = function (i) { var n = PN(i).split(", "); return n[1] + " " + n[0]; };
+HCP.forEach(function (h, i) { h.name = PN(i); });
+var DIR2 = DIR.map(function (d, i) { var n = PN(i).split(", "); return Object.assign({}, d, { name: n[1] + " " + n[0], lastFirst: PN(i), nickname: "", email: n[1].toLowerCase() + "@example.invalid" }); }).sort(function (a, b) { return a.lastFirst < b.lastFirst ? -1 : 1; });
+MOCK.directory = function (q) { q = String(q || "").toLowerCase(); return DIR2.filter(function (m) { return m.name.toLowerCase().indexOf(q) >= 0; }); };
+TEE_EV.groups.forEach(function (g, gi) { g.players.forEach(function (p, k) { if (!p.me) p.name = PN(gi * 4 + k); }); });
+Object.keys(TEE_EV.flights).forEach(function (f) { TEE_EV.flights[f].forEach(function (p, k) { if (!p.me) p.name = PN((f - 1) * 24 + k); }); });
+TEE_EV.mine.group.forEach(function (p, k) { if (!p.me) p.name = PN(40 + k); });
+var PNAMES = ["Turkey Trot","Fall Classic","Hotter Than Hell","Red White & Blue","Member-Member","Masters Scramble","Shamrock 2-Man","Rust Buster","Club Championship","Birdie Mania","Senior Championship"];
+PEV.forEach(function (e, i) { e.title = PNAMES[i]; });
+var NEXT = ["Rust Buster", "Shamrock 2-Man", "Masters Scramble"];
+[DASH.nextEvents, MOCK.listSignups, RULE_EVS].forEach(function (l) { l.forEach(function (e, i) { e.title = NEXT[i]; e.sheet.rows[1].lines = ["$60 a player, paid in the pro shop"]; e.sheet.rules = ["Play it as it lies", "Ties broken by matching cards"]; e.sheet.committee = "MGA Tournament Committee"; }); });
+TEE0.events[0].title = "Rust Buster"; TEE0.events[0].mine.group.forEach(function (p, k) { if (!p.me) p.name = PN(50 + k); });
+DASH.clubEvents[0].title = "Club Holiday Party"; DASH.clubEvents[0].details = "Dinner and music in the clubhouse"; DASH.clubEvents[0].price = "$45 a person";
+DASH.latestResult.eventName = "Turkey Trot";
+[DASH.nextEvents, MOCK.listSignups].forEach(function (l) { l[2].state = "notOpen"; l[2].label = "Sign Up opens Sun, Jan 10"; });
+var NEWS = [["Sign-up opens January 10", "Sign-up for MGA events opens on this site Sunday, January 10, starting with the Rust Buster on February 13."], ["Turkey Trot results are posted", "Results by flight, prize money and Player of the Year points are under Results."], ["Handicaps updated", "MGA handicaps were loaded from the pro shop this week."]];
+MOCK.newsList = MOCK.newsList.map(function (n, i) { var x = NEWS[i % 3]; return Object.assign({}, n, { title: x[0], description: x[1], attachment: "" }); });
+var CH = ["Is my tee time for the Rust Buster set yet?", "Not yet. Pairings go out the Thursday before the event.", "Thanks. Can I play the Gold tees?", "Yes, I changed your tee box to Gold."];
+CHAT = CHAT.slice(-4).map(function (c, i) { return Object.assign({}, c, { text: CH[i], by: i % 2 ? "MGA Board" : "Pat Miller" }); });
+Object.assign(MOCK.myAccount, { lastName: "Miller", firstName: "Pat", nickname: "", email: "pat.miller@example.invalid", cell: "555-0142", carrier: "", phone: "", ghin: "1234567" });
 DASH.announcement = { title: 'Welcome to the new Sterling MGA site', description: 'Log in with your last name and GHIN number. Sign-up for MGA events opens here Sunday, January 10.' };
 `;
 
@@ -92,6 +116,7 @@ await step(page, 'player', async () => { await go(page, 'player', 'p13'); await 
 // Video 4: sign up
 await step(page, 'signups', async () => { await go(page, 'signups'); await top(page); });
 await step(page, 'signups-2', () => page.evaluate(() => scrollBy(0, 500)));
+await step(page, 'signups-3', () => page.evaluate(() => scrollBy(0, 600)));
 await step(page, 'details', async () => { await go(page, 'home'); await page.waitForTimeout(800); await into(page, '#shUpcoming'); await clickText(page, /Details/); });
 await step(page, 'whos-playing', async () => { await go(page, 'whosPlaying', 'ev2'); await top(page); });
 // Video 5: event day
@@ -99,7 +124,7 @@ await step(page, 'teetimes', async () => { await go(page, 'teetimes'); await top
 await step(page, 'live', async () => { await go(page, 'live'); await top(page); });
 // Video 6: people and details
 await step(page, 'directory', async () => { await go(page, 'directory'); await top(page); });
-await step(page, 'directory-typed', async () => { const i = page.locator('input').first(); await i.fill('Sample B'); await i.dispatchEvent('input'); });
+await step(page, 'directory-typed', async () => { const i = page.locator('input').first(); await i.fill('Bak'); await i.dispatchEvent('input'); });
 await step(page, 'chat', async () => { await go(page, 'chat'); await top(page); });
 await step(page, 'account', async () => { await go(page, 'account'); await top(page); });
 await step(page, 'account-2', () => page.evaluate(() => scrollBy(0, 600)));
