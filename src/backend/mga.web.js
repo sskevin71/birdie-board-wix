@@ -15,7 +15,7 @@ import { signupConfirmText } from 'backend/messages';
 import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
-import { usesClubList, rosterMatcher, joinClubGate } from 'backend/clubList';
+import { usesClubList, rosterMatcher, joinClubGate, lastKey as _clLastKey } from 'backend/clubList';
 import { hcpNumber as _hcpNum } from 'backend/handicaps';
 import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore, handicapOnTee, applyAllowance as _applyAllow } from 'backend/handicaps';
 // Handicap math audit (Kevin, Dec 8 2026): an individual's net uses the event's allowance on every save path (board, capture, hole by hole, admin change).
@@ -153,7 +153,10 @@ export const rosterLogin = webMethod(Permissions.Anyone, async (lastName, ghin, 
   const last = String(lastName || '').trim().toLowerCase();
   if (!digits || !last) return { ok: false, message: 'Enter your last name and GHIN number.' };
   const r = await wixData.query('Members').eq('organizationId', orgId).eq('ghin', digits).find(SA);
-  const row = r.items.find(m => String(m.lastName || '').trim().toLowerCase() === last && m.active !== false);
+  // Kevin, Dec 13 2026: ignore suffixes and punctuation, so "Kennedy" matches "Kennedy, Lord", "Demko" matches
+  // "Demko, II", "Welch Jr." matches "Welch, JR" and "O'Callaghan" matches "OCallaghan". The GHIN number must still match.
+  const lastK = _clLastKey(lastName);
+  const row = r.items.find(m => m.active !== false && (String(m.lastName || '').trim().toLowerCase() === last || (lastK && _clLastKey(m.lastName) === lastK)));
   if (!row) return { ok: false, message: 'We could not match that last name and GHIN number to the roster.' };
   if (!row.email) {
     // First login for a member with no email on file (Kevin's call, Nov 10 2026): collect it once,
