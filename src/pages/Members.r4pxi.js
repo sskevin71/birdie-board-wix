@@ -12,8 +12,16 @@ import wixSeoFrontend from 'wix-seo-frontend';
 // (block bbs-clubland in public/membersApp.js). Only ids starting "sterling-" count; anything else is ignored.
 const clubParam = () => { const c = String(wixLocation.query.club || '').trim().toLowerCase().slice(0, 50); return /^sterling-[a-z0-9-]+$/.test(c) ? c : ''; };
 // Branded mode: browser tab title and link-preview picture of the club, and the site's Birdie Board Solutions header strip hidden.
+// Kevin, Dec 13 2026 (site test): "on load up, I did see that Birdie Board Solutions logo flash. We got to fix that."
+// The header's Birdie Board Solutions logo picture used to be hidden only after the clubBrand server call came back, so it
+// showed for a few seconds on every load of the club link. It is now hidden first, before any server call. The small
+// Birdie Board Solutions menu at the top may stay (Kevin: "I'm fine with that being visible").
+function hideBbsLogo() {
+  try { $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.hide(); } catch (e) { } }); } catch (e) { }
+}
 async function brandPage(club) {
   if (!club) return;
+  hideBbsLogo();
   let b = null;
   try { b = await mga.clubBrand(club); } catch (e) { b = null; }
   if (!b || !b.title) return;
@@ -27,8 +35,7 @@ async function brandPage(club) {
   for (const sel of ['Header', '#header', '#header1', '#SITE_HEADER', '#siteHeader']) {
     try { const els = $w(sel); if (els && typeof els.hide === 'function') els.hide(); if (els && typeof els.collapse === 'function') els.collapse(); } catch (e) { }
   }
-  // The header's Birdie Board Solutions logo picture (the site check saw it at the top of the club link on Dec 5): hide that image wherever it sits.
-  try { $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.hide(); } catch (e) { } }); } catch (e) { }
+  hideBbsLogo();
 }
 
 const ALLOWED = ['handicapsLoaded', 'myHandicapMath', 'mySeasonList', 'electionInfo', 'electionNominateMembers', 'electionRespondNomination', 'electionCastVote', 'myTeeTimes', 'myLinks', 'getDashboard', 'listSignups', 'partnerOptions', 'teamPickInfo', 'openPartnerOptions', 'signUp', 'cancelSignup', 'changeMyTee', 'setMySkins', 'chatSend', 'chatMine', 'chatUnread', 'resultSeasons', 'whosPlaying', 'seasonResults', 'eventResults',

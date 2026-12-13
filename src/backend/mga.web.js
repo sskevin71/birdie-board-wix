@@ -36,6 +36,7 @@ import { memberDues, duesSentence, skinsDue } from 'backend/checkIn';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet, teamHcps as _teamHcps, round2 as _round2 } from 'backend/teamHandicap';
 import { teamScoreFormat, teamUnits, teamLabel, collapseToTeams, toCaptains, teamFanOut } from 'backend/teamScore';
+import { teamScore as _teamScore } from 'backend/teamBall';
 import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
@@ -2362,7 +2363,25 @@ export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, 
       row.holeScores = cur.holes;
       row.holeStats = cur.stats;
       await wixData.update('Entries', row, SA);
-      if (cur.holes.every(h => h != null)) {
+      if (row.teamId && _isTeamEv(c.ev)) {
+        // Kevin, Dec 13 2026 (site test): a team's Scores row comes from EVERY partner's own card, and keeps every
+        // player's holes, gross and net (players[]), counted or not. Own-ball formats (best ball, shamble, Modified
+        // Pinehurst) take the best gross and the best net on each hole; one-ball formats (scramble, alternate shot) take
+        // the hole the partners agree on. Before, the row was written from whichever partner's card finished last.
+        const mates = c.people.filter(q => q.kind === 'entry' && q.teamId === String(row.teamId));
+        const th = await teamHcpRow(c.ev, row);
+        const ts = _teamScore(mates.map(q => ({ entryId: q.row._id, memberId: q.row.memberId || null, name: q.name, status: q.row.status,
+          holes: q.row._id === row._id ? cur.holes : _holes(q.row.holeScores), hcp: q.gross ? 0 : _hcpPlay(q.row.tournamentHandicap, c.ev) })),
+          { format: c.ev.format, si: c.course && c.course.mensHoleHandicaps, teamHcp: th ? th.value : null });
+        if (ts.complete) {
+          full = true;
+          await wixData.save('Scores', {
+            _id: c.ev._id + '-d1-' + row.teamId, organizationId: c.ev.organizationId, eventId: c.ev._id, day: 1, entryId: row._id, teamId: row.teamId, memberId: null,
+            flightNumber: row.flightNumber, gross: ts.gross, net: ts.net, handicapUsed: ts.kind === 'one' && th ? th.value : null, teamHandicap: teamHcpSaved(th),
+            holes: ts.holes, netHoles: ts.netHoles, players: ts.players, ballKind: ts.kind, format: c.ev.format, enteredBy: by, postedToGhin: false,
+          }, SA);
+        }
+      } else if (cur.holes.every(h => h != null)) {
         full = true;
         const gross = cur.holes.reduce((a, b) => a + b, 0);
         const th = await teamHcpRow(c.ev, row);

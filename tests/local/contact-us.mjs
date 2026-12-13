@@ -44,11 +44,11 @@ async function run(label, { search = '', o = null, addOn = true }) {
   return { lab, h3, sendTxt, st, body: posted[0] || null };
 }
 let x = await run('member', { o: 'sterling-mga' });
-ok(x.lab === 'Contact us' && x.h3 === 'Contact the Sterling MGA' && x.sendTxt === 'Send', 'Sterling MGA member sees Contact us ' + JSON.stringify([x.lab, x.h3, x.sendTxt]));
+ok(x.lab === 'Ask the MGA Board' && x.h3 === 'Ask the Sterling MGA Board' && x.sendTxt === 'Send', 'Sterling MGA member sees Ask the MGA Board ' + JSON.stringify([x.lab, x.h3, x.sendTxt]));
 ok(x.body && x.body.contact === 1 && x.body.club === 'sterling-mga' && x.body.text === 'hello', 'his note is sent with contact and club ' + JSON.stringify(x.body));
 ok(/Sterling MGA board will see it/.test(x.st), 'thank-you line names the board: ' + x.st);
 x = await run('club link, signed out', { search: '?club=sterling-mga' });
-ok(x.lab === 'Contact us' && x.body && x.body.club === 'sterling-mga', 'club link signed out: Contact us');
+ok(x.lab === 'Ask the MGA Board' && x.body && x.body.club === 'sterling-mga', 'club link signed out: Ask the MGA Board');
 x = await run('other member on club link', { search: '?club=sterling-mga', o: 'other-club' });
 ok(x.lab === 'Tell Kevin' && x.body && !x.body.contact && x.sendTxt === 'Send to Kevin', 'another group\'s member: Tell Kevin, unchanged');
 x = await run('visitor', {});

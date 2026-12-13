@@ -1,6 +1,7 @@
 // Runs on every page. Shares who is signed in with the site-wide Tell Kevin button.
 import { local } from 'wix-storage-frontend';
 import wixWindowFrontend from 'wix-window-frontend';
+import wixLocationFrontend from 'wix-location-frontend';
 import { authentication } from 'wix-members-frontend';
 import { tellToken } from 'backend/mga.web';
 import { organizerHome, myTrips } from 'backend/board.web';
@@ -50,4 +51,18 @@ $w.onReady(function () {
 const BBS_FOOTER_HTML = "<p style=\"font-family:helvetica,arial,sans-serif;font-size:14px;line-height:1.6;color:#0d1b2a;text-align:center;margin:0\">© 2026 Birdie Board Solutions LLC · Houston, Texas · Charity events · Clubs &amp; leagues · Golf groups</p><p style=\"font-family:helvetica,arial,sans-serif;font-size:14px;line-height:1.6;color:#0d1b2a;text-align:center;margin:0\"><a href=\"https://www.birdieboardsolutions.com/faq\" style=\"color:#7a5c1e;text-decoration:underline\">FAQ</a> · <a href=\"https://www.birdieboardsolutions.com/privacy\" style=\"color:#7a5c1e;text-decoration:underline\">Privacy Policy</a> · <a href=\"https://www.birdieboardsolutions.com/terms\" style=\"color:#7a5c1e;text-decoration:underline\">Terms of Service</a> · <a href=\"mailto:events@birdieboardsolutions.com\" style=\"color:#7a5c1e;text-decoration:underline\">events@birdieboardsolutions.com</a> · <a href=\"tel:+18323646039\" style=\"color:#7a5c1e;text-decoration:underline\">(832) 364-6039</a></p><p style=\"font-family:helvetica,arial,sans-serif;font-size:12px;line-height:1.6;color:#0d1b2a;text-align:center;margin:0\">GHIN®, Handicap Index®, Course Rating™ and Slope Rating® are marks of the United States Golf Association. Birdie Board Solutions is not affiliated with or endorsed by the USGA.</p>";
 $w.onReady(function () {
   try { $w('#text2').html = BBS_FOOTER_HTML; } catch (e) { }
+});
+
+// Kevin, Dec 13 2026 (site test): no Birdie Board Solutions logo flash on the Sterling MGA club link. Once the header's
+// Birdie Board Solutions logo picture is set to "Hidden on load" in the editor, this shows it again on every page except
+// the club link (/members?club=sterling-…), so it never appears there at all, not even for a moment. Until that editor
+// tick is made this does nothing (showing a picture that is already showing changes nothing).
+$w.onReady(function () {
+  try {
+    const path = String(wixLocationFrontend.path && wixLocationFrontend.path.join ? wixLocationFrontend.path.join('/') : '').toLowerCase();
+    const club = String((wixLocationFrontend.query && wixLocationFrontend.query.club) || '').toLowerCase();
+    const sterlingLink = /^members/.test(path) && /^sterling-[a-z0-9-]+$/.test(club);
+    if (sterlingLink) return;
+    $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.show(); } catch (e) { } });
+  } catch (e) { }
 });
