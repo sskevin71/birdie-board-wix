@@ -1,15 +1,140 @@
-{"title": "How to log in", "scenes": [
- {"img": null, "crest": true, "cap": "Sterling MGA: how to log in", "sub": "About one minute", "sec": 4},
- {"img": "landing.jpg", "cap": "Open the Sterling MGA link", "sub": "The board sends it to you. Save it to your phone's home screen.", "sec": 6},
- {"img": "landing.jpg", "cap": "Tap Log In", "sub": "", "sec": 3, "box": [31, 456, 458, 503]},
- {"img": "box_empty.jpg", "cap": "Type your last name", "sub": "Spell it the way GHIN has it", "sec": 4, "box": [50, 292, 438, 345]},
- {"img": "box_last.jpg", "cap": "Type your last name", "sub": "Spell it the way GHIN has it", "sec": 2, "box": [50, 292, 438, 345]},
- {"img": "box_ghin.jpg", "cap": "Type your GHIN number", "sub": "It's in the GHIN app, or ask the pro shop", "sec": 5, "box": [50, 393, 438, 446]},
- {"img": "box_ghin.jpg", "cap": "Tap Log In", "sub": "", "sec": 3, "box": [50, 452, 438, 512]},
- {"img": null, "cap": "First time only: type your email", "sub": "Then tap Log In again. You only do this once.", "sec": 6},
- {"img": null, "cap": "You're in", "sub": "You stay signed in on this phone. Next time, just open the link.", "sec": 5},
- {"img": "box_empty.jpg", "cap": "Stuck? Tap Having trouble logging in?", "sub": "", "sec": 4, "box": [45, 600, 280, 636]},
- {"img": "trouble.jpg", "cap": "Tell the board what's wrong", "sub": "Your note goes straight to the board", "sec": 5, "box": [38, 768, 451, 828]},
- {"img": "help_signup.jpg", "cap": "Sign-up opens Sunday, January 10", "sub": "Starting with the Rust Buster on February 13", "sec": 6},
- {"img": null, "crest": true, "cap": "That's it", "sub": "Questions? Ask any board member.", "sec": 4}
-]}
+{
+ "title": "How to log in",
+ "scenes": [
+  {
+   "img": null,
+   "crest": true,
+   "cap": "Sterling MGA: how to log in",
+   "sub": "About one minute",
+   "sec": 4,
+   "say": "Here's how to log in to the Sterling MGA site. It takes about a minute."
+  },
+  {
+   "img": "landing.jpg",
+   "cap": "Open the Sterling MGA link",
+   "sub": "The board sends it to you. Save it to your phone's home screen.",
+   "sec": 6,
+   "say": "Open the Sterling MGA link the board sends you. Save it to your phone's home screen so it's always one tap away."
+  },
+  {
+   "img": "landing.jpg",
+   "cap": "Tap Log In",
+   "sub": "",
+   "sec": 3,
+   "box": [
+    31,
+    456,
+    458,
+    503
+   ],
+   "say": "Tap Log In."
+  },
+  {
+   "img": "box_empty.jpg",
+   "cap": "Type your last name",
+   "sub": "Spell it the way GHIN has it",
+   "sec": 4,
+   "box": [
+    50,
+    292,
+    438,
+    345
+   ],
+   "say": "Type your last name, spelled the way GHIN has it."
+  },
+  {
+   "img": "box_last.jpg",
+   "cap": "Type your last name",
+   "sub": "Spell it the way GHIN has it",
+   "sec": 2,
+   "box": [
+    50,
+    292,
+    438,
+    345
+   ],
+   "say": ""
+  },
+  {
+   "img": "box_ghin.jpg",
+   "cap": "Type your GHIN number",
+   "sub": "It's in the GHIN app, or ask the pro shop",
+   "sec": 5,
+   "box": [
+    50,
+    393,
+    438,
+    446
+   ],
+   "say": "Then type your GHIN number. You'll find it in the GHIN app, or ask the pro shop."
+  },
+  {
+   "img": "box_ghin.jpg",
+   "cap": "Tap Log In",
+   "sub": "",
+   "sec": 3,
+   "box": [
+    50,
+    452,
+    438,
+    512
+   ],
+   "say": "Tap Log In."
+  },
+  {
+   "img": null,
+   "cap": "First time only: type your email",
+   "sub": "Then tap Log In again. You only do this once.",
+   "sec": 6,
+   "say": "The first time only, the site asks for your email. Type it and tap Log In again. You only do this once."
+  },
+  {
+   "img": null,
+   "cap": "You're in",
+   "sub": "You stay signed in on this phone. Next time, just open the link.",
+   "sec": 5,
+   "say": "You're in. You stay signed in on this phone, so next time just open the link."
+  },
+  {
+   "img": "box_empty.jpg",
+   "cap": "Stuck? Tap Having trouble logging in?",
+   "sub": "",
+   "sec": 4,
+   "box": [
+    45,
+    600,
+    280,
+    636
+   ],
+   "say": "If you get stuck, tap Having trouble logging in."
+  },
+  {
+   "img": "trouble.jpg",
+   "cap": "Tell the board what's wrong",
+   "sub": "Your note goes straight to the board",
+   "sec": 5,
+   "box": [
+    38,
+    768,
+    451,
+    828
+   ],
+   "say": "Tell the board what's wrong, and your note goes straight to them."
+  },
+  {
+   "img": "help_signup.jpg",
+   "cap": "Sign-up opens Sunday, January 10",
+   "sub": "Starting with the Rust Buster on February 13",
+   "sec": 6,
+   "say": "Sign-up for MGA events opens here on Sunday, January tenth, starting with the Rust Buster on February thirteenth."
+  },
+  {
+   "img": null,
+   "crest": true,
+   "cap": "That's it",
+   "sub": "Questions? Ask any board member.",
+   "sec": 4,
+   "say": "That's it. Questions? Ask any board member."
+  }
+ ]
+}

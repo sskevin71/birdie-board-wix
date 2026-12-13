@@ -4,93 +4,107 @@
    "crest": true,
    "cap": "Your MGA home",
    "sub": "What you see after you log in",
-   "sec": 4
+   "sec": 4,
+   "say": "Here's your MGA home, the page you see after you log in."
   },
   {
    "app": "home-top",
    "cap": "Your next events are at the top",
    "sub": "Each one shows if you're in",
-   "sec": 5
+   "sec": 5,
+   "say": "Your next events are at the top, and each one shows whether you're in."
   },
   {
    "app": "home-top",
    "cap": "Tap Details",
    "sub": "The format, start time and entry",
    "sec": 4,
-   "hl": "Details"
+   "hl": "Details",
+   "say": "Tap Details for the format, start time and entry."
   },
   {
    "app": "home-top",
    "cap": "Tap All 2027 events",
    "sub": "The whole year's schedule",
    "sec": 4,
-   "hl": "All 2027 events"
+   "hl": "All 2027 events",
+   "say": "Tap All 2027 events for the whole year's schedule."
   },
   {
    "app": "home-handicap",
    "cap": "My Handicap",
    "sub": "GHIN Handicap Index, Course Handicap, MGA Tournament Handicap and MGA Competition Handicap",
-   "sec": 7
+   "sec": 7,
+   "say": "My Handicap shows your GHIN Handicap Index, Course Handicap, MGA Tournament Handicap and MGA Competition Handicap."
   },
   {
    "app": "home-handicap",
    "cap": "Tap Explain My Handicap",
    "sub": "",
    "sec": 3,
-   "hl": "Explain My Handicap"
+   "hl": "Explain My Handicap",
+   "say": "Tap Explain My Handicap,"
   },
   {
    "app": "hcwhy",
    "cap": "See how each number was worked out",
    "sub": "Tap any line to open it",
-   "sec": 5
+   "sec": 5,
+   "say": "and you'll see how each number was worked out."
   },
   {
    "app": "home-season",
    "cap": "My Season",
    "sub": "Your Player of the Year points and place",
    "sec": 5,
-   "hl": "My Results"
+   "hl": "My Results",
+   "say": "My Season shows your Player of the Year points and place."
   },
   {
    "app": "home-tiles",
    "cap": "The tiles take you everywhere else",
    "sub": "Sign Up, Who's Playing, Results, Handicaps and more",
-   "sec": 5
+   "sec": 5,
+   "say": "The tiles take you everywhere else: Sign Up, Who's Playing, Results, Handicaps and more."
   },
   {
    "app": "home-tiles",
    "cap": "Tap More for the rest",
    "sub": "",
    "sec": 3,
-   "hl": "More (6)"
+   "hl": "More (6)",
+   "say": "Tap More for the rest,"
   },
   {
    "app": "home-more",
    "cap": "Directory, rules and bylaws",
    "sub": "",
    "sec": 4,
-   "hl": "Directory"
+   "hl": "Directory",
+   "say": "like the directory, the rules helper and the bylaws."
   },
   {
    "app": "menu",
    "cap": "Tap the menu button at the top right",
    "sub": "How this site works is there",
    "sec": 4,
-   "hl": "How this site works"
+   "hl": "How this site works",
+   "say": "The menu button at the top right has How this site works."
   },
   {
    "app": "home-top",
    "cap": "Log Off is at the top",
    "sub": "You only need it on a shared phone",
    "sec": 4,
-   "hl": "Log Off"
+   "hl": "Log Off",
+   "say": "And Log Off is at the top. You only need it on a shared phone."
   },
   {
    "crest": true,
    "cap": "Next: results and standings",
    "sub": "",
-   "sec": 3
+   "sec": 3,
+   "say": "Next, results and standings."
   }
  ]
 }

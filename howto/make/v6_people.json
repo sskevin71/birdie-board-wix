@@ -1,10 +1,64 @@
-{"scenes": [
- {"crest": true, "cap": "Find people and keep your details current", "sub": "", "sec": 4},
- {"app": "home-more", "cap": "Tap Directory", "sub": "", "sec": 3, "hl": "Directory"},
- {"app": "directory-typed", "cap": "Type a name", "sub": "Tap the phone to call or text", "sec": 5, "hl": "Bak"},
- {"app": "home-tiles", "cap": "Questions? Tap Message the board", "sub": "", "sec": 4, "hl": "Message the board"},
- {"app": "chat", "cap": "Send the board a note", "sub": "Their answer shows right here", "sec": 5},
- {"app": "account", "cap": "My Account", "sub": "Keep your email and phone current", "sec": 5},
- {"app": "account-2", "cap": "Then tap Save", "sub": "", "sec": 3, "hl": "Save"},
- {"crest": true, "cap": "That's it", "sub": "Questions? Ask any board member.", "sec": 4}
-]}
+{
+ "scenes": [
+  {
+   "crest": true,
+   "cap": "Find people and keep your details current",
+   "sub": "",
+   "sec": 4,
+   "say": "Here's how to find other members and keep your details current."
+  },
+  {
+   "app": "home-more",
+   "cap": "Tap Directory",
+   "sub": "",
+   "sec": 3,
+   "hl": "Directory",
+   "say": "Tap Directory."
+  },
+  {
+   "app": "directory-typed",
+   "cap": "Type a name",
+   "sub": "Tap the phone to call or text",
+   "sec": 5,
+   "hl": "Bak",
+   "say": "Type a name, then tap the phone to call or text."
+  },
+  {
+   "app": "home-tiles",
+   "cap": "Questions? Tap Message the board",
+   "sub": "",
+   "sec": 4,
+   "hl": "Message the board",
+   "say": "Got a question? Tap Message the board."
+  },
+  {
+   "app": "chat",
+   "cap": "Send the board a note",
+   "sub": "Their answer shows right here",
+   "sec": 5,
+   "say": "Send the board a note, and their answer shows right here."
+  },
+  {
+   "app": "account",
+   "cap": "My Account",
+   "sub": "Keep your email and phone current",
+   "sec": 5,
+   "say": "In My Account, keep your email and phone current."
+  },
+  {
+   "app": "account-2",
+   "cap": "Then tap Save",
+   "sub": "",
+   "sec": 3,
+   "hl": "Save",
+   "say": "Then tap Save."
+  },
+  {
+   "crest": true,
+   "cap": "That's it",
+   "sub": "Questions? Ask any board member.",
+   "sec": 4,
+   "say": "That's it. Questions? Ask any board member."
+  }
+ ]
+}

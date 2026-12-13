@@ -1,9 +1,55 @@
-{"scenes": [
- {"crest": true, "cap": "Event day", "sub": "Your tee time and the live leaderboard", "sec": 4},
- {"app": "home-upcoming", "cap": "Your starting hole shows on your MGA home", "sub": "Once pairings are out", "sec": 5},
- {"app": "teetimes", "cap": "Tee times: find your group", "sub": "Your group is marked You", "sec": 5},
- {"app": "teetimes", "cap": "Looking for someone?", "sub": "Type a name to find their group", "sec": 4, "hl": "Find a player"},
- {"app": "live", "cap": "Follow the live leaderboard", "sub": "Net to par, and it updates on its own", "sec": 5},
- {"app": "live", "cap": "Switch flights at the top", "sub": "", "sec": 4, "hl": "Flight 1"},
- {"crest": true, "cap": "Next: finding people and updating your details", "sub": "", "sec": 3}
-]}
+{
+ "scenes": [
+  {
+   "crest": true,
+   "cap": "Event day",
+   "sub": "Your tee time and the live leaderboard",
+   "sec": 4,
+   "say": "On event day, here's where to find your tee time and the live leaderboard."
+  },
+  {
+   "app": "home-upcoming",
+   "cap": "Your starting hole shows on your MGA home",
+   "sub": "Once pairings are out",
+   "sec": 5,
+   "say": "Once pairings are out, your starting hole shows right on your MGA home."
+  },
+  {
+   "app": "teetimes",
+   "cap": "Tee times: find your group",
+   "sub": "Your group is marked You",
+   "sec": 5,
+   "say": "Tee times show every group, and yours is marked You."
+  },
+  {
+   "app": "teetimes",
+   "cap": "Looking for someone?",
+   "sub": "Type a name to find their group",
+   "sec": 4,
+   "hl": "Find a player",
+   "say": "Looking for someone? Type a name to find their group."
+  },
+  {
+   "app": "live",
+   "cap": "Follow the live leaderboard",
+   "sub": "Net to par, and it updates on its own",
+   "sec": 5,
+   "say": "Follow the live leaderboard, net to par. It updates on its own."
+  },
+  {
+   "app": "live",
+   "cap": "Switch flights at the top",
+   "sub": "",
+   "sec": 4,
+   "hl": "Flight 1",
+   "say": "Switch flights at the top."
+  },
+  {
+   "crest": true,
+   "cap": "Next: finding people and updating your details",
+   "sub": "",
+   "sec": 3,
+   "say": "Next, finding people and keeping your details current."
+  }
+ ]
+}

@@ -6,7 +6,7 @@ scenes.json: {"title": "...", "scenes": [{"img": "landing.jpg" | null, "cap": ".
 Screenshots are 500x900 phone shots. The site's header strip (y < 95) and the floating buttons at the
 bottom (y > 825) are cropped off, so no Birdie Board Solutions header shows in the video.
 """
-import json, os, subprocess, sys, tempfile, textwrap
+import json, math, os, subprocess, sys, tempfile, textwrap
 
 W, H = 1080, 1920
 GREEN, GOLD, CREAM = '0x1F3B2A', '0xC9A24B', '0xF7F3EA'
@@ -16,6 +16,15 @@ CROP = (5, 95, 485, 825)          # x0, y0, x1, y1 of the source shot kept
 SCALE = 2
 PX, PY = 60, 400                  # where the cropped shot sits in the frame
 APPDIR = os.environ.get('APPDIR', '')
+AUDIODIR = os.environ.get('AUDIODIR', '')     # voice-over: aNNN.mp3, NNN = position in lines.json
+LINES = os.environ.get('LINES', '')            # lines.json: [[video, scene index, text], ...]
+LEAD, TAIL = 0.3, 0.6                          # silence before and after each spoken line
+
+
+def dur(p):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip())
 _SHOTS = None
 
 
@@ -112,20 +121,43 @@ def scene(tmp, shots, i, sc, out):
 def main():
     spec, shots, out = sys.argv[1], sys.argv[2], sys.argv[3]
     d = json.load(open(spec))
+    key = os.path.splitext(os.path.basename(spec))[0]
+    voice = {}
+    if AUDIODIR and LINES:
+        for n, (v, si, t) in enumerate(json.load(open(LINES))):
+            if v == key:
+                voice[si] = os.path.join(AUDIODIR, f'a{n:03d}.mp3')
     with tempfile.TemporaryDirectory() as tmp:
-        parts = []
+        parts, auds = [], []
         for i, sc in enumerate(d['scenes']):
+            a = voice.get(i)
+            if a:
+                need = LEAD + dur(a) + TAIL
+                sc['sec'] = max(sc.get('sec', 4), math.ceil(need * 10) / 10)
+            sec = sc.get('sec', 4)
             p = os.path.join(tmp, f'p{i:02d}.mp4')
             scene(tmp, shots, i, sc, p)
             parts.append(p)
+            w = os.path.join(tmp, f'a{i:02d}.wav')
+            if a:
+                run(['ffmpeg', '-y', '-i', a, '-af', f'adelay={int(LEAD*1000)}:all=1,apad', '-t', str(sec),
+                     '-ar', '44100', '-ac', '2', w])
+            else:
+                run(['ffmpeg', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', str(sec), w])
+            auds.append(w)
         lst = os.path.join(tmp, 'list.txt')
         with open(lst, 'w') as f:
             f.writelines(f"file '{p}'\n" for p in parts)
         run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', '-movflags', '+faststart', out])
-        # a silent audio track makes some phones and players happier
+        # the voice-over (or silence, where a scene has none) as one track the length of the video
+        alst = os.path.join(tmp, 'alist.txt')
+        with open(alst, 'w') as f:
+            f.writelines(f"file '{w}'\n" for w in auds)
+        wav = os.path.join(tmp, 'voice.wav')
+        run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', alst, '-c', 'copy', wav])
         tmpo = out + '.a.mp4'
-        run(['ffmpeg', '-y', '-i', out, '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest',
-             '-c:v', 'copy', '-c:a', 'aac', '-movflags', '+faststart', tmpo])
+        run(['ffmpeg', '-y', '-i', out, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac',
+             '-b:a', '160k', '-af', 'loudnorm=I=-16:TP=-1.5', '-shortest', '-movflags', '+faststart', tmpo])
         os.replace(tmpo, out)
 
 
