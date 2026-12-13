@@ -1,0 +1,5808 @@
+{
+ "errs": [],
+ "unknown": [
+  "myHandicapMath",
+  "mySeasonList",
+  "handicapsLoaded"
+ ],
+ "shots": [
+  {
+   "name": "home-top",
+   "file": "home-top.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      67,
+      50,
+      183,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      191,
+      50,
+      271,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      279,
+      50,
+      323,
+      94
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shHome",
+     "cls": "sh-keep",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "box": [
+      16,
+      121,
+      374,
+      1852
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shAll27",
+     "cls": "big alt sh-27 bb-noic",
+     "text": "📅 All 2027 events",
+     "box": [
+      16,
+      121,
+      374,
+      171
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shUpcoming",
+     "cls": "card",
+     "text": "Upcoming Events Sample Event 1 Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting ",
+     "box": [
+      16,
+      181,
+      374,
+      704
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "Upcoming Events",
+     "box": [
+      33,
+      198,
+      357,
+      227
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt sh-det bb-noic",
+     "text": "📋 Details",
+     "box": [
+      33,
+      360,
+      357,
+      408
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big sh-sign",
+     "text": "Sign Up",
+     "box": [
+      33,
+      559,
+      357,
+      607
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt sh-det bb-noic",
+     "text": "📋 Details",
+     "box": [
+      33,
+      623,
+      357,
+      671
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shHcp",
+     "cls": "card sh-hc",
+     "text": "My Handicap Tee box Black Blue White (yours) Gold Red 12.4 GHIN Handicap Index 12 Course H",
+     "box": [
+      16,
+      714,
+      374,
+      1164
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "My Handicap",
+     "box": [
+      33,
+      731,
+      357,
+      760
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "shTeeSel",
+     "cls": "",
+     "text": "Black Blue White (yours) Gold Red",
+     "box": [
+      166,
+      768,
+      300,
+      812
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home-upcoming",
+   "file": "home-upcoming.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "div",
+     "id": "shHome",
+     "cls": "sh-keep",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "box": [
+      16,
+      -48,
+      374,
+      1683
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shAll27",
+     "cls": "big alt sh-27 bb-noic",
+     "text": "📅 All 2027 events",
+     "box": [
+      16,
+      -48,
+      374,
+      2
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shUpcoming",
+     "cls": "card",
+     "text": "Upcoming Events Sample Event 1 Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting ",
+     "box": [
+      16,
+      12,
+      374,
+      535
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "Upcoming Events",
+     "box": [
+      33,
+      29,
+      357,
+      58
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt sh-det bb-noic",
+     "text": "📋 Details",
+     "box": [
+      33,
+      191,
+      357,
+      239
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big sh-sign",
+     "text": "Sign Up",
+     "box": [
+      33,
+      390,
+      357,
+      438
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt sh-det bb-noic",
+     "text": "📋 Details",
+     "box": [
+      33,
+      454,
+      357,
+      502
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shHcp",
+     "cls": "card sh-hc",
+     "text": "My Handicap Tee box Black Blue White (yours) Gold Red 12.4 GHIN Handicap Index 12 Course H",
+     "box": [
+      16,
+      545,
+      374,
+      995
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "My Handicap",
+     "box": [
+      33,
+      562,
+      357,
+      591
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "shTeeSel",
+     "cls": "",
+     "text": "Black Blue White (yours) Gold Red",
+     "box": [
+      166,
+      599,
+      300,
+      643
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home-handicap",
+   "file": "home-handicap.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "div",
+     "id": "shHome",
+     "cls": "sh-keep",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "box": [
+      16,
+      -581,
+      374,
+      1150
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shWelcome",
+     "cls": "card",
+     "text": "Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026 Sample news text f",
+     "box": [
+      16,
+      617,
+      374,
+      1140
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shUpcoming",
+     "cls": "card",
+     "text": "Upcoming Events Sample Event 1 Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting ",
+     "box": [
+      16,
+      -521,
+      374,
+      2
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shHcp",
+     "cls": "card sh-hc",
+     "text": "My Handicap Tee box Black Blue White (yours) Gold Red 12.4 GHIN Handicap Index 12 Course H",
+     "box": [
+      16,
+      12,
+      374,
+      462
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "My Handicap",
+     "box": [
+      33,
+      29,
+      357,
+      58
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "shTeeSel",
+     "cls": "",
+     "text": "Black Blue White (yours) Gold Red",
+     "box": [
+      166,
+      66,
+      300,
+      110
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shScoresBtn",
+     "cls": "big",
+     "text": "📊 Explain My Handicap every MGA score, last 12 months, and the math",
+     "box": [
+      33,
+      365,
+      357,
+      445
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shSeason",
+     "cls": "card",
+     "text": "My Season 📊 My Results POY points 412.5 · place 14th of 120 · 84.5 behind 1st",
+     "box": [
+      16,
+      472,
+      374,
+      607
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "My Season",
+     "box": [
+      33,
+      496,
+      181,
+      525
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMyRes",
+     "cls": "big alt sh-mr bb-noic",
+     "text": "📊 My Results",
+     "box": [
+      211,
+      489,
+      357,
+      533
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home-season",
+   "file": "home-season.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "div",
+     "id": "shHome",
+     "cls": "sh-keep",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "box": [
+      16,
+      -1041,
+      374,
+      690
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shWelcome",
+     "cls": "card",
+     "text": "Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026 Sample news text f",
+     "box": [
+      16,
+      157,
+      374,
+      680
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shHcp",
+     "cls": "card sh-hc",
+     "text": "My Handicap Tee box Black Blue White (yours) Gold Red 12.4 GHIN Handicap Index 12 Course H",
+     "box": [
+      16,
+      -448,
+      374,
+      2
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shSeason",
+     "cls": "card",
+     "text": "My Season 📊 My Results POY points 412.5 · place 14th of 120 · 84.5 behind 1st",
+     "box": [
+      16,
+      12,
+      374,
+      147
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "My Season",
+     "box": [
+      33,
+      36,
+      181,
+      65
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMyRes",
+     "cls": "big alt sh-mr bb-noic",
+     "text": "📊 My Results",
+     "box": [
+      211,
+      29,
+      357,
+      73
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "h1-bar bb-noic",
+     "text": "🏌️ Sample Club Event Sterling Country Club Fri, Jan 22",
+     "box": [
+      16,
+      696,
+      374,
+      794
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "📝 Sign Up",
+     "box": [
+      16,
+      804,
+      130,
+      903
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "👥 Who's Playing",
+     "box": [
+      138,
+      804,
+      252,
+      903
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "chatBtn",
+     "cls": "big",
+     "text": "💬 Message the board 2 new",
+     "box": [
+      260,
+      804,
+      374,
+      903
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home-tiles",
+   "file": "home-tiles.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "div",
+     "id": "shHome",
+     "cls": "sh-keep",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "box": [
+      16,
+      -1345,
+      374,
+      386
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shWelcome",
+     "cls": "card",
+     "text": "Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026 Sample news text f",
+     "box": [
+      16,
+      -147,
+      374,
+      376
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "h1-bar bb-noic",
+     "text": "🏌️ Sample Club Event Sterling Country Club Fri, Jan 22",
+     "box": [
+      16,
+      392,
+      374,
+      490
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "📝 Sign Up",
+     "box": [
+      16,
+      500,
+      130,
+      599
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "👥 Who's Playing",
+     "box": [
+      138,
+      500,
+      252,
+      599
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "chatBtn",
+     "cls": "big",
+     "text": "💬 Message the board 2 new",
+     "box": [
+      260,
+      500,
+      374,
+      599
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "⛳ Handicaps",
+     "box": [
+      16,
+      607,
+      130,
+      683
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "📇 Contacts",
+     "box": [
+      138,
+      607,
+      252,
+      683
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "🏆 Results",
+     "box": [
+      260,
+      607,
+      374,
+      683
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "🥇 POY Leaderboard",
+     "box": [
+      16,
+      691,
+      130,
+      771
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "📊 My Results",
+     "box": [
+      138,
+      691,
+      252,
+      771
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt bb-noic h1-more",
+     "text": "➕ More (6)",
+     "box": [
+      260,
+      691,
+      374,
+      771
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home-more",
+   "file": "home-more.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "div",
+     "id": "shHome",
+     "cls": "sh-keep",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "box": [
+      16,
+      -1345,
+      374,
+      386
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shWelcome",
+     "cls": "card",
+     "text": "Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026 Sample news text f",
+     "box": [
+      16,
+      -147,
+      374,
+      376
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "h1-bar bb-noic",
+     "text": "🏌️ Sample Club Event Sterling Country Club Fri, Jan 22",
+     "box": [
+      16,
+      392,
+      374,
+      490
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "📝 Sign Up",
+     "box": [
+      16,
+      500,
+      130,
+      599
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "👥 Who's Playing",
+     "box": [
+      138,
+      500,
+      252,
+      599
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "chatBtn",
+     "cls": "big",
+     "text": "💬 Message the board 2 new",
+     "box": [
+      260,
+      500,
+      374,
+      599
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "⛳ Handicaps",
+     "box": [
+      16,
+      607,
+      130,
+      683
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "📇 Contacts",
+     "box": [
+      138,
+      607,
+      252,
+      683
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "🏆 Results",
+     "box": [
+      260,
+      607,
+      374,
+      683
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "🥇 POY Leaderboard",
+     "box": [
+      16,
+      691,
+      130,
+      771
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "📊 My Results",
+     "box": [
+      138,
+      691,
+      252,
+      771
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt h1-x",
+     "text": "🕘 My History",
+     "box": [
+      260,
+      690,
+      374,
+      770
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt h1-x",
+     "text": "📖 Directory",
+     "box": [
+      16,
+      779,
+      130,
+      859
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt h1-x",
+     "text": "📜 Policies & Bylaws",
+     "box": [
+      138,
+      779,
+      252,
+      859
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsRhLink",
+     "cls": "big alt h1-x",
+     "text": "📘 Rules helper",
+     "box": [
+      260,
+      779,
+      374,
+      859
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "menu",
+   "file": "menu.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      67,
+      50,
+      183,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      191,
+      50,
+      271,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      279,
+      50,
+      323,
+      94
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shMenu",
+     "cls": "",
+     "text": "⛳ My Event Center 📖 How this site works",
+     "box": [
+      139,
+      102,
+      378,
+      218
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bb-noic",
+     "text": "⛳ My Event Center",
+     "box": [
+      147,
+      110,
+      370,
+      158
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bb-noic",
+     "text": "📖 How this site works",
+     "box": [
+      147,
+      162,
+      370,
+      210
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shHome",
+     "cls": "sh-keep",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "box": [
+      16,
+      121,
+      374,
+      1852
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shAll27",
+     "cls": "big alt sh-27 bb-noic",
+     "text": "📅 All 2027 events",
+     "box": [
+      16,
+      121,
+      374,
+      171
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shUpcoming",
+     "cls": "card",
+     "text": "Upcoming Events Sample Event 1 Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting ",
+     "box": [
+      16,
+      181,
+      374,
+      704
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "Upcoming Events",
+     "box": [
+      33,
+      198,
+      357,
+      227
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt sh-det bb-noic",
+     "text": "📋 Details",
+     "box": [
+      33,
+      360,
+      357,
+      408
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big sh-sign",
+     "text": "Sign Up",
+     "box": [
+      33,
+      559,
+      357,
+      607
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt sh-det bb-noic",
+     "text": "📋 Details",
+     "box": [
+      33,
+      623,
+      357,
+      671
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shHcp",
+     "cls": "card sh-hc",
+     "text": "My Handicap Tee box Black Blue White (yours) Gold Red 12.4 GHIN Handicap Index 12 Course H",
+     "box": [
+      16,
+      714,
+      374,
+      1164
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "My Handicap",
+     "box": [
+      33,
+      731,
+      357,
+      760
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "shTeeSel",
+     "cls": "",
+     "text": "Black Blue White (yours) Gold Red",
+     "box": [
+      166,
+      768,
+      300,
+      812
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hcwhy",
+   "file": "hcwhy.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "How did I get this handicap?",
+     "box": [
+      16,
+      173,
+      374,
+      254
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-shut",
+     "text": "1. Your GHIN Handicap Index 12.4",
+     "box": [
+      16,
+      268,
+      374,
+      334
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "1. Your GHIN Handicap Index 12.4",
+     "box": [
+      33,
+      275,
+      357,
+      327
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-shut",
+     "text": "2. Your Course Handicap 12",
+     "box": [
+      16,
+      342,
+      374,
+      409
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "2. Your Course Handicap 12",
+     "box": [
+      33,
+      349,
+      357,
+      402
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-shut",
+     "text": "3. Your MGA Tournament Handicap 10",
+     "box": [
+      16,
+      417,
+      374,
+      509
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "3. Your MGA Tournament Handicap 10",
+     "box": [
+      33,
+      424,
+      357,
+      502
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card",
+     "text": "4. Your MGA Competition Handicap 9 White tees at Sterling Country Club 9 The lower of the ",
+     "box": [
+      16,
+      517,
+      374,
+      875
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "4. Your MGA Competition Handicap 9",
+     "box": [
+      33,
+      534,
+      357,
+      586
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hcwhy-2",
+   "file": "hcwhy-2.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "How did I get this handicap?",
+     "box": [
+      16,
+      -15,
+      374,
+      66
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-shut",
+     "text": "1. Your GHIN Handicap Index 12.4",
+     "box": [
+      16,
+      80,
+      374,
+      146
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "1. Your GHIN Handicap Index 12.4",
+     "box": [
+      33,
+      87,
+      357,
+      139
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-shut",
+     "text": "2. Your Course Handicap 12",
+     "box": [
+      16,
+      154,
+      374,
+      221
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "2. Your Course Handicap 12",
+     "box": [
+      33,
+      161,
+      357,
+      214
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-shut",
+     "text": "3. Your MGA Tournament Handicap 10",
+     "box": [
+      16,
+      229,
+      374,
+      321
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "3. Your MGA Tournament Handicap 10",
+     "box": [
+      33,
+      236,
+      357,
+      314
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card",
+     "text": "4. Your MGA Competition Handicap 9 White tees at Sterling Country Club 9 The lower of the ",
+     "box": [
+      16,
+      329,
+      374,
+      687
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "4. Your MGA Competition Handicap 9",
+     "box": [
+      33,
+      346,
+      357,
+      398
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-shut",
+     "text": "From the other tees",
+     "box": [
+      16,
+      701,
+      374,
+      759
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "m1-bar",
+     "text": "From the other tees",
+     "box": [
+      33,
+      708,
+      357,
+      752
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "results",
+   "file": "results.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "2026 Results",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "hYear",
+     "cls": "",
+     "text": "2027 2026 2025 2024 2023",
+     "box": [
+      25,
+      238,
+      105,
+      282
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "hView",
+     "cls": "",
+     "text": "Money list & points Event results",
+     "box": [
+      111,
+      238,
+      304,
+      282
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "My history",
+     "box": [
+      310,
+      237,
+      365,
+      283
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-res",
+     "text": "Nov 23, 2026 Turkey Trot 1 Results",
+     "box": [
+      16,
+      302,
+      374,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Results",
+     "box": [
+      251,
+      316,
+      361,
+      360
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-res",
+     "text": "Oct 29, 2026 Turkey Trot 2 Results",
+     "box": [
+      16,
+      382,
+      374,
+      455
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Results",
+     "box": [
+      251,
+      397,
+      361,
+      441
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-res",
+     "text": "Oct 4, 2026 Turkey Trot 3 Results",
+     "box": [
+      16,
+      463,
+      374,
+      536
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Results",
+     "box": [
+      251,
+      477,
+      361,
+      521
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-res",
+     "text": "Sep 9, 2026 Turkey Trot 4 Results",
+     "box": [
+      16,
+      544,
+      374,
+      617
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Results",
+     "box": [
+      251,
+      558,
+      361,
+      602
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-res",
+     "text": "Aug 15, 2026 Turkey Trot 5 Results Not Available 📸 Recap & photos",
+     "box": [
+      16,
+      625,
+      374,
+      757
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Results Not Available",
+     "box": [
+      211,
+      636,
+      361,
+      688
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt bbsRc2",
+     "text": "📸 Recap & photos",
+     "box": [
+      211,
+      688,
+      361,
+      746
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-res",
+     "text": "Jul 21, 2026 Turkey Trot 6 Results",
+     "box": [
+      16,
+      765,
+      374,
+      837
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Results",
+     "box": [
+      251,
+      779,
+      361,
+      823
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "event-results",
+   "file": "event-results.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Results",
+     "box": [
+      16,
+      121,
+      172,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Turkey Trot",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "📸 Recap & photos",
+     "box": [
+      16,
+      228,
+      131,
+      294
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "🖊 Winnings sign-out sheet",
+     "box": [
+      137,
+      228,
+      253,
+      320
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "📋 Everyone's scorecards ↗",
+     "box": [
+      259,
+      228,
+      374,
+      320
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card",
+     "text": "Flight 1 Gross Net Gross PLACE PRIZE POY PTS PLAYER SCORE 1st $90.00 60 Player 1, Sample 7",
+     "box": [
+      16,
+      328,
+      374,
+      1036
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "bbs-cx-sec",
+     "text": "Flight 1",
+     "box": [
+      33,
+      345,
+      357,
+      389
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bb-noic",
+     "text": "Gross",
+     "box": [
+      33,
+      397,
+      192,
+      441
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bb-noic",
+     "text": "Net",
+     "box": [
+      198,
+      397,
+      357,
+      441
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "bbs-fc bbs-fc-g",
+     "text": "Gross",
+     "box": [
+      33,
+      455,
+      357,
+      497
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 1, Sample",
+     "box": [
+      224,
+      573,
+      295,
+      642
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 4, Sample",
+     "box": [
+      224,
+      664,
+      295,
+      733
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 7, Sample",
+     "box": [
+      224,
+      755,
+      295,
+      824
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "event-results-2",
+   "file": "event-results-2.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card",
+     "text": "Flight 1 Gross Net Gross PLACE PRIZE POY PTS PLAYER SCORE 1st $90.00 60 Player 1, Sample 7",
+     "box": [
+      16,
+      -240,
+      374,
+      468
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 1, Sample",
+     "box": [
+      224,
+      5,
+      295,
+      74
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 4, Sample",
+     "box": [
+      224,
+      96,
+      295,
+      165
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 7, Sample",
+     "box": [
+      224,
+      187,
+      295,
+      256
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 10, Sample",
+     "box": [
+      224,
+      278,
+      295,
+      347
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 13, Sample",
+     "box": [
+      224,
+      369,
+      295,
+      438
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r2-shut",
+     "text": "Flight 2",
+     "box": [
+      16,
+      482,
+      374,
+      540
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "bbs-cx-sec",
+     "text": "Flight 2",
+     "box": [
+      33,
+      489,
+      357,
+      533
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r2-shut",
+     "text": "Flight 3",
+     "box": [
+      16,
+      548,
+      374,
+      606
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "bbs-cx-sec",
+     "text": "Flight 3",
+     "box": [
+      33,
+      555,
+      357,
+      599
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r2-shut",
+     "text": "Flight 4",
+     "box": [
+      16,
+      614,
+      374,
+      672
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "bbs-cx-sec",
+     "text": "Flight 4",
+     "box": [
+      33,
+      621,
+      357,
+      665
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "r2-bar",
+     "text": "Closest to the pin & skins 6",
+     "box": [
+      16,
+      680,
+      374,
+      759
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poy",
+   "file": "poy.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "2026 Player of the Year: money list & points as of Nov 23, 2026",
+     "box": [
+      16,
+      173,
+      374,
+      335
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "hYear",
+     "cls": "",
+     "text": "2027 2026 2025 2024 2023",
+     "box": [
+      25,
+      359,
+      105,
+      403
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "hView",
+     "cls": "",
+     "text": "Money list & points Event results",
+     "box": [
+      111,
+      359,
+      304,
+      403
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "My history",
+     "box": [
+      310,
+      358,
+      365,
+      404
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big ",
+     "text": "Full list",
+     "box": [
+      16,
+      511,
+      189,
+      571
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "Top 16",
+     "box": [
+      197,
+      511,
+      374,
+      571
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 1, Sample",
+     "box": [
+      73,
+      633,
+      143,
+      676
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 2, Sample",
+     "box": [
+      73,
+      701,
+      143,
+      743
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 3, Sample",
+     "box": [
+      73,
+      768,
+      143,
+      810
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 4, Sample",
+     "box": [
+      73,
+      836,
+      143,
+      878
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "poy-me",
+   "file": "poy-me.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "select",
+     "id": "hYear",
+     "cls": "",
+     "text": "2027 2026 2025 2024 2023",
+     "box": [
+      25,
+      -27,
+      105,
+      17
+     ]
+    },
+    {
+     "tag": "select",
+     "id": "hView",
+     "cls": "",
+     "text": "Money list & points Event results",
+     "box": [
+      111,
+      -27,
+      304,
+      17
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "My history",
+     "box": [
+      310,
+      -28,
+      365,
+      18
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big ",
+     "text": "Full list",
+     "box": [
+      16,
+      125,
+      189,
+      185
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big alt",
+     "text": "Top 16",
+     "box": [
+      197,
+      125,
+      374,
+      185
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 1, Sample",
+     "box": [
+      73,
+      247,
+      143,
+      290
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 2, Sample",
+     "box": [
+      73,
+      315,
+      143,
+      357
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 3, Sample",
+     "box": [
+      73,
+      382,
+      143,
+      424
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 4, Sample",
+     "box": [
+      73,
+      450,
+      143,
+      492
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 5, Sample",
+     "box": [
+      73,
+      517,
+      143,
+      559
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Player 6, Sample",
+     "box": [
+      73,
+      584,
+      143,
+      627
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Miller, Pat",
+     "box": [
+      73,
+      652,
+      128,
+      694
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-cx-btn",
+     "text": "📋 Show all 121",
+     "box": [
+      16,
+      715,
+      176,
+      759
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "",
+     "cls": "bbs-cx-find",
+     "text": "Find a name in this list",
+     "box": [
+      184,
+      715,
+      374,
+      759
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "player",
+   "file": "player.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 2027",
+     "box": [
+      286,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to the money list",
+     "box": [
+      16,
+      121,
+      226,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Pat Miller — 2027",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card",
+     "text": "Rank 14 · 7 events · $340.00 · 412.5 points Official MGA money list",
+     "box": [
+      16,
+      228,
+      374,
+      344
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "2027",
+     "box": [
+      16,
+      391,
+      89,
+      435
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "2026",
+     "box": [
+      97,
+      391,
+      169,
+      435
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "2025",
+     "box": [
+      177,
+      391,
+      250,
+      435
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "2024",
+     "box": [
+      258,
+      391,
+      330,
+      435
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "2023",
+     "box": [
+      16,
+      443,
+      89,
+      487
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "signups",
+   "file": "signups.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Sign Up",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "📅 Sample Event 1 Wed, Dec 23 ✓ You're in ▸",
+     "box": [
+      16,
+      228,
+      374,
+      321
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Sample Event 1 Wed, Dec 23 ✓ You're in ▸",
+     "box": [
+      17,
+      229,
+      373,
+      320
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c r1-open",
+     "text": "📅 Sample Event 2 Sat, Jan 2 Sign Up ▸ Sat, Jan 2 · Shotgun 8:30 AM Sterling Country Club ",
+     "box": [
+      16,
+      329,
+      374,
+      813
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Sample Event 2 Sat, Jan 2 Sign Up ▸",
+     "box": [
+      17,
+      330,
+      373,
+      395
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Course info ↗",
+     "box": [
+      31,
+      502,
+      181,
+      546
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Call the pro shop",
+     "box": [
+      31,
+      554,
+      213,
+      598
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Sign Up",
+     "box": [
+      31,
+      690,
+      359,
+      750
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "Who's playing →",
+     "box": [
+      31,
+      756,
+      173,
+      800
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "Rules helper →",
+     "box": [
+      173,
+      756,
+      304,
+      800
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "📅 Sample Event 3 Tue, Jan 12 Opens Soon ▸",
+     "box": [
+      16,
+      821,
+      374,
+      915
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Sample Event 3 Tue, Jan 12 Opens Soon ▸",
+     "box": [
+      17,
+      822,
+      373,
+      914
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "signups-2",
+   "file": "signups-2.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      -35,
+      374,
+      9
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      -35,
+      160,
+      9
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Sign Up",
+     "box": [
+      16,
+      17,
+      374,
+      58
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "📅 Sample Event 1 Wed, Dec 23 ✓ You're in ▸",
+     "box": [
+      16,
+      72,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Sample Event 1 Wed, Dec 23 ✓ You're in ▸",
+     "box": [
+      17,
+      73,
+      373,
+      164
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c r1-open",
+     "text": "📅 Sample Event 2 Sat, Jan 2 Sign Up ▸ Sat, Jan 2 · Shotgun 8:30 AM Sterling Country Club ",
+     "box": [
+      16,
+      173,
+      374,
+      657
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Sample Event 2 Sat, Jan 2 Sign Up ▸",
+     "box": [
+      17,
+      174,
+      373,
+      239
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Course info ↗",
+     "box": [
+      31,
+      346,
+      181,
+      390
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Call the pro shop",
+     "box": [
+      31,
+      398,
+      213,
+      442
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Sign Up",
+     "box": [
+      31,
+      534,
+      359,
+      594
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "Who's playing →",
+     "box": [
+      31,
+      600,
+      173,
+      644
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "Rules helper →",
+     "box": [
+      173,
+      600,
+      304,
+      644
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "📅 Sample Event 3 Tue, Jan 12 Opens Soon ▸",
+     "box": [
+      16,
+      665,
+      374,
+      759
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Sample Event 3 Tue, Jan 12 Opens Soon ▸",
+     "box": [
+      17,
+      666,
+      373,
+      758
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "details",
+   "file": "details.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Event details",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shUpcoming",
+     "cls": "card",
+     "text": "Sample Event 1 Wed, Dec 23 · Shotgun 8:30 AM ⏰ 8:30 AM shotgun start Sterling Country Club",
+     "box": [
+      16,
+      228,
+      374,
+      615
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "shDet",
+     "cls": "",
+     "text": "Sample Event 1 Wed, Dec 23 · Shotgun 8:30 AM ⏰ 8:30 AM shotgun start Sterling Country Club",
+     "box": [
+      33,
+      245,
+      357,
+      598
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "whos-playing",
+   "file": "whos-playing.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 2027",
+     "box": [
+      286,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Who's Playing",
+     "box": [
+      16,
+      121,
+      229,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Shamrock 2-Man",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card",
+     "text": "Sat, Jan 2 42 teams entered as of 12/13/2026, 7:31:13 PM Field limit 60 · 18 spots left",
+     "box": [
+      16,
+      228,
+      374,
+      378
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "teetimes",
+   "file": "teetimes.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bb-noic",
+     "text": "🖨 Tee sheet with QR codes",
+     "box": [
+      16,
+      -6,
+      191,
+      59
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bb-noic",
+     "text": "🪧 Cart signs",
+     "box": [
+      199,
+      -6,
+      374,
+      59
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "",
+     "cls": "find",
+     "text": "Find a player",
+     "box": [
+      16,
+      71,
+      374,
+      125
+     ]
+    },
+    {
+     "tag": "h4",
+     "id": "",
+     "cls": "m1-gh",
+     "text": "Tee 1A 8:30 AM 4",
+     "box": [
+      29,
+      142,
+      361,
+      186
+     ]
+    },
+    {
+     "tag": "h4",
+     "id": "",
+     "cls": "m1-gh",
+     "text": "Tee 1B 8:30 AM 4",
+     "box": [
+      29,
+      202,
+      361,
+      246
+     ]
+    },
+    {
+     "tag": "h4",
+     "id": "",
+     "cls": "m1-gh",
+     "text": "Tee 2A 8:30 AM 4",
+     "box": [
+      29,
+      262,
+      361,
+      306
+     ]
+    },
+    {
+     "tag": "h4",
+     "id": "",
+     "cls": "m1-gh",
+     "text": "Tee 2B 8:30 AM You",
+     "box": [
+      30,
+      329,
+      360,
+      373
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-pq-btn bb-noic",
+     "text": "📱 QR code for this group",
+     "box": [
+      30,
+      523,
+      360,
+      567
+     ]
+    },
+    {
+     "tag": "h4",
+     "id": "",
+     "cls": "m1-gh",
+     "text": "Tee 3A 8:30 AM 4",
+     "box": [
+      29,
+      594,
+      361,
+      638
+     ]
+    },
+    {
+     "tag": "h4",
+     "id": "",
+     "cls": "m1-gh",
+     "text": "Tee 3B 8:30 AM 4",
+     "box": [
+      29,
+      654,
+      361,
+      698
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-all",
+     "text": "Show all 24 groups",
+     "box": [
+      16,
+      711,
+      374,
+      759
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "live",
+   "file": "live.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "🏆 Rust Buster — Live",
+     "box": [
+      16,
+      247,
+      374,
+      276
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-mine",
+     "text": "Your scorecard Gross 84 · Net 72",
+     "box": [
+      16,
+      333,
+      374,
+      385
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Flight 1",
+     "box": [
+      16,
+      447,
+      101,
+      491
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Flight 2",
+     "box": [
+      107,
+      447,
+      192,
+      491
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Flight 3",
+     "box": [
+      198,
+      447,
+      283,
+      491
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Flight 4",
+     "box": [
+      289,
+      447,
+      374,
+      491
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "Flight 2",
+     "box": [
+      17,
+      500,
+      373,
+      539
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-pl",
+     "text": "Player 13, Sample",
+     "box": [
+      62,
+      579,
+      213,
+      625
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-pl",
+     "text": "Player 14, Sample",
+     "box": [
+      62,
+      661,
+      213,
+      708
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-pl",
+     "text": "Miller, Pat",
+     "box": [
+      62,
+      744,
+      152,
+      767
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-pl",
+     "text": "Player 16, Sample",
+     "box": [
+      62,
+      780,
+      213,
+      826
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "directory",
+   "file": "directory.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Member Directory",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "ds",
+     "cls": "",
+     "text": "Search by name",
+     "box": [
+      16,
+      228,
+      308,
+      282
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "mic",
+     "text": "🎤",
+     "box": [
+      316,
+      228,
+      374,
+      282
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "A",
+     "box": [
+      16,
+      290,
+      56,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "B",
+     "box": [
+      60,
+      290,
+      100,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "C",
+     "box": [
+      104,
+      290,
+      144,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "D",
+     "box": [
+      148,
+      290,
+      188,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "E",
+     "box": [
+      192,
+      290,
+      232,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "F",
+     "box": [
+      236,
+      290,
+      276,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "G",
+     "box": [
+      280,
+      290,
+      320,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "H",
+     "box": [
+      324,
+      290,
+      364,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "I",
+     "box": [
+      16,
+      334,
+      56,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "J",
+     "box": [
+      60,
+      334,
+      100,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "K",
+     "box": [
+      104,
+      334,
+      144,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "L",
+     "box": [
+      148,
+      334,
+      188,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "M",
+     "box": [
+      192,
+      334,
+      232,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "N",
+     "box": [
+      236,
+      334,
+      276,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "O",
+     "box": [
+      280,
+      334,
+      320,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "P",
+     "box": [
+      324,
+      334,
+      364,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Q",
+     "box": [
+      16,
+      378,
+      56,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "R",
+     "box": [
+      60,
+      378,
+      100,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "S",
+     "box": [
+      104,
+      378,
+      144,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "T",
+     "box": [
+      148,
+      378,
+      188,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "U",
+     "box": [
+      192,
+      378,
+      232,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "V",
+     "box": [
+      236,
+      378,
+      276,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "W",
+     "box": [
+      280,
+      378,
+      320,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "X",
+     "box": [
+      324,
+      378,
+      364,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Y",
+     "box": [
+      16,
+      422,
+      56,
+      462
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Z",
+     "box": [
+      60,
+      422,
+      100,
+      462
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Aname1 “Nick0” ▸ 📞",
+     "box": [
+      16,
+      470,
+      374,
+      540
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Aname1 “Nick0” ▸",
+     "box": [
+      17,
+      471,
+      321,
+      539
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      471,
+      373,
+      539
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Bname2 ▸ 📞",
+     "box": [
+      16,
+      548,
+      374,
+      602
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Bname2 ▸",
+     "box": [
+      17,
+      549,
+      321,
+      601
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      549,
+      373,
+      601
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Cname3 ▸ 📞",
+     "box": [
+      16,
+      610,
+      374,
+      664
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Cname3 ▸",
+     "box": [
+      17,
+      611,
+      321,
+      663
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      611,
+      373,
+      663
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Dname4 ▸ 📞",
+     "box": [
+      16,
+      672,
+      374,
+      726
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Dname4 ▸",
+     "box": [
+      17,
+      673,
+      321,
+      725
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      673,
+      373,
+      725
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Ename5 ▸ 📞",
+     "box": [
+      16,
+      734,
+      374,
+      788
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Ename5 ▸",
+     "box": [
+      17,
+      735,
+      321,
+      787
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      735,
+      373,
+      787
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Fname6 “Nick5” ▸ 📞",
+     "box": [
+      16,
+      796,
+      374,
+      866
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Fname6 “Nick5” ▸",
+     "box": [
+      17,
+      797,
+      321,
+      865
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      797,
+      373,
+      865
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "directory-typed",
+   "file": "directory-typed.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Member Directory",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "ds",
+     "cls": "",
+     "text": "Sample B",
+     "box": [
+      16,
+      228,
+      308,
+      282
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "mic",
+     "text": "🎤",
+     "box": [
+      316,
+      228,
+      374,
+      282
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "A",
+     "box": [
+      16,
+      290,
+      56,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "B",
+     "box": [
+      60,
+      290,
+      100,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "C",
+     "box": [
+      104,
+      290,
+      144,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "D",
+     "box": [
+      148,
+      290,
+      188,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "E",
+     "box": [
+      192,
+      290,
+      232,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "F",
+     "box": [
+      236,
+      290,
+      276,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "G",
+     "box": [
+      280,
+      290,
+      320,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "H",
+     "box": [
+      324,
+      290,
+      364,
+      330
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "I",
+     "box": [
+      16,
+      334,
+      56,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "J",
+     "box": [
+      60,
+      334,
+      100,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "K",
+     "box": [
+      104,
+      334,
+      144,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "L",
+     "box": [
+      148,
+      334,
+      188,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "M",
+     "box": [
+      192,
+      334,
+      232,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "N",
+     "box": [
+      236,
+      334,
+      276,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "O",
+     "box": [
+      280,
+      334,
+      320,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "P",
+     "box": [
+      324,
+      334,
+      364,
+      374
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Q",
+     "box": [
+      16,
+      378,
+      56,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "R",
+     "box": [
+      60,
+      378,
+      100,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "S",
+     "box": [
+      104,
+      378,
+      144,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "T",
+     "box": [
+      148,
+      378,
+      188,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "U",
+     "box": [
+      192,
+      378,
+      232,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "V",
+     "box": [
+      236,
+      378,
+      276,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "W",
+     "box": [
+      280,
+      378,
+      320,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "X",
+     "box": [
+      324,
+      378,
+      364,
+      418
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Y",
+     "box": [
+      16,
+      422,
+      56,
+      462
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "Z",
+     "box": [
+      60,
+      422,
+      100,
+      462
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Bname2 ▸ 📞",
+     "box": [
+      16,
+      470,
+      374,
+      524
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Bname2 ▸",
+     "box": [
+      17,
+      471,
+      321,
+      523
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      471,
+      373,
+      523
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Bname28 ▸ 📞",
+     "box": [
+      16,
+      532,
+      374,
+      586
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Bname28 ▸",
+     "box": [
+      17,
+      533,
+      321,
+      585
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      533,
+      373,
+      585
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Bname54 ▸ 📞",
+     "box": [
+      16,
+      594,
+      374,
+      648
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Bname54 ▸",
+     "box": [
+      17,
+      595,
+      321,
+      647
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      595,
+      373,
+      647
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Bname80 ▸ 📞",
+     "box": [
+      16,
+      656,
+      374,
+      710
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Bname80 ▸",
+     "box": [
+      17,
+      657,
+      321,
+      709
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      657,
+      373,
+      709
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "👤 Sample Bname106 “Nick105” ▸ 📞",
+     "box": [
+      16,
+      718,
+      374,
+      788
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "👤 Sample Bname106 “Nick105” ▸",
+     "box": [
+      17,
+      719,
+      321,
+      787
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "r1-call",
+     "text": "📞",
+     "box": [
+      321,
+      719,
+      373,
+      787
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chat",
+   "file": "chat.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Message the board",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "textarea",
+     "id": "ct",
+     "cls": "",
+     "text": "",
+     "box": [
+      16,
+      723,
+      374,
+      810
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Send",
+     "box": [
+      16,
+      824,
+      374,
+      884
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "account",
+   "file": "account.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h1",
+     "id": "orgTitle",
+     "cls": "bbs-crested",
+     "text": "Sterling Country Club MGA",
+     "box": [
+      12,
+      8,
+      378,
+      44
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "clubLink",
+     "cls": "",
+     "text": "Club site ↗",
+     "box": [
+      27,
+      50,
+      144,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "homeBtn",
+     "cls": "",
+     "text": "Home",
+     "box": [
+      152,
+      50,
+      222,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "logoffBtn",
+     "cls": "",
+     "text": "Log Off",
+     "box": [
+      230,
+      50,
+      311,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "shMenuBtn",
+     "cls": "bb-noic",
+     "text": "☰",
+     "box": [
+      319,
+      50,
+      363,
+      94
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "",
+     "text": "📅 All 2027 events",
+     "box": [
+      207,
+      121,
+      374,
+      165
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "← Back to Home",
+     "box": [
+      16,
+      121,
+      160,
+      165
+     ]
+    },
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "My Account",
+     "box": [
+      16,
+      173,
+      374,
+      214
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-acct",
+     "text": "Last name: Member · GHIN: 0000000 (read-only) Name & contact First name Nickname Email Cel",
+     "box": [
+      16,
+      228,
+      374,
+      1027
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-sec",
+     "text": "Name & contact",
+     "box": [
+      33,
+      328,
+      357,
+      376
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_firstName",
+     "cls": "",
+     "text": "Sample",
+     "box": [
+      35,
+      423,
+      189,
+      477
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_nickname",
+     "cls": "",
+     "text": "Sam",
+     "box": [
+      201,
+      423,
+      355,
+      477
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_email",
+     "cls": "",
+     "text": "member@example.invalid",
+     "box": [
+      35,
+      520,
+      355,
+      574
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_cell",
+     "cls": "",
+     "text": "555-0100",
+     "box": [
+      35,
+      617,
+      189,
+      671
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_carrier",
+     "cls": "",
+     "text": "Sample Mobile",
+     "box": [
+      201,
+      617,
+      355,
+      671
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_phone",
+     "cls": "",
+     "text": "555-0101",
+     "box": [
+      35,
+      714,
+      189,
+      768
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-sec",
+     "text": "Address & shirt size",
+     "box": [
+      33,
+      782,
+      357,
+      830
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-sec",
+     "text": "Directory privacy 5 of 6 on",
+     "box": [
+      33,
+      836,
+      357,
+      884
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "account-2",
+   "file": "account-2.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card m1-acct",
+     "text": "Last name: Member · GHIN: 0000000 (read-only) Name & contact First name Nickname Email Cel",
+     "box": [
+      16,
+      -40,
+      374,
+      759
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-sec",
+     "text": "Name & contact",
+     "box": [
+      33,
+      60,
+      357,
+      108
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_firstName",
+     "cls": "",
+     "text": "Sample",
+     "box": [
+      35,
+      155,
+      189,
+      209
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_nickname",
+     "cls": "",
+     "text": "Sam",
+     "box": [
+      201,
+      155,
+      355,
+      209
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_email",
+     "cls": "",
+     "text": "member@example.invalid",
+     "box": [
+      35,
+      252,
+      355,
+      306
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_cell",
+     "cls": "",
+     "text": "555-0100",
+     "box": [
+      35,
+      349,
+      189,
+      403
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_carrier",
+     "cls": "",
+     "text": "Sample Mobile",
+     "box": [
+      201,
+      349,
+      355,
+      403
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "a_phone",
+     "cls": "",
+     "text": "555-0101",
+     "box": [
+      35,
+      446,
+      189,
+      500
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-sec",
+     "text": "Address & shirt size",
+     "box": [
+      33,
+      514,
+      357,
+      562
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-sec",
+     "text": "Directory privacy 5 of 6 on",
+     "box": [
+      33,
+      568,
+      357,
+      616
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "m1-sec",
+     "text": "Email me 2 of 3 on",
+     "box": [
+      33,
+      622,
+      357,
+      670
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Save",
+     "box": [
+      33,
+      676,
+      357,
+      736
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  }
+ ]
+}
