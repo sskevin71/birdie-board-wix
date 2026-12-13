@@ -25,6 +25,7 @@ import { shownYears } from 'backend/budgetView';
 import { BIZ_KIND, BIZ_SECTIONS, bizArea, bizSection, cleanBizDoc, finalMinutesText } from 'backend/bizDocs';
 import { normDrives } from 'backend/drives';
 import { teamHandicap, isTeamEvent, normTeamHcpMethod, teamHcpForm, applyTeamHcpForm, teamHcpMethod as _thMethod } from 'backend/teamHandicap';
+import { teamHcps, round2 } from 'backend/teamHandicap';
 import { ctpFromText, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
 import { memberTeeFill, importTee } from 'backend/teeFill';
@@ -195,7 +196,7 @@ export const boardField = webMethod(Permissions.SiteMember, async (eventId) => {
             }
         } catch (e) {}
         // Team handicap (Kevin, Dec 7 2026): each team entry carries its team's number and working (backend/teamHandicap.js).
-        if (isTeamEvent(ev)) for (const e of entries) if (e.teamId && !th.has(e.teamId)) th.set(e.teamId, teamHandicap(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD')).map(x => x.tournamentHandicap), ev));
+        if (isTeamEvent(ev)) for (const e of entries) if (e.teamId && !th.has(e.teamId)) th.set(e.teamId, teamHandicap(teamHcps(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD'))), ev));
         return entries.map(e => ({ ...e, index: (h.get(e.memberId) || {}).index ?? null, competition: (h.get(e.memberId) || {}).competitionHandicap ?? null, teamHcp: e.teamId && th.has(e.teamId) ? { value: th.get(e.teamId).value, text: th.get(e.teamId).text } : null }));
     })();
 });
@@ -293,11 +294,11 @@ export const boardScores = webMethod(Permissions.SiteMember, async (eventId) => 
             if (!units.has(key)) { const s = scores.find(x => (x.teamId || x.entryId) === key || x.entryId === e._id);
                 units.set(key, { key, entryId: e._id, names: [], players: [], flight: e.flightNumber, status: e.status, handicap: e.tournamentHandicap, gross: s ? s.gross : null, net: s ? s.net : null }); }
             units.get(key).names.push(e.playerName || e.guestName);
-            units.get(key).players.push({ entryId: e._id, name: e.playerName || e.guestName || '', status: e.status, hcp: e.tournamentHandicap }); // P1 item 4 (Dec 5 2026): WD / No Show per player
+            units.get(key).players.push({ entryId: e._id, name: e.playerName || e.guestName || '', status: e.status, hcp: e.tournamentHandicap, teamHcpSet: e.teamHcpSet }); // P1 item 4 (Dec 5 2026): WD / No Show per player
         }
         // Team handicap box (Kevin, Dec 7 2026): worked out by the site, shown beside the team's Gross box (net = gross − team handicap).
         if (isTeamEvent(ev)) for (const u of units.values()) { if (!entries.some(x => x.teamId && x.teamId === u.key)) continue;
-            const th = teamHandicap(u.players.filter(p => p.status === 'entered' || p.status === 'WD').map(p => p.hcp), ev); u.teamHcp = { value: th.value, text: th.text, total: th.total, method: th.method }; }
+            const th = teamHandicap(teamHcps(u.players.filter(p => p.status === 'entered' || p.status === 'WD'), p => p.hcp), ev); u.teamHcp = { value: th.value, text: th.text, total: th.total, method: th.method }; }
         return [...units.values()].sort((a, b) => (a.flight || 0) - (b.flight || 0) || String(a.names[0]).localeCompare(String(b.names[0])));
     })();
 });
@@ -327,7 +328,7 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
                 memberId: e.teamId ? null : e.memberId,
                 flightNumber: e.flightNumber,
                 gross,
-                net: hcp == null ? (th ? null : gross) : Math.round((gross - hcp) * 10) / 10,
+                net: hcp == null ? (th ? null : gross) : round2(gross - hcp),
                 handicapUsed: hcp,
                 teamHandicap: teamHcpSaved(th),
                 holes: r.holes || null,
@@ -603,7 +604,7 @@ export const boardFieldCsv = webMethod(Permissions.SiteMember, async (eventId) =
         for (const h of hcps)
             if (!latest.has(h.memberId)) latest.set(h.memberId, h);
         const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-        const thm = new Map(), teamCol = e => { if (!e.teamId || !isTeamEvent(ev)) return ''; if (!thm.has(e.teamId)) thm.set(e.teamId, teamHandicap(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD')).map(x => x.tournamentHandicap), ev)); const t = thm.get(e.teamId); return t.value == null ? 'needs a handicap' : t.value; }; // Kevin, Dec 7 2026
+        const thm = new Map(), teamCol = e => { if (!e.teamId || !isTeamEvent(ev)) return ''; if (!thm.has(e.teamId)) thm.set(e.teamId, teamHandicap(teamHcps(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD'))), ev)); const t = thm.get(e.teamId); return t.value == null ? 'needs a handicap' : t.value; }; // Kevin, Dec 7 2026
         const head = ['Player', 'Guest', 'Status', 'Signed up', 'Tee', 'Tee locked', 'GHIN Index', 'Course Hcp', 'MGA Tournament Hcp', 'MGA Competition Hcp', 'Handicap from', 'Fee charged', 'Team', 'Team hcp', 'Flight', 'Tee time / hole'];
         const lines = [head.map(q).join(',')].concat(entries.filter(e => e.status !== 'cancelled').map(e => {
             const h = latest.get(e.memberId) || {};
@@ -686,7 +687,7 @@ function withTeamHcps(built, ev, entries) {
     const tOf = new Map(entries.map(e => [e._id, e.teamId || null]));
     for (const c of built.cards) {
         const ids = [...new Set(c.players.map(p => tOf.get(p.entryId)).filter(Boolean))];
-        c.teams = ids.map(t => { const list = entries.filter(e => e.teamId === t && (e.status === 'entered' || e.status === 'WD')); const th = teamHandicap(list.map(e => e.tournamentHandicap), ev);
+        c.teams = ids.map(t => { const list = entries.filter(e => e.teamId === t && (e.status === 'entered' || e.status === 'WD')); const th = teamHandicap(teamHcps(list), ev);
             return { names: list.map(e => e.playerName || e.guestName || ''), value: th.value, text: th.text }; });
     }
     return built;
@@ -1853,7 +1854,7 @@ export const organizerSaveGroupAdmins = webMethod(Permissions.SiteMember, async 
 function _bbsPrintTeams(ev, entries, firstLast, nm) {
     if (!isTeamEvent(ev)) return null;
     const by = new Map(); for (const e of entries) if (e.teamId) { if (!by.has(e.teamId)) by.set(e.teamId, []); by.get(e.teamId).push(e); }
-    return [...by.values()].map(list => { const th = teamHandicap(list.map(e => e.tournamentHandicap), ev); return { names: list.map(e => firstLast(nm(e))), value: th.value, text: th.text }; })
+    return [...by.values()].map(list => { const th = teamHandicap(teamHcps(list), ev); return { names: list.map(e => firstLast(nm(e))), value: th.value, text: th.text }; })
         .sort((a, b) => String(a.names[0] || '').localeCompare(String(b.names[0] || '')));
 }
 export const organizerPrintSheet = webMethod(Permissions.SiteMember, async (eventId) => {

@@ -43,6 +43,10 @@ export function normTeamHcpMethod(x) { return x === 'usga' ? 'usga' : 'pct'; }
  */
 export function teamHandicap(hcps, ev) {
   const list = (hcps || []).map(num);
+  // Set by the board (Kevin, Dec 13 2026): a team handicap typed on the card screen wins over the worked-out one. It rides on
+  // the list as .set (teamHcps() below builds the list from the team's Entries rows) and keeps two decimals.
+  const set = hcps && hcps.set != null && hcps.set !== '' && isFinite(Number(hcps.set)) ? round2(Number(hcps.set)) : null;
+  if (set !== null) { const known = list.filter(h => h !== null); return { value: set, total: known.length ? round2(known.reduce((a, b) => a + b, 0)) : null, method: 'set', pct: null, hcps: list, text: `Set by the board: ${set}`, missing: false }; }
   let method = teamHcpMethod(ev);
   const missing = !list.length || list.some(h => h === null);
   const pct = ev && num(ev.handicapAllowance) != null && Number(ev.handicapAllowance) > 0 ? Number(ev.handicapAllowance) : 100;
@@ -69,10 +73,21 @@ export function teamHcpWords(ev) {
   return `Team handicap: ${fmt(pct)}% of the team's total handicap.`;
 }
 
-/** Net for a team row: gross − team handicap (one decimal), null when the team needs a handicap. */
+/** Net for a team row: gross − team handicap (two decimals, Kevin Dec 13 2026; was one), null when the team needs a handicap. */
 export function teamNet(gross, th) {
   if (gross == null || !th || th.value == null) return null;
-  return Math.round((Number(gross) - th.value) * 10) / 10;
+  return round2(Number(gross) - th.value);
+}
+
+/** Two decimals (Kevin, Dec 13 2026: 'fix that so I have 2 decimals'). */
+export function round2(x) { const r = Math.round((Number(x) + (Number(x) >= 0 ? 1e-9 : -1e-9)) * 100) / 100; return r === 0 ? 0 : r; }
+
+/** The handicaps of a team's Entries rows for teamHandicap(), carrying the board's own team handicap (Entries.teamHcpSet) when one is set. */
+export function teamHcps(rows, pick) {
+  const list = (rows || []).map(pick || (r => r.tournamentHandicap));
+  const withSet = (rows || []).find(r => r && r.teamHcpSet != null && r.teamHcpSet !== '' && isFinite(Number(r.teamHcpSet)));
+  if (withSet) list.set = Number(withSet.teamHcpSet);
+  return list;
 }
 
 /**

@@ -34,7 +34,7 @@ import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
 import { seasonList as _seasonList } from 'backend/mySeason';
 import { memberDues, duesSentence, skinsDue } from 'backend/checkIn';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
-import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
+import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet, teamHcps as _teamHcps, round2 as _round2 } from 'backend/teamHandicap';
 import { teamScoreFormat, teamUnits, teamLabel, collapseToTeams, toCaptains, teamFanOut } from 'backend/teamScore';
 import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
 
@@ -50,7 +50,7 @@ const ALL = async (q) => { let r = await q.limit(1000).find(SA); let items = r.i
 export async function teamHcpRow(ev, e) {
   if (!ev || !e || !e.teamId || !_isTeamEv(ev)) return null;
   const mates = await ALL(wixData.query('Entries').eq('eventId', ev._id).eq('teamId', e.teamId).hasSome('status', ['entered', 'WD']));
-  const th = _teamHcp(mates.map(m => m.tournamentHandicap), ev);
+  const th = _teamHcp(_teamHcps(mates), ev);
   return Object.assign(th, { names: mates.map(m => m.playerName || m.guestName || '') });
 }
 /** What a Scores row keeps of it. */
@@ -1526,7 +1526,7 @@ export const myTeeTimes = webMethod(Permissions.SiteMember, async (orgId = DEFAU
     if (_isTeamEv(ev)) {
       const ents = await ALL(wixData.query('Entries').eq('eventId', ev._id).hasSome('status', ['entered', 'WD']));
       const by = new Map(); for (const en of ents) if (en.teamId) { if (!by.has(en.teamId)) by.set(en.teamId, []); by.get(en.teamId).push(en); }
-      teams = [...by.entries()].map(([tid, list]) => { const th = _teamHcp(list.map(x => x.tournamentHandicap), ev); return { teamId: tid, names: list.map(x => x.playerName || x.guestName || ''), value: th.value, text: th.text, mine: tid === mine.teamId }; })
+      teams = [...by.entries()].map(([tid, list]) => { const th = _teamHcp(_teamHcps(list), ev); return { teamId: tid, names: list.map(x => x.playerName || x.guestName || ''), value: th.value, text: th.text, mine: tid === mine.teamId }; })
         .sort((a, b) => String(a.names[0] || '').localeCompare(String(b.names[0] || '')));
       myTeam = teams.find(t => t.mine) || null;
     }
@@ -1636,9 +1636,20 @@ export const setEntryHandicap = webMethod(Permissions.SiteMember, async (eventId
   if (_OWN_ROWS.has(meRow)) await ownerAudit('Changed a handicap', ev.organizationId, (ev.title || ev._id) + ' · entry ' + entryId + ' → ' + hcp, '');
   const h = Number(hcp);
   if (!isFinite(h) || Math.abs(h) > 54) throw new Error('Enter a handicap like 17, or -3 for a plus 3.');
-  const hv = Math.round(h * 10) / 10;
+  const hv = _round2(h); // two decimals (Kevin, Dec 13 2026; was one)
   const e = await wixData.get('Entries', String(entryId || ''), SA).catch(() => null);
   if (!e || e.eventId !== ev._id) throw new Error('That player is not in this event.');
+  // Scramble (Kevin, Dec 13 2026): the card screens show one row a team, so the handicap typed there is the TEAM's. It is kept on
+  // every teammate's row as teamHcpSet (backend/teamHandicap.js teamHcps) and no player's own handicap is touched.
+  if (teamScoreFormat(ev) && e.teamId) {
+    const mates = await ALL(wixData.query('Entries').eq('eventId', ev._id).eq('teamId', e.teamId));
+    const by = fullName(meRow), at = new Date();
+    for (const m of mates) { m.teamHcpSet = hv; m.teamHcpSetBy = by + (note ? ' - ' + String(note).slice(0, 80) : ''); m.teamHcpSetAt = at; await wixData.update('Entries', m, SA); }
+    let tnet = null;
+    const s = await wixData.get('Scores', ev._id + '-d1-' + e.teamId, SA).catch(() => null);
+    if (s && s.gross != null) { const th = await teamHcpRow(ev, e); s.handicapUsed = th.value; s.teamHandicap = teamHcpSaved(th); s.net = _teamNet(s.gross, th); tnet = s.net; await wixData.update('Scores', s, SA); }
+    return { ok: true, entryId: e._id, was: null, hcp: hv, net: tnet, team: true };
+  }
   const was = e.tournamentHandicap;
   e.tournamentHandicap = hv;
   e.handicapSource = 'Set by admin ' + fullName(meRow) + (note ? ' - ' + String(note).slice(0, 80) : '') + ' (was ' + (was == null ? 'blank' : was) + ')';
@@ -1648,7 +1659,7 @@ export const setEntryHandicap = webMethod(Permissions.SiteMember, async (eventId
   let net = null;
   if (!e.teamId) {
     const s = await wixData.get('Scores', ev._id + '-d1-' + e._id, SA).catch(() => null);
-    if (s && s.gross != null) { s.handicapUsed = _hcpPlay(hv, ev); s.net = Math.round((s.gross - s.handicapUsed) * 10) / 10; net = s.net; await wixData.update('Scores', s, SA); }
+    if (s && s.gross != null) { s.handicapUsed = _hcpPlay(hv, ev); s.net = _round2(s.gross - s.handicapUsed); net = s.net; await wixData.update('Scores', s, SA); }
   }
   else if (_isTeamEv(ev)) { // team event: the team's handicap moves with his (Kevin, Dec 7 2026)
     const s = await wixData.get('Scores', ev._id + '-d1-' + e.teamId, SA).catch(() => null);
@@ -1701,7 +1712,7 @@ export const captureInfo = webMethod(Permissions.SiteMember, async (eventId) => 
   const teamScore = teamScoreFormat(ev);
   if (teamScore) {
     const units = teamUnits(entries), thc = new Map();
-    if (_isTeamEv(ev)) for (const [capId, t] of units.teams) { try { thc.set(capId, _teamHcp(t.members.filter(m => m.status === 'entered' || m.status === 'WD').map(m => m.tournamentHandicap), ev).value); } catch (e) {} }
+    if (_isTeamEv(ev)) for (const [capId, t] of units.teams) { try { thc.set(capId, _teamHcp(_teamHcps(t.members.filter(m => m.status === 'entered' || m.status === 'WD')), ev).value); } catch (e) {} }
     for (const g of groups.values()) g.players = collapseToTeams(g.players, units, thc, _holes);
   }
   const list = [...groups.values()].sort((a, b) => _grpSort(a.key, b.key));
@@ -1782,7 +1793,7 @@ export const captureSave = webMethod(Permissions.SiteMember, async (eventId, gro
       const hcp = th ? th.value : _hcpPlay(e.tournamentHandicap, ev); // audit Dec 8 2026: the event's allowance, as boardSaveScores
       await wixData.save('Scores', {
         _id: ev._id + '-d1-' + (e.teamId || e._id), organizationId: ev.organizationId, eventId: ev._id, day: 1, entryId: e._id, teamId: e.teamId || null, memberId: e.teamId ? null : e.memberId,
-        flightNumber: e.flightNumber, gross, net: hcp == null ? null : Math.round((gross - hcp) * 10) / 10, handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes, format: ev.format,
+        flightNumber: e.flightNumber, gross, net: hcp == null ? null : _round2(gross - hcp), handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes, format: ev.format,
         enteredBy: fullName(meRow) + ' (capture)', postedToGhin: false,
       }, SA);
     } else if (e.status === 'WD' || e.status === 'NS') {
@@ -2358,7 +2369,7 @@ export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, 
         const hcp = th ? th.value : _hcpPlay(row.tournamentHandicap, c.ev); // audit Dec 8 2026: the event's allowance, as boardSaveScores
         await wixData.save('Scores', {
           _id: c.ev._id + '-d1-' + (row.teamId || row._id), organizationId: c.ev.organizationId, eventId: c.ev._id, day: 1, entryId: row._id, teamId: row.teamId || null, memberId: row.teamId ? null : row.memberId,
-          flightNumber: row.flightNumber, gross, net: hcp == null ? null : Math.round((gross - hcp) * 10) / 10, handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes: cur.holes, format: c.ev.format,
+          flightNumber: row.flightNumber, gross, net: hcp == null ? null : _round2(gross - hcp), handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes: cur.holes, format: c.ev.format,
           enteredBy: by, postedToGhin: false,
         }, SA);
       }
