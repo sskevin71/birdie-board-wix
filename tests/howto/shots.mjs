@@ -17,7 +17,7 @@ let mocks = fs.readFileSync(path.join(here, '..', 'local', 'mem-mocks.js'), 'utf
   .replace(/Member, Sample/g, 'Miller, Pat').replace(/Sample Member/g, 'Pat Miller')
   .replace(/firstName: 'Sample', lastName: 'Member'/g, "firstName: 'Pat', lastName: 'Miller'")
   .replace(/Sample Country Club MGA/g, 'Sterling Country Club MGA').replace(/Sample Country Club/g, 'Sterling Country Club')
-  .replace(/Sample Event 1/g, 'Rust Buster').replace(/Sample Event 2/g, "St. Patrick's 2-Man").replace(/Sample Event 3/g, 'Masters Scramble')
+  .replace(/Sample Event 1/g, 'Rust Buster').replace(/Sample Event 2/g, 'Shamrock 2-Man').replace(/Sample Event 3/g, 'Masters Scramble')
   .replace(/Sample Past Event/g, 'Turkey Trot');
 mocks += `
 DASH.org.logoUrl = 'https://static.wixstatic.com/media/9c35bb_52c8afd698dd4e82bbad028035b92b96~mv2.png';
@@ -48,7 +48,7 @@ async function step(page, name, fn, note) {
   try { await fn(); await snap(page, name, note); }
   catch (e) { console.log('FAIL', name, String(e.message).slice(0, 200)); shots.push({ name, error: String(e.message).slice(0, 300) }); }
 }
-const go = (page, ...a) => page.evaluate(a => window.go(...a), a);
+const go = (page, ...a) => page.evaluate(a => { window.go(...a); }, a);
 const top = page => page.evaluate(() => scrollTo(0, 0));
 const into = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('no ' + s); e.scrollIntoView({ block: 'start' }); scrollBy(0, -12); }, sel);
 const clickText = async (page, re) => { const b = page.locator('button, a, [role=button]').filter({ hasText: re }).first(); await b.scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await b.click(); };
@@ -56,6 +56,7 @@ const clickText = async (page, re) => { const b = page.locator('button, a, [role
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const page = await ctx.newPage();
+page.setDefaultTimeout(8000);
 const errs = []; page.on('pageerror', e => errs.push(String(e.message)));
 await page.addInitScript(`(function(){
   window.__calls=[];window.__unknown=[];window.__MV={chat:1,tee:1};
@@ -68,7 +69,8 @@ await page.addInitScript(`(function(){
       catch(x){postMessage({bb:1,type:back,id:m.id,ok:false,error:String(x.message)},'*')}}
   });})();`);
 await page.goto('file://' + path.resolve(html));
-await page.waitForTimeout(2500);
+await page.waitForTimeout(3500);
+console.log('errors after load', errs.slice(0, 3));
 
 // Video 2: your MGA home
 await step(page, 'home-top', () => top(page));
