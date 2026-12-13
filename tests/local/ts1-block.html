@@ -1,0 +1,30 @@
+<script id="bbs-ts1">
+(function(){
+/* Birdie Board Solutions - /members Add cards (Kevin, Dec 13 2026): "for a scramble format, don't ask for each player's
+   score. Only ask for the team score." For a scramble the server (captureInfo, event.teamScore) sends one row a team, named
+   by its players, so one card = one team = one line of 18 holes. This block only fits the words: teams, not names/players,
+   and a line saying the one score counts for the whole team. */
+if (window.__bbsTs1) return; window.__bbsTs1 = 1;
+var TEAM = false, busy = false;
+try { var oc = window.call; if (typeof oc === 'function' && !oc.__ts1) { var wc = function(fn){ var p = oc.apply(this, arguments);
+  if (p && p.then && fn === 'captureInfo') p.then(function(d){ TEAM = !!(d && d.event && d.event.teamScore); soon(); }, function(){});
+  return p; }; wc.__ts1 = 1; window.call = wc; } } catch(e){}
+function txt(n, a, b){ if (n && n.nodeType === 3 && n.nodeValue.indexOf(a) >= 0) n.nodeValue = n.nodeValue.split(a).join(b); }
+function walk(el, f){ var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, l = []; while ((n = w.nextNode())) l.push(n); l.forEach(f); }
+function deco(){ busy = false; try {
+  if (!TEAM) return; var app = document.getElementById('app'); if (!app || !app.querySelector('.cap-grps')) return;
+  walk(app, function(n){
+    txt(n, 'say how many names are on the card', 'say how many teams are on the card');
+    txt(n, 'How many names are on this scorecard?', 'How many teams are on this scorecard?');
+    txt(n, ' players are on this card?', ' teams are on this card?'); txt(n, 'Which player is on this card?', 'Which team is on this card?');
+    if (n.parentNode && n.parentNode.tagName === 'SMALL') { txt(n, 'names', 'teams'); txt(n, 'name', 'team'); txt(n, ' players', ' teams'); txt(n, '1 teams', '1 team'); }
+    if (n.parentNode && n.parentNode.tagName === 'B') { txt(n, ' names', ' teams'); txt(n, '1 name', '1 team'); }
+  });
+  var card = app.querySelector('.cap-card');
+  if (card && card.querySelector('.cap-pl') && !card.querySelector('.ts1-n')) { var d = document.createElement('div'); d.className = 'ts1-n'; d.style.cssText = 'font-size:16px;font-weight:700;margin:0 0 8px'; d.textContent = 'Scramble: one score for the team. It posts for every player on the team.'; var f = card.querySelector('.cap-pl'); f.parentNode.insertBefore(d, f); }
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 40); }
+function watch(){ var a = document.body; if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true, characterData: false }); } catch(e){} soon(); }
+watch();
+})();
+</script>

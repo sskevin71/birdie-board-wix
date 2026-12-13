@@ -35,6 +35,7 @@ import { seasonList as _seasonList } from 'backend/mySeason';
 import { memberDues, duesSentence, skinsDue } from 'backend/checkIn';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet } from 'backend/teamHandicap';
+import { teamScoreFormat, teamUnits, teamLabel, collapseToTeams, toCaptains, teamFanOut } from 'backend/teamScore';
 import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
@@ -1693,10 +1694,17 @@ export const captureInfo = webMethod(Permissions.SiteMember, async (eventId) => 
       groups.get(k).players.push(p);
     }
   }
+  // Kevin, Dec 13 2026: a scramble has one score a team, so its card screens get one row a team (backend/teamScore.js).
+  const teamScore = teamScoreFormat(ev);
+  if (teamScore) {
+    const units = teamUnits(entries), thc = new Map();
+    if (_isTeamEv(ev)) for (const [capId, t] of units.teams) { try { thc.set(capId, _teamHcp(t.members.filter(m => m.status === 'entered' || m.status === 'WD').map(m => m.tournamentHandicap), ev).value); } catch (e) {} }
+    for (const g of groups.values()) g.players = collapseToTeams(g.players, units, thc, _holes);
+  }
   const list = [...groups.values()].sort((a, b) => _grpSort(a.key, b.key));
   list.forEach(g => { g.players.sort((a, b) => String(a.name).localeCompare(String(b.name))); g.posted = g.players.every(p => p.status === 'WD' || p.status === 'NS' || p.holes.every(h => h != null)); });
   const ph = photos.map(p => ({ id: p._id, group: p.group || '', players: p.players || [], status: p.status || 'new', read: p.read || null, at: p._createdDate, by: p.uploadedBy || '' }));
-  return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, format: ev.format, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
+  return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, format: ev.format, teamScore, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
 });
 
 export const captureUpload = webMethod(Permissions.SiteMember, async (eventId, group, mime, base64, entryIds) => { await _vaBlock();
@@ -1760,6 +1768,11 @@ export const captureSave = webMethod(Permissions.SiteMember, async (eventId, gro
     }
     e.holeScores = holes;
     await wixData.update('Entries', e, SA);
+    // Scramble (Kevin, Dec 13 2026): the team's one score is every entered teammate's score.
+    if (teamScoreFormat(ev) && e.teamId && e.status === 'entered') {
+      const mates = await ALL(wixData.query('Entries').eq('eventId', ev._id).eq('teamId', e.teamId));
+      for (const m of teamFanOut(e, mates, (rows || []).map(x => x && x.entryId))) { m.holeScores = holes; await wixData.update('Entries', m, SA); }
+    }
     if (e.status === 'entered' && holes.every(h => h != null)) {
       const gross = holes.reduce((a, b) => a + b, 0);
       const th = await teamHcpRow(ev, e);
@@ -1878,9 +1891,13 @@ export const captureRead = webMethod(Permissions.SiteMember, async (eventId, pho
   if (!onlyThese) try { found = (await _identifyCards(String(base64 || ''), mime, field.map(x => x.playerName || x.guestName || ''))).map(i => field[i]).filter(Boolean); } catch (e) { found = []; }
   const targets = [];
   const seen = new Set();
-  for (const x of ids.map(i => byId.get(i)).filter(Boolean).concat(found)) { if (!seen.has(x._id)) { seen.add(x._id); targets.push(x); } }
+  // Scramble (Kevin, Dec 13 2026): a card is a team's card. Whoever's name is found on it, the row read is the team's (its captain's).
+  const tUnits = teamScoreFormat(ev) ? teamUnits(field) : null;
+  const capIds = tUnits ? toCaptains(ids.map(i => byId.get(i)).filter(Boolean).concat(found).map(x => x._id), tUnits) : null;
+  for (const x of (capIds ? capIds.map(i => byId.get(i)).filter(Boolean) : ids.map(i => byId.get(i)).filter(Boolean).concat(found))) { if (!seen.has(x._id)) { seen.add(x._id); targets.push(x); } }
+  const tName = x => (tUnits && tUnits.teams.has(x._id)) ? teamLabel(tUnits.teams.get(x._id)) : (x.playerName || x.guestName || '');
   let auto;
-  try { auto = await _autoReadCard(String(base64 || ''), mime, targets.map(x => ({ entryId: x._id, name: x.playerName || x.guestName || '' })), course && course.holePars); }
+  try { auto = await _autoReadCard(String(base64 || ''), mime, targets.map(x => ({ entryId: x._id, name: tName(x) })), course && course.holePars); }
   catch (e) { auto = { error: String((e && e.message) || e) }; }
   const here = String((photo && photo.group) || '');
   const inGroup = [], elsewhere = [];
