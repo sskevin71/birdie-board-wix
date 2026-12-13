@@ -1,0 +1,13 @@
+<style id="bbs-sk12-css">
+/* B128 (Dec 13 2026, run 1035): /board Skins check (go('skinsReview')) on a phone (560 px and narrower) was 1.55 screens
+   with the sample event; now about 1.48: the flight table, Payouts, Send skin results and Scorecards cards 10 px top and
+   bottom (were 14-15) with 8 px between them, the Send skin results button 44 px, the flight buttons row 8 px above the
+   table. Display only: words, colours, the table and printing are the app's own. Computer unchanged. */
+@media screen and (max-width:560px){
+ #app>.skwrap .card{padding-top:10px !important;padding-bottom:10px !important;margin-bottom:8px !important}
+ #app>.skwrap .skmain>.card{margin-bottom:8px !important}
+ #app>.skwrap #skSend .btn{min-height:44px;padding-top:4px;padding-bottom:4px}
+ #app>.skwrap #skSend>.msg{margin-top:4px;margin-bottom:6px}
+ #app:has(>.skwrap)>.skchips{margin-bottom:8px !important}
+}
+</style>
