@@ -63,12 +63,12 @@
      "tag": "div",
      "id": "shHome",
      "cls": "sh-keep",
-     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13",
      "box": [
       16,
       121,
       374,
-      1852
+      1828
      ]
     },
     {
@@ -87,7 +87,7 @@
      "tag": "div",
      "id": "shUpcoming",
      "cls": "card",
-     "text": "Upcoming Events Sample Event 1 Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting ",
+     "text": "Upcoming Events Rust Buster Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting hol",
      "box": [
       16,
       181,
@@ -202,12 +202,12 @@
      "tag": "div",
      "id": "shHome",
      "cls": "sh-keep",
-     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13",
      "box": [
       16,
       -48,
       374,
-      1683
+      1659
      ]
     },
     {
@@ -226,7 +226,7 @@
      "tag": "div",
      "id": "shUpcoming",
      "cls": "card",
-     "text": "Upcoming Events Sample Event 1 Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting ",
+     "text": "Upcoming Events Rust Buster Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting hol",
      "box": [
       16,
       12,
@@ -341,31 +341,31 @@
      "tag": "div",
      "id": "shHome",
      "cls": "sh-keep",
-     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13",
      "box": [
       16,
       -581,
       374,
-      1150
+      1126
      ]
     },
     {
      "tag": "div",
      "id": "shWelcome",
      "cls": "card",
-     "text": "Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026 Sample news text f",
+     "text": "Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13, 2026 Sign-up for ",
      "box": [
       16,
       617,
       374,
-      1140
+      1116
      ]
     },
     {
      "tag": "div",
      "id": "shUpcoming",
      "cls": "card",
-     "text": "Upcoming Events Sample Event 1 Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting ",
+     "text": "Upcoming Events Rust Buster Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting hol",
      "box": [
       16,
       -521,
@@ -480,24 +480,24 @@
      "tag": "div",
      "id": "shHome",
      "cls": "sh-keep",
-     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13",
      "box": [
       16,
       -1041,
       374,
-      690
+      666
      ]
     },
     {
      "tag": "div",
      "id": "shWelcome",
      "cls": "card",
-     "text": "Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026 Sample news text f",
+     "text": "Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13, 2026 Sign-up for ",
      "box": [
       16,
       157,
       374,
-      680
+      656
      ]
     },
     {
@@ -552,12 +552,12 @@
      "tag": "button",
      "id": "",
      "cls": "h1-bar bb-noic",
-     "text": "🏌️ Sample Club Event Sterling Country Club Fri, Jan 22",
+     "text": "🏌️ Club Holiday Party Sterling Country Club Fri, Jan 22",
      "box": [
       16,
-      696,
+      672,
       374,
-      794
+      750
      ]
     },
     {
@@ -567,9 +567,9 @@
      "text": "📝 Sign Up",
      "box": [
       16,
-      804,
+      760,
       130,
-      903
+      859
      ]
     },
     {
@@ -579,9 +579,9 @@
      "text": "👥 Who's Playing",
      "box": [
       138,
-      804,
+      760,
       252,
-      903
+      859
      ]
     },
     {
@@ -591,9 +591,9 @@
      "text": "💬 Message the board 2 new",
      "box": [
       260,
-      804,
+      760,
       374,
-      903
+      859
      ]
     },
     {
@@ -619,34 +619,34 @@
      "tag": "div",
      "id": "shHome",
      "cls": "sh-keep",
-     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13",
      "box": [
       16,
-      -1345,
+      -1301,
       374,
-      386
+      406
      ]
     },
     {
      "tag": "div",
      "id": "shWelcome",
      "cls": "card",
-     "text": "Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026 Sample news text f",
+     "text": "Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13, 2026 Sign-up for ",
      "box": [
       16,
-      -147,
+      -103,
       374,
-      376
+      396
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "h1-bar bb-noic",
-     "text": "🏌️ Sample Club Event Sterling Country Club Fri, Jan 22",
+     "text": "🏌️ Club Holiday Party Sterling Country Club Fri, Jan 22",
      "box": [
       16,
-      392,
+      412,
       374,
       490
      ]
@@ -782,34 +782,34 @@
      "tag": "div",
      "id": "shHome",
      "cls": "sh-keep",
-     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13",
      "box": [
       16,
-      -1345,
+      -1301,
       374,
-      386
+      406
      ]
     },
     {
      "tag": "div",
      "id": "shWelcome",
      "cls": "card",
-     "text": "Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026 Sample news text f",
+     "text": "Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13, 2026 Sign-up for ",
      "box": [
       16,
-      -147,
+      -103,
       374,
-      376
+      396
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "h1-bar bb-noic",
-     "text": "🏌️ Sample Club Event Sterling Country Club Fri, Jan 22",
+     "text": "🏌️ Club Holiday Party Sterling Country Club Fri, Jan 22",
      "box": [
       16,
-      392,
+      412,
       374,
       490
      ]
@@ -1065,12 +1065,12 @@
      "tag": "div",
      "id": "shHome",
      "cls": "sh-keep",
-     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sample news item 1 Dec 13, 2026",
+     "text": "📅 All 2027 events Welcome Pat, your latest news headlines Sign-up opens January 10 Dec 13",
      "box": [
       16,
       121,
       374,
-      1852
+      1828
      ]
     },
     {
@@ -1089,7 +1089,7 @@
      "tag": "div",
      "id": "shUpcoming",
      "cls": "card",
-     "text": "Upcoming Events Sample Event 1 Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting ",
+     "text": "Upcoming Events Rust Buster Wednesday, Dec 23 · Shotgun 8:30 AM ✅ You're in · Starting hol",
      "box": [
       16,
       181,
@@ -1698,7 +1698,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-res",
-     "text": "Nov 23, 2026 Turkey Trot 1 Results",
+     "text": "Nov 23, 2026 Turkey Trot Results",
      "box": [
       16,
       302,
@@ -1722,7 +1722,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-res",
-     "text": "Oct 29, 2026 Turkey Trot 2 Results",
+     "text": "Oct 29, 2026 Fall Classic Results",
      "box": [
       16,
       382,
@@ -1746,7 +1746,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-res",
-     "text": "Oct 4, 2026 Turkey Trot 3 Results",
+     "text": "Oct 4, 2026 Hotter Than Hell Results",
      "box": [
       16,
       463,
@@ -1770,7 +1770,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-res",
-     "text": "Sep 9, 2026 Turkey Trot 4 Results",
+     "text": "Sep 9, 2026 Red White & Blue Results",
      "box": [
       16,
       544,
@@ -1794,7 +1794,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-res",
-     "text": "Aug 15, 2026 Turkey Trot 5 Results Not Available 📸 Recap & photos",
+     "text": "Aug 15, 2026 Member-Member Results Not Available 📸 Recap & photos",
      "box": [
       16,
       625,
@@ -1830,7 +1830,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-res",
-     "text": "Jul 21, 2026 Turkey Trot 6 Results",
+     "text": "Jul 21, 2026 Masters Scramble Results",
      "box": [
       16,
       765,
@@ -2005,12 +2005,12 @@
      "tag": "div",
      "id": "",
      "cls": "card",
-     "text": "Flight 1 Gross Net Gross PLACE PRIZE POY PTS PLAYER SCORE 1st $90.00 60 Player 1, Sample 7",
+     "text": "Flight 1 Gross Net Gross PLACE PRIZE POY PTS PLAYER SCORE 1st $90.00 60 Adams, Alan 74 2nd",
      "box": [
       16,
       328,
       374,
-      1036
+      913
      ]
     },
     {
@@ -2065,36 +2065,60 @@
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 1, Sample",
+     "text": "Adams, Alan",
      "box": [
       224,
       573,
       295,
-      642
+      617
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 4, Sample",
+     "text": "Dalton, Bill",
      "box": [
       224,
-      664,
-      295,
-      733
+      639,
+      294,
+      684
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 7, Sample",
+     "text": "Grant, Chris",
      "box": [
       224,
-      755,
-      295,
-      824
+      705,
+      284,
+      750
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Jensen, Dan",
+     "box": [
+      224,
+      772,
+      294,
+      816
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Mason, Ed",
+     "box": [
+      224,
+      838,
+      293,
+      883
      ]
     },
     {
@@ -2120,71 +2144,83 @@
      "tag": "div",
      "id": "",
      "cls": "card",
-     "text": "Flight 1 Gross Net Gross PLACE PRIZE POY PTS PLAYER SCORE 1st $90.00 60 Player 1, Sample 7",
+     "text": "Flight 1 Gross Net Gross PLACE PRIZE POY PTS PLAYER SCORE 1st $90.00 60 Adams, Alan 74 2nd",
      "box": [
       16,
-      -240,
+      -117,
       374,
       468
      ]
     },
     {
-     "tag": "a",
+     "tag": "h3",
      "id": "",
-     "cls": "",
-     "text": "Player 1, Sample",
+     "cls": "bbs-fc bbs-fc-g",
+     "text": "Gross",
      "box": [
-      224,
-      5,
-      295,
-      74
+      33,
+      10,
+      357,
+      52
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 4, Sample",
+     "text": "Adams, Alan",
      "box": [
       224,
-      96,
+      128,
       295,
-      165
+      172
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 7, Sample",
+     "text": "Dalton, Bill",
      "box": [
       224,
-      187,
-      295,
-      256
+      194,
+      294,
+      239
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 10, Sample",
+     "text": "Grant, Chris",
      "box": [
       224,
-      278,
-      295,
-      347
+      260,
+      284,
+      305
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 13, Sample",
+     "text": "Jensen, Dan",
      "box": [
       224,
-      369,
-      295,
+      327,
+      294,
+      371
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Mason, Ed",
+     "box": [
+      224,
+      393,
+      293,
       438
      ]
     },
@@ -2451,11 +2487,11 @@
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 1, Sample",
+     "text": "Adams, Alan",
      "box": [
       73,
       633,
-      143,
+      133,
       676
      ]
     },
@@ -2463,11 +2499,11 @@
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 2, Sample",
+     "text": "Baker, Hank",
      "box": [
       73,
       701,
-      143,
+      124,
       743
      ]
     },
@@ -2475,11 +2511,11 @@
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 3, Sample",
+     "text": "Carter, Owen",
      "box": [
       73,
       768,
-      143,
+      129,
       810
      ]
     },
@@ -2487,11 +2523,11 @@
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 4, Sample",
+     "text": "Dalton, Bill",
      "box": [
       73,
       836,
-      143,
+      131,
       878
      ]
     },
@@ -2521,9 +2557,9 @@
      "text": "2027 2026 2025 2024 2023",
      "box": [
       25,
-      -27,
+      -4,
       105,
-      17
+      40
      ]
     },
     {
@@ -2533,9 +2569,9 @@
      "text": "Money list & points Event results",
      "box": [
       111,
-      -27,
+      -4,
       304,
-      17
+      40
      ]
     },
     {
@@ -2545,9 +2581,9 @@
      "text": "My history",
      "box": [
       310,
-      -28,
+      -5,
       365,
-      18
+      41
      ]
     },
     {
@@ -2557,9 +2593,9 @@
      "text": "Full list",
      "box": [
       16,
-      125,
+      148,
       189,
-      185
+      208
      ]
     },
     {
@@ -2569,68 +2605,68 @@
      "text": "Top 16",
      "box": [
       197,
-      125,
+      148,
       374,
-      185
+      208
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 1, Sample",
+     "text": "Adams, Alan",
      "box": [
       73,
-      247,
-      143,
-      290
+      270,
+      133,
+      313
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 2, Sample",
+     "text": "Baker, Hank",
      "box": [
       73,
-      315,
-      143,
-      357
+      338,
+      124,
+      380
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 3, Sample",
+     "text": "Carter, Owen",
      "box": [
       73,
-      382,
-      143,
-      424
+      405,
+      129,
+      447
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 4, Sample",
+     "text": "Dalton, Bill",
      "box": [
       73,
-      450,
-      143,
-      492
+      473,
+      131,
+      515
      ]
     },
     {
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 5, Sample",
+     "text": "Ellis, Ian",
      "box": [
       73,
-      517,
-      143,
+      540,
+      140,
       559
      ]
     },
@@ -2638,12 +2674,12 @@
      "tag": "a",
      "id": "",
      "cls": "",
-     "text": "Player 6, Sample",
+     "text": "Foster, Paul",
      "box": [
       73,
       584,
-      143,
-      627
+      128,
+      626
      ]
     },
     {
@@ -2988,48 +3024,48 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "📅 Sample Event 1 Wed, Dec 23 ✓ You're in ▸",
+     "text": "📅 Rust Buster Wed, Dec 23 ✓ You're in ▸",
      "box": [
       16,
       228,
       374,
-      321
+      295
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "📅 Sample Event 1 Wed, Dec 23 ✓ You're in ▸",
+     "text": "📅 Rust Buster Wed, Dec 23 ✓ You're in ▸",
      "box": [
       17,
       229,
       373,
-      320
+      294
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c r1-open",
-     "text": "📅 Sample Event 2 Sat, Jan 2 Sign Up ▸ Sat, Jan 2 · Shotgun 8:30 AM Sterling Country Club ",
+     "text": "📅 Shamrock 2-Man Sat, Jan 2 Sign Up ▸ Sat, Jan 2 · Shotgun 8:30 AM Sterling Country Club ",
      "box": [
       16,
-      329,
+      303,
       374,
-      813
+      787
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "📅 Sample Event 2 Sat, Jan 2 Sign Up ▸",
+     "text": "📅 Shamrock 2-Man Sat, Jan 2 Sign Up ▸",
      "box": [
       17,
-      330,
+      304,
       373,
-      395
+      369
      ]
     },
     {
@@ -3039,9 +3075,9 @@
      "text": "Course info ↗",
      "box": [
       31,
-      502,
+      476,
       181,
-      546
+      520
      ]
     },
     {
@@ -3051,9 +3087,9 @@
      "text": "Call the pro shop",
      "box": [
       31,
-      554,
+      528,
       213,
-      598
+      572
      ]
     },
     {
@@ -3063,9 +3099,9 @@
      "text": "Sign Up",
      "box": [
       31,
-      690,
+      664,
       359,
-      750
+      724
      ]
     },
     {
@@ -3075,9 +3111,9 @@
      "text": "Who's playing →",
      "box": [
       31,
-      756,
+      730,
       173,
-      800
+      774
      ]
     },
     {
@@ -3087,33 +3123,33 @@
      "text": "Rules helper →",
      "box": [
       173,
-      756,
+      730,
       304,
-      800
+      774
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "📅 Sample Event 3 Tue, Jan 12 Opens Soon ▸",
+     "text": "📅 Masters Scramble Tue, Jan 12 opens Sun, Jan 10 ▸",
      "box": [
       16,
-      821,
+      795,
       374,
-      915
+      938
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "📅 Sample Event 3 Tue, Jan 12 Opens Soon ▸",
+     "text": "📅 Masters Scramble Tue, Jan 12 opens Sun, Jan 10 ▸",
      "box": [
       17,
-      822,
+      796,
       373,
-      914
+      937
      ]
     },
     {
@@ -3136,87 +3172,63 @@
    "note": "",
    "els": [
     {
-     "tag": "button",
-     "id": "",
-     "cls": "",
-     "text": "📅 All 2027 events",
-     "box": [
-      207,
-      -35,
-      374,
-      9
-     ]
-    },
-    {
-     "tag": "button",
-     "id": "",
-     "cls": "back",
-     "text": "← Back to Home",
-     "box": [
-      16,
-      -35,
-      160,
-      9
-     ]
-    },
-    {
      "tag": "h2",
      "id": "",
      "cls": "",
      "text": "Sign Up",
      "box": [
       16,
-      17,
+      -6,
       374,
-      58
+      35
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "📅 Sample Event 1 Wed, Dec 23 ✓ You're in ▸",
+     "text": "📅 Rust Buster Wed, Dec 23 ✓ You're in ▸",
      "box": [
       16,
-      72,
+      49,
       374,
-      165
+      116
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "📅 Sample Event 1 Wed, Dec 23 ✓ You're in ▸",
+     "text": "📅 Rust Buster Wed, Dec 23 ✓ You're in ▸",
      "box": [
       17,
-      73,
+      50,
       373,
-      164
+      115
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c r1-open",
-     "text": "📅 Sample Event 2 Sat, Jan 2 Sign Up ▸ Sat, Jan 2 · Shotgun 8:30 AM Sterling Country Club ",
+     "text": "📅 Shamrock 2-Man Sat, Jan 2 Sign Up ▸ Sat, Jan 2 · Shotgun 8:30 AM Sterling Country Club ",
      "box": [
       16,
-      173,
+      124,
       374,
-      657
+      608
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "📅 Sample Event 2 Sat, Jan 2 Sign Up ▸",
+     "text": "📅 Shamrock 2-Man Sat, Jan 2 Sign Up ▸",
      "box": [
       17,
-      174,
+      125,
       373,
-      239
+      190
      ]
     },
     {
@@ -3226,9 +3238,9 @@
      "text": "Course info ↗",
      "box": [
       31,
-      346,
+      297,
       181,
-      390
+      341
      ]
     },
     {
@@ -3238,9 +3250,9 @@
      "text": "Call the pro shop",
      "box": [
       31,
-      398,
+      349,
       213,
-      442
+      393
      ]
     },
     {
@@ -3250,9 +3262,9 @@
      "text": "Sign Up",
      "box": [
       31,
-      534,
+      485,
       359,
-      594
+      545
      ]
     },
     {
@@ -3262,9 +3274,9 @@
      "text": "Who's playing →",
      "box": [
       31,
-      600,
+      551,
       173,
-      644
+      595
      ]
     },
     {
@@ -3274,19 +3286,19 @@
      "text": "Rules helper →",
      "box": [
       173,
-      600,
+      551,
       304,
-      644
+      595
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "📅 Sample Event 3 Tue, Jan 12 Opens Soon ▸",
+     "text": "📅 Masters Scramble Tue, Jan 12 opens Sun, Jan 10 ▸",
      "box": [
       16,
-      665,
+      616,
       374,
       759
      ]
@@ -3295,10 +3307,173 @@
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "📅 Sample Event 3 Tue, Jan 12 Opens Soon ▸",
+     "text": "📅 Masters Scramble Tue, Jan 12 opens Sun, Jan 10 ▸",
      "box": [
       17,
-      666,
+      617,
+      373,
+      758
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "bbsBack2",
+     "cls": "",
+     "text": "‹ Back",
+     "box": [
+      12,
+      778,
+      103,
+      822
+     ]
+    }
+   ]
+  },
+  {
+   "name": "signups-3",
+   "file": "signups-3.png",
+   "note": "",
+   "els": [
+    {
+     "tag": "h2",
+     "id": "",
+     "cls": "",
+     "text": "Sign Up",
+     "box": [
+      16,
+      -6,
+      374,
+      35
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "📅 Rust Buster Wed, Dec 23 ✓ You're in ▸",
+     "box": [
+      16,
+      49,
+      374,
+      116
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Rust Buster Wed, Dec 23 ✓ You're in ▸",
+     "box": [
+      17,
+      50,
+      373,
+      115
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c r1-open",
+     "text": "📅 Shamrock 2-Man Sat, Jan 2 Sign Up ▸ Sat, Jan 2 · Shotgun 8:30 AM Sterling Country Club ",
+     "box": [
+      16,
+      124,
+      374,
+      608
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Shamrock 2-Man Sat, Jan 2 Sign Up ▸",
+     "box": [
+      17,
+      125,
+      373,
+      190
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Course info ↗",
+     "box": [
+      31,
+      297,
+      181,
+      341
+     ]
+    },
+    {
+     "tag": "a",
+     "id": "",
+     "cls": "",
+     "text": "Call the pro shop",
+     "box": [
+      31,
+      349,
+      213,
+      393
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "big",
+     "text": "Sign Up",
+     "box": [
+      31,
+      485,
+      359,
+      545
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "Who's playing →",
+     "box": [
+      31,
+      551,
+      173,
+      595
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "back",
+     "text": "Rules helper →",
+     "box": [
+      173,
+      551,
+      304,
+      595
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "",
+     "cls": "card r1-c",
+     "text": "📅 Masters Scramble Tue, Jan 12 opens Sun, Jan 10 ▸",
+     "box": [
+      16,
+      616,
+      374,
+      759
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "r1-t",
+     "text": "📅 Masters Scramble Tue, Jan 12 opens Sun, Jan 10 ▸",
+     "box": [
+      17,
+      617,
       373,
       758
      ]
@@ -3422,7 +3597,7 @@
      "tag": "div",
      "id": "shUpcoming",
      "cls": "card",
-     "text": "Sample Event 1 Wed, Dec 23 · Shotgun 8:30 AM ⏰ 8:30 AM shotgun start Sterling Country Club",
+     "text": "Rust Buster Wed, Dec 23 · Shotgun 8:30 AM ⏰ 8:30 AM shotgun start Sterling Country Club · ",
      "box": [
       16,
       228,
@@ -3434,7 +3609,7 @@
      "tag": "div",
      "id": "shDet",
      "cls": "",
-     "text": "Sample Event 1 Wed, Dec 23 · Shotgun 8:30 AM ⏰ 8:30 AM shotgun start Sterling Country Club",
+     "text": "Rust Buster Wed, Dec 23 · Shotgun 8:30 AM ⏰ 8:30 AM shotgun start Sterling Country Club · ",
      "box": [
       33,
       245,
@@ -3561,12 +3736,60 @@
      "tag": "div",
      "id": "",
      "cls": "card",
-     "text": "Sat, Jan 2 42 teams entered as of 12/13/2026, 7:31:13 PM Field limit 60 · 18 spots left",
+     "text": "Sat, Jan 2 42 teams entered as of 12/13/2026, 7:33:49 PM Field limit 60 · 18 spots left",
      "box": [
       16,
       228,
       374,
       378
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-cx-btn",
+     "text": "📋 Show all 42",
+     "box": [
+      16,
+      709,
+      166,
+      753
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "",
+     "cls": "bbs-cx-find",
+     "text": "Find a name in this list",
+     "box": [
+      174,
+      709,
+      374,
+      753
+     ]
+    },
+    {
+     "tag": "div",
+     "id": "bbsSubs",
+     "cls": "card",
+     "text": "Sub list Not in the field, but could fill in if a spot opens? Put your name on the sub lis",
+     "box": [
+      16,
+      769,
+      374,
+      983
+     ]
+    },
+    {
+     "tag": "h3",
+     "id": "",
+     "cls": "",
+     "text": "Sub list",
+     "box": [
+      33,
+      786,
+      357,
+      816
      ]
     },
     {
@@ -3911,24 +4134,24 @@
      "tag": "button",
      "id": "",
      "cls": "bbs-pl",
-     "text": "Player 13, Sample",
+     "text": "Mason, Ed",
      "box": [
       62,
       579,
-      213,
-      625
+      155,
+      602
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "bbs-pl",
-     "text": "Player 14, Sample",
+     "text": "Nolan, Larry",
      "box": [
       62,
-      661,
-      213,
-      708
+      615,
+      173,
+      638
      ]
     },
     {
@@ -3938,21 +4161,57 @@
      "text": "Miller, Pat",
      "box": [
       62,
-      744,
+      651,
       152,
-      767
+      674
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "bbs-pl",
-     "text": "Player 16, Sample",
+     "text": "Parker, Frank",
      "box": [
       62,
-      780,
-      213,
-      826
+      687,
+      181,
+      710
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-pl",
+     "text": "Quinn, Mike",
+     "box": [
+      62,
+      747,
+      170,
+      770
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-pl",
+     "text": "Reed, Vic",
+     "box": [
+      62,
+      783,
+      146,
+      806
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-pl",
+     "text": "Stone, Greg",
+     "box": [
+      62,
+      819,
+      170,
+      842
      ]
     },
     {
@@ -4410,24 +4669,24 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Aname1 “Nick0” ▸ 📞",
+     "text": "👤 Alan Adams ▸ 📞",
      "box": [
       16,
       470,
       374,
-      540
+      524
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Aname1 “Nick0” ▸",
+     "text": "👤 Alan Adams ▸",
      "box": [
       17,
       471,
       321,
-      539
+      523
      ]
     },
     {
@@ -4439,31 +4698,31 @@
       321,
       471,
       373,
-      539
+      523
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Bname2 ▸ 📞",
+     "text": "👤 Hank Adams ▸ 📞",
      "box": [
       16,
-      548,
+      532,
       374,
-      602
+      586
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Bname2 ▸",
+     "text": "👤 Hank Adams ▸",
      "box": [
       17,
-      549,
+      533,
       321,
-      601
+      585
      ]
     },
     {
@@ -4473,33 +4732,33 @@
      "text": "📞",
      "box": [
       321,
-      549,
+      533,
       373,
-      601
+      585
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Cname3 ▸ 📞",
+     "text": "👤 Jim Adams ▸ 📞",
      "box": [
       16,
-      610,
+      594,
       374,
-      664
+      648
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Cname3 ▸",
+     "text": "👤 Jim Adams ▸",
      "box": [
       17,
-      611,
+      595,
       321,
-      663
+      647
      ]
     },
     {
@@ -4509,33 +4768,33 @@
      "text": "📞",
      "box": [
       321,
-      611,
+      595,
       373,
-      663
+      647
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Dname4 ▸ 📞",
+     "text": "👤 Rick Adams ▸ 📞",
      "box": [
       16,
-      672,
+      656,
       374,
-      726
+      710
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Dname4 ▸",
+     "text": "👤 Rick Adams ▸",
      "box": [
       17,
-      673,
+      657,
       321,
-      725
+      709
      ]
     },
     {
@@ -4545,33 +4804,33 @@
      "text": "📞",
      "box": [
       321,
-      673,
+      657,
       373,
-      725
+      709
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Ename5 ▸ 📞",
+     "text": "👤 Tom Adams ▸ 📞",
      "box": [
       16,
-      734,
+      718,
       374,
-      788
+      772
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Ename5 ▸",
+     "text": "👤 Tom Adams ▸",
      "box": [
       17,
-      735,
+      719,
       321,
-      787
+      771
      ]
     },
     {
@@ -4581,33 +4840,33 @@
      "text": "📞",
      "box": [
       321,
-      735,
+      719,
       373,
-      787
+      771
      ]
     },
     {
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Fname6 “Nick5” ▸ 📞",
+     "text": "👤 Dan Baker ▸ 📞",
      "box": [
       16,
-      796,
+      780,
       374,
-      866
+      834
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Fname6 “Nick5” ▸",
+     "text": "👤 Dan Baker ▸",
      "box": [
       17,
-      797,
+      781,
       321,
-      865
+      833
      ]
     },
     {
@@ -4617,9 +4876,33 @@
      "text": "📞",
      "box": [
       321,
-      797,
+      781,
       373,
-      865
+      833
+     ]
+    },
+    {
+     "tag": "button",
+     "id": "",
+     "cls": "bbs-cx-btn",
+     "text": "📋 Show all 120",
+     "box": [
+      16,
+      842,
+      176,
+      886
+     ]
+    },
+    {
+     "tag": "input",
+     "id": "",
+     "cls": "bbs-cx-find",
+     "text": "Find a name in this list",
+     "box": [
+      184,
+      842,
+      374,
+      886
      ]
     },
     {
@@ -4741,7 +5024,7 @@
      "tag": "input",
      "id": "ds",
      "cls": "",
-     "text": "Sample B",
+     "text": "Bak",
      "box": [
       16,
       228,
@@ -5077,7 +5360,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Bname2 ▸ 📞",
+     "text": "👤 Dan Baker ▸ 📞",
      "box": [
       16,
       470,
@@ -5089,7 +5372,7 @@
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Bname2 ▸",
+     "text": "👤 Dan Baker ▸",
      "box": [
       17,
       471,
@@ -5113,7 +5396,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Bname28 ▸ 📞",
+     "text": "👤 Frank Baker ▸ 📞",
      "box": [
       16,
       532,
@@ -5125,7 +5408,7 @@
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Bname28 ▸",
+     "text": "👤 Frank Baker ▸",
      "box": [
       17,
       533,
@@ -5149,7 +5432,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Bname54 ▸ 📞",
+     "text": "👤 Hank Baker ▸ 📞",
      "box": [
       16,
       594,
@@ -5161,7 +5444,7 @@
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Bname54 ▸",
+     "text": "👤 Hank Baker ▸",
      "box": [
       17,
       595,
@@ -5185,7 +5468,7 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Bname80 ▸ 📞",
+     "text": "👤 Owen Baker ▸ 📞",
      "box": [
       16,
       656,
@@ -5197,7 +5480,7 @@
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Bname80 ▸",
+     "text": "👤 Owen Baker ▸",
      "box": [
       17,
       657,
@@ -5221,24 +5504,24 @@
      "tag": "div",
      "id": "",
      "cls": "card r1-c",
-     "text": "👤 Sample Bname106 “Nick105” ▸ 📞",
+     "text": "👤 Rick Baker ▸ 📞",
      "box": [
       16,
       718,
       374,
-      788
+      772
      ]
     },
     {
      "tag": "button",
      "id": "",
      "cls": "r1-t",
-     "text": "👤 Sample Bname106 “Nick105” ▸",
+     "text": "👤 Rick Baker ▸",
      "box": [
       17,
       719,
       321,
-      787
+      771
      ]
     },
     {
@@ -5250,7 +5533,7 @@
       321,
       719,
       373,
-      787
+      771
      ]
     },
     {
@@ -5366,30 +5649,6 @@
       173,
       374,
       214
-     ]
-    },
-    {
-     "tag": "textarea",
-     "id": "ct",
-     "cls": "",
-     "text": "",
-     "box": [
-      16,
-      723,
-      374,
-      810
-     ]
-    },
-    {
-     "tag": "button",
-     "id": "",
-     "cls": "big",
-     "text": "Send",
-     "box": [
-      16,
-      824,
-      374,
-      884
      ]
     },
     {
@@ -5511,7 +5770,7 @@
      "tag": "div",
      "id": "",
      "cls": "card m1-acct",
-     "text": "Last name: Member · GHIN: 0000000 (read-only) Name & contact First name Nickname Email Cel",
+     "text": "Last name: Miller · GHIN: 1234567 (read-only) Name & contact First name Nickname Email Cel",
      "box": [
       16,
       228,
@@ -5535,7 +5794,7 @@
      "tag": "input",
      "id": "a_firstName",
      "cls": "",
-     "text": "Sample",
+     "text": "Pat",
      "box": [
       35,
       423,
@@ -5547,7 +5806,7 @@
      "tag": "input",
      "id": "a_nickname",
      "cls": "",
-     "text": "Sam",
+     "text": "",
      "box": [
       201,
       423,
@@ -5559,7 +5818,7 @@
      "tag": "input",
      "id": "a_email",
      "cls": "",
-     "text": "member@example.invalid",
+     "text": "pat.miller@example.invalid",
      "box": [
       35,
       520,
@@ -5571,7 +5830,7 @@
      "tag": "input",
      "id": "a_cell",
      "cls": "",
-     "text": "555-0100",
+     "text": "555-0142",
      "box": [
       35,
       617,
@@ -5583,7 +5842,7 @@
      "tag": "input",
      "id": "a_carrier",
      "cls": "",
-     "text": "Sample Mobile",
+     "text": "",
      "box": [
       201,
       617,
@@ -5595,7 +5854,7 @@
      "tag": "input",
      "id": "a_phone",
      "cls": "",
-     "text": "555-0101",
+     "text": "",
      "box": [
       35,
       714,
@@ -5650,7 +5909,7 @@
      "tag": "div",
      "id": "",
      "cls": "card m1-acct",
-     "text": "Last name: Member · GHIN: 0000000 (read-only) Name & contact First name Nickname Email Cel",
+     "text": "Last name: Miller · GHIN: 1234567 (read-only) Name & contact First name Nickname Email Cel",
      "box": [
       16,
       -40,
@@ -5674,7 +5933,7 @@
      "tag": "input",
      "id": "a_firstName",
      "cls": "",
-     "text": "Sample",
+     "text": "Pat",
      "box": [
       35,
       155,
@@ -5686,7 +5945,7 @@
      "tag": "input",
      "id": "a_nickname",
      "cls": "",
-     "text": "Sam",
+     "text": "",
      "box": [
       201,
       155,
@@ -5698,7 +5957,7 @@
      "tag": "input",
      "id": "a_email",
      "cls": "",
-     "text": "member@example.invalid",
+     "text": "pat.miller@example.invalid",
      "box": [
       35,
       252,
@@ -5710,7 +5969,7 @@
      "tag": "input",
      "id": "a_cell",
      "cls": "",
-     "text": "555-0100",
+     "text": "555-0142",
      "box": [
       35,
       349,
@@ -5722,7 +5981,7 @@
      "tag": "input",
      "id": "a_carrier",
      "cls": "",
-     "text": "Sample Mobile",
+     "text": "",
      "box": [
       201,
       349,
@@ -5734,7 +5993,7 @@
      "tag": "input",
      "id": "a_phone",
      "cls": "",
-     "text": "555-0101",
+     "text": "",
      "box": [
       35,
       446,
