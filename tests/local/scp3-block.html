@@ -1,0 +1,10 @@
+<style id="bbs-scp3-css">
+/* B128 (Dec 13 2026, run 1235): /board Scores & results → Preview results on a phone (560 px and narrower) was 1.51
+   screens with the sample event; now about 1.48: the open flight card 10 px top and bottom (was 14) with 8 px under it
+   (was 12), its title line 1.25 high so a two-line title ('Flight 3 (3 played) — money is $20 short') takes 44 px, not
+   58. Shut flight bars stay 44 px to tap. Display only: words, the table, Publish results and the computer unchanged. */
+@media screen and (max-width:560px){
+ #pv>.scp1-pv.scp1-on{padding-top:10px !important;padding-bottom:10px !important;margin-bottom:8px !important}
+ #pv>.scp1-pv>.scp1-h{line-height:1.25}
+}
+</style>
