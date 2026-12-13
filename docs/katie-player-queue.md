@@ -14,7 +14,7 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
 
 ## Open items
 
-- **KS-007 · Dec 9 2026 · Kevin's plan (build step 4b) · NORMAL · Status: OPEN**
+- **KS-007 · Dec 9 2026 · Kevin's plan (build step 4b) · NORMAL · Status: BUILDING (Dec 13 2026, 3:05 PM Central run)**
   - Wanted: trophy case, one entry per event: scorecard photo read by the existing "Claude read and populate scores" button, result (finish, rounds, total, to par, field size, leaderboard link), photos and video, honors, a journal line, and a season timeline exportable as a one-page summary for the Hardin-Simmons coaches.
   - Plan: build the entries, result and season summary now; scorecard photos, photos and video wait for the age answer (see Waiting on Kevin).
   - Build plan (written Dec 10 2026, 9:05 AM Central, from the code as it stands):

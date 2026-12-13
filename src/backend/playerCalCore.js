@@ -9,7 +9,7 @@ const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !i
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const uniq = a => [...new Set(a)];
 
-export function emptyCal() { return { tours: [], in: [], eye: [], added: [], seen: {}, feed: '', prep: {}, pack: null }; }
+export function emptyCal() { return { tours: [], in: [], eye: [], added: [], seen: {}, feed: '', prep: {}, pack: null, trophy: [] }; }
 /** KS-005: her calendar link's secret part (hex, made by the backend); a new one replaces the old, '' = no link. */
 export function feedKeyOk(k) { return typeof k === 'string' && /^[a-f0-9]{32,64}$/.test(k); }
 /** Player pages: Katie Schaefer's row, and any Organizations row of type "player". */
@@ -23,7 +23,8 @@ export function cleanCal(c) {
     const arr = v => Array.isArray(v) ? v.map(s => str(s, 80)).filter(Boolean) : [];
     return { tours: uniq(arr(x.tours)), in: uniq(arr(x.in)), eye: uniq(arr(x.eye)), added: Array.isArray(x.added) ? x.added.filter(a => a && a.id && a.title && isDate(a.start)) : [],
         seen: x.seen && typeof x.seen === 'object' && !Array.isArray(x.seen) ? x.seen : {}, feed: feedKeyOk(x.feed) ? x.feed : '',
-        prep: cleanPrep(x.prep), pack: Array.isArray(x.pack) ? uniq(x.pack.map(s => str(s, PACK_LEN)).filter(Boolean)).slice(0, PACK_MAX) : null };
+        prep: cleanPrep(x.prep), pack: Array.isArray(x.pack) ? uniq(x.pack.map(s => str(s, PACK_LEN)).filter(Boolean)).slice(0, PACK_MAX) : null,
+        trophy: Array.isArray(x.trophy) ? x.trophy.map(cleanTrophy).filter(Boolean).slice(0, TROPHY_MAX) : [] };
 }
 
 /* KS-006 (Dec 13 2026): the event prep card. Her private notes and checklist per event, kept on her own row:
@@ -45,6 +46,74 @@ function cleanPrep(v) {
 }
 /** Her packing list: what she saved, or the default list. */
 export function packList(c) { return Array.isArray(c.pack) ? c.pack : DEFAULT_PACK.slice(); }
+
+/* KS-007 (Dec 13 2026): the Trophy Case. One entry per event she played, kept on her own row (settings.playerCal.trophy, at most 120):
+   { id, eventId, name, start, end, course, par, rounds: [scores], field, finish ('3', 'T3', 'WD', 'DQ', 'MC' or ''), honors: [...], note, link }.
+   The site works out the total, to par, "T3 of 84" and the season numbers. No photos are kept (the age question is open). Never in the feed. */
+export const HONORS = ['Medalist', 'Top 5', 'Top 10', 'All-Tournament', 'Low round', 'Team title', 'Other honor'];
+const TROPHY_MAX = 120;
+const FINISH_CODES = { WD: 'Withdrew', DQ: 'Disqualified', MC: 'Missed cut' };
+function cleanFinish(v) {
+    const f = String(v == null ? '' : v).toUpperCase().replace(/\s+/g, '');
+    if (FINISH_CODES[f]) return f;
+    const m = f.match(/^(T?)(\d{1,3})$/);
+    if (m && +m[2] >= 1 && +m[2] <= 300) return (+m[2] === 1 && m[1] ? 'T1' : m[1] + (+m[2]));
+    return '';
+}
+function cleanTrophy(t) {
+    if (!t || typeof t !== 'object') return null;
+    const name = str(t.name, 100), start = str(t.start, 10), end = str(t.end, 10);
+    if (!name || !isDate(start)) return null;
+    const rounds = (Array.isArray(t.rounds) ? t.rounds : []).slice(0, 4).map(n => Number(n)).filter(n => Number.isInteger(n) && n >= 50 && n <= 160);
+    const field = Number(t.field), par = Number(t.par);
+    return { id: str(t.id, 40), eventId: str(t.eventId, 80), name, start, end: isDate(end) && end >= start ? end : '', course: str(t.course, 120),
+        par: Number.isInteger(par) && par >= 54 && par <= 76 ? par : null, rounds, field: Number.isInteger(field) && field >= 1 && field <= 500 ? field : null,
+        finish: cleanFinish(t.finish), honors: uniq((Array.isArray(t.honors) ? t.honors : []).map(String).filter(h => HONORS.includes(h))), note: str(t.note, NOTE_LEN), link: httpsLink(t.link) };
+}
+/** "T3 of 84", "Won (of 40)", "Withdrew" ... worked out from the finish and field size. */
+export function finishText(t) {
+    const f = t.finish || '';
+    if (!f) return '';
+    if (FINISH_CODES[f]) return FINISH_CODES[f];
+    const n = +f.replace('T', ''), of = t.field ? ' of ' + t.field : '';
+    if (n === 1 && f === '1') return 'Won' + (t.field ? ' (field of ' + t.field + ')' : '');
+    return f + of;
+}
+/** One entry with the site's math: total, to par (rounds x par), finish text. */
+export function trophyRow(t) {
+    const total = t.rounds.length ? t.rounds.reduce((a, b) => a + b, 0) : null;
+    const toPar = total != null && t.par ? total - t.par * t.rounds.length : null;
+    const place = /^T?\d+$/.test(t.finish) ? +t.finish.replace('T', '') : null;
+    return Object.assign({}, t, { total, toPar, place, finishText: finishText(t) });
+}
+/** Golf seasons run August to July: "2026–27". */
+export function seasonOf(d) { const y = +d.slice(0, 4), m = +d.slice(5, 7); const a = m >= 8 ? y : y - 1; return a + '–' + String(a + 1).slice(2); }
+/** Her trophy case: entries newest first, and per season the events, rounds, stroke average, best finish, wins and top 10s. */
+export function trophyView(list) {
+    const rows = (list || []).map(trophyRow).sort((a, b) => b.start.localeCompare(a.start) || a.name.localeCompare(b.name));
+    const by = new Map();
+    for (const r of rows) { const k = seasonOf(r.start); if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+    const seasons = [...by.entries()].map(([season, L]) => {
+        const sc = [].concat(...L.map(r => r.rounds)), places = L.map(r => r.place).filter(n => n != null);
+        const best = places.length ? Math.min(...places) : null, bestRow = best == null ? null : L.find(r => r.place === best);
+        const tp = L.filter(r => r.toPar != null);
+        return { season, events: L.length, rounds: sc.length, strokeAvg: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length * 10) / 10 : null,
+            lowRound: sc.length ? Math.min(...sc) : null, best: bestRow ? bestRow.finish : '', wins: L.filter(r => r.finish === '1').length, top10: places.filter(n => n <= 10).length,
+            toParAvg: tp.length ? Math.round(tp.reduce((a, r) => a + r.toPar / r.rounds.length, 0) / tp.length * 10) / 10 : null, ids: L.map(r => r.id) };
+    });
+    return { entries: rows, seasons, honors: HONORS };
+}
+function trophyIn(t, c, lib, id) {
+    const e = cleanTrophy(Object.assign({}, t, { id }));
+    if (!str(t && t.name, 100)) throw new Error('Give the event a name.');
+    if (!e) throw new Error('Pick the first day of the event.');
+    if (t.end && !e.end) throw new Error('The last day cannot be before the first day.');
+    if (t.finish && !e.finish) throw new Error('Pick a finish from the list.');
+    if (e.finish && /^T?\d+$/.test(e.finish) && e.field && +e.finish.replace('T', '') > e.field) throw new Error('The finish cannot be lower than the field size.');
+    if ((Array.isArray(t.rounds) ? t.rounds.filter(x => x !== '' && x != null).length : 0) !== e.rounds.length) throw new Error('Each round score must be between 50 and 160.');
+    if (e.eventId && !(lib.events || []).some(x => x.id === e.eventId) && !c.added.some(a => a.id === e.eventId)) e.eventId = '';
+    return e;
+}
 
 /** Course names to compare: lower case, no punctuation, without the words every course name has. */
 const COURSE_WORDS = new Set(['the', 'golf', 'course', 'courses', 'club', 'country', 'cc', 'gc', 'and', 'links', 'at']);
@@ -153,6 +222,26 @@ export function applyCal(saved, patch, lib, now) {
         c.pack = list;
         return c;
     }
+    if (p.trophyAdd) {
+        if (c.trophy.length >= TROPHY_MAX) throw new Error('Your trophy case holds 120 events. Remove an old one first.');
+        const id = 'tr-' + (now || Date.now()).toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+        const e = trophyIn(p.trophyAdd, c, lib, id);
+        if (e.eventId && c.trophy.some(x => x.eventId === e.eventId)) throw new Error('That event is already in your trophy case. Edit it there.');
+        c.trophy.push(e);
+        return c;
+    }
+    if (p.trophyEdit) {
+        const id = str(p.trophyEdit.id, 40), i = c.trophy.findIndex(x => x.id === id);
+        if (i < 0) throw new Error('That trophy case entry is gone. Refresh the page.');
+        c.trophy[i] = trophyIn(Object.assign({}, p.trophyEdit, { eventId: c.trophy[i].eventId }), c, lib, id);
+        return c;
+    }
+    if (p.trophyDel != null) {
+        const id = str(p.trophyDel, 40);
+        if (!c.trophy.some(x => x.id === id)) throw new Error('That trophy case entry is gone. Refresh the page.');
+        c.trophy = c.trophy.filter(x => x.id !== id);
+        return c;
+    }
     if (p.remove != null) { const id = str(p.remove, 80); if (!c.added.some(a => a.id === id)) throw new Error('Only events you added yourself can be removed.');
         c.added = c.added.filter(a => a.id !== id); c.in = c.in.filter(x => x !== id); c.eye = c.eye.filter(x => x !== id); return c; }
     throw new Error('Nothing to change.');
@@ -187,7 +276,7 @@ export function calView(saved, lib, today) {
     }
     reminders.sort((a, b) => a.date.localeCompare(b.date));
     return { tours, library, calendar, reminders, changed: libE.filter(e => e.changed).map(e => e.id), libraryUpdated: lib.updated || '', feed: c.feed,
-        prep: c.prep, pack: packList(c) };
+        prep: c.prep, pack: packList(c), trophy: trophyView(c.trophy) };
 }
 
 /* KS-005: her calendar as a subscription feed (iCalendar, RFC 5545). Her "I'm in" events and the events she added, as all-day

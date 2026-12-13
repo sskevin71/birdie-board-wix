@@ -7,7 +7,8 @@ import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { isOwnerId } from 'backend/owner';
 import { TOUR_LIBRARY } from 'backend/tourLibrary';
-import { calView, applyCal, cleanCal, isPlayerOrg, matchCourses, courseSearchText, parseTees, rankingValue } from 'backend/playerCalCore';
+import { calView, applyCal, cleanCal, isPlayerOrg, playerName, matchCourses, courseSearchText, parseTees, rankingValue } from 'backend/playerCalCore';
+import { autoReadCard } from 'backend/scorecards';
 import crypto from 'crypto';
 
 const SA = { suppressAuth: true };
@@ -86,4 +87,22 @@ export const playerPrepCourse = webMethod(Permissions.SiteMember, async (orgId, 
     }
     if (rows.length) { out.found = true; out.choices = rows; }
     return out;
+});
+
+/* KS-007 (Dec 13 2026): the Trophy Case's "Read my scorecard". Her photo of one round's card goes to the same card reader the
+   scorecard capture uses (backend/scorecards.js autoReadCard) and the hole scores come back for her to check; nothing is saved
+   here and the photo itself is not kept (the age question is open). She saves the round score herself with Save. */
+export const playerTrophyRead = webMethod(Permissions.SiteMember, async (orgId, base64, mime) => {
+    const org = await playerOrg(orgId);
+    const b = String(base64 || '').replace(/^data:[^,]*,/, '');
+    if (b.length < 1000) throw new Error('Take a photo of your scorecard first.');
+    if (b.length > 8e6) throw new Error('That photo is too big. Take it again a little closer.');
+    const m = /^image\/(jpeg|png|webp)$/.test(String(mime || '')) ? String(mime) : 'image/jpeg';
+    const out = await autoReadCard(b, m, [{ entryId: 'me', name: playerName(org) }], null);
+    if (out.error) throw new Error(out.error);
+    const r = (out.read || [])[0];
+    if (!r) throw new Error('Could not read the card. Retake it flat, close up, no glare - or type the score.');
+    const holes = (r.holes || []).slice(0, 18).map(h => (Number.isInteger(h) ? h : null));
+    const total = holes.every(h => h != null) ? holes.reduce((a, h) => a + h, 0) : (Number(r.total) || null);
+    return { holes, unsure: r.unsure || [], total, notes: r.notes || [] };
 });
