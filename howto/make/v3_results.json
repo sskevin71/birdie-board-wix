@@ -1,0 +1,12 @@
+{"scenes": [
+ {"crest": true, "cap": "Results and standings", "sub": "", "sec": 4},
+ {"app": "home-tiles", "cap": "Tap Results", "sub": "", "sec": 3, "hl": "Results"},
+ {"app": "results", "cap": "Every MGA tournament, newest first", "sub": "Pick another year at the top to go further back", "sec": 5},
+ {"app": "results", "cap": "Tap Results on any event", "sub": "", "sec": 3, "hl": "Results", "nth": 1},
+ {"app": "event-results", "cap": "Results by flight", "sub": "Tap Gross or Net", "sec": 5, "hl": "Net"},
+ {"app": "event-results-2", "cap": "Prize money and points", "sub": "For every place in every flight", "sec": 5},
+ {"app": "home-tiles", "cap": "Tap POY Leaderboard", "sub": "", "sec": 3, "hl": "POY Leaderboard"},
+ {"app": "poy-me", "cap": "Player of the Year standings", "sub": "Your line is highlighted. The top 16 make the Horse Race.", "sec": 6, "hl": "Miller, Pat"},
+ {"app": "player", "cap": "Tap any name for that season", "sub": "Event by event, with points and money", "sec": 5},
+ {"crest": true, "cap": "Next: signing up for an event", "sub": "", "sec": 3}
+]}

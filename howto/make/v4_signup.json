@@ -1,0 +1,12 @@
+{"scenes": [
+ {"crest": true, "cap": "How to sign up for an event", "sub": "Sign-up opens on this site Sunday, January 10", "sec": 5},
+ {"app": "signups-3", "cap": "Until January 10", "sub": "Events show this where the Sign Up button will be", "sec": 5, "hl": "opens Sun, Jan 10"},
+ {"app": "home-tiles", "cap": "From January 10, tap Sign Up", "sub": "", "sec": 4, "hl": "Sign Up"},
+ {"app": "signups", "cap": "Tap an event to open it", "sub": "", "sec": 4, "hl": "Shamrock 2-Man"},
+ {"app": "signups", "cap": "Read the details, then tap Sign Up", "sub": "", "sec": 5, "box2": [31, 664, 359, 724]},
+ {"app": "signups", "cap": "You're in", "sub": "The event shows You're in", "sec": 4, "hl": "Rust Buster"},
+ {"app": "signups", "cap": "Tap Who's playing", "sub": "", "sec": 3, "hl": "Who's playing"},
+ {"app": "whos-playing", "cap": "Every team entered", "sub": "And how many spots are left", "sec": 5},
+ {"crest": true, "cap": "Can't make it?", "sub": "Open the event and tap Cancel Sign Up before sign-up closes", "sec": 6},
+ {"crest": true, "cap": "Next: event day", "sub": "", "sec": 3}
+]}

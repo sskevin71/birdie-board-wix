@@ -1,0 +1,9 @@
+{"scenes": [
+ {"crest": true, "cap": "Event day", "sub": "Your tee time and the live leaderboard", "sec": 4},
+ {"app": "home-upcoming", "cap": "Your starting hole shows on your MGA home", "sub": "Once pairings are out", "sec": 5},
+ {"app": "teetimes", "cap": "Tee times: find your group", "sub": "Your group is marked You", "sec": 5},
+ {"app": "teetimes", "cap": "Looking for someone?", "sub": "Type a name to find their group", "sec": 4, "hl": "Find a player"},
+ {"app": "live", "cap": "Follow the live leaderboard", "sub": "Net to par, and it updates on its own", "sec": 5},
+ {"app": "live", "cap": "Switch flights at the top", "sub": "", "sec": 4, "hl": "Flight 1"},
+ {"crest": true, "cap": "Next: finding people and updating your details", "sub": "", "sec": 3}
+]}

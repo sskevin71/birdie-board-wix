@@ -1,0 +1,96 @@
+{
+ "scenes": [
+  {
+   "crest": true,
+   "cap": "Your MGA home",
+   "sub": "What you see after you log in",
+   "sec": 4
+  },
+  {
+   "app": "home-top",
+   "cap": "Your next events are at the top",
+   "sub": "Each one shows if you're in",
+   "sec": 5
+  },
+  {
+   "app": "home-top",
+   "cap": "Tap Details",
+   "sub": "The format, start time and entry",
+   "sec": 4,
+   "hl": "Details"
+  },
+  {
+   "app": "home-top",
+   "cap": "Tap All 2027 events",
+   "sub": "The whole year's schedule",
+   "sec": 4,
+   "hl": "All 2027 events"
+  },
+  {
+   "app": "home-handicap",
+   "cap": "My Handicap",
+   "sub": "GHIN Handicap Index, Course Handicap, MGA Tournament Handicap and MGA Competition Handicap",
+   "sec": 7
+  },
+  {
+   "app": "home-handicap",
+   "cap": "Tap Explain My Handicap",
+   "sub": "",
+   "sec": 3,
+   "hl": "Explain My Handicap"
+  },
+  {
+   "app": "hcwhy",
+   "cap": "See how each number was worked out",
+   "sub": "Tap any line to open it",
+   "sec": 5
+  },
+  {
+   "app": "home-season",
+   "cap": "My Season",
+   "sub": "Your Player of the Year points and place",
+   "sec": 5,
+   "hl": "My Results"
+  },
+  {
+   "app": "home-tiles",
+   "cap": "The tiles take you everywhere else",
+   "sub": "Sign Up, Who's Playing, Results, Handicaps and more",
+   "sec": 5
+  },
+  {
+   "app": "home-tiles",
+   "cap": "Tap More for the rest",
+   "sub": "",
+   "sec": 3,
+   "hl": "More (6)"
+  },
+  {
+   "app": "home-more",
+   "cap": "Directory, rules and bylaws",
+   "sub": "",
+   "sec": 4,
+   "hl": "Directory"
+  },
+  {
+   "app": "menu",
+   "cap": "Tap the menu button at the top right",
+   "sub": "How this site works is there",
+   "sec": 4,
+   "hl": "How this site works"
+  },
+  {
+   "app": "home-top",
+   "cap": "Log Off is at the top",
+   "sub": "You only need it on a shared phone",
+   "sec": 4,
+   "hl": "Log Off"
+  },
+  {
+   "crest": true,
+   "cap": "Next: results and standings",
+   "sub": "",
+   "sec": 3
+  }
+ ]
+}
