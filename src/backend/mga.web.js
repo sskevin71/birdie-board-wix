@@ -463,6 +463,9 @@ async function playerTournamentHandicap(memberId, ev, hmap, homeTee) {
 }
 
 export const signUp = webMethod(Permissions.SiteMember, async (eventId, partnerIds = [], orgId = DEFAULT_ORG, teeTitle = null, extras = {}) => { await _vaBlock();
+  // Site test, Dec 13 2026: the members app sends no org (undefined), and web method args arrive as JSON, so it comes
+  // through as null and requireMe(null) found no roster row: every member's own Confirm Sign Up failed. Same fix as rosterLogin.
+  orgId = orgId || DEFAULT_ORG; partnerIds = partnerIds || []; extras = extras || {};
   const member = await requireMe(orgId);
   return _signUpCore(member, eventId, partnerIds, orgId, teeTitle, extras, null);
 });
