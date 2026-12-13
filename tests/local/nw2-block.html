@@ -13,7 +13,7 @@
       "Posting…"; a failure is shown in words (before, a failure showed nothing at all); after it posts the boxes are
       emptied and the item is at the top of "On the members' news board now", the same list MGA Home draws from.
       The bar that holds the form is labelled "Write a news item" (it said "Post news", and tapping it only shut the form).
-   2. Today: a "Post news" tile beside Board chat opens the form with the cursor in the Headline box. */
+   2. Today: a "Post news" tile (second tile, see order()) opens the form with the cursor in the Headline box. */
 if (window.__bbsNw2) return; window.__bbsNw2 = 1;
 var busy = false, posting = false, WANT = false, LIST = null, loading = false;
 function el(i){ return document.getElementById(i); }
@@ -53,7 +53,8 @@ function deco(){ busy = false; try {
     var chat = document.querySelector('#app .qa button[onclick="go(\'chat\')"]');
     if (chat && !el('nw2Tile')) { var t = document.createElement('button'); t.id = 'nw2Tile'; t.className = 'btn big alt'; t.setAttribute('onclick', 'nw2Open()'); t.textContent = 'Post news'; chat.parentNode.insertBefore(t, chat.nextSibling);
       /* Today on a phone (block bbs-td1) shows the first 8 tiles and a More tile: this one is counted with the rest. */
-      var qa = chat.parentNode; if (qa.classList.contains('td1')) { t.classList.add('td1-x'); var m = qa.querySelector('.td1-more'); if (m) m.innerHTML = m.innerHTML.replace(/\((\d+)\)/, function(_, n){ return '(' + (+n + 1) + ')'; }); } }
+      var qa = chat.parentNode; if (qa.classList.contains('td1')) { var m = qa.querySelector('.td1-more'); if (m) m.innerHTML = m.innerHTML.replace(/\((\d+)\)/, function(_, n){ return '(' + (+n + 1) + ')'; }); } }
+    order();
     return;
   }
   if (S.cur !== 'news') return;
@@ -66,6 +67,19 @@ function deco(){ busy = false; try {
     if (card && !el('nw2List')) { var c = document.createElement('div'); c.className = 'card'; c.id = 'nw2List'; card.parentNode.insertBefore(c, card.nextSibling); loadList(); }
   }
 } catch(e){} }
+/* Kevin, Dec 13 2026: "shift the send each player HC and send pairings to the pro to the more icon and bring forward the
+   post news and sign up stats to the front". Post news takes the handicap tile's place and Sign-up stats the pairings-to-
+   the-pro tile's place; those two go to the end. On a phone the first 8 show and the rest are behind More. */
+function order(){
+  var qa = document.querySelector('#app > .qa'); if (!qa || qa.getAttribute('data-nw2')) return;
+  var q = function(s){ return qa.querySelector(':scope > ' + s); };
+  var hc = q('button[onclick="sendHcps()"]'), pro = q('button[onclick="proForm()"]'), st = q('button[onclick="go(\'sustats\')"]'), nw = el('nw2Tile');
+  if (!hc || !pro || !st || !nw) return;
+  qa.setAttribute('data-nw2', '1');
+  qa.insertBefore(nw, hc); qa.insertBefore(st, pro);
+  var more = q('.td1-more'); qa.insertBefore(hc, more); qa.insertBefore(pro, more);
+  if (qa.classList.contains('td1')) [].forEach.call(qa.querySelectorAll(':scope > .btn.big'), function(b, i){ b.classList.toggle('td1-x', i >= 8); });
+}
 function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
 function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
 watch();

@@ -9,6 +9,7 @@ for (const w of [390, 1280]) {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.waitForTimeout(1500);
   ok(await page.evaluate(() => { const t = document.getElementById('nw2Tile'); return !!t && /Post news/.test(t.textContent); }), w + ' Today has a Post news tile');
+  ok(await page.evaluate(() => { const l = [...document.querySelectorAll('#app .qa > .btn.big')].map(b => b.textContent.replace(/\s+/g, ' ').trim()); const f = l.slice(0, 8).join('|'), r = l.slice(8).join('|'); return l.length === 15 && /Post news/.test(l[1]) && /Sign-up stats/.test(l[3]) && !/his handicap|pairings to the pro/.test(f) && /his handicap/.test(r) && /pairings to the pro/.test(r); }), w + ' Post news and Sign-up stats are in the first 8 tiles; the handicap and pairings-to-the-pro tiles are after them (Kevin, Dec 13)');
   if (w < 700) { ok(await page.evaluate(() => /More \(7\)/.test(document.querySelector('#app .qa .td1-more').textContent)), w + ' on a phone it is counted in More (7)'); await page.click('#app .qa .td1-more'); await page.waitForTimeout(200); }
   ok(await page.evaluate(() => document.getElementById('nw2Tile').getBoundingClientRect().height >= 44), w + ' the tile is 44 px or taller');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w + ' Today: no sideways scroll');
