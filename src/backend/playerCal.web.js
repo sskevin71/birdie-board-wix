@@ -7,7 +7,7 @@ import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { isOwnerId } from 'backend/owner';
 import { TOUR_LIBRARY } from 'backend/tourLibrary';
-import { calView, applyCal, cleanCal, isPlayerOrg } from 'backend/playerCalCore';
+import { calView, applyCal, cleanCal, isPlayerOrg, matchCourses, courseSearchText, parseTees, rankingValue } from 'backend/playerCalCore';
 import crypto from 'crypto';
 
 const SA = { suppressAuth: true };
@@ -52,4 +52,38 @@ export const playerCalSave = webMethod(Permissions.SiteMember, async (orgId, pat
     fresh.settings = st;
     await wixData.update('Organizations', fresh, SA);
     return withFeed(calView(st.playerCal, TOUR_LIBRARY, todayCentral()), fresh);
+});
+
+/* KS-006 (Dec 13 2026): the event prep card's course part. Finds the event (tour library or one she added) and its course in the
+   course library (BBCourses / Courses, read only): by the course she picked when she added it, else by name and town. Returns the
+   tees with yardage, par, rating and slope (women's and men's when the library has them) and what the event is worth for her ranking.
+   No match: { found: false } and the card says "to confirm". Nothing is written. */
+export const playerPrepCourse = webMethod(Permissions.SiteMember, async (orgId, eventId) => {
+    const org = await playerOrg(orgId);
+    const id = String(eventId || '');
+    const ev = TOUR_LIBRARY.events.find(e => e.id === id) || cleanCal((org.settings || {}).playerCal).added.find(a => a.id === id);
+    if (!ev) throw new Error('That event is not on your calendar or in the tour library.');
+    const out = { eventId: id, course: ev.course || '', city: ev.city || '', ranking: rankingValue(ev), found: false, choices: [] };
+    const row = c => ({ id: c._id, name: c.name || c.club || '', club: c.club || '', city: c.city || '', state: c.state || '', par: Number(c.par) || null, holes: Number(c.holesCount) || null, tees: parseTees(c.tees, c.par) });
+    let rows = [];
+    const cid = String(ev.courseId || '');
+    if (cid && cid.startsWith('courses:')) {
+        const c = await wixData.get('Courses', cid.slice(8), SA).catch(() => null);
+        if (c) {
+            const t = (await wixData.query('Tees').eq('courseId', c._id).limit(50).find(SA).catch(() => ({ items: [] }))).items;
+            rows = [{ id: cid, name: c.club || c.title || '', club: c.club || '', city: c.city || '', state: c.state || '', par: Number(c.par) || null, holes: null,
+                tees: t.map(x => ({ tee: x.title || '', yards: x.yards || null, par: Number(x.par) || null, men: x.gender === 'W' ? null : { rating: Number(x.rating), slope: Number(x.slope) }, women: x.gender === 'W' ? { rating: Number(x.rating), slope: Number(x.slope) } : null })) }];
+        }
+    } else if (cid) {
+        const c = await wixData.get('BBCourses', cid, SA).catch(() => null);
+        if (c) rows = [row(c)];
+    } else if (ev.course) {
+        const q = courseSearchText(ev.course);
+        if (q.length >= 3) {
+            const found = await wixData.query('BBCourses').contains('name', q).or(wixData.query('BBCourses').contains('club', q)).limit(40).find(SA).then(r => r.items).catch(() => []);
+            rows = matchCourses(ev.course, ev.city, found.map(row)).slice(0, 6);
+        }
+    }
+    if (rows.length) { out.found = true; out.choices = rows; }
+    return out;
 });

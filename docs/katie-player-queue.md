@@ -14,7 +14,7 @@ Rules for every KS-item: this page is for a competitive junior / college golfer:
 
 ## Open items
 
-- **KS-006 · Dec 9 2026 · Kevin's plan (build step 4a) · NORMAL · Status: OPEN**
+- **KS-006 · Dec 9 2026 · Kevin's plan (build step 4a) · NORMAL · Status: BUILDING (Dec 13 2026, 9:05 AM Central run)**
   - Wanted: a prep card per event: course (tee, par, yardage, rating / slope, hole-by-hole card), logistics (entry dates, practice round and how to book it, hotel, drive time), rules sheet link, field and pairings links, her history on the course, her private hole-by-hole prep notes, ranking value (Junior Golf Scoreboard 36+ holes, AJGA stars), a reusable packing checklist, and after the event the result linking to the trophy case.
   - Plan: course facts from the course library; anything missing shows "to confirm"; notes and checklist are hers only.
   - Build plan (written Dec 10 2026, 7:05 AM Central, from the code as it stands):

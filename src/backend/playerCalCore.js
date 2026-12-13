@@ -9,7 +9,7 @@ const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !i
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const uniq = a => [...new Set(a)];
 
-export function emptyCal() { return { tours: [], in: [], eye: [], added: [], seen: {}, feed: '' }; }
+export function emptyCal() { return { tours: [], in: [], eye: [], added: [], seen: {}, feed: '', prep: {}, pack: null }; }
 /** KS-005: her calendar link's secret part (hex, made by the backend); a new one replaces the old, '' = no link. */
 export function feedKeyOk(k) { return typeof k === 'string' && /^[a-f0-9]{32,64}$/.test(k); }
 /** Player pages: Katie Schaefer's row, and any Organizations row of type "player". */
@@ -22,7 +22,70 @@ export function cleanCal(c) {
     const x = c && typeof c === 'object' ? c : {};
     const arr = v => Array.isArray(v) ? v.map(s => str(s, 80)).filter(Boolean) : [];
     return { tours: uniq(arr(x.tours)), in: uniq(arr(x.in)), eye: uniq(arr(x.eye)), added: Array.isArray(x.added) ? x.added.filter(a => a && a.id && a.title && isDate(a.start)) : [],
-        seen: x.seen && typeof x.seen === 'object' && !Array.isArray(x.seen) ? x.seen : {}, feed: feedKeyOk(x.feed) ? x.feed : '' };
+        seen: x.seen && typeof x.seen === 'object' && !Array.isArray(x.seen) ? x.seen : {}, feed: feedKeyOk(x.feed) ? x.feed : '',
+        prep: cleanPrep(x.prep), pack: Array.isArray(x.pack) ? uniq(x.pack.map(s => str(s, PACK_LEN)).filter(Boolean)).slice(0, PACK_MAX) : null };
+}
+
+/* KS-006 (Dec 13 2026): the event prep card. Her private notes and checklist per event, kept on her own row:
+   settings.playerCal.prep[eventId] = { notes: { '0'..'18': text }, check: { item: true } } ('0' = general notes, 1-18 = holes),
+   and one reusable packing list settings.playerCal.pack (null = the default list below). Never in the calendar feed. */
+export const DEFAULT_PACK = ['Clubs (14 at most)', 'Golf balls (same model all round)', 'Tees and ball markers', 'Divot repair tool', 'Glove and a spare',
+    'Rangefinder (if the event allows it)', 'Rain gear and umbrella', 'Water and snacks', 'Sunscreen and hat', 'Rules sheet and yardage book'];
+const NOTE_LEN = 300, PACK_LEN = 60, PACK_MAX = 40, PREP_MAX = 300;
+function cleanPrep(v) {
+    const out = {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+    for (const id of Object.keys(v).slice(0, PREP_MAX)) {
+        const e = v[id] || {}, notes = {}, check = {};
+        for (const h of Object.keys(e.notes || {})) { const n = Number(h), t = str(e.notes[h], NOTE_LEN); if (Number.isInteger(n) && n >= 0 && n <= 18 && t) notes[String(n)] = t; }
+        for (const k of Object.keys(e.check || {}).slice(0, PACK_MAX * 2)) { const t = str(k, PACK_LEN); if (t && e.check[k] === true) check[t] = true; }
+        if (Object.keys(notes).length || Object.keys(check).length) out[str(id, 80)] = { notes, check };
+    }
+    return out;
+}
+/** Her packing list: what she saved, or the default list. */
+export function packList(c) { return Array.isArray(c.pack) ? c.pack : DEFAULT_PACK.slice(); }
+
+/** Course names to compare: lower case, no punctuation, without the words every course name has. */
+const COURSE_WORDS = new Set(['the', 'golf', 'course', 'courses', 'club', 'country', 'cc', 'gc', 'and', 'links', 'at']);
+export function courseKey(name) {
+    return String(name || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/&/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !COURSE_WORDS.has(w)).join(' ');
+}
+/** The words to look the course up by in the course library (the first two that are not "golf", "club" ...). */
+export function courseSearchText(name) {
+    const w = String(name || '').replace(/\(.*?\)/g, ' ').replace(/[^A-Za-z0-9' ]/g, ' ').split(/\s+/).filter(x => x && !COURSE_WORDS.has(x.toLowerCase()));
+    return w.slice(0, 2).join(' ');
+}
+/** Which course-library rows are this event's course: same name (and same town when the event names one). Best first. */
+export function matchCourses(course, city, rows) {
+    const k = courseKey(course), town = String(city || '').toLowerCase().trim();
+    if (!k) return [];
+    const hit = (rows || []).filter(r => { const a = courseKey(r.name), b = courseKey(r.club); return a === k || b === k || (a && (a.startsWith(k + ' ') || k.startsWith(a + ' '))) || (b && (b.startsWith(k + ' ') || k.startsWith(b + ' '))); });
+    const inTown = town ? hit.filter(r => String(r.city || '').toLowerCase().includes(town)) : hit;
+    const list = inTown.length ? inTown : (town ? [] : hit);
+    return list.sort((x, y) => (courseKey(y.name) === k) - (courseKey(x.name) === k) || String(x.name).localeCompare(String(y.name)));
+}
+/** The course library's tee line ("Blue 6,606 yds · M 71.7/123 · W 77.4/135 | Red ...") as rows. */
+export function parseTees(text, par) {
+    return String(text || '').split('|').map(s => s.trim()).filter(Boolean).map(s => {
+        const parts = s.split('·').map(x => x.trim());
+        const head = parts.shift() || '';
+        const ym = head.match(/^(.*?)\s+([\d,]+)\s*yds$/);
+        const t = { tee: (ym ? ym[1] : head).trim(), yards: ym ? Number(ym[2].replace(/,/g, '')) : null, par: Number(par) || null, men: null, women: null };
+        for (const p of parts) { const m = p.match(/^([MW])\s*([\d.]+)\/(\d+)$/); if (m) t[m[1] === 'W' ? 'women' : 'men'] = { rating: Number(m[2]), slope: Number(m[3]) }; }
+        return t;
+    }).filter(t => t.tee);
+}
+/** What the event is worth for her ranking, worked out from its tour and days. */
+export function rankingValue(e) {
+    const tour = String(e && e.tour || ''), days = e && e.start ? daysTo(e.start, e.end || e.start) + 1 : 0;
+    const out = [];
+    if (tour === 'ajga') out.push({ k: 'AJGA', v: 'An AJGA event: a good finish earns AJGA Performance Stars toward invitational exemptions.' });
+    if (!days) out.push({ k: 'Junior Golf Scoreboard', v: 'Dates to confirm, so the number of rounds is not known yet.', confirm: true });
+    else if (days >= 2) out.push({ k: 'Junior Golf Scoreboard', v: days + ' days, so 36 holes or more: counts toward your Junior Golf Scoreboard ranking.' });
+    else out.push({ k: 'Junior Golf Scoreboard', v: 'One day: counts only if 36 holes are played (most one-day events are 18 holes).', confirm: true });
+    if (tour === 'tapps') out.push({ k: 'TAPPS', v: 'School golf: team and individual places for your school.' });
+    return out;
 }
 
 /** What a library event looks like, for the change flag: dates, course, entry dates, practice round and links. */
@@ -65,6 +128,31 @@ export function applyCal(saved, patch, lib, now) {
         c.in = c.in.filter(x => x !== id).concat(id);
         return c;
     }
+    if (p.prepNote) {
+        const n = p.prepNote, id = str(n.id, 80), hole = Number(n.hole);
+        if (!known(id)) throw new Error('That event is not on your calendar or in the tour library.');
+        if (!Number.isInteger(hole) || hole < 0 || hole > 18) throw new Error('Pick a hole (or General).');
+        const e = c.prep[id] || { notes: {}, check: {} }, t = str(n.text, NOTE_LEN);
+        if (t) e.notes[String(hole)] = t; else delete e.notes[String(hole)];
+        c.prep[id] = e;
+        if (Object.keys(c.prep).length > PREP_MAX) throw new Error('Notes for 300 events are kept. Clear an old event first.');
+        return c;
+    }
+    if (p.prepCheck) {
+        const k = p.prepCheck, id = str(k.id, 80), item = str(k.item, PACK_LEN);
+        if (!known(id)) throw new Error('That event is not on your calendar or in the tour library.');
+        if (!item) throw new Error('Pick an item.');
+        const e = c.prep[id] || { notes: {}, check: {} };
+        if (k.on === false) delete e.check[item]; else e.check[item] = true;
+        c.prep[id] = e;
+        return c;
+    }
+    if (Array.isArray(p.pack)) {
+        const list = uniq(p.pack.map(s => str(s, PACK_LEN)).filter(Boolean));
+        if (list.length > PACK_MAX) throw new Error('A packing list holds 40 items. Take one off first.');
+        c.pack = list;
+        return c;
+    }
     if (p.remove != null) { const id = str(p.remove, 80); if (!c.added.some(a => a.id === id)) throw new Error('Only events you added yourself can be removed.');
         c.added = c.added.filter(a => a.id !== id); c.in = c.in.filter(x => x !== id); c.eye = c.eye.filter(x => x !== id); return c; }
     throw new Error('Nothing to change.');
@@ -98,7 +186,8 @@ export function calView(saved, lib, today) {
         }
     }
     reminders.sort((a, b) => a.date.localeCompare(b.date));
-    return { tours, library, calendar, reminders, changed: libE.filter(e => e.changed).map(e => e.id), libraryUpdated: lib.updated || '', feed: c.feed };
+    return { tours, library, calendar, reminders, changed: libE.filter(e => e.changed).map(e => e.id), libraryUpdated: lib.updated || '', feed: c.feed,
+        prep: c.prep, pack: packList(c) };
 }
 
 /* KS-005: her calendar as a subscription feed (iCalendar, RFC 5545). Her "I'm in" events and the events she added, as all-day
