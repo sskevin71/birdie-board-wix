@@ -1,0 +1,21 @@
+<style id="bbs-sk11-css">
+/* B128 (Dec 13 2026, run 1035): /board skins card (Skins tab, a player's card open: go('skins', entryId)) on a phone
+   (560 px and narrower) was 1.59 screens with the sample event; now about 1.5. Scoped to the screen that shows #skcard:
+   the print row on one line ('🖨️ Print / save PDF'; the button keeps its full words for screen readers), the event facts
+   line with a smaller title while shut (tap still opens it), the card, Save & next / Close and Publish skins buttons and
+   the shut bars a little shorter (44-48 px taps kept). Display only. Computer unchanged. */
+@media screen and (max-width:560px){
+ #app:has(>#skcard)>#skPrintBtn{flex-wrap:nowrap !important;margin:0 0 8px !important}
+ #app:has(>#skcard)>#skPrintBtn>label{font-size:16px;line-height:1.2}
+ #app:has(>#skcard)>#skPrintBtn>button{min-height:44px;padding-top:4px;padding-bottom:4px;font-size:0;white-space:nowrap}
+ #app:has(>#skcard)>#skPrintBtn>button:after{content:'🖨️ Print / save PDF';font-size:16px}
+ #app:has(>#skcard)>.card.bbs-evinfo[data-sk4]:not([data-sk4="o"]){padding-top:8px !important;padding-bottom:8px !important}
+ #app:has(>#skcard)>.card.bbs-evinfo[data-sk4]:not([data-sk4="o"]) b:first-of-type{font-size:18px !important}
+ #skcard>.card{padding-top:8px !important;padding-bottom:10px !important}
+ #app:has(>#skcard)>.card.bd1-c{padding-top:4px !important;padding-bottom:4px !important;margin-bottom:8px !important}
+ #app:has(>#skcard)>.card.bd1-c>.bd1-h{min-height:44px}
+ #app:has(>#skcard)>.card.bbs-evinfo[data-sk4]{margin-bottom:8px !important}
+ #app:has(>#skcard)>.row>.btn.big{min-height:48px;padding-top:6px;padding-bottom:6px}
+ #skcard>.card>.row .btn{min-height:44px;padding-top:4px;padding-bottom:4px}
+}
+</style>
