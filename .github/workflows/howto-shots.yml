@@ -1,0 +1,43 @@
+# Sterling MGA how-to videos (Kevin, Dec 13 2026): screenshots of the signed-in /members screens with made-up
+# data only (tests/howto/shots.mjs), taken in GitHub's browser. Runs only on the howto-videos branch and only
+# commits the pictures back to that branch. Nothing goes on the site.
+name: How-to shots
+on:
+  push:
+    branches: [howto-videos]
+    paths: ["tests/howto/**", ".github/workflows/howto-shots.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: howto-shots
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1 >/dev/null
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Shots
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          node tests/local/codec.mjs dec src/public/membersApp.js /tmp/mem.html
+          node tests/howto/shots.mjs /tmp/mem.html howto/shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: howto-shots
+          path: howto/shots/
+      - name: Keep on branch howto-videos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add howto/shots/
+          git commit -m "How-to shots of the /members screens with made-up data (run ${{ github.run_id }})" || exit 0
+          git push origin HEAD:howto-videos
