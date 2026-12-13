@@ -1,0 +1,42 @@
+<style id="bbs-lv1-css">
+/* Kevin, Dec 13 2026: /board Edit event, the Live scoring switch. */
+#app .lv1{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 12px;border:2px solid var(--gold);border-radius:12px;background:#FFFDF7;font-size:18px;font-weight:700;cursor:pointer;min-height:44px}
+#app .lv1 input{width:24px;height:24px;flex:none;margin:0}
+#app .lv1 span{font-weight:400;font-size:16px;color:var(--ink)}
+#app .lv1 b{font-weight:700}
+/* phone: one 44 px line (On / Off); the full words are the tick box's title */
+@media (max-width:560px){#app .lv1{margin:6px 0 0;padding:4px 10px}#app .lv1 br,#app .lv1 span{display:none}}
+@media (min-width:561px){#app .lv1 b{display:none}}
+</style>
+<script id="bbs-lv1">
+(function(){
+/* Birdie Board Solutions - /board Edit event (Kevin, Dec 13 2026). "I'm wanting to edit the MGA tournaments, looking for the
+   icon to turn off live scoring but cannot see it." There was none: live scoring was on for every event. The Edit event
+   form now has a Live scoring tick box right under the heading. It saves in the event's liveBoard field ('off' = off,
+   anything else = on). Off (backend mga.web.js _liveOff): players get no hole-by-hole scoring and no live leaderboard for
+   that event until the board publishes the results; the board still sees the live board and enters scores as before. */
+if (window.__bbsLv1) return; window.__bbsLv1 = 1;
+var busy = false;
+function evId(){ var b = document.querySelector('#app button[onclick^="saveEvent("]'); var m = b && /saveEvent\('([^']*)'\)/.exec(b.getAttribute('onclick') || ''); return m ? m[1] : ''; }
+var c0 = window.collectEvent;
+if (typeof c0 === 'function') window.collectEvent = function(id){
+  var o = c0.apply(this, arguments), c = document.getElementById('f_liveOn');
+  if (o && c) { var was = (S.events.find(function(e){ return e._id === id; }) || {}).liveBoard; o.liveBoard = c.checked ? (was && was !== 'off' ? was : 'members') : 'off'; }
+  return o;
+};
+function words(c){ var s = c.parentNode.querySelector('span'), b = c.parentNode.querySelector('b'); if (b) b.textContent = c.checked ? ': On' : ': Off'; if (s) c.parentNode.title = s.textContent = c.checked ? 'On: players can score hole by hole on their phones and everyone sees the live leaderboard.' : 'Off: no phone scoring and no live leaderboard for this event. The board enters the scores and posts the results.'; }
+function deco(){ busy = false; try {
+  if (S.cur !== 'events' || document.getElementById('f_liveOn')) return;
+  var h = [].filter.call(document.querySelectorAll('#app h2'), function(x){ return /Edit event|New event/.test(x.textContent); })[0];
+  var t = document.getElementById('f_title'); if (!h || !t) return;
+  var ev = S.events.find(function(e){ return e._id === evId(); }) || {};
+  var l = document.createElement('label'); l.className = 'lv1';
+  l.innerHTML = '<input type="checkbox" id="f_liveOn"' + (ev.liveBoard === 'off' ? '' : ' checked') + '><div>Live scoring<b></b><br><span></span></div>';
+  var card = t.closest('.card') || t.parentNode; card.parentNode.insertBefore(l, card);
+  var c = l.querySelector('input'); words(c); c.addEventListener('change', function(){ words(c); });
+} catch(e){} }
+function soon(){ if (busy) return; busy = true; setTimeout(deco, 30); }
+function watch(){ var a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); try { new MutationObserver(soon).observe(a, { childList: true, subtree: true }); } catch(e){} soon(); }
+watch();
+})();
+</script>
