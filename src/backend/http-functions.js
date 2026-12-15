@@ -10,6 +10,7 @@ import { runSync } from 'backend/handicapSync';
 import { joinClubGate } from 'backend/clubList';
 import { sendEmail, orgInfo, tellVerify, alertKevin } from 'backend/messageCenter';
 import { contactRoute, contactRow } from 'backend/contactUs';
+import { hcpText } from 'backend/handicaps';
 import { LT_MARK_SVG } from 'backend/ltLogo';
 
 export async function post_ghinScore(request) {
@@ -37,7 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}td{padding:6px 4px;bord
 button{width:100%;min-height:54px;font-size:19px;font-weight:700;border-radius:10px;border:0;margin:6px 0;cursor:pointer}.ok{background:#1F3A2B;color:#fff}.alt{background:#fff;color:#1F3A2B;border:2px solid #1F3A2B}.msg{padding:12px;border-radius:8px;background:#e5f4ea;margin:0 0 10px}</style></head><body>
 <header><h1>${esc(ev.title)} — pairings for approval</h1><div>${esc(day)}${ev.startTime ? ' · ' + esc(ev.startTime) + (String(ev.startType).toLowerCase() === 'shotgun' ? ' shotgun' : '') : ''}</div></header><main>
 ${done ? `<div class="msg">${esc(done)}</div>` : ''}<p class="muted">Sent by ${esc(review.sentBy || 'the MGA board')} · Status: <b>${esc(status)}</b>${review.note ? `<br>Note: ${esc(review.note)}` : ''}</p>
-${(review.groups || []).map(g => `<div class="card"><b class="g">${esc(g.start || g.label)}</b><table>${g.players.map(p => `<tr><td>${esc(p.name)}</td><td class="muted">${p.flight ? 'Flt ' + p.flight : ''}</td><td class="muted">${esc(p.tee || '')}</td><td class="muted">${p.handicap != null ? 'Hcp ' + p.handicap : ''}</td></tr>`).join('')}</table></div>`).join('') || '<p>No players yet.</p>'}
+${(review.groups || []).map(g => `<div class="card"><b class="g">${esc(g.start || g.label)}</b><table>${g.players.map(p => `<tr><td>${esc(p.name)}</td><td class="muted">${p.flight ? 'Flt ' + p.flight : ''}</td><td class="muted">${esc(p.tee || '')}</td><td class="muted">${p.handicap != null ? 'Hcp ' + esc(hcpText(p.handicap)) : ''}</td></tr>`).join('')}</table></div>`).join('') || '<p>No players yet.</p>'}
 <form method="post"><input type="hidden" name="t" value="${esc(review.token)}"><label class="muted" for="n">Changes or notes for the board (optional)</label><textarea id="n" name="note">${esc(review.responseNote || '')}</textarea>
 <button class="ok" name="action" value="approve">Approve pairings</button><button class="alt" name="action" value="changes">Request changes</button></form></main></body></html>`;
 }

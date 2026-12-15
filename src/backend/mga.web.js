@@ -605,7 +605,7 @@ export const changeMyTee = webMethod(Permissions.SiteMember, async (eventId, tee
   mine.teeChoice = tee.title; mine.courseHandicapUsed = ch;
   if (!mine.handicapLocked) mine.tournamentHandicap = tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? h.adjustment || 0 : 0, tee, baseTee(await tees(), member.chosenTee));
   await wixData.update('Entries', mine, SA);
-  return { ok: true, message: `You're now playing the ${tee.title} tees${mine.tournamentHandicap != null ? ` \u2014 you play to ${mine.tournamentHandicap}` : ''}${mine.handicapLocked ? ' (handicap already locked for this event)' : ''}.` };
+  return { ok: true, message: `You're now playing the ${tee.title} tees${mine.tournamentHandicap != null ? ` \u2014 you play to ${hcpTxt(mine.tournamentHandicap)}` : ''}${mine.handicapLocked ? ' (handicap already locked for this event)' : ''}.` };
 });
 
 /** A player joins or leaves the skins game (until sign up closes). */
@@ -973,7 +973,10 @@ export const handicapList = webMethod(Permissions.SiteMember, async (search = ''
       memberId: m._id, name: lastFirst(m), index: idx, asOf: h ? h.asOf : null, competition: home ? n.comp : (h ? h.competitionHandicap : null),
       competitionOwnTee: h ? h.competitionHandicap : null, course: n.ch, onTee: home ? home.title : null,
       tournament: home ? n.play : tournamentHandicap(null, h ? h.competitionHandicap : null, h ? h.adjustment : 0),
-      tees: allTees.map(t => ({ course: t.courseName, tee: t.title, color: t.color, ch: courseHandicap(idx, t) })),
+      // Kevin, Dec 15 2026: looking a player up on the MGA site shows his MGA Competition Handicap at each tee (play: the lower of
+      // that tee's Course Handicap and his MGA Tournament Handicap moved to that tee, plus any board adjustment). ch stays the Course Handicap.
+      tees: allTees.map(t => ({ course: t.courseName, tee: t.title, color: t.color, ch: courseHandicap(idx, t),
+        play: handicapOnTee(idx, h ? h.competitionHandicap : null, h ? h.adjustment : 0, t, baseTee(allTees, m.chosenTee, home && home.courseId)).play })),
     };
   });
 });
