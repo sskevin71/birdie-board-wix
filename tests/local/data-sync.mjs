@@ -1,7 +1,7 @@
 // Item 8 (Kevin, Dec 8 2026): repo-to-Wix data sync (scripts/data-sync.mjs). Made-up live rows, no network.
 //   node tests/local/data-sync.mjs
 import fs from 'fs'; import os from 'os'; import path from 'path';
-import { fillEmpty, isEmpty, run, dataFiles } from '../../scripts/data-sync.mjs';
+import { fillEmpty, isEmpty, run, dataFiles, switchFields } from '../../scripts/data-sync.mjs';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 ok(isEmpty('') && isEmpty('  ') && isEmpty(null) && isEmpty([]) && isEmpty({}) && !isEmpty(0) && !isEmpty(false) && !isEmpty('x'), 'empty: blank text, null, [], {} (0 and false are values)');
 const f = fillEmpty({ title: 'Admin title', format: '', description: null, season: 2027, _id: 'x' }, { _id: 'y', title: 'Repo title', format: 'Best ball', description: 'Repo words', season: 2028, status: 'draft', courseName: '' });
@@ -43,4 +43,26 @@ const hfd = async (m, url, body) => { calls2.push([m, body]); if (m === 'GET') r
 out = await run({ dir: dir2, req: hfd, dry: false });
 const fm = (calls2.find(c => c[0] === 'PATCH') || [0, { patch: { fieldModifications: [] } }])[1].patch.fieldModifications.map(x => x.fieldPath);
 ok(fm.length > 0 && fm.every(x => x === 'format' || x === 'fieldLimit' || /^gameSettings\.charity\./.test(x)) && !fm.includes('gameSettings') && !fm.includes('description') && !fm.includes('gameSettings.charity.beneficiary') && !fm.includes('gameSettings.charity.tiers') && !fm.includes('gameSettings.charity.sponsors') && !fm.some(x => /contact/i.test(x)), 'HFD packet: nested empty charity keys only; organizer description, cause, priced tiers, sponsors and contact kept ' + fm.join(','));
+
+// Dated switch (Kevin, Dec 15 2026: "all changes do go through the repo"): { eventId, set, until }
+const T0 = new Date('2026-12-15T15:00:00Z');
+let sw = switchFields({ onlineSignup: false, status: 'open' }, { onlineSignup: true, status: 'open' }, '2026-12-22T06:00:00Z', T0);
+ok(JSON.stringify(sw.out) === '{"onlineSignup":true}', 'set: writes only the field that differs on the site');
+sw = switchFields({ onlineSignup: false }, { onlineSignup: true }, '2026-12-22T06:00:00Z', new Date('2026-12-23T00:00:00Z'));
+ok(!Object.keys(sw.out).length && /ended/.test(sw.notes[0]), 'set: does nothing after its until date (an admin\'s later change stays)');
+sw = switchFields({}, { onlineSignup: true }, '', T0);
+ok(!Object.keys(sw.out).length && /until/.test(sw.notes[0]), 'set: needs an until date');
+sw = switchFields({ title: 'A' }, { title: 'B', status: 'gone', guestsAllowed: 'yes', entryFee: 0 }, '2026-12-22T06:00:00Z', T0);
+ok(!Object.keys(sw.out).length && sw.notes.length === 4, 'set: only onlineSignup, status and guestsAllowed, with values the site takes ' + JSON.stringify(sw.notes));
+const dir3 = fs.mkdtempSync(path.join(os.tmpdir(), 'ds3-')); fs.mkdirSync(path.join(dir3, 'club'));
+fs.writeFileSync(path.join(dir3, 'club', 'sw.json'), JSON.stringify({ eventId: 'e9', set: { onlineSignup: true }, until: '2026-12-22T06:00:00Z' }));
+const calls3 = [];
+const r3 = async (m, url, body) => { calls3.push([m, body]); if (m === 'GET') return { dataItem: { data: { _id: 'e9', onlineSignup: false, status: 'open' } } }; return {}; };
+out = await run({ dir: dir3, req: r3, dry: false, now: T0 });
+const p3 = calls3.filter(c => c[0] === 'PATCH');
+ok(p3.length === 1 && JSON.stringify(p3[0][1].patch.fieldModifications.map(x => [x.fieldPath, x.setFieldOptions.value])) === '[["onlineSignup",true]]' && out.lines[0] === 'filled club/sw.json -> Events e9: onlineSignup', 'set file: one PATCH of onlineSignup, logged by name ' + out.lines[0]);
+calls3.length = 0; out = await run({ dir: dir3, req: r3, dry: false, now: new Date('2027-01-01T00:00:00Z') });
+ok(!calls3.some(c => c[0] === 'PATCH') && /ended/.test(out.lines[0]), 'set file after until: no write');
+out = await run({ dir: real, req: empty, dry: true, now: T0 });
+ok(out.lines.some(l => /sterling\/jan9-pinehurst-signup\.json -> Events 49d34d71-5982-4153-af2a-c121f6dd7099: onlineSignup, status/.test(l)), 'the Jan 9 Pinehurst file plans onlineSignup and status');
 console.log(bad ? bad + ' FAILED' : 'PASS'); process.exit(bad ? 1 : 0);

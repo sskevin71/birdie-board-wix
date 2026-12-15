@@ -3,6 +3,11 @@
 // EMPTY fields of the matching live CMS rows; it never overwrites what an admin entered on the site, never adds a row
 // and never deletes anything. Logs field names only (this repo and its Action logs are public), never values.
 //   data/<client>/*.json with { eventId, row }  -> Events row eventId: each top-level field of row that is empty on the site
+//   data/<client>/*.json with { eventId, set, until } -> Events row eventId: each field of set (only the SETTABLE ones) that
+//                                                differs on the site, and only until the date `until`. This is the one way
+//                                                the repo switches a value an admin already saved (Kevin, Dec 15 2026: "all
+//                                                changes do go through the repo"). After `until` the file does nothing, so
+//                                                an admin's later change on /board is never undone by a publish.
 //   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
 //   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
 // usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry]
@@ -13,6 +18,24 @@ const ROOT = path.join(here, '..');
 export const SITE_ID = 'd4c74191-75fd-4a99-9b0f-b807d3e5c836'; // My Site 3 (BUILD-AGENT.md)
 const API = 'https://www.wixapis.com/wix-data/v2/items/';
 const SYSTEM = new Set(['_id', '_owner', '_createdDate', '_updatedDate', 'id']);
+/** Event fields a data file may switch with `set` (Kevin, Dec 15 2026: Jan 9 Pinehurst sign-up on through the repo). */
+export const SETTABLE = new Set(['onlineSignup', 'status', 'guestsAllowed']);
+const STATUS = new Set(['draft', 'open', 'closed', 'complete']);
+
+/** Fields of `set` to write: settable, a valid value, different on the site, and only before `until`. */
+export function switchFields(live, set, until, now) {
+  const out = {}, notes = [];
+  const end = until ? new Date(until) : null;
+  if (!end || isNaN(end)) return { out, notes: ['set needs an until date: left alone'] };
+  if ((now || new Date()) >= end) return { out, notes: ['set ended ' + end.toISOString().slice(0, 10) + ': left alone'] };
+  for (const k of Object.keys(set || {})) {
+    const v = set[k];
+    if (!SETTABLE.has(k)) { notes.push(k + ' cannot be set from the repo'); continue; }
+    if (k === 'status' ? !STATUS.has(v) : typeof v !== 'boolean') { notes.push(k + ' has a value the site does not take'); continue; }
+    if ((live || {})[k] !== v) out[k] = v;
+  }
+  return { out, notes };
+}
 
 export const isEmpty = v => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
 
@@ -28,12 +51,15 @@ export function fillEmpty(live, row) {
 }
 
 /** The plan for one data file: [{ collection, id, set: { field: value }, notes: [] }] given the live rows. */
-export async function planFile(file, json, getLive) {
+export async function planFile(file, json, getLive, now) {
   const base = path.basename(file);
-  if (json && json.eventId && json.row && typeof json.row === 'object') {
+  const hasRow = json && json.row && typeof json.row === 'object', hasSet = json && json.set && typeof json.set === 'object';
+  if (json && json.eventId && (hasRow || hasSet)) {
     const live = await getLive('Events', json.eventId);
     if (!live) return [{ collection: 'Events', id: json.eventId, missing: true, set: {}, notes: ['not on the site: left alone (the sync never adds rows)'] }];
-    return [{ collection: 'Events', id: json.eventId, set: fillEmpty(live, json.row), notes: [] }];
+    const set = hasRow ? fillEmpty(live, json.row) : {}, notes = [];
+    if (hasSet) { const sw = switchFields(live, json.set, json.until, now); Object.assign(set, sw.out); notes.push(...sw.notes); }
+    return [{ collection: 'Events', id: json.eventId, set, notes }];
   }
   if (base === 'hfd-2027-packet.json' && json && json.eventId) {
     const { mergeHfd } = await import(pathToFileURL(path.join(ROOT, 'src/backend/deskSync.js')).href);
@@ -68,7 +94,7 @@ export function dataFiles(dir) {
 }
 
 /** Runs the sync. req(method, url, body) -> json. Returns { lines, filled, failed }. */
-export async function run({ dir, req, dry }) {
+export async function run({ dir, req, dry, now }) {
   const getLive = async (collection, id) => {
     try { const r = await req('GET', API + encodeURIComponent(id) + '?dataCollectionId=' + encodeURIComponent(collection) + '&consistentRead=true'); return (r && r.dataItem && r.dataItem.data) || null; }
     catch (e) { if (/404|not.?found/i.test(String(e.message || e))) return null; throw e; }
@@ -77,7 +103,7 @@ export async function run({ dir, req, dry }) {
   for (const file of dataFiles(dir)) {
     let json; try { json = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { lines.push('skip ' + path.relative(dir, file) + ': not JSON'); continue; }
     let plan;
-    try { plan = await planFile(file, json, getLive); } catch (e) { failed++; lines.push('FAIL ' + path.relative(dir, file) + ': could not read the live row (' + String(e.message || e).slice(0, 120) + ')'); continue; }
+    try { plan = await planFile(file, json, getLive, now); } catch (e) { failed++; lines.push('FAIL ' + path.relative(dir, file) + ': could not read the live row (' + String(e.message || e).slice(0, 120) + ')'); continue; }
     for (const p of plan) {
       const keys = Object.keys(p.set);
       const tag = path.relative(dir, file) + ' -> ' + p.collection + ' ' + p.id;

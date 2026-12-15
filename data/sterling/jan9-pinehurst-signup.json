@@ -1,0 +1,6 @@
+{
+  "note": "Kevin, Dec 15 2026: turn on online sign-up for the Jan 9 2-Man Modified Pinehurst (practice run on the new site; official January sign-up stays on the old site). Sterling test mode stays on, so no member email goes out. After 'until' this file does nothing.",
+  "eventId": "49d34d71-5982-4153-af2a-c121f6dd7099",
+  "set": { "onlineSignup": true, "status": "open" },
+  "until": "2026-12-22T06:00:00Z"
+}
