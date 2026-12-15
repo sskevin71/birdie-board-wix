@@ -1884,7 +1884,7 @@ export const organizerPrintSheet = webMethod(Permissions.SiteMember, async (even
     for (const e of entries) { const k = e.flightNumber || 0; if (!fl.has(k)) fl.set(k, []);
         fl.get(k).push(e); }
     const order = (a, b) => String(a.teeTime || '').localeCompare(String(b.teeTime || '')) || (a.startingHole || 0) - (b.startingHole || 0) || String(a.teamId || '').localeCompare(String(b.teamId || '')) || nm(a).localeCompare(nm(b));
-    const firstLast = (s) => { const p = String(s).split(','); return p.length > 1 ? (p.slice(1).join(',').trim() + ' ' + p[0].trim()) : s; };
+    const firstLast = _bbsNiceName;
     const flights = [...fl.keys()].sort((a, b) => (a || 99) - (b || 99)).map(k => ({ label: k ? 'Flight ' + k : 'No flight yet', players: fl.get(k).sort(order).map(e => firstLast(nm(e))) }));
     const gp = new Map();
     for (const e of entries) { const k = (e.teeTime || '') + '|' + (e.startingHole || ''); if (!gp.has(k)) gp.set(k, []);
@@ -1897,7 +1897,7 @@ export const organizerPrintSheet = webMethod(Permissions.SiteMember, async (even
         title: year + ' ' + (short ? short + ' ' : '') + String(ev.title || '').replace(/^\d{4}\s*/, ''),
         date: ev.startDate || null,
         flights,
-        groups: await _bbsPrintGroups(ev, groups),
+        groups: (await _bbsPrintGroups(ev, groups)).map(g => Object.assign({}, g, { players: (g.players || []).map(_bbsNiceName) })), // one name form on both print-outs (Kevin, Dec 15 2026)
         ...(await _bbsPrintSubs(ev)),
         ...(_bbsPrintHcps(ev, entries)),
         ...(_bbsPrintFroms(entries)),
@@ -2022,6 +2022,18 @@ export const boardElectionAnnounce = webMethod(Permissions.SiteMember, async (ki
 
 // ---- Pro-shop pairings printout: same tee labels and order as the pairings email ("Tee #1A   9:00 am"),
 // plus the "Sterling Country Club" / "Round 1 - November 14, 2026" header lines.
+// Kevin, Dec 15 2026: a stored "Last, First" name prints "First Last". A middle part that is a suffix stays at the end
+// ("Roseberry, III, Don" -> "Don Roseberry III"), a title is dropped ("Vineyard, Mr., Mike" -> "Mike Vineyard"), and any
+// other middle part is kept as a middle name ("Kennedy, Lord, Kelly" -> "Kelly Lord Kennedy"). Names with no comma print as stored.
+function _bbsNiceName(s) {
+    const raw = String(s == null ? '' : s);
+    const p = raw.split(',').map(x => x.trim()).filter(Boolean);
+    if (p.length < 2) return raw.indexOf(',') >= 0 ? raw.replace(/,/g, ' ').replace(/\s+/g, ' ').trim() : raw;
+    const last = p[0], first = p[p.length - 1], mid = p.slice(1, -1);
+    const suf = mid.filter(m => /^(jr|sr|ii|iii|iv|v)\.?$/i.test(m));
+    const keep = mid.filter(m => !suf.includes(m) && !/^(mr|mrs|ms|dr)\.?$/i.test(m));
+    return [first].concat(keep, [last], suf).join(' ').replace(/\s+/g, ' ').trim();
+}
 async function _bbsPrintGroups(ev, fallback) {
     const clean = l => String(l == null ? '' : l).trim().replace(/^(tee|hole)\s*/i, '').replace(/^#/, '');
     const disp = l => { const c = clean(l); return /^\d+[A-Za-z]?$/.test(c) ? 'Tee #' + c : String(l || ''); };
@@ -2054,7 +2066,7 @@ async function _bbsPrintSubs(ev) {
 // Same number as the scorecards and the pairings email (playingHandicap). Two players with one name and different handicaps print none.
 function _bbsPrintHcps(ev, entries) {
     try {
-        const firstLast = (s) => { const p = String(s).split(','); return p.length > 1 ? (p.slice(1).join(',').trim() + ' ' + p[0].trim()) : s; };
+        const firstLast = _bbsNiceName;
         const seen = new Map(),
             clash = new Set();
         for (const e of entries || []) {
@@ -2078,7 +2090,7 @@ function _bbsPrintHcps(ev, entries) {
 // (the name as stored, and "First Last"). Two entries with one name and different answers print none. Members never get one.
 function _bbsPrintFroms(entries) {
     try {
-        const firstLast = (s) => { const p = String(s).split(','); return p.length > 1 ? (p.slice(1).join(',').trim() + ' ' + p[0].trim()) : s; };
+        const firstLast = _bbsNiceName;
         const seen = new Map(),
             clash = new Set();
         for (const e of entries || []) {
