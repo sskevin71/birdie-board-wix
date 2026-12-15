@@ -1,0 +1,85 @@
+<style id="bbs-loginmail-css">
+.lm-go{display:block;width:100%;margin:0 0 14px;font-size:18px}
+.lm-mail{white-space:pre-wrap;font-family:inherit;background:#fffdf7;border:1px solid #e6dcc3;border-radius:10px;padding:12px;font-size:16px;line-height:1.45;max-height:340px;overflow:auto}
+.lm-big{font-size:22px;font-weight:700;margin:6px 0}
+.lm-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.lm-row .btn{flex:1 1 200px}
+.lm-bar{height:12px;background:#eee;border-radius:6px;overflow:hidden;margin:10px 0}.lm-bar i{display:block;height:100%;background:#1f6b3a}
+</style>
+<script id="bbs-loginmail">
+(function(){
+/* Birdie Board Solutions - /board (MGA Admin). One-tap log-in email (Kevin, Dec 15 2026: "Why can't I just send a message from
+   the admin page to all members and say, hey, sign up with this link?"). A gold button on Admin home opens go('loginmail'):
+   the email, how many members get it, "Send me a copy first" and "Send to all N members". Send needs a second tap, then calls
+   boardLoginEmailBatch('SEND') until nobody is left (15 at a time), with a progress bar. A member who already got it is
+   skipped, so tapping again later only sends to the rest. Sent for real even while test mode is on (only this email).
+   Backend board.web.js boardLoginEmailInfo / boardLoginEmailTest / boardLoginEmailBatch, rules backend/loginEmail.js. Adds only. */
+if (window.__bbsLoginMail) return; window.__bbsLoginMail = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function on(){ try { return !!(S && S.org && /sterling/i.test(String(S.org.title || ''))); } catch(x){ return false; } }
+var L = { d: null, msg: '', err: false, busy: false, sent: 0, failed: [], arm: false };
+function homeBtn(){
+  try {
+    if (!on() || typeof S === 'undefined' || S.cur !== 'home') return;
+    var app = document.getElementById('app'); if (!app || document.getElementById('lmOpen')) return;
+    if (!app.firstElementChild || /Loading/.test(app.textContent || '') && app.children.length < 2) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'lmOpen'; b.className = 'btn gold lm-go bb-noic';
+    b.textContent = '📣 Send the log-in email to all members';
+    app.insertBefore(b, app.firstElementChild);
+  } catch(x){}
+}
+try { new MutationObserver(homeBtn).observe(document.body, { childList: true, subtree: true }); } catch(x){}
+function draw(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'loginmail') return;
+  var d = L.d; if (!d) { app.innerHTML = '<p class="muted">Loading…</p>'; return; }
+  var all = d.left + d.already, pct = all ? Math.round(100 * d.already / all) : 0;
+  app.innerHTML = '<button type="button" class="back bb-noic" id="lmBack">← Back to Admin home</button>'
+    + '<h2>Log-in email to all members</h2>'
+    + '<div class="card">'
+    + (d.left ? '<div class="lm-big">' + d.left + ' members will get it</div>' : '<div class="lm-big">Every member with an email has it</div>')
+    + (d.already ? '<p>Already sent to ' + d.already + ' of ' + all + '. Members who have it are never sent it twice.</p><div class="lm-bar"><i style="width:' + pct + '%"></i></div>' : '')
+    + (d.noEmail && d.noEmail.length ? '<p class="muted">No email on file, so they won\'t get it: ' + E(d.noEmail.join(', ')) + '.</p>' : '')
+    + '<p class="muted">This email goes out for real. Every other site email stays in test mode.</p>'
+    + (L.msg ? '<div class="msg ' + (L.err ? 'err' : 'ok') + '">' + E(L.msg) + '</div>' : '')
+    + '<div class="lm-row">'
+    + '<button type="button" class="btn alt bb-noic" id="lmTest"' + (L.busy ? ' disabled' : '') + '>Send me a copy first' + (d.myEmail ? ' (' + E(d.myEmail) + ')' : '') + '</button>'
+    + (d.left ? '<button type="button" class="btn gold bb-noic" id="lmSend"' + (L.busy ? ' disabled' : '') + '>' + (L.arm ? 'Tap again to send to ' + d.left + ' members now' : 'Send to all ' + d.left + ' members') + '</button>' : '')
+    + '</div></div>'
+    + '<h3>The email</h3><p><b>Subject:</b> ' + E(d.subject) + '</p><div class="lm-mail">' + E(d.text) + '</div>';
+}
+async function load(){ L.d = await call('boardLoginEmailInfo'); draw(); }
+if (typeof R !== 'undefined') R.loginmail = async function(){ L.msg = ''; L.err = false; L.arm = false; L.d = null; draw(); await load(); };
+async function sendAll(){
+  if (!L.d || !L.d.left || L.busy) return;
+  if (!L.arm) { L.arm = true; L.msg = 'This sends the email for real to ' + L.d.left + ' members. Tap the gold button again to send.'; L.err = false; draw(); return; }
+  L.arm = false;
+  L.busy = true; L.sent = 0; L.failed = []; L.err = false;
+  try {
+    for (var guard = 0; guard < 40; guard++) {
+      L.msg = 'Sending… ' + L.sent + ' sent so far. Keep this page open.'; draw();
+      var r = await call('boardLoginEmailBatch', 'SEND');
+      L.sent += r.sent; (r.failed || []).forEach(function(n){ if (L.failed.indexOf(n) < 0) L.failed.push(n); });
+      L.d.already += r.sent; L.d.left = r.left;
+      if (!r.left || !r.sent) break;
+    }
+    L.msg = 'Sent to ' + L.sent + ' members.' + (L.failed.length ? ' Not sent: ' + L.failed.join(', ') + '. Tap Send again later to retry them.' : '');
+    L.err = !!L.failed.length;
+  } catch (e) { L.msg = 'Stopped after ' + L.sent + ' sent: ' + ((e && e.message) || e) + ' Tap Send again to finish; nobody gets it twice.'; L.err = true; }
+  L.busy = false;
+  try { await load(); } catch(x){ draw(); }
+}
+async function sendTest(){
+  if (L.busy) return; L.busy = true; L.msg = 'Sending your copy…'; L.err = false; draw();
+  try { var r = await call('boardLoginEmailTest'); L.msg = 'Your copy went to ' + r.to + '. Check it, then tap Send to all.'; }
+  catch (e) { L.msg = String((e && e.message) || e); L.err = true; }
+  L.busy = false; draw();
+}
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  if (t.closest('#lmOpen')) { e.preventDefault(); go('loginmail'); return; }
+  if (t.closest('#lmBack')) { e.preventDefault(); go('home'); return; }
+  if (t.closest('#lmSend')) { e.preventDefault(); sendAll(); return; }
+  if (t.closest('#lmTest')) { e.preventDefault(); sendTest(); }
+});
+homeBtn();
+})();
+</script>

@@ -34,6 +34,8 @@ import { memberTeeFill, importTee } from 'backend/teeFill';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { mediaManager } from 'wix-media-backend';
 import { ensureEventMessages, deliveryStatus, playerNumbers, sendMessage, quickSend, audienceCount, orgInfo, sendEmail, sendText, promoMessage, sendPromo } from 'backend/messageCenter';
+import { sendLoginEmailLive as _leSend, loginEmailSentTo as _leSentTo } from 'backend/messageCenter';
+import { loginEmail as _leText, loginEmailPlan as _lePlan, BATCH as _LE_BATCH } from 'backend/loginEmail'; // one-tap log-in email (Kevin, Dec 15 2026)
 import { fillPlayer, resultsMessage, pairingsMessage, suggestedMessages, fieldMessage, courseAlertMessage, chargeListMessage } from 'backend/messages';
 import { detectFlags, extractActions, eventForMonth, minutesEmail } from 'backend/minutes';
 import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
@@ -1194,6 +1196,46 @@ export const boardChatReply = webMethod(Permissions.SiteMember, async (memberId,
 
 /* ---------------- Club events we promote (LGA, FGA, the club): flyer, sign-up link, reminder emails ---------------- */
 const PROMO_FIELDS = ['host', 'title', 'date', 'registerBy', 'price', 'details', 'registerUrl', 'flyerUrl', 'flyerImage', 'contact', 'showUntil', 'status'];
+/* ---------- One-tap log-in email to every member (Kevin, Dec 15 2026). Rules: backend/loginEmail.js ---------- */
+async function _lePlanNow() {
+    const [rows, sent] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', ORG)), _leSentTo()]);
+    return _lePlan(rows, sent);
+}
+export const boardLoginEmailInfo = webMethod(Permissions.SiteMember, async () => {
+    const me = await admin('boardLoginEmailInfo');
+    return (async () => {
+        const p = await _lePlanNow(), m = _leText();
+        return { subject: m.subject, text: m.text, total: p.total, already: p.already, left: p.todo.length, noEmail: p.noEmail, myEmail: me.email || '' };
+    })();
+});
+/** A copy to the board member who taps it, for real, so he sees exactly what members get. Not counted as sent. */
+export const boardLoginEmailTest = webMethod(Permissions.SiteMember, async () => {
+    const me = await admin('boardLoginEmailTest');
+    return (async () => {
+        _vaNoWrite(me);
+        if (!me.email) throw new Error('Your roster entry has no email address.');
+        const m = _leText();
+        const r = await _leSend({ email: me.email, firstName: me.firstName, lastName: me.lastName, organizationId: ORG }, '[Your copy] ' + m.subject, m.text, true);
+        if (!r.ok) throw new Error('The copy could not be sent: ' + (r.reason || 'error'));
+        return { ok: true, to: me.email };
+    })();
+});
+/** Sends the next batch to members who don't have it yet. The page calls it again until left is 0. confirm must be 'SEND'. */
+export const boardLoginEmailBatch = webMethod(Permissions.SiteMember, async (confirm) => {
+    const me = await admin('boardLoginEmailBatch');
+    return (async () => {
+        _vaNoWrite(me);
+        if (confirm !== 'SEND') throw new Error('Tap Send to confirm.');
+        const p = await _lePlanNow(), m = _leText();
+        const batch = p.todo.slice(0, _LE_BATCH);
+        let sent = 0; const failed = [];
+        for (let i = 0; i < batch.length; i += 5) {
+            const rs = await Promise.all(batch.slice(i, i + 5).map(x => _leSend({ ...x, organizationId: ORG }, m.subject, m.text).catch(e => ({ ok: false, reason: String((e && e.message) || e) }))));
+            rs.forEach((r, j) => { if (r.ok) sent++; else failed.push(`${batch[i + j].firstName} ${batch[i + j].lastName}`.trim()); });
+        }
+        return { sent, failed, left: Math.max(0, p.todo.length - sent), total: p.total };
+    })();
+});
 export const boardPromos = webMethod(Permissions.SiteMember, async () => {
     await admin('boardPromos');
     return (async () => {

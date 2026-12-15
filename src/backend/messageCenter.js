@@ -246,6 +246,19 @@ export async function sendPromo(promo, { subject, text, at = null, kind = 'promo
 }
 
 
+/* ---------- The one-tap log-in email (Kevin, Dec 15 2026; rules in backend/loginEmail.js) ----------
+   Sent for real even while test mode is on: only this email, only from the MGA Admin button. Logged in the Outbox as channel
+   'login-email' (or 'login-email-test' for the board member's own test copy); the body is not logged. */
+export async function sendLoginEmailLive(to, subject, body, test) {
+  const r = await sendEmailReal(to, subject, body).catch(e => ({ ok: false, reason: String((e && e.message) || e) }));
+  await outboxLog(test ? 'login-email-test' : 'login-email', to.email, to.email, subject, '', r.ok ? 'sent' : 'not sent: ' + (r.reason || 'error'));
+  return r;
+}
+export async function loginEmailSentTo() {
+  const rows = await ALL(wixData.query('Outbox').eq('channel', 'login-email').eq('result', 'sent'));
+  return rows.map(r => r.originalTo);
+}
+
 /* ---------- TEST MODE (soft launch) ----------
    Until Organizations.settings.testMode is set to false, every email and text the site sends
    goes to the test address/phone instead of the real person, with who it was meant for in the
