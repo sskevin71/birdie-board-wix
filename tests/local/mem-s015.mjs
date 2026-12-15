@@ -1,7 +1,7 @@
 // Checks Sterling queue S-015 (Kevin, Dec 9 2026, 2:47 PM Central: "we've got to shorten this up a bit on this page"), sample data:
 // 1 the next two events are short cards (name, one line of day / date / start, status with team-mates or Not signed up + Sign Up,
 //   Who's playing and Details buttons; no description or rules on home), Details opens its own screen with them;
-// 2 My Season on home is one banner (what is owed and why) and one or two POY lines, with the 📊 My Results button; no
+// 2 My Season on home: (Dec 15 2026, Kevin) no banner; four big POY tiles and one red line only when back pay is owed, with the 📊 My Results button; no
 //   per-tournament list on home; 3 My Results shows the whole year: totals (points, place, money, owed) and red unpaid rows.
 // usage: node tests/local/mem-s015.mjs <members.html>
 import { open } from './harness.mjs';
@@ -39,18 +39,19 @@ for (const w of [390, 1280]) {
     const cards = [...U.querySelectorAll('.sh-evs')].map(c => c.innerText.replace(/\s+/g, ' '));
     return { cards, n: cards.length, rules: !!U.querySelector('.sh-rules, .sh-evdesc'), desc: /Sample description/.test(U.innerText), who: U.querySelectorAll('[data-sh-who]').length, det: U.querySelectorAll('[data-sh-det]').length,
       upH: Math.round(U.getBoundingClientRect().height), seH: Math.round(SE.getBoundingClientRect().height), owe: (document.getElementById('shOwe') || {}).innerText || '', se: SE.innerText.replace(/\s+/g, ' '),
-      list: !!H.querySelector('#shPaid, .sh-pr'), mr: (document.getElementById('shMyRes') || {}).innerText || '', mrIn: !!SE.querySelector('#shMyRes'),
+      list: !!H.querySelector('#shPaid, .sh-pr'), tiles: SE.querySelectorAll('#shPoy > div').length, hiBig: parseFloat(getComputedStyle(SE.querySelector('#shPoy .hi b') || SE).fontSize), mr: (document.getElementById('shMyRes') || {}).innerText || '', mrIn: !!SE.querySelector('#shMyRes'),
       t: { up: top('#shUpcoming'), hc: top('#shHcp'), se: top('#shSeason'), wel: top('#shWelcome') }, small: small.slice(0, 5), side: document.documentElement.scrollWidth <= innerWidth, small44: [...U.querySelectorAll('button'), ...SE.querySelectorAll('button')].filter(b => b.offsetHeight < 44).length };
   });
   ok(s.n === 2 && s.who === 2 && s.det === 2, w + ' 1: two short cards, each with Who\'s playing and Details (' + [s.n, s.who, s.det] + ')');
   ok(/Sample Event 1 \w+day, \w{3} \d+ · Shotgun 8:30 AM ✅ You're in · with Partner, Sample · Starting hole 4A/.test(s.cards[0]), w + ' 1: card 1 one line of day/date/start, "You\'re in" with his partner: ' + s.cards[0]);
   ok(/Sample Event 2 \w+day, \w{3} \d+ · Shotgun 8:30 AM Not signed up Sign Up/.test(s.cards[1]), w + ' 1: card 2 "Not signed up" + Sign Up: ' + s.cards[1]);
   ok(!s.rules && !s.desc, w + ' 1: no format / rules / description on home');
-  ok(/^You've played 2 of 3 qualifying events\. Next event \(Sample Masters\) you owe \$20 back pay/.test(s.owe) && /POY points 412\.5 · place 14th of 120/.test(s.se) && /Hole-in-One pot \$100/.test(s.se), w + ' 2: My Season banner + POY line: ' + s.se);
+  ok(/^⚠ You owe \$20\.00 back pay at Sample Masters\./.test(s.owe) && !/You've played/.test(s.se) && /14th POY place of 120/.test(s.se) && /412\.5 POY points/.test(s.se) && /\$100 Hole-in-One pot/.test(s.se), w + ' 2 (Dec 15: no banner, POY tiles, one red back-pay line): ' + s.se);
+  ok(s.tiles === 4 && s.hiBig >= 30, w + ' 2 (Dec 15): four POY tiles, the place first in big type (' + [s.tiles, s.hiBig] + ')');
   ok(!s.list, w + ' 2: no per-tournament list on home');
   ok(s.mrIn && /📊 My Results/.test(s.mr), w + ' 2: the 📊 My Results icon on the My Season box');
   ok(w >= 760 || (s.t.up < s.t.hc && s.t.hc < s.t.se && s.t.se < s.t.wel), w + ' layout order (phone: events, My Handicap, My Season, Welcome) ' + JSON.stringify(s.t));
-  ok(s.upH < (w < 700 ? 620 : 520) && s.seH < 330, w + ' short: Upcoming ' + s.upH + ' px, My Season ' + s.seH + ' px');
+  ok(s.upH < (w < 700 ? 620 : 520) && s.seH < 360, w + ' short: Upcoming ' + s.upH + ' px, My Season ' + s.seH + ' px');
   ok(!s.small.length && s.side && !s.small44, w + ' no fine print, no sideways scroll, 44 px buttons ' + JSON.stringify([s.small, s.small44]));
   await page.evaluate(() => { window.__views = []; addEventListener('message', e => { if (e.data && e.data.type === 'view') window.__views.push(e.data.view + '|' + e.data.arg); }); });
   await page.click('[data-sh-det="ev1"]'); await page.waitForTimeout(800);

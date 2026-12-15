@@ -160,8 +160,17 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 #shUpcoming .sh-evb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #shUpcoming .sh-evb button{width:100%;min-height:48px;margin:0;font-size:17px;font-weight:800;padding:6px 8px}
 #shUpcoming .sh-evb button:only-child{grid-column:1/-1}
-#shSeason .sh-ban{margin:0 0 8px;padding:12px 14px;border-radius:12px;background:#0B1F33;color:#fff;font-size:18px;font-weight:800;line-height:1.35}
-#shSeason .sh-ban.ok{background:#1f5d3a}
+/* Kevin, Dec 15 2026: "under my 2027 season, remove the green banner. the data of POY stats should be the highlight of this
+   section". The owe banner is gone from home (it stays on My Results); the POY numbers are big tiles. */
+#shSeason .sh-poy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}
+#shSeason .sh-poy div{border:2px solid #E6DFCC;border-radius:14px;padding:10px 6px 8px;background:#FBF9F3;text-align:center;min-width:0}
+#shSeason .sh-poy div.hi{border-color:#C9A86A;background:#0B1F33}
+#shSeason .sh-poy b{display:block;font-size:34px;line-height:1.05;font-weight:900;color:#0B1F33;overflow-wrap:anywhere}
+#shSeason .sh-poy div.hi b{color:#fff}
+@media(max-width:420px){#shSeason .sh-poy b{font-size:30px}}
+#shSeason .sh-poy span{display:block;margin-top:4px;font-size:16px;font-weight:700;color:#5b6660;line-height:1.25}
+#shSeason .sh-poy div.hi span{color:#E9DDBF}
+#shSeason .sh-due{margin:0;font-size:17px;font-weight:800;color:#8a1c1c;line-height:1.35}
 #shSeason .sh-l{font-size:17px;line-height:1.4;margin:2px 0;color:#0B1F33}
 #shSeason .sh-l b{font-weight:900}
 #shSeason .sh-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}
@@ -253,7 +262,8 @@ function evFull(ev){
   var me = ev.myEntry && (ev.myEntry.teeTime || ev.myEntry.startingHole) ? (ev.myEntry.startingHole ? 'Starting hole ' + ev.myEntry.startingHole : 'Tee time ' + ev.myEntry.teeTime) : '';
   var act = hr ? (typeof horseRaceNote === 'function' ? horseRaceNote(ev) : '')
     : ev.state === 'open' ? '<button class="big" type="button" data-sh-sign="' + e(ev._id) + '">Sign Up</button>'
-    : ev.state === 'cancel' || ev.state === 'lockedIn' ? '<div class="sh-in">✅ You\'re in' + (ev.myEntry && ev.myEntry.status === 'waitlist' ? ' (waitlist)' : '') + (me ? ' · ' + e(me) : '') + '</div>'
+    : (ev.state === 'cancel' || ev.state === 'lockedIn') && ev.myEntry && ev.myEntry.status === 'waitlist' ? '<div class="sh-in sh-wait">⏳ On the wait list' + (ev.myWaitPos ? ' #' + ev.myWaitPos : '') + ' · if a spot opens you\'ll get a text and an email</div>'
+    : ev.state === 'cancel' || ev.state === 'lockedIn' ? '<div class="sh-in">✅ You\'re in' + (me ? ' · ' + e(me) : '') + '</div>'
     : ev.opensLabel ? '<div class="sh-opens">🗓 ' + e(ev.opensLabel) + '</div>'
     : ev.state === 'none' ? '' : '<button class="big" type="button" disabled>' + e(ev.label || 'Sign Up') + '</button>';
   act += cxlBtn(ev); /* Kevin, Dec 15 2026 */
@@ -298,8 +308,10 @@ function evHtml(ev){
   var me = ev.myEntry && (ev.myEntry.teeTime || ev.myEntry.startingHole) ? (ev.myEntry.startingHole ? 'Starting hole ' + ev.myEntry.startingHole : 'Tee time ' + ev.myEntry.teeTime) : '';
   var inn = ev.state === 'cancel' || ev.state === 'lockedIn', mates = inn ? evMates(ev) : '';
   var st = hr ? (typeof horseRaceNote === 'function' ? horseRaceNote(ev) : '')
-    : inn ? '<div class="sh-in">✅ You\'re in' + (ev.myEntry && ev.myEntry.status === 'waitlist' ? ' (waitlist)' : '') + (mates ? ' · with ' + e(mates) : '') + (me ? ' · ' + e(me) : '') + '</div>'
-    : ev.state === 'open' ? '<div class="sh-st"><span class="sh-not">Not signed up</span><button class="big sh-sign" type="button" data-sh-sign="' + e(ev._id) + '">Sign Up</button></div>'
+    : inn && ev.myEntry && ev.myEntry.status === 'waitlist' ? '<div class="sh-in sh-wait">⏳ On the wait list' + (ev.myWaitPos ? ' #' + ev.myWaitPos : '') + (mates ? ' · with ' + e(mates) : '') + '<br><span style="font-weight:400">If a spot opens you\'ll get a text and an email.</span></div>'
+    : inn ? '<div class="sh-in">✅ You\'re in' + (mates ? ' · with ' + e(mates) : '') + (me ? ' · ' + e(me) : '') + '</div>'
+    : ev.state === 'open' && ev.full && ev.waitlistOn === false ? '<div class="sh-st"><span class="sh-not">Field is full</span></div>'
+    : ev.state === 'open' ? '<div class="sh-st"><span class="sh-not">' + (ev.full ? 'Field is full' : 'Not signed up') + '</span><button class="big sh-sign" type="button" data-sh-sign="' + e(ev._id) + '">' + (ev.full ? 'Join Wait List' : 'Sign Up') + '</button></div>'
     : ev.opensLabel ? '<div class="sh-st"><span class="sh-not">Not signed up</span><span class="sh-opn">🗓 ' + e(ev.opensLabel) + '</span></div>'
     : '<div class="sh-st"><span class="sh-not">Not signed up</span></div>';
   st += cxlBtn(ev); /* Kevin, Dec 15 2026: Cancel sign-up where Sign Up was, once he is signed up */
@@ -341,8 +353,10 @@ routes.shWho = async function(id){
   var hd = (typeof back === 'function' ? back() : '') + '<h2>Who\'s playing</h2>';
   if (!ev) { app.innerHTML = hd + '<p class="muted">This event is no longer coming up.</p>'; return; }
   var size = Number(ev.teamSize) || 1, f = ev.field || [], mine = f.filter(function(x){ return x.mine; })[0];
-  var sum = (ev.players || 0) + ' ' + ((ev.players || 0) === 1 ? 'player' : 'players') + (ev.fieldLimit ? ' of ' + ev.fieldLimit : '') + (size > 1 ? ' · ' + f.length + ' team' + (f.length === 1 ? '' : 's') : '')
-    + (ev.fieldLimit ? ' · ' + Math.max(0, ev.fieldLimit - (ev.players || 0)) + ' spots left' : '') + (ev.waitCount ? ' · ' + ev.waitCount + ' on the waitlist' : '');
+  // Kevin, Dec 15 2026: the field size counts teams or players as the event says; spots left from the backend
+  var byTeam = size > 1 && ev.fieldCounts === 'teams', left = ev.spotsLeft != null ? ev.spotsLeft : (ev.fieldLimit ? Math.max(0, ev.fieldLimit - (byTeam ? f.length : (ev.players || 0))) : null);
+  var sum = (ev.players || 0) + ' ' + ((ev.players || 0) === 1 ? 'player' : 'players') + (ev.fieldLimit && !byTeam ? ' of ' + ev.fieldLimit : '') + (size > 1 ? ' · ' + f.length + ' team' + (f.length === 1 ? '' : 's') + (ev.fieldLimit && byTeam ? ' of ' + ev.fieldLimit : '') : '')
+    + (left != null ? (left > 0 ? ' · ' + left + ' spot' + (left === 1 ? '' : 's') + ' left' : ' · field full' + (ev.waitlistOn === false ? '' : ', wait list open')) : '') + (ev.waitCount ? ' · ' + ev.waitCount + ' on the wait list' : '');
   app.innerHTML = hd + '<div class="card sh-whof" id="shWho"><div style="font-size:22px;font-weight:900;color:#0B1F33">' + e(ev.title) + '</div><div class="muted" style="font-size:17px">' + e(evDates(ev)) + '</div>'
     + '<div class="sh-fh">' + e(sum) + '</div>'
     + (mine ? '<div class="sh-myteam"><div class="sh-fh" style="margin-top:0">' + (size > 1 ? 'Your team' : 'You') + '</div>' + evTeam(mine, size) + '</div>' : '')
@@ -432,20 +446,25 @@ function seasonHtml(d){
   } else rows.push(['Hole-in-One pot', cm === null ? '…' : '–']);
   return rows.map(function(r){ return '<div><span>' + e(r[0]) + '</span><b>' + e(r[1]) + '</b></div>'; }).join('');
 }
-/* S-015 item 2 (Kevin, Dec 9 2026): My Season on home = one short banner (what he owes at the next qualifying event and why,
-   worked out by the backend: mySeasonList.banner from checkIn.js memberDues) and the POY points / place in one or two lines. */
+/* S-015 item 2 (Kevin, Dec 9 2026): My Season on home, short. Dec 15 2026 (Kevin): no banner; the POY stats are the
+   highlight, as four big tiles: POY place, POY points, points behind 1st (or You lead), Hole-in-One pot. The owe sentence
+   (mySeasonList.banner) stays on My Results; home keeps one short red line only when back pay is owed. */
 function seasonShort(d){
   var s = d.season || {}, p = cache.poy, cm = cache.cm, ps = cache.ps;
-  var ban = ps === null || ps === undefined ? '<div class="sh-ban" id="shOwe">Working out what you owe…</div>'
-    : !ps ? '' : '<div class="sh-ban' + (ps.dues && ps.dues.total > 0 && ps.dues.backTotal > 0 ? '' : ' ok') + '" id="shOwe">' + e(ps.banner || ps.owe || '') + '</div>';
-  var l1 = 'POY points <b>' + e(P(s.points || 0)) + '</b> · ' + e(s.rankText ? 'place ' + s.rankText : 'not ranked yet');
+  var rk = String(s.rankText || '').trim(), m = rk.match(/^(.+?)\s+of\s+(\d+)$/i);
+  var place = rk ? (m ? m[1] : rk) : '–', placeL = rk ? 'POY place' + (m ? ' of ' + m[2] : '') : 'POY place · not ranked yet';
+  var behind = null;
   if (p && p.list && p.list.length) {
     var lead = p.list[0], me = null, i; for (i = 0; i < p.list.length; i++) if (p.list[i].memberId && p.list[i].memberId === p.myId) { me = p.list[i]; break; }
     var my = me ? Number(me.points) || 0 : Number(s.points) || 0;
-    l1 += ' · ' + (lead && Number(lead.points) > my ? e(P(Math.round((Number(lead.points) - my) * 100) / 100)) + ' behind 1st' : me ? 'you lead' : '');
+    behind = lead && Number(lead.points) > my ? [P(Math.round((Number(lead.points) - my) * 100) / 100), 'Points behind 1st'] : me ? ['0', 'Points behind 1st · you lead'] : null;
   }
-  var l2 = cm && cm.h1On !== false ? 'Hole-in-One pot <b>' + e(M((cm.year ? cm.potCash : cm.pot) || 0)) + '</b>' : '';
-  return ban + '<div class="sh-l">' + l1.replace(/ · $/, '') + '</div>' + (l2 ? '<div class="sh-l">' + l2 + '</div>' : '');
+  var t = [['hi', place, placeL], ['', P(s.points || 0), 'POY points']];
+  if (behind) t.push(['', behind[0], behind[1]]);
+  if (cm && cm.h1On !== false) t.push(['', String(M((cm.year ? cm.potCash : cm.pot) || 0)).replace(/\.00$/, ''), 'Hole-in-One pot']);
+  var tiles = '<div class="sh-poy" id="shPoy">' + t.map(function(x){ return '<div' + (x[0] ? ' class="' + x[0] + '"' : '') + '><b>' + e(x[1]) + '</b><span>' + e(x[2]) + '</span></div>'; }).join('') + '</div>';
+  var due = ps && ps.dues && ps.dues.backTotal > 0 ? '<p class="sh-due" id="shOwe">⚠ You owe ' + e(M(ps.dues.backTotal)) + ' back pay' + (ps.next && ps.next.title ? ' at ' + e(ps.next.title) : '') + '. See 📊 My Results.</p>' : '';
+  return tiles + due;
 }
 /* S-015 item 3: My Results = everything for the year (one row per season event: date, event, signed up, played, finish, POY
    points, money won, skins paid / won, hole-in-one paid; totals on top; red = owed until paid). Backend mySeasonList. */

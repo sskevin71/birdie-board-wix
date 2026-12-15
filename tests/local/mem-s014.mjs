@@ -60,7 +60,7 @@ for (const w of [390, 1280]) {
   const lay = w >= 760 ? (s.l.wel < s.l.up && s.l.hc === s.l.up && s.t.up < s.t.hc && s.t.hc < s.t.se && Math.abs(s.t.wel - s.t.up) < 4)
     : (s.t.up < s.t.hc && s.t.hc < s.t.se && s.t.se < s.t.wel);
   ok(lay, w + ' 6: layout ' + (w >= 760 ? 'Welcome left; events, My Handicap, My Season right' : 'events, My Handicap, My Season, then Welcome') + ' ' + JSON.stringify(s.t) + JSON.stringify(s.l));
-  ok(/missed 2 tournaments — you now owe \$10/.test(s.owe) && !s.rows, w + ' 7 (S-015): home has the owe line only, no list (' + s.owe + ')');
+  ok(!/missed 2 tournaments/.test(s.owe) && !s.rows, w + ' 7 (S-015; Dec 15: no banner on home, the owe sentence is on My Results): no owe banner, no list (' + s.owe + ')');
   ok(!s.small.length, w + ' no text under 16 px on the home ' + s.small.join(' | '));
   ok(s.side, w + ' no sideways scroll on the home');
   await page.click('[data-sh-who="ev1"]'); await page.waitForTimeout(800);
