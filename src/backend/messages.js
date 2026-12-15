@@ -1,3 +1,4 @@
+import { waitlistSignupText } from 'backend/waitlist';
 // Birdie Board Solutions — suggested event messages (pure functions, no Wix imports, so Node can test them).
 // Every event gets a suggested set of messages the admin can edit, replace with his own, approve or skip:
 //   announce   sign up is open            (when sign up opens)
@@ -230,6 +231,7 @@ export function chargeListMessage(ev, entries, o = {}) {
 /** What the Sign Up screen says when a sign-up goes through (P1 item 9, Dec 5 2026: kept here so the board's sample preview
  * shows the same words). full: waitlisted; waitPos: his place on the waitlist; tee: tee title; handicap: tournament handicap. */
 export function signupConfirmText({ full, waitPos, tee, handicap } = {}) {
-  return full ? `The field is full. You are #${waitPos} on the waitlist.`
+  // Kevin, Dec 15 2026: wait-listed players are told a spot means a text and an email (backend/waitlist.js)
+  return full ? waitlistSignupText(waitPos)
     : `You are signed up${tee ? ` from the ${tee} tees` : ''}${handicap != null ? ` — you play to ${handicap}` : ''}.`;
 }
