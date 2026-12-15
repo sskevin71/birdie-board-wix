@@ -30,7 +30,7 @@ function drawScores(){
     var cells = tr.children; if (cells.length < 3) return;
     var need = u.teamHcp.value == null;
     var box = document.createElement('span'); box.className = 'thm-box' + (need ? ' thm-need' : '');
-    box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(u.teamHcp.value)) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(u.teamHcp.text) + ' · net = gross − ' + E(u.teamHcp.value));
+    box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(hcpT(u.teamHcp.value))) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(u.teamHcp.text) + ' · net = gross − ' + E(u.teamHcp.value));
     cells[1].appendChild(box);
     var hc = cells[2]; if (hc && hc.classList.contains('n')) hc.textContent = need ? '–' : String(u.teamHcp.value);
   });
@@ -44,7 +44,7 @@ function drawField(){
     seen[r.teamId] = 1;
     var tr = sel.closest('tr'); if (!tr || tr.querySelector('.thm-box')) return;
     var need = r.teamHcp.value == null, box = document.createElement('span'); box.className = 'thm-box' + (need ? ' thm-need' : '');
-    box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(r.teamHcp.value)) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(r.teamHcp.text));
+    box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(hcpT(r.teamHcp.value))) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(r.teamHcp.text));
     (tr.children[0] || tr).appendChild(box);
   });
 }

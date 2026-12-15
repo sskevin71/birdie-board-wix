@@ -82,7 +82,7 @@ function applyHtml(){var a=S.r.apply;if(!a)return '';var k=a.counts||{},h='',n=(
  if(S.conf)return h+'<div class="ril"><b>Apply this list to the event now?</b></div><div class="riseg"><button type="button" class="rib pri" id="riYes"'+(S.busy?' disabled':'')+'>'+(S.busy?'Working…':'✅ Yes, apply')+'</button><button type="button" class="rib" id="riNo">↩️ Cancel</button></div>';
  return h+'<button type="button" class="rib pri" id="riApply">✅ Apply the list</button>'}
 function pl(n,a,b){return n+' '+(n===1?a:(b||a+'s'))}
-function nmL(p){var b=[];if(p.email)b.push(p.email);if(p.phone)b.push(p.phone.length===10?'('+p.phone.slice(0,3)+') '+p.phone.slice(3,6)+'-'+p.phone.slice(6):p.phone);if(p.hcp!=null&&p.hcp!=='')b.push((p.hcpIs==='index'?'index ':'hcp ')+p.hcp);if(p.team)b.push('team '+p.team);return b.join(' · ')}
+function nmL(p){var b=[];if(p.email)b.push(p.email);if(p.phone)b.push(p.phone.length===10?'('+p.phone.slice(0,3)+') '+p.phone.slice(3,6)+'-'+p.phone.slice(6):p.phone);if(p.hcp!=null&&p.hcp!=='')b.push((p.hcpIs==='index'?'index ':'hcp ')+hcpT(p.hcp));if(p.team)b.push('team '+p.team);return b.join(' · ')}
 function sec(key,title,body){return '<details data-ri="'+key+'"'+(S.open[key]?' open':'')+'><summary>'+title+'</summary><div>'+body+'</div></details>'}
 function list(key,arr,fn){var lim=S.all[key]?arr.length:8,h='';arr.slice(0,lim).forEach(function(x){h+='<div class="ril">'+fn(x)+'</div>'});if(arr.length>lim)h+='<button type="button" class="rib" data-all="'+key+'">Show all '+arr.length+'</button>';return h}
 function result(){var r=S.r,c=r.counts||{},h='';
