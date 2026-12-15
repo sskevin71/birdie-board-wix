@@ -43,17 +43,25 @@ async function run(label, { search = '', o = null, addOn = true }) {
   await page.close();
   return { lab, h3, sendTxt, st, body: posted[0] || null };
 }
-let x = await run('member', { o: 'sterling-mga' });
-ok(x.lab === 'Ask the MGA Board' && x.h3 === 'Ask the Sterling MGA Board' && x.sendTxt === 'Send', 'Sterling MGA member sees Ask the MGA Board ' + JSON.stringify([x.lab, x.h3, x.sendTxt]));
-ok(x.body && x.body.contact === 1 && x.body.club === 'sterling-mga' && x.body.text === 'hello', 'his note is sent with contact and club ' + JSON.stringify(x.body));
-ok(/Sterling MGA board will see it/.test(x.st), 'thank-you line names the board: ' + x.st);
-x = await run('club link, signed out', { search: '?club=sterling-mga' });
-ok(x.lab === 'Ask the MGA Board' && x.body && x.body.club === 'sterling-mga', 'club link signed out: Ask the MGA Board');
-x = await run('other member on club link', { search: '?club=sterling-mga', o: 'other-club' });
-ok(x.lab === 'Tell Kevin' && x.body && !x.body.contact && x.sendTxt === 'Send to Kevin', 'another group\'s member: Tell Kevin, unchanged');
-x = await run('visitor', {});
-ok(x.lab === 'Tell Kevin' && x.body && !x.body.contact && /Kevin will see it/.test(x.st), 'visitor on the home page: Tell Kevin, unchanged');
-x = await run('no add-on', { o: 'sterling-mga', addOn: false });
-ok(x.lab === 'Tell Kevin' && !x.body.contact, 'without the add-on the live button is as today');
+// Dec 15 2026: on the Sterling MGA (signed-in member or club link) the add-on hides the floating Tell Kevin button: each
+// Sterling MGA screen has its own Ask the Board button now (block bbs-askb). Everyone else keeps Tell Kevin as today.
+async function shown(opts) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.route('https://example.test/**', rt => rt.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Members | BBS</title><body><p>page</p></body>' }));
+  await page.goto('https://example.test/members' + (opts.search || ''));
+  if (opts.o) await page.evaluate(t => localStorage.setItem('wixCode.bbsTellTok', JSON.stringify(t)), tok(opts.o));
+  await page.evaluate(`(function(){${live}})()`);
+  if (opts.addOn !== false) await page.evaluate(`(function(){${addon}})()`);
+  await page.waitForTimeout(1300);
+  const v = await page.evaluate(() => { const b = document.getElementById('bbsTk'); return !!b && getComputedStyle(b).display !== 'none'; });
+  await page.close(); return v;
+}
+ok(!(await shown({ o: 'sterling-mga' })), 'signed-in Sterling MGA member: floating Tell Kevin hidden (Ask the Board is in the app)');
+ok(!(await shown({ search: '?club=sterling-mga' })), 'club link, signed out: floating Tell Kevin hidden');
+ok(await shown({ search: '?club=sterling-mga', o: 'other-club' }), 'another group\'s member on the club link: Tell Kevin stays');
+ok(await shown({}), 'visitor on the home page: Tell Kevin stays');
+ok(await shown({ o: 'sterling-mga', addOn: false }), 'without the add-on the live button is as today');
+let x = await run('visitor', {});
+ok(x.lab === 'Tell Kevin' && x.body && !x.body.contact && /Kevin will see it/.test(x.st), 'visitor on the home page: Tell Kevin sends as today');
 await browser.close();
 console.log(bad ? `FAIL ${bad}` : 'PASS'); process.exit(bad ? 1 : 0);

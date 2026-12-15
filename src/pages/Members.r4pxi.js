@@ -3,7 +3,8 @@ import { MEMBERS_HTML } from 'public/membersApp';
 import * as mga from 'backend/mga.web';
 // Kevin, Nov 22: any course + tee -> what you play to (from your GHIN index)
 import { courseHandicapAt, groupCourseList, memberEventContests, ownerStatus } from 'backend/board.web';
-const EXTRA = { courseHandicapAt, groupCourseList, memberEventContests, ownerStatus }; // ownerStatus (Dec 1 2026): tells the owner's Clients tile whether to show; the Clients screen itself is on /dashboard and checked there
+import { askTheBoard } from 'backend/askBoard.web'; // Ask the Board button on every Sterling MGA screen (Kevin, Dec 15 2026)
+const EXTRA = { courseHandicapAt, groupCourseList, memberEventContests, ownerStatus, askTheBoard }; // ownerStatus (Dec 1 2026): tells the owner's Clients tile whether to show; the Clients screen itself is on /dashboard and checked there
 import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 import wixSeoFrontend from 'wix-seo-frontend';

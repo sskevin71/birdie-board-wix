@@ -3,6 +3,8 @@ import { canList } from 'backend/publicListing'; // B127 opt-in public event lis
 import { loadPublicEvents } from 'backend/publicEventsData'; // B127 piece 2
 import { getSecret as __skSecret } from 'wix-secrets-backend';
 import { alertKevin as _alertKevin } from 'backend/messageCenter';
+import { askBoardCheck as _askCheck } from 'backend/askBoard'; // Ask the Board (Kevin, Dec 15 2026)
+import { sendBoardAsk as _sendBoardAsk } from 'backend/askBoardSend';
 // Birdie Board Solutions — MGA board admin web methods. Every call checks the signed-in member is a board admin.
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
@@ -1129,17 +1131,19 @@ export const boardImportPnl = webMethod(Permissions.SiteMember, async (pnl) => {
 
 // Tell Kevin: any board admin can leave a note from any board page. It lands on the Chat tab as the
 // "Feedback for Kevin" thread (unread badge for the board). Replies stay in the board chat; nobody is texted.
+// Ask the Board (Kevin, Dec 15 2026: "an 'ask the board' button on each page and the message should go to mgasccinfo@gmail.com").
+// The MGA Admin header button (block bbs-askb-board) still calls this name; it now emails the board's inbox
+// (backend/askBoard.js) with the sender's name, title, email and cell, and keeps the note in an "Ask the Board" thread on the
+// Chat tab, instead of alerting Kevin. Earlier notes stay in the old "Feedback for Kevin" thread.
 export const boardTellKevin = webMethod(Permissions.SiteMember, async (text, where) => {
     const me = await admin('boardTellKevin');
     return (async () => {
-        const t = String(text || '').trim().slice(0, 4000);
-        if (!t) throw new Error('Type or say something first.');
-        const who = `${me.nickname || me.firstName} ${me.lastName}`.trim();
-        const page = String(where || 'Board').slice(0, 120);
-        await wixData.insert('BoardChat', { organizationId: ORG, memberId: 'feedback', memberName: 'Feedback for Kevin', eventId: null, text: `${who}${me.boardTitle ? ' (' + me.boardTitle + ')' : ''}, on ${page}: ${t}`, fromBoard: false, by: who, at: new Date(), seenByBoard: false, seenByPlayer: true }, SA);
-        const _u = 'https://www.birdieboardsolutions.com/board';
-        const _sent = await _alertKevin({ who, page, url: _u, text: t, email: String(me.email || ''), title: me.boardTitle || '' }).catch(() => null);
-        return { ok: true, sent: _sent };
+        const q = _askCheck({ text }, me);
+        if (!q.ok) throw new Error(q.error);
+        const page = 'MGA Admin \u203a ' + String(where || 'Board').replace(/\s+/g, ' ').trim().slice(0, 120);
+        const chatRow = { organizationId: ORG, memberId: 'ask-board', memberName: 'Ask the Board', eventId: null, text: `${q.name}${q.title ? ' (' + q.title + ')' : ''}, on ${page}: ${q.text}`.slice(0, 4000), fromBoard: false, by: q.name, at: new Date(), seenByBoard: false, seenByPlayer: true };
+        const r = await _sendBoardAsk(ORG, q, { page, admin: true, chatRow });
+        return { ok: true, emailed: r.emailed, test: r.test };
     })();
 });
 
