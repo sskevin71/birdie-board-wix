@@ -22,10 +22,10 @@ const card = (n, team) => ({ start: 'Starting hole 12A', flights: [3], players: 
 const o = { w: 4.25, h: 11, fill: true, yards: false };
 const rows = (h, cls) => (h.match(new RegExp('<tr class="' + cls + '"', 'g')) || []).length;
 let h = W.bbsCardFmt(card(1), D('Individual Stroke Play'), o);
-ok(/data-layout="individual"/.test(h) && /Marker/.test(h) && /Putts/.test(h) && /Fairway hit/.test(h) && /Green in reg/.test(h), 'individual: score, Marker and stat rows');
+ok(/data-layout="individual"/.test(h) && /Marker&#39;s score/.test(h) && /Putts/.test(h) && /Fairway hit/.test(h) && /Green in reg/.test(h), 'individual: score, Marker and stat rows');
 ok(/Kevin Squyres/.test(h) && /Hcp 16 · White tees/.test(h) && /Hole 12A · 9:00 AM shotgun/.test(h) && /<img src="https:\/\/example.com\/logo.png"/.test(h), 'header: name first-last, handicap and tee, start, logo');
 h = W.bbsCardFmt(card(3, true), D('3-Man Scramble', { count: 2, per: 18 }), o);
-ok(rows(h, 'team') === 2 && /Team score/.test(h) && /Scorer/.test(h) && !/class="dot"/.test(h), 'scramble: one Team score row (front and back), no player score rows or stroke dots');
+ok(rows(h, 'team') === 2 && /Team score/.test(h) && /Marker&#39;s score/.test(h) && !/class="dot"/.test(h), 'scramble: one Team score row (front and back), no player score rows or stroke dots');
 ok((h.match(/drive<\/span>/g) || []).length === 6 && /Team handicap 12/.test(h) && /minimum 2 each/.test(h), 'scramble with minimum drives: a drive tick row for each player, team handicap shown');
 h = W.bbsCardFmt(card(3), D('3-Man Scramble'), o);
 ok(!/drive<\/span>/.test(h), 'scramble without minimum drives: no drive rows');
@@ -49,4 +49,5 @@ ok(/>Gross<\/td>/.test(h) && />Net<\/td>/.test(h) && /<td class="g">/.test(h), '
 const hts = [...h.matchAll(/<tr class="pl" style="height:([\d.]+)pt"/g)].map(m => Number(m[1]));
 ok(hts.length && Math.min(...hts) >= 18, 'score rows at least 18 pt tall (room for a 5/4): ' + hts.join(', '));
 ok(/td\.g\{background:linear-gradient\(to bottom right,/.test(fs.readFileSync(path.join(here, 'cardfmt-block.html'), 'utf8')), 'gross/net line runs top right to bottom left');
+for (const f of ['Individual Stroke Play', '3-Man Scramble', '2-Man Shamble']) { const x = W.bbsCardFmt(card(3, true), D(f), o); ok(/Marker&#39;s score/.test(x) && !/Scorer|>Marker</.test(x), f + ': the marker row and line say Marker\'s score'); }
 console.log(bad ? 'FAIL ' + bad : 'all ok'); process.exit(bad ? 1 : 0);

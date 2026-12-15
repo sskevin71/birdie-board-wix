@@ -28,8 +28,8 @@
 <script id="bbs-cardfmt">
 /* bbs-cardfmt (Kevin, Dec 15 2026): "build a custom scorecard format for each event ... it makes no sense to have 4 places
    for a scramble score." The Scorecards tab gets a "Card layout" choice. "Match the event's format" picks one from the event:
-   - Individual: one player a card; his score, a Marker row, and stat rows (putts, fairway, green in regulation) to tick.
-   - Scramble / Pinehurst / alternate shot: the team's names, then one Team score row and one Scorer row. When the event has
+   - Individual: one player a card; his score, a Marker's score row, and stat rows (putts, fairway, green in regulation) to tick.
+   - Scramble / Pinehurst / alternate shot: the team's names, then one Team score row and one Marker's score row. When the event has
      a minimum drives rule, each player gets a row of tick boxes for the drives used.
    - Best ball / shamble / two-man: every player's own score, then the team's best ball and the scorer.
    - Stableford: each player's score and a points row.
@@ -38,6 +38,7 @@
      share one line, then one ball gross (game 3), then par 3s (game 4; other holes shaded), then more games up to 14.
    Kevin, Dec 15: room to write a 5/4 (gross/net) in a hole, so score rows keep a minimum height and their hole boxes carry
    a light diagonal; every score row ends in Gross and Net boxes (Stableford: Gross, Net, Pts); the handicap is by the name.
+   Kevin, Dec 15: the marker row is called Marker's score on every card (the line to sign: Marker's signature).
    Every card carries the logo, event, date, start (hole or tee time), course, format, each player's handicap and tee,
    stroke dots, and end boxes for gross and net. Works for any course: pars, stroke index and yardages come from
    the course's own card. "Classic" keeps the card as it was. The base cardHtml asks window.bbsCardFmt first, so the
@@ -91,19 +92,19 @@ function build(c,D,o,L,X){
   var parOff=function(test){return function(col){return col.t==='h'&&par&&!test(Number(par[col.i]))?'<span class="off"></span>':''}};
   if(L==='individual'){
     var p=players[0]||null;rows.push(score(p));
-    rows.push(line('<span class="lb">Marker</span>','xr',0.9));
+    rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.9));
     if(o.stats!==false){rows.push(line('Putts','xr',0.7));
       rows.push(line('Fairway hit','xr',0.6,function(col){return col.t==='h'&&par&&Number(par[col.i])===3?'<span class="off"></span>':col.t==='h'?'<span class="tick"></span>':''}));
       rows.push(line('Green in reg','xr',0.6,function(col){return col.t==='h'?'<span class="tick"></span>':''}));}
   } else if(L==='scramble'){
     if(dr)players.filter(Boolean).forEach(function(q){rows.push({k:'w',cls:'xr',w:0.6,lab:'<b>'+E(first(q.name))+'</b> <span class="wf">drive</span>',cell:function(col){return col.t==='h'?'<span class="tick"></span>':col.t==='tot'?'<span class="wf">/'+dr.n+'</span>':''}})});
     rows.push({k:'w',cls:'team',w:1.4,g:1,lab:'<span class="lb">Team score</span>',cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
-    rows.push(line('<span class="lb">Scorer</span>','xr',0.9));
+    rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.9));
   } else if(L==='bestball'){
     players.forEach(function(q){rows.push(score(q))});
     if(dr)rows.push(line('Drive used <span class="wf">(initials)</span>','xr',0.6));
     rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">Team best ball</span>',cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
-    rows.push(line('<span class="lb">Scorer</span>','xr',0.8));
+    rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.8));
   } else if(L==='stableford'){
     players.forEach(function(q){rows.push(score(q));rows.push(line('<span class="wf">Points</span>','xr',0.6))});
   } else if(L==='wolf'){
@@ -144,7 +145,7 @@ function render(c,D,o,L){
   if(L==='scramble'&&dr)key.push('Tick whose drive was used · minimum '+dr.n+' each'+(dr.per===9?' on each nine':''));
   if(c.players.some(function(p){return p&&p.skins}))key.push('S in skins');
   return '<div class="sc cf" data-layout="'+L+'" style="width:'+o.w+'in;height:'+o.h+'in;font-size:'+fs.toFixed(2)+'pt">'+hd+who+tables.map(tbl).join('<div style="height:'+(fs*0.6).toFixed(1)+'pt"></div>')+
-    '<div class="ft"><span>Scorer ____________</span><span>Attest ____________</span></div>'+(key.length?'<div class="key">'+E(key.join(' · '))+'</div>':'')+'</div>';
+    '<div class="ft"><span>Marker&#39;s signature ____________</span><span>Attest ____________</span></div>'+(key.length?'<div class="key">'+E(key.join(' · '))+'</div>':'')+'</div>';
 }
 window.bbsCardLayoutOf=fromFormat;
 window.bbsCardFmt=function(c,D,o){try{var x=opts(),L=pick(D,x);if(L==='classic'||!c||!D)return null;var o2={};for(var k in o)o2[k]=o[k];o2.lay=x.lay;o2.stats=x.stats;o2.games=x.games;return render(c,D,o2,L)}catch(e){return null}};
