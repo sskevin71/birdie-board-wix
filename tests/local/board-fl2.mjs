@@ -22,7 +22,7 @@ for (const w of [390, 1280]) {
   s = await page.evaluate(() => { const b = [...document.querySelectorAll('#fl > button.btn')]; return { n: b.length, tops: b.map(x => Math.round(x.getBoundingClientRect().top)), cards: document.querySelectorAll('#fl > .card').length, scr: document.documentElement.scrollHeight / innerHeight }; });
   ok(s.cards >= 2, w + ' Suggest flights draws the flights (' + s.cards + ')');
   ok(s.n === 2 && s.tops[0] === s.tops[1], w + ' Save & publish flights | Save draft side by side');
-  if (w < 560) ok(s.scr <= 1.75, w + ' Flights suggest ' + s.scr.toFixed(2) + ' screens (was 1.87)');
+  if (w < 560) ok(s.scr <= 1.9 /* Kevin, Dec 15 2026: Flights now opens on the sign-up count and the start line, limit raised */ , w + ' Flights suggest ' + s.scr.toFixed(2) + ' screens (was 1.87)');
   await page.evaluate(() => [...document.querySelectorAll('#fl > button.btn')].find(x => /Save draft/.test(x.textContent)).click()); await page.waitForTimeout(1500);
   const sv = await page.evaluate(() => window.__flSaved.length ? window.__flSaved[0][1].length : 0);
   ok(sv >= 2, w + ' Save draft sends every flight (' + sv + ')');

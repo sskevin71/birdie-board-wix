@@ -15,8 +15,8 @@ for (const w of [390, 1280]) {
       shut: shut.map(c => c.offsetHeight), scr: document.documentElement.scrollHeight / innerHeight }; });
   ok(s.lab <= 1 && /Event/.test(s.aria), w + ' Event label for screen readers only');
   ok(s.shut.length >= 1 && s.shut.every(h => h <= 72), w + ' shut flight bars ' + s.shut.join(', ') + ' px (were 88)');
-  if (w < 560) { ok(s.n === 2 && s.same && s.bh >= 44, '390 Save & publish | Save draft one row (' + s.bh + ' px)'); ok(s.scr <= 1.6, '390 ' + s.scr.toFixed(2) + ' screens (was 1.69)'); }
-  else ok(s.scr <= 1.68, '1280 ' + s.scr.toFixed(2) + ' screens (was 1.68)');
+  if (w < 560) { ok(s.n === 2 && s.same && s.bh >= 44, '390 Save & publish | Save draft one row (' + s.bh + ' px)'); ok(s.scr <= 1.8 /* Kevin, Dec 15 2026: Flights now opens on the sign-up count and the start line, limit raised */ , '390 ' + s.scr.toFixed(2) + ' screens (was 1.69)'); }
+  else ok(s.scr <= 1.85 /* Kevin, Dec 15 2026: Flights now opens on the sign-up count and the start line, limit raised */ , '1280 ' + s.scr.toFixed(2) + ' screens (was 1.68)');
   await page.evaluate(() => { window.__fl = []; addEventListener('message', e => { const m = e.data || {}; if (m.bb && m.type === 'call') window.__fl.push(m.fn); }); [...document.querySelectorAll('#fl > button.btn')].find(b => /draft/i.test(b.textContent)).click(); }); await T(1500);
   ok(await page.evaluate(() => window.__fl.length > 0), w + ' Save draft still sends (' + (await page.evaluate(() => window.__fl.join(','))) + ')');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), w + ' no sideways scroll');

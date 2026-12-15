@@ -15,7 +15,7 @@ import { rosterCheck } from 'backend/rosterCheck';
 import { familyList, familyYears, oldEventRow, seasonList, memberSearch, signupTimeline, familyOf } from 'backend/signupStats';
 import { consultantViewAsCheck, viewAsOrgIds } from 'backend/consultant';
 import { applyAllowance } from 'backend/handicaps';
-import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved, fillWaitlist } from 'backend/mga.web';
+import { suggestEventFlights, eventFlightPlan, saveEventStarts, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved, fillWaitlist } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
 import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
@@ -66,7 +66,7 @@ const AREA_OF = {
     view: 'boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
-    flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
+    flights: 'boardSuggestFlights boardFlightPlan boardSaveStarts boardSaveFlights boardSendToPro',
     handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
@@ -353,6 +353,10 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
     })();
 });
 
+/** Flights screen (Kevin, Dec 15 2026): sign-up count, suggested flight size, flights, tees and holes (nothing written). */
+export const boardFlightPlan = webMethod(Permissions.SiteMember, async (eventId, size, time, gap) => { await admin('boardFlightPlan'); return (async () => eventFlightPlan(eventId, size, time, gap))(); });
+/** Saves the starting holes / tee times typed or suggested on Flights, all at once. */
+export const boardSaveStarts = webMethod(Permissions.SiteMember, async (eventId, rows) => { await admin('boardSaveStarts'); return (async () => saveEventStarts(eventId, rows))(); });
 export const boardSuggestFlights = webMethod(Permissions.SiteMember, async (eventId, targetSize) => { await admin('boardSuggestFlights'); return (async () => suggestEventFlights(eventId, targetSize))(); });
 /** Flights take the event's prize settings (money places, POY places, gross/net, tie rule) unless the board set them per flight. */
 export const boardSaveFlights = webMethod(Permissions.SiteMember, async (eventId, flights) => {

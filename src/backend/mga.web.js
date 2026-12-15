@@ -40,6 +40,7 @@ import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
 import { seasonList as _seasonList } from 'backend/mySeason';
 import { memberDues, duesSentence, skinsDue } from 'backend/checkIn';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
+import { flightPlan as _flPlan, savedPlan as _flSaved, flightOut as _flOut, isShotgun as _flShotgun, clockMinutes as _flMin, clockText as _flClock } from 'backend/flightPlan'; // Kevin, Dec 15 2026: Flights screen plan
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet, teamHcps as _teamHcps, round2 as _round2 } from 'backend/teamHandicap';
 import { teamScoreFormat, teamUnits, teamLabel, collapseToTeams, toCaptains, teamFanOut } from 'backend/teamScore';
 import { teamScore as _teamScore } from 'backend/teamBall';
@@ -1121,6 +1122,48 @@ export const suggestEventFlights = webMethod(Permissions.SiteMember, async (even
     targetSize: targetSize || (org.settings && org.settings.flightTargetSize) || 12, maxSpread: (org.settings && org.settings.flightMaxSpread) || 4,
   });
   return flights.map(f => ({ number: f.number, low: f.low, high: f.high, spreadOk: f.spreadOk, players: f.players.map(p => ({ entryId: p.id, name: p.name, th: p.tournamentHandicap })) }));
+});
+
+/** Flights screen (Kevin, Dec 15 2026): the sign-up count, a suggested flight size, flights that keep teams together and a
+ *  starting hole or tee time for each, from the live field. size / time / gap are what the board typed (blank = suggest).
+ *  Saved flights come back as they stand (saved), so the screen opens on them; nothing is written here. */
+export const eventFlightPlan = webMethod(Permissions.SiteMember, async (eventId, size, time, gap, orgId = DEFAULT_ORG) => {
+  await requireAdmin(orgId);
+  const org = await getOrg(orgId);
+  const ev = await wixData.get('Events', eventId, SA);
+  const [entries, rows] = await Promise.all([
+    ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist'])),
+    ALL(wixData.query('Flights').eq('eventId', eventId).ascending('number')),
+  ]);
+  const teamHcp = hs => { const t = _teamHcp(hs, ev); return t ? t.value : null; };
+  const maxSpread = (org.settings && org.settings.flightMaxSpread) || 4;
+  const target = size || (org.settings && org.settings.flightTargetSize) || 12;
+  const plan = _flPlan(entries, ev, { size: target, time, gap, teamHcp, maxSpread });
+  const out = { event: { _id: ev._id, title: ev.title, teamSize: Number(ev.teamSize) || 1, startType: _flShotgun(ev) ? 'shotgun' : 'tee times', startTime: _flClock(_flMin(ev.startTime)) },
+    field: plan.field, size: plan.size, start: plan.start, flights: plan.flights.map(_flOut), saved: null };
+  if (rows.length) {
+    const sv = _flSaved(entries, ev, { teamHcp, maxSpread });
+    out.saved = { published: rows.some(r => r.published), flights: sv.flights.map(f => { const r = rows.find(x => x.number === f.number) || {};
+      return Object.assign(_flOut(f), { tieRule: r.tieRule || 'playoff', pointsPlaces: r.grossPointsPlaces || null }); }), unplaced: sv.unplaced, size: sv.size };
+  }
+  return out;
+});
+
+/** Saves each sign-up's starting hole (shotgun, with the event's start time as its tee time) or tee time, in one call. */
+export const saveEventStarts = webMethod(Permissions.SiteMember, async (eventId, rows, orgId = DEFAULT_ORG) => { await _vaBlock();
+  await requireAdmin(orgId);
+  const ev = await wixData.get('Events', eventId, SA);
+  const shotgun = _flShotgun(ev), startText = _flClock(_flMin(ev.startTime));
+  let saved = 0;
+  for (const r of rows || []) {
+    const v = String((r && r.start) || '').trim(); if (!v || !r.entryId) continue;
+    const e = await wixData.get('Entries', r.entryId, SA).catch(() => null);
+    if (!e || e.eventId !== eventId) continue;
+    if (/^\d{1,2}[A-F]?$/i.test(v)) { e.startingHole = v.toUpperCase(); if (shotgun && startText) e.teeTime = startText; }
+    else e.teeTime = v;
+    await wixData.update('Entries', e, SA); saved++;
+  }
+  return { saved };
 });
 
 /** Save flights (admin may have moved players), then assign entries to flights. */
