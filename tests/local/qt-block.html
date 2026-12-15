@@ -1,0 +1,183 @@
+<style id="bbs-qt-css">
+/* Kevin, Dec 15 2026 (Kurt likes it): Skins & Hole-in-One sign-up on a phone. Big rows, two big tick pills a row. */
+#app .qt-top{position:sticky;top:0;z-index:5;background:#f7f4ec;padding:4px 0 6px;border-bottom:1px solid #d9d3c3;margin-bottom:4px}
+#app .qt-top input,#app .qt-top select{width:100%;min-height:46px;font-size:18px;margin:3px 0}
+#app .qt-bar{display:flex;gap:6px;align-items:center}
+#app .qt-bar select{flex:1 1 0;min-width:0;width:auto}
+#app .qt-mode{display:flex;gap:6px;margin:3px 0}
+#app .qt-mode button{flex:1 1 0;min-height:44px;font-size:16px;font-weight:700;border:2px solid #0B1F33;background:#fff;color:#0B1F33;border-radius:10px;padding:4px}
+#app .qt-mode button.on{background:#0B1F33;color:#fff}
+#app .qt-count{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:16px;font-weight:700;color:#0B1F33}
+#app .qt-live{font-size:16px;color:#5b6660;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .qt-g{margin:12px 0 4px;font-size:17px;font-weight:800;color:#0B1F33;border-bottom:2px solid #C9A86A;padding-bottom:2px}
+#app .qt-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border:1px solid #d9d3c3;border-radius:12px;background:#fff;margin:5px 0;padding:6px 8px;transition:background .6s}
+#app .qt-row.qt-flash{background:#FFF6D6}
+#app .qt-n{flex:1 1 0;min-width:0}
+#app .qt-n b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .qt-n span{display:block;font-size:16px;line-height:1.25;color:#5b6660}
+#app .qt-boxes{display:flex;gap:6px;flex:0 0 auto}
+#app .qt-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:82px;min-height:54px;border:2px solid #9aa5a0;border-radius:12px;background:#fff;color:#0B1F33;font-size:17px;font-weight:800;cursor:pointer;padding:2px 8px;user-select:none;-webkit-tap-highlight-color:transparent}
+#app .qt-pill input{position:absolute;opacity:0;width:1px;height:1px}
+#app .qt-pill small{font-size:16px;font-weight:600;color:inherit;opacity:.85}
+#app .qt-pill.on{background:#1d7a3e;border-color:#1d7a3e;color:#fff}
+#app .qt-pill.wait{opacity:.6}
+#app .qt-pill.lock{background:#e3efe6;border-color:#1d7a3e;color:#1d5e2b;cursor:default}
+#app .qt-pill:focus-within{outline:3px solid #C9A86A;outline-offset:2px}
+#app .qt-row .qt-note{flex-basis:100%;font-size:16px;color:#9a3b1b}
+#app .qt-home{display:block;width:100%;min-height:52px;font-size:18px;font-weight:800;margin:6px 0 8px}
+#app .qt-cm{float:right;min-height:44px;padding:6px 12px;font-size:16px;margin:-8px 0 0 8px}
+#app .qt-none{font-size:16px;color:#5b6660;padding:8px 0}
+</style>
+<script id="bbs-qt">
+(function(){
+/* Birdie Board Solutions - /board (Kevin, Dec 15 2026: "Kurt likes the skins and hole in one sign up page so we can just be on
+   the phone and select the name of the player and click that they paid 1 or both"). Members pay in the main dining room; a
+   board member finds the player and ticks Skins and / or HIO. Screen go('qt', eventId) "📱 Skins & HIO sign-up":
+   - one row a player (entered only): name, flight, tee time and starting hole; a Skins box and an HIO (Hole-in-One Club) box,
+     each showing what it costs (HIO includes any back pay); guests get the Skins box only;
+   - find by name, show by Tee time / Flight / A–Z, and pick one tee time or one flight;
+   - a tick saves that one player and that one box at once (boardQuickTick): no Save button; a tick again takes it off;
+   - several board members can work at once: each phone reads the others' ticks every 5 seconds (boardQuickTickState) and
+     those rows flash and say who ticked; a box being saved on this phone is never overwritten by that read.
+   Opened from Today, from Skins & Hole-in-One $ (Club money) and from All pages. The printed check-in sheet stays as it is. */
+if (window.__bbsQt) return; window.__bbsQt = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
+function $m(v){ v = Math.round(Number(v || 0) * 100) / 100; return '$' + (v % 1 ? v.toFixed(2) : String(v)); }
+function dd(x){ if (!x) return ''; var d = new Date(x); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' }); }
+function tmin(t){ var m = String(t || '').match(/(\d{1,2}):(\d{2})\s*([ap])?/i); if (!m) return 9999; var h = Number(m[1]) % 12; if (m[3] && /p/i.test(m[3])) h += 12; if (!m[3] && Number(m[1]) < 6) h += 12; return h * 60 + Number(m[2]); }
+var POLL = 5000;
+var Q = { d: null, ev: null, q: '', mode: '', pick: '', busy: {}, timer: null, seenAt: 0, msg: '' };
+var LABEL = 'Skins & HIO sign-up';
+try { var ti = TABS.findIndex(function(x){ return x[0] === 'cmoney'; }); if (!TABS.some(function(x){ return x[0] === 'qt'; })) TABS.splice(ti < 0 ? TABS.length : ti + 1, 0, ['qt', LABEL]); } catch(x){}
+function evs(){ var L = (typeof S !== 'undefined' && S.events) || [], now = Date.now() - 18 * 3600000;
+  L = L.filter(function(e){ return e && e.startDate && e.status !== 'cancelled'; }).sort(function(a, b){ return new Date(a.startDate) - new Date(b.startDate); });
+  return L.filter(function(e){ return new Date(e.startDate).getTime() >= now; }).concat(L.filter(function(e){ return new Date(e.startDate).getTime() < now; }).reverse()); }
+function stop(){ if (Q.timer) { clearInterval(Q.timer); Q.timer = null; } }
+/* ---- entry points: Today and Club money ---- */
+function openBtn(id){ var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'btn big gold qt-go'; b.textContent = '📱 ' + LABEL; b.setAttribute('aria-label', LABEL + ': tick who paid skins and the Hole-in-One Club, on a phone'); return b; }
+if (R.home && !R.home.__qt) { var _h = R.home; R.home = keep(async function(){ var r = await _h.apply(this, arguments);
+  try { if (S.cur === 'home' && !document.getElementById('qtOpenHome')) { var qa = document.querySelector('#app .qa'); if (qa && qa.parentNode) { var hb = openBtn('qtOpenHome'); hb.className = 'btn gold qt-go qt-home'; qa.parentNode.insertBefore(hb, qa); } } } catch(x){}
+  return r; }, _h); R.home.__qt = 1; }
+if (R.cmoney && !R.cmoney.__qt) { var _c = R.cmoney; R.cmoney = keep(async function(){ var r = await _c.apply(this, arguments);
+  try { if (S.cur === 'cmoney' && !document.getElementById('qtOpenCm')) { var h = app.querySelector('h2'), pot = h ? h.nextElementSibling : null; if (pot && pot.classList.contains('card')) { var b = openBtn('qtOpenCm'); b.className = 'btn gold qt-go qt-cm'; b.textContent = '📱 Sign-up'; (pot.lastElementChild || pot).appendChild(b); } } } catch(x){}
+  return r; }, _c); R.cmoney.__qt = 1; }
+/* ---- the screen ---- */
+function grp(p){ if (Q.mode === 'flight') return p.flight ? 'Flight ' + p.flight : 'No flight yet'; if (Q.mode === 'tee') return p.tee ? p.tee + (p.hole ? ' · Hole ' + p.hole : '') : 'No tee time yet'; return ''; }
+function sub(p){ var a = []; if (p.flight) a.push('Flight ' + p.flight); if (p.tee) a.push(p.tee); if (p.hole) a.push('Hole ' + p.hole); if (p.guest) a.push('guest'); return a.join(' · ') || 'No flight or tee time yet'; }
+function pill(p, box){
+  var st = p.state || {}, k = p.entryId + '|' + box, busy = !!Q.busy[k];
+  if (box === 'skins') { if (!p.skinsHere) return '';
+    var on = busy ? Q.busy[k].on : !!st.sk;
+    return '<label class="qt-pill' + (on ? ' on' : '') + (busy ? ' wait' : '') + '"><input type="checkbox" data-qt-box="skins" data-qt-id="' + E(p.entryId) + '"' + (on ? ' checked' : '') + (busy ? ' disabled' : '') + ' aria-label="Skins ' + $m(p.skAmt) + ' paid: ' + E(p.name) + '">' + (on ? '✓ ' : '☐ ') + 'Skins<small>' + (busy ? 'Saving…' : on && st.skBy ? 'by ' + E(st.skBy) : $m(p.skAmt)) + '</small></label>'; }
+  if (!p.hioHere) return '';
+  if (st.hio === 'ahead') return '<span class="qt-pill lock" title="Paid ahead">✓ HIO<small>paid ahead</small></span>';
+  var onH = busy ? Q.busy[k].on : !!st.hio, amt = p.hioAmt + (p.backAmt || 0);
+  return '<label class="qt-pill' + (onH ? ' on' : '') + (busy ? ' wait' : '') + '"><input type="checkbox" data-qt-box="hio" data-qt-id="' + E(p.entryId) + '"' + (onH ? ' checked' : '') + (busy ? ' disabled' : '') + ' aria-label="Hole-in-One Club ' + $m(amt) + ' paid: ' + E(p.name) + '">' + (onH ? '✓ ' : '☐ ') + 'HIO<small>' + (busy ? 'Saving…' : onH && st.hioBy ? 'by ' + E(st.hioBy) : $m(amt)) + '</small></label>';
+}
+function rowHtml(p){
+  var st = p.state || {}, notes = [];
+  if (p.backAmt > 0 && !st.hio) notes.push('HIO ' + $m(p.hioAmt + p.backAmt) + ' includes ' + $m(p.backAmt) + ' back pay (' + p.backN + ' missed event' + (p.backN === 1 ? '' : 's') + ')');
+  if (st.skOnline || st.hioOnline) notes.push('Said yes online to ' + [st.skOnline ? 'skins' : '', st.hioOnline ? 'HIO' : ''].filter(Boolean).join(' and ') + ', not paid yet');
+  return '<div class="qt-row' + (p.flash ? ' qt-flash' : '') + '" data-qt-row="' + E(p.entryId) + '"><div class="qt-n"><b>' + E(p.name) + '</b><span>' + E(sub(p)) + '</span></div><div class="qt-boxes">' + pill(p, 'skins') + pill(p, 'hio') + '</div>'
+    + (notes.length ? '<div class="qt-note">' + E(notes.join(' · ')) + '</div>' : '') + '</div>';
+}
+function shown(){
+  var d = Q.d, q = Q.q.trim().toLowerCase();
+  var ps = d.players.filter(function(p){ if (q) return String(p.name).toLowerCase().indexOf(q) >= 0; return !Q.pick || grp(p) === Q.pick; });
+  var byName = function(a, b){ return String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase()); };
+  if (Q.mode === 'tee') ps.sort(function(a, b){ return tmin(a.tee) - tmin(b.tee) || String(a.hole).localeCompare(String(b.hole), 'en', { numeric: true }) || String(a.teamId).localeCompare(String(b.teamId)) || byName(a, b); });
+  else if (Q.mode === 'flight') ps.sort(function(a, b){ return (a.flight || 99) - (b.flight || 99) || byName(a, b); });
+  else ps.sort(byName);
+  return ps;
+}
+function groups(){ var seen = [], out = []; var ps = Q.d.players.slice(); var m = Q.mode;
+  ps.sort(m === 'tee' ? function(a, b){ return tmin(a.tee) - tmin(b.tee) || String(a.hole).localeCompare(String(b.hole), 'en', { numeric: true }); } : function(a, b){ return (a.flight || 99) - (b.flight || 99); });
+  ps.forEach(function(p){ var g = grp(p); if (seen.indexOf(g) < 0) { seen.push(g); out.push({ g: g, n: 0 }); } out[seen.indexOf(g)].n++; }); return out; }
+function listHtml(){
+  var ps = shown(), h = '', last = null;
+  ps.forEach(function(p){ var g = grp(p); if (Q.mode !== 'az' && g !== last) { var n = ps.filter(function(x){ return grp(x) === g; }).length; h += '<div class="qt-g">' + E(g) + ' (' + n + ')</div>'; last = g; } h += rowHtml(p); });
+  return h || '<p class="qt-none">' + (Q.d.players.length ? 'No name matches. Check the spelling, or pick All.' : 'Nobody is in the field yet.') + '</p>';
+}
+function counts(){ var d = Q.d, sk = 0, hio = 0; d.players.forEach(function(p){ var s = p.state || {}; if (s.sk) sk++; if (s.hio) hio++; });
+  return (d.skins > 0 ? '<span>Skins ' + sk + ' paid</span>' : '') + (d.hioOn ? '<span>HIO ' + hio + ' paid</span>' : '') + '<span>' + d.players.length + ' players</span>'; }
+function draw(){
+  if (S.cur !== 'qt' || !Q.d) return;
+  var d = Q.d, L = evs();
+  var pick = L.length ? '<select id="qtEv" aria-label="Tournament">' + L.map(function(e){ return '<option value="' + E(e._id) + '"' + (e._id === Q.ev ? ' selected' : '') + '>' + E(dd(e.startDate)) + ' — ' + E(e.title) + '</option>'; }).join('') + '</select>' : '';
+  var gs = Q.mode === 'az' ? [] : groups();
+  var filt = Q.mode === 'az' ? '' : '<select id="qtPick" aria-label="' + (Q.mode === 'tee' ? 'Tee time' : 'Flight') + '"><option value="">' + (Q.mode === 'tee' ? 'All tee times' : 'All flights') + '</option>' + gs.map(function(x){ return '<option value="' + E(x.g) + '"' + (x.g === Q.pick ? ' selected' : '') + '>' + E(x.g) + ' (' + x.n + ')</option>'; }).join('') + '</select>';
+  var none = !(d.skins > 0) && !d.hioOn;
+  app.innerHTML = '<h2>📱 ' + LABEL + '</h2>' + pick
+    + (none ? '<div class="msg err">This event has no skins and does not count for the Hole-in-One Club.</div>' : '')
+    + '<div class="qt-top"><input id="qtQ" type="search" placeholder="Find a name" aria-label="Find a name" value="' + E(Q.q) + '" autocomplete="off">'
+    + '<div class="qt-mode bb-noic" role="group" aria-label="Show by">' + [['tee', 'Tee time'], ['flight', 'Flight'], ['az', 'A–Z']].map(function(m){ return '<button type="button" data-qt-mode="' + m[0] + '" class="' + (Q.mode === m[0] ? 'on' : '') + '" aria-pressed="' + (Q.mode === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>'
+    + filt + '<div class="qt-count" id="qtCount">' + counts() + '</div><div class="qt-live" id="qtLive" aria-live="polite">' + liveTxt() + '</div><div id="qtMsg">' + (Q.msg ? '<div class="msg ' + (Q.msgBad ? 'err' : 'ok') + '">' + E(Q.msg) + '</div>' : '') + '</div></div>'
+    + '<div id="qtList">' + listHtml() + '</div>'
+    + '<div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn alt" id="qtBack">Back to Today</button></div>'
+    + '<p class="muted">A tick saves right away and goes to the treasurer\'s ledger. Tap a ticked box again to take it off. Other board members\' ticks show here within about 5 seconds.</p>';
+}
+function liveTxt(){ return Q.seenAt ? 'Live: updated ' + new Date(Q.seenAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }) : ''; }
+function redrawList(){ var l = document.getElementById('qtList'); if (l) l.innerHTML = listHtml(); var c = document.getElementById('qtCount'); if (c) c.innerHTML = counts(); var v = document.getElementById('qtLive'); if (v) v.textContent = liveTxt(); }
+function redrawRow(id){ var p = Q.d.players.filter(function(x){ return x.entryId === id; })[0], el = document.querySelector('[data-qt-row="' + id + '"]'); if (!p || !el) return; var t = document.createElement('div'); t.innerHTML = rowHtml(p); el.parentNode.replaceChild(t.firstChild, el); var c = document.getElementById('qtCount'); if (c) c.innerHTML = counts(); }
+function say(t, bad){ Q.msg = t; Q.msgBad = !!bad; var b = document.getElementById('qtMsg'); if (b) b.innerHTML = t ? '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>' : ''; }
+async function poll(){
+  if (typeof S === 'undefined' || S.cur !== 'qt' || !Q.d) { stop(); return; }
+  if (document.visibilityState === 'hidden') return;
+  var ev = Q.ev, r; try { r = await call('boardQuickTickState', ev); } catch(x){ var v = document.getElementById('qtLive'); if (v) v.textContent = 'Could not refresh just now. Ticks still save.'; return; }
+  if (S.cur !== 'qt' || ev !== Q.ev || !Q.d) return;
+  var rows = r.rows || {}, known = {}, changed = [];
+  Q.d.players.forEach(function(p){ known[p.entryId] = 1; });
+  var fieldChanged = Object.keys(rows).some(function(id){ return !known[id]; }) || Q.d.players.some(function(p){ return !rows[p.entryId]; });
+  if (fieldChanged) { await load(true); return; }
+  Q.d.players.forEach(function(p){ var nw = rows[p.entryId], old = p.state || {};
+    if (Q.busy[p.entryId + '|skins'] || Q.busy[p.entryId + '|hio']) return; /* a box being saved here keeps what this phone shows */
+    if (String(nw.sk) !== String(old.sk) || String(nw.hio) !== String(old.hio) || nw.skOnline !== old.skOnline || nw.hioOnline !== old.hioOnline) { p.state = nw; p.flash = true; changed.push(p.entryId); } });
+  Q.seenAt = r.at || Date.now();
+  changed.forEach(redrawRow); var v = document.getElementById('qtLive'); if (v) v.textContent = liveTxt();
+  if (changed.length) setTimeout(function(){ changed.forEach(function(id){ var p = Q.d && Q.d.players.filter(function(x){ return x.entryId === id; })[0]; if (p) p.flash = false; var el = document.querySelector('[data-qt-row="' + id + '"]'); if (el) el.classList.remove('qt-flash'); }); }, 2500);
+}
+async function load(keepView){
+  var d = await call('boardQuickTickSheet', Q.ev); if (S.cur !== 'qt') return;
+  if (!keepView || !Q.d || Q.d.event._id !== d.event._id) { Q.q = ''; Q.pick = ''; Q.msg = ''; Q.busy = {};
+    Q.mode = d.players.some(function(p){ return p.tee; }) ? 'tee' : d.players.some(function(p){ return p.flight; }) ? 'flight' : 'az'; }
+  else d.players.forEach(function(p){ ['skins', 'hio'].forEach(function(b){ if (Q.busy[p.entryId + '|' + b]) { var o = (Q.d.players.filter(function(x){ return x.entryId === p.entryId; })[0] || {}).state; if (o) p.state = o; } }); });
+  Q.d = d; Q.seenAt = d.at || Date.now();
+  if (keepView && document.getElementById('qtList')) redrawList(); else draw();
+}
+R.qt = async function(eventId){
+  stop(); var L = evs(); Q.ev = eventId || Q.ev || ((L[0] || {})._id) || '';
+  if (!Q.ev) { app.innerHTML = '<h2>📱 ' + LABEL + '</h2><p class="muted">No events yet.</p>'; return; }
+  await load(false);
+  if (S.cur === 'qt') Q.timer = setInterval(poll, POLL);
+};
+async function tick(id, box, on, input){
+  var p = Q.d.players.filter(function(x){ return x.entryId === id; })[0]; if (!p) return;
+  var k = id + '|' + box; if (Q.busy[k]) return;
+  Q.busy[k] = { on: on }; redrawRow(id);
+  var ev = Q.ev, r;
+  try { r = await call('boardQuickTick', ev, id, box, on); } catch(x){ r = { ok: false, message: String(x.message || x) }; }
+  delete Q.busy[k]; if (ev !== Q.ev || !Q.d) return;
+  if (r && r.ok && r.state) p.state = r.state;
+  redrawRow(id); say(r && r.ok ? r.message : (r && r.message) || 'Not saved. Tick it again.', !(r && r.ok));
+}
+document.addEventListener('input', function(e){ if (typeof S === 'undefined' || S.cur !== 'qt' || !e.target || e.target.id !== 'qtQ') return; Q.q = e.target.value; redrawList(); });
+document.addEventListener('change', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'qt' || !e.target || !e.target.getAttribute) return;
+  var t = e.target;
+  if (t.id === 'qtEv') { go('qt', t.value); return; }
+  if (t.id === 'qtPick') { Q.pick = t.value; redrawList(); return; }
+  var box = t.getAttribute('data-qt-box'), id = t.getAttribute('data-qt-id');
+  if (box && id) tick(id, box, !!t.checked, t);
+});
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b || typeof S === 'undefined') return;
+  if (b.id === 'qtOpenHome') { e.preventDefault(); go('qt', S.ev || ''); return; }
+  if (b.id === 'qtOpenCm') { e.preventDefault(); go('qt', ''); return; }
+  if (S.cur !== 'qt') return;
+  if (b.id === 'qtBack') { stop(); go('home'); return; }
+  var m = b.getAttribute('data-qt-mode'); if (m) { Q.mode = m; Q.pick = ''; draw(); var qi = document.getElementById('qtQ'); return; }
+});
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && typeof S !== 'undefined' && S.cur === 'qt') poll(); });
+})();
+</script>

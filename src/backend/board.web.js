@@ -63,14 +63,14 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
+    view: 'boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
     handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
-    money: 'boardH1CheckInSave boardCheckInSave boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
+    money: 'boardH1CheckInSave boardCheckInSave boardQuickTick boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
     minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
     members: 'boardDecideMembership',
     roles: 'boardSaveRoles'
@@ -3813,6 +3813,142 @@ export const boardCheckInSave = webMethod(Permissions.SiteMember, async (eventId
   }
   const n = out.filter(x => x.ok).length;
   return { ok: true, saved: n, rows: out, message: n + ' player' + (n === 1 ? '' : 's') + ' saved' + (out.length > n ? ', ' + (out.length - n) + ' not saved' : '') + '.' };
+});
+/* ===================================================================================================
+   Kevin, Dec 15 2026 (Kurt likes it): Skins & Hole-in-One sign-up on a phone, for the board at the check-in table.
+   Members now pay skins and the Hole-in-One Club in the main dining room (the member sign-up page has no tick boxes);
+   a board member finds the player (name, flight or tee time) and ticks Skins and / or HIO. A tick saves at once:
+   - Skins: the player's ClubCharges 'skins' line for this event is collected (an open line from an online sign-up is marked
+     collected; none is written twice), and Entries.skins is on, so the Skins page counts him in the game.
+   - HIO: this event's 'h1_event_fee' line is collected, with any Hole-in-One back pay (memberDues: the same rule as the
+     check-in sheet), so the treasurer's ledger, the pot and payouts read the same rows as before.
+   - Untick (a wrong tap): the lines this check-in collected go back to open (an online sign-up line) or are voided with a
+     reason; Entries.skins goes off. A line already paid out is left alone (the treasurer fixes it in the ledger).
+   Two or more board members can tick at once: every tick saves one player and one box only, and the entry write is read back
+   and done again if another board member's save landed on top of it. boardQuickTickState is the light read each phone makes
+   every 5 seconds to show the others' ticks. Never changes results, scores or prize money. Nothing moves money.
+   =================================================================================================== */
+const _QT_SIGNUP = /^(sign-up|member change|off the waitlist)$/;
+const _qtWho = l => { const w = l && (l.changedBy || l.createdBy) || ''; return _QT_SIGNUP.test(w) ? '' : String(w).split(' ')[0]; };
+/** One entry's tick state from this event's ledger lines (members) or its check-in (guests). */
+function _qtState(en, lines, evId) {
+  const ci = en.checkIn || {};
+  const guest = !en.memberId || !!en.isGuest;
+  const mine = guest ? [] : lines.filter(l => l.memberId === en.memberId && l.status !== 'void');
+  const sk = mine.filter(l => l.type === 'skins' && (l.forEventId === evId || l.eventId === evId));
+  const h1 = mine.filter(l => l.type === 'h1_event_fee' && l.forEventId === evId);
+  const skP = sk.find(l => _ciPaid(l.status)), h1P = h1.find(l => _ciPaid(l.status));
+  return {
+    sk: guest ? !!ci.skinsPaid : !!skP, skBy: guest ? String(ci.skBy || '').split(' ')[0] : _qtWho(skP),
+    hio: h1P ? (h1P.eventId && h1P.eventId !== evId ? 'ahead' : true) : false, hioBy: h1P ? (h1P.eventId && h1P.eventId !== evId ? String(h1P.eventTitle || '') : _qtWho(h1P)) : '',
+    skOnline: !skP && sk.some(l => l.status === 'open'), hioOnline: !h1P && h1.some(l => l.status === 'open')
+  };
+}
+async function _qtLines(evId) {
+  const rows = await ALL(wixData.query('ClubCharges').eq('forEventId', evId).or(wixData.query('ClubCharges').eq('eventId', evId)));
+  return rows.filter(l => l.organizationId === ORG && l.status !== 'void' && (l.type === 'skins' || l.type === 'h1_event_fee'));
+}
+async function _qtEvent(eventId) {
+  const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
+  if (!ev || ev.organizationId !== ORG) throw new Error('Event not found.');
+  return ev;
+}
+/** Save one entry and read it back; if another board member's save landed on top of it, do it again (up to 4 times). */
+async function _qtEntry(id, mutate, check) {
+  for (let i = 0; i < 4; i++) {
+    const e = await wixData.get('Entries', id, SA);
+    if (i > 0 && check(e)) return e;
+    mutate(e, i === 0);
+    await wixData.update('Entries', e, SA);
+    await new Promise(r => setTimeout(r, 200 + Math.floor(Math.random() * 300)));
+    const back = await wixData.get('Entries', id, SA);
+    if (check(back)) return back;
+  }
+  throw new Error('Could not save: please tick it again.');
+}
+/** Undo what a check-in collected at this event: an online sign-up line goes back to open, anything else is voided. */
+async function _qtUndo(m, ev, types, by) {
+  const rows = (await ALL(wixData.query('ClubCharges').eq('memberId', m._id).eq('eventId', ev._id))).filter(l => types.includes(l.type) && l.status !== 'void');
+  if (rows.some(l => l.status === 'paid_out')) return { paidOut: true, n: 0 };
+  let n = 0;
+  for (const r of rows) {
+    if (r.status !== 'collected') continue;
+    if (_QT_SIGNUP.test(String(r.createdBy || ''))) { r.status = 'open'; r.collectedAt = null; r.note = (r.note ? r.note + ' · ' : '') + 'Unticked at check-in by ' + by; }
+    else { r.status = 'void'; r.voidReason = 'Unticked at check-in by ' + by; }
+    r.changedBy = by; await wixData.update('ClubCharges', r, SA); n++;
+  }
+  return { paidOut: false, n };
+}
+export const boardQuickTickSheet = webMethod(Permissions.SiteMember, async (eventId) => {
+  await _cmbBoard('boardQuickTickSheet');
+  const { s } = await _cmbSettings();
+  const { ev, evs, entries, dues } = await _ciContext(eventId, s);
+  const lines = await _qtLines(ev._id);
+  const skAmt = skinsDue(ev, s.skinsPerDay), hioOn = s.h1On !== false && evs.some(e => e._id === ev._id), fee = hioOn ? hioFee(ev, s.rule, s.h1Fee) : 0;
+  const players = entries.filter(en => en.status === 'entered').map(en => {
+    const guest = !en.memberId || !!en.isGuest, d = guest ? null : dues(en.memberId);
+    return { entryId: en._id, memberId: guest ? null : en.memberId, name: en.playerName || en.guestName || '', guest, teamId: en.teamId || '',
+      flight: en.flightNumber || null, tee: en.teeTime ? String(en.teeTime).trim() : '', hole: en.startingHole || '',
+      skinsHere: skAmt > 0, skAmt, hioHere: !guest && hioOn, hioAmt: !guest && hioOn ? fee : 0,
+      backAmt: d && d.hioBack ? d.hioBack.amount : 0, backN: d && d.hioBack ? d.hioBack.events.length : 0, state: _qtState(en, lines, ev._id) };
+  }).sort((a, b) => String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase()));
+  return { event: { _id: ev._id, title: ev.title, startDate: ev.startDate }, skins: skAmt, hioOn, hioFee: fee, players, at: Date.now() };
+});
+export const boardQuickTickState = webMethod(Permissions.SiteMember, async (eventId) => {
+  await _cmbBoard('boardQuickTickState');
+  const ev = await _qtEvent(eventId);
+  const [entries, lines] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', ev._id).eq('status', 'entered')), _qtLines(ev._id)]);
+  const rows = {};
+  for (const en of entries) rows[en._id] = _qtState(en, lines, ev._id);
+  return { at: Date.now(), rows };
+});
+export const boardQuickTick = webMethod(Permissions.SiteMember, async (eventId, entryId, box, on) => {
+  const me = await _cmbBoard('boardQuickTick');
+  _vaNoWrite(me);
+  if (box !== 'skins' && box !== 'hio') return { ok: false, message: 'Pick Skins or HIO.' };
+  on = !!on;
+  const { s } = await _cmbSettings();
+  const ev = await _qtEvent(eventId);
+  const en = await wixData.get('Entries', String(entryId || ''), SA).catch(() => null);
+  if (!en || en.eventId !== ev._id || en.status !== 'entered') return { ok: false, message: 'That player is not in this event\'s field.' };
+  const by = _ciName(me), at = new Date();
+  const guest = !en.memberId || !!en.isGuest;
+  const m = guest ? null : await wixData.get('Members', en.memberId, SA).catch(() => null);
+  if (!guest && (!m || m.organizationId !== ORG)) return { ok: false, message: 'That member was not found.' };
+  const name = en.playerName || en.guestName || '';
+  const log = (e, first, what) => { if (first) e.checkInLog = (Array.isArray(e.checkInLog) ? e.checkInLog : []).concat([{ at, by, source: 'phone tick', ticked: what }]).slice(-30); };
+  let said = '';
+  if (box === 'skins') {
+    const amt = skinsDue(ev, s.skinsPerDay);
+    if (!(amt > 0)) return { ok: false, message: 'This event has no skins.' };
+    if (m && on) await _ciLine(m, ev, ev, 'skins', amt, 'collected', 'Paid at check-in (phone)', by);
+    if (m && !on) { const u = await _qtUndo(m, ev, ['skins'], by); if (u.paidOut) return { ok: false, message: name + '\'s skins are already paid out. The treasurer fixes it in the ledger.' }; }
+    await _qtEntry(en._id, (e, first) => { e.skins = on; e.checkIn = Object.assign({}, e.checkIn || {}, { skinsPaid: on, skBy: on ? by : '', by, at }); log(e, first, { skins: on }); },
+      e => !!e.skins === on && !!(e.checkIn || {}).skinsPaid === on);
+    said = name + (on ? ': skins ' + ciMoney(amt) + ' paid.' : ': skins taken off.');
+  } else {
+    if (guest) return { ok: false, message: 'Guests are not in the Hole-in-One Club.' };
+    const { evs } = await _h1Season(ev._id, s);
+    if (s.h1On === false || !evs.some(e => e._id === ev._id)) return { ok: false, message: 'This event does not count for the Hole-in-One Club.' };
+    const lines = (await ALL(wixData.query('ClubCharges').eq('memberId', m._id))).filter(l => l.status !== 'void');
+    const ahead = lines.find(l => l.type === 'h1_event_fee' && l.forEventId === ev._id && _ciPaid(l.status) && l.eventId && l.eventId !== ev._id);
+    let back = 0;
+    if (on) {
+      const d = memberDues({ seasonEvents: evs, target: ev, charges: lines, rule: s.rule, h1Fee: s.h1Fee, h1On: true, skinsAmount: e => skinsDue(e, s.skinsPerDay) });
+      if (!d.hioPaidHere) await _ciLine(m, ev, ev, 'h1_event_fee', d.thisHio, 'collected', 'Paid at check-in (phone)', by);
+      for (const be of (d.hioBack && d.hioBack.events) || []) { const fe = evs.find(e => e._id === be._id); if (fe && await _ciLine(m, ev, fe, 'h1_back_pay', be.fee, 'collected', 'Back pay at check-in (phone), ' + ev.title, by)) back += Number(be.fee) || 0; }
+      said = name + ': Hole-in-One ' + ciMoney(d.thisHio) + (back ? ' + back pay ' + ciMoney(back) : '') + ' paid.';
+    } else {
+      if (ahead) return { ok: false, message: name + ' paid this event ahead at ' + (ahead.eventTitle || 'an earlier event') + '. Fix it in the ledger if that is wrong.' };
+      const u = await _qtUndo(m, ev, ['h1_event_fee', 'h1_back_pay'], by);
+      if (u.paidOut) return { ok: false, message: name + '\'s Hole-in-One line is already paid out. The treasurer fixes it in the ledger.' };
+      said = name + ': Hole-in-One taken off.';
+    }
+    await _qtEntry(en._id, (e, first) => { e.checkIn = Object.assign({}, e.checkIn || {}, { hioPaid: on, backHioPaid: on ? (back > 0 || !!(e.checkIn || {}).backHioPaid) : false, by, at }); log(e, first, { hio: on }); },
+      e => !!(e.checkIn || {}).hioPaid === on);
+  }
+  const fresh = await wixData.get('Entries', en._id, SA);
+  return { ok: true, message: said, state: _qtState(fresh, await _qtLines(ev._id), ev._id), at: Date.now() };
 });
 export const boardClubMoneyCsv = webMethod(Permissions.SiteMember, async (f = {}) => {
   await _cmbBoard('boardClubMoneyCsv');
