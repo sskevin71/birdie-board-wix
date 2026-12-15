@@ -3,8 +3,10 @@
 // EMPTY fields of the matching live CMS rows; it never overwrites what an admin entered on the site, never adds a row
 // and never deletes anything. Logs field names only (this repo and its Action logs are public), never values.
 //   data/<client>/*.json with { eventId, row }  -> Events row eventId: each top-level field of row that is empty on the site
-//   data/<client>/*.json with { eventId, set, until } -> Events row eventId: each field of set (only the SETTABLE ones) that
-//                                                differs on the site, and only until the date `until`. This is the one way
+//   data/<client>/*.json with { eventId, set, until, from } -> Events row eventId: each field of set (only the SETTABLE ones)
+//                                                that differs on the site, only from the date `from` (if given) until `until`.
+//                                                from "signupOpens" + untilDays N: from the event's own sign-up open time on the
+//                                                site, for N days (Kevin, Dec 15 2026: events open on their date). This is the one way
 //                                                the repo switches a value an admin already saved (Kevin, Dec 15 2026: "all
 //                                                changes do go through the repo"). After `until` the file does nothing, so
 //                                                an admin's later change on /board is never undone by a publish.
@@ -12,7 +14,7 @@
 //                                                Kevin, Dec 15 2026), only until `until`. Logs collection and field names only.
 //   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
 //   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
-// usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry]
+// usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry] [--switches]   (--switches: only the dated set files, for the hourly run)
 import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -25,11 +27,14 @@ export const SETTABLE = new Set(['onlineSignup', 'status', 'guestsAllowed']);
 const STATUS = new Set(['draft', 'open', 'closed', 'complete']);
 
 /** Fields of `set` to write: settable, a valid value, different on the site, and only before `until`. */
-export function switchFields(live, set, until, now) {
+export function switchFields(live, set, until, now, from) {
   const out = {}, notes = [];
-  const end = until ? new Date(until) : null;
+  const end = until ? new Date(until) : null, start = from ? new Date(from) : null;
+  now = now || new Date();
   if (!end || isNaN(end)) return { out, notes: ['set needs an until date: left alone'] };
-  if ((now || new Date()) >= end) return { out, notes: ['set ended ' + end.toISOString().slice(0, 10) + ': left alone'] };
+  if (start && isNaN(start)) return { out, notes: ['set has a from date the sync cannot read: left alone'] };
+  if (now >= end) return { out, notes: ['set ended ' + end.toISOString().slice(0, 10) + ': left alone'] };
+  if (start && now < start) return { out, notes: ['set starts ' + start.toISOString().slice(0, 16).replace('T', ' ') + ' UTC: left alone'] };
   for (const k of Object.keys(set || {})) {
     const v = set[k];
     if (!SETTABLE.has(k)) { notes.push(k + ' cannot be set from the repo'); continue; }
@@ -53,16 +58,25 @@ export function fillEmpty(live, row) {
 }
 
 /** The plan for one data file: [{ collection, id, set: { field: value }, notes: [] }] given the live rows. */
-export async function planFile(file, json, getLive, now) {
+export async function planFile(file, json, getLive, now, switchesOnly) {
   const base = path.basename(file);
-  const hasRow = json && json.row && typeof json.row === 'object', hasSet = json && json.set && typeof json.set === 'object';
+  const hasRow = !switchesOnly && json && json.row && typeof json.row === 'object', hasSet = json && json.set && typeof json.set === 'object';
   if (json && json.eventId && (hasRow || hasSet)) {
     const live = await getLive('Events', json.eventId);
     if (!live) return [{ collection: 'Events', id: json.eventId, missing: true, set: {}, notes: ['not on the site: left alone (the sync never adds rows)'] }];
     const set = hasRow ? fillEmpty(live, json.row) : {}, notes = [];
-    if (hasSet) { const sw = switchFields(live, json.set, json.until, now); Object.assign(set, sw.out); notes.push(...sw.notes); }
+    if (hasSet) {
+      // from "signupOpens": the event's own sign-up open time on the site, so a date the board moves is followed;
+      // untilDays: how long after that the switch may still act (a missed hourly run is caught by the next one).
+      let from = json.from, until = json.until;
+      if (from === 'signupOpens') { const so = live.signupOpens && (live.signupOpens.$date || live.signupOpens); from = so || null; if (!so) notes.push('no sign-up open date on the site'); }
+      if (from && !until && Number(json.untilDays) > 0) until = new Date(new Date(from).getTime() + Number(json.untilDays) * 864e5).toISOString();
+      const sw = (json.from === 'signupOpens' && !from) ? { out: {}, notes: [] } : switchFields(live, json.set, until, now, from);
+      Object.assign(set, sw.out); notes.push(...sw.notes);
+    }
     return [{ collection: 'Events', id: json.eventId, set, notes }];
   }
+  if (switchesOnly) return [];
   if (base === 'hfd-2027-packet.json' && json && json.eventId) {
     const { mergeHfd } = await import(pathToFileURL(path.join(ROOT, 'src/backend/deskSync.js')).href);
     const live = await getLive('Events', json.eventId);
@@ -96,7 +110,7 @@ export function dataFiles(dir) {
 }
 
 /** Runs the sync. req(method, url, body) -> json. Returns { lines, filled, failed }. */
-export async function run({ dir, req, dry, now }) {
+export async function run({ dir, req, dry, now, switchesOnly }) {
   const getLive = async (collection, id) => {
     try { const r = await req('GET', API + encodeURIComponent(id) + '?dataCollectionId=' + encodeURIComponent(collection) + '&consistentRead=true'); return (r && r.dataItem && r.dataItem.data) || null; }
     catch (e) { if (/404|not.?found/i.test(String(e.message || e))) return null; throw e; }
@@ -104,12 +118,12 @@ export async function run({ dir, req, dry, now }) {
   const lines = []; let filled = 0, failed = 0;
   for (const file of dataFiles(dir)) {
     let json; try { json = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { lines.push('skip ' + path.relative(dir, file) + ': not JSON'); continue; }
-    if (json && json.eventId && json.field && typeof json.field === 'object') { // an event's field as played (scripts/field-sync.mjs)
+    if (!switchesOnly && json && json.eventId && json.field && typeof json.field === 'object') { // an event's field as played (scripts/field-sync.mjs)
       const r = await runField({ json, req, dry, now, tag: path.relative(dir, file) });
       lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
     }
     let plan;
-    try { plan = await planFile(file, json, getLive, now); } catch (e) { failed++; lines.push('FAIL ' + path.relative(dir, file) + ': could not read the live row (' + String(e.message || e).slice(0, 120) + ')'); continue; }
+    try { plan = await planFile(file, json, getLive, now, switchesOnly); } catch (e) { failed++; lines.push('FAIL ' + path.relative(dir, file) + ': could not read the live row (' + String(e.message || e).slice(0, 120) + ')'); continue; }
     for (const p of plan) {
       const keys = Object.keys(p.set);
       const tag = path.relative(dir, file) + ' -> ' + p.collection + ' ' + p.id;
@@ -125,7 +139,7 @@ export async function run({ dir, req, dry, now }) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const key = process.env.WIX_API_KEY, dry = process.argv.includes('--dry');
+  const key = process.env.WIX_API_KEY, dry = process.argv.includes('--dry'), switchesOnly = process.argv.includes('--switches');
   if (!key) { console.log('::error::WIX_API_KEY is not set; nothing synced.'); process.exit(1); }
   const req = async (method, url, body) => {
     const r = await fetch(url, { method, headers: { Authorization: key, 'wix-site-id': SITE_ID, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -133,7 +147,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     if (!r.ok) throw new Error(r.status + ' ' + t.replace(/\s+/g, ' ').slice(0, 140));
     return t ? JSON.parse(t) : {};
   };
-  const out = await run({ dir: path.join(ROOT, 'data'), req, dry });
+  const out = await run({ dir: path.join(ROOT, 'data'), req, dry, switchesOnly });
   out.lines.forEach(l => console.log(l));
   console.log((dry ? 'DRY RUN, nothing written. ' : '') + 'fields filled: ' + out.filled + ', failures: ' + out.failed);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Data sync' + (dry ? ' (dry run)' : '') + '\n' + out.lines.map(l => '- ' + l).join('\n') + '\n\nfields filled: ' + out.filled + ', failures: ' + out.failed + '\n');

@@ -1,0 +1,10 @@
+{
+  "note": "Kevin, Dec 15 2026 (\"Open on their date\"): Rust Buster turns active with online sign-up on at its sign-up open time on the site (the board's Sign up opens date). The hourly data-sync run sets it; 3 days after that this file does nothing, so the board's later changes stay.",
+  "eventId": "bed4c7d5-1e1c-4ee0-b2be-9b65f30f0cf4",
+  "set": {
+    "status": "open",
+    "onlineSignup": true
+  },
+  "from": "signupOpens",
+  "untilDays": 3
+}

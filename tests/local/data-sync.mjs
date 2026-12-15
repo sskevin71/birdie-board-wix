@@ -65,4 +65,32 @@ calls3.length = 0; out = await run({ dir: dir3, req: r3, dry: false, now: new Da
 ok(!calls3.some(c => c[0] === 'PATCH') && /ended/.test(out.lines[0]), 'set file after until: no write');
 out = await run({ dir: real, req: empty, dry: true, now: T0 });
 ok(out.lines.some(l => /sterling\/jan9-pinehurst-signup\.json -> Events 49d34d71-5982-4153-af2a-c121f6dd7099: onlineSignup, status/.test(l)), 'the Jan 9 Pinehurst file plans onlineSignup and status');
+
+// Open on their date (Kevin, Dec 15 2026): from "signupOpens" + untilDays, and the hourly --switches run
+sw = switchFields({ status: 'draft', onlineSignup: true }, { status: 'open', onlineSignup: true }, '2027-01-13T06:00:00Z', new Date('2027-01-10T05:59:00Z'), '2027-01-10T06:00:00Z');
+ok(!Object.keys(sw.out).length && /starts/.test(sw.notes[0]), 'from: nothing before the open time');
+sw = switchFields({ status: 'draft', onlineSignup: true }, { status: 'open', onlineSignup: true }, '2027-01-13T06:00:00Z', new Date('2027-01-10T06:03:00Z'), '2027-01-10T06:00:00Z');
+ok(JSON.stringify(sw.out) === '{"status":"open"}', 'from: at the open time a draft is made active');
+const dir4 = fs.mkdtempSync(path.join(os.tmpdir(), 'ds4-')); fs.mkdirSync(path.join(dir4, 'club'));
+fs.writeFileSync(path.join(dir4, 'club', 'open-rb.json'), JSON.stringify({ eventId: 'rb', set: { status: 'open', onlineSignup: true }, from: 'signupOpens', untilDays: 3 }));
+fs.writeFileSync(path.join(dir4, 'club', 'fill.json'), JSON.stringify({ eventId: 'rb', row: { format: 'Stroke' } }));
+let LIVE4 = { _id: 'rb', status: 'draft', onlineSignup: false, signupOpens: { $date: '2027-01-10T06:00:00Z' }, format: '' };
+const calls4 = [];
+const r4 = async (m, url, body) => { calls4.push([m, body]); if (m === 'GET') return { dataItem: { data: LIVE4 } }; return {}; };
+out = await run({ dir: dir4, req: r4, dry: false, now: new Date('2027-01-09T12:00:00Z'), switchesOnly: true });
+ok(!calls4.some(c => c[0] === 'PATCH'), 'hourly run before the open time: no write ' + out.lines.join(' | '));
+calls4.length = 0; out = await run({ dir: dir4, req: r4, dry: false, now: new Date('2027-01-10T06:03:00Z'), switchesOnly: true });
+const p4 = calls4.filter(c => c[0] === 'PATCH');
+ok(p4.length === 1 && JSON.stringify(p4[0][1].patch.fieldModifications.map(x => x.fieldPath).sort()) === '["onlineSignup","status"]', 'hourly run after the open time: status and sign-up only, the fill file is left to the publish run');
+LIVE4 = { ...LIVE4, signupOpens: { $date: '2027-01-17T06:00:00Z' } };
+calls4.length = 0; out = await run({ dir: dir4, req: r4, dry: false, now: new Date('2027-01-10T06:03:00Z'), switchesOnly: true });
+ok(!calls4.some(c => c[0] === 'PATCH'), 'the board moved the open date: the switch follows it');
+LIVE4 = { ...LIVE4, signupOpens: { $date: '2027-01-10T06:00:00Z' }, status: 'draft' };
+calls4.length = 0; out = await run({ dir: dir4, req: r4, dry: false, now: new Date('2027-01-14T00:00:00Z'), switchesOnly: true });
+ok(!calls4.some(c => c[0] === 'PATCH'), '3 days after the open time: a draft the board set back stays a draft');
+LIVE4 = { ...LIVE4, signupOpens: null };
+calls4.length = 0; out = await run({ dir: dir4, req: r4, dry: false, now: new Date('2027-01-10T06:03:00Z'), switchesOnly: true });
+ok(!calls4.some(c => c[0] === 'PATCH') && /no sign-up open date/.test(out.lines.join(' ')), 'no open date on the site: nothing switched');
+out = await run({ dir: real, req: empty, dry: true, now: T0, switchesOnly: true });
+ok(out.failed === 0 && out.lines.filter(l => /open-2027-/.test(l)).length === 13 && out.lines.length === 14 && !out.lines.some(l => /le-triomphe|sbs\/|as-played/.test(l)), 'the repo\'s 13 event switch files read cleanly in the hourly run, and nothing else');
 console.log(bad ? bad + ' FAILED' : 'PASS'); process.exit(bad ? 1 : 0);

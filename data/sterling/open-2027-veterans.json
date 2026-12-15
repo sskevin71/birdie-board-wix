@@ -1,0 +1,10 @@
+{
+  "note": "Kevin, Dec 15 2026 (\"Open on their date\"): Veterans Classic turns active with online sign-up on at its sign-up open time on the site (the board's Sign up opens date). The hourly data-sync run sets it; 3 days after that this file does nothing, so the board's later changes stay.",
+  "eventId": "00cb10f1-fa36-43f2-a75d-b6c5b47e2fb9",
+  "set": {
+    "status": "open",
+    "onlineSignup": true
+  },
+  "from": "signupOpens",
+  "untilDays": 3
+}

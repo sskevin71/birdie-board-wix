@@ -1,0 +1,34 @@
+# Turns each event's online sign-up on at its own sign-up open time (Kevin, Dec 15 2026: "Open on their date").
+# Every hour it runs the data sync for the dated switch files only (data/<client>/*.json with "set"): an event whose
+# board "Sign up opens" time has passed, and is still a draft or has online sign-up off, is made active with sign-up on.
+# Each switch acts for 3 days after its open time only, so a later change on /board is never undone. Writes nothing
+# else; logs field names only. Needs the repo secret WIX_API_KEY.
+name: Sign-up switch
+
+on:
+  schedule:
+    - cron: "3 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only say what it would switch (writes nothing)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: wix-signup-switch
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Switch sign-up on for events whose open time has come
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: node scripts/data-sync.mjs --switches ${{ inputs.dry_run && '--dry' || '' }}

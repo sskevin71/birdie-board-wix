@@ -1,0 +1,10 @@
+{
+  "note": "Kevin, Dec 15 2026 (\"Open on their date\"): St. Patrick's Day Classic turns active with online sign-up on at its sign-up open time on the site (the board's Sign up opens date). The hourly data-sync run sets it; 3 days after that this file does nothing, so the board's later changes stay.",
+  "eventId": "b9f3f3e5-7df5-4a5a-a59e-d2c24792a5e0",
+  "set": {
+    "status": "open",
+    "onlineSignup": true
+  },
+  "from": "signupOpens",
+  "untilDays": 3
+}
