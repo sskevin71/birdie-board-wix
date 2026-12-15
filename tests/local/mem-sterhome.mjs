@@ -78,18 +78,20 @@ for (const w of [390, 1280]) {
   await page.evaluate(() => go('home')); await page.waitForSelector('#shScoresBtn'); await page.waitForTimeout(800);
   await page.click('#shScoresBtn'); await page.waitForTimeout(1200);
   let r = await page.evaluate(() => ({ h: (document.querySelector('#app h2') || {}).textContent, rows: document.querySelectorAll('#shList .sh-row').length, t: (document.querySelector('#shList') || {}).innerText || '' }));
-  ok(/Explain My Handicap/.test(r.h) && r.rows === 4 && /Gross 80/.test(r.t), w + ' My scores: my three rows with Gross and Net and one missed event (' + r.rows + ')');
+  ok(/My MGA Tournament Scores/.test(r.h) && r.rows === 4 && /Gross 80/.test(r.t), w + ' My scores: my three rows with Gross and Net and one missed event (' + r.rows + ')');
   ok(/Gross 80\s*Counts as 86/.test(r.t) && (r.t.match(/Counts as/g) || []).length === 1, w + ' Kevin Dec 6: a Birdie Mania score shows gross and "Counts as" (moved to the White tee); others do not');
-  r = await page.evaluate(() => ({ y: window.__scY, sub: (document.querySelector('#app h2 + p') || {}).textContent || '', first: ((document.querySelector('#shList .sh-row') || {}).innerText || '').replace(/\s+/g, ' ') }));
+  r = await page.evaluate(() => ({ y: window.__scY, sub: (document.querySelector('#app h2 ~ p.muted') || {}).textContent || '', first: ((document.querySelector('#shList .sh-row') || {}).innerText || '').replace(/\s+/g, ' ') }));
   ok(r.y === 'last12' && /Last 12 months/.test(r.sub) && /3 of 4 MGA events played/.test(r.sub), w + ' P1 item 3: last 12 months, "3 of 4 MGA events played" (' + r.sub + ')');
   ok(/Sample Tournament 3/.test(r.first) && /did not play/.test(r.first), w + ' P1 item 3: the missed event is in date order as "did not play" (' + r.first + ')');
   await page.click('[data-sh-mode="all"]'); await page.waitForTimeout(400);
-  r = await page.evaluate(() => ({ rows: document.querySelectorAll('#shList .sh-row').length, all: !!document.getElementById('shShowAll') }));
-  ok(r.rows === 10 && r.all, w + ' Everyone: 10 rows with Show all');
-  await page.click('#shShowAll'); await page.waitForTimeout(300);
-  ok(await page.evaluate(() => document.querySelectorAll('#shList .sh-row').length) === 14, w + ' Show all shows every row');
+  /* Kevin, Dec 15 2026: Everyone is by player (one line each, tap to open), not one long list of rounds */
+  r = await page.evaluate(() => ({ g: [...document.querySelectorAll('#shList details.sh-pg')].map(d => ({ s: d.querySelector('summary').innerText.replace(/\s+/g, ' '), open: d.open, rows: d.querySelectorAll('.sh-row').length })), all: !!document.getElementById('shShowAll') }));
+  const meG = r.g.find(x => /Sample Member \(you\)/.test(x.s)) || {};
+  ok(r.g.length === 12 && !r.all && r.g.every(x => !x.open) && meG.rows === 3 && /3 scores/.test(meG.s), w + ' Everyone: 12 players, closed, mine marked (you) with 3 scores — ' + JSON.stringify(meG));
+  await page.click('#shList details.sh-pg >> nth=1'); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => { const d = document.querySelectorAll('#shList details.sh-pg')[1]; return d.open && /Gross \d+/.test(d.innerText); }), w + ' a tap on a name opens that player\'s scores');
   await page.fill('#shFind', 'Player 13'); await page.waitForTimeout(400);
-  ok(await page.evaluate(() => document.querySelectorAll('#shList .sh-row').length === 1 && document.activeElement && document.activeElement.id === 'shFind'), w + ' Find narrows to one row and keeps the box in focus');
+  ok(await page.evaluate(() => document.querySelectorAll('#shList details.sh-pg').length === 1 && document.querySelector('#shList details.sh-pg').open && document.querySelectorAll('#shList .sh-row').length === 1 && document.activeElement && document.activeElement.id === 'shFind'), w + ' Find narrows to one player, opens him, and keeps the box in focus');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w + ' scores screen: no sideways scroll');
   ok(!errs.length, w + ' no page errors ' + JSON.stringify(errs).slice(0, 200));
   await browser.close();

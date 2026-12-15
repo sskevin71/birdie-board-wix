@@ -109,6 +109,20 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 .sh-row .r small{display:block;font-weight:400;color:#5b6660;font-size:16px}
 .sh-rows{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
 .sh-all{width:100%;min-height:48px;margin:10px 0}
+/* Kevin, Dec 15 2026: Everyone's scores, one line per player; tap to open */
+.sh-pgs{border:1px solid #E6DFCC;border-radius:12px;overflow:hidden;background:#fff}
+.sh-pg{border-bottom:1px solid #E6DFCC}
+.sh-pg:last-child{border-bottom:0}
+.sh-pg summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:8px 12px;font-size:18px;cursor:pointer;list-style:none}
+.sh-pg summary::-webkit-details-marker{display:none}
+.sh-pg summary::before{content:'▸';font-size:18px;color:#0B1F33;margin-right:4px}
+.sh-pg[open] summary::before{content:'▾'}
+.sh-pg summary b{flex:1;min-width:0;color:#0B1F33;overflow-wrap:anywhere}
+.sh-pg summary span{flex:none;font-size:17px;font-weight:700;color:#5b6660}
+.sh-pg[open] summary{background:#FBF8F1}
+.sh-pgr{border-top:1px solid #E6DFCC}
+.sh-pgr .sh-row{padding-left:28px}
+#shUpcoming .sh-cxl,#app .sh-evs .sh-cxl{width:100%;margin:8px 0 0}
 /* S-014 (Kevin, Dec 9 2026, for Kurt): layout. Left: Welcome + news. Right: next two events, My Handicap, My Season.
    Phone: events, My Handicap, My Season, then Welcome/news. No who's-playing list on home (a button opens it). */
 #shHome .sh-cols{display:flex;flex-direction:column}
@@ -242,6 +256,7 @@ function evFull(ev){
     : ev.state === 'cancel' || ev.state === 'lockedIn' ? '<div class="sh-in">✅ You\'re in' + (ev.myEntry && ev.myEntry.status === 'waitlist' ? ' (waitlist)' : '') + (me ? ' · ' + e(me) : '') + '</div>'
     : ev.opensLabel ? '<div class="sh-opens">🗓 ' + e(ev.opensLabel) + '</div>'
     : ev.state === 'none' ? '' : '<button class="big" type="button" disabled>' + e(ev.label || 'Sign Up') + '</button>';
+  act += cxlBtn(ev); /* Kevin, Dec 15 2026 */
   var dates = [];
   if (ev.opensLabel && act.indexOf(ev.opensLabel) < 0) dates.push(ev.opensLabel);
   if (ev.closesLabel) dates.push(ev.closesLabel);
@@ -287,10 +302,30 @@ function evHtml(ev){
     : ev.state === 'open' ? '<div class="sh-st"><span class="sh-not">Not signed up</span><button class="big sh-sign" type="button" data-sh-sign="' + e(ev._id) + '">Sign Up</button></div>'
     : ev.opensLabel ? '<div class="sh-st"><span class="sh-not">Not signed up</span><span class="sh-opn">🗓 ' + e(ev.opensLabel) + '</span></div>'
     : '<div class="sh-st"><span class="sh-not">Not signed up</span></div>';
+  st += cxlBtn(ev); /* Kevin, Dec 15 2026: Cancel sign-up where Sign Up was, once he is signed up */
   var line = [evDay(ev), evStart(ev)].filter(Boolean).join(' · ');
   var who = !ev.draft && ((ev.field || []).length || ev.fieldLimit) ? '<button class="big alt sh-who bb-noic" type="button" data-sh-who="' + e(ev._id) + '">👥 Who\'s playing (' + (ev.players || 0) + ')</button>' : '';
   return '<div class="sh-ev sh-evs"><div class="t">' + e(ev.title) + '</div>' + (line ? '<div class="sh-evline">' + e(line) + '</div>' : '') + st
     + '<div class="sh-evb">' + who + '<button class="big alt sh-det bb-noic" type="button" data-sh-det="' + e(ev._id) + '">📋 Details</button></div></div>';
+}
+/* Kevin, Dec 15 2026: "there should be a cancel sign up button on the main mga page once a person signs up ... in place
+   of the sign up button". Shown while the backend still lets him cancel (state 'cancel': before the deadline); after the
+   deadline (state 'lockedIn') only "You're in" shows. Cancelling takes his whole team off (backend cancelSignup), so the
+   question names his partners. */
+function cxlBtn(ev){
+  if (!ev || ev.state !== 'cancel' || (typeof isHorseRace === 'function' && isHorseRace(ev))) return '';
+  var wl = ev.myEntry && ev.myEntry.status === 'waitlist';
+  return '<button class="big alt sh-cxl bb-noic" type="button" data-sh-cxl="' + e(ev._id) + '">' + (wl ? '✖ Leave the Wait List' : '✖ Cancel Sign Up') + '</button>';
+}
+async function shCancel(id){
+  var d = dash(), ev = ((d && d.nextEvents) || []).filter(function(x){ return x && x._id === id; })[0] || {};
+  var wl = ev.myEntry && ev.myEntry.status === 'waitlist', mates = evMates(ev);
+  var q = (wl ? 'Take yourself off the wait list for ' : 'Cancel your sign up for ') + (ev.title || 'this event') + '?'
+    + (mates ? '\n\nThis also takes ' + mates + ' off, because your team signed up together.' : '');
+  if (!confirm(q)) return;
+  var r; try { r = await call('cancelSignup', id); } catch(x){ r = { ok: false, message: (x && x.message) || 'The cancel did not go through. Please try again.' }; }
+  alert((r && r.message) || 'Done.');
+  if (r && r.ok) go('home');
 }
 routes.shDet = async function(id){
   var d = dash(); if (!d && typeof call === 'function') { try { d = await call('getDashboard'); } catch(x){} }
@@ -471,7 +506,7 @@ function draw(app, d){
     /* S-014 (Kevin, Dec 9 2026, for Kurt): left = Welcome + news; right = next two events, My Handicap (no math box), My Season. */
     + '<div class="sh-cols"><div class="sh-left">' + '<div class="card" id="shWelcome"><div class="sh-wel">Welcome ' + e((d.member && d.member.firstName) || '') + ',<span>your latest news headlines</span></div>' + newsHtml() + '</div>' + '</div><div class="sh-right">'
     + '<div class="card" id="shUpcoming"><h3>Upcoming Event' + (ev.length > 1 ? 's' : '') + '</h3>' + (ev.length ? ev.map(evHtml).join('') : '<p class="muted">No upcoming events posted yet.</p>') + '</div>'
-    + '<div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + '<button class="big" type="button" id="shScoresBtn">📊 Explain My Handicap<small>every MGA score, last 12 months, and the math</small></button></div>'
+    + '<div class="card sh-hc" id="shHcp"><h3>My Handicap</h3>' + hcNums(d) + '<button class="big" type="button" id="shScoresBtn">📊 My MGA Tournament Scores<small>every MGA score, last 12 months</small></button></div>'
     + '<div class="card" id="shSeason"><div class="sh-hd"><h3>My ' + e((cache.ps && cache.ps.season) || '') + ' Season</h3><button class="big alt sh-mr bb-noic" type="button" id="shMyRes" aria-label="My Results: the whole year">📊 My Results</button></div>' + seasonShort(d) + '</div>'
     + '</div></div>';
   if (box.getAttribute('data-h') !== html) { box.setAttribute('data-h', html); box.innerHTML = html; }
@@ -550,8 +585,8 @@ function shDraw(){
     mine = mine.concat(d.events.filter(function(v){ return !had[v.eventId]; }).map(function(v){ return { eventId: v.eventId, event: v.event, date: v.date, dnp: true, mine: true }; }));
     mine.sort(function(a, b){ return (new Date(b.date || 0) - new Date(a.date || 0)) || String(a.event).localeCompare(String(b.event)); });
   }
-  var list = sc.mode === 'me' ? mine : rows.filter(function(r){ var q = sc.q.trim().toLowerCase(); return !q || (r.name + ' ' + r.event).toLowerCase().indexOf(q) >= 0; });
-  var show = sc.mode === 'me' || sc.all ? list : list.slice(0, 10);
+  var q = sc.q.trim().toLowerCase(), list = sc.mode === 'me' ? mine : rows.filter(function(r){ return !q || (r.name + ' ' + r.event).toLowerCase().indexOf(q) >= 0; });
+  var show = list;
   var M = d.math || null, cnt = {}; if (M && M.last) M.last.forEach(function(x){ if (x.counts) cnt[x.eventId + '|' + (x.day || 1)] = 1; });
   var evl = function(r){ return e(r.event) + (r.days > 1 ? ' · Day ' + e(r.day) : ''); };
   var sco = function(r){ if (r.dnp) return '<span class="muted sh-dnp">did not play</span>'; if (r.noScore) return '<span class="muted sh-dnp">played · no stroke score on file</span>'; if (r.status && r.gross == null) return '<span class="muted sh-dnp">' + e(r.status) + '</span>'; return (r.gross != null ? 'Gross ' + e(r.gross) : '') + (r.countsAs != null ? '<small class="sh-ca" title="Birdie Mania: moved to the White tee for the MGA Tournament Handicap">Counts as ' + e(r.countsAs) + '</small>' : '') + (r.net != null ? '<small>Net ' + e(r.net) + '</small>' : '') + (r.used != null && r.used !== r.gross ? '<small class="sh-used">Handicap score ' + e(r.used) + '</small>' : '') + (sc.mode === 'me' && cnt[r.eventId + '|' + (r.day || 1)] ? '<small class="sh-ct">✓ counts</small>' : ''); };
@@ -561,12 +596,34 @@ function shDraw(){
     return '<div class="sh-math" id="shMath"><h3>Your MGA scores used for your handicap</h3>' + (M.head ? '<p class="sh-mhead" id="shMHead">' + e(M.head) + '</p>' : '') + (l ? '<div>' + l + '</div>' : '')
       + (M.lines || []).map(function(t){ return '<p>' + e(t) + '</p>'; }).join('')
       + (miss.length ? '<p class="sh-miss">Not counted yet, no handicap score on file: ' + miss.join('; ') + '.</p>' : '') + '</div>'; };
-  var body = show.map(function(r){ return '<div class="sh-row"><div class="l">' + (sc.mode === 'me' ? '<b>' + evl(r) + '</b>' : '<b>' + e(r.name) + '</b><small>' + evl(r) + '</small>') + '<small>' + e(DY(r.date)) + '</small></div><div class="r">' + sco(r) + '</div></div>'; }).join('');
-  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>Explain My Handicap</h2>' + (sc.mode === 'me' ? bigMath(M || false) : '') + '<p class="muted">' + (d.season === 'last12' ? 'Last 12 months' + (d.since ? ' (since ' + e(DY(d.since)) + ')' : '') : e(d.season || '') + ' season') + ' · newest first' + (sc.mode === 'me' && d.events ? ' · ' + (function(){ var pl = {}; mine.forEach(function(r){ if (!r.dnp && (!r.status || r.noScore)) pl[r.eventId] = 1; }); return Object.keys(pl).length; })() + ' of ' + d.events.length + ' MGA events played' : '') + '</p>'
+  var line = function(r, who){ return '<div class="sh-row"><div class="l">' + (who ? '<b>' + e(r.name) + '</b><small>' + evl(r) + '</small>' : '<b>' + evl(r) + '</b>') + '<small>' + e(DY(r.date)) + '</small></div><div class="r">' + sco(r) + '</div></div>'; };
+  /* Kevin, Dec 15 2026: "under view everyones scores, they are listed out in long form, show them by player". Everyone is
+     one line per player (A to Z by last name, how many scores), and a tap opens that player's scores, newest first. A search
+     for a name keeps all of that player's scores; a search for a tournament keeps only those rounds. */
+  var groups = [];
+  if (sc.mode === 'all') {
+    var by = {}, me0 = dash(), myName = me0 && me0.member ? [me0.member.firstName, me0.member.lastName].filter(Boolean).join(' ') : '';
+    rows.forEach(function(r){ var k = r.memberId || r.name || '?'; if (!by[k]) { by[k] = { key: k, name: '', mine: !!r.mine, rows: [] }; groups.push(by[k]); } if (!by[k].name && r.name) by[k].name = r.name; by[k].rows.push(r); });
+    groups.forEach(function(g){ if (!g.name) g.name = g.mine && myName ? myName : 'Member'; });
+    groups = groups.map(function(g){ if (!q || g.name.toLowerCase().indexOf(q) >= 0) return g; var rr = g.rows.filter(function(r){ return String(r.event || '').toLowerCase().indexOf(q) >= 0; }); return rr.length ? { key: g.key, name: g.name, mine: g.mine, rows: rr } : null; }).filter(Boolean);
+    var ln = function(n){ var w = String(n).replace(/,.*$/, '').trim().split(/\s+/); return (w[w.length - 1] + ' ' + w.slice(0, -1).join(' ')).toLowerCase(); };
+    groups.sort(function(a, b){ return ln(a.name).localeCompare(ln(b.name)); });
+    groups.forEach(function(g){ g.rows.sort(function(a, b){ return (new Date(b.date || 0) - new Date(a.date || 0)) || ((b.day || 1) - (a.day || 1)); }); });
+  }
+  var PG = 20, gshow = sc.all ? groups : groups.slice(0, PG), opn = q && groups.length <= 3;
+  var body = sc.mode === 'me' ? show.map(function(r){ return line(r, false); }).join('')
+    : gshow.map(function(g){ var n = g.rows.filter(function(r){ return r.gross != null; }).length;
+        return '<details class="sh-pg"' + (opn ? ' open' : '') + ' data-sh-pg="' + e(g.key) + '"><summary><b>' + e(g.name) + (g.mine ? ' (you)' : '') + '</b><span>' + (n ? n + ' score' + (n === 1 ? '' : 's') : 'no stroke scores') + '</span></summary><div class="sh-pgr">' + g.rows.map(function(r){ return line(r, false); }).join('') + '</div></details>'; }).join('');
+  var has = sc.mode === 'me' ? show.length : gshow.length;
+  var sub = '<p class="muted">' + (d.season === 'last12' ? 'Last 12 months' + (d.since ? ' (since ' + e(DY(d.since)) + ')' : '') : e(d.season || '') + ' season') + (sc.mode === 'me' ? ' · newest first' : ' · ' + groups.length + ' player' + (groups.length === 1 ? '' : 's') + ', A to Z · tap a name to see the scores') + (sc.mode === 'me' && d.events ? ' · ' + (function(){ var pl = {}; mine.forEach(function(r){ if (!r.dnp && (!r.status || r.noScore)) pl[r.eventId] = 1; }); return Object.keys(pl).length; })() + ' of ' + d.events.length + ' MGA events played' : '') + '</p>';
+  /* Kevin, Dec 15 2026: the tile is "My MGA Tournament Scores"; the handicap working that sat on top is gone and My Scores
+     is at the top (the detailed card of the rounds used stays under the list). */
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>My MGA Tournament Scores</h2>'
     + '<div class="sh-sw" role="group" aria-label="Whose scores"><button type="button" class="bb-noic" data-sh-mode="me" aria-pressed="' + (sc.mode === 'me') + '">My scores</button><button type="button" class="bb-noic" data-sh-mode="all" aria-pressed="' + (sc.mode === 'all') + '">Everyone</button></div>'
+    + sub
     + (sc.mode === 'all' ? '<input class="sh-find" id="shFind" placeholder="Find a name or a tournament" autocomplete="off" value="' + e(sc.q) + '">' : '')
-    + '<div id="shList">' + (show.length ? '<div class="sh-rows">' + body + '</div>' : '<p class="muted">' + (sc.mode === 'me' ? 'No MGA tournament scores for you in the last 12 months yet.' : 'No scores found.') + '</p>') + '</div>'
-    + (sc.mode === 'all' && !sc.all && list.length > 10 ? '<button class="big alt sh-all bb-noic" type="button" id="shShowAll">Show all (' + list.length + ')</button>' : '')
+    + '<div id="shList">' + (has ? '<div class="' + (sc.mode === 'me' ? 'sh-rows' : 'sh-pgs') + '">' + body + '</div>' : '<p class="muted">' + (sc.mode === 'me' ? 'No MGA tournament scores for you in the last 12 months yet.' : 'No scores found.') + '</p>') + '</div>'
+    + (sc.mode === 'all' && !sc.all && groups.length > PG ? '<button class="big alt sh-all bb-noic" type="button" id="shShowAll">Show all players (' + groups.length + ')</button>' : '')
     + mathHtml();
   var f = document.getElementById('shFind');
   if (f) { f.addEventListener('input', function(){ sc.q = f.value; sc.all = false; var pos = f.selectionStart; shDraw(); var g = document.getElementById('shFind'); if (g) { g.focus(); try { g.setSelectionRange(pos, pos); } catch(x){} } }); }
@@ -581,6 +638,7 @@ document.addEventListener('click', function(ev){
   if (!t.closest('#shMenu')) { var m = document.getElementById('shMenu'); if (m && !m.hidden) toggleMenu(false); }
   if ((x = t.closest('#shAdm'))) { ev.preventDefault(); nav('/board'); return; }
   if ((x = t.closest('#shAll27'))) { ev.preventDefault(); var b = document.querySelector('#bbsEv27Bar button'); if (b) b.click(); return; }
+  if ((x = t.closest('[data-sh-cxl]'))) { ev.preventDefault(); shCancel(x.getAttribute('data-sh-cxl')); return; }
   if ((x = t.closest('[data-sh-sign]'))) { ev.preventDefault(); if (typeof startSignup === 'function') startSignup(x.getAttribute('data-sh-sign')); return; }
   if ((x = t.closest('#shScoresBtn'))) { ev.preventDefault(); go('shScores'); return; }
   if ((x = t.closest('[data-sh-det]'))) { ev.preventDefault(); go('shDet', x.getAttribute('data-sh-det')); return; }

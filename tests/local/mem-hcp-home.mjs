@@ -23,11 +23,12 @@ for (const w of [390, 1280]) {
   /* S-014 (Kevin, Dec 9 2026, Kurt's request): the math box is OFF the home page; Explain My Handicap keeps the working. */
   await page.waitForSelector('#shHcp #shScoresBtn', { timeout: 10000 }); await page.waitForTimeout(500);
   const r = await page.evaluate(() => ({ box: !!document.querySelector('#shHome #shBig, #shHome .sh-big'), btn: document.getElementById('shScoresBtn').innerText.replace(/\s+/g, ' '), side: document.documentElement.scrollWidth <= innerWidth }));
-  ok(!r.box && /Explain My Handicap/.test(r.btn), w + ' home: no math box, the "Explain My Handicap" button is there — ' + r.btn);
+  ok(!r.box && /My MGA Tournament Scores/.test(r.btn) && !/Explain/.test(r.btn), w + ' home: no math box; Kevin Dec 15 2026: the button is "My MGA Tournament Scores" — ' + r.btn);
   await page.click('#shScoresBtn'); await page.waitForTimeout(1000);
-  const s = await page.evaluate(() => { const b = document.getElementById('shBig'), l = document.getElementById('shList');
-    return { h2: (document.querySelector('#app h2') || {}).textContent, first: !!(b && l && (b.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)), t: b ? b.innerText.replace(/\s+/g, ' ') : '', side: document.documentElement.scrollWidth <= innerWidth }; });
-  ok(s.h2 === 'Explain My Handicap' && s.first && /MGA Competition Handicap the lower of 16 and 17 16/.test(s.t), w + ' Explain My Handicap: same math first, scores under it');
+  /* Kevin, Dec 15 2026: the screen is "My MGA Tournament Scores"; the math box on top is gone and My scores is at the top. */
+  const s = await page.evaluate(() => { const h = document.querySelector('#app h2'), sw = document.querySelector('.sh-sw'), l = document.getElementById('shList');
+    return { h2: (h || {}).textContent, big: !!document.querySelector('#shBig, .sh-big'), top: !!(h && sw && l && h.nextElementSibling === sw && (sw.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)), side: document.documentElement.scrollWidth <= innerWidth }; });
+  ok(s.h2 === 'My MGA Tournament Scores' && !s.big && s.top, w + ' My MGA Tournament Scores: no math box on top; My scores / Everyone right under the title, the list next');
   ok(r.side && s.side && !errs.length, w + ' no sideways scroll, no page errors ' + errs.slice(0, 2).join(' | '));
   await browser.close();
 }

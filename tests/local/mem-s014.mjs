@@ -72,7 +72,7 @@ for (const w of [390, 1280]) {
   ok(v.includes('shWho|ev2'), w + ' 1: the screen is kept in the address (survives a refresh): ' + v.join(','));
   await page.evaluate(() => go('shScores')); await page.waitForTimeout(1000);
   const ex = await page.evaluate(() => ({ h2: (document.querySelector('#app h2') || {}).textContent, big: !!document.getElementById('shBig'), t: document.getElementById('app').innerText }));
-  ok(ex.h2 === 'Explain My Handicap' && ex.big && !/score average/i.test(ex.t) && /MGA Tournament Handicap/.test(ex.t), w + ' 4: Explain My Handicap keeps the math, with the new names');
+  ok(ex.h2 === 'My MGA Tournament Scores' && !ex.big && !/score average/i.test(ex.t), w + ' 4 (Kevin, Dec 15 2026): My MGA Tournament Scores, no math box on top, no "Score Average"');
   await page.evaluate(() => go('player', 'm1')); await page.waitForTimeout(1000);
   const pr = await page.evaluate(() => ({ card: !!document.getElementById('shPaidR'), red: document.querySelectorAll('#shPaidR .sh-pr.red').length, rows: document.querySelectorAll('#shPaidR .sh-pr').length, bg: (() => { const r = document.querySelector('#shPaidR .sh-pr.red'); return r ? getComputedStyle(r).backgroundColor : ''; })() }));
   ok(pr.card && pr.rows === 4 && pr.red === 2 && /rgb\(251, 227, 224\)/.test(pr.bg), w + ' 7: the paid / owed list on My Results, 2 red rows');

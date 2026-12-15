@@ -37,7 +37,7 @@ for (const w of [390, 1280]) {
   ok(/Veterans Classic\s*93 \(site\)/.test(r.math), w + ' a round scored on this site is marked (site) ' + r.math.slice(0, 300));
   ok(/Not counted yet, no handicap score on file: Veterans Classic/.test(r.math), w + ' a round with no handicap score on file is named');
   await page.click('[data-sh-mode="all"]'); await page.waitForTimeout(400);
-  ok(await page.evaluate(() => !document.getElementById('shMath') && /Other Player/.test(document.getElementById('shList').innerText) && /MGA Masters · Day 2/.test(document.getElementById('shList').innerText)), w + ' Everyone: no math card; 2-day lines show the day');
+  ok(await page.evaluate(() => !document.getElementById('shMath') && /Other Player/.test(document.getElementById('shList').textContent) && /MGA Masters · Day 2/.test(document.getElementById('shList').textContent)), w + ' Everyone: no math card; 2-day lines show the day');
   ok(r.side && !errs.length, w + ' no sideways scroll, no page errors ' + errs.slice(0, 2).join(' | '));
   await browser.close();
 }
