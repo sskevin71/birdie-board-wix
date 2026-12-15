@@ -1,0 +1,116 @@
+<style id="bbs-askb-css">
+/* Ask the Board (Kevin, Dec 15 2026): a button in the header of every Sterling MGA member screen, the log-in screen included. */
+#abBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--cl-a,#C9A227);background:var(--cl-a,#C9A227);color:#1b1f1c;font-size:17px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.1}
+header #abBtn,body.cl-on header #abBtn{background:var(--cl-a,#C9A227)!important;color:#1b1f1c!important;border-color:var(--cl-a,#C9A227)!important}
+#abBtn[hidden]{display:none}
+#abBtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ab-back{position:fixed;inset:0;z-index:2147483100;background:rgba(11,31,51,.55);display:flex;justify-content:center;align-items:flex-start;padding:16px 12px;overflow:auto;box-sizing:border-box}
+.ab-box{position:relative;width:100%;max-width:520px;background:#F8F6EF;color:#1b1f1c;border-radius:18px;border:2px solid var(--cl-a,#C9A227);padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);box-sizing:border-box;font-size:17px}
+.ab-box h2{margin:0 52px 6px 0;font-size:22px}
+.ab-box p{margin:0 0 10px;line-height:1.45}
+.ab-box label{display:block;font-weight:700;margin:10px 0 4px}
+.ab-box textarea,.ab-box input{width:100%;box-sizing:border-box;font-family:inherit;font-size:18px;padding:10px 12px;border:2px solid #b9b3a3;border-radius:12px;background:#fff;color:#1b1f1c}
+.ab-box textarea{min-height:130px;resize:vertical}
+.ab-box .ab-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ab-box .ab-row button{flex:1 1 140px;min-height:48px;border-radius:999px;font-size:18px;font-weight:800;cursor:pointer;border:2px solid #0B1F33}
+.ab-box .ab-send{background:#0B1F33;color:#F8F6EF}
+.ab-box .ab-cancel{background:#F8F6EF;color:#0B1F33}
+.ab-box .ab-x{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;border-radius:999px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+.ab-box .ab-msg{margin-top:10px;font-weight:700}
+.ab-box .ab-msg.err{color:#9b1c1c}
+.ab-box .ab-msg.ok{color:#1F5A33}
+@media print{#abBtn,.ab-back{display:none!important}}
+</style>
+<script id="bbs-askb">
+(function(){
+/* Ask the Board (Kevin, Dec 15 2026: "there should be an 'ask the board' button on each page and the message should go to
+   mgasccinfo@gmail.com"). Shown on every screen of the Sterling MGA member site (branded mode, body.cl-on: the club link,
+   or a signed-in Sterling MGA member), signed in or not. Signed in, the note goes under the member's own name with the email
+   and cell on his roster row; signed out, he types his name and an email or phone. Backend: askTheBoard
+   (src/backend/askBoard.web.js). Adds only: /members for any other club is unchanged. */
+if (window.__bbsAskB) return; window.__bbsAskB = 1;
+var CLUB = 'Sterling MGA';
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function on(){ return document.body.classList.contains('cl-on'); }
+function signedIn(){ var b = document.getElementById('logoffBtn'); return !!(b && !b.hidden); }
+function where(){
+  var h = document.querySelector('#app h2, #app h1');
+  var t = h ? h.textContent.replace(/\s+/g,' ').trim() : '';
+  if (!signedIn()) return 'Member Log In';
+  if (!t || /^Welcome\b/i.test(t) || document.getElementById('shHome')) return 'MGA Home';
+  return t.slice(0, 80);
+}
+function clubId(){ try { var c = (new URLSearchParams(location.search).get('club') || '').toLowerCase(); return /^sterling-[a-z0-9-]+$/.test(c) ? c : 'sterling-mga'; } catch(x){ return 'sterling-mga'; } }
+function place(){
+  var head = document.querySelector('header'); if (!head) return;
+  var b = document.getElementById('abBtn');
+  if (!b) {
+    b = document.createElement('button'); b.id = 'abBtn'; b.type = 'button';
+    b.setAttribute('aria-label', 'Ask the Board: send a question to the ' + CLUB + ' board');
+    b.innerHTML = '<span aria-hidden="true">💬</span>Ask the Board';
+    b.onclick = open;
+    var lo = document.getElementById('logoffBtn');
+    if (lo && lo.parentNode === head) head.insertBefore(b, lo); else head.appendChild(b);
+  }
+  var want = !on();
+  if (b.hidden !== want) b.hidden = want;
+}
+var showContact = false;
+function open(){
+  if (document.getElementById('abPop')) return;
+  showContact = !signedIn();
+  var d = document.createElement('div'); d.id = 'abPop'; d.className = 'ab-back';
+  d.onclick = function(e){ if (e.target === d) close(); };
+  d.innerHTML = '<div class="ab-box" role="dialog" aria-modal="true" aria-labelledby="abTitle">'
+    + '<button type="button" class="ab-x" aria-label="Close" data-ab="close">×</button>'
+    + '<h2 id="abTitle">Ask the ' + E(CLUB) + ' Board</h2>'
+    + '<p id="abWho">' + (showContact ? 'A question, a problem or an idea? It goes to the board by email. Add your name and an email or phone so they can answer you.' : 'A question, a problem or an idea? It goes to the board by email under your name, with the email and cell on your account, so they can answer you.') + '</p>'
+    + '<label for="abText">Your question</label><textarea id="abText" placeholder="e.g. Can I change my partner for the next event?"></textarea>'
+    + '<p style="margin:6px 0 0">On a phone, tap the 🎤 on your keyboard to talk instead of typing.</p>'
+    + '<div id="abContact"' + (showContact ? '' : ' hidden') + '>'
+    + '<label for="abName">Your name</label><input id="abName" autocomplete="name">'
+    + '<label for="abEmail">Email</label><input id="abEmail" type="email" inputmode="email" autocomplete="email">'
+    + '<label for="abPhone">Or phone</label><input id="abPhone" type="tel" inputmode="tel" autocomplete="tel">'
+    + '</div>'
+    + '<div class="ab-row"><button type="button" class="ab-send" data-ab="send">Send to the Board</button><button type="button" class="ab-cancel" data-ab="close">Cancel</button></div>'
+    + '<div class="ab-msg" id="abMsg" aria-live="polite"></div></div>';
+  d.addEventListener('click', function(e){ var t = e.target.closest('[data-ab]'); if (!t) return; if (t.getAttribute('data-ab') === 'close') close(); else send(); });
+  d.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+  document.body.appendChild(d);
+  setTimeout(function(){ var t = document.getElementById('abText'); if (t) t.focus(); }, 50);
+}
+function close(){ var d = document.getElementById('abPop'); if (d) d.remove(); var b = document.getElementById('abBtn'); if (b) try { b.focus(); } catch(x){} }
+function msg(t, bad){ var m = document.getElementById('abMsg'); if (m) { m.className = 'ab-msg ' + (bad ? 'err' : 'ok'); m.textContent = t; } }
+var busy = false;
+function send(){
+  if (busy) return;
+  var text = (document.getElementById('abText').value || '').trim();
+  if (!text) return msg('Type your question first.', true);
+  var form = { text: text, page: where(), club: clubId() };
+  if (showContact) {
+    form.name = document.getElementById('abName').value.trim();
+    form.email = document.getElementById('abEmail').value.trim();
+    form.phone = document.getElementById('abPhone').value.trim();
+    if (!form.name) return msg('Add your name so the board knows who is asking.', true);
+    if (!form.email && !form.phone) return msg('Add your email or phone number so the board can answer you.', true);
+  }
+  busy = true; msg('Sending…');
+  call('askTheBoard', form).then(function(r){
+    busy = false;
+    if (!r || !r.ok) {
+      if (r && r.needContact && !showContact) { showContact = true; document.getElementById('abContact').hidden = false; document.getElementById('abWho').textContent = 'Add your name and an email or phone so the board can answer you.'; }
+      return msg((r && r.error) || 'That didn’t send. Try again in a minute.', true);
+    }
+    var box = document.querySelector('#abPop .ab-box');
+    box.innerHTML = '<h2 tabindex="-1" id="abDone">✅ Sent to the ' + E(CLUB) + ' Board</h2>'
+      + '<p>Thank you' + (r.name ? ', ' + E(String(r.name).split(' ')[0]) : '') + '. The board will answer you by email or phone' + (r.signedIn ? ', or in Message the board on this site.' : '.') + '</p>'
+      + '<div class="ab-row"><button type="button" class="ab-send" data-ab="close">Done</button></div>';
+    setTimeout(function(){ var h = document.getElementById('abDone'); if (h) h.focus(); }, 30);
+  }).catch(function(e){ busy = false; msg('That didn’t send: ' + (e && e.message || 'try again in a minute.'), true); });
+}
+window.bbsAskBoard = open;
+place();
+new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+setInterval(place, 1000);
+})();
+</script>

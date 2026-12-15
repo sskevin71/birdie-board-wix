@@ -1,0 +1,43 @@
+<script id="bbs-askb-board">
+/* Ask the Board on MGA Admin (Kevin, Dec 15 2026: "there should be an 'ask the board' button on each page and the message
+   should go to mgasccinfo@gmail.com"). The header button that said "Tell Kevin" (with Kevin's photo) on every /board screen
+   now says "Ask the Board"; its note is emailed to the board's inbox with the sender's name, title, email and cell, and is kept
+   in an "Ask the Board" thread on the Chat tab (backend boardTellKevin, src/backend/askBoardSend.js). Same dialog, new words. */
+(function(){
+if (window.__bbAskB) return; window.__bbAskB = 1;
+function relabel(){
+  var b = document.querySelector('.bb-tell-fab');
+  if (!b || b.getAttribute('data-askb') === '1') return;
+  b.setAttribute('data-askb', '1');
+  b.setAttribute('aria-label', 'Ask the Board: send a question to the Sterling MGA board');
+  b.innerHTML = '<span aria-hidden="true" style="font-size:20px;line-height:1">💬</span>Ask the Board';
+  b.onclick = bbTellOpen;
+}
+var _open = bbTellOpen;
+bbTellOpen = function(){
+  _open();
+  var box = document.querySelector('#bb_tell .bb-tell'); if (!box) return;
+  box.setAttribute('aria-label', 'Ask the Board');
+  var h = box.querySelector('h3'); if (h) h.textContent = '💬 Ask the Board';
+  var p = box.querySelector('p.muted');
+  if (p) p.innerHTML = 'A question, a problem or an idea? It goes to the Sterling MGA board by email under your name, with your email and cell, so they can answer you. You’re on <b>' + esc(bbTellWhere()) + '</b>; that gets sent with it.';
+  var t = document.getElementById('bb_tell_text'); if (t) t.placeholder = 'e.g. Who is ordering the lunch for the next event?';
+  box.querySelectorAll('button').forEach(function(x){ if (/Send to Kevin/.test(x.textContent)) x.lastChild.textContent = 'Send to the Board'; });
+};
+bbTellSend = async function(){
+  var box = document.getElementById('bb_tell_text'), msg = document.getElementById('bb_tell_msg');
+  var text = (box && box.value || '').trim();
+  if (!text) { msg.innerHTML = '<div class="msg err">Type or say something first.</div>'; return; }
+  if (window.__bbRec) try { window.__bbRec.stop(); } catch (e) {}
+  msg.innerHTML = '<div class="msg ok">Sending…</div>';
+  try {
+    await call('boardTellKevin', text, bbTellWhere());
+    document.querySelector('#bb_tell .bb-tell').innerHTML = '<h3 style="margin:0 0 6px">✅ Sent to the Board</h3><p class="muted" style="margin:0 0 12px">It went to the board’s email and is on the Chat tab under Ask the Board.</p><button class="btn" onclick="bbTellClose()">Done</button>';
+  } catch (e) {
+    msg.innerHTML = '<div class="msg err">That didn’t send: ' + esc(String(e && e.message || e)) + '</div>';
+  }
+};
+relabel();
+new MutationObserver(relabel).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
