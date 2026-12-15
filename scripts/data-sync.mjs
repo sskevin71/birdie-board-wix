@@ -14,6 +14,9 @@
 //                                                Kevin, Dec 15 2026), only until `until`. Logs collection and field names only.
 //   data/<client>/*.json with { recalc: 'mga-tournament-handicaps', asOf, until } -> the /board MGA Tournament Handicap recalculation
 //                                                (scripts/hcp-recalc.mjs; Kevin, Dec 15 2026), only until `until`. Logs counts only.
+//   data/<client>/*.json with { orgId, orgSet, from, until } -> Organizations row orgId: each ORG_SETTABLE setting in orgSet
+//                                                (settings.<name>) that differs on the site, only from `from` until `until`
+//                                                (Kevin, Dec 15 2026: test mode off on Dec 16 in the morning). Hourly run too.
 //   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
 //   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
 // usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry] [--switches]   (--switches: only the dated set files, for the hourly run)
@@ -27,6 +30,8 @@ const SYSTEM = new Set(['_id', '_owner', '_createdDate', '_updatedDate', 'id']);
 /** Event fields a data file may switch with `set` (Kevin, Dec 15 2026: Jan 9 Pinehurst sign-up on through the repo). */
 export const SETTABLE = new Set(['onlineSignup', 'status', 'guestsAllowed']);
 const STATUS = new Set(['draft', 'open', 'closed', 'complete']);
+/** Organization settings a dated data file may switch with `orgSet` (settings.<name>, true/false only). */
+export const ORG_SETTABLE = new Set(['testMode']);
 
 /** Fields of `set` to write: settable, a valid value, different on the site, and only before `until`. */
 export function switchFields(live, set, until, now, from) {
@@ -77,6 +82,21 @@ export async function planFile(file, json, getLive, now, switchesOnly) {
       Object.assign(set, sw.out); notes.push(...sw.notes);
     }
     return [{ collection: 'Events', id: json.eventId, set, notes }];
+  }
+  if (json && json.orgId && json.orgSet && typeof json.orgSet === 'object') {
+    const live = await getLive('Organizations', json.orgId);
+    if (!live) return [{ collection: 'Organizations', id: json.orgId, missing: true, set: {}, notes: ['not on the site: left alone'] }];
+    const ls = live.settings || {}, cur = {}, want = {}, notes = [];
+    for (const k of Object.keys(json.orgSet)) {
+      if (!ORG_SETTABLE.has(k)) { notes.push(k + ' cannot be set from the repo'); continue; }
+      if (typeof json.orgSet[k] !== 'boolean') { notes.push(k + ' has a value the site does not take'); continue; }
+      want[k] = json.orgSet[k]; cur[k] = ls[k];
+    }
+    // switchFields checks the dates; its SETTABLE list is for events, so compare here and only borrow the date rules
+    const dates = switchFields({ status: 'x' }, { status: 'open' }, json.until, now, json.from);
+    const set = {};
+    if (Object.keys(dates.out).length) for (const k of Object.keys(want)) { if (cur[k] !== want[k]) set['settings.' + k] = want[k]; }
+    return [{ collection: 'Organizations', id: json.orgId, set, notes: notes.concat(dates.notes) }];
   }
   if (switchesOnly) return [];
   if (base === 'hfd-2027-packet.json' && json && json.eventId) {

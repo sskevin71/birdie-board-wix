@@ -1,0 +1,7 @@
+{
+  "note": "Kevin, Dec 15 2026: Sterling MGA site test mode goes off on the morning of Dec 16 (6 AM Central), after the Dec 15 10 PM test run, before the member log-in email goes out. Acts for one day only, so turning test mode back on later is never undone.",
+  "orgId": "sterling-mga",
+  "orgSet": { "testMode": false },
+  "from": "2026-12-16T12:00:00Z",
+  "until": "2026-12-17T12:00:00Z"
+}
