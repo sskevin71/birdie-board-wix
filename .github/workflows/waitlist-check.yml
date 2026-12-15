@@ -1,0 +1,44 @@
+# Scratch check for the wait list branch (not for main): runs the local sample-data tests in a real browser and keeps screenshots.
+name: Wait list check
+on:
+  push:
+    branches: [waitlist-check]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Tests
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/board.html
+          node tests/local/codec.mjs dec src/public/membersApp.js /tmp/members.html
+          set +e; fail=0
+          for t in waitlist.mjs join-team.mjs email-identity.mjs; do echo "== $t"; node tests/local/$t || fail=1; done
+          echo "== waitlist-screens"; node tests/local/waitlist-screens.mjs /tmp/board.html /tmp/members.html /tmp/wl-shots || fail=1
+          for t in mem-s015 mem-join1 mem-signup-err mem-sterhome mem-home; do echo "== $t"; node tests/local/$t.mjs /tmp/members.html || echo "($t failed)"; done
+          for t in board-ef6 board-ef3 board-drives; do [ -f tests/local/$t.mjs ] || continue; echo "== $t"; node tests/local/$t.mjs /tmp/board.html || echo "($t failed)"; done
+          echo "== mem-s015 on main (baseline)"; git fetch -q --depth 1 origin main && git show origin/main:src/public/membersApp.js > /tmp/mainMembers.js && node tests/local/codec.mjs dec /tmp/mainMembers.js /tmp/main-members.html && node tests/local/mem-s015.mjs /tmp/main-members.html | grep -E "FAIL|PASS"
+          exit $fail
+      - name: Keep screenshots on branch waitlist-shots
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r /tmp/wl-shots/. /tmp/out/ && cd /tmp/out && git init -q && git checkout -q -b waitlist-shots
+          git -c user.name=ci -c user.email=ci@example.invalid add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "wait list screenshots"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" waitlist-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wl-shots
+          path: /tmp/wl-shots/
