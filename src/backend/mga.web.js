@@ -160,7 +160,10 @@ export const rosterLogin = webMethod(Permissions.Anyone, async (lastName, ghin, 
   const digits = String(ghin || '').replace(/\D/g, '');
   const last = String(lastName || '').trim().toLowerCase();
   if (!digits || !last) return { ok: false, message: 'Enter your last name and GHIN number.' };
-  const r = await wixData.query('Members').eq('organizationId', orgId).eq('ghin', digits).find(SA);
+  // Kevin, Dec 15 2026 ("zero issues with this rollout"): a GHIN typed with leading zeros (0285010) still finds the
+  // roster's 285010, and the other way round. The roster stores the number without them.
+  const ghinKeys = [...new Set([digits, digits.replace(/^0+/, '')].filter(Boolean))];
+  const r = await wixData.query('Members').eq('organizationId', orgId).hasSome('ghin', ghinKeys).find(SA);
   // Kevin, Dec 13 2026: ignore suffixes and punctuation, so "Kennedy" matches "Kennedy, Lord", "Demko" matches
   // "Demko, II", "Welch Jr." matches "Welch, JR" and "O'Callaghan" matches "OCallaghan". The GHIN number must still match.
   const lastK = _clLastKey(lastName);
