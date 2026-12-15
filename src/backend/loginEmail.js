@@ -5,7 +5,11 @@
 // a send is logged in the Outbox as channel 'login-email', and a member already logged there is skipped.
 // Pure rules only (no wix imports) so tests/local/login-email.mjs can run them. Web methods: boardLoginEmail* in board.web.js.
 
+import { MEMBER_VIDEOS } from 'backend/howToVideos';
+
 export const LOGIN_LINK = 'https://www.birdieboardsolutions.com/members?club=sterling-mga';
+// Kevin, Dec 15 2026: the email carries the log-in video; this link opens the log-in page and plays it.
+export const LOGIN_VIDEO_LINK = LOGIN_LINK + '&video=log-in';
 export const BATCH = 15; // emails per call, so each call ends well inside the site's time limit
 
 export function loginEmail() {
@@ -16,6 +20,9 @@ export function loginEmail() {
       '',
       'The Sterling MGA has a new website, and you can log in today.',
       '',
+      `See how it's done in a 1-minute video: ${LOGIN_VIDEO_LINK}`,
+      '',
+      'To log in:',
       `1. Open this link on your phone: ${LOGIN_LINK}`,
       '2. Tap Log In.',
       '3. Type your last name and your GHIN number, then tap Log In.',
@@ -24,7 +31,8 @@ export function loginEmail() {
       '',
       'No GHIN number on file with the MGA? On the log-in page, tap "No GHIN number on file? Log in with an email code". We email you a code, and you add your GHIN number once.',
       '',
-      "Want to see how it's done first? Tap Log-in help on the log-in page. Once you're in, the How-to Videos tile next to MGA Home has short videos on logging in, signing up for events, your MGA home, results, event day and the member directory.",
+      "Once you're logged in, tap the How-to Videos tile next to MGA Home for five more short videos:",
+      ...MEMBER_VIDEOS.filter(v => v.key !== 'm-log-in').map(v => `- ${v.title}: ${v.about}`),
       '',
       'For January, you can practice signing up on the new site for the January 9 2-Man Modified Pinehurst. Official January sign-up stays on the old MGA site. Sign-up for the February Rust Buster opens on the new site on Sunday, January 10.',
       '',

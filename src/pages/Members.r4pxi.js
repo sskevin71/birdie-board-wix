@@ -41,12 +41,12 @@ async function brandPage(club) {
 
 const ALLOWED = ['handicapsLoaded', 'myHandicapMath', 'mySeasonList', 'electionInfo', 'electionNominateMembers', 'electionRespondNomination', 'electionCastVote', 'myTeeTimes', 'myLinks', 'getDashboard', 'listSignups', 'partnerOptions', 'teamPickInfo', 'openPartnerOptions', 'signUp', 'cancelSignup', 'changeMyTee', 'setMySkins', 'chatSend', 'chatMine', 'chatUnread', 'resultSeasons', 'whosPlaying', 'seasonResults', 'eventResults',
   'poy', 'playerSeason', 'moneyListHistory', 'moneyListPlayers', 'handicapList', 'directory', 'myAccount', 'updateMyAccount', 'newsList', 'calendar', 'contacts', 'submitHelp',
-  'joinInfo', 'joinSubmit', 'membershipReview', 'membershipDecide', 'proPairingsReview', 'proPairingsDecide', 'captureAccess', 'captureInfo', 'captureUpload', 'captureRead', 'captureIdentify', 'captureSave', 'liveLeaderboard', 'eventDayEvents', 'setEntryHandicap', 'winningsSheet', 'subList', 'setMySub', 'removeSub', 'eventRecap', 'saveEventRecap', 'addEventPhoto', 'removeEventPhoto', 'handicapExplain', 'rulesHelp', 'clubMoneyQuote', 'clubMoneyUpdate', 'clubMoneyMine', 'clubBrand', 'tournamentScores', 'mgaBusiness', 'howToVideos', 'howToVideoLink'];
+  'joinInfo', 'joinSubmit', 'membershipReview', 'membershipDecide', 'proPairingsReview', 'proPairingsDecide', 'captureAccess', 'captureInfo', 'captureUpload', 'captureRead', 'captureIdentify', 'captureSave', 'liveLeaderboard', 'eventDayEvents', 'setEntryHandicap', 'winningsSheet', 'subList', 'setMySub', 'removeSub', 'eventRecap', 'saveEventRecap', 'addEventPhoto', 'removeEventPhoto', 'handicapExplain', 'rulesHelp', 'clubMoneyQuote', 'clubMoneyUpdate', 'clubMoneyMine', 'clubBrand', 'tournamentScores', 'mgaBusiness', 'howToVideos', 'howToVideoLink', 'howToLoginVideo'];
 
 // Personal sign-in links: /members?ln=Smith&gh=1234567 fills in the login form (the member still taps Log In).
 const prefill = () => ({ ln: String(wixLocation.query.ln || '').slice(0, 40), gh: String(wixLocation.query.gh || '').replace(/\D/g, '').slice(0, 10),
   join: !!wixLocation.query.join, mr: String(wixLocation.query.mr || '').slice(0, 64),
-  pr: String(wixLocation.query.pr || '').slice(0, 64) });
+  pr: String(wixLocation.query.pr || '').slice(0, 64), video: String(wixLocation.query.video || '').replace(/[^a-z-]/g, '').slice(0, 20) });
 
 const initMsg = () => ({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || ''), club: clubParam() });
 

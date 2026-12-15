@@ -3087,6 +3087,11 @@ export const howToVideoLink = webMethod(Permissions.SiteMember, async (key, orgI
   return _howToLink('members', key);
 });
 
+/** Kevin, Dec 15 2026 ("send the email to sign up with the one how-to video of how to sign up"): the log-in video plays on the
+ *  log-in page before a member has logged in, from the link in the log-in email (?video=log-in) or the button on the page.
+ *  Only the log-in video; the other member videos still need a log-in. */
+export const howToLoginVideo = webMethod(Permissions.Anyone, async () => _howToLink('members', 'm-log-in'));
+
 // ---- P1 item 9 (Sterling MGA board plan, Dec 5 2026): test sign-up messages with sample members (board only) ----
 // What a sign-up would show two made-up sample members (never real ones): the Sign Up confirmation, in the field and on the
 // waitlist, and the skins / Hole-in-One Club charge line (worked out as for a member with nothing paid yet). Nothing is

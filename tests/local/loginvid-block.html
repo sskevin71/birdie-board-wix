@@ -1,0 +1,51 @@
+<style id="bbs-loginvid-css">
+#app .lv-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:14px;border:0;background:#C9A86A;color:#0B1F33;font-size:19px;font-weight:800;padding:10px 14px;margin:0 0 12px;cursor:pointer;font-family:inherit}
+#app .lv-player{background:#0B1F33;border-radius:16px;padding:10px;margin:0 0 12px;color:#fff}
+#app .lv-player video{display:block;width:100%;max-height:70vh;margin:0 auto;border-radius:10px;background:#000}
+#app .lv-player .lv-now{font-weight:800;font-size:18px;margin:0 0 8px;color:#C9A86A}
+#app .lv-player .lv-close{margin-top:10px;min-height:48px;font-size:17px;border-radius:12px;border:2px solid #C9A86A;background:transparent;color:#fff;padding:8px 14px;cursor:pointer;font-family:inherit}
+</style>
+<script id="bbs-loginvid">
+/* Log-in video on the log-in page (Kevin, Dec 15 2026: "Just send the email to sign up with the one how-to video of how to
+   sign up"). A gold "Watch the log-in video" button sits above the Log In box, and the link in the log-in email
+   (/members?club=sterling-mga&video=log-in) plays it as soon as the page opens. Backend howToLoginVideo (log-in video only;
+   the other member videos still need a log-in). Adds only. */
+(function(){
+if (window.__bbsLoginVid) return; window.__bbsLoginVid = 1;
+var autoDone = false;
+function q(id){ return document.getElementById(id); }
+var club = '';
+window.addEventListener('message', function(ev){ var m = ev.data || {}; if (m.bb && m.type === 'init') club = String(m.club || '').toLowerCase(); });
+function sterling(){ return /^sterling-[a-z0-9-]+$/.test(club); }
+function card(){ var ln = q('ln'); return ln ? ln.closest('.card') : null; }
+function say(box, t){ box.innerHTML = '<div class="lv-now">How to log in</div><div>' + t + '</div><button type="button" class="lv-close" id="lvClose">Close video</button>'; }
+function play(){
+  var c = card(); if (!c) return;
+  var box = q('lvPlayer');
+  if (!box) { box = document.createElement('div'); box.id = 'lvPlayer'; box.className = 'lv-player'; c.parentNode.insertBefore(box, c); }
+  say(box, 'Loading the video…');
+  var b = q('lvBtn'); if (b) b.hidden = true;
+  if (typeof call !== 'function') return say(box, 'The video could not load. Please try again.');
+  call('howToLoginVideo').then(function(r){
+    if (!r || !/^https:\/\//.test(String(r.url || ''))) throw new Error('no link');
+    box.innerHTML = '<div class="lv-now">How to log in (about 1 minute)</div><video controls playsinline autoplay preload="auto"></video><button type="button" class="lv-close" id="lvClose">Close video</button>';
+    var v = box.querySelector('video'); v.src = r.url; try { var p = v.play(); if (p && p.catch) p.catch(function(){}); } catch(x){}
+    try { box.scrollIntoView({ block: 'start' }); } catch(x){}
+  }).catch(function(){ say(box, 'The video could not load just now. Please try again in a minute.'); });
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('#lvBtn')) { ev.preventDefault(); play(); return; }
+  if (t.closest('#lvClose')) { ev.preventDefault(); var box = q('lvPlayer'); if (box) box.remove(); var b = q('lvBtn'); if (b) b.hidden = false; }
+});
+function tick(){
+  try {
+    var c = card(); if (!c || !sterling()) return;
+    if (!q('lvBtn') && !q('lvPlayer')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'lv-btn'; b.id = 'lvBtn'; b.textContent = '▶ Watch the 1-minute log-in video'; c.parentNode.insertBefore(b, c); }
+    var pf = (typeof state !== 'undefined' && state && state.prefill) || {};
+    if (!autoDone && pf.video === 'log-in') { autoDone = true; play(); }
+  } catch(x){}
+}
+setInterval(tick, 400);
+})();
+</script>
