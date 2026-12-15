@@ -36,7 +36,7 @@ export const BOARD_PARTS = [
   { part: 'The week before', videos: [
     { key: 'b10-the-field', n: 10, title: 'The Field: members and guests', about: 'Signing players up, guests, lists and tees.', secs: 59 },
     { key: 'b11-reminders-and-stats', n: 11, title: 'Sign-up reminders and stats', about: 'Who has signed up, reminders and past years.', secs: 69 },
-    { key: 'b12-flights-and-pairings', n: 12, title: 'Flights & pairings', about: 'Suggest flights, the spread check and starting holes.', secs: 43 },
+    { key: 'b12-flights-and-pairings', n: 12, title: 'Flights & pairings', about: 'Sign-up count, suggested flights, holes and tee times, Refresh.', secs: 78 },
     { key: 'b13-scorecards-qr', n: 13, title: 'Scorecards with QR codes', about: 'Printing the cards players scan.', secs: 47 },
     { key: 'b14-handicap-chairman', n: 14, title: 'Handicaps: the Handicap Chairman', about: 'Loading handicaps, cutoffs, locks, tees and sending each player his handicap.', secs: 140 }
   ] },
