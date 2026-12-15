@@ -20,3 +20,13 @@
         padding-bottom: 64px !important;
     }
 }
+
+/* bbs-nomenu (Kevin, Dec 15 2026): no site menu line at the top (Home, How It Works, For Charity Events, For Clubs & Leagues,
+   For Golfers, About, Contact), on any page or width. Those links are in the footer now (masterPage.js, #text2). The header
+   keeps the logo and the Log In button. */
+.header .menu,
+.header .horizontal-menu,
+.header .mobile-menu,
+.header .mobile-menu__icon {
+    display: none !important;
+}
