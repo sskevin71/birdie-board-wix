@@ -12,6 +12,7 @@ import wixData from 'wix-data';
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
 import { BIZ_KIND, shownBizDocs, membersBizView, finalMinutesText } from 'backend/bizDocs';
 import { signupConfirmText } from 'backend/messages';
+import { SIGNUP_MONEY_BOXES as _moneyBoxes, DINING_ROOM as _diningRoom, joinWhere as _joinWhere } from 'backend/signupBoxes';
 import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
@@ -244,9 +245,9 @@ function _homeRules(e, cmS) {
   } catch (x) { /* an odd row: no rules shown */ }
   const d = e.details || {};
   if (out.length) {
-    const sk = d.skins && d.skins !== 'none' ? `${String(d.skins).replace(/^./, c => c.toUpperCase())} skins${Number(d.skinsBuyIn) > 0 ? ', $' + Number(d.skinsBuyIn) : ''}${d.skinsEntry === 'all' ? ' (every player)' : ' (optional: tick it at Sign Up)'}` : 'No skins at this event.';
+    const sk = d.skins && d.skins !== 'none' ? `${String(d.skins).replace(/^./, c => c.toUpperCase())} skins${Number(d.skinsBuyIn) > 0 ? ', $' + Number(d.skinsBuyIn) : ''}${d.skinsEntry === 'all' ? ' (every player)' : ` (optional: ${_joinWhere()})`}` : 'No skins at this event.';
     out.push({ label: 'Skins', lines: [sk] });
-    if (cmS && cmS.h1On !== false) out.push({ label: 'Hole-in-One Club', lines: [_cmH1Eligible(e, cmS) && _cmFee(e, cmS) > 0 ? `Counts for the Hole-in-One Club: ${_cmMoney(_cmFee(e, cmS))} (tick it at Sign Up).` : 'Does not count for the Hole-in-One Club.'] });
+    if (cmS && cmS.h1On !== false) out.push({ label: 'Hole-in-One Club', lines: [_cmH1Eligible(e, cmS) && _cmFee(e, cmS) > 0 ? `Counts for the Hole-in-One Club: ${_cmMoney(_cmFee(e, cmS))} (${_joinWhere()}).` : 'Does not count for the Hole-in-One Club.'] });
   }
   return out;
 }
@@ -340,6 +341,7 @@ export const listSignups = webMethod(Permissions.SiteMember, async (orgId = DEFA
     _id: e._id, title: e.title, startDate: e.startDate, deadline: e.deadline, logoUrl: _evOwnLogo(e), startType: e.startType, startTime: e.startTime,
     courseName: e.courseName, entryFee: e.entryFee, format: e.format, teamSize: e.teamSize || 1, onlineSignup: !!e.onlineSignup,
     guestsAllowed: !!e.guestsAllowed, partnerHandicapLimit: e.partnerHandicapLimit || 8, sheet: buildSheet(e),
+    moneyBoxes: _moneyBoxes, moneyBoxNote: _diningRoom,
     ...signupState(e, byEvent.get(e._id), now), ...hrInfo(e, member._id),
   }));
 });
@@ -2815,7 +2817,7 @@ export const clubMoneyQuote = webMethod(Permissions.SiteMember, async (eventId, 
   const q = await _cmQuote(ev, member, !!skins, !!h1, orgId, s);
   delete q.lines;
   return Object.assign(q, { skinsOffered: _cmSkinsOffered(ev) && _cmSkinsRate(ev, s) > 0, skinsRate: _cmSkinsRate(ev, s), days: _cmDays(ev),
-    h1Offered: s.h1On !== false && _cmH1Eligible(ev, s) && _cmFee(ev, s) > 0, h1Fee: _cmFee(ev, s), payment: _CM_PAY });
+    h1Offered: s.h1On !== false && _cmH1Eligible(ev, s) && _cmFee(ev, s) > 0, h1Fee: _cmFee(ev, s), payment: _CM_PAY, moneyBoxes: _moneyBoxes, moneyBoxNote: _diningRoom });
 });
 
 /** After sign-up and before the deadline: turn skins or the Hole-in-One Club on or off for this event. */
@@ -2874,6 +2876,7 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
     lines: mine.slice(0, 25).map(c => ({ type: c.type, eventTitle: c.forEventTitle || c.eventTitle, amount: c.amount, qty: c.qty, rate: c.rate, status: c.status, date: c._createdDate })),
     pot, potCollected, potMembers: new Set(h1Pot.map(c => c.memberId)).size,
     nextEvent: nextEv ? { _id: nextEv._id, title: nextEv.title, startDate: nextEv.startDate, skinsPool, skinsPlayers: new Set(orgLines.filter(c => c.type === 'skins' && c.eventId === nextEv._id).map(c => c.memberId)).size } : null,
+    moneyBoxes: _moneyBoxes, moneyBoxNote: _diningRoom,
     rejoin, payment: _CM_PAY, note: '100% of the money goes to the members who signed up and won. Nothing is held back.'
   };
 });
