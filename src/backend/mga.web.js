@@ -7,6 +7,8 @@ import { getSecret as _bbsGetSecret } from 'wix-secrets-backend';
 import { mediaManager as _bbsMedia } from 'wix-media-backend';
 // Birdie Board Solutions — MGA member portal web methods (Velo).
 // Called from page code; all reads/writes go through here so privacy and org rules are enforced server-side.
+import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
+import { MEMBER_VIDEOS as _HOWTO_MEMBER } from 'backend/howToVideos';
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
@@ -2973,6 +2975,24 @@ export const mgaBusiness = webMethod(Permissions.SiteMember, async (orgId = DEFA
   }));
   return { budgets: latestBudgets(budgets).filter(b => on[b.year]).sort((a, b) => b.year - a.year).map(b => memberBudget(b, pnl)),
     docs: membersBizView(shown, r => opened.get(r._id) || null) };
+});
+
+// ---- How-to videos (Kevin, Dec 15 2026): "the MGA players site should have their videos and the MGA Admin should have the
+// admin videos." The member (player) videos for the Sterling MGA home; the board's videos are on /board only and never here.
+// The files are put in the Media Manager from the repo (branch howto-media, workflow "Media sync"); see backend/howToVideos.js.
+export const howToVideos = webMethod(Permissions.SiteMember, async (orgId) => {
+  orgId = orgId || DEFAULT_ORG;
+  await requireMe(orgId);
+  if (orgId !== 'sterling-mga') return { parts: [], total: 0, ready: 0 };
+  return _howToList('members');
+});
+/** A link (good for two hours) to play one member video. */
+export const howToVideoLink = webMethod(Permissions.SiteMember, async (key, orgId) => {
+  orgId = orgId || DEFAULT_ORG;
+  await requireMe(orgId);
+  key = String(key || '');
+  if (orgId !== 'sterling-mga' || !_HOWTO_MEMBER.some(v => v.key === key)) throw new Error('That video is not on the site.');
+  return _howToLink('members', key);
 });
 
 // ---- P1 item 9 (Sterling MGA board plan, Dec 5 2026): test sign-up messages with sample members (board only) ----

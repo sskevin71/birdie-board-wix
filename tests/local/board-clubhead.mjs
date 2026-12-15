@@ -12,7 +12,7 @@ for (const ster of [true, false]) for (const w of [390, 1280]) {
   await page.waitForTimeout(3000);
   const s = await page.evaluate(() => { const v = e => !!e && !!e.offsetParent; return { on: document.body.classList.contains('ch-on'), tiles: [...document.querySelectorAll('#bbsNav2 > button:not(#chMenuBtn)')].filter(v).map(b => b.textContent.trim()), bbs: [...document.querySelectorAll('img')].filter(i => v(i) && /Birdie/.test(i.alt)).length, word: (document.querySelector('#title .bbs-crest-word') || { getAttribute: () => '' }).getAttribute('data-w'), menu: v(document.getElementById('chMenuBtn')), side: document.documentElement.scrollWidth <= innerWidth + 1, bg: getComputedStyle(document.querySelector('body > header')).backgroundImage }; });
   if (!ster) { ok(!s.on && !s.menu && s.tiles.some(t => /Event/.test(t)), w + ' a club that is not Sterling keeps today\'s look (' + JSON.stringify(s.tiles) + ')'); await browser.close(); continue; }
-  ok(s.on && JSON.stringify(s.tiles) === '["MGA HOME","MGA ADMIN"]', w + ' two tiles, MGA HOME and MGA ADMIN (' + JSON.stringify(s.tiles) + ')');
+  ok(s.on && JSON.stringify(s.tiles.slice(0, 2)) === '["MGA HOME","MGA ADMIN"]' && (s.tiles.length === 2 || /VIDEOS/.test(s.tiles[2] || '')), w + ' two tiles, MGA HOME and MGA ADMIN (' + JSON.stringify(s.tiles) + ')');
   ok(s.bbs === 0 && s.bg === 'none' && /Sterling Sample MGA Admin/.test(s.word), w + ' club header, no Birdie Board Solutions logo or pattern (' + s.word + ', ' + s.bg.slice(0, 40) + ')');
   ok(s.menu && s.side, w + ' ☰ menu button, no sideways scroll');
   await page.click('#chMenuBtn'); await page.waitForTimeout(300);

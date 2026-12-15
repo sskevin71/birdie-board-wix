@@ -40,6 +40,8 @@ import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/f
 import { poyStandings } from 'backend/results';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, seasonOf as hioSeason } from 'backend/hioClub';
 import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
+import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
+import { BOARD_VIDEOS as _HOWTO_BOARD } from 'backend/howToVideos';
 import { horseRaceStandings } from 'backend/horserace';
 import { electionBoardView, electionSave, electionNomineeAction, electionAnnounce } from 'backend/messageCenter';
 
@@ -59,7 +61,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
+    view: 'boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardSaveFlights boardSendToPro',
@@ -4416,6 +4418,19 @@ async function _bizRow(id) {
     return r;
 }
 /** The board's MGA Business list (read only, any board officer). */
+// ---- How-to videos (Kevin, Dec 15 2026): the board's how-to videos on MGA Admin, board members only (admin() checks it on
+// the server: a member who is not on the board gets "Board admins only." and never a link). Files: backend/howToMedia.js.
+export const boardHowTo = webMethod(Permissions.SiteMember, async () => {
+    await admin('boardHowTo');
+    return _howToList('board');
+});
+/** A link (good for two hours) to play one board video. */
+export const boardHowToLink = webMethod(Permissions.SiteMember, async (key) => {
+    await admin('boardHowToLink');
+    key = String(key || '');
+    if (!_HOWTO_BOARD.some(v => v.key === key)) throw new Error('That video is not on the site.');
+    return _howToLink('board', key);
+});
 export const boardBizDocs = webMethod(Permissions.SiteMember, async () => {
     const m = await admin('boardBizDocs');
     const [rows, minutes, shows] = await Promise.all([

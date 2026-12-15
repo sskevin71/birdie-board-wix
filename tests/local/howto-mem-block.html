@@ -1,0 +1,108 @@
+<style id="bbs-howto-css">
+/* How-to videos (Kevin, Dec 15 2026): a HOW-TO VIDEOS tile next to MGA HOME on the Sterling MGA home, and its screen. */
+#shHome .sh-tiles.hv-row{gap:10px}
+#shHome .sh-tiles.hv-row .sh-t{width:min(110px,29vw);height:min(110px,29vw)}
+#shHome .sh-tiles.hv-row .sh-t span.lb{letter-spacing:.5px;font-size:15px}
+#shHome .sh-t.hv-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#shHome .sh-t.hv-t .hv-ic{font-size:36px;line-height:1}
+#shHome .sh-t.hv-t .hv-w{font-weight:900;color:#0B1F33;font-size:16px;line-height:1.1}
+#app .hv-intro{margin:0 0 10px}
+#app .hv-player{background:#0B1F33;border-radius:16px;padding:10px;margin:0 0 12px;color:#fff}
+#app .hv-player video{display:block;width:100%;max-height:78vh;margin:0 auto;border-radius:10px;background:#000}
+#app .hv-player .hv-now{font-weight:800;font-size:18px;margin:0 0 8px;color:#C9A86A}
+#app .hv-player .hv-row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#app .hv-player .hv-row2 button{min-height:48px;font-size:17px}
+#app .hv-list{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:760px){#app .hv-list{grid-template-columns:1fr 1fr}#app .hv-player video{max-height:72vh;width:auto;max-width:100%}}
+#app .hv-v{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#F8F6EF;border:2px solid #C9A86A;border-radius:14px;padding:10px 12px;cursor:pointer;color:#0B1F33;font-family:inherit;min-height:64px}
+#app .hv-v:hover,#app .hv-v:focus-visible{background:#EDE6D3}
+#app .hv-v.on{outline:3px solid #0B1F33;outline-offset:1px}
+#app .hv-v[disabled]{opacity:.6;cursor:default}
+#app .hv-v .hv-n{flex:none;width:44px;height:44px;border-radius:999px;background:#0B1F33;color:#C9A86A;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+#app .hv-v .hv-tx{flex:1;min-width:0}
+#app .hv-v .hv-tt{display:block;font-weight:800;font-size:18px;line-height:1.2}
+#app .hv-v .hv-ab{display:block;font-size:16px;color:#5b6660;line-height:1.3;margin-top:2px}
+#app .hv-v .hv-ln{flex:none;font-size:16px;font-weight:700;color:#5b6660}
+</style>
+<script id="bbs-howto">
+(function(){
+/* Birdie Board Solutions - members portal, Sterling MGA home. How-to videos (Kevin, Dec 15 2026: "I want to create a how to
+   video section on the main mga page and the admin mga page. the MGA players site should have their videos ... create the icon
+   in the header next to MGA Home"). A HOW-TO VIDEOS tile sits beside MGA HOME (and MGA ADMIN for board members) at the top
+   of the Sterling MGA home; every signed-in Sterling member gets it. It opens the six member videos (go('howto')): tap one and
+   it plays at the top of the screen, with Next. The board's own videos are on MGA Admin only; this screen never lists them.
+   Backend howToVideos / howToVideoLink (mga.web.js, backend/howToMedia.js). Adds only. */
+if (window.__bbsHowTo) return; window.__bbsHowTo = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function dash(){ try { return (typeof state !== 'undefined' && state && state.dash) || null; } catch(x){ return null; } }
+function ster(){ var d = dash(); return !!(d && d.onRoster && d.org && /sterling/i.test(String(d.org.title || ''))); }
+/* 1. the tile, next to MGA HOME */
+function tile(){
+  try {
+    if (!ster()) return;
+    var box = document.getElementById('shHome'); if (!box) return;
+    if (box.querySelector('#shVid')) return;
+    var row = box.querySelector('.sh-tiles');
+    if (!row) {
+      /* members who are not on the board have no tile row yet: give them MGA HOME (this page) and the videos tile */
+      var d = dash(), o = (d && d.org) || {};
+      var lg = /^(https:\/\/|data:image\/)/i.test(String(o.logoUrl || '')) ? o.logoUrl : '';
+      var face = lg ? '<img src="' + E(lg) + '" alt="">' : '<div class="ph">' + E(String(o.title || '').replace(/\s+Country Club\b/i, '')) + '</div>';
+      row = document.createElement('div'); row.className = 'sh-tiles';
+      row.innerHTML = '<button type="button" class="sh-t bb-noic" aria-current="page" aria-label="MGA Home, this page">' + face + '<span class="lb">MGA HOME</span></button>';
+      box.insertBefore(row, box.firstChild);
+    }
+    row.classList.add('hv-row');
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'shVid'; b.className = 'sh-t hv-t bb-noic'; b.setAttribute('aria-label', 'How-to videos');
+    b.innerHTML = '<span class="hv-ic" aria-hidden="true">🎬</span><span class="hv-w">How-to</span><span class="lb">VIDEOS</span>';
+    row.appendChild(b);
+  } catch(x){}
+}
+try { new MutationObserver(tile).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
+setInterval(tile, 1000);
+/* 2. the screen */
+var H = { d: null, play: '', url: {}, err: '' };
+function all(){ var a = []; ((H.d && H.d.parts) || []).forEach(function(p){ a = a.concat(p.videos); }); return a; }
+function find(k){ return all().filter(function(v){ return v.key === k; })[0] || null; }
+function nextOf(k){ var a = all().filter(function(v){ return v.ready; }), i = -1; a.forEach(function(v, j){ if (v.key === k) i = j; }); return i >= 0 && i + 1 < a.length ? a[i + 1] : null; }
+function card(v){
+  return '<button type="button" class="hv-v bb-noic' + (H.play === v.key ? ' on' : '') + '" data-hv="' + E(v.key) + '"' + (v.ready ? '' : ' disabled') + '>'
+    + '<span class="hv-n" aria-hidden="true">' + (v.ready ? (H.play === v.key ? '▶' : v.n) : '…') + '</span>'
+    + '<span class="hv-tx"><span class="hv-tt">' + E(v.title) + '</span><span class="hv-ab">' + E(v.ready ? v.about : 'Coming soon') + '</span></span>'
+    + '<span class="hv-ln">' + E(v.length) + '</span></button>';
+}
+function player(){
+  if (!H.play) return '';
+  var v = find(H.play); if (!v) return '';
+  var nx = nextOf(v.key);
+  return '<div class="hv-player" id="hvPlayer"><div class="hv-now">▶ ' + E(v.n + '. ' + v.title) + '</div>'
+    + (H.err ? '<div class="msg err">' + E(H.err) + '</div>' : H.url[v.key] ? '<video id="hvVideo" src="' + E(H.url[v.key]) + '" controls playsinline autoplay preload="metadata"></video>' : '<p>Loading the video…</p>')
+    + '<div class="hv-row2">' + (nx ? '<button type="button" class="btn bb-noic" data-hv="' + E(nx.key) + '">Next: ' + E(nx.title) + ' ›</button>' : '') + '<button type="button" class="btn alt bb-noic" id="hvClose">Close the video</button></div></div>';
+}
+function draw(){
+  var app = document.getElementById('app'); if (!app) return;
+  var parts = (H.d && H.d.parts) || [];
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>How-to Videos</h2>'
+    + '<p class="muted hv-intro">Short videos on how to use the Sterling MGA site. Tap one to watch it. Each has sound and captions.</p>'
+    + player()
+    + (parts.length ? parts.map(function(p){ return (p.part ? '<h3>' + E(p.part) + '</h3>' : '') + '<div class="hv-list">' + p.videos.map(card).join('') + '</div>'; }).join('') : '<div class="card"><p>No videos here yet.</p></div>')
+    + '<div class="row"><button type="button" class="big alt" onclick="go(\'chat\')">💬 Message the board</button></div>';
+}
+async function play(k){
+  var v = find(k); if (!v || !v.ready) return;
+  H.play = k; H.err = '';
+  if (!H.url[k]) { draw(); try { var r = await call('howToVideoLink', k); if (H.play !== k) return; H.url[k] = r && r.url; if (!H.url[k]) H.err = 'This video could not be opened. Please try again.'; } catch (e) { H.err = String((e && e.message) || e); } }
+  draw();
+  var p = document.getElementById('hvPlayer'); if (p && p.scrollIntoView) try { p.scrollIntoView({ block: 'start' }); } catch(x){}
+}
+if (typeof routes !== 'undefined') routes.howto = async function(){ H.d = await call('howToVideos'); H.play = ''; H.err = ''; draw(); };
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  if (t.closest('#shVid')) { e.preventDefault(); go('howto'); return; }
+  var c = t.closest('[data-hv]'); if (c) { e.preventDefault(); play(c.getAttribute('data-hv')); return; }
+  if (t.closest('#hvClose')) { e.preventDefault(); H.play = ''; H.err = ''; draw(); }
+});
+document.addEventListener('ended', function(e){ var v = e.target; if (!v || v.id !== 'hvVideo') return; var nx = nextOf(H.play); var p = document.querySelector('#hvPlayer .hv-row2 [data-hv]'); if (nx && p && p.focus) try { p.focus(); } catch(x){} }, true);
+tile();
+})();
+</script>

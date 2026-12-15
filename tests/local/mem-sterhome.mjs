@@ -62,7 +62,7 @@ for (const w of [390, 1280]) {
   const items = await page.evaluate(() => [...document.querySelectorAll('#shMenu [data-sh-m]')].map(b => b.textContent.trim()));
   ok(items.some(x => /My Event Center/.test(x)) && !items.some(x => /Admin/.test(x)), w + ' menu: My Event Center (Admin is a tile) (' + items.join(', ') + ')');
   const tl = await page.evaluate(() => [...document.querySelectorAll('#shHome .sh-t')].map(b => b.textContent.trim()));
-  ok(JSON.stringify(tl) === '["MGA HOME","MGA ADMIN"]', w + ' board member: MGA HOME and MGA ADMIN tiles (' + tl + ')');
+  ok(JSON.stringify(tl.slice(0, 2)) === '["MGA HOME","MGA ADMIN"]' && (tl.length === 2 || (tl.length === 3 && /VIDEOS/.test(tl[2]))), w + ' board member: MGA HOME and MGA ADMIN tiles, then How-to VIDEOS (Dec 15 2026) (' + tl + ')');
   await page.click('#shMenu [data-sh-m="ec"]'); await page.waitForTimeout(400);
   ok((await page.evaluate(() => window.__nav)).includes('/dashboard') && await page.evaluate(() => document.getElementById('shMenu').hidden), w + ' My Event Center goes to /dashboard and the menu shuts');
   await page.click('#shAdm'); await page.waitForTimeout(300);
