@@ -3,9 +3,9 @@
 import { MEMBER_VIDEOS, BOARD_VIDEOS, BOARD_PARTS, mediaName, keyOfName, pickFiles, screenList, videosFor } from '../../src/backend/howToVideos.js';
 import { run, sha256 } from '../../scripts/media-sync.mjs';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
-ok(MEMBER_VIDEOS.length === 6 && BOARD_VIDEOS.length === 20, 'six member videos and the board\'s 20');
-ok(BOARD_VIDEOS.map(v => v.n).join() === Array.from({ length: 20 }, (_, i) => i + 1).join(), 'board videos numbered 1 to 20 in order');
-ok(new Set([...MEMBER_VIDEOS, ...BOARD_VIDEOS].map(v => v.key)).size === 26, 'every key is different');
+ok(MEMBER_VIDEOS.length === 6 && BOARD_VIDEOS.length === 21, 'six member videos and the board\'s 21');
+ok(BOARD_VIDEOS.map(v => v.n).join() === Array.from({ length: 21 }, (_, i) => i + 1).join(), 'board videos numbered 1 to 21 in order');
+ok(new Set([...MEMBER_VIDEOS, ...BOARD_VIDEOS].map(v => v.key)).size === 27, 'every key is different');
 ok(!MEMBER_VIDEOS.some(m => BOARD_VIDEOS.some(b => b.key === m.key)) && MEMBER_VIDEOS.every(v => v.key[0] === 'm') && BOARD_VIDEOS.every(v => v.key[0] === 'b'), 'member and board keys never cross');
 ok(['b14-handicap-chairman', 'b19-treasurer', 'b20-food-and-beverage'].every(k => BOARD_VIDEOS.some(v => v.key === k)), 'Handicap Chairman, Treasurer and Food & beverage videos are on the board list');
 ok(!/Lashbrook|Southern|Zip|Rodgers/i.test(JSON.stringify(BOARD_PARTS)), 'no board member is named on the screen');
@@ -18,7 +18,7 @@ ok(pb['b19-treasurer'].fileUrl === 'b' && Object.keys(pb).length === 1, 'board: 
 const sl = screenList('members', pm);
 ok(sl.total === 6 && sl.ready === 1 && sl.parts[0].videos[0].ready && sl.parts[0].videos[0].length === '1:07' && sl.parts[0].videos[1].n === 2, 'member screen list: ready flag, length, numbers');
 const sb = screenList('board', {});
-ok(sb.parts.map(p => p.part).join('|') === 'Set up a tournament|The week before|Tournament day|Board jobs' && sb.total === 20 && sb.ready === 0, 'board screen list: four parts, nothing ready yet');
+ok(sb.parts.map(p => p.part).join('|') === 'Set up a tournament|The week before|Tournament day|Board jobs|Keeping score' && sb.total === 21 && sb.ready === 0, 'board screen list: four parts, nothing ready yet');
 ok(screenList('nobody', pm).total === 0 && videosFor('x').length === 0, 'unknown side gets nothing');
 // media sync with a made-up Media Manager
 const disk = {}; const fileOf = (side, key) => '/m/' + side + '/' + key + '.mp4';
@@ -38,7 +38,7 @@ function site(folders, existing) {
 let s = site([], []);
 let r = await run({ dir: '/m', req: s.req, put: s.put, read: f => disk[f], exists: f => !!disk[f] });
 ok(s.calls.filter(c => c[0] === 'POST' && c[1] === 'folders').map(c => c[2].displayName).join('|') === 'How-to videos - members|How-to videos - board', 'makes the two folders when missing');
-ok(r.uploaded === 9 && r.missing === 17 && r.failed === 0, 'uploads the 9 files it has, lists the 17 still to come ' + JSON.stringify([r.uploaded, r.missing, r.failed]));
+ok(r.uploaded === 9 && r.missing === 18 && r.failed === 0, 'uploads the 9 files it has, lists the 18 still to come ' + JSON.stringify([r.uploaded, r.missing, r.failed]));
 const gens = s.calls.filter(c => /generate-upload-url/.test(c[1])).map(c => c[2]);
 ok(gens.filter(g => g.private).length === 3 && gens.filter(g => g.private).every(g => /^b/.test(g.fileName)) && gens.filter(g => !g.private).every(g => /^m/.test(g.fileName)), 'board videos private, member videos public');
 ok(gens.every(g => g.mimeType === 'video/mp4' && g.fileName === mediaName(g.fileName.replace(/-[0-9a-f]{8}\.mp4$/, ''), sha256(disk[fileOf(/^b/.test(g.fileName) ? 'board' : 'members', g.fileName.replace(/-[0-9a-f]{8}\.mp4$/, ''))]))), 'each upload is named by its sha256');

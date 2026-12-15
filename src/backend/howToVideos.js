@@ -49,6 +49,9 @@ export const BOARD_PARTS = [
   { part: 'Board jobs', videos: [
     { key: 'b19-treasurer', n: 19, title: 'Treasurer: money, budget and the monthly report', about: 'Finance, budgets, the skins and Hole-in-One ledger.', secs: 198 },
     { key: 'b20-food-and-beverage', n: 20, title: 'Food & beverage orders', about: 'Ordering from the club menu for an event.', secs: 83 }
+  ] },
+  { part: 'Keeping score', videos: [
+    { key: 'b21-how-to-keep-score', n: 21, title: 'How to keep score', about: 'Hole by hole on a phone, typing in the paper card, or a photo of the card.', secs: 144 }
   ] }
 ];
 
