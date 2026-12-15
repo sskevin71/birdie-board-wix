@@ -48,4 +48,5 @@ h = W.bbsCardFmt(card(4), D('Individual Stroke Play'), o);
 ok(/>Gross<\/td>/.test(h) && />Net<\/td>/.test(h) && /<td class="g">/.test(h), 'every card: Gross and Net boxes; score boxes have the gross/net diagonal');
 const hts = [...h.matchAll(/<tr class="pl" style="height:([\d.]+)pt"/g)].map(m => Number(m[1]));
 ok(hts.length && Math.min(...hts) >= 18, 'score rows at least 18 pt tall (room for a 5/4): ' + hts.join(', '));
+ok(/td\.g\{background:linear-gradient\(to bottom right,/.test(fs.readFileSync(path.join(here, 'cardfmt-block.html'), 'utf8')), 'gross/net line runs top right to bottom left');
 console.log(bad ? 'FAIL ' + bad : 'all ok'); process.exit(bad ? 1 : 0);
