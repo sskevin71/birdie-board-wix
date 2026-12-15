@@ -709,8 +709,10 @@ export const boardScorecards = webMethod(Permissions.SiteMember, async (eventId)
             ALL(wixData.query('Entries').eq('eventId', eventId).eq('status', 'entered')), orgOf(ev.organizationId || ORG)
         ]);
         return {
-            event: { _id: ev._id, title: ev.title, startDate: ev.startDate, startType: ev.startType, startTime: ev.startTime, format: ev.format, courseName: ev.courseName || (course && course.title) || '' },
+            event: { _id: ev._id, title: ev.title, startDate: ev.startDate, startType: ev.startType, startTime: ev.startTime, format: ev.format, courseName: ev.courseName || (course && course.title) || '',
+                minDrives: ev.minDrives || null, teamSize: Number(ev.teamSize) || 1, handicapAllowance: ev.handicapAllowance || null }, // bbs-cardfmt: the card layout follows the format
             orgTitle: (org && org.title) || 'Sterling Country Club MGA',
+            logoUrl: (org && (org.logoUrl || org.logo)) || '',
             papers: PAPERS,
             prefs: (org && org.settings && org.settings.scorecard) || null,
             ...withTeamHcps(buildCards(ev, course, tees, entries), ev, entries)

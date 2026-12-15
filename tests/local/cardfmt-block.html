@@ -1,0 +1,167 @@
+<style id="bbs-cardfmt-css">
+/* bbs-cardfmt (Kevin, Dec 15 2026): printed scorecards laid out for the event's format. */
+.sc.cf .hd2{display:flex;gap:.6em;align-items:center;margin-bottom:.35em;border-bottom:1pt solid #0B1F33;padding-bottom:.3em}
+.sc.cf .hd2 img{height:3.4em;width:auto;flex:0 0 auto}
+.sc.cf .hd2 .tt{flex:1;min-width:0;line-height:1.2}
+.sc.cf .hd2 .tt b.ev{font-size:1.25em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.cf .hd2 .tt span{display:block;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.cf .hd2 .fmt{font-weight:700;color:#0B1F33}
+.sc.cf .who{margin:0 0 .35em;line-height:1.25}
+.sc.cf .who div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.cf .who .th{font-weight:700}
+.sc.cf td.nm .lb{font-weight:700}
+.sc.cf tr.team td{border-width:1pt;border-color:#000}
+.sc.cf tr.team td.nm{background:#e8edf3}
+.sc.cf tr.xr td{border-color:#888}
+.sc.cf tr.xr td.nm{color:#222;font-size:.9em}
+.sc.cf tr.game td.nm{background:#f4f1e6}
+.sc.cf td.off{background:repeating-linear-gradient(135deg,#ddd 0 2pt,#fff 2pt 4pt)}
+.sc.cf td.end{background:#fafafa}
+.sc.cf td .tick{display:inline-block;width:.85em;height:.85em;border:.6pt solid #333;border-radius:1pt;vertical-align:middle}
+.sc.cf td .pre{font-weight:700}
+.sc.cf td .wf{font-size:.85em;color:#333}
+.sc.cf td.nm{white-space:normal;line-height:1.1}
+.sc.cf td.g{background:linear-gradient(to top right,transparent calc(50% - .4pt),#cfcfcf 50%,transparent calc(50% + .4pt))}
+.sc.cf .key{margin-top:.25em;font-size:.85em;color:#222;line-height:1.2}
+</style>
+<script id="bbs-cardfmt">
+/* bbs-cardfmt (Kevin, Dec 15 2026): "build a custom scorecard format for each event ... it makes no sense to have 4 places
+   for a scramble score." The Scorecards tab gets a "Card layout" choice. "Match the event's format" picks one from the event:
+   - Individual: one player a card; his score, a Marker row, and stat rows (putts, fairway, green in regulation) to tick.
+   - Scramble / Pinehurst / alternate shot: the team's names, then one Team score row and one Scorer row. When the event has
+     a minimum drives rule, each player gets a row of tick boxes for the drives used.
+   - Best ball / shamble / two-man: every player's own score, then the team's best ball and the scorer.
+   - Stableford: each player's score and a points row.
+   - Wolf: up to 5 players with a points row each, the wolf for each hole and his partner (or lone wolf).
+   - Team games (Bill Henry's rack): up to 5 players, then game lines. Kevin, Dec 15: game 1 (front 9) and game 2 (back 9)
+     share one line, then one ball gross (game 3), then par 3s (game 4; other holes shaded), then more games up to 14.
+   Kevin, Dec 15: room to write a 5/4 (gross/net) in a hole, so score rows keep a minimum height and their hole boxes carry
+   a light diagonal; every score row ends in Gross and Net boxes (Stableford: Gross, Net, Pts); the handicap is by the name.
+   Every card carries the logo, event, date, start (hole or tee time), course, format, each player's handicap and tee,
+   stroke dots, and end boxes for gross and net. Works for any course: pars, stroke index and yardages come from
+   the course's own card. "Classic" keeps the card as it was. The base cardHtml asks window.bbsCardFmt first, so the
+   team handicap line and the QR strip still wrap it. Nothing is saved or sent: this only draws the print-out. */
+(function(){
+if (window.bbsCardFmt) return;
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function H(v){try{if(typeof hcpT==='function')return hcpT(v)}catch(x){}if(v===null||v===undefined||v==='')return '';var n=Number(v);return isFinite(n)&&n<0?'+'+Math.abs(n):String(v)}
+var LAYOUTS=[['auto','Match the event’s format'],['individual','Individual: one player a card, marker and stat rows'],['scramble','Scramble, Pinehurst, alternate shot: one team score'],['bestball','Best ball, shamble, two-man: each player and the team'],['stableford','Stableford: score and points'],['wolf','Wolf: up to 5 players'],['games','Team games (rack): up to 5 players and game lines'],['classic','Classic card (as before)']];
+var NAMES={individual:'Individual',scramble:'Team score',bestball:'Best ball',stableford:'Stableford',wolf:'Wolf',games:'Team games'};
+function fromFormat(ev){
+  var f=String((ev&&ev.format)||''),ts=Number(ev&&ev.teamSize)||1;
+  if(/wolf/i.test(f))return 'wolf';
+  if(/rack|team[\s-]*games?|nassau/i.test(f))return 'games';
+  if(/stableford/i.test(f))return 'stableford';
+  if(/scramble|pinehurst|chapman|alternate[\s-]*shot|foursomes/i.test(f))return 'scramble';
+  if(/shamble|best[\s-]*ball|better[\s-]*ball|four[\s-]*ball|two[\s-]*(man|person)|2[\s-]*(man|person)/i.test(f))return 'bestball';
+  if(/stroke|medal|individual|championship/i.test(f))return 'individual';
+  return ts>1?'bestball':'individual';
+}
+function opts(){var g=function(id){return document.getElementById(id)};var s=g('c_lay'),st=g('c_stats'),gl=g('c_games');
+  return {lay:s?s.value:'auto',stats:st?st.checked:true,games:gl?Math.max(4,Math.min(14,Number(gl.value)||4)):4}}
+function pick(D,o){var L=(o&&o.lay)||'auto';if(L==='auto')L=fromFormat(D&&D.event);return L}
+function clock(t){var m=String(t==null?'':t).trim().match(/^(\d{1,2}):?(\d{2})\s*([AaPp][Mm])?$/);if(!m)return String(t==null?'':t).trim();var h=Number(m[1]);if(m[3])return h+':'+m[2]+' '+m[3].toUpperCase();if(h>23)return String(t);return (h%12||12)+':'+m[2]+' '+(h<12?'AM':'PM')}
+function dateTxt(d){if(!d)return '';try{var x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
+function startTxt(c,ev){var s=String((c&&c.start)||''),t=ev&&ev.startTime?clock(ev.startTime):'',shot=/shotgun/i.test(String((ev&&ev.startType)||''));
+  var m=s.match(/^Starting hole (.+)$/);if(m)return 'Hole '+m[1]+(t?' · '+t+(shot?' shotgun':''):'');
+  m=s.match(/^Tee time (.+)$/);if(m)return 'Tee time '+clock(m[1]);
+  return t?(shot?t+' shotgun':'Tee times from '+t):''}
+function drives(ev){var m=ev&&ev.minDrives;if(!m||!(Number(m.count)>=1))return null;return {n:Number(m.count),per:Number(m.per)===9?9:18}}
+function initials(n){var s=String(n||'').trim();if(!s)return '';var p=s.indexOf(',')>0?s.split(',').map(function(x){return x.trim()}).reverse():s.split(/\s+/);return ((p[0]||'').charAt(0)+(p[p.length-1]||'').charAt(0)).toUpperCase()}
+function first(n){var s=String(n||'');return s.indexOf(',')>0?s.split(',')[1].trim()+' '+s.split(',')[0].trim():s}
+
+/* rows: {k:'hole'|'tee'|'par'|'si'|'w', cls, lab (html), cell(col) -> html, w (writing weight)} */
+function build(c,D,o,L,X){
+  var Hs=D.holes||{},ev=D.event||{},par=Hs.par,si=Hs.si,narrow=o.w<6.5;
+  var players=c.players.slice(),dr=drives(ev),team=(c.teams&&c.teams[0])||null;
+  var slots={individual:1,scramble:4,bestball:4,stableford:4,wolf:5,games:5}[L]||4;
+  if(o.fill&&L!=='individual')while(players.length<slots)players.push(null);
+  players=players.slice(0,Math.max(slots,c.players.length));
+  var ends=L==='stableford'?['tot','net','pts']:['tot','net'];
+  var nameLab=function(p){return p?'<span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b>'+(p.skins?' <span class="sk">S</span>':'')+'<div class="sub">'+(p.handicap!=null?'Hcp '+E(H(p.handicap)):'Hcp –')+(p.tee?' · '+E(p.tee)+' tees':'')+(p.flight?' · Flt '+E(p.flight):'')+'</div>':''};
+  var dot=function(p,i){if(!p||!p.strokes||!p.strokes[i])return '';var s=p.strokes[i];return '<span class="dot">'+(s>0?'●'.repeat(s):'○'.repeat(-s))+'</span>'};
+  var sumPar=function(a,b){return par?par.slice(a,b).reduce(function(x,y){return x+(Number(y)||0)},0):''};
+  var rows=[{k:'hole',lab:'Hole',cell:function(col){return col.t==='h'?col.i+1:{out:'Out','in':'In',tot:'Gross',hcp:'Hcp',net:'Net',pts:'Pts'}[col.t]}}];
+  (o.yards?(c.tees||[]).filter(function(t){return t.yards}):[]).forEach(function(t){rows.push({k:'tee',lab:'<span class="sw" style="background:'+E(t.color)+'"></span>'+E(t.title)+(t.rating&&t.slope?' <span class="wf">'+E(t.rating)+'/'+E(t.slope)+'</span>':''),cell:function(col){return col.t==='h'?t.yards[col.i]:col.t==='out'?t.out:col.t==='in'?t['in']:col.t==='tot'?t.total:''}})});
+  if(par)rows.push({k:'par',lab:'Par',cell:function(col){return col.t==='h'?par[col.i]:col.t==='out'?Hs.outPar:col.t==='in'?Hs.inPar:col.t==='tot'?Hs.totalPar:''}});
+  if(si)rows.push({k:'si',lab:'Handicap',cell:function(col){return col.t==='h'?si[col.i]:''}});
+  var score=function(p,cls){return {k:'w',cls:cls||'pl',w:1,g:1,lab:nameLab(p),cell:function(col){if(!p)return '';if(col.t==='h')return dot(p,col.i);if(col.t==='hcp')return p.handicap!=null?'<b>'+E(H(p.handicap))+'</b>':'';return ''}}};
+  var line=function(lab,cls,w,cell){return {k:'w',cls:cls||'xr',w:w||0.75,lab:lab,cell:cell||function(){return ''}}};
+  var parOff=function(test){return function(col){return col.t==='h'&&par&&!test(Number(par[col.i]))?'<span class="off"></span>':''}};
+  if(L==='individual'){
+    var p=players[0]||null;rows.push(score(p));
+    rows.push(line('<span class="lb">Marker</span>','xr',0.9));
+    if(o.stats!==false){rows.push(line('Putts','xr',0.7));
+      rows.push(line('Fairway hit','xr',0.6,function(col){return col.t==='h'&&par&&Number(par[col.i])===3?'<span class="off"></span>':col.t==='h'?'<span class="tick"></span>':''}));
+      rows.push(line('Green in reg','xr',0.6,function(col){return col.t==='h'?'<span class="tick"></span>':''}));}
+  } else if(L==='scramble'){
+    if(dr)players.filter(Boolean).forEach(function(q){rows.push({k:'w',cls:'xr',w:0.6,lab:'<b>'+E(first(q.name))+'</b> <span class="wf">drive</span>',cell:function(col){return col.t==='h'?'<span class="tick"></span>':col.t==='tot'?'<span class="wf">/'+dr.n+'</span>':''}})});
+    rows.push({k:'w',cls:'team',w:1.4,g:1,lab:'<span class="lb">Team score</span>',cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
+    rows.push(line('<span class="lb">Scorer</span>','xr',0.9));
+  } else if(L==='bestball'){
+    players.forEach(function(q){rows.push(score(q))});
+    if(dr)rows.push(line('Drive used <span class="wf">(initials)</span>','xr',0.6));
+    rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">Team best ball</span>',cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
+    rows.push(line('<span class="lb">Scorer</span>','xr',0.8));
+  } else if(L==='stableford'){
+    players.forEach(function(q){rows.push(score(q));rows.push(line('<span class="wf">Points</span>','xr',0.6))});
+  } else if(L==='wolf'){
+    var live=players.filter(Boolean),n=live.length||players.length||4;
+    players.forEach(function(q){rows.push(score(q));rows.push(line('<span class="wf">Points</span>','xr',0.55))});
+    rows.push({k:'w',cls:'game',w:0.7,lab:'<span class="lb">Wolf</span>',cell:function(col){return col.t==='h'&&live.length?'<span class="pre">'+E(initials(live[col.i%n].name))+'</span>':''}});
+    rows.push(line('Partner / Lone','game',0.7));
+  } else if(L==='games'){
+    players.forEach(function(q){rows.push(score(q))});
+    var gl=function(lab,test,id){rows.push({k:'w',cls:'game',w:0.8,game:id,lab:lab,cell:function(col){if(col.t==='h'&&test&&!test(col.i))return '<span class="off"></span>';return ''}})};
+    gl(function(cs){var f=cs.some(function(x){return x.t==='h'&&x.i<9}),b=cs.some(function(x){return x.t==='h'&&x.i>=9});return f&&b?'<span class="lb">Front 9</span> <span class="wf">game 1</span> · <span class="lb">Back 9</span> <span class="wf">game 2</span>':f?'<span class="lb">Front 9</span> <span class="wf">game 1</span>':'<span class="lb">Back 9</span> <span class="wf">game 2</span>'},null,'g1g2');
+    gl('<span class="lb">One ball gross</span> <span class="wf">game 3</span>',null,'g3');
+    gl('<span class="lb">Par 3s</span> <span class="wf">game 4</span>',function(i){return par&&Number(par[i])===3},'g4');
+    for(var g=5;g<=(o.games||4);g++)gl('<span class="lb">Game '+g+'</span>',null,'g'+g);
+  }
+  return {rows:rows,ends:ends,narrow:narrow};
+}
+function render(c,D,o,L){
+  var B=build(c,D,o,L),rows=B.rows,narrow=B.narrow,ev=D.event||{};
+  var cols=function(a,b,extra){var r=[];for(var i=a;i<b;i++){r.push({t:'h',i:i});if(!narrow&&i===8)r.push({t:'out'});if(!narrow&&i===17)r.push({t:'in'})}return r.concat(extra.map(function(t){return {t:t}}))};
+  var tables=narrow?[cols(0,9,['out']),cols(9,18,['in'].concat(B.ends))]:[cols(0,18,B.ends)];
+  var nameWs=narrow?[3.9,3.0]:[4.8],cw=function(x){return x.t==='h'?1:x.t==='out'||x.t==='in'?1.25:1.55};
+  var units=Math.max.apply(null,tables.map(function(t,ti){return t.reduce(function(a,x){return a+cw(x)},0)+nameWs[ti]}));
+  var info=rows.filter(function(r){return r.k!=='w'}).length,wr=rows.filter(function(r){return r.k==='w'}),wsum=wr.reduce(function(a,r){return a+r.w},0)||1;
+  var team=(c.teams&&c.teams[0])||null,dr=drives(ev),showWho=(L==='scramble'||L==='bestball')&&c.players.length;
+  var whoLines=showWho?c.players.length+(team?1:0)+(dr&&L!=='scramble'?1:0):0;
+  var wPt=(o.w-0.3)*72,hPt=(o.h-0.3)*72,fs=Math.min(11,(wPt/units)*0.5),unit=0;
+  for(;fs>4.5;fs-=0.25){var head=fs*(1.25*3.6+1.2)+(whoLines?fs*1.3*(whoLines+0.4):0)+fs*1.25*2.4;unit=(hPt-head-tables.length*(info*fs*1.55+fs*0.6))/(tables.length*wsum);if(unit>=fs*2.6)break}
+  unit=Math.min(Math.max(unit,fs*1.7),fs*7);
+  var logo=D.logoUrl||(function(){try{return (S&&S.org&&(S.org.logoUrl||S.org.logo))||''}catch(e){return ''}})();if(!/^https:\/\//.test(String(logo)))logo='';
+  var tbl=function(cs,ti){var nameW=nameWs[ti],tot=nameW+cs.reduce(function(a,x){return a+cw(x)},0);
+    return '<table style="font-size:'+fs.toFixed(2)+'pt"><colgroup><col style="width:'+(nameW/tot*100).toFixed(2)+'%">'+cs.map(function(x){return '<col style="width:'+(cw(x)/tot*100).toFixed(2)+'%">'}).join('')+'</colgroup>'+
+    rows.map(function(r){var h=r.k==='w'?Math.max(r.w>=1?fs*2.6:fs*1.7,unit*r.w):fs*1.55,lab=typeof r.lab==='function'?r.lab(cs):r.lab;return '<tr class="'+(r.k==='w'?r.cls:r.k)+'"'+(r.game?' data-game="'+r.game+'"':'')+' style="height:'+h.toFixed(1)+'pt"><td class="nm">'+lab+'</td>'+cs.map(function(x){var v=r.cell(x),off=/class="off"/.test(String(v));return '<td class="'+(x.t==='h'?(r.g&&!off?'g':''):'sum')+(off?' off':'')+(r.k==='w'&&x.t!=='h'?' end':'')+'">'+(off?'':v)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
+  var st=startTxt(c,ev),fmt=ev.format||NAMES[L]||'';
+  var hd='<div class="hd2">'+(logo?'<img src="'+E(logo)+'" alt="">':'')+'<div class="tt"><b class="ev">'+E(ev.title)+'</b><span>'+E(dateTxt(ev.startDate))+(st?' · <b>'+E(st)+'</b>':'')+'</span><span>'+E(ev.courseName||'')+(fmt?' · <span class="fmt">'+E(fmt)+'</span>':'')+(c.flights&&c.flights.length?' · Flight '+E(c.flights.join(', ')):'')+'</span></div></div>';
+  var who=showWho?'<div class="who">'+c.players.map(function(p){return '<div><span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b> · Hcp '+E(H(p.handicap))+(p.tee?' · '+E(p.tee)+' tees':'')+'</div>'}).join('')+(team?'<div class="th">Team handicap '+(team.value==null?'needs a handicap':E(H(team.value))+(team.text?' <span class="wf">('+E(team.text)+')</span>':''))+'</div>':'')+(dr&&L!=='scramble'?'<div class="wf">Minimum '+dr.n+' drive'+(dr.n===1?'':'s')+' each'+(dr.per===9?' on each nine':'')+'</div>':'')+'</div>':'';
+  var key=[];if(c.players.some(function(p){return p&&p.strokes&&p.strokes.some(function(s){return s>0})}))key.push('● stroke');if(c.players.some(function(p){return p&&p.strokes&&p.strokes.some(function(s){return s<0})}))key.push('○ gives one back');
+  if(L==='scramble'&&dr)key.push('Tick whose drive was used · minimum '+dr.n+' each'+(dr.per===9?' on each nine':''));
+  if(c.players.some(function(p){return p&&p.skins}))key.push('S in skins');
+  return '<div class="sc cf" data-layout="'+L+'" style="width:'+o.w+'in;height:'+o.h+'in;font-size:'+fs.toFixed(2)+'pt">'+hd+who+tables.map(tbl).join('<div style="height:'+(fs*0.6).toFixed(1)+'pt"></div>')+
+    '<div class="ft"><span>Scorer ____________</span><span>Attest ____________</span></div>'+(key.length?'<div class="key">'+E(key.join(' · '))+'</div>':'')+'</div>';
+}
+window.bbsCardLayoutOf=fromFormat;
+window.bbsCardFmt=function(c,D,o){try{var x=opts(),L=pick(D,x);if(L==='classic'||!c||!D)return null;var o2={};for(var k in o)o2[k]=o[k];o2.lay=x.lay;o2.stats=x.stats;o2.games=x.games;return render(c,D,o2,L)}catch(e){return null}};
+window.bbsCardFmtRender=render;
+/* Individual: one player a card, so the group's card becomes one card per player. */
+function expand(D){var x=opts();if(pick(D,x)!=='individual')return null;var out=[];(D.cards||[]).forEach(function(c){c.players.forEach(function(p){var n={};for(var k in c)n[k]=c[k];n.players=[p];n.teams=[];out.push(n)})});return out}
+window.bbsCardExpand=expand;
+if(typeof window.sheetsHtml==='function'&&!window.sheetsHtml.__cf){var _sh=window.sheetsHtml;var shw=function(o){var D=(typeof S!=='undefined'&&S.cd)||null,ex=D?expand(D):null;if(!ex)return _sh.apply(this,arguments);
+  var keep=D.cards,which=o&&o.which;try{var src=which===''||which==null?keep:[keep[Number(which)]];D.cards=[];src.forEach(function(c){c.players.forEach(function(p){var n={};for(var k in c)n[k]=c[k];n.players=[p];n.teams=[];D.cards.push(n)})});var o2={};for(var k in o)o2[k]=o[k];o2.which='';return _sh.call(this,o2)}finally{D.cards=keep}};
+  shw.__cf=1;window.sheetsHtml=shw;try{sheetsHtml=shw}catch(x){}}
+/* The Scorecards screen gets the Card layout choice, under Which cards. */
+if(typeof R!=='undefined'&&typeof R.cards==='function'&&!R.cards.__cf){var oc=R.cards;var rc=async function(){var r=await oc.apply(this,arguments);try{
+  var w=document.getElementById('c_which');if(w&&!document.getElementById('c_lay')){var D=(typeof S!=='undefined'&&S.cd)||{},auto=fromFormat(D.event||{}),box=document.createElement('div');box.id='c_layBox';box.style.marginTop='8px';
+    box.innerHTML='<label for="c_lay">Card layout</label><select id="c_lay">'+LAYOUTS.map(function(l){return '<option value="'+l[0]+'">'+E(l[0]==='auto'?l[1]+' ('+NAMES[auto]+')':l[1])+'</option>'}).join('')+'</select>'+
+      '<div class="row" style="margin-top:6px"><label class="pick" id="c_statsL"><input type="checkbox" id="c_stats" checked> Stat rows (putts, fairway, green)</label><label class="pick" id="c_gamesL">Games <input type="number" id="c_games" min="4" max="14" value="4" inputmode="numeric" style="width:4.5em"></label></div>';
+    var host=w.closest('div');host.parentNode.insertBefore(box,host.nextSibling);
+    var sync=function(){var L=pick(D,opts());document.getElementById('c_statsL').style.display=L==='individual'?'':'none';document.getElementById('c_gamesL').style.display=L==='games'?'':'none';if(typeof cardsPreview==='function')cardsPreview()};
+    ['c_lay','c_stats','c_games'].forEach(function(id){var el=document.getElementById(id);el.addEventListener(id==='c_games'?'input':'change',sync)});sync();}
+  }catch(e){}return r};rc.__cf=1;R.cards=rc}
+})();
+</script>
