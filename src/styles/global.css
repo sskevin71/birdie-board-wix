@@ -23,7 +23,9 @@
 
 /* bbs-nomenu (Kevin, Dec 15 2026): no site menu line at the top (Home, How It Works, For Charity Events, For Clubs & Leagues,
    For Golfers, About, Contact), on any page or width. Those links are in the footer now (masterPage.js, #text2). The header
-   keeps the logo and the Log In button. */
+   keeps the logo and the Log In button. `.header nav` takes the phone-width hamburger (Menu) button too: it sits in the
+   header's site navigation, which has no documented class of its own; Log In is outside that navigation. */
+.header nav,
 .header .menu,
 .header .horizontal-menu,
 .header .mobile-menu,
