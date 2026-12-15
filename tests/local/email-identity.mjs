@@ -34,7 +34,7 @@ const st = emailIdentity(ORGS.sterling), stb = emailIdentity(ORGS.sterlingBoard)
 ok(st.siteUrl === 'https://www.birdieboardsolutions.com/members?club=sterling-mga', 'Sterling link is the Sterling MGA page: ' + st.siteUrl);
 ok(stb.siteUrl === st.siteUrl, 'an old wixstudio siteUrl setting is ignored');
 ok(st.senderName === 'Sterling Country Club Men\u2019s Golf Association' && st.greeting === 'Dear MGA Members,' && st.signOff === 'Sterling Country Club MGA Board' && kr.senderName === 'Kris Cadwell' && hf.senderName === 'Houston Firefighters Charity Golf Classic', 'sender is the client\'s own name');
-ok(/sccmgaboard@gmail\.com/.test(st.questionsLine) && /Ask the MGA Board/.test(st.questionsLine) && st.questionsEmail === 'sccmgaboard@gmail.com', 'Sterling questions: the MGA board inbox and the Ask the MGA Board button');
+ok(/mgasccinfo@gmail\.com/.test(st.questionsLine) && /Ask the MGA Board/.test(st.questionsLine) && st.questionsEmail === 'mgasccinfo@gmail.com', 'Sterling questions: the MGA board inbox and the Ask the MGA Board button');
 ok(/board@sample-mga\.org/.test(stb.questionsLine), 'Sterling with a board email set: questions go to that email');
 ok(!/birdieboardsolutions\.com/i.test(st.questionsLine + st.supportLine), 'Sterling contact lines never send members to Birdie Board Solutions');
 ok(hf.questionsEmail === 'events@birdieboardsolutions.com' && hf.siteUrl === 'https://www.birdieboardsolutions.com/hfd-golf-classic', 'HFD: events@ and its own page');

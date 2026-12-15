@@ -7,7 +7,8 @@
 // - Links point at birdieboardsolutions.com, never the old sskevin71.wixstudio.com address.
 // - Sterling MGA members get the Sterling MGA link (/members?club=sterling-mga), never the Birdie Board Solutions home page,
 //   and are told to log in with last name + GHIN number.
-// - Sterling MGA questions go to the MGA board: sccmgaboard@gmail.com (Kevin, Dec 13; settings.boardEmail overrides it) and
+// - Sterling MGA questions go to the MGA board: mgasccinfo@gmail.com (Kevin, Dec 15 2026; was sccmgaboard@gmail.com;
+//   settings.boardEmail overrides it) and
 //   the "Ask the MGA Board" button on the MGA page, not to Kevin (Dec 3 board minutes; Kevin, Dec 13: Tell Kevin becomes Ask the MGA Board).
 // - Other clients: questions to settings.questionsEmail when set, else the Birdie Board Solutions events address.
 // - The sender name is the client's own name, never "Sterling MGA" on another client's email.
@@ -15,8 +16,9 @@
 export const SITE = 'https://www.birdieboardsolutions.com';
 export const BBS_EMAIL = 'events@birdieboardsolutions.com';
 export const STERLING = 'sterling-mga';
-// The Sterling MGA board's own inbox for member questions (Kevin, Dec 13 2026). settings.boardEmail overrides it.
-export const STERLING_BOARD_EMAIL = 'sccmgaboard@gmail.com';
+// The Sterling MGA board's own inbox for every member message about the MGA (Kevin, Dec 15 2026: "use mgasccinfo@gmail.com
+// for all message the board or email the board or any other communications about the MGA"). settings.boardEmail overrides it.
+export const STERLING_BOARD_EMAIL = 'mgasccinfo@gmail.com';
 
 // Each client's own page (same list as the owner's Clients tile in board.web.js).
 export const ORG_PAGES = {

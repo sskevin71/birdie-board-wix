@@ -27,6 +27,7 @@ const _hcpPlay = (h, ev) => (h === null || h === undefined || h === '' ? null : 
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { buildSheet } from 'backend/tournamentSheet';
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign } from 'backend/messageCenter';
+import { STERLING_BOARD_EMAIL as _sterlingBoardEmail } from 'backend/emailIdentity';
 import { horseRaceStandings } from 'backend/horserace';
 import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPot, perPlayerPrize } from 'backend/results';
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
@@ -1250,12 +1251,12 @@ export const chatSend = webMethod(Permissions.SiteMember, async (text, eventId =
     for (const b of board.slice(0, 8)) await sendText(b.cell || b.phone, `MGA chat \u2014 ${name}: ${t.slice(0, 140)}`);
   } catch (e) { /* texting not connected */ }
   // Sterling queue S-005 (Kevin, Dec 6 2026: "the email should come to me"): each member's Message the board message is
-  // also emailed. To the group's boardInbox when one is set on its Organizations row, else (Sterling MGA) to the email on
-  // Kevin's own member row. Never blocks or fails the message.
+  // also emailed. To the group's boardInbox when one is set on its Organizations row, else (Sterling MGA) to the MGA's own
+  // inbox, mgasccinfo@gmail.com (Kevin, Dec 15 2026; was Kevin's own member row). Never blocks or fails the message.
   try {
     const org = await wixData.get('Organizations', orgId, SA).catch(() => null);
     let to = org && org.boardInbox ? String(org.boardInbox).trim() : '';
-    if (!to && orgId === 'sterling-mga') { const k = await ownerRow(); to = k && k.email ? String(k.email).trim() : ''; }
+    if (!to && orgId === 'sterling-mga') to = _sterlingBoardEmail;
     if (to && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       const body = `${name} sent the board a message on the MGA site:\n\n${t}\n\nReply on the board page: https://www.birdieboardsolutions.com/board (Board chat).`;
       await mjSendEmail({ email: to, firstName: 'MGA', lastName: 'board' }, `MGA message from ${name}`, body);
