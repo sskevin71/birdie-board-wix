@@ -107,6 +107,18 @@ export function roundAdjustedGross(s, course) {
   return { value: Number(s.gross), how: 'gross' };
 }
 
+/**
+ * The date of one round of an event: the event's start date for day 1, the next day for day 2 (Kevin, Dec 15 2026, plus-handicap
+ * check: two backup recalculations gave both days of a 2-day event the start date, so "the last 5" could keep the older day and drop
+ * the newer one; Chapie Chapman's MGA Tournament Handicap came out +5 there and +4 on /board's Recalculate, which dates each day).
+ */
+export function roundDate(startDate, day) {
+  const d = new Date(startDate);
+  if (isNaN(d)) return d;
+  d.setDate(d.getDate() + (Number(day) || 1) - 1);
+  return d;
+}
+
 const INELIGIBLE_FORMATS = ['scramble', 'shamble', 'pinehurst', 'modified pinehurst', 'match play', 'alternate shot', 'best ball', 'ryder cup', 'member-member', 'abc draft'];
 
 /** Individual own-ball rounds only count toward the MGA Competition Handicap. */

@@ -16,7 +16,7 @@ import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate, lastKey as _clLastKey } from 'backend/clubList';
-import { hcpNumber as _hcpNum } from 'backend/handicaps';
+import { hcpNumber as _hcpNum, roundDate as _roundDate } from 'backend/handicaps';
 import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore, handicapOnTee, applyAllowance as _applyAllow } from 'backend/handicaps';
 // Handicap math audit (Kevin, Dec 8 2026): an individual's net uses the event's allowance on every save path (board, capture, hole by hole, admin change).
 const _hcpPlay = (h, ev) => (h === null || h === undefined || h === '' ? null : (ev && ev.handicapAllowance && Number(ev.handicapAllowance) !== 100 ? _applyAllow(Number(h), Number(ev.handicapAllowance)) : h));
@@ -1055,7 +1055,7 @@ export const recalcCompetitionHandicaps = webMethod(Permissions.SiteMember, asyn
     const v = ev ? scoreForHandicap(ev, s, a.value, bmCtx.forScore(s)) : { value: a.value };
     if (v.skip) continue;
     if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
-    byMember.get(s.memberId).push({ date: ev ? ev.startDate : s._createdDate, adjustedGross: v.value, format: s.format || (ev && ev.format) });
+    byMember.get(s.memberId).push({ date: ev ? _roundDate(ev.startDate, s.day) : s._createdDate, adjustedGross: v.value, format: s.format || (ev && ev.format) });
   }
   let updated = 0;
   for (const [memberId, rounds] of byMember) {
