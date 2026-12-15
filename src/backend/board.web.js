@@ -3790,6 +3790,9 @@ const _OWN2_PAGES = {
 // Who may use the Food & Beverage order tool and the Treasurer page (also used by the board sign-in check below).
 const _FB_MEMBER_IDS = ['m-5677234', 'm-7285853']; // Zip Rodgers (Food & Beverage Chairman), Kurt Lilley (President); Kevin through his owner ID
 function _isTreasurerRow(m) { return /treasurer/i.test(String((m && m.boardTitle) || '')); }
+// Kevin, Dec 15 2026: Kurt Lilley (President) also sees the Treasurer page.
+const _TR_MEMBER_IDS = ['m-7285853']; // Kurt Lilley (President)
+function _canTreasury(m) { return _isTreasurerRow(m) || _TR_MEMBER_IDS.includes(m && m._id); }
 function _own2Name(m) { return ((m.nickname || m.firstName || '') + ' ' + (m.lastName || '')).replace(/\s+/g, ' ').trim(); }
 
 /** One client: its events, its pages and its people (admins, viewers, players). Owner only. */
@@ -3923,7 +3926,7 @@ export const ownerBoardCheck = webMethod(Permissions.SiteMember, async () => {
             tiles: canSignIn ? ['Sterling MGA', 'My Events', 'Sterling MGA Admin'] : [],
             fullAccess: checks.allAreas,
             foodBeverage: _FB_MEMBER_IDS.includes(m._id) || m._id === PLATFORM_OWNER.membersRowId,
-            treasurer: _isTreasurerRow(m) || m._id === PLATFORM_OWNER.membersRowId,
+            treasurer: _canTreasury(m) || m._id === PLATFORM_OWNER.membersRowId,
             owner: m._id === PLATFORM_OWNER.membersRowId,
             ready: canSignIn && checks.allAreas,
             missing
@@ -3934,13 +3937,13 @@ export const ownerBoardCheck = webMethod(Permissions.SiteMember, async () => {
 
 // ================= Board tools by person (Kevin's orders, Dec 1 2026) =================
 /** Which extra board tools this signed-in board member gets: the Food & Beverage order menu (Food & Beverage Chairman,
- *  President and the platform owner only) and the Treasurer page (anyone whose board title says Treasurer, and the owner).
+ *  President and the platform owner only) and the Treasurer page (anyone whose board title says Treasurer, Kurt Lilley and the owner).
  *  The board page uses it only to decide which tabs to draw; every tool checks again on the server. */
 export const boardMyTools = webMethod(Permissions.SiteMember, async () => {
     const m = await admin();
     const own = _OWN_ROWS.has(m);
     // Kevin, Dec 5 2026: every Sterling MGA board admin can see the club's menu; only Zip, Kurt and Kevin can order from it.
-    return { name: _own2Name(m), title: m.boardTitle || '', owner: own, fb: true, fbOrder: own || _FB_MEMBER_IDS.includes(m._id), treasurer: own || _isTreasurerRow(m) };
+    return { name: _own2Name(m), title: m.boardTitle || '', owner: own, fb: true, fbOrder: own || _FB_MEMBER_IDS.includes(m._id), treasurer: own || _canTreasury(m) };
 });
 
 // ================= Food & Beverage order menu (Kevin's order 3, Dec 1 2026) =================
@@ -4085,7 +4088,7 @@ export const boardFbRecipientSave = webMethod(Permissions.SiteMember, async (r) 
 });
 
 // ================= Treasurer page (Kevin's order 4, Dec 1 2026) =================
-// For the Treasurer and the Incoming Treasurer (anyone whose board title says Treasurer) and Kevin; checked here on every call.
+// For the Treasurer and the Incoming Treasurer (anyone whose board title says Treasurer), Kurt Lilley (President, Kevin Dec 15 2026) and Kevin; checked here on every call.
 // The club's bookkeeper sends a monthly P&L. Each month's figures are loaded here (kept in MoneyBook as kind 'pnl' with a
 // period 'YYYY-MM') and the page shows: current balance, last month's balance, last year's balance, and the month's income
 // and expenses. Nothing is ever changed or deleted: loading a month again adds a new row and the newest row for a month is used.
@@ -4098,7 +4101,7 @@ const _TR_SAMPLE = [
 async function _trGate() {
     const m = await admin();
     const own = _OWN_ROWS.has(m);
-    if (!own && !_isTreasurerRow(m)) throw new Error('The Treasurer page is for the Treasurer and the Incoming Treasurer.');
+    if (!own && !_canTreasury(m)) throw new Error('The Treasurer page is for the Treasurer, the Incoming Treasurer and Kurt Lilley.');
     return { m, own, name: _own2Name(m) };
 }
 function _trNum(v) { if (v === null || v === undefined || v === '') return null; const s = String(v).trim(); const n = Number(s.replace(/[$,\s()]/g, '')); if (!isFinite(n)) return null; return /^\(.*\)$/.test(s) ? -n : n; }
