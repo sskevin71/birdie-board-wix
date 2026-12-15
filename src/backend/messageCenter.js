@@ -256,6 +256,29 @@ export async function sendLoginCodeLive(to, subject, body) {
   await outboxLog('login-code', to.email, to.email, subject, '', r.ok ? 'sent' : 'not sent: ' + (r.reason || 'error'));
   return r;
 }
+// Message the board (Kevin, Dec 15 2026): Kevin's message to the board goes out for real even while test mode is on.
+// Logged as channel 'board-message' with the message, so MGA Admin can show what was sent.
+export async function sendBoardMessageLive(to, subject, body, test) {
+  const r = await sendEmailReal(to, subject, body).catch(e => ({ ok: false, reason: String((e && e.message) || e) }));
+  await outboxLog(test ? 'board-message-test' : 'board-message', to.email, to.email, subject, test ? '' : body, r.ok ? 'sent' : 'not sent: ' + (r.reason || 'error'));
+  return r;
+}
+/** Board messages sent, newest first: [{ subject, body, at, to: [emails], failed: n }] (one per send). */
+export async function boardMessagesSent(limit) {
+  const rows = (await wixData.query('Outbox').eq('channel', 'board-message').descending('at').limit(200).find(SA).catch(() => ({ items: [] }))).items;
+  const out = [];
+  for (const r of rows) {
+    const at = new Date(r.at || r._createdDate || 0).getTime();
+    const g = out.find(x => x.subject === r.subject && Math.abs(x.t - at) < 10 * 60000);
+    if (g) { if (String(r.result).startsWith('sent')) g.to.push(r.originalTo); else g.failed++; continue; }
+    out.push({ subject: r.subject, body: r.body, at: new Date(at), t: at, to: String(r.result).startsWith('sent') ? [r.originalTo] : [], failed: String(r.result).startsWith('sent') ? 0 : 1 });
+  }
+  return out.slice(0, limit || 20).map(({ t, ...x }) => x);
+}
+/** Marks an address as having had the member log-in email (board members who got the board version), so the member send skips them. */
+export async function markLoginEmailSent(email, subject) {
+  await outboxLog('login-email', email, email, subject, '', 'sent');
+}
 export async function sendLoginEmailLive(to, subject, body, test) {
   const r = await sendEmailReal(to, subject, body).catch(e => ({ ok: false, reason: String((e && e.message) || e) }));
   await outboxLog(test ? 'login-email-test' : 'login-email', to.email, to.email, subject, '', r.ok ? 'sent' : 'not sent: ' + (r.reason || 'error'));

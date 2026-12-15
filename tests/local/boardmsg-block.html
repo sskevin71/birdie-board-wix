@@ -1,0 +1,105 @@
+<style id="bbs-boardmsg-css">
+.bm-go{display:block;width:100%;margin:0 0 14px;font-size:18px}
+.bm-to{margin:6px 0 0;padding-left:20px}.bm-to li{margin:2px 0}
+.bm-f label{display:block;font-weight:700;margin:12px 0 6px}
+.bm-f input,.bm-f textarea{width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:1.5px solid #e6dcc3;border-radius:10px;font-family:inherit;background:#fff}
+.bm-f textarea{min-height:300px;line-height:1.45}
+.bm-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bm-row .btn{flex:1 1 200px}
+.bm-old{border-top:1px solid #eee;padding:10px 0}.bm-old:first-child{border-top:0}
+.bm-old .bm-when{color:#5b6660;font-size:16px}
+.bm-old pre{white-space:pre-wrap;font-family:inherit;font-size:16px;background:#fffdf7;border:1px solid #e6dcc3;border-radius:10px;padding:10px;margin:6px 0 0;max-height:220px;overflow:auto}
+</style>
+<script id="bbs-boardmsg">
+(function(){
+/* Birdie Board Solutions - /board (MGA Admin). Message the board (Kevin, Dec 15 2026: "Make it only for me. Say message the
+   board, and I want to be able to push stuff to them like, hey, here's a new update on the site ... here's your login
+   information and your how-to video links"). Kevin only (the platform owner): a button on Admin home opens go('boardmsg'):
+   who gets it, the messages sent before, a subject and message (the first one, the board's log-in and videos, is ready to
+   send), "Send me a copy first" and "Send to the board", which needs a second tap. Emailed for real even in test mode.
+   Backend board.web.js boardMessageInfo / boardMessageTest / boardMessageSend, rules backend/boardMessage.js. Adds only. */
+if (window.__bbsBoardMsg) return; window.__bbsBoardMsg = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function on(){ try { return !!(S && S.org && /sterling/i.test(String(S.org.title || ''))); } catch(x){ return false; } }
+var B = { d: null, mine: null, subject: '', text: '', login: false, msg: '', err: false, busy: false, arm: false };
+function checkMine(){
+  if (B.mine !== null || B.checking) return; B.checking = true;
+  call('boardMessageInfo').then(function(d){ B.d = d; B.mine = true; homeBtn(); }).catch(function(){ B.mine = false; });
+}
+function homeBtn(){
+  try {
+    if (!on() || typeof S === 'undefined' || S.cur !== 'home') return;
+    if (B.mine === null) { checkMine(); return; }
+    if (!B.mine) return;
+    var app = document.getElementById('app'); if (!app || document.getElementById('bmOpen')) return;
+    if (!app.firstElementChild || /Loading/.test(app.textContent || '') && app.children.length < 2) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'bmOpen'; b.className = 'btn alt bm-go bb-noic';
+    b.textContent = '✉️ Message the board';
+    var lm = document.getElementById('lmOpen');
+    app.insertBefore(b, lm ? lm.nextSibling : app.firstElementChild);
+  } catch(x){}
+}
+try { new MutationObserver(homeBtn).observe(document.body, { childList: true, subtree: true }); } catch(x){}
+function when(d){ try { return new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch(x){ return ''; } }
+function keep(){ var s = document.getElementById('bmSubj'), t = document.getElementById('bmText'); if (s) B.subject = s.value; if (t) B.text = t.value; if (B.d && B.login && B.subject !== B.d.loginInfo.subject) B.login = false; }
+function draw(){
+  var app = document.getElementById('app'); if (!app || S.cur !== 'boardmsg') return;
+  var d = B.d; if (!d) { app.innerHTML = '<p class="muted">Loading…</p>'; return; }
+  var n = d.to.length;
+  app.innerHTML = '<button type="button" class="back bb-noic" id="bmBack">← Back to Admin home</button>'
+    + '<h2>Message the board</h2>'
+    + '<div class="card"><b>' + n + ' board members get it by email:</b><ul class="bm-to">'
+    + d.to.map(function(x){ return '<li>' + E(x.name) + (x.title ? ' <span class="muted">· ' + E(x.title) + '</span>' : '') + '</li>'; }).join('') + '</ul>'
+    + (d.noEmail && d.noEmail.length ? '<p class="muted">No email on file, so they won\'t get it: ' + E(d.noEmail.join(', ')) + '.</p>' : '')
+    + '<p class="muted">Only you can see this button. Messages go out for real, even while the site is in test mode. Replies come to their email, not here.</p></div>'
+    + '<div class="card bm-f">'
+    + '<button type="button" class="btn alt bb-noic" id="bmLogin">Start from: the board\'s log-in and how-to videos</button>'
+    + '<label for="bmSubj">Subject</label><input id="bmSubj" maxlength="200" value="' + E(B.subject) + '">'
+    + '<label for="bmText">Message</label><textarea id="bmText">' + E(B.text) + '</textarea>'
+    + (B.login ? '<p class="muted">This is the board\'s log-in message, so tomorrow\'s member log-in email skips the board members.</p>' : '')
+    + (B.msg ? '<div class="msg ' + (B.err ? 'err' : 'ok') + '">' + E(B.msg) + '</div>' : '')
+    + '<div class="bm-row">'
+    + '<button type="button" class="btn alt bb-noic" id="bmTest"' + (B.busy ? ' disabled' : '') + '>Send me a copy first' + (d.myEmail ? ' (' + E(d.myEmail) + ')' : '') + '</button>'
+    + '<button type="button" class="btn gold bb-noic" id="bmSend"' + (B.busy ? ' disabled' : '') + '>' + (B.arm ? 'Tap again to send to ' + n + ' board members now' : 'Send to the board (' + n + ')') + '</button>'
+    + '</div></div>'
+    + '<h3>Sent to the board</h3><div class="card">'
+    + (d.sent && d.sent.length ? d.sent.map(function(m){ return '<div class="bm-old"><div><b>' + E(m.subject) + '</b></div><div class="bm-when">' + E(when(m.at)) + ' · ' + m.count + ' sent' + (m.failed ? ', ' + m.failed + ' not sent' : '') + '</div>' + (m.body ? '<pre>' + E(m.body) + '</pre>' : '') + '</div>'; }).join('') : '<p class="muted">Nothing sent yet.</p>')
+    + '</div>';
+}
+async function load(){ B.d = await call('boardMessageInfo'); draw(); }
+if (typeof R !== 'undefined') R.boardmsg = async function(){ B.msg = ''; B.err = false; B.arm = false; draw(); await load(); };
+async function send(){
+  keep();
+  if (B.busy || !B.d) return;
+  if (!B.subject.trim() || !B.text.trim()) { B.msg = 'Add a subject and a message.'; B.err = true; draw(); return; }
+  if (!B.arm) { B.arm = true; B.msg = 'This emails the message for real to ' + B.d.to.length + ' board members. Tap the gold button again to send.'; B.err = false; draw(); return; }
+  B.arm = false; B.busy = true; B.msg = 'Sending… keep this page open.'; B.err = false; draw();
+  try {
+    var r = await call('boardMessageSend', B.subject, B.text, 'SEND', B.login);
+    B.msg = 'Sent to ' + r.sent + ' of ' + r.total + ' board members.' + (r.failed && r.failed.length ? ' Not sent: ' + r.failed.join(', ') + '.' : '');
+    B.err = !!(r.failed && r.failed.length);
+    if (!B.err) { B.subject = ''; B.text = ''; B.login = false; }
+  } catch (e) { B.msg = String((e && e.message) || e); B.err = true; }
+  B.busy = false;
+  try { await load(); } catch(x){ draw(); }
+}
+async function test(){
+  keep();
+  if (B.busy) return;
+  if (!B.subject.trim() || !B.text.trim()) { B.msg = 'Add a subject and a message.'; B.err = true; draw(); return; }
+  B.busy = true; B.msg = 'Sending your copy…'; B.err = false; draw();
+  try { var r = await call('boardMessageTest', B.subject, B.text); B.msg = 'Your copy went to ' + r.to + '. Check it, then tap Send to the board.'; }
+  catch (e) { B.msg = String((e && e.message) || e); B.err = true; }
+  B.busy = false; draw();
+}
+document.addEventListener('input', function(e){ if (e.target && (e.target.id === 'bmSubj' || e.target.id === 'bmText')) { var was = B.login; keep(); B.arm = false; if (was !== B.login) draw(); } });
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  if (t.closest('#bmOpen')) { e.preventDefault(); go('boardmsg'); return; }
+  if (t.closest('#bmBack')) { e.preventDefault(); keep(); go('home'); return; }
+  if (t.closest('#bmLogin')) { e.preventDefault(); if (B.d) { B.subject = B.d.loginInfo.subject; B.text = B.d.loginInfo.text; B.login = true; B.arm = false; B.msg = ''; draw(); } return; }
+  if (t.closest('#bmSend')) { e.preventDefault(); send(); return; }
+  if (t.closest('#bmTest')) { e.preventDefault(); test(); }
+});
+homeBtn();
+})();
+</script>

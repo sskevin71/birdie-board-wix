@@ -36,6 +36,8 @@ import { mediaManager } from 'wix-media-backend';
 import { ensureEventMessages, deliveryStatus, playerNumbers, sendMessage, quickSend, audienceCount, orgInfo, sendEmail, sendText, promoMessage, sendPromo } from 'backend/messageCenter';
 import { sendLoginEmailLive as _leSend, loginEmailSentTo as _leSentTo } from 'backend/messageCenter';
 import { loginEmail as _leText, loginEmailPlan as _lePlan, BATCH as _LE_BATCH } from 'backend/loginEmail'; // one-tap log-in email (Kevin, Dec 15 2026)
+import { sendBoardMessageLive as _bmSend, boardMessagesSent as _bmSent, markLoginEmailSent as _bmMarkLogin } from 'backend/messageCenter';
+import { boardRecipients as _bmTo, loginInfoMessage as _bmLoginMsg, cleanMessage as _bmClean } from 'backend/boardMessage'; // Message the board (Kevin, Dec 15 2026)
 import { fillPlayer, resultsMessage, pairingsMessage, suggestedMessages, fieldMessage, courseAlertMessage, chargeListMessage } from 'backend/messages';
 import { detectFlags, extractActions, eventForMonth, minutesEmail } from 'backend/minutes';
 import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
@@ -1198,6 +1200,53 @@ export const boardChatReply = webMethod(Permissions.SiteMember, async (memberId,
 
 /* ---------------- Club events we promote (LGA, FGA, the club): flyer, sign-up link, reminder emails ---------------- */
 const PROMO_FIELDS = ['host', 'title', 'date', 'registerBy', 'price', 'details', 'registerUrl', 'flyerUrl', 'flyerImage', 'contact', 'showUntil', 'status'];
+/* ---------- Message the board (Kevin, Dec 15 2026): Kevin only. Rules: backend/boardMessage.js ---------- */
+async function _bmMe(fn) {
+    const me = await admin(fn);
+    if (!_OWN_ROWS.has(me)) throw new Error('Only Kevin can message the board from here.');
+    return me;
+}
+async function _bmRows() { return ALL(wixData.query('Members').eq('organizationId', ORG)); }
+export const boardMessageInfo = webMethod(Permissions.SiteMember, async () => {
+    const me = await _bmMe('boardMessageInfo');
+    return (async () => {
+        const [rows, sent] = await Promise.all([_bmRows(), _bmSent(20)]);
+        const r = _bmTo(rows), first = _bmLoginMsg();
+        return { to: r.to.map(x => ({ name: `${x.firstName} ${x.lastName}`.trim(), title: x.title, email: x.email })), noEmail: r.noEmail,
+            myEmail: me.email || '', loginInfo: first, sent: sent.map(x => ({ subject: x.subject, body: x.body, at: x.at, count: x.to.length, failed: x.failed })) };
+    })();
+});
+/** A copy to Kevin only, for real, so he sees exactly what the board gets. Not logged as a board message. */
+export const boardMessageTest = webMethod(Permissions.SiteMember, async (subject, text) => {
+    const me = await _bmMe('boardMessageTest');
+    return (async () => {
+        const c = _bmClean(subject, text); if (!c.ok) throw new Error(c.message);
+        if (!me.email) throw new Error('Your roster entry has no email address.');
+        const r = await _bmSend({ email: me.email, firstName: me.firstName, lastName: me.lastName, organizationId: ORG }, '[Your copy] ' + c.subject, c.text, true);
+        if (!r.ok) throw new Error('The copy could not be sent: ' + (r.reason || 'error'));
+        return { ok: true, to: me.email };
+    })();
+});
+/** Sends the message to every active board member. confirm must be 'SEND'. loginInfo: this is the board's log-in message,
+ *  so the member log-in email tomorrow skips them (they are never sent the log-in twice). */
+export const boardMessageSend = webMethod(Permissions.SiteMember, async (subject, text, confirm, loginInfo) => {
+    const me = await _bmMe('boardMessageSend');
+    return (async () => {
+        if (confirm !== 'SEND') throw new Error('Tap Send to confirm.');
+        const c = _bmClean(subject, text); if (!c.ok) throw new Error(c.message);
+        const r = _bmTo(await _bmRows());
+        let sent = 0; const failed = [];
+        for (let i = 0; i < r.to.length; i += 5) {
+            const rs = await Promise.all(r.to.slice(i, i + 5).map(x => _bmSend({ ...x, organizationId: ORG }, c.subject, c.text).catch(e => ({ ok: false, reason: String((e && e.message) || e) }))));
+            for (let j = 0; j < rs.length; j++) {
+                const x = r.to[i + j];
+                if (rs[j].ok) { sent++; if (loginInfo === true) await _bmMarkLogin(x.email, c.subject).catch(() => null); }
+                else failed.push(`${x.firstName} ${x.lastName}`.trim());
+            }
+        }
+        return { sent, failed, total: r.to.length };
+    })();
+});
 /* ---------- One-tap log-in email to every member (Kevin, Dec 15 2026). Rules: backend/loginEmail.js ---------- */
 async function _lePlanNow() {
     const [rows, sent] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', ORG)), _leSentTo()]);
