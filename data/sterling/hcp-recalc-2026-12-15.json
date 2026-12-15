@@ -1,0 +1,7 @@
+{
+  "note": "Kevin, Dec 15 2026 (\"Run it\"): the /board 'Recalculate MGA Tournament Handicaps' as of today, run from the repo. Kurt Lilley's number on file was +1 from the Nov 14 run, before .5 rounded away from zero; his scores give +2. Run by scripts/hcp-recalc.mjs during the data sync, only until 'until'.",
+  "recalc": "mga-tournament-handicaps",
+  "organizationId": "sterling-mga",
+  "asOf": "2026-12-15T18:00:00Z",
+  "until": "2026-12-16T06:00:00Z"
+}
