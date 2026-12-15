@@ -93,6 +93,8 @@ var ADD={
  boardSetTee:{tournamentHandicap:12},boardLockAllTees:{count:11},boardFieldCsv:{url:'https://example.invalid/sample-field.csv',name:'sample-field.csv',rows:12},
  boardReadSkinsList:{matches:N(6,function(i){return {entryId:'en'+i,name:PN(i),flight:i<4?1:2,written:NAMES[i],already:i<2,paid:i%2===0,highlighted:i%2===0}}),unmatched:['Sample unreadable name'],rows:[],notes:[]},
  /* Flights */
+ boardFlightPlan:function(ev,size){var n=FIELD.filter(function(r){return r.status==='entered'}).length;var fl=[1,2,3].map(function(f){var ps=FIELD.filter(function(r){return r.flightNumber===f&&r.status==='entered'});return {number:f,low:ps[0].tournamentHandicap,high:ps[ps.length-1].tournamentHandicap,spreadOk:f!==3,units:ps.map(function(r,i){return {entryIds:[r._id],names:[r.playerName||r.guestName],th:r.tournamentHandicap,slot:(f*2-1+Math.floor(i/4))+'A'}})}});return {event:{_id:ev,title:'Sample Event',teamSize:1,startType:'shotgun',startTime:'9:00 AM'},field:{teamSize:1,counts:'players',players:n,teams:n,units:n,unitWord:'players',shortTeams:0,waitPlayers:0,waitTeams:0,limit:null},size:{size:size||12,count:3,low:Math.floor(n/3),high:Math.ceil(n/3)},start:{type:'shotgun',perGroup:4,groups:Math.ceil(n/4),timeText:'9:00 AM',gap:9,doubled:0,over:false},flights:fl,saved:null}},
+ boardSaveStarts:function(ev,rows){return {saved:rows.length}},
  boardSuggestFlights:function(){return [1,2,3].map(function(f){var ps=FIELD.filter(function(r){return r.flightNumber===f&&r.status==='entered'});return {number:f,low:ps[0].tournamentHandicap,high:ps[ps.length-1].tournamentHandicap,spreadOk:f!==3,players:ps.map(function(r){return {entryId:r._id,name:r.playerName||r.guestName,th:r.tournamentHandicap}})}})},
  boardSaveFlights:{},
  /* Scorecards */
