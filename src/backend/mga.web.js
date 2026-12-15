@@ -21,6 +21,7 @@ import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate, lastKey as _clLastKey } from 'backend/clubList';
+import { CODE_MINUTES as _LC_MIN, cleanEmail as _lcClean, emailOk as _lcEmailOk, ghinClean as _lcGhin, newCode as _lcNewCode, codeHash as _lcHash, findRow as _lcFindRow, canSend as _lcCanSend, checkCode as _lcCheck, codeEmail as _lcEmail } from 'backend/loginCode'; // email-code log-in (Kevin, Dec 15 2026)
 import { hcpNumber as _hcpNum, roundDate as _roundDate } from 'backend/handicaps';
 import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore, handicapOnTee, applyAllowance as _applyAllow } from 'backend/handicaps';
 // Handicap math audit (Kevin, Dec 8 2026): an individual's net uses the event's allowance on every save path (board, capture, hole by hole, admin change).
@@ -184,6 +185,44 @@ export const rosterLogin = webMethod(Permissions.Anyone, async (lastName, ghin, 
     row.email = e;
   }
   const sessionToken = await authentication.generateSessionToken(row.email.toLowerCase());
+  return { ok: true, sessionToken, firstName: row.firstName };
+});
+
+/* ---------- email-code log-in (no GHIN number on file; Kevin, Dec 15 2026). Rules: backend/loginCode.js ---------- */
+const _lcFind = async (orgId, lastName, email) => {
+  const e = _lcClean(email);
+  const r = await wixData.query('Members').eq('organizationId', orgId).eq('email', e).find(SA);
+  return _lcFindRow(r.items, lastName, _clLastKey);
+};
+export const loginCodeSend = webMethod(Permissions.Anyone, async (lastName, email, orgId = DEFAULT_ORG) => {
+  orgId = orgId || DEFAULT_ORG;
+  if (!_clLastKey(lastName) || !_lcEmailOk(email)) return { ok: false, message: 'Enter your last name and the email the MGA has for you.' };
+  const sent = { ok: true, message: `If that last name and email match a member with no GHIN number on file, we just emailed a 6-digit code. It works for ${_LC_MIN} minutes.` };
+  const row = await _lcFind(orgId, lastName, email);
+  if (!row) return sent; // same answer either way, so the form never says who is on the roster
+  if (String(row.ghin || '').trim()) return { ok: false, message: 'You already have a GHIN number on file. Log in with your last name and GHIN number, or use "Having trouble logging in?".' };
+  const gate = _lcCanSend(row.loginCodeSent);
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const code = _lcNewCode();
+  await wixData.update('Members', { ...row, loginCodeHash: _lcHash(row._id, code), loginCodeExp: new Date(Date.now() + _LC_MIN * 60e3), loginCodeTries: 0, loginCodeSent: [...gate.recent, new Date().toISOString()] }, SA);
+  const org = await getOrg(orgId).catch(() => null);
+  const msg = _lcEmail(row.firstName, code, (org && org.title) || 'MGA');
+  const r = await mjSendEmail({ email: row.email, firstName: row.firstName, lastName: row.lastName, organizationId: orgId }, msg.subject, msg.text).catch(() => null);
+  if (!r || !r.ok) return { ok: false, message: 'We could not send the email just now. Please try again in a minute, or use "Having trouble logging in?".' };
+  return sent;
+});
+export const loginCodeVerify = webMethod(Permissions.Anyone, async (lastName, email, code, ghin, orgId = DEFAULT_ORG) => {
+  orgId = orgId || DEFAULT_ORG;
+  const g = _lcGhin(ghin);
+  if (!g) return { ok: false, message: 'Enter your GHIN number (4 to 9 digits). It is on the GHIN app and your handicap card.' };
+  const row = await _lcFind(orgId, lastName, email);
+  if (!row || String(row.ghin || '').trim()) return { ok: false, message: 'That code did not work. Tap "Email me a new code" to get another.' };
+  const c = _lcCheck(row, code);
+  if (!c.ok) { if (c.tries) await wixData.update('Members', { ...row, loginCodeTries: c.tries }, SA); return { ok: false, message: c.message }; }
+  const taken = await wixData.query('Members').eq('organizationId', orgId).hasSome('ghin', [g, g.padStart(7, '0')]).find(SA);
+  if (taken.items.some(x => x._id !== row._id && x.active !== false)) return { ok: false, message: 'That GHIN number is already on another member. Please check it, or use "Having trouble logging in?".' };
+  await wixData.update('Members', { ...row, ghin: g, loginCodeHash: null, loginCodeExp: null, loginCodeTries: 0 }, SA);
+  const sessionToken = await authentication.generateSessionToken(String(row.email).toLowerCase());
   return { ok: true, sessionToken, firstName: row.firstName };
 });
 

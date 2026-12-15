@@ -114,6 +114,19 @@ else wixLocation.queryParams.remove(['view', 'event']);
       } catch (e) {
         reply({ type: 'loginResult', ok: false, message: 'Log in failed. Please try again or use "Having trouble logging in?"' });
       }
+    } else if (m.type === 'codeSend') {
+      // Email-code log-in for members with no GHIN number on file (Kevin, Dec 15 2026)
+      try { const r = await mga.loginCodeSend(m.lastName, m.email); reply({ type: 'codeSendResult', ok: !!r.ok, message: r.message }); }
+      catch (e) { reply({ type: 'codeSendResult', ok: false, message: 'We could not send a code just now. Please try again.' }); }
+    } else if (m.type === 'codeLogin') {
+      try {
+        const r = await mga.loginCodeVerify(m.lastName, m.email, m.code, m.ghin);
+        if (!r.ok) return reply({ type: 'loginResult', ok: false, message: r.message });
+        await authentication.applySessionToken(r.sessionToken);
+        reply({ type: 'loginResult', ok: true });
+      } catch (e) {
+        reply({ type: 'loginResult', ok: false, message: 'Log in failed. Please try again or use "Having trouble logging in?"' });
+      }
     } else if (m.type === 'logout') {
       authentication.logout();
       // Club link, or a signed-in Sterling MGA member on plain /members (Kevin, Dec 7 2026: never back to a Birdie Board

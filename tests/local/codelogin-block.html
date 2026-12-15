@@ -1,0 +1,65 @@
+<script id="bbs-codelogin">
+/* Email-code log-in (Kevin, Dec 15 2026): a roster member with no GHIN number on file asks for a 6-digit code by email
+   (last name + the email the roster has), then types the code and his GHIN number. The page code sends codeSend / codeLogin
+   to backend loginCodeSend / loginCodeVerify; a good code saves the GHIN on his row and signs him in (loginResult). */
+(function(){
+var st = { ln: '', em: '' };
+function q(id){ return document.getElementById(id); }
+function e(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function card(){ var ln = q('ln') || q('lcLn'); return ln ? ln.closest('.card') : null; }
+function step1(){
+  var c = card(); if (!c) return;
+  c.innerHTML = '<h3 style="margin-top:0">No GHIN number on file?</h3>'
+    + '<p>Type your last name and the email the MGA has for you. We will email you a 6-digit code.</p>'
+    + '<label for="lcLn">Last name</label><input id="lcLn" autocomplete="family-name" value="' + e(st.ln) + '">'
+    + '<label for="lcEm">Your email</label><input id="lcEm" type="email" inputmode="email" autocomplete="email" value="' + e(st.em) + '">'
+    + '<div id="msg"></div><button class="big" type="button" id="lcSend">Email me a code</button>'
+    + '<button class="back" type="button" id="lcBack">← Back to Log In</button>';
+}
+function step2(note){
+  var c = card(); if (!c) return;
+  c.innerHTML = '<h3 style="margin-top:0">Enter your code</h3>'
+    + '<p>' + e(note || 'Check your email for the 6-digit code.') + '</p>'
+    + '<label for="lcCode">6-digit code</label><input id="lcCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8">'
+    + '<label for="lcGh">Your GHIN number</label><input id="lcGh" inputmode="numeric" autocomplete="off">'
+    + '<p class="muted">Your GHIN number is on the GHIN app and your handicap card. We save it, so next time you log in with your last name and GHIN number.</p>'
+    + '<div id="msg"></div><button class="big" type="button" id="lcGo">Log In</button>'
+    + '<button class="back" type="button" id="lcAgain">Email me a new code</button>'
+    + '<button class="back" type="button" id="lcBack">← Back to Log In</button>';
+}
+function say(t, err){ var b = q('msg'); if (b) b.innerHTML = '<div class="msg ' + (err ? 'err' : 'ok') + '">' + e(t) + '</div>'; }
+function post(type, p){ window.parent.postMessage(Object.assign({ bb: 1, type: type }, p), '*'); }
+function sendCode(){
+  var ln = q('lcLn'), em = q('lcEm');
+  if (ln) st.ln = ln.value.trim(); if (em) st.em = em.value.trim();
+  if (!st.ln || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.em)) return say('Enter your last name and the email the MGA has for you.', true);
+  say('Sending…'); post('codeSend', { lastName: st.ln, email: st.em });
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('#lcOpen')) { ev.preventDefault(); var ln = q('ln'); if (ln && ln.value.trim()) st.ln = ln.value.trim(); step1(); var f = q(st.ln ? 'lcEm' : 'lcLn'); if (f) f.focus(); return; }
+  if (t.closest('#lcSend')) { ev.preventDefault(); sendCode(); return; }
+  if (t.closest('#lcAgain')) { ev.preventDefault(); step1(); return; }
+  if (t.closest('#lcBack')) { ev.preventDefault(); if (typeof window.renderLogin === 'function') window.renderLogin(); return; }
+  if (t.closest('#lcGo')) {
+    ev.preventDefault();
+    var code = (q('lcCode') || {}).value || '', gh = ((q('lcGh') || {}).value || '').replace(/\D/g, '');
+    if (code.replace(/\D/g, '').length !== 6) return say('Enter the 6-digit code from the email.', true);
+    if (gh.length < 4) return say('Enter your GHIN number.', true);
+    say('Checking…'); post('codeLogin', { lastName: st.ln, email: st.em, code: code.replace(/\D/g, ''), ghin: gh });
+  }
+});
+window.addEventListener('message', function(ev){
+  var m = ev.data || {}; if (!m.bb || m.type !== 'codeSendResult') return;
+  if (m.ok) step2(m.message); else say(m.message || 'We could not send a code just now.', true);
+});
+function tick(){
+  try {
+    var ln = q('ln');
+    if (ln && !q('lcOpen')) { var c = ln.closest('.card'); if (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'back'; b.id = 'lcOpen'; b.textContent = 'No GHIN number on file? Log in with an email code'; var lh = q('lhCard'); c.insertBefore(b, lh || null); } }
+  } catch(x){}
+}
+function init(){ if (window.MutationObserver) new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); tick(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
