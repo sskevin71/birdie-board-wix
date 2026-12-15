@@ -47,4 +47,9 @@ ok(out.failed === 0 && out.lines.some(l => /^would x\.json: Entries patch/.test(
 ok(!out.lines.join(' ').match(/Able|Eve|Gus|m-9|ev1-/), 'logs carry no names or ids');
 calls.length = 0; out = await runField({ json, req, dry: false, now: T0, tag: 'x.json' });
 ok(out.failed === 0 && calls.some(c => c[0] === 'PATCH') && calls.some(c => c[0] === 'POST' && c[2].dataItem) && calls.some(c => c[0] === 'DELETE' && /dataCollectionId=Scores/.test(c[1])), 'writes patches, inserts and the one score-row delete');
+// moveScore after a first run that missed the old row (it was kept with the event in front of its team id)
+const L3 = live(); L3.scores[1].teamId = EV + '-team-99'; L3.scores[1]._id = EV + '-d1-' + EV + '-team-99';
+L3.scores.push({ _id: EV + '-d1-' + EV + '-t3', eventId: EV, teamId: EV + '-t3', gross: 70, net: 64, handicapUsed: 6, flightNumber: 2, teamHandicap: { value: 6, method: 'set' }, holes: null });
+p = planField(json, L3, T0);
+ok(p.ops.some(o => o.coll === 'Scores' && o.op === 'delete' && o.id === EV + '-d1-' + EV + '-team-99') && p.ops.some(o => o.coll === 'Scores' && o.op === 'patch' && o.id === EV + '-d1-' + EV + '-t3' && o.set.holes && o.set.holes[0] === 5), 'moveScore again: the leftover old row goes, its holes come to the new row');
 console.log(bad ? bad + ' FAILED' : 'PASS'); process.exit(bad ? 1 : 0);

@@ -72,13 +72,19 @@ export function planField(json, live, now) {
     const th = { value: r2(t.teamHcp), total: known.length ? r2(known.reduce((a, b) => a + b, 0)) : null, method: 'set', pct: null, hcps, text: 'Set by the board: ' + r2(t.teamHcp) };
     const want = { gross: Number(t.gross), net: r2(t.net), handicapUsed: r2(t.teamHcp), flightNumber: t.flight, teamHandicap: th };
     let s = scores.find(x => x._id === id) || scores.find(x => x.teamId === teamId && (x.day || 1) === 1);
-    if (!s && mv && toId === teamId) {
-      const old = scores.find(x => x.teamId === fromId || x._id === EV + '-d1-' + fromId);
-      if (old) {
+    if (mv && toId === teamId) {
+      // the old team id as written, or with the event in front (the site keeps both forms)
+      const froms = new Set([fromId, EV + '-' + mv.from]);
+      const old = scores.find(x => x !== s && (froms.has(x.teamId) || [...froms].some(f => x._id === EV + '-d1-' + f)));
+      if (old && !s) {
         const item = Object.assign({}, old, want, { _id: id, teamId, entryId: (rows[0] && rows[0]._id) || old.entryId });
         for (const k of ['_owner', '_createdDate', '_updatedDate']) delete item[k];
         ops.push({ op: 'insert', coll: 'Scores', id, item, what: 'team score moved' }, { op: 'delete', coll: 'Scores', id: old._id, what: 'old team score row' });
         continue;
+      }
+      if (old && s) { // moved already: keep the card's holes on the new row, take the old row away
+        if (!(Array.isArray(s.holes) && s.holes.length) && Array.isArray(old.holes) && old.holes.length) ops.push({ op: 'patch', coll: 'Scores', id: s._id, set: { holes: old.holes }, what: 'team score holes' });
+        ops.push({ op: 'delete', coll: 'Scores', id: old._id, what: 'old team score row' });
       }
     }
     if (!s) {
