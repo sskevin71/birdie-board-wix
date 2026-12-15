@@ -1,0 +1,43 @@
+# TEMPORARY (branch fix/plus-handicap-display only; drop before merging to main): runs the local sample-data browser tests
+# for the plus-handicap display fix and saves before/after screenshots.
+name: Plus handicap display test
+on:
+  push:
+    branches: [fix/plus-handicap-display]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Tests
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          set +e; fail=0; mkdir -p /tmp/out
+          git fetch --depth=1 origin main && git show origin/main:src/public/membersApp.js > /tmp/membersBefore.js
+          for a in membersApp mgaBoardApp captureApp eventCenterApp; do node tests/local/codec.mjs dec src/public/$a.js /tmp/$a.html; done
+          node tests/local/codec.mjs dec /tmp/membersBefore.js /tmp/membersBefore.html
+          echo "=== BEFORE (main, expected to fail)"; node tests/local/mem-hcp-plus.mjs /tmp/membersBefore.html /tmp/out/before.png
+          echo "=== AFTER"; node tests/local/mem-hcp-plus.mjs /tmp/membersApp.html /tmp/out/after.png || fail=1
+          echo "=== ec-hcp-plus"; node tests/local/ec-hcp-plus.mjs /tmp/eventCenterApp.html /tmp/out/bbs-side.png || fail=1
+          for t in ec-home ec-compact; do echo "=== $t"; node tests/local/$t.mjs /tmp/eventCenterApp.html || fail=1; done
+          for t in mem-s014 mem-sterhome mem-hcp-home mem-join1 mem-signup-boxes waitlist-screens; do echo "=== $t"; node tests/local/$t.mjs /tmp/membersApp.html || fail=1; done
+          echo "=== board-hadj"; node tests/local/board-hadj.mjs /tmp/mgaBoardApp.html || fail=1
+          echo "=== sc-compact"; node tests/local/sc-compact.mjs || fail=1
+          node tests/local/hcp-plus.mjs || fail=1
+          node tests/local/hcp-plus-display-patch.mjs || fail=1
+          for f in /tmp/out/*.png; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
+          exit $fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plus-hcp-shots
+          path: /tmp/out/
