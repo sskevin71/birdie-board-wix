@@ -13,7 +13,7 @@ import { rosterCheck } from 'backend/rosterCheck';
 import { familyList, familyYears, oldEventRow, seasonList, memberSearch, signupTimeline, familyOf } from 'backend/signupStats';
 import { consultantViewAsCheck, viewAsOrgIds } from 'backend/consultant';
 import { applyAllowance } from 'backend/handicaps';
-import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved } from 'backend/mga.web';
+import { suggestEventFlights, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved, fillWaitlist } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
 import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
@@ -162,7 +162,8 @@ export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
         }
         let messages = 0;
         try { messages = (await ensureEventMessages(saved._id)).length; } catch (e) { /* drafts are a convenience; never block the save */ }
-        return { ...saved, cutoff, cutoffFrom: lockRuleFor(saved, org).from, unlocked, messages };
+        let waitlist = null; try { waitlist = await fillWaitlist(saved._id); } catch (err) { waitlist = null; } // Kevin, Dec 15 2026: a bigger field lets the wait list in
+        return { ...saved, cutoff, cutoffFrom: lockRuleFor(saved, org).from, unlocked, messages, waitlist };
     })();
 });
 
@@ -206,10 +207,14 @@ export const boardUpdateEntry = webMethod(Permissions.SiteMember, async (entryId
     await admin('boardUpdateEntry');
     return (async () => {
         const e = await wixData.get('Entries', entryId, SA);
+        const before = e.status;
         for (const k of ENTRY_FIELDS)
             if (k in changes) e[k] = changes[k];
         if (changes.status === 'NS') await wixData.insert('NoShowLog', { organizationId: ORG, memberId: e.memberId, eventId: e.eventId, date: new Date(), kind: 'no-show' }, SA);
-        return wixData.update('Entries', e, SA);
+        const wasIn = ['entered', 'waitlist'].includes(before);
+        const saved = await wixData.update('Entries', e, SA);
+        if (wasIn && 'status' in changes && changes.status !== before) { try { saved.waitlist = await fillWaitlist(e.eventId); } catch (err) {} } // Kevin, Dec 15 2026: a spot that opens before the event day goes to the wait list
+        return saved;
     })();
 });
 
@@ -271,7 +276,9 @@ export const boardSignUpMember = webMethod(Permissions.SiteMember, async (eventI
 });
 
 export const boardRemoveEntry = webMethod(Permissions.SiteMember, async (entryId) => { await admin('boardRemoveEntry'); return (async () => { const e = await wixData.get('Entries', entryId, SA);
-        e.status = 'cancelled'; return wixData.update('Entries', e, SA); })(); });
+        e.status = 'cancelled'; const saved = await wixData.update('Entries', e, SA);
+        try { saved.waitlist = await fillWaitlist(e.eventId); } catch (err) { /* removed; the next player can be moved in by hand */ } // Kevin, Dec 15 2026
+        return saved; })(); });
 
 export const boardMemberSearch = webMethod(Permissions.SiteMember, async (q) => {
     await admin('boardMemberSearch');

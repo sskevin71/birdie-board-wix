@@ -1,0 +1,40 @@
+<script id="bbs-wl1">
+(function(){
+/* Birdie Board Solutions - wait list on every MGA event (Kevin, Dec 15 2026: "every event for the MGA, every event ever, make
+   sure that there's an allow wait list option ... if it's a two-man event and two players sign up, then it adds another team.
+   If it's a four-man event, then it adds four people. If it's a singles event, it adds one person as somebody drops off ...
+   those should all be options."). The /board event form's Basics carries: Allow wait list (on unless unticked), what the field
+   size counts (teams or players, team events only) and how the wait list fills (whole teams only, or strictly in order).
+   Saved in the event's details as waitlist / fieldCounts / waitlistFill (backend/waitlist.js). The event form calls wlHtml
+   when it draws and wlRead when it saves. */
+if (window.wlHtml) return;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function opt(v, t, cur){ return '<option value="' + E(v) + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + E(t) + '</option>'; }
+window.wlHtml = function(d, e){
+  d = d || {}; e = e || {};
+  var on = d.waitlist !== false, counts = d.fieldCounts === 'players' ? 'players' : 'teams', fill = d.waitlistFill === 'inOrder' ? 'inOrder' : 'whole';
+  return '<div class="wl-box" id="wlBox"><div class="row"><label><input class="chk" type="checkbox" id="d_waitlist"' + (on ? ' checked' : '') + '> Allow wait list</label></div>'
+    + '<div class="g3"><div id="wlCountsBox"><label for="d_fieldCounts">Field size counts</label><select id="d_fieldCounts">' + opt('teams', 'Teams', counts) + opt('players', 'Players', counts) + '</select></div>'
+    + '<div id="wlFillBox"><label for="d_waitlistFill">When a spot opens</label><select id="d_waitlistFill">' + opt('whole', 'Next full team', fill) + opt('inOrder', 'Next in line', fill) + '</select></div><div></div></div>'
+    + '<p class="muted" id="wlNote" style="margin:4px 0 0"></p></div>';
+};
+window.wlNote = function(){
+  var box = document.getElementById('wlBox'); if (!box) return;
+  var ts = Number((document.getElementById('f_teamSize') || {}).value) || 1, on = (document.getElementById('d_waitlist') || {}).checked;
+  var team = ts > 1;
+  document.getElementById('wlCountsBox').style.display = team ? '' : 'none';
+  document.getElementById('wlFillBox').style.display = team && on ? '' : 'none';
+  var inOrder = (document.getElementById('d_waitlistFill') || {}).value === 'inOrder';
+  var who = ts === 1 ? 'the next player comes in' : inOrder ? 'the next team in line comes in, even one still short of ' + ts : 'the next full team of ' + ts + ' comes in (a short team keeps its place)';
+  document.getElementById('wlNote').textContent = on
+    ? 'When the field is full, new sign-ups go on the wait list. When a spot opens before the event day, ' + who + ' and gets a text and an email.'
+    : 'No wait list: when the field is full, sign-up says the field is full.';
+};
+window.wlRead = function(){
+  var w = document.getElementById('d_waitlist'); if (!w) return {};
+  return { waitlist: !!w.checked, fieldCounts: (document.getElementById('d_fieldCounts') || {}).value === 'players' ? 'players' : 'teams',
+    waitlistFill: (document.getElementById('d_waitlistFill') || {}).value === 'inOrder' ? 'inOrder' : 'whole' };
+};
+document.addEventListener('change', function(ev){ var id = ev.target && ev.target.id; if (id === 'd_waitlist' || id === 'f_teamSize' || id === 'd_waitlistFill') window.wlNote(); });
+})();
+</script><!--/bbs-wl1-->

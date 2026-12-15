@@ -12,6 +12,8 @@ import wixData from 'wix-data';
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
 import { BIZ_KIND, shownBizDocs, membersBizView, finalMinutesText } from 'backend/bizDocs';
 import { signupConfirmText } from 'backend/messages';
+import { waitlistRules as _wlRules, signupFull as _wlFull, nextWaitPos as _wlNextPos, whoComesOff as _wlComesOff, renumber as _wlRenumber, offWaitlistMessage as _wlMsg, spotsLeft as _wlSpots, waitGroups as _wlGroups } from 'backend/waitlist'; // Kevin, Dec 15 2026: wait list on every MGA event
+import { autoEmailsOff as _wlEmailsOff } from 'backend/emailIdentity';
 import { drivesText } from 'backend/drives';
 import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
@@ -228,7 +230,10 @@ async function _homeFields(evs, myId) {
     const last = (tm) => String((tm.players[0] || {}).name || '').split(/\s+/).pop();
     const field = all.filter(tm => !tm.waitlist).sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || last(a).localeCompare(last(b)));
     const players = field.reduce((n, tm) => n + tm.players.length, 0);
-    out.set(ev._id, { field, players, waitCount: all.filter(tm => tm.waitlist).reduce((n, tm) => n + tm.players.length, 0) });
+    const evE = entries.filter(x => x.eventId === ev._id), wr = _wlRules(ev); // Kevin, Dec 15 2026: wait list facts for the card
+    const myW = _wlGroups(evE).findIndex(g => g.players.some(p => p.memberId === myId));
+    out.set(ev._id, { field, players, waitCount: all.filter(tm => tm.waitlist).reduce((n, tm) => n + tm.players.length, 0),
+      spotsLeft: _wlSpots(ev, evE), waitlistOn: wr.on, fieldCounts: wr.counts, full: !!_wlFull(ev, evE, 1).full, myWaitPos: myW >= 0 ? myW + 1 : null });
   }
   return out;
 }
@@ -524,11 +529,13 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
     if (!check.ok) return { ok: false, message: `Handicap gap is ${check.gap} strokes; this event allows ${check.limit}. Pick another partner or sign up alone.` };
   }
 
-  const active = await ALL(wixData.query('Entries').eq('eventId', eventId).eq('status', 'entered'));
-  const unitsEntered = teamSize > 1 ? new Set(active.map(e => e.teamId || e._id)).size : active.length;
+  // Kevin, Dec 15 2026 (backend/waitlist.js): the field counts teams or players as the event says; a full field puts the
+  // new sign-up on the wait list, or refuses it when the event has no wait list.
   // Joining a team takes no new spot in the field: the joiners get the team's own status (entered or waitlist).
-  const full = joinTeam ? joinTeam.status === 'waitlist' : ev.fieldLimit && unitsEntered >= ev.fieldLimit;
-  const waitCount = full ? (await wixData.query('Entries').eq('eventId', eventId).eq('status', 'waitlist').count(SA)) : 0;
+  const wl = joinTeam ? { full: joinTeam.status === 'waitlist' } : _wlFull(ev, evEntries, 1 + partnerIds.length + guestCount);
+  if (wl.refuse) return { ok: false, message: wl.refuse };
+  const full = !!wl.full;
+  const waitCount = full ? _wlNextPos(evEntries) - 1 : 0;
   const teamEntries = joinTeam ? evEntries.filter(e => (e.teamId || ('entry:' + e._id)) === joinTeam.teamId) : [];
   const teamId = teamSize > 1 ? (joinTeam && !joinTeam.teamId.startsWith('entry:') ? joinTeam.teamId : `${eventId}-${member._id}-${now.getTime()}`) : null;
   const ids = [member._id, ...partnerIds];
@@ -570,7 +577,11 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   }
 let _cmNote = ''; try { _cmNote = await _cmAfterSignup(ev, member, full, extras, orgId); } catch (e) { _cmNote = ''; } // Kevin, Nov 28: skins + Hole-in-One Club charges
   const myTee = teeOf(member._id);
-  return { ok: true, clubMoney: _cmNote || null, waitlisted: !!full, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap, message: signupConfirmText({ full: !!full, waitPos: waitCount + 1, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap }) };
+  // Kevin, Dec 15 2026: a team that is now complete, or a spot that opened meanwhile, lets the wait list in at once.
+  let stillWaiting = !!full;
+  if (full) { try { await fillWaitlist(eventId); const now2 = (await wixData.query('Entries').eq('eventId', eventId).eq('memberId', member._id).hasSome('status', ['entered', 'waitlist']).find(SA)).items[0]; if (now2 && now2.status === 'entered') stillWaiting = false; } catch (err) {} }
+  if (full && !stillWaiting) return { ok: true, clubMoney: _cmNote || null, waitlisted: false, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap, message: signupConfirmText({ full: false, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap }) };
+  return { ok: true, clubMoney: _cmNote || null, waitlisted: !!full, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap, message: signupConfirmText({ full: !!full, waitPos: waitPos, tee: myTee ? myTee.title : null, handicap: rows[0].tournamentHandicap }) };
 }
 
 /** A player changes his tee after signing up (until the handicap cutoff, unless the board locked his tee). */
@@ -615,17 +626,44 @@ export const cancelSignup = webMethod(Permissions.SiteMember, async (eventId, or
   const group = mine.teamId ? await ALL(wixData.query('Entries').eq('teamId', mine.teamId)) : [mine];
   for (const e of group) { e.status = 'cancelled'; await wixData.update('Entries', e, SA); }
 try { await _cmVoidForEntries(eventId, group.map(e => e.memberId), 'Withdrew before the event'); } catch (e) {} // Kevin, Nov 28: void open skins / Hole-in-One Club lines
-  if (mine.status === 'entered') await promoteWaitlist(eventId);
+  try { await fillWaitlist(eventId); } catch (err) { /* the cancel stands; the board can move the next player in */ } // Kevin, Dec 15 2026
   return { ok: true, message: 'Your sign up is cancelled.' };
 });
 
-async function promoteWaitlist(eventId) {
-  const next = (await wixData.query('Entries').eq('eventId', eventId).eq('status', 'waitlist').ascending('waitlistPosition').limit(1).find(SA)).items[0];
-  if (!next) return null;
-  const group = next.teamId ? await ALL(wixData.query('Entries').eq('teamId', next.teamId)) : [next];
-  for (const e of group) { e.status = 'entered'; e.waitlistPosition = null; await wixData.update('Entries', e, SA); }
-try { const _ev = await wixData.get('Events', eventId, SA); for (const e of group) if (e.cmWant) await _cmChargeWant(_ev, e.memberId, e.cmWant); } catch (err) {} // Kevin, Nov 28: charge skins / Hole-in-One Club once off the waitlist
-  return next.memberId;
+/** Kevin, Dec 15 2026: fill the open spots from the wait list (backend/waitlist.js whoComesOff: a singles event one
+ *  player, a two-man event a team of two, a four-man event four players), renumber the rest, and text and email each
+ *  player who came off it. Called after a cancel, a board remove, and a board save of the event (field size raised).
+ *  Messages follow TEST MODE and autoEmailsOff (none for the practice January 2027 Sterling event). */
+export async function fillWaitlist(eventId) {
+  const ev = await wixData.get('Events', eventId, SA).catch(() => null);
+  if (!ev) return { moved: [] };
+  const entries = await ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist']));
+  const groups = _wlComesOff(ev, entries);
+  const teamSize = ev.teamSize || 1;
+  for (const g of groups) {
+    for (const e of g.players) { e.status = 'entered'; e.waitlistPosition = null; e.offWaitlistAt = new Date(); if (teamSize > 1) e.partnerPending = g.size < teamSize; await wixData.update('Entries', e, SA); }
+    for (const e of g.players) if (e.cmWant) { try { await _cmChargeWant(ev, e.memberId, e.cmWant); } catch (err) {} } // Kevin, Nov 28: charge skins / Hole-in-One Club once off the waitlist
+  }
+  for (const r of _wlRenumber(entries, groups)) { const e = entries.find(x => x._id === r.id); if (e) { e.waitlistPosition = r.pos; await wixData.update('Entries', e, SA); } }
+  const moved = groups.map(g => g.players.map(e => e.playerName || e.guestName || '').filter(Boolean));
+  let notified = 0, held = '';
+  if (groups.length) {
+    const org = await wixData.get('Organizations', ev.organizationId || DEFAULT_ORG, SA).catch(() => null);
+    held = _wlEmailsOff(ev, org);
+    if (!held) {
+      const info = await mjOrgInfo(ev.organizationId || DEFAULT_ORG).catch(() => ({}));
+      for (const g of groups) for (const e of g.players) {
+        if (!e.memberId) continue;
+        const m = await wixData.get('Members', e.memberId, SA).catch(() => null);
+        if (!m) continue;
+        const mates = g.players.filter(x => x !== e).map(x => x.playerName || x.guestName).filter(Boolean);
+        const msg = _wlMsg(ev, { firstName: m.nickname || m.firstName, teammates: mates, siteUrl: info.siteUrl, pageName: info.pageName, orgShort: info.orgShort, signOff: info.signOff });
+        if (m.email) { const r = await mjSendEmail({ email: m.email, firstName: m.firstName, lastName: m.lastName, organizationId: ev.organizationId }, msg.subject, msg.text).catch(() => null); if (r && r.ok) notified++; }
+        if (m.cell) await sendText(m.cell, msg.sms, ev.organizationId).catch(() => null);
+      }
+    }
+  }
+  return { moved, notified, held };
 }
 
 export const whosPlaying = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => {
@@ -635,16 +673,17 @@ export const whosPlaying = webMethod(Permissions.SiteMember, async (eventId, org
   const teams = new Map();
   for (const e of entries) {
     const key = e.teamId || e._id;
-    if (!teams.has(key)) teams.set(key, { names: [], handicaps: [], status: e.status, partnerPending: e.partnerPending });
+    if (!teams.has(key)) teams.set(key, { names: [], handicaps: [], status: e.status, partnerPending: e.partnerPending, pos: e.waitlistPosition ?? null });
     const t = teams.get(key);
     t.names.push(e.playerName || e.guestName);
     t.handicaps.push(e.tournamentHandicap);
   }
   const list = [...teams.values()].filter(t => t.status === 'entered');
-  const waitlist = [...teams.values()].filter(t => t.status === 'waitlist');
+  const waitlist = [...teams.values()].filter(t => t.status === 'waitlist').sort((a, b) => (a.pos ?? 1e9) - (b.pos ?? 1e9));
+  const wr = _wlRules(ev); // Kevin, Dec 15 2026: wait list on or off; field counted in teams or players
   return {
-    event: { title: ev.title, startDate: ev.startDate, fieldLimit: ev.fieldLimit, teamSize: ev.teamSize || 1 },
-    count: list.length, spaceRemaining: ev.fieldLimit ? Math.max(0, ev.fieldLimit - list.length) : null, asOf: new Date(),
+    event: { title: ev.title, startDate: ev.startDate, fieldLimit: ev.fieldLimit, teamSize: ev.teamSize || 1, waitlistOn: wr.on, fieldCounts: wr.counts },
+    count: list.length, spaceRemaining: _wlSpots(ev, entries), asOf: new Date(),
     entrants: list, waitlist,
   };
 });
