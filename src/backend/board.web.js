@@ -1847,6 +1847,33 @@ function _bbsPrintTeams(ev, entries, firstLast, nm) {
     return [...by.values()].map(list => { const th = teamHandicap(teamHcps(list), ev); return { names: list.map(e => firstLast(nm(e))), value: th.value, text: th.text }; })
         .sort((a, b) => String(a.names[0] || '').localeCompare(String(b.names[0] || '')));
 }
+// Kevin, Dec 15 2026: the printed pairings and flight sheet show each player's team, tee and tee time beside the name.
+// Additive, reads only: a name -> "Team N" list, keyed by the names the print-outs use (as stored, and "First Last").
+// N is the number in the team's id (t9 -> Team 9). Individual events, and two entries with one name on different teams, get none.
+function _bbsPrintTeamOf(ev, entries, firstLast, nm) {
+    try {
+        if (!isTeamEvent(ev)) return {};
+        const ids = [...new Set((entries || []).filter(e => e.teamId && nm(e)).map(e => String(e.teamId)))];
+        const tn = id => { const m = id.match(/(?:^|-)t(\d+)$/); return m ? Number(m[1]) : null; };
+        const num = new Map();
+        if (ids.length && ids.every(id => tn(id) !== null)) ids.forEach(id => num.set(id, tn(id)));
+        else {
+            // Team ids with no number in them: number the teams 1, 2, 3 in tee order, as the pairings list them.
+            const first = new Map();
+            for (const e of entries || []) if (e.teamId && !first.has(String(e.teamId))) first.set(String(e.teamId), e);
+            ids.slice().sort((a, b) => { const x = first.get(a), y = first.get(b); return String(x.teeTime || '').localeCompare(String(y.teeTime || '')) || (x.startingHole || 0) - (y.startingHole || 0) || a.localeCompare(b); })
+                .forEach((id, i) => num.set(id, i + 1));
+        }
+        const seen = new Map(), clash = new Set();
+        for (const e of entries || []) {
+            const raw = nm(e); if (!raw || !e.teamId || !num.has(String(e.teamId))) continue;
+            const v = 'Team ' + num.get(String(e.teamId));
+            for (const k of new Set([raw, firstLast(raw)])) { if (seen.has(k) && seen.get(k) !== v) clash.add(k); seen.set(k, v); }
+        }
+        const out = {}; for (const [k, v] of seen) if (!clash.has(k)) out[k] = v;
+        return out;
+    } catch (e) { return {}; }
+}
 export const organizerPrintSheet = webMethod(Permissions.SiteMember, async (eventId) => {
     const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
     if (!ev) throw new Error('Event not found.');
@@ -1875,6 +1902,7 @@ export const organizerPrintSheet = webMethod(Permissions.SiteMember, async (even
         ...(_bbsPrintHcps(ev, entries)),
         ...(_bbsPrintFroms(entries)),
         teams: _bbsPrintTeams(ev, entries, firstLast, nm), // Kevin, Dec 7 2026: team handicap on the printed flight sheet and pairings
+        teamOf: _bbsPrintTeamOf(ev, entries, firstLast, nm), // Kevin, Dec 15 2026: each name's team on both print-outs
         count: entries.length,
         printedAt: new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'numeric', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
     };
