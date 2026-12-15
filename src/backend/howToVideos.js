@@ -14,7 +14,7 @@ export const HOWTO_FOLDERS = { members: 'How-to videos - members', board: 'How-t
 export const MEMBER_VIDEOS = [
   { key: 'm-log-in', title: 'How to log in', about: 'Your last name and GHIN number on the Sterling MGA page.', secs: 67 },
   { key: 'm-sign-up', title: 'Sign up for an event', about: 'Sign Up, your partner, skins, the Hole-in-One Club and the waitlist.', secs: 68 },
-  { key: 'm-home', title: 'Your MGA Home', about: 'Upcoming events, My Handicap and My Season.', secs: 65 },
+  { key: 'm-home', title: 'Your MGA Home', about: 'Upcoming events, My Handicap, My MGA Tournament Scores and My Season.', secs: 79 },
   { key: 'm-results', title: 'Results and standings', about: 'Event results, Player of the Year and the money list.', secs: 45 },
   { key: 'm-event-day', title: 'Event day', about: 'Your tee time and your group.', secs: 22 },
   { key: 'm-directory', title: 'Directory and My Account', about: 'Find a member, and keep your phone, email, spouse and birthday up to date.', secs: 48 }
