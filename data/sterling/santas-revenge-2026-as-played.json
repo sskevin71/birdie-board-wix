@@ -1,0 +1,568 @@
+{
+ "note": "Kevin, Dec 15 2026 (\"Make the changes\", after \"go with the results\" on Dec 13): the Santa's Revenge 3-Man Scramble of Dec 12 2026 as the results board in the clubhouse posted it: who played on which team, flight, tee, the board's team handicap, gross and net, and the board's prize money ($596 / $320 a team, gross and net, every flight). Played by scripts/field-sync.mjs during the data sync, only until 'until'. Results stay unpublished.",
+ "eventId": "2026-christmas-scramble",
+ "until": "2026-12-16T06:00:00Z",
+ "field": {
+  "teeTime": "9:00 AM",
+  "setBy": "Kevin Squyres (results board, Dec 12)",
+  "teams": [
+   {
+    "team": "t29",
+    "flight": 1,
+    "tee": "1A",
+    "teamHcp": 0.5,
+    "gross": 57,
+    "net": 56.5,
+    "players": [
+     "Travis, Jason",
+     "Price, Landon",
+     "Sutter, Stuart"
+    ]
+   },
+   {
+    "team": "t1",
+    "flight": 1,
+    "tee": "1B",
+    "teamHcp": 1.0,
+    "gross": 61,
+    "net": 60,
+    "players": [
+     "Rivich, Michael",
+     "Johnson, Kyle",
+     "Millard, Justin"
+    ]
+   },
+   {
+    "team": "t15",
+    "flight": 1,
+    "tee": "2A",
+    "teamHcp": 1.25,
+    "gross": 60,
+    "net": 58.75,
+    "players": [
+     "Romer, Pete",
+     "Gilbert, John",
+     "Villarreal, Scott"
+    ]
+   },
+   {
+    "team": "t3",
+    "flight": 1,
+    "tee": "2A",
+    "teamHcp": 1.75,
+    "gross": 59,
+    "net": 57.25,
+    "players": [
+     "Villarroel, Rigo",
+     "Alvarez, Nestor",
+     "Vera, Jean Carlo"
+    ]
+   },
+   {
+    "team": "t18",
+    "flight": 1,
+    "tee": "2B",
+    "teamHcp": 2.0,
+    "gross": 63,
+    "net": 61,
+    "players": [
+     "Longoria, Mark",
+     "Haroz, Hector",
+     "Bonham, David"
+    ]
+   },
+   {
+    "team": "t16",
+    "flight": 1,
+    "tee": "2B",
+    "teamHcp": 2.5,
+    "gross": 64,
+    "net": 61.5,
+    "players": [
+     "Quebedeaux, Paul",
+     "Chesnutt, Bryan",
+     "Hebert, Roddy"
+    ]
+   },
+   {
+    "team": "t7",
+    "flight": 1,
+    "tee": "3A",
+    "teamHcp": 2.75,
+    "gross": 65,
+    "net": 62.25,
+    "players": [
+     "Segundo, Fred",
+     "Egliht, John",
+     "Scott, Dale"
+    ]
+   },
+   {
+    "team": "t24",
+    "flight": 1,
+    "tee": "3A",
+    "teamHcp": 2.75,
+    "gross": 61,
+    "net": 58.25,
+    "players": [
+     "Gwin, Doug",
+     "Burns, Steve",
+     "Quandahl, Clark"
+    ]
+   },
+   {
+    "team": "t25",
+    "flight": 1,
+    "tee": "1A",
+    "teamHcp": 3.0,
+    "gross": 60,
+    "net": 57,
+    "players": [
+     "Southern, Jon",
+     "Empie, Robert",
+     "Kirkes, Gary"
+    ]
+   },
+   {
+    "team": "t6",
+    "flight": 1,
+    "tee": "5A",
+    "teamHcp": 3.75,
+    "gross": 63,
+    "net": 59.25,
+    "players": [
+     "Sparkman, Chris",
+     "Allen, Chris",
+     "Gaecke, David"
+    ]
+   },
+   {
+    "team": "t13",
+    "flight": 1,
+    "tee": "4A",
+    "teamHcp": 3.75,
+    "gross": 68,
+    "net": 64.25,
+    "players": [
+     "DeGuise, Andrew",
+     "Bartels, Greg",
+     "Hook, Josh"
+    ]
+   },
+   {
+    "team": "t23",
+    "flight": 1,
+    "tee": "6A",
+    "teamHcp": 3.75,
+    "gross": 61,
+    "net": 57.25,
+    "players": [
+     "Reed, Ryan",
+     "Kennedy, Lord, Kelly",
+     "Mcilwain, Zachary"
+    ]
+   },
+   {
+    "team": "t44",
+    "flight": 1,
+    "tee": "5A",
+    "teamHcp": 4.0,
+    "gross": 65,
+    "net": 61,
+    "players": [
+     "Bowman, David",
+     "Sharrett, Casey",
+     "Teran, Alex"
+    ]
+   },
+   {
+    "team": "t12",
+    "flight": 2,
+    "tee": "4A",
+    "teamHcp": 5.0,
+    "gross": 63,
+    "net": 58,
+    "players": [
+     "Thibodaux, David",
+     "Huff, Ryan",
+     "Wetzig, Patrick"
+    ]
+   },
+   {
+    "team": "t11",
+    "flight": 2,
+    "tee": "6A",
+    "teamHcp": 5.25,
+    "gross": 68,
+    "net": 62.75,
+    "players": [
+     "Parker, Travis",
+     "Roseberry, III, Don",
+     "McDaniel, Chris"
+    ]
+   },
+   {
+    "team": "t41",
+    "flight": 2,
+    "tee": "7A",
+    "teamHcp": 5.25,
+    "gross": 69,
+    "net": 63.75,
+    "players": [
+     "Deo, Michael",
+     "Hauck, Ron",
+     "Storrick, Gabe"
+    ]
+   },
+   {
+    "team": "t10",
+    "flight": 2,
+    "tee": "7A",
+    "teamHcp": 7.0,
+    "gross": 66,
+    "net": 59,
+    "players": [
+     "Miksch, Doug",
+     "Morgan, Curt",
+     "Williams, David"
+    ]
+   },
+   {
+    "team": "t17",
+    "flight": 2,
+    "tee": "8A",
+    "teamHcp": 5.5,
+    "gross": 69,
+    "net": 63.5,
+    "players": [
+     "Demko, II, Rick",
+     "Foster, Jeffrey",
+     "McIlwain, Blake"
+    ]
+   },
+   {
+    "team": "t33",
+    "flight": 2,
+    "tee": "8A",
+    "teamHcp": 5.75,
+    "gross": 66,
+    "net": 60.25,
+    "players": [
+     "Gray, Brandon",
+     "Chris Pena",
+     "Reagan Stewart"
+    ]
+   },
+   {
+    "team": "t22",
+    "flight": 2,
+    "tee": "9A",
+    "teamHcp": 6.75,
+    "gross": 69,
+    "net": 62.25,
+    "players": [
+     "Rodgers, Zip",
+     "Boortz, Larry",
+     "Moore, Geno"
+    ]
+   },
+   {
+    "team": "t20",
+    "flight": 2,
+    "tee": "10A",
+    "teamHcp": 7.25,
+    "gross": 71,
+    "net": 63.75,
+    "players": [
+     "Helton, Dan",
+     "Tackett, John",
+     "Ritsema, James"
+    ]
+   },
+   {
+    "team": "t42",
+    "flight": 2,
+    "tee": "10A",
+    "teamHcp": 7.25,
+    "gross": 66,
+    "net": 58.75,
+    "players": [
+     "Poe, Mike",
+     "Roach, Alan",
+     "Young, JC"
+    ]
+   },
+   {
+    "team": "t39",
+    "flight": 2,
+    "tee": "11A",
+    "teamHcp": 7.5,
+    "gross": 70,
+    "net": 62.5,
+    "players": [
+     "Touchet, Shawn",
+     "Gray, Ronnie",
+     "Fryar, Mike"
+    ]
+   },
+   {
+    "team": "t14",
+    "flight": 2,
+    "tee": "11A",
+    "teamHcp": 7.75,
+    "gross": 69,
+    "net": 61.25,
+    "players": [
+     "Adam Bennett",
+     "Pascone, Matt",
+     "Silva, Juan"
+    ]
+   },
+   {
+    "team": "t26",
+    "flight": 2,
+    "tee": "12A",
+    "teamHcp": 8.0,
+    "gross": 69,
+    "net": 61,
+    "players": [
+     "Giliberto, Emilio",
+     "Boyle, Rikki",
+     "Camacho, John"
+    ]
+   },
+   {
+    "team": "t9",
+    "flight": 2,
+    "tee": "13A",
+    "teamHcp": 8.0,
+    "gross": 70,
+    "net": 62,
+    "players": [
+     "Lyon, James",
+     "Chambers, Mike",
+     "Sepulveda, Mark"
+    ]
+   },
+   {
+    "team": "t36",
+    "flight": 3,
+    "tee": "12A",
+    "teamHcp": 8.25,
+    "gross": 70,
+    "net": 61.75,
+    "players": [
+     "Squyres, Kevin",
+     "Willett, Mike",
+     "Kris Cadwell"
+    ]
+   },
+   {
+    "team": "t34",
+    "flight": 3,
+    "tee": "13A",
+    "teamHcp": 8.5,
+    "gross": 68,
+    "net": 59.5,
+    "players": [
+     "Kurt Busch",
+     "Maldonado, Daniel",
+     "Hector Valderrama"
+    ]
+   },
+   {
+    "team": "t38",
+    "flight": 3,
+    "tee": "9A",
+    "teamHcp": 8.5,
+    "gross": 69,
+    "net": 60.5,
+    "players": [
+     "AJ Herrera",
+     "Hurt, Allen",
+     "Chris O'Connell"
+    ]
+   },
+   {
+    "team": "t32",
+    "flight": 3,
+    "tee": "14A",
+    "teamHcp": 8.75,
+    "gross": 67,
+    "net": 58.25,
+    "players": [
+     "Neuneker, Justin",
+     "Sousa, Joseph",
+     "Hyde, Steve"
+    ]
+   },
+   {
+    "team": "t27",
+    "flight": 3,
+    "tee": "14A",
+    "teamHcp": 9.25,
+    "gross": 70,
+    "net": 60.75,
+    "players": [
+     "Cilia, John",
+     "Howell, Jason",
+     "Quinn, Ryan"
+    ]
+   },
+   {
+    "team": "t21",
+    "flight": 3,
+    "tee": "15A",
+    "teamHcp": 9.5,
+    "gross": 74,
+    "net": 64.5,
+    "players": [
+     "Feeley, Steve",
+     "Brown, Glynn",
+     "Vineyard, Mr., Mike"
+    ]
+   },
+   {
+    "team": "t2",
+    "flight": 3,
+    "tee": "16A",
+    "teamHcp": 10.5,
+    "gross": 70,
+    "net": 59.5,
+    "players": [
+     "Dorsey, Randy",
+     "Guidon, Larry",
+     "Erickson, Peter"
+    ]
+   },
+   {
+    "team": "t4",
+    "flight": 3,
+    "tee": "16A",
+    "teamHcp": 10.5,
+    "gross": 74,
+    "net": 63.5,
+    "players": [
+     "Terry, Mark",
+     "Blair, Ian",
+     "Williams, Scot"
+    ]
+   },
+   {
+    "team": "t19",
+    "flight": 3,
+    "tee": "15A",
+    "teamHcp": 10.75,
+    "gross": 70,
+    "net": 59.25,
+    "players": [
+     "Johnson, Steve",
+     "Belcher, Lloyd",
+     "Masterson, Mitch"
+    ]
+   },
+   {
+    "team": "t30",
+    "flight": 3,
+    "tee": "17A",
+    "teamHcp": 11.75,
+    "gross": 66,
+    "net": 54.25,
+    "players": [
+     "Tinney, David",
+     "Horton, George",
+     "Paterson, Mark"
+    ]
+   },
+   {
+    "team": "t5",
+    "flight": 3,
+    "tee": "17A",
+    "teamHcp": 12.5,
+    "gross": 70,
+    "net": 57.5,
+    "players": [
+     "Brinkley, Bevan",
+     "Gatto, Michael",
+     "Olson, John"
+    ]
+   },
+   {
+    "team": "t37",
+    "flight": 3,
+    "tee": "18A",
+    "teamHcp": 13.0,
+    "gross": 79,
+    "net": 66,
+    "players": [
+     "Roland Deike",
+     "Mark Robinson",
+     "Hernandez, George"
+    ]
+   },
+   {
+    "team": "t28",
+    "flight": 3,
+    "tee": "18A",
+    "teamHcp": 14.5,
+    "gross": 74,
+    "net": 59.5,
+    "players": [
+     "Jones, Rick",
+     "Henderson, Seth",
+     "Neff, Augie"
+    ]
+   }
+  ],
+  "rename": {
+   "Chris O'Connel": "Chris O'Connell",
+   "Hernandez, G.": "Hernandez, George"
+  },
+  "add": [
+   "Sepulveda, Mark"
+  ],
+  "cancel": [
+   "Wood, John",
+   "Fulton, Tom"
+  ],
+  "moveScore": {
+   "from": "team-1797203422019",
+   "to": "t10"
+  },
+  "flights": [
+   {
+    "number": 1,
+    "prizeGross": [
+     596,
+     320
+    ],
+    "prizeNet": [
+     596,
+     320
+    ]
+   },
+   {
+    "number": 2,
+    "prizeGross": [
+     596,
+     320
+    ],
+    "prizeNet": [
+     596,
+     320
+    ]
+   },
+   {
+    "number": 3,
+    "prizeGross": [
+     596,
+     320
+    ],
+    "prizeNet": [
+     596,
+     320
+    ]
+   }
+  ]
+ }
+}

@@ -1138,7 +1138,10 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
     const entrants = unitList.filter(u => ['played', 'WD', 'DQ'].includes(u.status)).length; // prize table by entries (W/D still counts)
     // Kevin, Dec 5 2026: the flight's prize money is its players x the entry fee, half gross and half net, each 65/35.
     const potPlayers = fe.filter(e => ['entered', 'WD', 'DQ', 'NS'].includes(e.status)).length;
-    const prize = perPlayerPrize(prizeFromPot(ev, potPlayers), ev.teamSize) || prizeForFlightSize(prizeTable, entrants); // team prize shared by its players (Dec 6)
+    // Kevin, Dec 15 2026 (Santa's Revenge: "go with the results"): a flight row's own prize money (Flights.prizeGross / prizeNet,
+    // per team or player, 1st then 2nd) is what was really paid and wins over the worked-out pot.
+    const fixedPrize = (Array.isArray(fl.prizeGross) && fl.prizeGross.length) || (Array.isArray(fl.prizeNet) && fl.prizeNet.length) ? { gross: (fl.prizeGross || []).map(Number), net: (fl.prizeNet || []).map(Number) } : null;
+    const prize = perPlayerPrize(fixedPrize || prizeFromPot(ev, potPlayers), ev.teamSize) || prizeForFlightSize(prizeTable, entrants); // team prize shared by its players (Dec 6)
     const res = computeFlightResults(unitList, {
       pointsTable: table, prize, tieRule: fl.tieRule || (org.settings && org.settings.tieRule) || 'playoff', strokeIndex: si,
       moneyPlayoffPlaces: po.money, pointsPlayoffPlaces: po.points, // P4 item 14: board policy Dec 3 2026 (backend/results playoffPlacesFor)

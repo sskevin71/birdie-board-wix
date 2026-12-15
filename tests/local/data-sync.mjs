@@ -33,7 +33,7 @@ ok(out.failed === 3 && out.lines.filter(l => /^FAIL/.test(l)).length === 3, 'a w
 // The real repo files plan cleanly against empty made-up rows (shape check, no network)
 const real = path.join(path.dirname(new URL(import.meta.url).pathname), '../../data');
 const empty = async (m, url) => { if (m === 'GET') { const id = decodeURIComponent(url.split('/items/')[1].split('?')[0]); return { dataItem: { data: { _id: id } } }; } return {}; };
-out = await run({ dir: real, req: empty, dry: true });
+out = await run({ dir: real, req: empty, dry: true, now: new Date('2027-01-01T00:00:00Z') }); // after every dated file's until (field files read live rows)
 ok(out.failed === 0 && out.lines.some(l => /le-triomphe\/cfb-2027\.json -> Events cfb-2027: .*title/.test(l)) && out.lines.some(l => /sbs\/hfd-2027-packet\.json -> Events 2027-hfd-golf-classic/.test(l)) && out.lines.some(l => /sbs\/brand\.json -> Organizations signature-brand-strategies/.test(l)), 'the repo\'s own files: Le Triomphe rows, HFD packet, SBS brand are planned ' + out.lines.length + ' lines');
 // HFD packet: only charity keys that were empty, as nested fields; an organizer's own keys are never rewritten
 const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ds2-')); fs.mkdirSync(path.join(dir2, 'sbs'));

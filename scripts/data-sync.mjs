@@ -8,10 +8,12 @@
 //                                                the repo switches a value an admin already saved (Kevin, Dec 15 2026: "all
 //                                                changes do go through the repo"). After `until` the file does nothing, so
 //                                                an admin's later change on /board is never undone by a publish.
+//   data/<client>/*.json with { eventId, until, field } -> an event's field and team scores as played (scripts/field-sync.mjs;
+//                                                Kevin, Dec 15 2026), only until `until`. Logs collection and field names only.
 //   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
 //   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
 // usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry]
-import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(here, '..');
@@ -102,6 +104,10 @@ export async function run({ dir, req, dry, now }) {
   const lines = []; let filled = 0, failed = 0;
   for (const file of dataFiles(dir)) {
     let json; try { json = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { lines.push('skip ' + path.relative(dir, file) + ': not JSON'); continue; }
+    if (json && json.eventId && json.field && typeof json.field === 'object') { // an event's field as played (scripts/field-sync.mjs)
+      const r = await runField({ json, req, dry, now, tag: path.relative(dir, file) });
+      lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
+    }
     let plan;
     try { plan = await planFile(file, json, getLive, now); } catch (e) { failed++; lines.push('FAIL ' + path.relative(dir, file) + ': could not read the live row (' + String(e.message || e).slice(0, 120) + ')'); continue; }
     for (const p of plan) {
