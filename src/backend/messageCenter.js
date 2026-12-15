@@ -249,6 +249,13 @@ export async function sendPromo(promo, { subject, text, at = null, kind = 'promo
 /* ---------- The one-tap log-in email (Kevin, Dec 15 2026; rules in backend/loginEmail.js) ----------
    Sent for real even while test mode is on: only this email, only from the MGA Admin button. Logged in the Outbox as channel
    'login-email' (or 'login-email-test' for the board member's own test copy); the body is not logged. */
+// Log-in code emails go out for real even while test mode is on (Kevin, Dec 15 2026: "go live"): a member with no GHIN
+// on file can only log in with the code, so it must reach him. The Outbox log never holds the code.
+export async function sendLoginCodeLive(to, subject, body) {
+  const r = await sendEmailReal(to, subject, body).catch(e => ({ ok: false, reason: String((e && e.message) || e) }));
+  await outboxLog('login-code', to.email, to.email, subject, '', r.ok ? 'sent' : 'not sent: ' + (r.reason || 'error'));
+  return r;
+}
 export async function sendLoginEmailLive(to, subject, body, test) {
   const r = await sendEmailReal(to, subject, body).catch(e => ({ ok: false, reason: String((e && e.message) || e) }));
   await outboxLog(test ? 'login-email-test' : 'login-email', to.email, to.email, subject, '', r.ok ? 'sent' : 'not sent: ' + (r.reason || 'error'));

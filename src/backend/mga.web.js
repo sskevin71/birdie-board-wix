@@ -28,7 +28,7 @@ import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partn
 const _hcpPlay = (h, ev) => (h === null || h === undefined || h === '' ? null : (ev && ev.handicapAllowance && Number(ev.handicapAllowance) !== 100 ? _applyAllow(Number(h), Number(ev.handicapAllowance)) : h));
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { buildSheet } from 'backend/tournamentSheet';
-import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign } from 'backend/messageCenter';
+import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign, sendLoginCodeLive as _lcSendLive } from 'backend/messageCenter';
 import { STERLING_BOARD_EMAIL as _sterlingBoardEmail } from 'backend/emailIdentity';
 import { horseRaceStandings } from 'backend/horserace';
 import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPot, perPlayerPrize } from 'backend/results';
@@ -207,7 +207,7 @@ export const loginCodeSend = webMethod(Permissions.Anyone, async (lastName, emai
   await wixData.update('Members', { ...row, loginCodeHash: _lcHash(row._id, code), loginCodeExp: new Date(Date.now() + _LC_MIN * 60e3), loginCodeTries: 0, loginCodeSent: [...gate.recent, new Date().toISOString()] }, SA);
   const org = await getOrg(orgId).catch(() => null);
   const msg = _lcEmail(row.firstName, code, (org && org.title) || 'MGA');
-  const r = await mjSendEmail({ email: row.email, firstName: row.firstName, lastName: row.lastName, organizationId: orgId }, msg.subject, msg.text).catch(() => null);
+  const r = await _lcSendLive({ email: row.email, firstName: row.firstName, lastName: row.lastName, organizationId: orgId }, msg.subject, msg.text).catch(() => null);
   if (!r || !r.ok) return { ok: false, message: 'We could not send the email just now. Please try again in a minute, or use "Having trouble logging in?".' };
   return sent;
 });
