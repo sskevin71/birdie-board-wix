@@ -11,8 +11,9 @@ for (const [app, k] of [['src/public/mgaBoardApp.js', 'MGA_BOARD_HTML'], ['src/p
   if (k === 'MGA_BOARD_HTML') ok(h.includes('id="bbs-nofine-b"'), app + ': Board & roles headings block');
   ok(/#printArea table\{[^}]*font-size:12px|#printArea \.fl div\{font-size:13px/.test(h), app + ': printed sheets keep their own sizes');
 }
-// Dec 16 2026 (every client gets the Sterling build): the charity event page and Bill Henry's Rack too.
-for (const app of ['src/public/charityApp.js', 'src/public/rackApp.js']) {
+// Dec 16 2026 (every client gets the Sterling build): the charity event page, Bill Henry's Rack and the six event apps too
+// (event apps: shared blocks pe-shell.html / pe-body.html carry the same change, so pe-apply.mjs keeps it).
+for (const app of ['src/public/charityApp.js', 'src/public/rackApp.js', ...['trip', 'groups', 'willett', 'ryder', 'santa', 'mg'].map(a => 'src/public/' + a + 'App.js')]) {
   const out = execFileSync('node', ['tests/local/no-fine-print.mjs', app, '--dry'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   ok(/raised 0 font sizes; block files 0/.test(out), app + ': nothing under 16px left outside printed sheets (' + out.split('\n')[0] + ')');
   const h = JSON.parse(fs.readFileSync(app, 'utf8').match(/export const \w+ = ("[\s\S]*");\s*$/)[1]);

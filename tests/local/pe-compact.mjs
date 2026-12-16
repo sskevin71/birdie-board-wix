@@ -100,7 +100,8 @@ for (const w of [390, 1280]) {
     await page.click('[role=tab]:has-text("Bracket")'); await page.waitForTimeout(1000);
     const bk = () => page.evaluate(() => ({ g: [...document.querySelectorAll('.pe2-bk>.wl-bk-g')].filter(x => x.offsetHeight).length, m: [...document.querySelectorAll('.pe2-bk .wl-bm')].filter(x => x.offsetHeight).length, h: Math.max(...[...document.querySelectorAll('.pe2-bk button.wl-bm')].filter(x => x.offsetHeight).map(x => x.offsetHeight)), side: (() => { const b = document.querySelector('.pe2-bk'); return b.scrollWidth - b.clientWidth; })(), more: (document.querySelector('.pe2-bk>.pe2-more') || {}).textContent }));
     r = await bk();
-    ok(r.g === 3 && r.h <= 84 && /Show all 7/.test(r.more) && r.m === (w < 700 ? 6 : 9), w + ' bracket ' + JSON.stringify(r));
+    // h limit 84 -> 92 (Dec 16 2026): no fine print, match names and scores now 16 px
+    ok(r.g === 3 && r.h <= 92 && /Show all 7/.test(r.more) && r.m === (w < 700 ? 6 : 9), w + ' bracket ' + JSON.stringify(r));
     if (w < 700) {
       ok(r.side <= 1, 'bracket does not scroll sideways on a phone');
       await page.click('[data-pe2c="1"]'); await page.waitForTimeout(400); r = await bk();
