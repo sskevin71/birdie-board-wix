@@ -3,7 +3,7 @@
 // 2 always the next TWO events, each with time, format, fee, sign-up dates, description and rules (or "not posted yet");
 // 3 handicap names (no "Score Average" anywhere on the home or Explain screen); plus handicaps written with '+';
 // 4 no math box on home, Explain My Handicap keeps it; 6 layout (left Welcome/news, right events → My Handicap → My Season;
-// phone: events, My Handicap, My Season, Welcome); 7 My Season paid / owed list with red rows and the owe sentence (also on
+// phone, Kurt Dec 16 2026: Welcome, events, My Handicap, My Season); 7 My Season paid / owed list with red rows and the owe sentence (also on
 // My Results); no sideways scroll, no text under 16 px on the home.
 // S-015 (Kevin, Dec 9 2026, 2:47 PM) moved the card's description and rules behind 📋 Details and the paid / owed list to My
 // Results (home keeps a short banner): items 2 and 7 are checked there; see mem-s015.mjs for the short home.
@@ -58,8 +58,8 @@ for (const w of [390, 1280]) {
   ok(JSON.stringify(s.nums) === '["+1.5","+3","+2","+3"]', w + ' 5: plus handicaps written with + (' + JSON.stringify(s.nums) + ')');
   ok(!s.math, w + ' 4: no math box on the home page');
   const lay = w >= 760 ? (s.l.wel < s.l.up && s.l.hc === s.l.up && s.t.up < s.t.hc && s.t.hc < s.t.se && Math.abs(s.t.wel - s.t.up) < 4)
-    : (s.t.up < s.t.hc && s.t.hc < s.t.se && s.t.se < s.t.wel);
-  ok(lay, w + ' 6: layout ' + (w >= 760 ? 'Welcome left; events, My Handicap, My Season right' : 'events, My Handicap, My Season, then Welcome') + ' ' + JSON.stringify(s.t) + JSON.stringify(s.l));
+    : (s.t.wel < s.t.up && s.t.up < s.t.hc && s.t.hc < s.t.se);
+  ok(lay, w + ' 6: layout ' + (w >= 760 ? 'Welcome left; events, My Handicap, My Season right' : 'Welcome, then events, My Handicap, My Season') + ' ' + JSON.stringify(s.t) + JSON.stringify(s.l));
   ok(!/missed 2 tournaments/.test(s.owe) && !s.rows, w + ' 7 (S-015; Dec 15: no banner on home, the owe sentence is on My Results): no owe banner, no list (' + s.owe + ')');
   ok(!s.small.length, w + ' no text under 16 px on the home ' + s.small.join(' | '));
   ok(s.side, w + ' no sideways scroll on the home');

@@ -40,8 +40,8 @@ for (const w of [390, 1280]) {
       tiles, side: document.documentElement.scrollWidth <= innerWidth, menuBtn: vis(document.getElementById('shMenuBtn')), ev27bar: vis(document.getElementById('bbsEv27Bar')) };
   }, vis);
   const o = s.order;
-  /* S-014 (Kevin, Dec 9 2026): phone = events, My Handicap, My Season, then Welcome/news; 760 px and up = Welcome left, events then My Handicap right. o = [All 2027, Welcome, Upcoming, My Handicap] */
-  ok(o.every(x => x >= 0) && o[0] < o[2] && o[2] < o[3] && (w >= 760 ? (s.upL > s.welL && Math.abs(o[1] - o[2]) < 4) : o[3] < o[1] && s.seaT < o[1]), w + ' S-014 layout: ' + (w >= 760 ? 'Welcome left; events, My Handicap right' : 'events, My Handicap, My Season, then Welcome') + ' (' + JSON.stringify(o) + ')');
+  /* S-014 (Kevin, Dec 9 2026), phone order changed Dec 16 2026 (Kurt via Kevin): phone = All 2027, Welcome/news, events, My Handicap, My Season; 760 px and up = Welcome left, events then My Handicap right. o = [All 2027, Welcome, Upcoming, My Handicap] */
+  ok(o.every(x => x >= 0) && o[0] < o[2] && o[2] < o[3] && (w >= 760 ? (s.upL > s.welL && Math.abs(o[1] - o[2]) < 4) : o[0] < o[1] && o[1] < o[2]), w + ' S-014 layout: ' + (w >= 760 ? 'Welcome left; events, My Handicap right' : 'All 2027, Welcome, then events, My Handicap, My Season') + ' (' + JSON.stringify(o) + ')');
   ok(s.seaT > s.hcpT && (w < 760 || Math.abs(s.seaL - s.hcpL) < 4), w + ' S-014: My Season under My Handicap (same column)');
   ok(s.news === 3 && s.newsOpen && s.readMore, w + ' Welcome: 3 news items open, long text has Read more');
   ok(s.events === 2 && s.sign && s.youreIn, w + ' S-014: the next TWO events, Sign Up on one, You\'re in with the hole on the other');
