@@ -12,46 +12,46 @@ export const HOWTO_FOLDERS = { members: 'How-to videos - members', board: 'How-t
 
 /** Member (player) videos: shown on the Sterling MGA home to every signed-in member. */
 export const MEMBER_VIDEOS = [
-  { key: 'm-log-in', title: 'How to log in', about: 'Your last name and GHIN number on the Sterling MGA page.', secs: 67 },
-  { key: 'm-sign-up', title: 'Sign up for an event', about: 'Sign Up, your partner, skins, the Hole-in-One Club and the waitlist.', secs: 68 },
-  { key: 'm-home', title: 'Your MGA Home', about: 'Upcoming events, My Handicap, My MGA Tournament Scores and My Season.', secs: 79 },
-  { key: 'm-results', title: 'Results and standings', about: 'Event results, Player of the Year and the money list.', secs: 45 },
-  { key: 'm-event-day', title: 'Event day', about: 'Your tee time and your group.', secs: 22 },
-  { key: 'm-directory', title: 'Directory and My Account', about: 'Find a member, and keep your phone, email, spouse and birthday up to date.', secs: 48 }
+  { key: 'm-log-in', title: 'How to log in', about: 'Your last name and GHIN number on the Sterling MGA page, or an email code if you have no GHIN number.', secs: 78 },
+  { key: 'm-sign-up', title: 'Sign up for an event', about: 'Sign Up, your partner and the waitlist. Skins and the Hole-in-One Club are in the main dining room.', secs: 70 },
+  { key: 'm-home', title: 'Your MGA Home', about: 'News, upcoming events, My Handicap, My MGA Tournament Scores, My 2027 Season and the Hole in One Club.', secs: 106 },
+  { key: 'm-results', title: 'Results and standings', about: 'Event results, Player of the Year and the money list.', secs: 40 },
+  { key: 'm-event-day', title: 'Event day', about: 'Your tee time and your group.', secs: 21 },
+  { key: 'm-directory', title: 'Directory and My Account', about: 'Find a member, and keep your phone, email, spouse and birthday up to date.', secs: 54 }
 ];
 
 /** Board (admin) videos: shown on MGA Admin (/board) to board members only. Numbers follow the board's list of 20. */
 export const BOARD_PARTS = [
   { part: 'Set up a tournament', videos: [
-    { key: 'b01-getting-around', n: 1, title: 'Getting around the MGA Board', about: 'Today, the menu, the event picker and Back.', secs: 80 },
+    { key: 'b01-getting-around', n: 1, title: 'Getting around the MGA Board', about: 'Today, the menu, the event picker and Back.', secs: 90 },
     { key: 'b02-new-tournament-basics', n: 2, title: 'Start a new tournament: the Basics', about: 'New event, name, date, course, start and entry fee.', secs: 109 },
-    { key: 'b03-sign-up-and-field', n: 3, title: 'Sign-up & field', about: 'Team size, field size, dates and opening sign-up.', secs: 70 },
-    { key: 'b04-format-and-prizes', n: 4, title: 'Format & prizes', about: 'Format, flights, prizes and Player of the Year points.', secs: 94 },
+    { key: 'b03-sign-up-and-field', n: 3, title: 'Sign-up & field', about: 'Team size, field size, the wait list, dates and opening sign-up.', secs: 83 },
+    { key: 'b04-format-and-prizes', n: 4, title: 'Format & prizes', about: 'Format, flights, prizes and Player of the Year points.', secs: 93 },
     { key: 'b05-handicaps-for-the-event', n: 5, title: 'Handicaps for the event', about: 'Allowance, team handicap, partner limit and cutoff.', secs: 90 },
     { key: 'b06-tees', n: 6, title: 'Tees', about: 'The tee rule, forward tees by age, and who picks.', secs: 64 },
     { key: 'b07-rules-and-tournament-sheet', n: 7, title: 'Rules, event day and the tournament sheet', about: 'Local rules, event day details and the preview.', secs: 82 },
-    { key: 'b08-skins-ctp-horse-race', n: 8, title: 'Skins, closest to the hole and horse race', about: 'Skins game, buy-in, side games and horse race.', secs: 65 },
+    { key: 'b08-skins-ctp-horse-race', n: 8, title: 'Skins, closest to the hole and horse race', about: 'Skins game, buy-in, side games and horse race.', secs: 72 },
     { key: 'b09-messages-to-players', n: 9, title: 'Messages to players', about: 'Suggested messages, approving them and the test.', secs: 68 }
   ] },
   { part: 'The week before', videos: [
     { key: 'b10-the-field', n: 10, title: 'The Field: members and guests', about: 'Signing players up, guests, lists and tees.', secs: 59 },
-    { key: 'b11-reminders-and-stats', n: 11, title: 'Sign-up reminders and stats', about: 'Who has signed up, reminders and past years.', secs: 69 },
+    { key: 'b11-reminders-and-stats', n: 11, title: 'Sign-up reminders and stats', about: 'Who has signed up, reminders and past years.', secs: 70 },
     { key: 'b12-flights-and-pairings', n: 12, title: 'Flights & pairings', about: 'Sign-up count, suggested flights, holes and tee times, Refresh.', secs: 78 },
-    { key: 'b13-scorecards-qr', n: 13, title: 'Scorecards with QR codes', about: 'Printing the cards players scan.', secs: 47 },
-    { key: 'b14-handicap-chairman', n: 14, title: 'Handicaps: the Handicap Chairman', about: 'Loading handicaps, cutoffs, locks, tees and sending each player his handicap.', secs: 140 }
+    { key: 'b13-scorecards-qr', n: 13, title: 'Scorecards with QR codes', about: 'Card layout, card size and the cards players scan.', secs: 60 },
+    { key: 'b14-handicap-chairman', n: 14, title: 'Handicaps: the Handicap Chairman', about: 'Loading handicaps, cutoffs, locks, tees and sending each player his handicap.', secs: 143 }
   ] },
   { part: 'Tournament day', videos: [
-    { key: 'b15-morning-check-in', n: 15, title: 'Morning check-in', about: 'The check-in sheet, skins and Hole-in-One money.', secs: 53 },
+    { key: 'b15-morning-check-in', n: 15, title: 'Morning check-in', about: 'The phone Skins & HIO sign-up, the check-in sheet and Hole-in-One money.', secs: 78 },
     { key: 'b16-scores-wd-no-show', n: 16, title: 'Entering scores, WD and No Show', about: 'Typing cards in, WD, No Show and closest to the hole.', secs: 57 },
     { key: 'b17-results', n: 17, title: 'Preview, publish and send results', about: 'Preview, the Balanced check, publish and send.', secs: 77 },
     { key: 'b18-skins-check', n: 18, title: 'Skins check and skin results', about: 'Checking the skins and sending the results.', secs: 59 }
   ] },
   { part: 'Board jobs', videos: [
-    { key: 'b19-treasurer', n: 19, title: 'Treasurer: money, budget and the monthly report', about: 'Finance, budgets, the skins and Hole-in-One ledger.', secs: 198 },
+    { key: 'b19-treasurer', n: 19, title: 'Treasurer: money, budget and the monthly report', about: 'Finance, budgets, the skins and Hole-in-One ledger.', secs: 200 },
     { key: 'b20-food-and-beverage', n: 20, title: 'Food & beverage orders', about: 'Ordering from the club menu for an event.', secs: 83 }
   ] },
   { part: 'Keeping score', videos: [
-    { key: 'b21-how-to-keep-score', n: 21, title: 'How to keep score', about: 'Hole by hole on a phone, typing in the paper card, or a photo of the card.', secs: 144 }
+    { key: 'b21-how-to-keep-score', n: 21, title: 'How to keep score', about: 'Hole by hole on a phone, typing in the paper card, or a photo of the card.', secs: 143 }
   ] }
 ];
 
