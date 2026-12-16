@@ -108,7 +108,7 @@ html[data-spv="pub"] [role=tab][data-spv-tab]{display:none!important}
       h += '<table><tr><th>Where your name showed</th><th>Views</th><th>Browsers</th><th>Clicks</th></tr>';
       x.lines.forEach(function (l) { h += '<tr><td>' + esc(l.placement) + '</td><td>' + nf(l.views) + '</td><td>' + nf(l.viewers) + '</td><td>' + nf(l.clicks) + '</td></tr>'; });
       h += '<tr><td><b>Total</b></td><td><b>' + nf(x.total.views) + '</b></td><td><b>' + nf(x.total.viewers) + '</b></td><td><b>' + nf(x.total.clicks) + '</b></td></tr></table>';
-      h += (x.note ? '<p>' + esc(x.note) + '</p>' : '') + '<p style="font-size:14px;margin-top:8px">Counted by the event\'s page: one view each time a visitor\'s page showed your name; browsers = different browsers. Powered by Birdie Board Solutions.</p></section>';
+      h += (x.note ? '<p>' + esc(x.note) + '</p>' : '') + '<p style="font-size:16px;margin-top:8px">Counted by the event\'s page: one view each time a visitor\'s page showed your name; browsers = different browsers. Powered by Birdie Board Solutions.</p></section>';
     });
     w.innerHTML = h; document.body.appendChild(w);
     w.querySelector('#spv-print').onclick = function () { window.print(); };

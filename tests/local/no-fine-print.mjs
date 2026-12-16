@@ -17,7 +17,7 @@ export function raise(t) {
     const open = before.lastIndexOf('{'), close = before.lastIndexOf('}');
     const sel = open > close ? before.slice(Math.max(before.lastIndexOf('}', open), before.lastIndexOf('>', open), before.lastIndexOf(';', open)) + 1, open) : '';
     const near = t.slice(Math.max(0, x.index - 300), x.index);
-    if (/print|@page/i.test(sel)) continue;                       // printed sheets keep their sizes
+    if (/print|@page|#prt-rep/i.test(sel)) continue;             // printed sheets keep their sizes (#prt-rep = charity printables)
     const mp = before.lastIndexOf('@media print'); if (mp >= 0) { let d = 0, k = before.indexOf('{', mp); for (; k < before.length; k++) { if (before[k] === '{') d++; else if (before[k] === '}') d--; if (d === 0) break; } if (k >= before.length) continue; }
     if (/#printArea|bb_print|print-sheet|class="print/i.test(near) && open <= close) continue; // inline style inside a print template
     out += t.slice(i, x.index) + 'font-size:' + size(v) + 'px'; i = x.index + x[0].length; n++;
