@@ -3,8 +3,14 @@
 #bbsNav2 .bbs-t.ch-vid{background:#F8F6EF;padding:6px 8px 30px;justify-content:center;gap:2px}
 #bbsNav2 .bbs-t.ch-vid .hv-ic{font-size:34px;line-height:1}
 #bbsNav2 .bbs-t.ch-vid .hv-w{font-weight:900;color:#0B1F33;font-size:16px;line-height:1.1}
-#bbsNav2 .bbs-t.ch-vid span.lb{position:absolute;left:0;right:0;bottom:0;background:#0B1F33;color:#C9A86A;font-weight:900;letter-spacing:.5px;font-size:15px;padding:6px 2px;border-radius:0 0 15px 15px;text-align:center;white-space:nowrap}
-body.hv-3 #bbsNav2 .bbs-t span.lb{letter-spacing:.5px!important;font-size:15px!important}
+#bbsNav2 .bbs-t.ch-vid span.lb{position:absolute;left:0;right:0;bottom:0;background:#0B1F33;color:#C9A86A;font-weight:900;letter-spacing:0;font-size:16px;padding:6px 0;border-radius:0 0 15px 15px;text-align:center;white-space:nowrap}
+body.hv-3 #bbsNav2 .bbs-t span.lb{letter-spacing:0!important;font-size:16px!important;padding-left:0!important;padding-right:0!important}
+/* no fine print (16 px floor, Dec 16): on a phone the three tiles are 79-100 px, too narrow for MGA ADMIN on one line at 16 px,
+   so each label band holds two lines (MGA / ADMIN), all three bands the same height, and the crest / icon sits above it */
+@media (max-width:480px){body.hv-3 #bbsNav2 .bbs-t span.lb{white-space:normal!important;line-height:1.05!important;min-height:42px;box-sizing:border-box;padding-top:4px!important;padding-bottom:4px!important;display:flex;align-items:center;justify-content:center}
+body.hv-3 #bbsNav2 .bbs-t.ch-adm,body.hv-3 #bbsNav2 .bbs-t.ch-vid{padding-bottom:44px!important;padding-left:4px!important;padding-right:4px!important}
+body.hv-3 #bbsNav2 .bbs-t.ch-vid .hv-ic{font-size:22px}}
+@media (max-width:340px){body.hv-3 #bbsNav2 .bbs-t.ch-vid .hv-ic{display:none}}
 /* phones: three tiles and the ☰ button share the row, so the tiles keep clear of the button */
 @media (max-width:480px){body.hv-3 #bbsNav2{padding-left:8px!important;padding-right:58px!important;gap:8px!important;justify-content:center!important}
 body.hv-3 #bbsNav2 .bbs-t{width:min(100px,calc((100vw - 82px) / 3));height:min(100px,calc((100vw - 82px) / 3))}}
