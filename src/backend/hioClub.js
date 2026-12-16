@@ -81,7 +81,18 @@ export function hioMemberYear(lines, seasonEvents, rule, generalFee, now = new D
   const behindEvs = played.filter(e => !paidIds.includes(e._id));
   const nextDue = nextEv && !paidIds.includes(nextEv._id) ? hioFee(nextEv, rule, generalFee) : 0;
   const balance = Math.round((behindEvs.reduce((t, e) => t + hioFee(e, rule, generalFee), 0) + nextDue) * 100) / 100;
+  // Kurt Lilley's sketch (Dec 16 2026, via Kevin): the My 2027 Season box lists every Hole-in-One event as
+  // Events | Entry | Paid | Owed. One row per event in date order: entry = the event's fee; paid = the fee when paid, $0 for an
+  // event already played and not paid, null (blank) for the next or a later event not paid yet; owed = the running total of unpaid
+  // fees up to and including the next event (the last one equals balance), null (blank) after the next event.
+  let run = 0; const stop = nextEv ? evs.indexOf(nextEv) : evs.length - 1;
+  const rows = evs.map((e, i) => {
+    const fee = hioFee(e, rule, generalFee), isPaid = paidIds.includes(e._id);
+    if (i <= stop && !isPaid) run = Math.round((run + fee) * 100) / 100;
+    return { _id: e._id, n: i + 1, title: e.title, startDate: e.startDate, fee, paid: isPaid ? fee : (i < stop || (!nextEv && i <= stop) ? 0 : null), owed: i <= stop ? run : null, next: !!nextEv && i === stop };
+  });
   return {
+    rows,
     next: nextEv ? evs.indexOf(nextEv) + 1 : evs.length, seasonOver: !nextEv && evs.length > 0,
     behind: behindEvs.length, balance,
     events: evs.length, yearFee, paid: paidIds.length,

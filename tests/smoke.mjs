@@ -306,6 +306,10 @@ for (const [path, markers, noApp] of PAGES) {
         let s15 = null;
         for (const f of page.frames()) { if (f === page.mainFrame()) continue; try { const r = await f.evaluate(() => (document.getElementById('bbs-s015') ? { det: typeof routes !== 'undefined' && typeof routes.shDet === 'function' } : null)); if (r) { s15 = r; break; } } catch {} }
         if (s15 && !s15.det) missingBlocks.push('S-015 check (no event Details screen)');
+        // Kurt Lilley's sketch (Dec 16 2026, via Kevin): the My Season box has the Hole in One Club list (Events | Entry | Paid | Owed).
+        let kh = null;
+        for (const f of page.frames()) { if (f === page.mainFrame()) continue; try { const r = await f.evaluate(() => { const b = document.getElementById('bbs-sterhome'); return b ? { hio: /sh-hio/.test(b.textContent) && /Hole in One Club/.test(b.textContent) } : null; }); if (r) { kh = r; break; } } catch {} }
+        if (kh && !kh.hio) missingBlocks.push('My Season check (no Hole in One Club list)');
       }
       const mainText = await page.evaluate(() => document.body.innerText);
       const all = text + '\n' + mainText;

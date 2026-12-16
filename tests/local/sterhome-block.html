@@ -124,10 +124,11 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 .sh-pgr .sh-row{padding-left:28px}
 #shUpcoming .sh-cxl,#app .sh-evs .sh-cxl{width:100%;margin:8px 0 0}
 /* S-014 (Kevin, Dec 9 2026, for Kurt): layout. Left: Welcome + news. Right: next two events, My Handicap, My Season.
-   Phone: events, My Handicap, My Season, then Welcome/news. No who's-playing list on home (a button opens it). */
+   Phone (Kurt Lilley via Kevin, Dec 16 2026): All 2027 events (calendar), then Welcome/news, then Upcoming Events,
+   My Handicap, My Season. No who's-playing list on home (a button opens it). */
 #shHome .sh-cols{display:flex;flex-direction:column}
-#shHome .sh-cols>.sh-right{order:1}
-#shHome .sh-cols>.sh-left{order:2}
+#shHome .sh-cols>.sh-left{order:1}
+#shHome .sh-cols>.sh-right{order:2}
 @media(min-width:760px){#shHome .sh-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
 #shHome .sh-cols>.sh-left{order:0;grid-column:1}#shHome .sh-cols>.sh-right{order:0;grid-column:2}}
 @media(min-width:760px){#shHome .sh-left #shWelcome{min-height:320px}}
@@ -170,6 +171,19 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 @media(max-width:420px){#shSeason .sh-poy b{font-size:30px}}
 #shSeason .sh-poy span{display:block;margin-top:4px;font-size:16px;font-weight:700;color:#5b6660;line-height:1.25}
 #shSeason .sh-poy div.hi span{color:#E9DDBF}
+/* Kurt Lilley's sketch (Dec 16 2026, via Kevin): two sections, each under a round-cornered heading: Player of the Year
+   (points, place, out of 1st, out of top 24) and the Hole in One Club list (Events | Entry | Paid | Owed, every event). */
+#shSeason .sh-pill{display:table;margin:4px auto 8px;padding:3px 16px;border:2px solid #0B1F33;border-radius:999px;font-size:18px;font-weight:900;color:#0B1F33;text-align:center}
+#shSeason .sh-hio{width:100%;border-collapse:separate;border-spacing:0;font-size:17px;margin:0 0 6px}
+#shSeason .sh-hio th{font-size:16px;font-weight:900;color:#0B1F33;text-transform:none;letter-spacing:0;text-align:center;padding:4px 2px 6px;border-bottom:2px solid #E6DFCC}
+#shSeason .sh-hio th span{display:inline-block;padding:1px 9px;border:2px solid #0B1F33;border-radius:999px}
+#shSeason .sh-hio td{padding:7px 4px;border-bottom:1px solid #EEE8D8;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#shSeason .sh-hio td:first-child,#shSeason .sh-hio th:first-child{text-align:left;white-space:normal}
+#shSeason .sh-hio tr.nx td{background:#FFF6D6;font-weight:800}
+#shSeason .sh-hio td.ow{color:#8a1c1c;font-weight:800}
+#shSeason .sh-hio td.z{color:#1d7a3e}
+#shSeason .sh-hnote{margin:0 0 6px;font-size:17px;line-height:1.35;color:#0B1F33}
+@media(max-width:420px){#shSeason .sh-hio{font-size:16px}#shSeason .sh-hio td{padding:7px 2px}#shSeason .sh-hio th span{padding:1px 6px}}
 #shSeason .sh-due{margin:0;font-size:17px;font-weight:800;color:#8a1c1c;line-height:1.35}
 #shSeason .sh-l{font-size:17px;line-height:1.4;margin:2px 0;color:#0B1F33}
 #shSeason .sh-l b{font-weight:900}
@@ -447,24 +461,54 @@ function seasonHtml(d){
   return rows.map(function(r){ return '<div><span>' + e(r[0]) + '</span><b>' + e(r[1]) + '</b></div>'; }).join('');
 }
 /* S-015 item 2 (Kevin, Dec 9 2026): My Season on home, short. Dec 15 2026 (Kevin): no banner; the POY stats are the
-   highlight, as four big tiles: POY place, POY points, points behind 1st (or You lead), Hole-in-One pot. The owe sentence
-   (mySeasonList.banner) stays on My Results; home keeps one short red line only when back pay is owed. */
+   highlight. Dec 16 2026 (Kurt Lilley's sketch, via Kevin): two sections. "Player of the Year": points, place, points out of
+   1st and points out of the top 24 (the Horse Race cutoff). "Hole in One Club": one row per Hole-in-One event,
+   Events | Entry | Paid | Owed, worked out by the backend (hioMemberYear rows: owed is the running total up to the next event).
+   The owe sentence (mySeasonList.banner) stays on My Results; home keeps one short red line only when back pay is owed. */
+function ordN(n){ var v = n % 100; return n + ((v > 10 && v < 14) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')); }
+function poyPlace(rk){
+  rk = String(rk || '').trim(); if (!rk || /not ranked/i.test(rk)) return null;
+  var of = rk.match(/\s+of\s+(\d+)$/i), base = of ? rk.slice(0, of.index) : rk;
+  var t = base.match(/^(?:tied(?:\s+for)?\s+|T)(\d+)/i), n = base.match(/^(\d+)/);
+  return { text: t ? 'Tied ' + ordN(+t[1]) : n ? ordN(+n[1]) : base, of: of ? of[1] : '' };
+}
 function seasonShort(d){
   var s = d.season || {}, p = cache.poy, cm = cache.cm, ps = cache.ps;
-  var rk = String(s.rankText || '').trim(), m = rk.match(/^(.+?)\s+of\s+(\d+)$/i);
-  var place = rk ? (m ? m[1] : rk) : '–', placeL = rk ? 'POY place' + (m ? ' of ' + m[2] : '') : 'POY place · not ranked yet';
-  var behind = null;
+  var pl = poyPlace(s.rankText), my = Number(s.points) || 0, me = null, first = '–', firstL = 'out of 1st', top = '–', cut = 24, topL = 'out of top 24';
   if (p && p.list && p.list.length) {
-    var lead = p.list[0], me = null, i; for (i = 0; i < p.list.length; i++) if (p.list[i].memberId && p.list[i].memberId === p.myId) { me = p.list[i]; break; }
-    var my = me ? Number(me.points) || 0 : Number(s.points) || 0;
-    behind = lead && Number(lead.points) > my ? [P(Math.round((Number(lead.points) - my) * 100) / 100), 'Points behind 1st'] : me ? ['0', 'Points behind 1st · you lead'] : null;
+    var i; for (i = 0; i < p.list.length; i++) if (p.list[i].memberId && p.list[i].memberId === p.myId) { me = p.list[i]; break; }
+    if (me) my = Number(me.points) || 0;
+    cut = Number(p.cutoff) || 24; topL = 'out of top ' + cut;
+    var lead = p.list[0], last = p.list[Math.min(cut, p.list.length) - 1];
+    var r2 = function(x){ return P(Math.round(x * 100) / 100); };
+    if (lead && Number(lead.points) > my) first = r2(Number(lead.points) - my); else if (me) { first = '0'; firstL = 'out of 1st · you lead'; }
+    var rk = me ? parseInt(String(me.rankText).replace(/\D/g, ''), 10) : NaN;
+    if (me && rk <= cut) { top = '0'; topL = 'out of top ' + cut + ' · you\'re in'; }
+    else if (last && p.list.length >= cut && Number(last.points) > my) top = r2(Number(last.points) - my);
+    else if (p.list.length < cut && (me || my > 0)) { top = '0'; topL = 'out of top ' + cut + ' · you\'re in'; }
+  } else if (p === null) { first = '…'; top = '…'; }
+  var t = [['', P(Number(s.points) || 0), 'points'], ['hi', pl ? pl.text : '–', pl ? 'place' + (pl.of ? ' of ' + pl.of : '') : 'place · not ranked yet'], ['', first, firstL], ['', top, topL]];
+  var poy = '<div class="sh-pill" id="shPoyH">Player of the Year</div><div class="sh-poy" id="shPoy">' + t.map(function(x){ return '<div' + (x[0] ? ' class="' + x[0] + '"' : '') + '><b>' + e(x[1]) + '</b><span>' + e(x[2]) + '</span></div>'; }).join('') + '</div>';
+  var hio = '';
+  if (cm === null || cm === undefined) hio = '<p class="muted">Loading…</p>';
+  else if (!cm || cm.h1On === false) hio = '';
+  else {
+    var hy = cm.year, rows = hy && hy.rows, inC = !!(cm.inClub || (hy && hy.paid > 0));
+    var where = cm.moneyBoxes === false ? 'sign up in the main dining room' : 'tick it at Sign Up';
+    var note = !hy ? '<p class="sh-hnote">The Hole-in-One schedule is not posted yet.</p>'
+      : !inC ? '<p class="sh-hnote" id="shHioNote">Not in the club yet · ' + e(M(hy.fee)) + ' a tournament · ' + e(where) + '.</p>' : '';
+    var tb = '';
+    if (rows && rows.length) {
+      var mm = function(v){ return v == null ? '' : M(v); }, nx = null;
+      tb = '<table class="sh-hio" id="shHio"><thead><tr><th><span>Events</span></th><th><span>Entry</span></th><th><span>Paid</span></th><th><span>Owed</span></th></tr></thead><tbody>'
+        + rows.map(function(r){ if (r.next) nx = r; var ow = inC ? r.owed : null;
+          return '<tr' + (r.next ? ' class="nx"' : '') + '><td>Event ' + e(r.n) + ' of ' + e(rows.length) + '</td><td>' + e(M(r.fee)) + '</td><td>' + e(mm(r.paid)) + '</td><td' + (ow > 0 ? ' class="ow"' : ow === 0 ? ' class="z"' : '') + '>' + e(mm(ow)) + '</td></tr>'; }).join('')
+        + '</tbody></table>' + (nx ? '<p class="sh-hnote" id="shHioNext">Next: Event ' + e(nx.n) + ', ' + e(nx.title) + ', ' + e(DY(nx.startDate)) + (inC ? ' · owed ' + e(M(nx.owed)) : '') + '</p>' : '');
+    } else if (hy && hy.next != null) tb = '<p class="sh-hnote">Eligible tournament # ' + e(hy.next) + ' of ' + e(hy.events) + ' · Paid - ' + e(hy.paid) + ' · Balance ' + e(M(hy.balance || 0)) + '</p>';
+    hio = '<div class="sh-pill" id="shHioH">Hole in One Club</div>' + note + tb;
   }
-  var t = [['hi', place, placeL], ['', P(s.points || 0), 'POY points']];
-  if (behind) t.push(['', behind[0], behind[1]]);
-  if (cm && cm.h1On !== false) t.push(['', String(M((cm.year ? cm.potCash : cm.pot) || 0)).replace(/\.00$/, ''), 'Hole-in-One pot']);
-  var tiles = '<div class="sh-poy" id="shPoy">' + t.map(function(x){ return '<div' + (x[0] ? ' class="' + x[0] + '"' : '') + '><b>' + e(x[1]) + '</b><span>' + e(x[2]) + '</span></div>'; }).join('') + '</div>';
   var due = ps && ps.dues && ps.dues.backTotal > 0 ? '<p class="sh-due" id="shOwe">⚠ You owe ' + e(M(ps.dues.backTotal)) + ' back pay' + (ps.next && ps.next.title ? ' at ' + e(ps.next.title) : '') + '. See 📊 My Results.</p>' : '';
-  return tiles + due;
+  return poy + hio + due;
 }
 /* S-015 item 3: My Results = everything for the year (one row per season event: date, event, signed up, played, finish, POY
    points, money won, skins paid / won, hole-in-one paid; totals on top; red = owed until paid). Backend mySeasonList. */

@@ -46,12 +46,12 @@ for (const w of [390, 1280]) {
   ok(/Sample Event 1 \w+day, \w{3} \d+ · Shotgun 8:30 AM ✅ You're in · with Partner, Sample · Starting hole 4A/.test(s.cards[0]), w + ' 1: card 1 one line of day/date/start, "You\'re in" with his partner: ' + s.cards[0]);
   ok(/Sample Event 2 \w+day, \w{3} \d+ · Shotgun 8:30 AM Not signed up Sign Up/.test(s.cards[1]), w + ' 1: card 2 "Not signed up" + Sign Up: ' + s.cards[1]);
   ok(!s.rules && !s.desc, w + ' 1: no format / rules / description on home');
-  ok(/^⚠ You owe \$20\.00 back pay at Sample Masters\./.test(s.owe) && !/You've played/.test(s.se) && /14th POY place of 120/.test(s.se) && /412\.5 POY points/.test(s.se) && /\$100 Hole-in-One pot/.test(s.se), w + ' 2 (Dec 15: no banner, POY tiles, one red back-pay line): ' + s.se);
-  ok(s.tiles === 4 && s.hiBig >= 30, w + ' 2 (Dec 15): four POY tiles, the place first in big type (' + [s.tiles, s.hiBig] + ')');
-  ok(!s.list, w + ' 2: no per-tournament list on home');
+  ok(/^⚠ You owe \$20\.00 back pay at Sample Masters\./.test(s.owe) && !/You've played/.test(s.se) && /Player of the Year 412\.5 points 14th place of 120/.test(s.se) && /Hole in One Club/.test(s.se), w + ' 2 (Dec 15: no banner, one red back-pay line; Dec 16 Kurt: Player of the Year and Hole in One Club sections): ' + s.se);
+  ok(s.tiles === 4 && s.hiBig >= 30, w + ' 2 (Dec 16, Kurt): four POY tiles (points, place, out of 1st, out of top 24), the place in big type (' + [s.tiles, s.hiBig] + ')');
+  ok(!s.list, w + ' 2: no per-tournament results list on home (the Hole in One Club list is mem-season-kurt.mjs)');
   ok(s.mrIn && /📊 My Results/.test(s.mr), w + ' 2: the 📊 My Results icon on the My Season box');
   ok(w >= 760 || (s.t.wel < s.t.up && s.t.up < s.t.hc && s.t.hc < s.t.se), w + ' layout order (phone, Kurt Dec 16 2026: Welcome, events, My Handicap, My Season) ' + JSON.stringify(s.t));
-  ok(s.upH < (w < 700 ? 620 : 520) && s.seH < 360, w + ' short: Upcoming ' + s.upH + ' px, My Season ' + s.seH + ' px');
+  ok(s.upH < (w < 700 ? 620 : 520) && s.seH < 520, w + ' short: Upcoming ' + s.upH + ' px, My Season ' + s.seH + ' px');
   ok(!s.small.length && s.side && !s.small44, w + ' no fine print, no sideways scroll, 44 px buttons ' + JSON.stringify([s.small, s.small44]));
   await page.evaluate(() => { window.__views = []; addEventListener('message', e => { if (e.data && e.data.type === 'view') window.__views.push(e.data.view + '|' + e.data.arg); }); });
   await page.click('[data-sh-det="ev1"]'); await page.waitForTimeout(800);

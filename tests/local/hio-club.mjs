@@ -62,4 +62,17 @@ k = hioMemberYear(L(['pine']), Y, R, 3, new Date('2027-12-20T15:00:00Z'));
 ok(k.next === 12 && k.seasonOver && k.behind === 11 && k.balance === 55, 'season over: # 12 of 12, only what is behind');
 k = hioMemberYear(L(['pine', 'rust', 'stpat']), Y, R, 3, new Date('2027-04-10T13:00:00Z'));
 ok(k.next === 4 && k.behind === 0 && k.balance === 5, "today is a tournament day (Masters Apr 10): today's counts as next " + JSON.stringify([k.next, k.behind, k.balance]));
+// Kurt Lilley's sketch (Dec 16 2026): Events | Entry | Paid | Owed rows. Paid event 1, missed event 2, event 3 next:
+// owed $0, $5, $10; paid $5, $0, blank; nothing owed after the next event.
+k = hioMemberYear(L(['pine']), Y, R, 3, new Date('2027-03-01T15:00:00Z'));
+const rw = k.rows || [];
+ok(rw.length === 12 && rw.map(r => r.fee).join() === '5,5,5,5,5,5,5,5,5,5,5,5', 'rows: 12 events at $5 entry');
+ok(JSON.stringify(rw.slice(0, 4).map(r => [r.n, r.paid, r.owed, r.next])) === JSON.stringify([[1, 5, 0, false], [2, 0, 5, false], [3, null, 10, true], [4, null, null, false]]), "rows match Kurt's sketch: " + JSON.stringify(rw.slice(0, 4).map(r => [r.n, r.paid, r.owed, r.next])));
+ok(rw[2].owed === k.balance, 'the next row owes the balance');
+k = hioMemberYear(L(['pine', 'rust', 'stpat', 'masters', 'bm']), Y, R, 3, new Date('2027-03-01T15:00:00Z'));
+ok(k.rows[2].next && k.rows[2].owed === 0 && k.rows[4].paid === 5 && k.rows[4].owed === null, 'paid ahead: next owes $0, a later paid event shows paid and no owed');
+k = hioMemberYear(L(['pine']), Y, R, 3, new Date('2027-12-20T15:00:00Z'));
+ok(k.rows[11].owed === 55 && k.rows[11].paid === 0 && !k.rows.some(r => r.next), 'season over: every row owed, last row = balance');
+k = hioMemberYear([], Y, R, 3, new Date('2026-12-16T15:00:00Z'));
+ok(k.rows[0].next && k.rows[0].owed === 5 && k.rows[0].paid === null && k.rows[1].owed === null, 'before the season: event 1 is next, $5, nothing else owed');
 console.log(bad ? bad + ' FAILED' : 'all ok'); process.exit(bad ? 1 : 0);
