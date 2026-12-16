@@ -51,7 +51,7 @@ export function collapseToTeams(players, units, teamHcp, holesOf) {
     const t = units.teams.get(capId);
     const scored = t.members.find(hasHoles);
     out.push({ entryId: capId, status: t.members.some(m => m.status === 'entered') ? 'entered' : (t.cap.status || 'entered'), name: teamLabel(t),
-      hcp: teamHcp && teamHcp.has(capId) ? teamHcp.get(capId) : null, tee: '', flight: t.cap.flightNumber || null, holes: holesOf(scored ? scored.holeScores : null), guest: false, guestGross: false, team: true, size: t.members.length });
+      hcp: teamHcp && teamHcp.has(capId) ? teamHcp.get(capId) : null, tee: '', flight: t.cap.flightNumber || null, holes: holesOf(scored ? scored.holeScores : null, scored), guest: false, guestGross: false, team: true, size: t.members.length });
   }
   return out;
 }

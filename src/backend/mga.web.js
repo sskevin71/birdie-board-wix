@@ -1844,8 +1844,22 @@ function _capMgGroups(ev) {
   return { day: pick, by };
 }
 
-export const captureInfo = webMethod(Permissions.SiteMember, async (eventId) => {
+/** Two-day events (Kevin, Dec 16 2026: "Fix it"): which day a scorecard is for. A day the screen sends, else the event's day
+ *  today in Central time (the day before the event counts as day 1, the days after as the last day). One-day events are day 1. */
+function _capDay(ev, day) {
+  const n = scoringDays(ev);
+  if (n <= 1) return 1;
+  if (Number(day) >= 1) return Math.min(n, Math.round(Number(day)));
+  const ymd = d => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d); const g = t => Number(p.find(x => x.type === t).value); return Date.UTC(g('year'), g('month') - 1, g('day')); };
+  if (!ev.startDate) return 1;
+  const k = Math.round((ymd(new Date()) - ymd(new Date(ev.startDate))) / 864e5) + 1;
+  return Math.max(1, Math.min(n, k));
+}
+/** A player's 18 holes on one day: day 1 is Entries.holeScores, later days Entries.holeRounds.dN (as hole by hole keeps them). */
+function _capHoles(e, day) { return day === 1 ? _holes(e.holeScores) : _holes(((e.holeRounds || {})['d' + day] || {}).holes); }
+export const captureInfo = webMethod(Permissions.SiteMember, async (eventId, day) => {
   const { ev, meRow } = await _captureGate(eventId);
+  const cday = _capDay(ev, day);
   const isEvAdmin = await _isEventAdmin(ev, meRow).catch(() => false);
   const [entries, photos, course] = await Promise.all([
     ALL(wixData.query('Entries').eq('eventId', ev._id).hasSome('status', ['entered', 'WD', 'NS'])),
@@ -1856,7 +1870,7 @@ export const captureInfo = webMethod(Permissions.SiteMember, async (eventId) => 
   for (const e of entries) {
     const k = _grpKey(e);
     if (!groups.has(k)) groups.set(k, { key: k, time: e.teeTime || ev.startTime || '', players: [] });
-    groups.get(k).players.push({ entryId: e._id, status: e.status || 'entered', name: e.playerName || e.guestName || '', hcp: e.tournamentHandicap, tee: e.teeChoice || '', flight: e.flightNumber || null, holes: _holes(e.holeScores), guest: !!e.isGuest, guestGross: !!e.guestNoHandicap });
+    groups.get(k).players.push({ entryId: e._id, status: e.status || 'entered', name: e.playerName || e.guestName || '', hcp: e.tournamentHandicap, tee: e.teeChoice || '', flight: e.flightNumber || null, holes: _capHoles(e, cday), guest: !!e.isGuest, guestGross: !!e.guestNoHandicap });
   }
   const mgSet = _capMgGroups(ev);
   if (mgSet) {
@@ -1874,12 +1888,12 @@ export const captureInfo = webMethod(Permissions.SiteMember, async (eventId) => 
   if (teamScore) {
     const units = teamUnits(entries), thc = new Map();
     if (_isTeamEv(ev)) for (const [capId, t] of units.teams) { try { thc.set(capId, _teamHcp(_teamHcps(t.members.filter(m => m.status === 'entered' || m.status === 'WD')), ev).value); } catch (e) {} }
-    for (const g of groups.values()) g.players = collapseToTeams(g.players, units, thc, _holes);
+    for (const g of groups.values()) g.players = collapseToTeams(g.players, units, thc, (arr, ent) => (ent ? _capHoles(ent, cday) : _holes(arr)));
   }
   const list = [...groups.values()].sort((a, b) => _grpSort(a.key, b.key));
   list.forEach(g => { g.players.sort((a, b) => String(a.name).localeCompare(String(b.name))); g.posted = g.players.every(p => p.status === 'WD' || p.status === 'NS' || p.holes.every(h => h != null)); });
   const ph = photos.map(p => ({ id: p._id, group: p.group || '', players: p.players || [], status: p.status || 'new', read: p.read || null, at: p._createdDate, by: p.uploadedBy || '' }));
-  return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, format: ev.format, teamScore, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
+  return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, day: cday, days: scoringDays(ev), format: ev.format, teamScore, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
 });
 
 export const captureUpload = webMethod(Permissions.SiteMember, async (eventId, group, mime, base64, entryIds) => { await _vaBlock();
@@ -1927,8 +1941,9 @@ async function _skinsReadyCheck(ev) {
   if (who.email) await mjSendEmail({ email: who.email, firstName: who.firstName || '' }, fresh.title + ': all scores are posted - check skins', msg).catch(() => null);
 }
 
-export const captureSave = webMethod(Permissions.SiteMember, async (eventId, group, rows, photoId) => { await _vaBlock();
+export const captureSave = webMethod(Permissions.SiteMember, async (eventId, group, rows, photoId, day) => { await _vaBlock();
   const { ev, meRow } = await _captureGate(eventId);
+  const cday = _capDay(ev, day); // two-day events (Kevin, Dec 16 2026): day 2 cards no longer write over day 1
   if (_OWN_ROWS.has(meRow) && ev.organizationId !== DEFAULT_ORG) await ownerAudit('Saved scorecard scores', ev.organizationId, ev.title || ev._id, '');
   let saved = 0;
   for (const r of rows || []) {
@@ -1941,31 +1956,32 @@ export const captureSave = webMethod(Permissions.SiteMember, async (eventId, gro
       if (st === 'NS') await wixData.insert('NoShowLog', { organizationId: ev.organizationId, memberId: e.memberId, eventId: ev._id, date: new Date(), kind: 'no-show' }, SA).catch(() => {});
       e.status = st;
     }
-    e.holeScores = holes;
+    const putHoles = x => { if (cday === 1) x.holeScores = holes; else x.holeRounds = Object.assign({}, x.holeRounds || {}, { ['d' + cday]: { holes, stats: _hhStatList(null), by: fullName(meRow) + ' (capture)', at: new Date() } }); };
+    putHoles(e);
     await wixData.update('Entries', e, SA);
     // Scramble (Kevin, Dec 13 2026): the team's one score is every entered teammate's score.
     if (teamScoreFormat(ev) && e.teamId && e.status === 'entered') {
       const mates = await ALL(wixData.query('Entries').eq('eventId', ev._id).eq('teamId', e.teamId));
-      for (const m of teamFanOut(e, mates, (rows || []).map(x => x && x.entryId))) { m.holeScores = holes; await wixData.update('Entries', m, SA); }
+      for (const m of teamFanOut(e, mates, (rows || []).map(x => x && x.entryId))) { putHoles(m); await wixData.update('Entries', m, SA); }
     }
     if (e.status === 'entered' && holes.every(h => h != null)) {
       const gross = holes.reduce((a, b) => a + b, 0);
       const th = await teamHcpRow(ev, e);
       const hcp = th ? th.value : _hcpPlay(e.tournamentHandicap, ev); // audit Dec 8 2026: the event's allowance, as boardSaveScores
       await wixData.save('Scores', {
-        _id: ev._id + '-d1-' + (e.teamId || e._id), organizationId: ev.organizationId, eventId: ev._id, day: 1, entryId: e._id, teamId: e.teamId || null, memberId: e.teamId ? null : e.memberId,
+        _id: ev._id + '-d' + cday + '-' + (e.teamId || e._id), organizationId: ev.organizationId, eventId: ev._id, day: cday, entryId: e._id, teamId: e.teamId || null, memberId: e.teamId ? null : e.memberId,
         flightNumber: e.flightNumber, gross, net: hcp == null ? null : _round2(gross - hcp), handicapUsed: hcp, teamHandicap: teamHcpSaved(th), holes, format: ev.format,
         enteredBy: fullName(meRow) + ' (capture)', postedToGhin: false,
       }, SA);
     } else if (e.status === 'WD' || e.status === 'NS') {
       // WD / NS: not a scored round. Drop any earlier full score so it can't place.
-      await wixData.remove('Scores', ev._id + '-d1-' + (e.teamId || e._id), SA).catch(() => {});
+      await wixData.remove('Scores', ev._id + '-d' + cday + '-' + (e.teamId || e._id), SA).catch(() => {});
     }
     saved++;
   }
   if (photoId) { const p = await wixData.get('ScorecardPhotos', String(photoId), SA).catch(() => null); if (p) { p.status = 'posted'; p.group = p.group || group; p.postedBy = fullName(meRow); await wixData.update('ScorecardPhotos', p, SA); } }
-  try { await _skinsReadyCheck(ev); } catch (e) {}
-  return { ok: true, saved };
+  if (cday === 1) { try { await _skinsReadyCheck(ev); } catch (e) {} }
+  return { ok: true, saved, day: cday };
 });
 
 /** Live leaderboard: anyone with the link. Names and scores only. Official places/prizes/points appear for board admins once every card is in. */
