@@ -1,0 +1,107 @@
+<style id="bbs-joinask-css">
+/* "Not in the MGA? Want to be?" (Kevin, Dec 16 2026): a button under the Sterling MGA log-in box. */
+#app .ja-btn,.cl-box .ja-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:14px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-size:18px;font-weight:800;line-height:1.25;padding:10px 14px;margin:10px 0 12px;cursor:pointer;font-family:inherit;text-align:center}
+.ja-btn .ja-sub{font-size:16px;font-weight:600;color:#3d4a43}
+.ja-btn[hidden]{display:none}
+.ja-back{position:fixed;inset:0;z-index:2147483000;background:rgba(11,31,51,.55);display:flex;justify-content:center;align-items:flex-start;padding:16px 12px;overflow:auto;box-sizing:border-box}
+.ja-box{position:relative;width:100%;max-width:520px;background:#F8F6EF;color:#1b1f1c;border-radius:18px;border:2px solid var(--cl-a,#C9A227);padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);box-sizing:border-box;font-size:17px}
+.ja-box h2{margin:0 52px 6px 0;font-size:22px;line-height:1.25}
+.ja-box p{margin:0 0 10px;line-height:1.45}
+.ja-box label{display:block;font-weight:700;margin:10px 0 4px}
+.ja-box input{width:100%;box-sizing:border-box;font-family:inherit;font-size:18px;padding:10px 12px;border:2px solid #b9b3a3;border-radius:12px;background:#fff;color:#1b1f1c;min-height:48px}
+.ja-box .ja-two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.ja-box .ja-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ja-box .ja-row button{flex:1 1 140px;min-height:48px;border-radius:999px;font-size:18px;font-weight:800;cursor:pointer;border:2px solid #0B1F33;font-family:inherit}
+.ja-box .ja-send{background:#0B1F33;color:#F8F6EF}
+.ja-box .ja-send[disabled]{opacity:.6}
+.ja-box .ja-cancel{background:#F8F6EF;color:#0B1F33}
+.ja-box .ja-x{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;border-radius:999px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+.ja-box .ja-msg{margin-top:10px;font-weight:700}
+.ja-box .ja-msg.err{color:#9b1c1c}
+.ja-box .ja-done{margin:6px 0 4px;padding:12px 14px;border-radius:12px;background:#E8F1EA;color:#1F5A33;font-weight:700}
+@media(max-width:380px){.ja-box .ja-two{grid-template-columns:1fr}}
+@media print{.ja-btn,.ja-back{display:none!important}}
+</style>
+<script id="bbs-joinask">
+(function(){
+/* "Not in the MGA? Want to be?" (Kevin, Dec 16 2026: "when you get to the MGA login page ... there should be a button that says
+   'Not in the MGA? Want to be?' ... ask for the email, name, and phone number, and then that request ... should go to the Gmail
+   that Kurt gave me ... It should not let them sign in"). A button under the log-in box on the Sterling MGA site (club link,
+   signed out). It opens a short form: first and last name, email, phone. Send calls askToJoinMga (backend/joinAsk.web.js),
+   which emails the MGA board (mgasccinfo@gmail.com) and keeps the request for MGA Admin. Nobody is signed in and no log-in is
+   made. The older join link (/members?join=1) opens this same form. Adds only: /members for any other club is unchanged. */
+if (window.__bbsJoinAsk) return; window.__bbsJoinAsk = 1;
+var CLUB = 'Sterling MGA', club = '';
+window.addEventListener('message', function(ev){ var m = ev.data || {}; if (m.bb && m.type === 'init') club = String(m.club || '').toLowerCase(); });
+function q(id){ return document.getElementById(id); }
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function sterling(){ return /^sterling-[a-z0-9-]+$/.test(club) || (document.body.classList.contains('cl-on') && /sterling/i.test(String((window.BBS_ORG || {}).title || ''))); }
+function signedIn(){ var b = q('logoffBtn'); return !!(b && !b.hidden); }
+function card(){ var ln = q('ln'); return ln ? ln.closest('.card') : null; }
+var last = {};
+function close(){ var p = q('jaPop'); if (p) p.remove(); var b = q('jaBtn'); if (b) try { b.focus(); } catch(x){} }
+function form(err){
+  var v = last;
+  return '<button type="button" class="ja-x" data-ja="close" aria-label="Close">✕</button>'
+    + '<h2 id="jaTitle">Not in the MGA? Want to be?</h2>'
+    + '<p>Send your name, email and phone, and the ' + CLUB + ' board will contact you. Sterling Country Club members can ask to join, members on the club’s wait list included.</p>'
+    + '<p style="color:#3d4a43">This doesn’t log you in. Already in the MGA? Close this and log in with your last name and GHIN number.</p>'
+    + '<div class="ja-two"><div><label for="jaF">First name</label><input id="jaF" autocomplete="given-name" value="' + E(v.firstName) + '"></div>'
+    + '<div><label for="jaL">Last name</label><input id="jaL" autocomplete="family-name" value="' + E(v.lastName) + '"></div></div>'
+    + '<label for="jaE">Email</label><input id="jaE" type="email" inputmode="email" autocomplete="email" value="' + E(v.email) + '">'
+    + '<label for="jaP">Phone</label><input id="jaP" type="tel" inputmode="tel" autocomplete="tel" value="' + E(v.phone) + '">'
+    + '<div id="jaMsg" class="ja-msg' + (err ? ' err' : '') + '" role="status" aria-live="polite">' + E(err || '') + '</div>'
+    + '<div class="ja-row"><button type="button" class="ja-send" data-ja="send">Send to the MGA board</button><button type="button" class="ja-cancel" data-ja="close">Cancel</button></div>';
+}
+function open(){
+  var p = q('jaPop');
+  if (!p) { p = document.createElement('div'); p.id = 'jaPop'; p.className = 'ja-back'; p.innerHTML = '<div class="ja-box" role="dialog" aria-modal="true" aria-labelledby="jaTitle"></div>'; document.body.appendChild(p); }
+  p.querySelector('.ja-box').innerHTML = form('');
+  setTimeout(function(){ var f = q('jaF'); if (f) try { f.focus(); } catch(x){} }, 30);
+}
+function send(){
+  var b = document.querySelector('[data-ja="send"]'), msg = q('jaMsg');
+  last = { firstName: q('jaF').value.trim(), lastName: q('jaL').value.trim(), email: q('jaE').value.trim(), phone: q('jaP').value.trim() };
+  var bad = !last.firstName || !last.lastName ? 'Add your first and last name.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(last.email) ? 'Add a good email address so the board can answer you.' : last.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '').length < 10 ? 'Add your phone number, area code first.' : '';
+  if (bad) { msg.className = 'ja-msg err'; msg.textContent = bad; return; }
+  if (typeof call !== 'function') { msg.className = 'ja-msg err'; msg.textContent = 'This could not be sent just now. Please try again.'; return; }
+  b.disabled = true; b.textContent = 'Sending…'; msg.className = 'ja-msg'; msg.textContent = '';
+  call('askToJoinMga', { club: club || 'sterling-mga', firstName: last.firstName, lastName: last.lastName, email: last.email, phone: last.phone }).then(function(r){
+    if (!r || r.ok === false) throw new Error((r && r.error) || 'This could not be sent just now. Please try again.');
+    var box = document.querySelector('#jaPop .ja-box');
+    box.innerHTML = '<button type="button" class="ja-x" data-ja="close" aria-label="Close">✕</button><h2 id="jaTitle">Request sent</h2>'
+      + '<div class="ja-done">✅ ' + E(r.done || ('Thanks, ' + last.firstName + '. Your request went to the ' + CLUB + ' board.')) + '</div>'
+      + '<div class="ja-row"><button type="button" class="ja-cancel" data-ja="close">Done</button></div>';
+    last = {};
+  }).catch(function(e){ b.disabled = false; b.textContent = 'Send to the MGA board'; msg.className = 'ja-msg err'; msg.textContent = (e && e.message) || 'This could not be sent just now. Please try again.'; });
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('#jaBtn')) { ev.preventDefault(); open(); return; }
+  var a = t.closest('[data-ja]'); if (!a) { if (t.id === 'jaPop') close(); return; }
+  ev.preventDefault();
+  if (a.getAttribute('data-ja') === 'send') send(); else close();
+});
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && q('jaPop')) close(); });
+/* The older join link (/members?join=1, "full 7-day members only") opens this form instead, on the log-in page. */
+try { if (typeof mjJoin === 'function') mjJoin = function(){ if (typeof mjToLogin === 'function') mjToLogin(); setTimeout(open, 50); }; } catch(x){}
+var joinDone = false;
+function tick(){
+  try {
+    /* the old join form may already be on screen if the page answered before this block loaded */
+    if (!joinDone && q('mj_f') && q('mj_go') && typeof mjToLogin === 'function') { joinDone = true; mjToLogin(); setTimeout(open, 50); return; }
+    var c = card(), b = q('jaBtn');
+    if (!c || signedIn() || !sterling()) { if (b) b.remove(); return; }
+    /* keep the log-in box, this button and the "Not a Sterling MGA member?" card together (in the club pop-up when there is one) */
+    var nm = q('bbsNotMgaL'); nm = nm && nm.closest('.card');
+    if (b && nm && nm.parentNode !== c.parentNode) c.parentNode.insertBefore(nm, b.nextSibling);
+    if (b && c.nextElementSibling === b) return;
+    if (b) { c.parentNode.insertBefore(b, c.nextSibling); return; }
+    b = document.createElement('button'); b.type = 'button'; b.className = 'ja-btn'; b.id = 'jaBtn';
+    b.innerHTML = '<span>Not in the MGA? Want to be?</span><span class="ja-sub">Ask the board to join</span>';
+    c.parentNode.insertBefore(b, c.nextSibling);
+  } catch(x){}
+}
+setInterval(tick, 400);
+})();
+</script>

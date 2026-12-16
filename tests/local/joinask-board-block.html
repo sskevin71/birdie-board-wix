@@ -1,0 +1,44 @@
+<style id="bbs-joinaskb-css">
+#mem_req .ja-list{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#FAF7EC;border-left:4px solid #C9A86A}
+#mem_req .ja-list h4{margin:0 0 6px;font-size:17px}
+#mem_req .ja-list ul{margin:0;padding-left:18px}
+#mem_req .ja-list li{margin:0 0 8px;line-height:1.4}
+#mem_req .ja-list a{color:#0B1F33;font-weight:700}
+</style>
+<script id="bbs-joinaskb">
+(function(){
+/* "Not in the MGA? Want to be?" (Kevin, Dec 16 2026): MGA Admin, Board & roles, Membership requests card. Lists the requests sent
+   with the button on the Sterling MGA log-in page (backend/joinAsk.web.js; boardMembershipRequests returns them as `asks`):
+   name, email, phone, what the club's member list says, when. Each one was also emailed to the board's inbox. The card's old
+   line "Joaquina confirms the person has a full 7-day membership" now says wait-list members can join too (the MGA vote). */
+if (window.__bbsJoinAskB) return; window.__bbsJoinAskB = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function day(d){ try { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' }); } catch(x){ return ''; } }
+var busy = false;
+function draw(card, asks){
+  var old = card.querySelector('.ja-list'); if (old) old.remove();
+  var box = document.createElement('div'); box.className = 'ja-list';
+  box.innerHTML = '<h4>Asked with “Not in the MGA? Want to be?” (' + asks.length + ')</h4>'
+    + (asks.length ? '<ul>' + asks.map(function(r){ return '<li><b>' + E(r.name) + '</b> · asked ' + E(day(r.submittedAt))
+        + '<br><a href="mailto:' + E(r.email) + '">' + E(r.email) + '</a>' + (r.phone ? ' · <a href="tel:' + E(String(r.phone).replace(/[^\d+]/g, '')) + '">' + E(r.phone) + '</a>' : '')
+        + '<br><span class="muted">' + E(r.club) + (r.onRoster ? ' · this email is already on the MGA roster' : '') + '</span></li>'; }).join('') + '</ul>'
+      : '<p class="muted" style="margin:0">None yet. The button is under the log-in box on the Sterling MGA site. Each request is also emailed to the board.</p>')
+    + (asks.length ? '<p class="muted" style="margin:4px 0 0">Each one was emailed to the board too. Check the membership with the club office, then add the member on Members.</p>' : '');
+  var head = card.firstElementChild;
+  if (head && head.nextSibling) card.insertBefore(box, head.nextSibling); else card.appendChild(box);
+  card.setAttribute('data-ja', '1');
+}
+function tick(){
+  try {
+    var card = document.getElementById('mem_req');
+    if (!card) return;
+    [].forEach.call(card.querySelectorAll('p.muted'), function(p){ if (/full 7-day membership/.test(p.textContent)) p.textContent = 'Joaquina confirms the person’s club membership (full 7-day, or the club’s wait list since the MGA vote of Dec 2026), then the president approves. Each step also shows up in Chat.'; });
+    if (card.getAttribute('data-ja') || busy || typeof call !== 'function') return;
+    busy = true; card.setAttribute('data-ja', 'wait');
+    call('boardMembershipRequests').then(function(d){ busy = false; if (document.getElementById('mem_req') === card) draw(card, (d && d.asks) || []); })
+      .catch(function(){ busy = false; });
+  } catch(x){ busy = false; }
+}
+setInterval(tick, 500);
+})();
+</script>

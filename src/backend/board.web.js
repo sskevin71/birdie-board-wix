@@ -11,6 +11,7 @@ import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
+import { JOIN_ASK_SOURCE } from 'backend/joinAsk';
 import { rosterCheck } from 'backend/rosterCheck';
 import { familyList, familyYears, oldEventRow, seasonList, memberSearch, signupTimeline, familyOf } from 'backend/signupStats';
 import { consultantViewAsCheck, viewAsOrgIds } from 'backend/consultant';
@@ -1046,10 +1047,18 @@ export const boardMembershipRequests = webMethod(Permissions.SiteMember, async (
         const info = await orgInfo(ORG).catch(() => ({}));
         const base = (info.siteUrl || 'https://www.birdieboardsolutions.com/members?club=sterling-mga').replace(/\/members.*$/, '');
         const can = canDo(me, 'members');
-        const rows = (await wixData.query('MembershipRequests').eq('organizationId', ORG).descending('submittedAt').limit(60).find(SA)).items;
+        const all = (await wixData.query('MembershipRequests').eq('organizationId', ORG).descending('submittedAt').limit(100).find(SA)).items;
+        // "Not in the MGA? Want to be?" requests (Kevin, Dec 16 2026, backend/joinAsk.web.js) are the board's own list, never the director / president links.
+        const rows = all.filter(r => r.source !== JOIN_ASK_SOURCE).slice(0, 60);
+        const asks = all.filter(r => r.source === JOIN_ASK_SOURCE).slice(0, 40).map(r => ({
+            _id: r._id, name: `${r.firstName} ${r.lastName}`, email: r.email, phone: r.phone || '', submittedAt: r.submittedAt,
+            club: r.clubCheck === 'eligible' ? `${r.clubMemberType} member on the club list` : r.clubCheck === 'not eligible' ? `${r.clubMemberType} on the club list (a type the MGA has not opened)` : r.clubCheck === 'not on the club list' ? 'Not found on the club list' : r.clubCheck === 'on the club list' ? 'On the club list' : 'Club list not loaded',
+            onRoster: !!r.onRoster
+        }));
         return {
             joinLink: `${base}/members?join=1`,
             canDecide: can,
+            asks,
             requests: rows.map(r => ({
                 _id: r._id,
                 name: `${r.firstName} ${r.lastName}`,
