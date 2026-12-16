@@ -65,7 +65,7 @@ for (const w of [390, 1280]) {
   await page.click('#shMyRes'); await page.waitForTimeout(1500);
   const mr = await page.evaluate(() => { const c = document.getElementById('shPaidR'); return c ? { tot: [...c.querySelectorAll('.sh-tot div')].map(d => d.innerText.replace(/\s+/g, ' ')), red: c.querySelectorAll('.sh-pr.red').length, rows: c.querySelectorAll('.sh-pr').length, t: c.innerText.replace(/\s+/g, ' '), side: document.documentElement.scrollWidth <= innerWidth, owe: !!c.querySelector('.sh-tot .owe') } : null; });
   ok(mr && mr.rows === 4 && mr.red === 2, w + ' 3: My Results opens with the whole year, 2 red rows ' + JSON.stringify(mr && [mr.rows, mr.red]));
-  ok(mr && mr.tot.join('|') === '35 POY points|14th of 120 POY place|$163.00 Money won (+ $40.00 skins)|$45.00 Owed at Sample Masters' && mr.owe, w + ' 3: totals points, place, money won, owed: ' + (mr && mr.tot.join('|')));
+  ok(mr && !mr.tot.length && !mr.owe && !/Place on the POY list|Horse Race|Hole-in-One pot/.test(mr.t), w + ' 3 (Dec 16, Kurt: remove that section): no banner, totals or POY / Hole-in-One lines on My Results ' + (mr && mr.t.slice(0, 120)));
   ok(mr && /Finish: Net 1st/.test(mr.t) && /POY points: 25/.test(mr.t) && /Money won: \$163/.test(mr.t) && /won \$40/.test(mr.t) && mr.side, w + ' 3: a row shows finish, points, money won, skins won');
   ok(!errs.length, w + ' no page errors ' + errs.slice(0, 2).join(' | '));
   await browser.close();

@@ -1,5 +1,7 @@
 // Checks P4 item 15 on the Sterling MGA home (bbs-sterhome, My Season): Hole-in-One pot as cash collected, paid through, owed.
-// S-015 (Dec 9 2026): the home's My Season is a short banner; these lines are on My Results (go('player', my id), #shSeasonR).
+// S-015 (Dec 9 2026): the home's My Season is a short banner; these lines were on My Results (go('player', my id), #shSeasonR).
+// Dec 16 2026 (Kurt Lilley's marked-up photo, via Kevin: "remove that section"): My Results no longer has them; the Hole in One
+// Club is on the home's My Season box (mem-season-kurt.mjs). This checks they are gone and the home section still shows.
 // usage: node tests/local/mem-hio.mjs <members.html>
 import { open } from './harness.mjs';
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -20,11 +22,11 @@ for (const [name, cm, want, owe] of cases) {
   fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + `\nDASH.org.title = 'Sterling Sample MGA';\nMOCK.clubMoneyMine = ${JSON.stringify(cm)};\n`);
   const { browser, page, errs } = await open(process.argv[2], f, 390); page.setDefaultTimeout(8000);
   await page.waitForSelector('#shHome #shSeason', { timeout: 10000 }).catch(() => null); await page.waitForTimeout(1200);
-  await page.evaluate(() => go('player', 'm1')); await page.waitForSelector('#shSeasonR', { timeout: 8000 }).catch(() => null); await page.waitForTimeout(500);
-  const t = await page.evaluate(() => (document.getElementById('shSeasonR') || {}).textContent || '');
-  ok(want.test(t), name + ': ' + t.slice(t.indexOf('Hole'), t.indexOf('Hole') + 140));
-  ok(cm.year ? /Hole-in-One pot\$120/.test(t) : /Hole-in-One pot\$300/.test(t), name + ': pot ' + (cm.year ? 'is the cash collected' : 'as before'));
-  ok(owe ? owe.test(t) : !/I owe/.test(t), name + ': owed line ' + (owe ? 'shown' : 'not shown'));
+  const home = await page.evaluate(() => (document.getElementById('shSeason') || {}).textContent || '');
+  ok(/Hole in One Club/.test(home), name + ': home My Season has the Hole in One Club section');
+  await page.evaluate(() => go('player', 'm1')); await page.waitForSelector('#shPaidR', { timeout: 8000 }).catch(() => null); await page.waitForTimeout(800);
+  const r = await page.evaluate(() => { const c = document.getElementById('shPaidR'); return { gone: !document.getElementById('shSeasonR') && !document.getElementById('shOweR') && !(c && c.querySelector('.sh-tot')), t: c ? c.textContent : '' }; });
+  ok(r.gone && !/Hole-in-One pot|My Hole-in-One Club/.test(r.t), name + ': My Results has no summary, pot or Hole-in-One Club line');
   ok(!errs.length, name + ': no page errors ' + JSON.stringify(errs).slice(0, 150));
   await browser.close();
 }
