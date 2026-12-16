@@ -20,4 +20,13 @@ for (const app of ['src/public/charityApp.js', 'src/public/rackApp.js', ...['tri
   ok(h.indexOf('id="bbs-nofine"') > 0 && h.indexOf('id="bbs-nofine"') < h.indexOf('</head>'), app + ': small{} floor in the head');
   if (app.includes('charity')) ok(/#prt-rep \.prt-u\{font-size:13px/.test(h), app + ': printed QR poster keeps its own sizes');
 }
+// clientApp has two exports (APP_HTML: client event pages; HOME_HTML: client home): check each through a one-export copy.
+{ const os = await import('os'); const path = await import('path');
+  for (const line of fs.readFileSync('src/public/clientApp.js', 'utf8').split('\n').filter(l => /^export const \w+ = "/.test(l))) {
+    const name = line.match(/^export const (\w+)/)[1]; const tmp = path.join(os.tmpdir(), 'nofine-client-' + name + '.js'); fs.writeFileSync(tmp, line.replace(/;\s*$/, ';') + '\n');
+    const out = execFileSync('node', ['tests/local/no-fine-print.mjs', tmp, '--dry'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    ok(/raised 0 font sizes/.test(out), 'clientApp ' + name + ': nothing under 16px left outside printed sheets (' + out.split('\n')[0].replace(tmp, '') + ')');
+    const h = JSON.parse(line.match(/= ("[\s\S]*");\s*$/)[1]);
+    ok(h.indexOf('id="bbs-nofine"') > 0 && h.indexOf('id="bbs-nofine"') < h.indexOf('</head>'), 'clientApp ' + name + ': small{} floor in the head');
+  } }
 console.log(bad ? 'FAIL: ' + bad : 'all ok'); process.exit(bad ? 1 : 0);

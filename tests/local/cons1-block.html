@@ -185,7 +185,7 @@ function propHtml(){
     + '<label>Covered by (sponsor level)<input type="text" id="prCov" maxlength="80" value="' + esc(tf.coveredBy || '') + '" placeholder="e.g. Scoring / Live Leaderboard"></label>'
     + '<label>How golfers, sponsors and donors pay<select id="prRoute">' + Object.keys(ro).map(function(k){ return '<option value="' + k + '"' + (p.route === k ? ' selected' : '') + '>' + esc(ro[k]) + '</option>'; }).join('') + '</select></label>'
     + '<button type="button" class="btn" id="prSave"' + (prBusy ? ' disabled' : '') + '>Save and update the draft</button></div>'
-    + '<label class="cs-s" for="prTxt">The draft (select and copy)</label><textarea id="prTxt" readonly rows="12" style="width:100%;box-sizing:border-box;font-size:15px;min-height:220px">' + esc(P.text || '') + '</textarea>'
+    + '<label class="cs-s" for="prTxt">The draft (select and copy)</label><textarea id="prTxt" readonly rows="12" style="width:100%;box-sizing:border-box;font-size:16px;min-height:220px">' + esc(P.text || '') + '</textarea>'
     + '<div class="cs-acts"><button type="button" class="btn" id="prCopy">Copy the proposal</button>' + (p.sentAt ? '<button type="button" class="btn ghost" id="prUnsent"' + (prBusy ? ' disabled' : '') + '>Undo sent</button>' : '<button type="button" class="btn ghost" id="prSent"' + (prBusy ? ' disabled' : '') + '>I sent it today</button>') + '</div>'
     + '<p class="cs-s">Read it over and have the agreement reviewed before anyone signs. After you send it yourself, record the date.</p>'
     + (prMsg ? '<p class="cs-msg' + (prErr ? ' err' : '') + '" role="' + (prErr ? 'alert' : 'status') + '" id="prMsg">' + esc(prMsg) + '</p>' : '') + '</div></details>';
