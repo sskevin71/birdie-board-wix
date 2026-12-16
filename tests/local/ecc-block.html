@@ -1,0 +1,141 @@
+<style id="bbs-ecc-css">
+/* bbs-ecc (client parity, Kevin Dec 16 2026): printed scorecards in My Event Center, the same cards as MGA Admin. */
+#bbsEcc{position:fixed;inset:0;z-index:2147483000;background:#F7F5EF;overflow:auto;-webkit-overflow-scrolling:touch;font-size:16px;color:#0B1F33}
+#bbsEcc .ew{max-width:980px;margin:0 auto;padding:12px 14px 60px;box-sizing:border-box}
+#bbsEcc .etop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+#bbsEcc h2{margin:0;font-size:22px;flex:1;min-width:0}
+#bbsEcc .ecd{background:#fff;border:1px solid #e3dccb;border-radius:12px;padding:12px;margin:10px 0}
+#bbsEcc label{display:block;font-size:16px;font-weight:700;color:#3d4652;margin:8px 0 2px}
+#bbsEcc label.pick{display:inline-flex;align-items:center;gap:8px;font-weight:400;margin:6px 14px 0 0}
+#bbsEcc select,#bbsEcc input[type=number]{width:100%;box-sizing:border-box;min-height:44px;border:1.5px solid #cfc6ae;border-radius:10px;padding:8px;font:inherit;font-size:16px;background:#fff}
+#bbsEcc input[type=checkbox]{width:22px;height:22px}
+#bbsEcc .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#bbsEcc .eb{min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid #0B1F33;background:#fff;color:#0B1F33;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#bbsEcc .eb.pri{background:#0B1F33;color:#fff}
+#bbsEcc .warn{background:#fbeeea;color:#7a2a20;border-radius:10px;padding:8px 10px;margin:6px 0}
+#bbsEcc .mut{color:#4d5763}
+#bbsEcc summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#bbsEcc .sheet{background:#fff;display:grid;justify-content:center;align-content:center;box-shadow:0 1px 6px rgba(0,0,0,.25);margin:0 0 6px}
+@media (max-width:560px){#bbsEcc .g3{grid-template-columns:1fr 1fr}#bbsEcc .g3>div:first-child{grid-column:1/-1}}
+.sc{box-sizing:border-box;padding:.15in;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow:hidden;outline:.5pt dashed #9a9a9a;outline-offset:-.25pt;line-height:1.15}
+.sc .hd{margin-bottom:.35em}.sc .hd span{color:#333}.sc table{width:100%;border-collapse:collapse;table-layout:fixed}.sc td{border:.5pt solid #555;padding:0 1pt;text-align:center;position:relative;overflow:hidden;white-space:nowrap;vertical-align:middle}
+.sc td.nm{text-align:left;padding-left:2pt;white-space:nowrap;text-overflow:ellipsis}.sc tr.hole td{background:#1F3A2B;color:#fff;font-weight:700}.sc tr.par td,.sc tr.si td{background:#f1efe8}.sc td.sum{background:#f6f6f6}.sc tr.pl td.sum{background:#fff}
+.sc .dot{position:absolute;top:.5pt;right:1.5pt;font-size:.75em;line-height:1}.sc .sub{font-size:.8em;color:#333}.sc .sk{border:.5pt solid #000;border-radius:2pt;padding:0 1.5pt;font-size:.75em}
+.sc .sw{display:inline-block;width:.8em;height:.8em;border:.5pt solid #000;border-radius:50%;margin-right:.3em;vertical-align:middle}
+.sc .ft{margin-top:auto;padding-top:.3em;display:flex;justify-content:space-between;gap:6pt;font-size:.85em;flex-wrap:wrap}
+.sc,.sc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{#printArea .sheet{box-shadow:none;margin:0;break-after:page;page-break-after:always}#bbsEcc{display:none!important}}
+</style>
+<script id="bbs-ecc">
+/* bbs-ecc (client parity, Kevin Dec 16 2026: "the scorecard things we built ... make sure that's all throughout the Cox Classic,
+   all of them, right? All the clients"). My Event Center gets the MGA Admin's printed scorecards for every group event: one card
+   per group, any card size on Letter or Legal paper, and the card layout picked from the event's format (bbs-cardfmt: individual,
+   scramble / Pinehurst, best ball / shamble, Stableford, wolf, team games). A "Print scorecards" button joins the event's Event day
+   card (Play day tab). Backend groupScorecards,
+   groupSaveCardPrefs (board.web.js, group admins or the owner; Sterling MGA events print on MGA Admin). Nothing is sent anywhere. */
+(function(){
+if(window.__bbsEcc)return;window.__bbsEcc=1;
+var reqId=null,reqArgs=null,X=null,XA=null,P={},seq=0,D=null,OID=null,prev2=false;
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function H(v){try{if(typeof hcpT==='function')return hcpT(v)}catch(x){}if(v===null||v===undefined||v==='')return '';var n=Number(v);return isFinite(n)&&n<0?'+'+Math.abs(n):String(v)}
+function post(m){try{if(typeof window.send==='function')return window.send(m)}catch(e){}try{window.parent.postMessage(Object.assign({bb:1},m),'*')}catch(e){}}
+function call(fn){var args=[].slice.call(arguments,1),id='ecc'+(++seq);return new Promise(function(res,rej){P[id]={res:res,rej:rej};post({type:'gcall',id:id,fn:fn,args:args})})}
+function hook(){var s=window.send;if(typeof s!=='function'||s.__ecc)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage'){reqId=m.id;reqArgs=m.args||[];X=null}}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__ecc=1;window.send=w}
+window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='gresult')return;
+  if(reqId&&m.id===reqId){reqId=null;X=m.ok?m.data:null;XA=reqArgs}
+  if(P[m.id]){var p=P[m.id];delete P[m.id];m.ok?p.res(m.data):p.rej(new Error(m.error||'Something went wrong'))}});
+var PAPERS={letter:{w:8.5,h:11,label:'Letter 8.5 × 11'},legal:{w:8.5,h:14,label:'Legal 8.5 × 14'}};
+var PRESETS=[['Tall card 4.25 × 11 (2 per letter sheet, cut down the middle)','letter',4.25,11],['Long card 4.25 × 14 (2 per legal sheet)','legal',4.25,14],['4 × 9 card (2 per letter sheet)','letter',4,9],['Half sheet 8.5 × 5.5 (2 per letter sheet)','letter',8.5,5.5],['Full page 8.5 × 11','letter',8.5,11],['Full legal page 8.5 × 14','legal',8.5,14]];
+function fit(paper,w,h){var p=PAPERS[paper]||PAPERS.letter;w=Number(w);h=Number(h);if(!(w>0)||!(h>0))return {ok:false,message:'Type the card width and height in inches.'};
+  var t=function(pw,ph){var c=Math.floor((pw+1e-6)/w),r=Math.floor((ph+1e-6)/h);return {pageW:pw,pageH:ph,cols:c,rows:r,perSheet:c*r}};var a=t(p.w,p.h),b=t(p.h,p.w),best=b.perSheet>a.perSheet?b:a;best.landscape=best===b;
+  if(!best.perSheet){best.ok=false;best.message='A '+w+' × '+h+' in card does not fit on '+p.label+' paper.';return best}best.ok=true;return best}
+function el(id){return document.getElementById(id)}
+function opts(){return {paper:el('c_paper').value,w:Number(el('c_w').value),h:Number(el('c_h').value),fill:el('c_fill').checked,yards:el('c_yards').checked,which:el('c_which').value}}
+function dayTxt(d){try{var x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
+/* The MGA Admin's plain card (Card layout "Classic"), kept the same here. */
+function classic(c,Dd,o){var Hh=Dd.holes||{},narrow=o.w<6.5,players=c.players.slice();if(o.fill)while(players.length<4)players.push(null);
+  var tees=o.yards?(c.tees||[]).filter(function(t){return t.yards}):[];
+  var cols=function(a,b,extra){var r=[];for(var i=a;i<b;i++){r.push({t:'h',i:i});if(!narrow&&i===8)r.push({t:'out'});if(!narrow&&i===17)r.push({t:'in'})}return r.concat(extra.map(function(t){return {t:t}}))};
+  var tables=narrow?[cols(0,9,['out']),cols(9,18,['in','tot','hcp','net'])]:[cols(0,18,['tot','hcp','net'])];
+  var nameW=narrow?4.4:5.2,cw=function(x){return x.t==='h'?1:1.5};
+  var units=Math.max.apply(null,tables.map(function(t){return t.reduce(function(a,x){return a+cw(x)},0)}))+nameW;
+  var wPt=(o.w-0.3)*72,hPt=(o.h-0.3)*72,info=1+tees.length+(Hh.par?1:0)+(Hh.si?1:0),fs=Math.min(11,(wPt/units)*0.5),rowPt=0;
+  for(;fs>4.5;fs-=0.25){rowPt=(hPt-fs*1.25*4.2-tables.length*(info*fs*1.55+fs*0.6))/(tables.length*players.length);if(rowPt>=fs*2.1)break}
+  rowPt=Math.min(Math.max(rowPt,fs*1.6),fs*9);
+  var cell=function(col,row){if(row.k==='hole')return col.t==='h'?col.i+1:{out:'Out','in':'In',tot:'Tot',hcp:'Hcp',net:'Net'}[col.t];
+    if(row.k==='tee'){var y=row.t.yards;return col.t==='h'?y[col.i]:col.t==='out'?row.t.out:col.t==='in'?row.t['in']:col.t==='tot'?row.t.total:''}
+    if(row.k==='par')return col.t==='h'?Hh.par[col.i]:col.t==='out'?Hh.outPar:col.t==='in'?Hh.inPar:col.t==='tot'?Hh.totalPar:'';
+    if(row.k==='si')return col.t==='h'?Hh.si[col.i]:'';
+    var p=row.p;if(!p)return '';if(col.t==='hcp')return '<b>'+(p.handicap==null?'':E(H(p.handicap)))+'</b>';
+    if(col.t==='h'&&p.strokes&&p.strokes[col.i]){var s=p.strokes[col.i];return '<span class="dot">'+(s>0?'●'.repeat(s):'○'.repeat(-s))+'</span>'}return ''};
+  var label=function(row){return row.k==='hole'?'Hole':row.k==='tee'?'<span class="sw" style="background:'+E(row.t.color)+'"></span>'+E(row.t.title):row.k==='par'?'Par':row.k==='si'?'Handicap':row.p?'<span class="sw" style="background:'+E(row.p.teeColor)+'"></span><b>'+E(row.p.name)+'</b>'+(row.p.skins?' <span class="sk">S</span>':'')+'<div class="sub">'+E(row.p.tee)+(row.p.handicap!=null?' · Hcp '+E(H(row.p.handicap)):'')+(row.p.flight?' · Flt '+E(row.p.flight):'')+'</div>':''};
+  var rows=[{k:'hole'}].concat(tees.map(function(t){return {k:'tee',t:t}}),Hh.par?[{k:'par'}]:[],Hh.si?[{k:'si'}]:[]);
+  var tbl=function(cs){var tot=nameW+cs.reduce(function(a,x){return a+cw(x)},0);return '<table style="font-size:'+fs.toFixed(2)+'pt"><colgroup><col style="width:'+(nameW/tot*100).toFixed(2)+'%">'+cs.map(function(x){return '<col style="width:'+(cw(x)/tot*100).toFixed(2)+'%">'}).join('')+'</colgroup>'+
+    rows.map(function(r){return '<tr class="'+r.k+'" style="height:'+(fs*1.55).toFixed(1)+'pt"><td class="nm">'+label(r)+'</td>'+cs.map(function(x){return '<td class="'+(x.t==='h'?'':'sum')+'">'+cell(x,r)+'</td>'}).join('')+'</tr>'}).join('')+
+    players.map(function(p){return '<tr class="pl" style="height:'+rowPt.toFixed(1)+'pt"><td class="nm">'+label({p:p})+'</td>'+cs.map(function(x){return '<td class="'+(x.t==='h'?'':'sum')+'">'+cell(x,{p:p})+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
+  var ev=Dd.event||{};
+  return '<div class="sc" style="width:'+o.w+'in;height:'+o.h+'in;font-size:'+fs.toFixed(2)+'pt"><div class="hd"><b>'+E(ev.title)+'</b> · '+E(dayTxt(ev.startDate))+'<br><span>'+E(Dd.orgTitle)+(ev.courseName?' · '+E(ev.courseName):'')+(c.start?' · <b>'+E(c.start)+'</b>':'')+(c.flights&&c.flights.length?' · Flight '+E(c.flights.join(', ')):'')+'</span></div>'+
+    tables.map(tbl).join('<div style="height:'+(fs*0.6).toFixed(1)+'pt"></div>')+'<div class="ft"><span>Scorer ____________</span><span>Attest ____________</span></div></div>'}
+function cardHtml(c,o){if(typeof window.bbsCardFmt==='function'){var x=window.bbsCardFmt(c,D,o);if(x)return x}return classic(c,D,o)}
+function cardList(o){var all=D.cards||[];var src=o.which===''?all:[all[Number(o.which)]].filter(Boolean);
+  var ex=typeof window.bbsCardExpand==='function'?window.bbsCardExpand({cards:src,event:D.event}):null;return ex||src}
+function sheets(o){var f=fit(o.paper,o.w,o.h);if(!f.ok)return {fit:f,html:'',count:0};var cs=cardList(o),out=[];
+  for(var i=0;i<cs.length;i+=f.perSheet)out.push(cs.slice(i,i+f.perSheet));
+  return {fit:f,count:out.length,cards:cs.length,html:out.map(function(l){return '<div class="sheet" style="width:'+f.pageW+'in;height:'+f.pageH+'in;grid-template-columns:repeat('+f.cols+','+o.w+'in);grid-template-rows:repeat('+f.rows+','+o.h+'in)">'+l.map(function(c){return cardHtml(c,o)}).join('')+'</div>'}).join('')}}
+function preview(){if(!D||!el('c_prev'))return;var o=opts(),r=sheets(o),sum=el('c_sum');
+  if(sum)sum.textContent='⚙️ Card size: '+o.w+' × '+o.h+' in · '+(PAPERS[o.paper]||PAPERS.letter).label.split(' ')[0]+(r.fit.ok?' · '+r.fit.perSheet+' per sheet':' · does not fit');
+  if(!r.fit.ok){el('c_set').open=true;el('c_fit').innerHTML='<span style="color:#9E2B25;font-weight:700">'+E(r.fit.message)+'</span>';el('c_prev').innerHTML='';return}
+  el('c_fit').innerHTML='<b>'+r.cards+'</b> card'+(r.cards===1?'':'s')+' · <b>'+r.fit.perSheet+'</b> per sheet'+(r.fit.landscape?' (sheet turned sideways)':'')+' · <b>'+r.count+'</b> sheet'+(r.count===1?'':'s')+' to print';
+  var box=el('bbsEcc'),avail=Math.max(260,(box?box.clientWidth:360)-36),scale=Math.min(1,avail/(r.fit.pageW*96),Math.max(320,innerHeight*0.8)/(r.fit.pageH*96)),two=prev2&&r.count>1;
+  el('c_prev').innerHTML='<div class="mut" style="margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">Preview ('+(two?'first 2 sheets':'first sheet')+')'+(r.count>1?' <button type="button" class="eb" id="c_prev2">'+(two?'Show 1 sheet':'Show sheet 2')+'</button>':'')+'</div>'+
+    r.html.split('<div class="sheet"').slice(1,two?3:2).map(function(h){return '<div style="height:'+(r.fit.pageH*96*scale+12).toFixed(0)+'px;overflow:hidden"><div style="transform:scale('+scale.toFixed(4)+');transform-origin:top left"><div class="sheet"'+h+'</div></div>'}).join('');
+  var b2=el('c_prev2');if(b2)b2.onclick=function(){prev2=!prev2;preview()}}
+function doPrint(){var o=opts(),r=sheets(o);if(!r.fit.ok){alert(r.fit.message);return}if(!r.count){alert('There are no players on these cards yet.');return}
+  var a=el('printArea');if(!a){a=document.createElement('div');a.id='printArea';document.body.appendChild(a)}
+  var ps=el('bbsEccPage');if(!ps){ps=document.createElement('style');ps.id='bbsEccPage'}
+  ps.textContent='@media print{@page{size:'+r.fit.pageW+'in '+r.fit.pageH+'in;margin:0}}';document.body.appendChild(ps); /* last in the page, so it wins over other @page rules */
+  a.innerHTML=r.html;var done=function(){try{ps.textContent=''}catch(e){}window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  if(OID)call('groupSaveCardPrefs',OID,{paper:o.paper,w:o.w,h:o.h,fill:o.fill,yards:o.yards}).catch(function(){});
+  setTimeout(function(){window.print()},150)}
+function close(){var b=el('bbsEcc');if(b)b.parentNode.removeChild(b);D=null;try{document.body.style.overflow=''}catch(e){}}
+function open(orgId,evId){close();var b=document.createElement('div');b.id='bbsEcc';b.setAttribute('role','dialog');b.setAttribute('aria-label','Print scorecards');
+  b.innerHTML='<div class="ew"><div class="etop"><button type="button" class="eb" id="eccBack">← Back</button><h2>🖨 Print scorecards</h2></div><div id="eccBody" class="ecd">Getting the cards…</div></div>';
+  document.body.appendChild(b);try{document.body.style.overflow='hidden'}catch(e){}el('eccBack').onclick=close;
+  call('groupScorecards',orgId||null,evId).then(function(d){D=d;OID=d.orgId||orgId||null;draw()}).catch(function(e){var x=el('eccBody');if(x)x.innerHTML='<div class="warn">'+E(e.message)+'</div>'})}
+function draw(){var x=el('eccBody');if(!x||!D)return;var pr=D.prefs||{paper:'letter',w:4.25,h:11,fill:true,yards:true},ev=D.event||{},cards=D.cards||[];
+  var LAY=window.bbsCardLayoutOf?window.bbsCardLayoutOf(ev):'',NM={individual:'Individual',scramble:'Team score',bestball:'Best ball',stableford:'Stableford',wolf:'Wolf',games:'Team games'};
+  x.outerHTML='<div class="ecd"><b style="font-size:18px">'+E(ev.title)+'</b><div class="mut">'+E(dayTxt(ev.startDate))+(ev.courseName?' · '+E(ev.courseName):'')+(ev.format?' · '+E(ev.format):'')+'</div></div>'+
+   (D.notes||[]).map(function(n){return '<div class="warn">'+E(n)+'</div>'}).join('')+
+   '<div class="ecd"><details id="c_set"><summary id="c_sum">⚙️ Card size</summary><div style="padding-top:6px"><label for="c_pre">Card size</label><select id="c_pre"><option value="">Custom size…</option>'+PRESETS.map(function(p,i){return '<option value="'+i+'">'+E(p[0])+'</option>'}).join('')+'</select>'+
+   '<div class="g3"><div><label for="c_paper">Paper</label><select id="c_paper">'+Object.keys(PAPERS).map(function(k){return '<option value="'+k+'"'+(pr.paper===k?' selected':'')+'>'+PAPERS[k].label+'</option>'}).join('')+'</select></div>'+
+   '<div><label for="c_w">Card width (in)</label><input id="c_w" type="number" step="0.25" min="2" inputmode="decimal" value="'+E(pr.w)+'"></div><div><label for="c_h">Card height (in)</label><input id="c_h" type="number" step="0.25" min="2" inputmode="decimal" value="'+E(pr.h)+'"></div></div>'+
+   '<div><label class="pick"><input type="checkbox" id="c_fill"'+(pr.fill!==false?' checked':'')+'> Fill each card to 4 rows</label><label class="pick"><input type="checkbox" id="c_yards"'+(pr.yards!==false?' checked':'')+'> Show yardages</label></div>'+
+   '<p class="mut">65–80 lb cover cardstock feeds through most home printers. Set the printer to "Actual size", not "Fit to page".</p></div></details>'+
+   '<label for="c_which">Which cards</label><select id="c_which"><option value="">All '+cards.length+' group'+(cards.length===1?'':'s')+'</option>'+cards.map(function(c,i){return '<option value="'+i+'">'+E(c.start||c.label)+' · '+E(c.players.map(function(p){return String(p.name).split(',')[0]}).join(', '))+'</option>'}).join('')+'</select>'+
+   (window.bbsCardLayoutOf?'<label for="c_lay">Card layout</label><select id="c_lay"><option value="auto">Match the event’s format ('+E(NM[LAY]||'Individual')+')</option><option value="individual">Individual: one player a card, marker and stat rows</option><option value="scramble">Scramble, Pinehurst, alternate shot: one team score</option><option value="bestball">Best ball, shamble, two-man: each player and the team</option><option value="stableford">Stableford: score and points</option><option value="wolf">Wolf: points, the wolf and partner</option><option value="games">Team games: game lines</option><option value="classic">Classic: up to 4 players</option></select>'+
+     '<div><label class="pick" id="c_statsL"><input type="checkbox" id="c_stats" checked> Stat rows (putts, fairway, green)</label><label class="pick" id="c_gamesL">Games <input type="number" id="c_games" min="4" max="14" value="4" inputmode="numeric" style="width:90px"></label></div>':'')+
+   '<div id="c_fit" class="mut" style="margin-top:8px"></div><div style="margin-top:10px"><button type="button" class="eb pri" id="c_print">🖨 Print</button></div></div><div id="c_prev"></div>';
+  var sync=function(){var L=el('c_lay')?el('c_lay').value:'auto';if(L==='auto')L=LAY;if(el('c_statsL'))el('c_statsL').style.display=L==='individual'?'':'none';if(el('c_gamesL'))el('c_gamesL').style.display=L==='games'?'':'none';preview()};
+  ['c_paper','c_fill','c_yards','c_which','c_lay','c_stats'].forEach(function(id){var e=el(id);if(e)e.addEventListener('change',sync)});
+  ['c_w','c_h','c_games'].forEach(function(id){var e=el(id);if(e)e.addEventListener('input',sync)});
+  el('c_pre').addEventListener('change',function(){var v=this.value;if(v==='')return;var p=PRESETS[Number(v)];el('c_paper').value=p[1];el('c_w').value=p[2];el('c_h').value=p[3];sync()});
+  el('c_print').onclick=doPrint;sync()}
+window.bbsEccOpen=open;
+/* The button: the open event's Event day card (admins). */
+function tick(){hook();var v=document.getElementById('bbsGV');
+  var ok=!!(v&&v.style.display==='block'&&X&&X.role==='admin'&&X.event&&X.event.id&&!v.querySelector('#eCan'));
+  var oid=ok?String((XA&&XA[0])||(X.org&&(X.org.id||X.org._id))||''):'';
+  if(ok&&oid==='sterling-mga')ok=false;
+  var have=v?v.querySelector('[data-ecc]'):null;
+  if(!ok){if(have&&have.parentNode)have.parentNode.removeChild(have);return}
+  var cap=v.querySelector('[data-cap="capture"]')||v.querySelector('[data-cap="holes"]')||v.querySelector('#bbsHB [data-hb]');
+  if(!cap||!cap.parentNode)return;
+  if(have&&have.getAttribute('data-ev')===String(X.event.id)&&have.parentNode===cap.parentNode)return;if(have&&have.parentNode)have.parentNode.removeChild(have);
+  var bt=document.createElement('button');bt.type='button';bt.className='btn';bt.setAttribute('data-ecc','1');bt.setAttribute('data-ev',String(X.event.id));bt.setAttribute('data-org',oid);bt.textContent='🖨 Print scorecards';
+  cap.parentNode.appendChild(bt)}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-ecc]'):null;if(!t)return;e.preventDefault();
+  open(t.getAttribute('data-org'),t.getAttribute('data-ev'))});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&el('bbsEcc'))close()});
+setInterval(function(){try{tick()}catch(e){}},700);
+})();
+</script>

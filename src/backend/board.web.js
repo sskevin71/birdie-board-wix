@@ -702,24 +702,56 @@ function withTeamHcps(built, ev, entries) {
     return built;
 }
 /* ---------------- Printed scorecards: one card per group, any card size, Letter or Legal paper ---------------- */
+/** Course id an event's cards are drawn on: its own course ('courses:' prefix dropped), else the group's home course, else a
+ *  Courses row named like the event's course (client parity, Kevin Dec 16 2026: Le Triomphe events carry only a course name). */
+async function _cardCourseId(ev, org, fallback) {
+    const id = String(ev.courseId || fallback || (org && org.homeCourse) || '').replace(/^courses:/, '').trim(); // MGA Admin keeps its 'sterling' default first
+    if (id) return id;
+    const nm = String(ev.courseName || '').trim().toLowerCase();
+    if (nm) { const rows = await ALL(wixData.query('Courses')).catch(() => []); const hit = rows.find(c => String(c.title || '').trim().toLowerCase() === nm || String(c.club || '').trim().toLowerCase() === nm); if (hit) return hit._id; }
+    return '';
+}
+/** One event's printed scorecards (shared by the MGA Admin Scorecards tab and My Event Center's Print scorecards). */
+async function _scorecardsData(ev, fallbackCourse) {
+    const org = await orgOf(ev.organizationId || ORG);
+    const courseId = await _cardCourseId(ev, org, fallbackCourse);
+    const [course, tees, entries] = await Promise.all([courseId ? wixData.get('Courses', courseId, SA).catch(() => null) : null, courseId ? ALL(wixData.query('Tees').eq('courseId', courseId).ascending('sortOrder')) : [],
+        ALL(wixData.query('Entries').eq('eventId', ev._id).eq('status', 'entered'))
+    ]);
+    return {
+        event: { _id: ev._id, title: ev.title, startDate: ev.startDate, startType: ev.startType, startTime: ev.startTime, format: ev.format, courseName: ev.courseName || (course && course.title) || '',
+            minDrives: ev.minDrives || null, teamSize: Number(ev.teamSize) || 1, handicapAllowance: ev.handicapAllowance || null }, // bbs-cardfmt: the card layout follows the format
+        orgTitle: (org && org.title) || (ev.organizationId === ORG ? 'Sterling Country Club MGA' : ''),
+        logoUrl: (org && (org.logoUrl || org.logo)) || '',
+        papers: PAPERS,
+        prefs: (org && org.settings && org.settings.scorecard) || null,
+        ...withTeamHcps(buildCards(ev, course, tees, entries), ev, entries)
+    };
+}
 export const boardScorecards = webMethod(Permissions.SiteMember, async (eventId) => {
     await admin('boardScorecards');
-    return (async () => {
-        const ev = await wixData.get('Events', eventId, SA);
-        const courseId = ev.courseId || 'sterling';
-        const [course, tees, entries, org] = await Promise.all([wixData.get('Courses', courseId, SA).catch(() => null), ALL(wixData.query('Tees').eq('courseId', courseId).ascending('sortOrder')),
-            ALL(wixData.query('Entries').eq('eventId', eventId).eq('status', 'entered')), orgOf(ev.organizationId || ORG)
-        ]);
-        return {
-            event: { _id: ev._id, title: ev.title, startDate: ev.startDate, startType: ev.startType, startTime: ev.startTime, format: ev.format, courseName: ev.courseName || (course && course.title) || '',
-                minDrives: ev.minDrives || null, teamSize: Number(ev.teamSize) || 1, handicapAllowance: ev.handicapAllowance || null }, // bbs-cardfmt: the card layout follows the format
-            orgTitle: (org && org.title) || 'Sterling Country Club MGA',
-            logoUrl: (org && (org.logoUrl || org.logo)) || '',
-            papers: PAPERS,
-            prefs: (org && org.settings && org.settings.scorecard) || null,
-            ...withTeamHcps(buildCards(ev, course, tees, entries), ev, entries)
-        };
-    })();
+    return (async () => _scorecardsData(await wixData.get('Events', eventId, SA), 'sterling'))();
+});
+/** My Event Center (client parity, Kevin Dec 16 2026: "the scorecard things we built ... for every client"): the same printed
+ *  cards, six layouts by format, for any group's event. Group admins (or the owner); MGA events print on MGA Admin. */
+export const groupScorecards = webMethod(Permissions.SiteMember, async (orgId, eventId) => {
+    const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
+    if (!ev || (orgId && String(ev.organizationId || '') !== String(orgId))) throw new Error('Event not found.');
+    if (ev.organizationId === ORG) throw new Error('Sterling MGA cards print on MGA Admin, under Scorecards.');
+    await gateFor(ev.organizationId);
+    return { orgId: ev.organizationId, ...(await _scorecardsData(ev, '')) };
+});
+/** Remember a group's card size and options (My Event Center Print scorecards). */
+export const groupSaveCardPrefs = webMethod(Permissions.SiteMember, async (orgId, prefs) => {
+    const id = String(orgId || '');
+    if (!id || id === ORG) throw new Error('Group not found.');
+    await gateFor(id);
+    const org = await orgOf(id);
+    if (!org) throw new Error('Group not found.');
+    const p = prefs || {};
+    org.settings = { ...(org.settings || {}), scorecard: { paper: p.paper === 'legal' ? 'legal' : 'letter', w: Number(p.w) || 4.25, h: Number(p.h) || 11, fill: !!p.fill, yards: !!p.yards } };
+    await wixData.update('Organizations', org, SA);
+    return org.settings.scorecard;
 });
 /** Remember the club's card size and options. */
 export const boardSaveCardPrefs = webMethod(Permissions.SiteMember, async (prefs) => {
