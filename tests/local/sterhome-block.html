@@ -182,6 +182,12 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 #shSeason .sh-hio tr.nx td{background:#FFF6D6;font-weight:800}
 #shSeason .sh-hio td.ow{color:#8a1c1c;font-weight:800}
 #shSeason .sh-hio td.z{color:#1d7a3e}
+#shSeason .sh-pot{margin:4px 0 8px}
+#shSeason .sh-pot summary{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:2px solid #0B1F33;border-radius:12px;background:#fff;color:#0B1F33;font-size:17px;font-weight:800;cursor:pointer;list-style:none}
+#shSeason .sh-pot summary::-webkit-details-marker{display:none}
+#shSeason .sh-pot[open] summary{background:#0B1F33;color:#fff}
+#shSeason .sh-pot p{margin:8px 0 0;font-size:18px;color:#0B1F33}
+#shSeason .sh-pot p b{font-size:24px;font-weight:900}
 #shSeason .sh-hnote{margin:0 0 6px;font-size:17px;line-height:1.35;color:#0B1F33}
 @media(max-width:420px){#shSeason .sh-hio{font-size:16px}#shSeason .sh-hio td{padding:7px 2px}#shSeason .sh-hio th span{padding:1px 6px}}
 #shSeason .sh-due{margin:0;font-size:17px;font-weight:800;color:#8a1c1c;line-height:1.35}
@@ -478,7 +484,11 @@ function seasonShort(d){
           return '<tr' + (r.next ? ' class="nx"' : '') + '><td>Event ' + e(r.n) + ' of ' + e(rows.length) + '</td><td>' + e(M(r.fee)) + '</td><td>' + e(mm(r.paid)) + '</td><td' + (ow > 0 ? ' class="ow"' : ow === 0 ? ' class="z"' : '') + '>' + e(mm(ow)) + '</td></tr>'; }).join('')
         + '</tbody></table>' + (nx ? '<p class="sh-hnote" id="shHioNext">Next: Event ' + e(nx.n) + ', ' + e(nx.title) + ', ' + e(DY(nx.startDate)) + (inC ? ' · owed ' + e(M(nx.owed)) : '') + '</p>' : '');
     } else if (hy && hy.next != null) tb = '<p class="sh-hnote">Eligible tournament # ' + e(hy.next) + ' of ' + e(hy.events) + ' · Paid - ' + e(hy.paid) + ' · Balance ' + e(M(hy.balance || 0)) + '</p>';
-    hio = '<div class="sh-pill" id="shHioH">Hole in One Club</div>' + note + tb;
+    /* Kevin, Dec 16 2026: members should still see the Hole-in-One pot, "maybe within a button for now": a tap shows the cash
+       collected (cm.potCash once the year has started, as on the old tile) and how many are in the club. */
+    var pot = String(M((hy ? cm.potCash : cm.pot) || 0)), pm = Number(cm.potMembers) || 0;
+    var potB = '<details class="sh-pot" id="shPot"><summary class="bb-noic">💰 Hole-in-One pot</summary><p><b>' + e(pot) + '</b> in the pot' + (pm ? ' · ' + e(pm) + ' in the club' : '') + '</p></details>';
+    hio = '<div class="sh-pill" id="shHioH">Hole in One Club</div>' + note + tb + potB;
   }
   var due = ps && ps.dues && ps.dues.backTotal > 0 ? '<p class="sh-due" id="shOwe">⚠ You owe ' + e(M(ps.dues.backTotal)) + ' back pay' + (ps.next && ps.next.title ? ' at ' + e(ps.next.title) : '') + '. See 📊 My Results.</p>' : '';
   return poy + hio + due;

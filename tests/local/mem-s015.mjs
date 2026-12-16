@@ -51,7 +51,7 @@ for (const w of [390, 1280]) {
   ok(!s.list, w + ' 2: no per-tournament results list on home (the Hole in One Club list is mem-season-kurt.mjs)');
   ok(s.mrIn && /📊 My Results/.test(s.mr), w + ' 2: the 📊 My Results icon on the My Season box');
   ok(w >= 760 || (s.t.wel < s.t.up && s.t.up < s.t.hc && s.t.hc < s.t.se), w + ' layout order (phone, Kurt Dec 16 2026: Welcome, events, My Handicap, My Season) ' + JSON.stringify(s.t));
-  ok(s.upH < (w < 700 ? 620 : 520) && s.seH < 520, w + ' short: Upcoming ' + s.upH + ' px, My Season ' + s.seH + ' px');
+  ok(s.upH < (w < 700 ? 620 : 520) && s.seH < 580, w + ' short: Upcoming ' + s.upH + ' px, My Season ' + s.seH + ' px');
   ok(!s.small.length && s.side && !s.small44, w + ' no fine print, no sideways scroll, 44 px buttons ' + JSON.stringify([s.small, s.small44]));
   await page.evaluate(() => { window.__views = []; addEventListener('message', e => { if (e.data && e.data.type === 'view') window.__views.push(e.data.view + '|' + e.data.arg); }); });
   await page.click('[data-sh-det="ev1"]'); await page.waitForTimeout(800);

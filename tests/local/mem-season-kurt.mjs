@@ -45,9 +45,11 @@ for (const [name, extra] of CASES) for (const w of [390, 1280]) {
   } else {
     ok(/^Not in the club yet · \$5\.00 a tournament · sign up in the main dining room\.$/.test(s.note) && s.rows.every(r => r[3] === ''), tag + ': not in the club: note, no owed ' + s.note);
   }
+  const pot = await page.evaluate(async () => { const d = document.getElementById('shPot'); if (!d) return null; const before = d.open; d.querySelector('summary').click(); await new Promise(r => setTimeout(r, 200)); return { before, after: d.open, t: d.innerText.replace(/\s+/g, ' '), h: d.querySelector('summary').offsetHeight }; });
+  ok(pot && !pot.before && pot.after && (name === 'in-club' ? /\$60\.00 in the pot · 4 in the club/.test(pot.t) : /\$0\.00 in the pot/.test(pot.t)) && pot.h >= 44, tag + ': Hole-in-One pot button opens to the pot (Kevin, Dec 16): ' + (pot && pot.t));
   ok(s.side && !s.small.length, tag + ': no sideways scroll, no fine print ' + JSON.stringify(s.small));
   ok(!errs.length, tag + ': no page errors ' + errs.join(' | '));
-  ok(s.h < 860, tag + ': box height ' + s.h + ' px (the list shows 6 rows, then Show all 12)');
+  ok(s.h < 920, tag + ': box height ' + s.h + ' px (the list shows 6 rows, then Show all 12)');
   if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.locator('#shSeason').screenshot({ path: path.join(shots, name + '-' + w + '.png') }); }
   await browser.close();
 }
