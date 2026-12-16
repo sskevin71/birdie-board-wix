@@ -182,6 +182,17 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 #shSeason .sh-hio tr.nx td{background:#FFF6D6;font-weight:800}
 #shSeason .sh-hio td.ow{color:#8a1c1c;font-weight:800}
 #shSeason .sh-hio td.z{color:#1d7a3e}
+#shSeason .sh-hbtns{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:4px 0 8px}
+#shSeason .sh-hbtns .sh-pot{margin:0}
+.sh-hrb{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:2px solid #0B1F33;border-radius:12px;background:#fff;color:#0B1F33;font-size:17px;font-weight:800;cursor:pointer;width:auto;margin:6px 0 0}
+#shSeason .sh-hbtns .sh-hrb{margin:0}
+.sh-hr{color:#0B1F33;font-size:18px;line-height:1.5}
+.sh-hr-t{text-align:center;font-size:19px;margin:0 0 10px}
+.sh-hr-t b{font-size:22px;font-weight:900}
+.sh-hr h3{font-size:19px;margin:14px 0 6px}
+.sh-hr ul{margin:0;padding-left:22px}.sh-hr li{margin:0 0 8px}
+.sh-hr .sh-hr-ev{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding-left:28px}
+@media(max-width:420px){.sh-hr .sh-hr-ev{grid-template-columns:1fr}}
 #shSeason .sh-pot{margin:4px 0 8px}
 #shSeason .sh-pot summary{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:2px solid #0B1F33;border-radius:12px;background:#fff;color:#0B1F33;font-size:17px;font-weight:800;cursor:pointer;list-style:none}
 #shSeason .sh-pot summary::-webkit-details-marker{display:none}
@@ -366,6 +377,36 @@ routes.shDet = async function(id){
   if (!ev) { app.innerHTML = hd + '<p class="muted">This event is no longer coming up.</p>'; return; }
   app.innerHTML = hd + '<div class="card" id="shUpcoming"><div id="shDet">' + evFull(ev) + '</div></div>';
 };
+/* Sterling MGA Hole in One Club rules (Kevin, Dec 16 2026: "put them with the bylaws and also as a button within the hole in 1
+   club"; text from the board's Word file "Hole in One Club Rules", as written, only set out for the screen). Opened by
+   go('shHioRules') from the Hole in One Club section of My Season, Policies & Bylaws and the Headlines item. */
+var HIO_RULES = {
+  intro: 'Starting January 2027, the MGA is starting an optional carryover Hole in One Club for 12 of our MGA tournaments. This will ONLY be for the 12 MGA tournaments and not for daily play. The 12 qualifying tournaments are listed below.',
+  how: 'The Hole in One Club is a cash in / cash out pot. This HIO Club is in no way associated with the Sterling Country Club HIO Club. This is only for the MGA and its eligible members. The fee for the HOLE in One Club is $5 per event / $60 total for all 12 events. You can pay $5 prior to teeing off in each qualifying event, or you can pay the whole $60 in January for all 12 qualifying events. If you pay the $60 in January, for all 12 events, $5 of that $60 will be allocated to each of the 12 qualifying events HIO pot. The entire $60 DOES NOT go in the pot for the January event. If you make a hole in one during play, in a qualifying event, you will win the cash pot available for that event. Multiple HIO’s in the same event will split the pot that is available for that event. Once there is a HIO, the HIO pot will start over in the next qualifying event. If there are no HIO’s for an event, the money collected for that event will carry over to the pot for the next qualifying event. If there are no HIO’s in the December qualifying tournament by an eligible MGA member or members, we will take the balance of the account (including December entries) and have a drawing for those funds. The number of names drawn will be determined by the size of the pot & prior to the December tournament.',
+  rules: [
+    'You MUST be an eligible member of the MGA – If your membership status changes and you are no longer eligible for the MGA (and happen to get into a tournament), you will forfeit your participation, HIO entry fee/fees, and will not be entitled to receive the HIO pay out if you make a HIO in one of the 12 qualifying tournaments.',
+    'All HIO entry fees are non-refundable. Once you have paid in, that money stays in the pot',
+    'If you miss a qualifying tournament/tournaments, you will be required to make up any missed entry fee/fees in the next qualifying tournament (that you play in) to continue to participate in the HIO Club.',
+    'If you discontinue participation in the HIO Club, all previous paid entry fees are non-refundable.',
+    'If there are no HIO’s in the December qualifying tournament, you must be paid for all 12 qualifying tournaments ($60 total) to be eligible for the drawing of the available pot. Entries will not be accepted after the tournament is teed off. You MUST be present to win if there is a drawing.',
+    'Entry fees must be paid prior to teeing off in a qualifying tournament.',
+    'Phone calls, Text messages, & Emails will not be accepted for entry into the HIO Club for that event. You must pay your entry at the registration table in the Canyon Grill prior to teeing off.',
+    'Paying a board member on the putting green, driving range, or on the way to your tee box will not be accepted. Entries must be paid at the registration table in the Canyon Grill prior to teeing off.',
+    'A HIO must be made in a Qualifying tournament ONLY to win the HIO pot.'
+  ],
+  events: ['Jan – Pinehurst', 'Feb – Rust Buster', 'March – St. Patty’s Day', 'April – Masters', 'May – Birdie Mania', 'June – Member – Member', 'June – Hotter Than Hell', 'July – Red, White, & Blue', 'Aug – Ryder Cup', 'Sept – The Fall Classic', 'Nov – Veterans Classic', 'Dec – Santa’s Revenge']
+};
+function hioRulesHtml(){
+  var R = HIO_RULES;
+  return '<div class="sh-hr" id="shHioRules"><div class="sh-hr-t">Sterling Country Club<br>Men’s Golf Association<br><b>Hole in One Club</b></div>'
+    + '<p>' + e(R.intro) + '</p><p><b>How it works:</b> ' + e(R.how) + '</p>'
+    + '<h3>Rules of the game:</h3><ul>' + R.rules.map(function(x){ return '<li>' + e(x) + '</li>'; }).join('') + '</ul>'
+    + '<h3>Qualifying events for the MGA HIO Club:</h3><ol class="sh-hr-ev">' + R.events.map(function(x){ return '<li>' + e(x) + '</li>'; }).join('') + '</ol></div>';
+}
+routes.shHioRules = async function(){
+  app.innerHTML = (typeof back === 'function' ? back() : '') + '<h2>Hole in One Club Rules</h2><div class="card">' + hioRulesHtml() + '</div>';
+  window.scrollTo(0, 0);
+};
 /* S-014: Who's playing on its own screen (go('shWho', eventId): lands at the top, survives a refresh, Back returns home). */
 routes.shWho = async function(id){
   var d = dash(); if (!d && typeof call === 'function') { try { d = await call('getDashboard'); } catch(x){} }
@@ -488,7 +529,8 @@ function seasonShort(d){
        collected (cm.potCash once the year has started, as on the old tile) and how many are in the club. */
     var pot = String(M((hy ? cm.potCash : cm.pot) || 0)), pm = Number(cm.potMembers) || 0;
     var potB = '<details class="sh-pot" id="shPot"><summary class="bb-noic">💰 Hole-in-One pot</summary><p><b>' + e(pot) + '</b> in the pot' + (pm ? ' · ' + e(pm) + ' in the club' : '') + '</p></details>';
-    hio = '<div class="sh-pill" id="shHioH">Hole in One Club</div>' + note + tb + potB;
+    var rulesB = '<button type="button" class="sh-hrb bb-noic" id="shHioRulesBtn" onclick="go(\'shHioRules\')">📜 Rules</button>';
+    hio = '<div class="sh-pill" id="shHioH">Hole in One Club</div>' + note + tb + '<div class="sh-hbtns">' + rulesB + potB + '</div>';
   }
   var due = ps && ps.dues && ps.dues.backTotal > 0 ? '<p class="sh-due" id="shOwe">⚠ You owe ' + e(M(ps.dues.backTotal)) + ' back pay' + (ps.next && ps.next.title ? ' at ' + e(ps.next.title) : '') + '. See 📊 My Results.</p>' : '';
   return poy + hio + due;
@@ -531,8 +573,11 @@ function paidHtml(){
 function newsHtml(){
   var n = cache.news;
   if (n === null) return '<p class="muted">Loading the news…</p>';
-  if (!n || !n.length) return '<p class="muted">No news posted yet.</p>';
-  return n.slice(0, 3).map(function(x, i){ var t = String(x.description || ''); var long = t.length > 220;
+  /* Kurt Lilley (Dec 16 2026, via Kevin): the Hole in One Club is new, so it sits under Headlines "for a little bit":
+     shown on top until Mar 1 2027, with a button to the rules. */
+  var pin = Date.now() < Date.parse('2027-03-01T06:00:00Z') ? '<div class="sh-news" id="shHioNews"><b>New for 2027: MGA Hole in One Club</b><p>An optional carryover pot for the 12 MGA tournaments, starting in January: $5 an event or $60 for all 12.</p><button type="button" class="sh-hrb bb-noic" onclick="go(\'shHioRules\')">📜 Read the Hole in One Club rules</button></div>' : '';
+  if (!n || !n.length) return pin || '<p class="muted">No news posted yet.</p>';
+  return pin + n.slice(0, 3).map(function(x, i){ var t = String(x.description || ''); var long = t.length > 220;
     return '<div class="sh-news"><b>' + e(x.title) + '</b>' + (x.updatedAt ? '<small>' + e(DY(x.updatedAt)) + '</small>' : '')
       + (t ? '<p' + (long ? ' class="sh-cut" id="shN' + i + '"' : '') + '>' + e(t) + '</p>' : '') + (long ? '<button type="button" class="sh-more bb-noic" data-sh-more="shN' + i + '">Read more</button>' : '') + '</div>'; }).join('');
 }
@@ -713,6 +758,23 @@ document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') togg
     return r;
   };
   w.__shPaid = 1; routes.player = w;
+})();
+/* Kevin, Dec 16 2026: the Hole in One Club rules sit with the bylaws (Policies & Bylaws), Sterling MGA members only. */
+(function wrapPolicies(){
+  if (typeof routes === 'undefined' || typeof routes.policies !== 'function' || routes.policies.__shHio) return;
+  var orig = routes.policies;
+  var w = async function(){
+    var r = await orig.apply(this, arguments);
+    try {
+      if (ster() && !document.getElementById('shPolHio')) {
+        var c = document.createElement('div'); c.className = 'card'; c.id = 'shPolHio';
+        c.innerHTML = '<p><b>MGA Hole in One Club rules</b> (new for 2027)</p><button type="button" class="big alt bb-noic" onclick="go(\'shHioRules\')">📜 Hole in One Club rules</button>';
+        app.appendChild(c);
+      }
+    } catch(x){}
+    return r;
+  };
+  w.__shHio = 1; routes.policies = w;
 })();
 /* ---- run ---- */
 function run(){
