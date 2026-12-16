@@ -44,7 +44,7 @@ import { detectFlags, extractActions, eventForMonth, minutesEmail } from 'backen
 import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
 import { computeSkins, skinGames } from 'backend/skins';
 import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/find';
-import { poyStandings } from 'backend/results';
+import { poyStandings, scoringDays, combineDayScores } from 'backend/results';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, seasonOf as hioSeason } from 'backend/hioClub';
 import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
@@ -304,11 +304,15 @@ export const boardScores = webMethod(Permissions.SiteMember, async (eventId) => 
     await admin('boardScores');
     return (async () => {
         const [entries, scores, ev] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'WD', 'DQ', 'NS'])), ALL(wixData.query('Scores').eq('eventId', eventId)), wixData.get('Events', eventId, SA).catch(() => null)]);
+        const nDays = Math.max(scoringDays(ev), ...scores.map(x => Number(x.day) || 1));
         const units = new Map();
         for (const e of entries) {
             const key = e.teamId || e._id;
-            if (!units.has(key)) { const s = scores.find(x => (x.teamId || x.entryId) === key || x.entryId === e._id);
-                units.set(key, { key, entryId: e._id, names: [], players: [], flight: e.flightNumber, status: e.status, handicap: e.tournamentHandicap, gross: s ? s.gross : null, net: s ? s.net : null }); }
+            if (!units.has(key)) { let s = scores.find(x => (x.teamId || x.entryId) === key || x.entryId === e._id);
+                // Two-day events (Kevin, Dec 16 2026: "Fix it"): a Gross box for each day; gross and net are the days added up.
+                if (nDays > 1) s = combineDayScores(scores.filter(x => (x.teamId || x.entryId) === key || x.entryId === e._id), nDays);
+                units.set(key, { key, entryId: e._id, names: [], players: [], flight: e.flightNumber, status: e.status, handicap: e.tournamentHandicap, gross: s ? s.gross : null, net: s ? s.net : null, nDays,
+                    days: nDays > 1 ? Array.from({ length: nDays }, (_, i) => { const d = s && s.perDay ? s.perDay[i] : null; return { day: i + 1, gross: d ? d.gross : null, net: d ? d.net : null }; }) : null }); }
             units.get(key).names.push(e.playerName || e.guestName);
             units.get(key).players.push({ entryId: e._id, name: e.playerName || e.guestName || '', status: e.status, hcp: e.tournamentHandicap, teamHcpSet: e.teamHcpSet }); // P1 item 4 (Dec 5 2026): WD / No Show per player
         }
@@ -333,12 +337,14 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
             const th = await teamHcpRow(ev, e);
             const hcp = th ? th.value : (ev.handicapAllowance ? applyAllowance(e.tournamentHandicap, ev.handicapAllowance) : e.tournamentHandicap);
             const gross = Number(r.gross);
-            const id = `${eventId}-d1-${e.teamId || e._id}`;
+            // Two-day events (Kevin, Dec 16 2026: "Fix it"): each day is its own row (-d1-, -d2-); results add them up.
+            const day = Math.max(1, Math.min(scoringDays(ev), Math.round(Number(r.day) || 1)));
+            const id = `${eventId}-d${day}-${e.teamId || e._id}`;
             await wixData.save('Scores', {
                 _id: id,
                 organizationId: ORG,
                 eventId,
-                day: 1,
+                day,
                 entryId: e._id,
                 teamId: e.teamId || null,
                 memberId: e.teamId ? null : e.memberId,

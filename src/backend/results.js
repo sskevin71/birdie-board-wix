@@ -222,6 +222,41 @@ function placeTrack(units, cfg, strokeIndex) {
 }
 
 /**
+ * Two-day events (Kevin, Dec 16 2026: "Fix it"): how many rounds an event's results add up. The event's details.days,
+ * else "(2 days)" in its format, else its start-to-end dates; 1 to 7.
+ */
+export function scoringDays(ev) {
+  if (!ev) return 1;
+  const d = (ev.details && typeof ev.details === 'object') ? ev.details : {};
+  if (Number(d.days) > 0) return Math.min(7, Math.round(Number(d.days)));
+  const m = String(ev.format || '').match(/\((\d)\s*days?\)/i);
+  if (m && Number(m[1]) > 0) return Math.min(7, Number(m[1]));
+  const day = x => { const t = x ? new Date(x) : null; return t && !isNaN(t.getTime()) ? Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()) : NaN; };
+  const a = day(ev.startDate), b = day(ev.endDate);
+  if (!isNaN(a) && !isNaN(b) && b > a) return Math.min(7, Math.round((b - a) / 864e5) + 1);
+  return 1;
+}
+
+/**
+ * One player's or team's Scores rows (one a day) as the results score: every day added up. A day that is not in yet leaves
+ * gross and net empty and is named in missing, so a 36-hole event never places on one day's score.
+ * Returns null when no day has a score.
+ */
+export function combineDayScores(rows, days) {
+  rows = (rows || []).filter(Boolean);
+  const n = Math.max(Number(days) || 1, ...rows.map(r => Number(r.day) || 1));
+  const byDay = {};
+  for (const r of rows) byDay[Number(r.day) || 1] = r;
+  const perDay = [];
+  for (let d = 1; d <= n; d++) { const r = byDay[d]; perDay.push({ day: d, gross: r && r.gross != null && r.gross !== '' ? Number(r.gross) : null, net: r && r.net != null && r.net !== '' ? Number(r.net) : null, handicapUsed: r && r.handicapUsed != null ? Number(r.handicapUsed) : null, holes: (r && r.holes) || null }); }
+  if (!perDay.some(x => x.gross != null)) return null;
+  const missing = perDay.filter(x => x.gross == null).map(x => x.day);
+  const sum = k => perDay.every(x => x[k] != null) ? round2(perDay.reduce((a, x) => a + x[k], 0)) : null;
+  const last = perDay[perDay.length - 1];
+  return { gross: missing.length ? null : sum('gross'), net: missing.length ? null : sum('net'), handicapUsed: missing.length ? null : sum('handicapUsed'), holes: last.holes, perDay, missing, days: n };
+}
+
+/**
  * Compute one flight's results.
  * @param {object[]} units players or teams:
  *   {id, name, members?:[{memberId,name,isGuest}], memberId?, isGuest?, status, gross, net, handicap, holes?:number[18]}
