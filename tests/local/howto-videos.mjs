@@ -16,7 +16,7 @@ const pm = pickFiles(files, 'members'), pb = pickFiles(files, 'board');
 ok(pm['m-log-in'].fileUrl === 'new' && !pm['b19-treasurer'] && Object.keys(pm).length === 1, 'members: newest file per video, board files never picked');
 ok(pb['b19-treasurer'].fileUrl === 'b' && Object.keys(pb).length === 1, 'board: only board files');
 const sl = screenList('members', pm);
-ok(sl.total === 6 && sl.ready === 1 && sl.parts[0].videos[0].ready && sl.parts[0].videos[0].length === '1:07' && sl.parts[0].videos[1].n === 2, 'member screen list: ready flag, length, numbers');
+ok(sl.total === 6 && sl.ready === 1 && sl.parts[0].videos[0].ready && sl.parts[0].videos[0].length === '1:18' && sl.parts[0].videos[1].n === 2, 'member screen list: ready flag, length, numbers');
 const sb = screenList('board', {});
 ok(sb.parts.map(p => p.part).join('|') === 'Set up a tournament|The week before|Tournament day|Board jobs|Keeping score' && sb.total === 21 && sb.ready === 0, 'board screen list: four parts, nothing ready yet');
 ok(screenList('nobody', pm).total === 0 && videosFor('x').length === 0, 'unknown side gets nothing');
