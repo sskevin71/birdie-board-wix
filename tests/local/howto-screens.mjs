@@ -60,7 +60,7 @@ MOCK.boardHowToLink = function (k) { return { key: k, url: ${JSON.stringify(boar
   if (out) await page.screenshot({ path: `${out}/board-${w}-home.png` });
   await page.click('#chVid'); await page.waitForTimeout(1500);
   const t = await page.evaluate(() => ({ cur: S.cur, h: (document.querySelector('#app h2') || {}).textContent, parts: [...document.querySelectorAll('#app h3.hv-part')].map(x => x.textContent), n: document.querySelectorAll('#app .hv-v').length }));
-  ok(t.cur === 'howto' && t.n === 20 && t.parts.join('|') === 'Set up a tournament|The week before|Tournament day|Board jobs', w + ' board: screen ' + JSON.stringify(t));
+  ok(t.cur === 'howto' && t.n === L.board.total && t.parts.join('|') === L.board.parts.map(p => p.part).join('|'), w + ' board: screen ' + JSON.stringify(t));
   if (out) await page.screenshot({ path: `${out}/board-${w}-list.png`, fullPage: true });
   await page.click('[data-hvb="b19-treasurer"]'); await stop(page, '#hvbVideo');
   const p = await page.evaluate(() => ({ now: (document.querySelector('.hv-now') || {}).textContent, next: (document.querySelector('.hv-row2 [data-hvb]') || {}).textContent }));
