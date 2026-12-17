@@ -29,4 +29,14 @@ for (const app of ['src/public/charityApp.js', 'src/public/rackApp.js', ...['tri
     const h = JSON.parse(line.match(/= ("[\s\S]*");\s*$/)[1]);
     ok(h.indexOf('id="bbs-nofine"') > 0 && h.indexOf('id="bbs-nofine"') < h.indexOf('</head>'), 'clientApp ' + name + ': small{} floor in the head');
   } }
+// Dec 17 2026: the rest — /scorecards (captureApp: rem / em sizes too, put right by nofine-cap.mjs), My Subscription
+// (subscriptionApp), the charity calculator (calcApp, from tests/local/calc-app.html) and the members app's own floor.
+{ const out = execFileSync('node', ['tests/local/nofine-cap.mjs', 'src/public/captureApp.js', '--dry'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  ok(/raised 0 font sizes; floor already there/.test(out), 'captureApp: nothing under 16px (px, rem or em) outside printed sheets (' + out.trim() + ')'); }
+for (const app of ['src/public/captureApp.js', 'src/public/subscriptionApp.js', 'src/public/calcApp.js', 'src/public/membersApp.js']) {
+  const out = execFileSync('node', ['tests/local/no-fine-print.mjs', app, '--dry'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  ok(/raised 0 font sizes/.test(out), app + ': no px size under 16px outside printed sheets (' + out.split('\n')[0] + ')');
+  const h = JSON.parse(fs.readFileSync(app, 'utf8').match(/export const \w+ = ("[\s\S]*");\s*$/)[1]);
+  ok(/small\{font-size:max\(16px,\.9em\)\}/.test(h.slice(0, h.indexOf('</head>'))), app + ': small{} floor in the head');
+}
 console.log(bad ? 'FAIL: ' + bad : 'all ok'); process.exit(bad ? 1 : 0);
