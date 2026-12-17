@@ -1,30 +1,30 @@
 // TEMP (Dec 16 2026, landscape cards): renders the MGA Admin Scorecards print for each layout on letter and legal paper
-// with the sample data in board-mocks.js, as PNGs and one PDF per paper. Not part of the site.
+// with the sample data in board-mocks.js: a PNG of each preview sheet and a PDF of each print (the app's own Print, with
+// window.print stubbed). Not part of the site.
 import { open } from '../local/harness.mjs';
 import fs from 'fs'; import path from 'path';
 const [,, html, out] = process.argv; fs.mkdirSync(out, { recursive: true });
 const mocks = path.resolve('tests/local/board-mocks.js');
 const lays = ['individual', 'scramble', 'bestball', 'stableford', 'wolf', 'games'];
+const log = [];
 for (const [paper, preset] of [['letter', '0'], ['legal', '1']]) {
-  const { browser, page, errs } = await open(html, mocks, 1280);
-  await page.evaluate(() => go('cards')); await page.waitForTimeout(1500);
-  await page.evaluate(p => { const s = document.querySelector('#c_pre'); s.value = p; s.dispatchEvent(new Event('change')); }, preset);
-  await page.waitForTimeout(400);
-  const sheets = [];
   for (const L of lays) {
-    await page.evaluate(L => { const s = document.querySelector('#c_lay'); s.value = L; s.dispatchEvent(new Event('change')); const d = (S.cd && S.cd.event) || {}; }, L);
-    await page.waitForTimeout(400);
-    const info = await page.evaluate(() => ({ sum: document.querySelector('#c_sum').textContent, fit: document.querySelector('#c_fit').textContent }));
-    console.log(paper, L, info.sum, '|', info.fit);
+    const { browser, page, errs } = await open(html, mocks, 1280);
+    await page.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+    await page.evaluate(() => go('cards')); await page.waitForTimeout(1500);
+    await page.evaluate(() => { S.cd.cards.forEach((c, i) => { c.start = 'Starting hole ' + (i + 1) + 'A'; c.key = (i + 1) + 'A'; }); S.cd.logoUrl = ''; });
+    await page.evaluate(p => { const s = document.querySelector('#c_pre'); s.value = p; s.dispatchEvent(new Event('change')); }, preset);
+    await page.evaluate(L => { const s = document.querySelector('#c_lay'); s.value = L; s.dispatchEvent(new Event('change')); }, L);
+    await page.waitForTimeout(500);
+    const info = await page.evaluate(() => ({ sum: document.querySelector('#c_sum').textContent, fit: document.querySelector('#c_fit').textContent, cx: document.querySelectorAll('#c_prev .bbs-cx-bar,#c_prev .bbs-cx-find').length, qr: document.querySelectorAll('#c_prev .sc-q.side').length }));
+    log.push([paper, L, info.sum, info.fit, 'list bars in preview: ' + info.cx, 'side QR strips: ' + info.qr].join(' | '));
     const el = await page.$('#c_prev .sheet'); await el.screenshot({ path: path.join(out, `${paper}-${L}.png`) });
-    sheets.push(await page.evaluate(() => { const o = cardOpts(); const r = sheetsHtml(o); const f = r.fit; return { html: r.html.split('</div><div class="sheet"')[0] + (r.html.includes('</div><div class="sheet"') ? '</div>' : ''), w: f.pageW, h: f.pageH }; }));
+    await page.evaluate(() => printCards()); await page.waitForTimeout(400);
+    await page.emulateMedia({ media: 'print' });
+    await page.pdf({ path: path.join(out, `${paper}-${L}.pdf`), preferCSSPageSize: true, printBackground: true });
+    log.push(paper + ' ' + L + ' printed: ' + (await page.evaluate(() => window.__printed || 0)) + ', page errors: ' + (errs.length ? errs.join(' | ') : 'none'));
+    await browser.close();
   }
-  // one PDF per paper: each layout's first sheet as a page, through the app's own print area and print rules
-  await page.evaluate(sh => { let a = document.getElementById('printArea'); if (!a) { a = document.createElement('div'); a.id = 'printArea'; document.body.appendChild(a); }
-    a.innerHTML = sh.map(s => s.html).join(''); let ps = document.getElementById('pageSize'); if (!ps) { ps = document.createElement('style'); ps.id = 'pageSize'; document.head.appendChild(ps); }
-    ps.textContent = '@page{size:' + sh[0].w + 'in ' + sh[0].h + 'in;margin:0}'; }, sheets);
-  await page.emulateMedia({ media: 'print' });
-  await page.pdf({ path: path.join(out, `${paper}.pdf`), width: sheets[0].w + 'in', height: sheets[0].h + 'in', printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
-  console.log(paper, 'page errors:', errs.length ? errs.join(' | ') : 'none');
-  await browser.close();
 }
+fs.writeFileSync(path.join(out, 'render-log.txt'), log.join('\n') + '\n');
+console.log(log.join('\n'));
