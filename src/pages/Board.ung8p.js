@@ -32,8 +32,21 @@ $w.onReady(function () {
     // Kevin, Dec 7 2026 (no Birdie Board Solutions front door for Sterling MGA members): the board is the Sterling MGA's only,
     // so 'Log off and log in again' (block bbs-door) logs off and opens the Sterling MGA site (club link), never the home page.
     if (m.type === 'logout') { try { await authentication.logout(); } catch (e) { } wixLocation.to('/members?club=sterling-mga'); return; }
+    // Pro shop log-in (Kevin, Dec 15 2026): pro shop staff type last name + email, get a 6-digit code by email, and are signed
+    // in here (backend board.web.js boardProCodeSend / boardProCodeLogin; the list is on Board & roles). Then the page reloads.
+    if (m.type === 'proCodeSend') { try { const r = await board.boardProCodeSend(m.lastName, m.email); reply({ type: 'proCodeResult', step: 'send', ok: !!r.ok, message: r.message }); } catch (e) { reply({ type: 'proCodeResult', step: 'send', ok: false, message: 'We could not send a code just now. Please try again.' }); } return; }
+    if (m.type === 'proCodeLogin') {
+      try {
+        const r = await board.boardProCodeLogin(m.lastName, m.email, m.code);
+        if (!r.ok) return reply({ type: 'proCodeResult', step: 'login', ok: false, message: r.message });
+        await authentication.applySessionToken(r.sessionToken);
+        reply({ type: 'proCodeResult', step: 'login', ok: true, message: 'Logged in.' });
+        wixLocation.to(String(wixLocation.url || '/board'));
+      } catch (e) { reply({ type: 'proCodeResult', step: 'login', ok: false, message: 'Log in failed. Please try again.' }); }
+      return;
+    }
     // ownerStatus (Dec 1 2026): tells the owner's Clients tile whether to show; it only answers owner yes/no for the signed-in member
-    if (m.type !== 'call' || !(/^board[A-Z]/.test(m.fn) || m.fn === 'ownerStatus') || typeof board[m.fn] !== 'function') return;
+    if (m.type !== 'call' || !(/^board[A-Z]/.test(m.fn) || m.fn === 'ownerStatus') || /^boardProCode/.test(m.fn) || typeof board[m.fn] !== 'function') return;
     try { reply({ type: 'result', id: m.id, ok: true, data: await board[m.fn](...(m.args || [])) }); }
     catch (e) { reply({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); }
   });

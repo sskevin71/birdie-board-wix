@@ -1,0 +1,238 @@
+<style id="bbs-proshop-css">
+.ps-card .ps-big{display:block;width:100%;min-height:58px;font-size:19px;margin:8px 0;text-align:left}
+.ps-f label{display:block;font-weight:700;margin:12px 0 6px;font-size:17px}
+.ps-f input{width:100%;box-sizing:border-box;font-size:18px;padding:10px;border:1.5px solid #c9d3cc;border-radius:10px;font-family:inherit}
+.ps-tbl input[type=text],.ps-tbl input[type=email],.ps-tbl input[type=tel]{min-width:130px;font-size:16px}
+.ps-who{margin:6px 0 0;padding-left:20px}.ps-who li{margin:3px 0}
+.ps-note{font-size:16px}
+</style>
+<script id="bbs-proshop">
+(function(){
+/* Birdie Board Solutions - /board (MGA Admin). Pro shop staff (Kevin, Dec 15 2026: "we need to ensure that casey and kelly have
+   their admin login also so they can adjust flights, pairings, times, etc on morning of as well as print score cards, so when
+   lashbrook is done setting the teams, flights, etc he hits the icon that sends pairings and such to the pro shop").
+   1. Signed out ("Board only"): a "Pro shop log-in" (last name + email, a 6-digit code by email; Board page code proCodeSend /
+      proCodeLogin -> backend boardProCodeSend / boardProCodeLogin), then the page reloads signed in.
+   2. Signed in as pro shop staff (boardInit me.proShop): four tabs only, Pro shop / Field / Flights / Scorecards; any other
+      screen opens the Pro shop home. The server checks every call again (backend/proShop.js PRO_VIEW and the row's areas).
+   3. Flights screen and Today: "Send pairings to the pro shop" emails (and texts) everyone on the pro shop list the pairings,
+      a link to Flights on MGA Admin and the approve link (boardSendToPro(ev, 'shop', note)).
+   4. Board & roles: a "Pro shop staff" card to add, change or remove them (boardProShopList / boardProShopSave). Adds only. */
+if (window.__bbsProShop) return; window.__bbsProShop = 1;
+function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function el(id){ return document.getElementById(id); }
+function pro(){ try { return !!(S && S.me && S.me.proShop); } catch(x){ return false; } }
+function post(type, p){ try { window.parent.postMessage(Object.assign({ bb: 1, type: type }, p || {}), '*'); } catch(x){} }
+var AREA_WORDS = { flights: 'Flights, pairings and tee times', field: 'The field (add, swap, withdraw)', handicaps: 'Handicaps', scores: 'Scores' };
+
+/* ---------- 1. Pro shop log-in on the signed-out "Board only" card ---------- */
+var L = { ln: '', em: '', step: 0, busy: false };
+function loginCard(){
+  var app = el('app'); if (!app) return null;
+  var h = app.querySelector('.card h2'); if (!h || h.textContent !== 'Board only') return null;
+  return h.closest('.card');
+}
+function drawLogin(note, err){
+  var c = loginCard(); if (!c) return;
+  var box = el('psLogin');
+  if (!box) { box = document.createElement('div'); box.id = 'psLogin'; box.className = 'card ps-f'; c.parentNode.insertBefore(box, c.nextSibling); }
+  if (!L.step) { box.innerHTML = '<h3 style="margin-top:0">Pro shop staff</h3><p>Log in with your last name and your email. We email you a 6-digit code.</p><button type="button" class="btn big bb-noic" id="psOpen">Pro shop log-in</button>'; return; }
+  var m = note ? '<div class="msg ' + (err ? 'err' : 'ok') + '">' + E(note) + '</div>' : '';
+  if (L.step === 1) box.innerHTML = '<h3 style="margin-top:0">Pro shop log-in</h3>'
+    + '<label for="psLn">Last name</label><input id="psLn" autocomplete="family-name" value="' + E(L.ln) + '">'
+    + '<label for="psEm">Your email</label><input id="psEm" type="email" inputmode="email" autocomplete="email" value="' + E(L.em) + '">'
+    + m + '<button type="button" class="btn big bb-noic" id="psSend" style="margin-top:12px">Email me a code</button>';
+  else box.innerHTML = '<h3 style="margin-top:0">Enter your code</h3>' + m
+    + '<label for="psCode">6-digit code</label><input id="psCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8">'
+    + '<button type="button" class="btn big bb-noic" id="psGo" style="margin-top:12px">Log in</button>'
+    + '<button type="button" class="btn alt bb-noic" id="psAgain" style="margin-top:8px">Email me a new code</button>';
+}
+function loginTick(){ if (loginCard() && !el('psLogin')) drawLogin(); }
+document.addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('#psOpen')) { L.step = 1; drawLogin(); var f = el('psLn'); if (f) f.focus(); return; }
+  if (t.closest('#psAgain')) { L.step = 1; drawLogin(); return; }
+  if (t.closest('#psSend')) {
+    L.ln = (el('psLn') || {}).value ? el('psLn').value.trim() : ''; L.em = (el('psEm') || {}).value ? el('psEm').value.trim() : '';
+    if (!L.ln || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(L.em)) return drawLogin('Type your last name and your email.', true);
+    drawLogin('Sending…'); post('proCodeSend', { lastName: L.ln, email: L.em }); return;
+  }
+  if (t.closest('#psGo')) {
+    var code = String((el('psCode') || {}).value || '').replace(/\D/g, '');
+    if (code.length !== 6) return drawLogin('Type the 6-digit code from the email.', true);
+    drawLogin('Checking…'); post('proCodeLogin', { lastName: L.ln, email: L.em, code: code }); return;
+  }
+});
+window.addEventListener('message', function(ev){
+  var m = ev.data || {}; if (!m.bb || m.type !== 'proCodeResult') return;
+  if (m.step === 'send') { if (m.ok) { L.step = 2; drawLogin(m.message); var f = el('psCode'); if (f) f.focus(); } else drawLogin(m.message, true); }
+  else drawLogin(m.ok ? 'Logged in. Opening MGA Admin…' : m.message, !m.ok);
+});
+
+/* ---------- 2. Pro shop staff: tournament screens only ---------- */
+// Kevin, Dec 15 2026: "they should only see the rules, flights, pairings, tee times, be able to print score cards". Field shows
+// only when the board ticks it for that person on Board & roles.
+function proTabs(){
+  var a = (S.me && S.me.areas) || [];
+  return [['prohome', 'Pro shop'], ['prorules', 'Rules'], ['flights', 'Flights & tee times'], ['cards', 'Scorecards']].concat(a.indexOf('field') >= 0 ? [['field', 'Field']] : []);
+}
+var _tabs = tabs;
+tabs = function(cur){
+  if (!pro()) return _tabs.apply(this, arguments);
+  var t = el('tabs'); if (t) t.innerHTML = proTabs().map(function(x){ return '<button class="' + (x[0] === cur ? 'on' : '') + '" onclick="go(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('');
+};
+var _go = go;
+go = function(k, a){
+  if (pro() && !proTabs().some(function(x){ return x[0] === k; })) k = 'prohome';
+  return _go.call(this, k, a);
+};
+// Calls the pro shop may make (backend/proShop.js PRO_VIEW plus the flights, field, scores and handicaps areas; the server
+// still allows only the areas ticked on the person's row).
+var PRO_FNS = ['boardTellKevin', 'boardAddEntry', 'boardAssignHandicap', 'boardCourseHoles', 'boardCourseTees', 'boardCtpSave', 'boardEventTees', 'boardField', 'boardFieldCsv', 'boardFieldImport', 'boardFieldImportPreview', 'boardFlightPlan', 'boardGoldAnswer', 'boardHcpAdjustSave', 'boardHorseRaceRelease', 'boardHorseRaceReset', 'boardHorseRaceSave', 'boardHowTo', 'boardHowToLink', 'boardInit', 'boardLockAllTees', 'boardMemberSearch', 'boardMemberTeeSave', 'boardProShopHome', 'boardPublishResults', 'boardPublishSkins', 'boardReadSkinsList', 'boardRecalcHandicaps', 'boardRemoveEntry', 'boardSaveCardPrefs', 'boardSaveCutoffDefault', 'boardSaveFlights', 'boardSaveHoleScores', 'boardSaveScores', 'boardSaveStarts', 'boardScorecards', 'boardSendHandicaps', 'boardSendToPro', 'boardSetResultsPdf', 'boardSetSkins', 'boardSetTee', 'boardSheetOptions', 'boardSheetPreview', 'boardSignUpMember', 'boardSuggestFlights', 'boardSyncNow', 'boardUpdateEntry'];
+var _call = call;
+call = async function(fn){
+  // The board's chat and other board-only screens are not for the pro shop: answer the unread poll here.
+  if (pro() && fn === 'boardChatUnread') return 0;
+  // Everything else the board screens ask for that is not the pro shop's: refuse here, so no screen keeps asking the server.
+  if (pro() && PRO_FNS.indexOf(fn) < 0) throw new Error('The pro shop sees the tournament screens only: rules, flights and tee times, and scorecards.');
+  return _call.apply(this, arguments);
+};
+R.prohome = async function(){
+  var d = await call('boardProShopHome', S.ev);
+  if (d.event && !S.ev) S.ev = d.event._id;
+  var can = function(a){ return (d.me.areas || []).indexOf(a) >= 0; };
+  var ls = d.lastSent ? '<p class="ps-note"><b>Pairings sent to the pro shop</b> by ' + E(d.lastSent.by) + (d.lastSent.at ? ', ' + E(whenTxtSafe(d.lastSent.at)) : '') + '.' + (d.lastSent.note ? ' Note: ' + E(d.lastSent.note) : '') + '</p>' : '<p class="ps-note muted">The board has not sent pairings for this event yet.</p>';
+  app.innerHTML = '<h2>Pro shop</h2>'
+    + '<div class="card"><b>Hi ' + E((d.me.name || '').split(' ')[0]) + '.</b> ' + E(d.me.title || 'Pro shop') + '. You can change: ' + E((d.me.areas || []).map(function(a){ return AREA_WORDS[a] || a; }).join(', ') || 'nothing yet') + '. You can read the rules and print scorecards and pairings for any event.</div>'
+    + evPicker("go('prohome')")
+    + (d.event ? '<div class="card ps-card"><b>' + E(d.event.title) + '</b> · ' + E(day(d.event.startDate)) + ls
+      + '<button type="button" class="btn big ps-big" onclick="go(\'prorules\')">📜 Rules for this event</button>'
+      + (can('flights') ? '<button type="button" class="btn big ps-big" onclick="go(\'flights\')">👥 Flights, pairings and tee times</button>' : '')
+      + (can('field') ? '<button type="button" class="btn big ps-big" onclick="go(\'field\')">📋 The field: add, swap or withdraw players</button>' : '')
+      + '<button type="button" class="btn big ps-big" onclick="go(\'cards\')">🖨️ Print scorecards and pairings</button></div>' : '<div class="card">No events yet.</div>')
+    + '<p class="muted">Questions? Tap Ask the Board, or email the MGA board at mgasccinfo@gmail.com.</p>';
+};
+R.prorules = async function(){
+  var ev = (S.events || []).find(function(e){ return e._id === S.ev; }) || (S.events || [])[0] || {};
+  var sh = await call('boardSheetPreview', ev);
+  app.innerHTML = '<h2>Rules</h2>' + evPicker("go('prorules')")
+    + '<div class="row" style="margin:8px 0"><button type="button" class="btn bb-noic" onclick="bbProRulesPrint()">🖨️ Print the rules</button></div>'
+    + '<div id="psSheet">' + renderSheet(sh) + '</div>';
+};
+window.bbProRulesPrint = function(){
+  var sh = el('psSheet'); if (!sh) return;
+  var old = el('bb_print'); if (old) old.remove();
+  var w = document.createElement('div'); w.id = 'bb_print';
+  w.innerHTML = '<div class="bb-print-page"><div class="row bb-print-hide" style="position:sticky;top:0;z-index:2;background:#fff;padding:10px 0;margin:-24px 0 12px;border-bottom:1px solid #e6e1d2"><button type="button" class="btn bb-noic" onclick="window.print()">🖨️ Print</button><button type="button" class="btn alt bb-noic" onclick="document.getElementById(\'bb_print\').remove()">✖️ Close</button></div>' + sh.innerHTML + '</div>';
+  document.body.appendChild(w);
+};
+function whenTxtSafe(d){ try { return new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); } catch(x){ return ''; } }
+
+/* ---------- 3. Send pairings to the pro shop (Flights screen and Today) ---------- */
+var P = { list: null };
+async function proList(){ if (P.list) return P.list; try { P.list = await call('boardProShopList'); } catch(x){ P.list = { people: [], canEdit: false }; } return P.list; }
+function sendCardHtml(list, id){
+  var ppl = (list && list.people) || [];
+  if (!ppl.length) return '<div class="card ps-f" id="' + id + '"><b>Send pairings to the pro shop</b><p>Nobody is on the pro shop list yet. Add them on <a href="#" onclick="go(\'roles\');return false">Board &amp; roles</a>, under Pro shop staff.</p></div>';
+  return '<div class="card ps-f" id="' + id + '"><b>Send pairings to the pro shop</b><p>They get the pairings by email' + (ppl.some(function(p){ return p.cell; }) ? ' (and a text)' : '') + ', with a link to Flights here to change flights, pairings or tee times and print scorecards.</p>'
+    + '<ul class="ps-who">' + ppl.map(function(p){ return '<li>' + E(p.name) + (p.title ? ' · ' + E(p.title) : '') + '</li>'; }).join('') + '</ul>'
+    + '<label for="' + id + 'N">Note to the pro shop (optional)</label><input id="' + id + 'N" placeholder="e.g. Two late adds in Flight 3">'
+    + '<div id="' + id + 'M"></div><button type="button" class="btn big gold bb-noic" style="margin-top:10px" onclick="bbProShopSend(\'' + id + '\')">📣 Send pairings to the pro shop</button></div>';
+}
+window.bbProShopSend = async function(id){
+  var out = el(id + 'M'), note = (el(id + 'N') || {}).value || '';
+  if (!S.ev) return;
+  var ev = (S.events || []).find(function(e){ return e._id === S.ev; }) || {};
+  if (!await bbConfirm('Send the saved pairings for ' + (ev.title || 'this event') + ' to the pro shop now?')) return;
+  if (out) out.innerHTML = '<div class="msg ok">Sending…</div>';
+  try {
+    var r = await call('boardSendToPro', S.ev, 'shop', note.trim());
+    var who = (r.people || []).map(function(p){ return p.name + ': ' + (p.emailed ? 'emailed' : 'not emailed') + (p.texted ? ', texted' : ''); }).join(' · ');
+    if (out) out.innerHTML = '<div class="msg ' + (r.emailed || r.texted ? 'ok' : 'err') + '">' + (r.emailed || r.texted ? 'Sent. ' : 'Not sent. ') + E(who) + (r.test ? ' (Test mode: the site sent these to the test address.)' : '') + '</div>';
+  } catch(e){ if (out) out.innerHTML = '<div class="msg err">' + E(e.message) + '</div>'; }
+};
+async function flightsCard(){
+  if (pro() || S.cur !== 'flights' || el('psFl')) return;
+  if (typeof bbCan === 'function' && !bbCan('flights')) return;
+  var fl = el('fl'); if (!fl || !fl.children.length) return;
+  var list = await proList(); if (el('psFl') || S.cur !== 'flights') return;
+  var d = document.createElement('div'); d.innerHTML = sendCardHtml(list, 'psFl');
+  fl.parentNode.insertBefore(d.firstChild, fl.nextSibling);
+}
+// Today's "Send pairings to the pro" opens the pro shop send when the pro shop list has people on it.
+if (typeof proForm === 'function') {
+  var _proForm = proForm;
+  proForm = async function(){
+    var list = await proList();
+    if (!list.people || !list.people.length) return _proForm.apply(this, arguments);
+    var box = el('qa'); if (!box) return _proForm.apply(this, arguments);
+    box.innerHTML = sendCardHtml(list, 'psQa') + '<p class="muted"><a href="#" onclick="bbProShopOther();return false">Send to someone else instead</a></p>';
+    box.scrollIntoView({ behavior: 'smooth' });
+  };
+  window.bbProShopOther = function(){ return _proForm(); };
+}
+
+/* ---------- 4. Board & roles: Pro shop staff ---------- */
+var Q = { d: null, rows: [], msg: '', err: false };
+function rowHtml(p, i, edit){
+  var areas = (Q.d && Q.d.choices) || ['flights', 'field', 'handicaps', 'scores'];
+  return '<tr data-i="' + i + '"><td>' + (edit ? '<input type="text" class="ps-fn" value="' + E(p.firstName) + '" placeholder="First"><input type="text" class="ps-ln" value="' + E(p.lastName) + '" placeholder="Last" style="margin-top:4px">' : '<b>' + E(p.name) + '</b>') + '<div class="muted">' + (p.linked ? '✅ logged in before' : 'not logged in yet') + '</div></td>'
+    + '<td>' + (edit ? '<input type="text" class="ps-ti" value="' + E(p.title) + '" placeholder="e.g. Director of Golf">' : E(p.title)) + '</td>'
+    + '<td>' + (edit ? '<input type="email" class="ps-em" value="' + E(p.email) + '"><input type="tel" class="ps-ce" value="' + E(p.cell) + '" placeholder="Cell (optional)" style="margin-top:4px">' : E(p.email) + (p.cell ? '<div class="muted">' + E(p.cell) + '</div>' : '')) + '</td>'
+    + areas.map(function(a){ return '<td style="text-align:center"><input type="checkbox" class="chk ps-a" value="' + a + '"' + ((p.areas || []).indexOf(a) >= 0 ? ' checked' : '') + (edit ? '' : ' disabled') + '></td>'; }).join('')
+    + (edit ? '<td><button type="button" class="btn alt bb-noic" onclick="bbProShopRemove(' + i + ')">Remove</button></td>' : '') + '</tr>';
+}
+function rolesDraw(){
+  var app = el('app'); if (!app || S.cur !== 'roles' || !Q.d) return;
+  var box = el('psRoles'); if (!box) { box = document.createElement('div'); box.id = 'psRoles'; box.className = 'card'; app.appendChild(box); }
+  var edit = Q.d.canEdit, areas = Q.d.choices || [];
+  var live = Q.rows.filter(function(p){ return !p.remove; });
+  box.innerHTML = '<h3 style="margin-top:0">🏌️ Pro shop staff</h3>'
+    + '<p>Pro shop staff are not MGA members and are not on the member list. They log in on MGA Admin with their last name and email (we email them a 6-digit code), see only the rules, flights and tee times, and scorecards (plus the field when it is ticked), and can change only what is ticked here. "Send pairings to the pro shop" goes to everyone on this list.</p>'
+    + (live.length ? '<div style="overflow-x:auto"><table class="ps-tbl"><tr><th>Name</th><th>Title</th><th>Email and cell</th>' + areas.map(function(a){ return '<th style="text-align:center">' + E(AREA_WORDS[a] || a) + '</th>'; }).join('') + (edit ? '<th></th>' : '') + '</tr>'
+      + Q.rows.map(function(p, i){ return p.remove ? '' : rowHtml(p, i, edit); }).join('') + '</table></div>' : '<p class="muted">Nobody yet.</p>')
+    + (edit ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn alt bb-noic" onclick="bbProShopAdd()">➕ Add pro shop staff</button><button type="button" class="btn bb-noic" onclick="bbProShopSave()">💾 Save pro shop staff</button></div>' : '')
+    + (Q.msg ? '<div class="msg ' + (Q.err ? 'err' : 'ok') + '">' + E(Q.msg) + '</div>' : '');
+}
+function rolesKeep(){
+  document.querySelectorAll('#psRoles tr[data-i]').forEach(function(tr){
+    var p = Q.rows[Number(tr.getAttribute('data-i'))]; if (!p) return;
+    var v = function(c){ var x = tr.querySelector(c); return x ? x.value.trim() : ''; };
+    p.firstName = v('.ps-fn'); p.lastName = v('.ps-ln'); p.title = v('.ps-ti'); p.email = v('.ps-em'); p.cell = v('.ps-ce');
+    p.areas = [].map.call(tr.querySelectorAll('.ps-a:checked'), function(c){ return c.value; });
+  });
+}
+window.bbProShopAdd = function(){ rolesKeep(); Q.rows.push({ firstName: '', lastName: '', title: 'Pro shop', email: '', cell: '', areas: ['flights'] }); Q.msg = ''; rolesDraw(); };
+window.bbProShopRemove = function(i){ rolesKeep(); var p = Q.rows[i]; if (!p) return; if (p._id) p.remove = true; else Q.rows.splice(i, 1); Q.msg = 'Removed from the list. Tap Save to keep the change.'; Q.err = false; rolesDraw(); };
+window.bbProShopSave = async function(){
+  rolesKeep();
+  try {
+    var r = await call('boardProShopSave', Q.rows);
+    Q.d.people = r.people; Q.rows = r.people.map(function(p){ return Object.assign({}, p); }); P.list = null;
+    Q.msg = 'Saved. They can log in now at MGA Admin with their last name and email.'; Q.err = false;
+  } catch(e){ Q.msg = e.message; Q.err = true; }
+  rolesDraw();
+};
+async function rolesCard(){
+  if (pro() || S.cur !== 'roles' || el('psRoles') || Q.loading) return;
+  var app = el('app'); if (!app || /Loading/.test(app.textContent || '') && app.children.length < 2) return;
+  Q.loading = true;
+  try { Q.d = await call('boardProShopList'); Q.rows = Q.d.people.map(function(p){ return Object.assign({}, p); }); Q.msg = ''; } catch(e){ Q.loading = false; return; }
+  Q.loading = false; rolesDraw();
+}
+
+// The board opens on Today before it knows who signed in, so when the pro shop is on any other screen, move to its home,
+// and keep the tab row to the pro shop's four tabs (other blocks redraw it).
+function proTick(){
+  if (!pro()) return;
+  if (S.cur && !proTabs().some(function(x){ return x[0] === S.cur; })) { go('prohome'); return; }
+  var t = el('tabs'); if (!t) return;
+  var want = proTabs().map(function(x){ return x[0]; }).join('|');
+  var have = [].map.call(t.querySelectorAll('button'), function(b){ var m = (b.getAttribute('onclick') || '').match(/go\('(\w+)'/); return m ? m[1] : ''; }).join('|');
+  if (have !== want) tabs(S.cur);
+}
+function tick(){ try { proTick(); loginTick(); flightsCard(); rolesCard(); } catch(x){} }
+try { new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); } catch(x){}
+tick();
+})();
+</script>

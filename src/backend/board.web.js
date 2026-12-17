@@ -8,7 +8,10 @@ import { sendBoardAsk as _sendBoardAsk } from 'backend/askBoardSend';
 // Birdie Board Solutions — MGA board admin web methods. Every call checks the signed-in member is a board admin.
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
-import { currentMember } from 'wix-members-backend';
+import { currentMember, authentication as _psAuth } from 'wix-members-backend';
+import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, codeHash as _psHash, canSend as _psCanSend, checkCode as _psCheck, CODE_MINUTES as _PS_MIN } from 'backend/loginCode';
+import { sendLoginCodeLive as _psSendCode } from 'backend/messageCenter';
+import { PRO_ORG, PRO_AREAS_DEFAULT, PRO_AREA_CHOICES, PRO_VIEW, PRO_MAX, proRowOk, proRowFrom, proFindRow, proCodeEmail, proShopMail, proShopText, proRecipients } from 'backend/proShop'; // pro shop staff log-in (Kevin, Dec 15 2026)
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { JOIN_ASK_SOURCE } from 'backend/joinAsk';
@@ -78,17 +81,20 @@ const AREA_OF = {
     money: 'boardH1CheckInSave boardCheckInSave boardQuickTick boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
     minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
     members: 'boardDecideMembership',
-    roles: 'boardSaveRoles'
+    roles: 'boardSaveRoles boardProShopSave'
 };
+AREA_OF.view += ' boardProShopList boardProShopHome';
 const AREA_BY_FN = {};
 for (const [area, list] of Object.entries(AREA_OF))
     for (const fn of list.split(' ')) AREA_BY_FN[fn] = area;
 const _OWN_ROWS = new WeakSet(); // the platform owner's board row for this call (never saved)
+const _PRO_ROWS = new WeakSet(); // a pro shop staff row for this call (Kevin, Dec 15 2026)
 const _VA_ROWS = new WeakSet(); // the row the owner is viewing as, for this call: view only
 const _VA_WRITES = ['boardTellKevin']; // listed under 'view' but they save or send something
 function _vaNoWrite(m) { if (m && _VA_ROWS.has(m)) throw new Error(VIEW_AS_MSG); }
 function areasOf(m) {
     if (_OWN_ROWS.has(m)) return ['all'];
+    if (_PRO_ROWS.has(m)) return (Array.isArray(m.boardAreas) && m.boardAreas.length ? m.boardAreas : PRO_AREAS_DEFAULT).filter(a => a !== 'all' && a !== 'roles' && AREAS.includes(a));
     if (Array.isArray(m.boardAreas)) return m.boardAreas.includes('all') ? ['all'] : m.boardAreas.filter(a => AREAS.includes(a));
     return String(m.role || '').toLowerCase() === 'owner' ? ['all'] : [];
 }
@@ -115,7 +121,24 @@ async function admin(fn) {
             return t;
         }
         _OWN_ROWS.add(m); }
-    if (!m || (!_isOwn && !['admin', 'board', 'owner'].includes(String(m.role || '').toLowerCase()))) throw new Error('Board admins only.');
+    // Pro shop staff (Kevin, Dec 15 2026: "casey and kelly have their admin login also so they can adjust flights, pairings,
+    // times, etc on morning of as well as print score cards"). Their rows sit under organizationId PRO_ORG, so no member list,
+    // sign-up, standings or member email ever counts them. They reach the tournament screens only (PRO_VIEW) and change only
+    // the areas on their row (flights, pairings and tee times to start). Rules: backend/proShop.js.
+    if (!_isOwn && (!m || !['admin', 'board', 'owner'].includes(String(m.role || '').toLowerCase()))) {
+        let pr = await wixData.query('Members').eq('organizationId', PRO_ORG).eq('wixMemberId', wm._id).find(SA);
+        if (!pr.items.length && email) pr = await wixData.query('Members').eq('organizationId', PRO_ORG).eq('email', email).find(SA);
+        const p = pr.items.find(proRowOk);
+        if (p) {
+            if (!fn) throw new Error('The pro shop sees the tournament screens only: rules, flights and tee times, and scorecards.');
+            if ((AREA_BY_FN[fn] || 'all') === 'view' && !PRO_VIEW.includes(fn)) throw new Error('The pro shop sees the tournament screens only: rules, flights and tee times, and scorecards.');
+            if (!p.wixMemberId) { p.wixMemberId = wm._id; await wixData.update('Members', p, SA).catch(() => null); }
+            // The board's screens read the caller's club from organizationId: hand them a copy that says Sterling (never saved).
+            m = Object.assign({}, p, { organizationId: ORG, proShopRowId: p._id });
+            _PRO_ROWS.add(m);
+        }
+    }
+    if (!m || (!_isOwn && !_PRO_ROWS.has(m) && !['admin', 'board', 'owner'].includes(String(m.role || '').toLowerCase()))) throw new Error('Board admins only.');
     if (fn) {
         const area = AREA_BY_FN[fn] || 'all';
         if (_isOwn && area !== 'view') await ownerAudit(fn, m.organizationId || ORG, 'MGA board action', '');
@@ -128,7 +151,7 @@ async function admin(fn) {
 export const boardInit = webMethod(Permissions.SiteMember, async () => {
     await admin('boardInit');
     return (async () => {
-        const m = await admin();
+        const m = await admin('boardInit');
         const [events, tables, courses] = await Promise.all([
             ALL(wixData.query('Events').eq('organizationId', ORG).descending('startDate')),
             ALL(wixData.query('PointsTables').eq('organizationId', ORG)), ALL(wixData.query('Courses')),
@@ -136,7 +159,7 @@ export const boardInit = webMethod(Permissions.SiteMember, async () => {
         const org = await orgOf(m.organizationId);
         events.forEach(e => { e.cutoff = lockDateFor(e, org);
             e.cutoffFrom = lockRuleFor(e, org).from; });
-        return { me: { name: `${m.firstName} ${m.lastName}`, title: m.boardTitle || '', areas: areasOf(m), allAreas: AREAS }, org: { _id: org ? org._id : m.organizationId, title: org ? org.title : '', clubWebsite: org ? org.clubWebsite : null, logoUrl: org ? (org.logoUrl || null) : null, primaryColor: org ? (org.primaryColor || null) : null, accentColor: org ? (org.accentColor || null) : null, handicapLock: (org && org.settings && org.settings.handicapLock) || 'tuesday', handicapLockTime: (org && org.settings && org.settings.handicapLockTime) || '12:00' }, events, pointsTables: tables.map(t => ({ _id: t._id, title: t.title })), courses: courses.map(c => ({ _id: c._id, title: c.title, club: c.club, website: c.website || null, phone: c.phone || null })) };
+        return { me: { name: `${m.firstName} ${m.lastName}`, title: m.boardTitle || '', areas: areasOf(m), allAreas: AREAS, proShop: _PRO_ROWS.has(m) }, org: { _id: org ? org._id : m.organizationId, title: org ? org.title : '', clubWebsite: org ? org.clubWebsite : null, logoUrl: org ? (org.logoUrl || null) : null, primaryColor: org ? (org.primaryColor || null) : null, accentColor: org ? (org.accentColor || null) : null, handicapLock: (org && org.settings && org.settings.handicapLock) || 'tuesday', handicapLockTime: (org && org.settings && org.settings.handicapLockTime) || '12:00' }, events, pointsTables: tables.map(t => ({ _id: t._id, title: t.title })), courses: courses.map(c => ({ _id: c._id, title: c.title, club: c.club, website: c.website || null, phone: c.phone || null })) };
     })();
 });
 
@@ -1002,6 +1025,7 @@ export const boardQuickSend = webMethod(Permissions.SiteMember, async (eventId, 
 /* ---------------- Pairings to the golf pro for approval (a link he opens without logging in) ---------------- */
 export const boardSendToPro = webMethod(Permissions.SiteMember, async (eventId, pro, note) => {
     const me = await admin('boardSendToPro');
+    if (pro === 'shop') return _sendToProShop(me, eventId, note);
     return (async () => {
         if (!pro || !(pro.email || pro.cell)) throw new Error('Add the pro\u2019s email or cell number.');
         const ev = await wixData.get('Events', eventId, SA);
@@ -1035,6 +1059,114 @@ export const boardSendToPro = webMethod(Permissions.SiteMember, async (eventId, 
         return { link, emailed, texted, subject: `For approval \u2014 ${m.subject}`, text: m.text };
     })();
 });
+
+/* ---------------- Pro shop staff (Kevin, Dec 15 2026): log-in, Board & roles list, and the pairings send ----------------
+   Rules: backend/proShop.js. Staff rows sit under organizationId PRO_ORG, never the MGA's own, so no member screen counts them. */
+const _proRows = async () => ALL(wixData.query('Members').eq('organizationId', PRO_ORG));
+const _proPublic = r => ({ _id: r._id, firstName: r.firstName || '', lastName: r.lastName || '', name: `${r.firstName || ''} ${r.lastName || ''}`.trim(), title: r.boardTitle || '', email: r.email || '', cell: r.cell || '', areas: (Array.isArray(r.boardAreas) && r.boardAreas.length ? r.boardAreas : PRO_AREAS_DEFAULT).filter(a => PRO_AREA_CHOICES.includes(a)), linked: !!r.wixMemberId });
+async function _boardBase() {
+    const info = await orgInfo(ORG).catch(() => ({}));
+    return { info, base: (info.siteUrl || 'https://www.birdieboardsolutions.com/members?club=sterling-mga').replace(/\/members.*$/, '') };
+}
+
+/** Board & roles: the pro shop staff list (any board officer can see it; changing it needs board roles). */
+export const boardProShopList = webMethod(Permissions.SiteMember, async () => {
+    const me = await admin('boardProShopList');
+    if (_PRO_ROWS.has(me)) throw new Error('The pro shop sees the tournament screens only: rules, flights and tee times, and scorecards.');
+    const { base } = await _boardBase();
+    return { canEdit: canDo(me, 'roles'), choices: PRO_AREA_CHOICES, labels: AREA_LABEL, loginLink: `${base}/board`, people: (await _proRows()).filter(proRowOk).map(_proPublic).sort((a, b) => a.name.localeCompare(b.name)) };
+});
+
+/** Save the pro shop staff list: [{ _id?, firstName, lastName, title, email, cell, areas, remove }]. Remove keeps the row, switched off. */
+export const boardProShopSave = webMethod(Permissions.SiteMember, async (people) => {
+    const me = await admin('boardProShopSave'); _vaNoWrite(me);
+    if (_PRO_ROWS.has(me)) throw new Error('Only the board can change the pro shop list.');
+    const list = Array.isArray(people) ? people.slice(0, PRO_MAX) : [];
+    const rows = await _proRows();
+    const out = [];
+    for (const p of list) {
+        const old = p && p._id ? rows.find(r => r._id === String(p._id)) : null;
+        if (p && p.remove) { if (old) out.push(Object.assign({}, old, { active: false, role: 'member' })); continue; }
+        const r = proRowFrom(p, old);
+        const clash = rows.find(x => x._id === r._id && !old);
+        if (clash && proRowOk(clash)) throw new Error(`${r.firstName} ${r.lastName} is already on the pro shop list.`);
+        if (old && String(old.email || '').toLowerCase() !== r.email) { r.wixMemberId = null; r.loginCodeHash = null; } // a new email logs in fresh
+        out.push(r);
+    }
+    const emails = out.filter(proRowOk).map(r => r.email);
+    if (new Set(emails).size !== emails.length) throw new Error('Two people on the pro shop list have the same email.');
+    for (const r of out) await (rows.some(x => x._id === r._id) ? wixData.update('Members', r, SA) : wixData.insert('Members', r, SA));
+    return { ok: true, saved: out.length, people: (await _proRows()).filter(proRowOk).map(_proPublic) };
+});
+
+/** The pro shop's own home on MGA Admin: the events, and the pairings the board last sent to the pro shop. */
+export const boardProShopHome = webMethod(Permissions.SiteMember, async (eventId) => {
+    const me = await admin('boardProShopHome');
+    const evs = await ALL(wixData.query('Events').eq('organizationId', ORG).descending('startDate'));
+    const ev = evs.find(e => e._id === eventId) || evs.find(e => e.status === 'open') || evs[0] || null;
+    const last = ev ? await wixData.query('ProReviews').eq('eventId', ev._id).descending('sentAt').limit(1).find(SA).then(r => r.items[0] || null).catch(() => null) : null;
+    return { me: { name: `${me.firstName || ''} ${me.lastName || ''}`.trim(), title: me.boardTitle || '', areas: areasOf(me), proShop: _PRO_ROWS.has(me) },
+        event: ev ? { _id: ev._id, title: ev.title, startDate: ev.startDate, format: ev.format || '' } : null,
+        lastSent: last ? { by: last.sentBy || '', at: last.sentAt, note: last.note || '', status: last.status || '' } : null };
+});
+
+/** Pro shop log-in, step 1: last name + email -> a 6-digit code by email. Same answer whether or not the person is on the list. */
+export const boardProCodeSend = webMethod(Permissions.Anyone, async (lastName, email) => {
+    const e = _psClean(email);
+    if (!_clLastKey(lastName) || !_psEmailOk(e)) return { ok: false, message: 'Type your last name and your email.' };
+    const sent = { ok: true, message: `If that name and email are on the pro shop list, we just emailed a 6-digit code. It works for ${_PS_MIN} minutes.` };
+    const r = await wixData.query('Members').eq('organizationId', PRO_ORG).eq('email', e).find(SA);
+    const row = proFindRow(r.items, lastName, e, _clLastKey);
+    if (!row) return sent;
+    const gate = _psCanSend(row.loginCodeSent);
+    if (!gate.ok) return { ok: false, message: gate.message };
+    const code = _psNewCode();
+    await wixData.update('Members', { ...row, loginCodeHash: _psHash(row._id, code), loginCodeExp: new Date(Date.now() + _PS_MIN * 60e3), loginCodeTries: 0, loginCodeSent: [...gate.recent, new Date().toISOString()] }, SA);
+    const org = await orgOf(ORG);
+    const msg = proCodeEmail(row.firstName, code, _PS_MIN, org && org.title);
+    const s = await _psSendCode({ email: row.email, firstName: row.firstName, lastName: row.lastName, organizationId: ORG }, msg.subject, msg.text).catch(() => null);
+    if (!s || !s.ok) return { ok: false, message: 'We could not send the email just now. Please try again in a minute.' };
+    return sent;
+});
+
+/** Pro shop log-in, step 2: the code -> a Wix session token (the Board page applies it). */
+export const boardProCodeLogin = webMethod(Permissions.Anyone, async (lastName, email, code) => {
+    const e = _psClean(email);
+    const r = await wixData.query('Members').eq('organizationId', PRO_ORG).eq('email', e).find(SA);
+    const row = proFindRow(r.items, lastName, e, _clLastKey);
+    if (!row) return { ok: false, message: 'That code did not work. Tap "Email me a new code" to get another.' };
+    const c = _psCheck(row, code);
+    if (!c.ok) { if (c.tries) await wixData.update('Members', { ...row, loginCodeTries: c.tries }, SA); return { ok: false, message: c.message }; }
+    await wixData.update('Members', { ...row, loginCodeHash: null, loginCodeExp: null, loginCodeTries: 0 }, SA);
+    const sessionToken = await _psAuth.generateSessionToken(e);
+    return { ok: true, sessionToken, firstName: row.firstName };
+});
+
+/** The board's "Send pairings to the pro shop": every active staff row gets the pairings by email (and a text when a cell is on
+ *  file), with a link straight to Flights on MGA Admin and the approve link. Test mode routes these to the test address. */
+async function _sendToProShop(me, eventId, note) {
+    const staff = proRecipients(await _proRows());
+    if (!staff.length) throw new Error('Nobody is on the pro shop list yet. Add them on Board & roles, under Pro shop staff.');
+    const ev = await wixData.get('Events', eventId, SA);
+    const { info, base } = await _boardBase();
+    const token = [1, 2, 3, 4].map(() => Math.random().toString(36).slice(2, 10)).join('');
+    const groups = await pairingGroups(ev);
+    const approveLink = `${base}/members?pr=${token}`;
+    const boardLink = `${base}/board?view=flights&ev=${encodeURIComponent(ev._id)}`;
+    const sender = `${me.firstName || ''} ${me.lastName || ''}`.trim();
+    await wixData.insert('ProReviews', { _id: token, organizationId: ev.organizationId || ORG, eventId, token,
+        proName: staff.map(r => r.firstName + ' ' + r.lastName).join(', '), proEmail: staff.map(r => r.email).filter(Boolean).join(', '),
+        proCell: staff.map(r => r.cell).filter(Boolean).join(', '), sentBy: sender, sentAt: new Date(), status: 'sent', note: note || '', groups }, SA);
+    const lead = proShopMail({ eventTitle: ev.title, sender, boardLink, approveLink, note });
+    const results = [];
+    for (const r of staff) {
+        const m = pairingsMessage(ev, groups, { ...info, greeting: `${r.firstName},`, link: lead });
+        const em = r.email ? await sendEmail({ email: r.email, firstName: r.firstName, lastName: r.lastName, organizationId: ORG }, `Pairings for the pro shop — ${ev.title}`, m.text).catch(() => ({ ok: false })) : { ok: false };
+        const tx = r.cell ? await sendText(r.cell, proShopText({ eventTitle: ev.title, orgTitle: info.orgTitle, boardLink })).catch(() => ({ ok: false })) : { ok: false };
+        results.push({ name: `${r.firstName} ${r.lastName}`, emailed: !!em.ok, texted: !!tx.ok, test: !!(em.test || tx.test) });
+    }
+    return { shop: true, link: approveLink, boardLink, people: results, emailed: results.some(x => x.emailed), texted: results.some(x => x.texted), test: results.some(x => x.test) };
+}
 
 /* ---------------- Board chat: players (and the pro) message the board; any board member answers from the phone ---------------- */
 // ---------- Board & roles: who is on the board and what each person can change ----------
