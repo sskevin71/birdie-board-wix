@@ -111,6 +111,7 @@ function build(c,D,o,L,X){
   var slots={individual:1,scramble:4,bestball:4,stableford:4,wolf:5,games:5}[L]||4;if(L==='scramble'&&Number(ev.teamSize)>1)slots=Number(ev.teamSize);
   if(o.fill&&L!=='individual')while(players.length<slots)players.push(null);
   players=players.slice(0,Math.max(slots,c.players.length));
+  var land=!narrow&&o.h<6,teamHcp=function(){return land&&team?' <span class="wf">Team handicap '+(team.value==null?'needed':E(H(team.value)))+'</span>':''};
   var ends=L==='stableford'?['tot','net','pts']:['tot','net'];
   var nameLab=function(p){return p?'<span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b>'+(p.skins?' <span class="sk">S</span>':'')+'<div class="sub">'+(p.handicap!=null?'Hcp '+E(H(p.handicap)):'Hcp –')+(p.tee?' · '+E(p.tee)+' tees':'')+(p.flight?' · Flt '+E(p.flight):'')+'</div>':''};
   var dot=function(p,i){if(!p||!p.strokes||!p.strokes[i])return '';var s=p.strokes[i];return '<span class="dot">'+(s>0?'●'.repeat(s):'○'.repeat(-s))+'</span>'};
@@ -133,12 +134,12 @@ function build(c,D,o,L,X){
        (no score of his own), then the team score, then the marker's line. */
     players.forEach(function(q){rows.push({k:'w',cls:'pl drv',w:dr?0.75:0.7,lab:q?nameLab(q):'',cell:function(col){if(!q)return '';return col.t==='h'?(dr?'<span class="tick"></span>':''):col.t==='tot'&&dr?'<span class="wf">min '+dr.n+'</span>':''}})});
     var tl=/^Team \d+/.exec(String(c.label||''));
-    rows.push({k:'w',cls:'team',w:1.4,g:1,lab:'<span class="lb">'+(tl?E(tl[0]):'Team score')+'</span>',cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
+    rows.push({k:'w',cls:'team',w:1.4,g:1,lab:'<span class="lb">'+(tl?E(tl[0]):'Team score')+'</span>'+teamHcp(),cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
     rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.9));
   } else if(L==='bestball'){
     players.forEach(function(q){rows.push(score(q))});
     if(dr)rows.push(line('Drive used <span class="wf">(initials)</span>','xr',0.6));
-    rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">Team best ball</span>',cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
+    rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">Team best ball</span>'+teamHcp(),cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
     rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.8));
   } else if(L==='stableford'){
     players.forEach(function(q){rows.push(score(q));rows.push(line('<span class="wf">Points</span>','xr',0.6))});
