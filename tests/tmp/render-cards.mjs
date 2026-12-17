@@ -23,7 +23,20 @@ for (const [paper, preset] of [['letter', '0'], ['legal', '1']]) {
     // The app's beforeprint handler (bbs-printfix) adds this class when the browser really prints; page.pdf fires no beforeprint.
     await page.evaluate(() => document.body.classList.add('bbs-pa'));
     await page.emulateMedia({ media: 'print' });
-    await page.pdf({ path: path.join(out, `${paper}-${L}.pdf`), preferCSSPageSize: true, printBackground: true });
+    // Debug: what the print rules show on this page.
+    log.push(paper + ' ' + L + ' print view: ' + await page.evaluate(() => [].map.call(document.body.children, e => (e.id || e.tagName) + '=' + getComputedStyle(e).display).join(', ') + ' | body class: ' + document.body.className));
+    await page.pdf({ path: path.join(out, `${paper}-${L}-page.pdf`), preferCSSPageSize: true, printBackground: true });
+    // The print as a clean page: the page's styles plus the print area only (canvases kept as pictures).
+    const doc = await page.evaluate(() => {
+      const a = document.getElementById('printArea').cloneNode(true);
+      const src = document.getElementById('printArea').querySelectorAll('canvas'), dst = a.querySelectorAll('canvas');
+      src.forEach((c, i) => { const im = document.createElement('img'); im.src = c.toDataURL(); im.style.cssText = c.style.cssText; im.width = c.width; im.height = c.height; dst[i].replaceWith(im); });
+      const st = [].map.call(document.querySelectorAll('style'), s => s.outerHTML).join('');
+      return '<!doctype html><html><head><meta charset="utf-8">' + st + '</head><body class="bbs-pa">' + a.outerHTML + '</body></html>';
+    });
+    const p2 = await browser.newPage(); await p2.setContent(doc); await p2.waitForTimeout(300);
+    await p2.pdf({ path: path.join(out, `${paper}-${L}.pdf`), preferCSSPageSize: true, printBackground: true });
+    await p2.close();
     log.push(paper + ' ' + L + ' printed: ' + (await page.evaluate(() => window.__printed || 0)) + ', page errors: ' + (errs.length ? errs.join(' | ') : 'none'));
     await browser.close();
   }
