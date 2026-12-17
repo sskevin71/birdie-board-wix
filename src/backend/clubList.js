@@ -11,8 +11,10 @@ const SA = { suppressAuth: true };
 const ALL = async (q) => { let r = await q.limit(1000).find(SA); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
 
 export const CLUB_LIST_ORG = 'sterling-club';
-/** Membership types that cannot join the MGA (Kevin: junior, waitlist and pre-pay). */
-export const NOT_ELIGIBLE_TYPES = ['junior', 'golf waitlist', 'waitlist', 'par prepaid golf', 'prepaid golf', 'prepaid'];
+/** Membership types that cannot join the MGA (Kevin, Dec 3 2026: junior, waitlist and pre-pay). Kevin, Dec 16 2026: the MGA
+ *  voted to let wait-list members join, so 'golf waitlist' and 'waitlist' came off this list (they can ask to join; the
+ *  board decides). Junior and prepaid golf stay. */
+export const NOT_ELIGIBLE_TYPES = ['junior', 'par prepaid golf', 'prepaid golf', 'prepaid'];
 /** Only Sterling groups (MGA, LGA, FGA) see or use the club list. */
 export const usesClubList = orgId => /^sterling-/.test(String(orgId || '')) && String(orgId) !== CLUB_LIST_ORG;
 export const typeEligible = t => !NOT_ELIGIBLE_TYPES.includes(String(t || '').trim().toLowerCase());
@@ -71,7 +73,7 @@ export async function joinClubGate(orgId, f, email, orgTitle) {
   if (!type) return { fields: { clubCheck: 'on the club list' } };
   if (typeEligible(type)) return { fields: { clubCheck: 'eligible', clubMemberType: type } };
   const name = `${firstName} ${lastName}`;
-  const message = `The club's member list shows a ${type} membership for ${name}. The ${orgTitle || 'MGA'} is open to full, 7-day members, so this request cannot go forward. The MGA board has been told you asked. If the club's list is wrong, please see the membership office and then send this form again.`;
+  const message = `The club's member list shows a ${type} membership for ${name}. The ${orgTitle || 'MGA'} is not open to junior or prepaid golf memberships, so this request cannot go forward. The MGA board has been told you asked. If the club's list is wrong, please see the membership office and then send this form again.`;
   const before = (await wixData.query('MembershipRequests').eq('organizationId', orgId).eq('email', email).eq('clubCheck', 'not eligible').limit(1).find(SA)).items[0];
   if (!before) {
     await wixData.insert('MembershipRequests', {
