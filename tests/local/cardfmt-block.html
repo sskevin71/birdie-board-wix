@@ -93,7 +93,11 @@ function landHead(c,ev,logo,fmt){
   var s=String((c&&c.start)||''),t=ev&&ev.startTime?clock(ev.startTime):'',shot=/shotgun/i.test(String((ev&&ev.startType)||'')),tee='',time='';
   var m=s.match(/^Starting hole (.+)$/);if(m){tee='#'+m[1];time=t?t+(shot?' shotgun':''):''}
   else if((m=s.match(/^Tee time (.+)$/))){time=clock(m[1])}else if(t){time=t+(shot?' shotgun':'')}
-  var l1=['Round: '+E(ev.round||1),numDate(ev.startDate)?'Date: '+E(numDate(ev.startDate)):''].filter(Boolean).join(' <i>|</i> ');
+  /* Kevin, Dec 17: the starting tee and time print on every card (the server sends both with each group). */
+  if(c.startHole)tee='#'+String(c.startHole).replace(/^#/,'');if(c.teeTime)time=clock(c.teeTime);
+  if(!tee&&time)tee='#1';
+  var tm=c.team||(/^Team \d+/.exec(String(c.label||''))||[''])[0];
+  var l1=['Round: '+E(ev.round||1),numDate(ev.startDate)?'Date: '+E(numDate(ev.startDate)):'',tm?E(tm):''].filter(Boolean).join(' <i>|</i> ');
   var l2=[tee?'Starting Tee: '+E(tee):'',time?'Starting Time: '+E(time):''].filter(Boolean).join(' <i>|</i> ');
   var tees=(c.tees||[]).filter(function(x){return x.rating&&x.slope});
   var rt=tees.length===1?'Course Rating = '+E(tees[0].rating)+' · Slope Rating = '+E(tees[0].slope):tees.map(function(x){return E(x.title)+' '+E(x.rating)+'/'+E(x.slope)}).join(' · ');
@@ -133,13 +137,13 @@ function build(c,D,o,L,X){
     /* Kevin, Dec 17 (the club's Santa's Revenge cards): a row for each player, where whose drive was used is ticked
        (no score of his own), then the team score, then the marker's line. */
     players.forEach(function(q){rows.push({k:'w',cls:'pl drv',w:dr?0.75:0.7,lab:q?nameLab(q):'',cell:function(col){if(!q)return '';return col.t==='h'?(dr?'<span class="tick"></span>':''):col.t==='tot'&&dr?'<span class="wf">min '+dr.n+'</span>':''}})});
-    var tl=/^Team \d+/.exec(String(c.label||''));
-    rows.push({k:'w',cls:'team',w:1.4,g:1,lab:'<span class="lb">'+(tl?E(tl[0]):'Team score')+'</span>'+teamHcp(),cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
+    var tl=c.team||(/^Team \d+/.exec(String(c.label||''))||[''])[0];
+    rows.push({k:'w',cls:'team',w:1.4,g:1,lab:'<span class="lb">'+(tl?E(tl):'Team score')+'</span>'+teamHcp(),cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
     rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.9));
   } else if(L==='bestball'){
     players.forEach(function(q){rows.push(score(q))});
     if(dr)rows.push(line('Drive used <span class="wf">(initials)</span>','xr',0.6));
-    rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">Team best ball</span>'+teamHcp(),cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
+    rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">'+(c.team?E(c.team)+' best ball':'Team best ball')+'</span>'+teamHcp(),cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
     rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.8));
   } else if(L==='stableford'){
     players.forEach(function(q){rows.push(score(q));rows.push(line('<span class="wf">Points</span>','xr',0.6))});

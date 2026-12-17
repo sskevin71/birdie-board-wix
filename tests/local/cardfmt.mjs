@@ -34,6 +34,11 @@ ok(/Round: 1/.test(h) && /Date: 1\/9\/2027/.test(h) && /Starting Tee: #12A/.test
 h = W.bbsCardFmt(card(3), Object.assign(D('3-Man Scramble', { count: 4, per: 18 }), {}), { w: 11, h: 4.25, fill: true, yards: false });
 h = W.bbsCardFmt(card(3), (() => { const d = D('3-Man Scramble', { count: 4, per: 18 }); d.event.teamSize = 3; return d; })(), { w: 11, h: 4.25, fill: true, yards: false });
 ok(rows(h, 'pl drv') === 3, '3-man scramble: three drive rows');
+// Kevin, Dec 17: starting tee, time and team on every card, tee-time groups included.
+h = W.bbsCardFmt(Object.assign(card(3), { start: 'Tee time 08:10', startHole: '1', teeTime: '08:10', team: 'Team 4' }), D('3-Man Scramble'), { w: 11, h: 4.25, fill: true, yards: false });
+ok(/Starting Tee: #1/.test(h) && /Starting Time: 8:10 AM/.test(h) && /Round: 1 <i>\|<\/i> Date: 1\/9\/2027 <i>\|<\/i> Team 4/.test(h) && />Team 4<\/span>/.test(h), 'tee-time card: Starting Tee #1, Starting Time, Team 4 in the header and on the team row');
+h = W.bbsCardFmt(Object.assign(card(3), { start: 'Starting hole 15A', startHole: '15A', teeTime: '', team: 'Team 9' }), D('3-Man Scramble'), { w: 11, h: 4.25, fill: true, yards: false });
+ok(/Starting Tee: #15A/.test(h) && /Starting Time: 9:00 AM shotgun/.test(h) && /Team 9/.test(h), 'shotgun card: Starting Tee #15A, shotgun time, team');
 h = W.bbsCardFmt(card(3), D('3-Man Scramble'), o);
 ok(!/drive<\/span>/.test(h), 'scramble without minimum drives: no drive rows');
 h = W.bbsCardFmt(card(2, true), D('2-Man Shamble', { count: 3, per: 18 }), o);
