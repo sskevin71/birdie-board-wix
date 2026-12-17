@@ -25,6 +25,8 @@
 .sc.cf td.g{background:linear-gradient(to bottom right,transparent calc(50% - .4pt),#cfcfcf 50%,transparent calc(50% + .4pt))}
 .sc.cf.land .hd2 img{height:2.5em}.sc.cf.land .hd2 .tt span{display:inline}.sc.cf.land .hd2 .tt span+span:before{content:' · '}
 .sc.cf.land .who{display:flex;flex-wrap:wrap;column-gap:1.6em}
+/* Printed scorecards come out on plain white: the site's striped background and crest watermark stay off the paper. */
+@media print{body:has(>#printArea .sheet){background:#fff!important}body:has(>#printArea .sheet)::before{display:none!important}}
 .sc.cf .key{margin-top:.25em;font-size:.85em;color:#222;line-height:1.2}
 </style>
 <script id="bbs-cardfmt">
