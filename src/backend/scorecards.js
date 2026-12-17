@@ -72,7 +72,11 @@ export function groupPlayers(entries, ev = {}, perCard = 4) {
       if (ta !== null && tb !== null) return ta - tb;
       return String(a).localeCompare(String(b));
     });
-    const groups = keys.map(k => ({ key: k, label: holeKey(k) !== null ? `Hole ${k}` : k, start: holeKey(k) !== null ? `Starting hole ${k}` : `Tee time ${k}`, players: map.get(k).sort(byFlight) }));
+    // Kevin, Dec 17: every card prints its starting tee and its time, so both travel with the group (a tee-time group with no
+    // starting hole set starts on #1; a shotgun group's time is the player's tee time or the event's start).
+    const firstOf = (list, f) => { const x = list.find(e => e[f] && String(e[f]).trim()); return x ? String(x[f]).trim() : ''; };
+    const groups = keys.map(k => { const pl = map.get(k).sort(byFlight), isHole = holeKey(k) !== null;
+      return { key: k, label: isHole ? `Hole ${k}` : k, start: isHole ? `Starting hole ${k}` : `Tee time ${k}`, startHole: isHole ? k : (firstOf(pl, 'startingHole') || '1'), teeTime: isHole ? firstOf(pl, 'teeTime') : k, players: pl }; });
     const loose = live.filter(e => !startOf(e)).sort(byFlight);
     return groups.concat(loose.length ? chunk(loose, 'Not yet paired') : []);
   }
@@ -114,8 +118,19 @@ export function buildCards(ev, course, tees, entries, opts = {}) {
       return { title: t.title, color: t.color || '#fff', rating: t.rating, slope: t.slope, yards: y, out: sum(y, 0, 9), in: sum(y, 9, 18), total: y ? sum(y, 0, 18) : t.yards || null };
     });
     const flights = [...new Set(players.map(p => p.flight).filter(Boolean))];
-    return { key: g.key, label: g.label, start: g.start, flights, players, tees: teeRows };
+    return { key: g.key, label: g.label, start: g.start, startHole: g.startHole || '', teeTime: g.teeTime || '', flights, players, tees: teeRows, _teamIds: g.players.map(e => e.teamId || '') };
   });
+  // Kevin, Dec 17: the team number on every team card. Teams are numbered in card order (starting hole, then tee time);
+  // a team event with no teams set yet numbers each card as one team.
+  if ((Number(ev.teamSize) || 1) > 1) {
+    const no = new Map(); let n = 0;
+    for (const c of cards) for (const t of c._teamIds) if (t && !no.has(t)) no.set(t, ++n);
+    cards.forEach((c, i) => {
+      const nums = [...new Set(c._teamIds.filter(Boolean).map(t => no.get(t)))];
+      c.team = nums.length ? (nums.length === 1 ? `Team ${nums[0]}` : `Teams ${nums.join(' & ')}`) : (no.size ? '' : `Team ${i + 1}`);
+    });
+  }
+  cards.forEach(c => { delete c._teamIds; });
   if (!cards.length) notes.push('No players are entered in this event yet.');
   return { holes: { par, si, outPar: sum(par, 0, 9), inPar: sum(par, 9, 18), totalPar: par ? sum(par, 0, 18) : null }, cards, notes };
 }
