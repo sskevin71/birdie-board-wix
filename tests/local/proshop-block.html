@@ -184,7 +184,7 @@ function rowHtml(p, i, edit){
 }
 function rolesDraw(){
   var app = el('app'); if (!app || S.cur !== 'roles' || !Q.d) return;
-  var box = el('psRoles'); if (!box) { box = document.createElement('div'); box.id = 'psRoles'; box.className = 'card'; app.appendChild(box); }
+  var box = el('psRoles'); if (!box) { box = document.createElement('div'); box.id = 'psRoles'; box.className = 'card'; var foot = app.querySelector(':scope > .bbs-foot'); if (foot) app.insertBefore(box, foot); else app.appendChild(box); } // above the "Powered by" line
   var edit = Q.d.canEdit, areas = Q.d.choices || [];
   var live = Q.rows.filter(function(p){ return !p.remove; });
   box.innerHTML = '<h3 style="margin-top:0">🏌️ Pro shop staff</h3>'
