@@ -12,7 +12,7 @@ for (const [paper, preset] of [['letter', '0'], ['legal', '1']]) {
     const { browser, page, errs } = await open(html, mocks, 1280);
     await page.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
     await page.evaluate(() => go('cards')); await page.waitForTimeout(1500);
-    await page.evaluate(() => { S.cd.cards.forEach((c, i) => { c.start = 'Starting hole ' + (i + 1) + 'A'; c.key = (i + 1) + 'A'; }); S.cd.logoUrl = ''; });
+    await page.evaluate(paper => { S.cd.cards.forEach((c, i) => { if (paper === 'letter') { c.start = 'Tee time 08:' + (10 + i * 10); c.key = 'T' + i; } else { c.start = 'Starting hole ' + (i + 1) + 'A'; c.key = (i + 1) + 'A'; } }); if (S.cd.event) { S.cd.event.startTime = '08:30'; S.cd.event.startType = paper === 'legal' ? 'Shotgun' : 'Tee times'; } S.cd.logoUrl = ''; }, paper);
     await page.evaluate(p => { const s = document.querySelector('#c_pre'); s.value = p; s.dispatchEvent(new Event('change')); }, preset);
     await page.evaluate(L => { const s = document.querySelector('#c_lay'); s.value = L; s.dispatchEvent(new Event('change')); }, L);
     await page.waitForTimeout(500);
