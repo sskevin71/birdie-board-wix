@@ -22,10 +22,8 @@ for (const [paper, preset] of [['letter', '0'], ['legal', '1']]) {
     await page.evaluate(() => printCards()); await page.waitForTimeout(400);
     // The app's beforeprint handler (bbs-printfix) adds this class when the browser really prints; page.pdf fires no beforeprint.
     await page.evaluate(() => document.body.classList.add('bbs-pa'));
-    await page.emulateMedia({ media: 'print' });
-    // Debug: what the print rules show on this page.
-    log.push(paper + ' ' + L + ' print view: ' + await page.evaluate(() => [].map.call(document.body.children, e => (e.id || e.tagName) + '=' + getComputedStyle(e).display).join(', ') + ' | body class: ' + document.body.className));
-    await page.pdf({ path: path.join(out, `${paper}-${L}-page.pdf`), preferCSSPageSize: true, printBackground: true });
+    // page.pdf would fire the app's beforeprint handler, which (with window.print stubbed) treats this as a screen
+    // print and copies the screen into the print area. So the print area is taken as printCards() left it.
     // The print as a clean page: the page's styles plus the print area only (canvases kept as pictures).
     const doc = await page.evaluate(() => {
       const a = document.getElementById('printArea').cloneNode(true);
