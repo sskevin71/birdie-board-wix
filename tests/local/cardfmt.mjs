@@ -26,7 +26,14 @@ ok(/data-layout="individual"/.test(h) && /Marker&#39;s score/.test(h) && /Putts/
 ok(/Kevin Squyres/.test(h) && /Hcp 16 · White tees/.test(h) && /Hole 12A · 9:00 AM shotgun/.test(h) && /<img src="https:\/\/example.com\/logo.png"/.test(h), 'header: name first-last, handicap and tee, start, logo');
 h = W.bbsCardFmt(card(3, true), D('3-Man Scramble', { count: 2, per: 18 }), o);
 ok(rows(h, 'team') === 2 && /Team score/.test(h) && /Marker&#39;s score/.test(h) && !/class="dot"/.test(h), 'scramble: one Team score row (front and back), no player score rows or stroke dots');
-ok((h.match(/drive<\/span>/g) || []).length === 6 && /Team handicap 12/.test(h) && /minimum 2 each/.test(h), 'scramble with minimum drives: a drive tick row for each player, team handicap shown');
+ok(rows(h, 'pl drv') === 8 && /class="tick"/.test(h) && /Team handicap 12/.test(h) && /minimum 2 each/.test(h), 'scramble with minimum drives: a drive tick row for each player, team handicap shown');
+// Kevin, Dec 17 (the club's Santa's Revenge cards): landscape scramble = a row per player for drive ticks, then Team, then Marker; big header.
+h = W.bbsCardFmt(Object.assign(card(3, true), { label: 'Team 27 · Flight 3', tees: [{ title: 'White', color: '#fff', rating: 71.8, slope: 122 }] }), Object.assign(D('3-Man Scramble', { count: 4, per: 18 }), {}), { w: 11, h: 4.25, fill: true, yards: false });
+ok(rows(h, 'pl drv') === 4 && /Team 27/.test(h) && h.indexOf('Team 27') < h.indexOf('Marker&#39;s score') && !/class="who"/.test(h) && /min 4/.test(h), 'landscape scramble: a drive row per player slot (4 when the team size is not set), Team 27, then Marker, no separate names line');
+ok(/Round: 1/.test(h) && /Date: 1\/9\/2027/.test(h) && /Starting Tee: #12A/.test(h) && /Starting Time: 9:00 AM shotgun/.test(h) && /Course Rating = 71.8 · Slope Rating = 122/.test(h), 'landscape header: Round | Date, Starting Tee | Starting Time, course and slope rating');
+h = W.bbsCardFmt(card(3), Object.assign(D('3-Man Scramble', { count: 4, per: 18 }), {}), { w: 11, h: 4.25, fill: true, yards: false });
+h = W.bbsCardFmt(card(3), (() => { const d = D('3-Man Scramble', { count: 4, per: 18 }); d.event.teamSize = 3; return d; })(), { w: 11, h: 4.25, fill: true, yards: false });
+ok(rows(h, 'pl drv') === 3, '3-man scramble: three drive rows');
 h = W.bbsCardFmt(card(3), D('3-Man Scramble'), o);
 ok(!/drive<\/span>/.test(h), 'scramble without minimum drives: no drive rows');
 h = W.bbsCardFmt(card(2, true), D('2-Man Shamble', { count: 3, per: 18 }), o);

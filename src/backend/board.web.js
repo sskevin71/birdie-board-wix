@@ -721,7 +721,7 @@ async function _scorecardsData(ev, fallbackCourse) {
     ]);
     return {
         event: { _id: ev._id, title: ev.title, startDate: ev.startDate, startType: ev.startType, startTime: ev.startTime, format: ev.format, courseName: ev.courseName || (course && course.title) || '',
-            minDrives: ev.minDrives || null, teamSize: Number(ev.teamSize) || 1, handicapAllowance: ev.handicapAllowance || null }, // bbs-cardfmt: the card layout follows the format
+            minDrives: ev.minDrives || null, teamSize: Number(ev.teamSize) || 1, round: Number(ev.round) || 1, handicapAllowance: ev.handicapAllowance || null }, // bbs-cardfmt: the card layout follows the format
         orgTitle: (org && org.title) || (ev.organizationId === ORG ? 'Sterling Country Club MGA' : ''),
         logoUrl: (org && (org.logoUrl || org.logo)) || '',
         papers: PAPERS,
