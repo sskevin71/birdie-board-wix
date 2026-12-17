@@ -20,6 +20,8 @@ for (const [paper, preset] of [['letter', '0'], ['legal', '1']]) {
     log.push([paper, L, info.sum, info.fit, 'list bars in preview: ' + info.cx, 'side QR strips: ' + info.qr].join(' | '));
     const el = await page.$('#c_prev .sheet'); await el.screenshot({ path: path.join(out, `${paper}-${L}.png`) });
     await page.evaluate(() => printCards()); await page.waitForTimeout(400);
+    // The app's beforeprint handler (bbs-printfix) adds this class when the browser really prints; page.pdf fires no beforeprint.
+    await page.evaluate(() => document.body.classList.add('bbs-pa'));
     await page.emulateMedia({ media: 'print' });
     await page.pdf({ path: path.join(out, `${paper}-${L}.pdf`), preferCSSPageSize: true, printBackground: true });
     log.push(paper + ' ' + L + ' printed: ' + (await page.evaluate(() => window.__printed || 0)) + ', page errors: ' + (errs.length ? errs.join(' | ') : 'none'));

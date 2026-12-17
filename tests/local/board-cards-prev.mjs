@@ -17,7 +17,8 @@ for (const w of [390, 1280]) {
   // run 0236: the size settings are one bar showing the chosen size; it opens by itself when the size does not fit
   const cardH = await page.evaluate(() => document.querySelector('#c_set').closest('.card').offsetHeight);
   ok(await page.evaluate(() => !document.querySelector('#c_set').open) && /11 × 4\.25 in · Letter · 2 per sheet/.test(await page.textContent('#c_sum')), w + ' size bar shut, shows "' + (await page.textContent('#c_sum')) + '"');
-  ok(cardH < 330, w + ' settings card ' + cardH + ' px (was 538 at 1280, 937 at 390)');
+  // 400: the Card layout box (Dec 15) added a row; still well under the old 538 / 937.
+  ok(cardH < 400, w + ' settings card ' + cardH + ' px (was 538 at 1280, 937 at 390)');
   ok(await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Print'); return !!b && b.offsetParent !== null; }), w + ' Print button in view');
   await page.click('#c_sum'); await page.selectOption('#c_pre', '1'); await page.waitForTimeout(300);
   ok(/14 × 4\.25 in · Legal/.test(await page.textContent('#c_sum')), w + ' preset changes the bar: ' + await page.textContent('#c_sum'));
