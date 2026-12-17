@@ -23,6 +23,18 @@
 .sc.cf td.nm{white-space:normal;line-height:1.1}
 /* Kevin, Dec 15: the line runs top right to bottom left (/), gross above it, net below */
 .sc.cf td.g{background:linear-gradient(to bottom right,transparent calc(50% - .4pt),#cfcfcf 50%,transparent calc(50% + .4pt))}
+/* Kevin, Dec 16 (landscape): the event header and the team line run across the whole card, larger and bold, so the
+   tee box, tee time and team read at a glance. */
+.sc.cf.land .hd2{align-items:flex-end}.sc.cf.land .hd2 img{height:3em}
+.sc.cf.land .hd2 .tt b.ev{font-size:1.5em}
+.sc.cf.land .hd2 .mt{display:flex;justify-content:space-between;column-gap:1.4em;font-size:1.2em;margin-top:.15em}
+.sc.cf.land .hd2 .mt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sc.cf.land .hd2 .mt b.st{font-size:1.1em}
+.sc.cf.land .who{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:1.4em;font-size:1.2em;font-weight:700;margin-bottom:.3em}
+.sc.cf.land .who b{font-weight:800}
+.sc.cf.land td.nm .sub{font-size:.95em;font-weight:700;color:#000}
+/* Printed scorecards come out on plain white: the site's striped background and crest watermark stay off the paper. */
+@media print{body:has(>#printArea .sheet){background:#fff!important}body:has(>#printArea .sheet)::before{display:none!important}}
 .sc.cf .key{margin-top:.25em;font-size:.85em;color:#222;line-height:1.2}
 </style>
 <script id="bbs-cardfmt">
@@ -38,6 +50,8 @@
      share one line, then one ball gross (game 3), then par 3s (game 4; other holes shaded), then more games up to 14.
    Kevin, Dec 15: room to write a 5/4 (gross/net) in a hole, so score rows keep a minimum height and their hole boxes carry
    a light diagonal; every score row ends in Gross and Net boxes (Stableford: Gross, Net, Pts); the handicap is by the name.
+   Kevin, Dec 16: cards print landscape (11 × 4.25 or 14 × 4.25, two a sheet) with all 18 holes in one row; on a landscape
+   card the header and the team list run across in fewer lines.
    Kevin, Dec 15: the marker row is called Marker's score on every card (the line to sign: Marker's signature).
    Every card carries the logo, event, date, start (hole or tee time), course, format, each player's handicap and tee,
    stroke dots, and end boxes for gross and net. Works for any course: pars, stroke index and yardages come from
@@ -126,25 +140,26 @@ function render(c,D,o,L){
   var B=build(c,D,o,L),rows=B.rows,narrow=B.narrow,ev=D.event||{};
   var cols=function(a,b,extra){var r=[];for(var i=a;i<b;i++){r.push({t:'h',i:i});if(!narrow&&i===8)r.push({t:'out'});if(!narrow&&i===17)r.push({t:'in'})}return r.concat(extra.map(function(t){return {t:t}}))};
   var tables=narrow?[cols(0,9,['out']),cols(9,18,['in'].concat(B.ends))]:[cols(0,18,B.ends)];
-  var nameWs=narrow?[3.9,3.0]:[4.8],cw=function(x){return x.t==='h'?1:x.t==='out'||x.t==='in'?1.25:1.55};
+  var nameWs=narrow?[3.9,3.0]:[o.h<6?5.6:4.8],cw=function(x){return x.t==='h'?1:x.t==='out'||x.t==='in'?1.25:1.55};
   var units=Math.max.apply(null,tables.map(function(t,ti){return t.reduce(function(a,x){return a+cw(x)},0)+nameWs[ti]}));
   var info=rows.filter(function(r){return r.k!=='w'}).length,wr=rows.filter(function(r){return r.k==='w'}),wsum=wr.reduce(function(a,r){return a+r.w},0)||1;
   var team=(c.teams&&c.teams[0])||null,dr=drives(ev),showWho=(L==='scramble'||L==='bestball')&&c.players.length;
-  var whoLines=showWho?c.players.length+(team?1:0)+(dr&&L!=='scramble'?1:0):0;
+  var land=!narrow&&o.h<6,whoLines=showWho?(land?Math.ceil((c.players.length+(team?1:0)+(dr&&L!=='scramble'?1:0))/3):c.players.length+(team?1:0)+(dr&&L!=='scramble'?1:0)):0;
   var wPt=(o.w-0.3)*72,hPt=(o.h-0.3)*72,fs=Math.min(11,(wPt/units)*0.5),unit=0;
-  for(;fs>4.5;fs-=0.25){var head=fs*(1.25*3.6+1.2)+(whoLines?fs*1.3*(whoLines+0.4):0)+fs*1.25*2.4;unit=(hPt-head-tables.length*(info*fs*1.55+fs*0.6))/(tables.length*wsum);if(unit>=fs*2.6)break}
+  for(;fs>4.5;fs-=0.25){var head=fs*(land?1.25*2.75+1.4:1.25*3.6+1.2)+(whoLines?fs*1.3*(land?1.2:1)*(whoLines+0.4):0)+fs*1.25*2.4;unit=(hPt-head-tables.length*(info*fs*1.55+fs*0.6))/(tables.length*wsum);if(unit>=fs*2.6)break}
   unit=Math.min(Math.max(unit,fs*1.7),fs*7);
   var logo=D.logoUrl||(function(){try{return (S&&S.org&&(S.org.logoUrl||S.org.logo))||''}catch(e){return ''}})();if(!/^https:\/\//.test(String(logo)))logo='';
   var tbl=function(cs,ti){var nameW=nameWs[ti],tot=nameW+cs.reduce(function(a,x){return a+cw(x)},0);
     return '<table style="font-size:'+fs.toFixed(2)+'pt"><colgroup><col style="width:'+(nameW/tot*100).toFixed(2)+'%">'+cs.map(function(x){return '<col style="width:'+(cw(x)/tot*100).toFixed(2)+'%">'}).join('')+'</colgroup>'+
     rows.map(function(r){var h=r.k==='w'?Math.max(r.w>=1?fs*2.6:fs*1.7,unit*r.w):fs*1.55,lab=typeof r.lab==='function'?r.lab(cs):r.lab;return '<tr class="'+(r.k==='w'?r.cls:r.k)+'"'+(r.game?' data-game="'+r.game+'"':'')+' style="height:'+h.toFixed(1)+'pt"><td class="nm">'+lab+'</td>'+cs.map(function(x){var v=r.cell(x),off=/class="off"/.test(String(v));return '<td class="'+(x.t==='h'?(r.g&&!off?'g':''):'sum')+(off?' off':'')+(r.k==='w'&&x.t!=='h'?' end':'')+'">'+(off?'':v)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
   var st=startTxt(c,ev),fmt=ev.format||NAMES[L]||'';
-  var hd='<div class="hd2">'+(logo?'<img src="'+E(logo)+'" alt="">':'')+'<div class="tt"><b class="ev">'+E(ev.title)+'</b><span>'+E(dateTxt(ev.startDate))+(st?' · <b>'+E(st)+'</b>':'')+'</span><span>'+E(ev.courseName||'')+(fmt?' · <span class="fmt">'+E(fmt)+'</span>':'')+(c.flights&&c.flights.length?' · Flight '+E(c.flights.join(', ')):'')+'</span></div></div>';
+  var hd=land?'<div class="hd2">'+(logo?'<img src="'+E(logo)+'" alt="">':'')+'<div class="tt"><b class="ev">'+E(ev.title)+'</b><div class="mt">'+[dateTxt(ev.startDate)?'<b>'+E(dateTxt(ev.startDate))+'</b>':'',st?'<b class="st">'+E(st)+'</b>':'',ev.courseName?'<b>'+E(ev.courseName)+'</b>':'',fmt?'<b class="fmt">'+E(fmt)+'</b>':'',c.flights&&c.flights.length?'<b>Flight '+E(c.flights.join(', '))+'</b>':''].filter(Boolean).join('')+'</div></div></div>'
+   :'<div class="hd2">'+(logo?'<img src="'+E(logo)+'" alt="">':'')+'<div class="tt"><b class="ev">'+E(ev.title)+'</b><span>'+[E(dateTxt(ev.startDate)),st?'<b>'+E(st)+'</b>':''].filter(Boolean).join(' · ')+'</span><span>'+[E(ev.courseName||''),fmt?'<span class="fmt">'+E(fmt)+'</span>':'',c.flights&&c.flights.length?'Flight '+E(c.flights.join(', ')):''].filter(Boolean).join(' · ')+'</span></div></div>';
   var who=showWho?'<div class="who">'+c.players.map(function(p){return '<div><span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b> · Hcp '+E(H(p.handicap))+(p.tee?' · '+E(p.tee)+' tees':'')+'</div>'}).join('')+(team?'<div class="th">Team handicap '+(team.value==null?'needs a handicap':E(H(team.value))+(team.text?' <span class="wf">('+E(team.text)+')</span>':''))+'</div>':'')+(dr&&L!=='scramble'?'<div class="wf">Minimum '+dr.n+' drive'+(dr.n===1?'':'s')+' each'+(dr.per===9?' on each nine':'')+'</div>':'')+'</div>':'';
   var key=[];if(c.players.some(function(p){return p&&p.strokes&&p.strokes.some(function(s){return s>0})}))key.push('● stroke');if(c.players.some(function(p){return p&&p.strokes&&p.strokes.some(function(s){return s<0})}))key.push('○ gives one back');
   if(L==='scramble'&&dr)key.push('Tick whose drive was used · minimum '+dr.n+' each'+(dr.per===9?' on each nine':''));
   if(c.players.some(function(p){return p&&p.skins}))key.push('S in skins');
-  return '<div class="sc cf" data-layout="'+L+'" style="width:'+o.w+'in;height:'+o.h+'in;font-size:'+fs.toFixed(2)+'pt">'+hd+who+tables.map(tbl).join('<div style="height:'+(fs*0.6).toFixed(1)+'pt"></div>')+
+  return '<div class="sc cf'+(land?' land':'')+'" data-layout="'+L+'" style="width:'+o.w+'in;height:'+o.h+'in;font-size:'+fs.toFixed(2)+'pt">'+hd+who+tables.map(tbl).join('<div style="height:'+(fs*0.6).toFixed(1)+'pt"></div>')+
     '<div class="ft"><span>Marker&#39;s signature ____________</span><span>Attest ____________</span></div>'+(key.length?'<div class="key">'+E(key.join(' · '))+'</div>':'')+'</div>';
 }
 window.bbsCardLayoutOf=fromFormat;

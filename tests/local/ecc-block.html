@@ -45,7 +45,8 @@ window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='gr
   if(reqId&&m.id===reqId){reqId=null;X=m.ok?m.data:null;XA=reqArgs}
   if(P[m.id]){var p=P[m.id];delete P[m.id];m.ok?p.res(m.data):p.rej(new Error(m.error||'Something went wrong'))}});
 var PAPERS={letter:{w:8.5,h:11,label:'Letter 8.5 × 11'},legal:{w:8.5,h:14,label:'Legal 8.5 × 14'}};
-var PRESETS=[['Tall card 4.25 × 11 (2 per letter sheet, cut down the middle)','letter',4.25,11],['Long card 4.25 × 14 (2 per legal sheet)','legal',4.25,14],['4 × 9 card (2 per letter sheet)','letter',4,9],['Half sheet 8.5 × 5.5 (2 per letter sheet)','letter',8.5,5.5],['Full page 8.5 × 11','letter',8.5,11],['Full legal page 8.5 × 14','legal',8.5,14]];
+/* Kevin, Dec 16 2026: cards print landscape, 18 holes across, two full cards a sheet. */
+var PRESETS=[['Landscape card 11 × 4.25 (2 per letter sheet, 18 holes across)','letter',11,4.25],['Landscape card 14 × 4.25 (2 per legal sheet, 18 holes across)','legal',14,4.25],['4 × 9 card (2 per letter sheet)','letter',4,9],['Half sheet 8.5 × 5.5 (2 per letter sheet)','letter',8.5,5.5],['Full page 8.5 × 11','letter',8.5,11],['Full legal page 8.5 × 14','legal',8.5,14]];
 function fit(paper,w,h){var p=PAPERS[paper]||PAPERS.letter;w=Number(w);h=Number(h);if(!(w>0)||!(h>0))return {ok:false,message:'Type the card width and height in inches.'};
   var t=function(pw,ph){var c=Math.floor((pw+1e-6)/w),r=Math.floor((ph+1e-6)/h);return {pageW:pw,pageH:ph,cols:c,rows:r,perSheet:c*r}};var a=t(p.w,p.h),b=t(p.h,p.w),best=b.perSheet>a.perSheet?b:a;best.landscape=best===b;
   if(!best.perSheet){best.ok=false;best.message='A '+w+' × '+h+' in card does not fit on '+p.label+' paper.';return best}best.ok=true;return best}
@@ -102,7 +103,7 @@ function open(orgId,evId){close();var b=document.createElement('div');b.id='bbsE
   b.innerHTML='<div class="ew"><div class="etop"><button type="button" class="eb" id="eccBack">← Back</button><h2>🖨 Print scorecards</h2></div><div id="eccBody" class="ecd">Getting the cards…</div></div>';
   document.body.appendChild(b);try{document.body.style.overflow='hidden'}catch(e){}el('eccBack').onclick=close;
   call('groupScorecards',orgId||null,evId).then(function(d){D=d;OID=d.orgId||orgId||null;draw()}).catch(function(e){var x=el('eccBody');if(x)x.innerHTML='<div class="warn">'+E(e.message)+'</div>'})}
-function draw(){var x=el('eccBody');if(!x||!D)return;var pr=D.prefs||{paper:'letter',w:4.25,h:11,fill:true,yards:true},ev=D.event||{},cards=D.cards||[];
+function draw(){var x=el('eccBody');if(!x||!D)return;var pr=D.prefs||{paper:'letter',w:11,h:4.25,fill:true,yards:true};if(Number(pr.w)===4.25&&(Number(pr.h)===11||Number(pr.h)===14)){var q={};for(var k in pr)q[k]=pr[k];q.w=Number(pr.h);q.h=4.25;pr=q}var ev=D.event||{},cards=D.cards||[];
   var LAY=window.bbsCardLayoutOf?window.bbsCardLayoutOf(ev):'',NM={individual:'Individual',scramble:'Team score',bestball:'Best ball',stableford:'Stableford',wolf:'Wolf',games:'Team games'};
   x.outerHTML='<div class="ecd"><b style="font-size:18px">'+E(ev.title)+'</b><div class="mut">'+E(dayTxt(ev.startDate))+(ev.courseName?' · '+E(ev.courseName):'')+(ev.format?' · '+E(ev.format):'')+'</div></div>'+
    (D.notes||[]).map(function(n){return '<div class="warn">'+E(n)+'</div>'}).join('')+

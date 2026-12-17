@@ -50,4 +50,16 @@ const hts = [...h.matchAll(/<tr class="pl" style="height:([\d.]+)pt"/g)].map(m =
 ok(hts.length && Math.min(...hts) >= 18, 'score rows at least 18 pt tall (room for a 5/4): ' + hts.join(', '));
 ok(/td\.g\{background:linear-gradient\(to bottom right,/.test(fs.readFileSync(path.join(here, 'cardfmt-block.html'), 'utf8')), 'gross/net line runs top right to bottom left');
 for (const f of ['Individual Stroke Play', '3-Man Scramble', '2-Man Shamble']) { const x = W.bbsCardFmt(card(3, true), D(f), o); ok(/Marker&#39;s score/.test(x) && !/Scorer|>Marker</.test(x), f + ': the marker row and line say Marker\'s score'); }
+
+// Kevin, Dec 16: landscape cards, 18 holes across, two a sheet on letter or legal
+lay = 'auto';
+for (const [w, nm] of [[11, 'letter'], [14, 'legal']]) {
+  for (const [f, n, t] of [['Individual Stroke Play', 1], ['3-Man Scramble', 3, true], ['2-Man Shamble', 2, true], ['Stableford', 4], ['5-Man Wolf', 5], ["Bill Henry's Rack", 5]]) {
+    const x = W.bbsCardFmt(card(n, t), D(f, /Scramble|Shamble/.test(f) ? { count: 2, per: 18 } : null), { w, h: 4.25, fill: true, yards: true });
+    const tables = (x.match(/<table/g) || []).length, holes = (x.match(/<tr class="hole"[\s\S]*?<\/tr>/) || [''])[0];
+    const fsz = Number((x.match(/font-size:([\d.]+)pt">/) || [0, 0])[1]);
+    const hts = [...x.matchAll(/<tr class="(?:pl|team)" style="height:([\d.]+)pt"/g)].map(m => Number(m[1]));
+    ok(tables === 1 && />18</.test(holes) && />Out</.test(holes) && />In</.test(holes) && / land"/.test(x) && fsz >= 6.5 && (!hts.length || Math.min(...hts) >= 2.6 * fsz - 0.1) && x.includes('data-layout="' + W.bbsCardLayoutOf({ format: f }) + '"'), nm + ' ' + w + ' × 4.25, ' + f + ': one row of 18 holes, type ' + fsz + ' pt, score rows ' + hts.join('/') + ' pt');
+  }
+}
 console.log(bad ? 'FAIL ' + bad : 'all ok'); process.exit(bad ? 1 : 0);
