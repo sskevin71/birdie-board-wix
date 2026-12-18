@@ -41,7 +41,7 @@ if (process.argv[2]) {
       const base = call; window.__saved = null;
       const two = [{ entryId: 'e1', flight: 1, names: ['Able, Art'], handicap: 8, status: 'entered', gross: 152, net: 136, nDays: 2, days: [{ day: 1, gross: 76, net: 68 }, { day: 2, gross: 76, net: 68 }] },
         { entryId: 'e2', flight: 1, names: ['Baker, Bo'], handicap: 10, status: 'entered', gross: null, net: null, nDays: 2, days: [{ day: 1, gross: 80, net: 70 }, { day: 2, gross: null, net: null }] }];
-      const f = async function (fn, ev, rows) { if (fn === 'boardScores') return two; if (fn === 'boardSaveScores') { window.__saved = rows; return { saved: rows.length }; } return base.apply(this, arguments); };
+      const f = async function (fn, ev, rows) { if (fn === 'boardScores') return two; if (fn === 'boardSaveScores') { window.__saved = rows; return { saved: rows.length }; } if (fn === 'boardPublishResults') throw new Error('Day 2 scores are not in yet for 1 player or team: Baker.'); return base.apply(this, arguments); };
       for (const k in base) f[k] = base[k];
       call = f; window.call = f;
     });
@@ -56,6 +56,12 @@ if (process.argv[2]) {
     await page.evaluate(() => saveScores()); await page.waitForTimeout(500);
     const s = await page.evaluate(() => window.__saved);
     ok(Array.isArray(s) && s.some(r => r.entryId === 'e2' && r.day === 2 && r.gross === 77) && s.some(r => r.entryId === 'e1' && r.day === 1 && r.gross === 76), `${w}px: Save scores sends each day as its own day`);
+    const after = await page.evaluate(() => ({ msg: (document.getElementById('msg') || {}).textContent || '', total: [...document.querySelectorAll('#app tr')].some(r => /152/.test(r.textContent)) }));
+    ok(/18? ?scores saved|4 scores saved/.test(after.msg) && after.total, `${w}px: after Save the screen reloads with the totals (${after.msg.trim()})`);
+    await page.evaluate(() => { window.bbConfirm = async () => true; });
+    await page.evaluate(() => publishNow()); await page.waitForTimeout(600);
+    const pm = await page.evaluate(() => (document.getElementById('msg') || {}).textContent || '');
+    ok(/Not published: Day 2 scores are not in yet/.test(pm), `${w}px: a refused publish says why on the screen (${pm.trim().slice(0, 60)})`);
     ok(!errs.length, `${w}px: no page errors ${errs.slice(0, 2).join(' | ')}`);
     await browser.close();
   }
