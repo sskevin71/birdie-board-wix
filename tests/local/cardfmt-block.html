@@ -152,6 +152,11 @@ function build(c,D,o,L,X){
   } else if(L==='bestball'){
     players.forEach(function(q){rows.push(score(q))});
     if(dr)rows.push(line('Drive used <span class="wf">(initials)</span>','xr',0.6));
+    /* Kevin, Dec 17: on a Pinehurst card the team's lowest gross and lowest net are written hole by hole. */
+    if(/pinehurst|chapman/i.test(String(ev.format||''))){
+      rows.push({k:'w',cls:'team',w:1,lab:'<span class="lb">Low gross</span>'+(c.team?' <span class="wf">'+E(c.team)+'</span>':''),cell:function(){return ''}});
+      rows.push({k:'w',cls:'team',w:1,lab:'<span class="lb">Low net</span>'+(c.team?' <span class="wf">'+E(c.team)+'</span>':''),cell:function(){return ''}});
+    } else
     rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">'+(c.team?E(c.team)+' best ball':'Team best ball')+'</span>',cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
     rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.8));
   } else if(L==='stableford'){
