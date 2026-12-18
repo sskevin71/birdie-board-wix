@@ -101,11 +101,14 @@ function landHead(c,ev,logo,fmt){
   if(c.startHole)tee='#'+String(c.startHole).replace(/^#/,'');if(c.teeTime)time=clock(c.teeTime);
   if(!tee&&time)tee='#1';
   var tm=c.team||(/^Team \d+/.exec(String(c.label||''))||[''])[0];
-  var l1=['Round: '+E(ev.round||1),numDate(ev.startDate)?'Date: '+E(numDate(ev.startDate)):'',tm?E(tm):''].filter(Boolean).join(' <i>|</i> ');
+  var fl=c.flights&&c.flights.length?(c.flights.length>1?'Flights ':'Flight ')+E(c.flights.join(', ')):'';
+  var l1=['Round: '+E(ev.round||1),numDate(ev.startDate)?'Date: '+E(numDate(ev.startDate)):'',tm?E(tm):'',fl].filter(Boolean).join(' <i>|</i> ');
   var l2=[tee?'Starting Tee: '+E(tee):'',time?'Starting Time: '+E(time):''].filter(Boolean).join(' <i>|</i> ');
   var tees=(c.tees||[]).filter(function(x){return x.rating&&x.slope});
   var rt=tees.length===1?'Course Rating = '+E(tees[0].rating)+' · Slope Rating = '+E(tees[0].slope):tees.map(function(x){return E(x.title)+' '+E(x.rating)+'/'+E(x.slope)}).join(' · ');
-  var r2=[E(ev.courseName||''),fmt?'<span class="fmt">'+E(fmt)+'</span>':'',c.flights&&c.flights.length?'Flight '+E(c.flights.join(', ')):''].filter(Boolean).join(' · ');
+  /* Kevin, Dec 17: no repeats up top. The flight is on the left; the format only when the event's name doesn't say it. */
+  var norm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')},showFmt=fmt&&norm(ev.title).indexOf(norm(fmt))<0&&norm(fmt).indexOf(norm(ev.title))<0;
+  var r2=[E(ev.courseName||''),showFmt?'<span class="fmt">'+E(fmt)+'</span>':''].filter(Boolean).join(' · ');
   return '<div class="hd2 lh">'+(logo?'<img src="'+E(logo)+'" alt="">':'')+'<div class="lft"><div class="l1">'+l1+'</div>'+(l2?'<div class="l2">'+l2+'</div>':'')+'</div>'+
     '<div class="rgt"><b class="ev">'+E(ev.title)+'</b>'+(r2?'<div class="r2">'+r2+'</div>':'')+(rt?'<div class="rt">'+rt+'</div>':'')+'</div></div>'}
 function drives(ev){var m=ev&&ev.minDrives;if(!m||!(Number(m.count)>=1))return null;return {n:Number(m.count),per:Number(m.per)===9?9:18}}
@@ -121,11 +124,11 @@ function build(c,D,o,L,X){
   players=players.slice(0,Math.max(slots,c.players.length));
   var land=!narrow&&o.h<6,teamHcp=function(){return land&&team?' <span class="wf">Team handicap '+(team.value==null?'needed':E(H(team.value)))+'</span>':''};
   var ends=L==='stableford'?['tot','net','pts']:['tot','net'];
-  var nameLab=function(p){return p?'<span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b>'+(p.skins?' <span class="sk">S</span>':'')+'<div class="sub">'+(p.handicap!=null?'Hcp '+E(H(p.handicap)):'Hcp –')+(p.tee?' · '+E(p.tee)+' tees':'')+(p.flight?' · Flt '+E(p.flight):'')+'</div>':''};
+  var nameLab=function(p){return p?'<span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b>'+(p.skins?' <span class="sk">S</span>':'')+'<div class="sub">'+(p.handicap!=null?'Hcp '+E(H(p.handicap)):'Hcp –')+(p.tee?' · '+E(p.tee)+' tees':'')+(p.flight&&!land?' · Flt '+E(p.flight):'')+'</div>':''};
   var dot=function(p,i){if(!p||!p.strokes||!p.strokes[i])return '';var s=p.strokes[i];return '<span class="dot">'+(s>0?'●'.repeat(s):'○'.repeat(-s))+'</span>'};
   var sumPar=function(a,b){return par?par.slice(a,b).reduce(function(x,y){return x+(Number(y)||0)},0):''};
   var rows=[{k:'hole',lab:'Hole',cell:function(col){return col.t==='h'?col.i+1:{out:'Out','in':'In',tot:'Gross',hcp:'Hcp',net:'Net',pts:'Pts'}[col.t]}}];
-  (o.yards?(c.tees||[]).filter(function(t){return t.yards}):[]).forEach(function(t){rows.push({k:'tee',lab:'<span class="sw" style="background:'+E(t.color)+'"></span>'+E(t.title)+(t.rating&&t.slope?' <span class="wf">'+E(t.rating)+'/'+E(t.slope)+'</span>':''),cell:function(col){return col.t==='h'?t.yards[col.i]:col.t==='out'?t.out:col.t==='in'?t['in']:col.t==='tot'?t.total:''}})});
+  (o.yards?(c.tees||[]).filter(function(t){return t.yards}):[]).forEach(function(t){rows.push({k:'tee',lab:'<span class="sw" style="background:'+E(t.color)+'"></span>'+E(t.title)+(t.rating&&t.slope&&!land?' <span class="wf">'+E(t.rating)+'/'+E(t.slope)+'</span>':''),cell:function(col){return col.t==='h'?t.yards[col.i]:col.t==='out'?t.out:col.t==='in'?t['in']:col.t==='tot'?t.total:''}})});
   if(par)rows.push({k:'par',lab:'Par',cell:function(col){return col.t==='h'?par[col.i]:col.t==='out'?Hs.outPar:col.t==='in'?Hs.inPar:col.t==='tot'?Hs.totalPar:''}});
   if(si)rows.push({k:'si',lab:'Handicap',cell:function(col){return col.t==='h'?si[col.i]:''}});
   var score=function(p,cls){return {k:'w',cls:cls||'pl',w:1,g:1,lab:nameLab(p),cell:function(col){if(!p)return '';if(col.t==='h')return dot(p,col.i);if(col.t==='hcp')return p.handicap!=null?'<b>'+E(H(p.handicap))+'</b>':'';return ''}}};

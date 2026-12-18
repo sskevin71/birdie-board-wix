@@ -19,7 +19,7 @@ for (const [paper, preset] of [['letter', '0'], ['legal', '1']]) {
       const out = []; S.cd.cards.forEach(c => { for (let j = 0; j + size <= c.players.length; j += size) out.push(Object.assign({}, c, { key: c.key + '~' + j, players: c.players.slice(j, j + size) })); });
       out.forEach((c, k) => { c.team = size > 1 ? 'Team ' + (k + 1) : ''; c.teams = size > 1 ? [{ value: 9, text: '' }] : []; });
       S.cd.cards = out; S.cd.event.teamSize = size; }, L);
-    if (L === 'pinehurst') { await page.evaluate(() => { S.cd.event.format = '2-man Modified Pinehurst'; S.cd.event.minDrives = null; const s = document.querySelector('#c_lay'); s.value = 'auto'; s.dispatchEvent(new Event('change')); }); } else
+    if (L === 'pinehurst') { await page.evaluate(() => { S.cd.event.format = '2-man Modified Pinehurst'; S.cd.event.title = '2-man Modified Pinehurst'; S.cd.event.minDrives = null; const s = document.querySelector('#c_lay'); s.value = 'auto'; s.dispatchEvent(new Event('change')); }); } else
     await page.evaluate(L => { const s = document.querySelector('#c_lay'); s.value = L; s.dispatchEvent(new Event('change')); }, L);
     await page.waitForTimeout(500);
     const info = await page.evaluate(() => ({ sum: document.querySelector('#c_sum').textContent, fit: document.querySelector('#c_fit').textContent, cx: document.querySelectorAll('#c_prev .bbs-cx-bar,#c_prev .bbs-cx-find').length, qr: document.querySelectorAll('#c_prev .sc-q.side').length }));

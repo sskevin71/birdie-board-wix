@@ -38,6 +38,9 @@ ok(/Round: 1/.test(h) && /Date: 1\/9\/2027/.test(h) && /Starting Tee: #12A/.test
 h = W.bbsCardFmt(card(3), Object.assign(D('3-Man Scramble', { count: 4, per: 18 }), {}), { w: 11, h: 4.25, fill: true, yards: false });
 h = W.bbsCardFmt(card(3), (() => { const d = D('3-Man Scramble', { count: 4, per: 18 }); d.event.teamSize = 3; return d; })(), { w: 11, h: 4.25, fill: true, yards: false });
 ok(rows(h, 'pl drv') === 3, '3-man scramble: three drive rows');
+// Kevin, Dec 17: Flight up top on the left, no Flt under the names, no repeats on the right (event named for its format).
+{ const d = D('2-man Modified Pinehurst'); d.event.title = '2-man Modified Pinehurst'; const hx = W.bbsCardFmt(Object.assign(card(2), { startHole: '3A', team: 'Team 2', tees: [{ title: 'White', color: '#fff', rating: 71.8, slope: 122, yards: par.map(() => 300), out: 2700, in: 2700, total: 5400 }] }), d, { w: 11, h: 4.25, fill: true, yards: true });
+  ok(/Team 2 <i>\|<\/i> Flight 3/.test(hx) && !/Flt /.test(hx) && (hx.match(/2-man Modified Pinehurst/g) || []).length === 1 && (hx.match(/122/g) || []).length === 1, 'landscape header: Flight 3 on the left, no Flt under names, event name once, rating once'); }
 // Kevin, Dec 17: starting tee, time and team on every card, tee-time groups included.
 h = W.bbsCardFmt(Object.assign(card(3), { start: 'Tee time 08:10', startHole: '1', teeTime: '08:10', team: 'Team 4' }), D('3-Man Scramble'), { w: 11, h: 4.25, fill: true, yards: false });
 ok(/Starting Tee: #1/.test(h) && /Starting Time: 8:10 AM/.test(h) && /Round: 1 <i>\|<\/i> Date: 1\/9\/2027 <i>\|<\/i> Team 4/.test(h) && />Team 4<\/span>/.test(h), 'tee-time card: Starting Tee #1, Starting Time, Team 4 in the header and on the team row');
