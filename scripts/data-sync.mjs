@@ -19,10 +19,13 @@
 //                                                (Kevin, Dec 15 2026: test mode off on Dec 16 in the morning). Hourly run too.
 //   data/<client>/*.json with { eventId, testEvent, until, sim, remove } -> a board test event: adds the event and its made-up test
 //                                                players, scores a day for them, or removes it all (scripts/test-event.mjs; Kevin, Dec 17 2026).
+//   data/<client>/*.json with { eventId, until, pastScores } -> past results from the clubhouse board: each player's rounds as
+//                                                individual Scores rows, the Results row's empty totals, closest-to-the-pin rows
+//                                                (scripts/past-scores.mjs; Kevin, Dec 18 2026), only until `until`.
 //   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
 //   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
 // usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry] [--switches]   (--switches: only the dated set files, for the hourly run)
-import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { runRecalc } from './hcp-recalc.mjs'; import { runTestEvent } from './test-event.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
+import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { runRecalc } from './hcp-recalc.mjs'; import { runTestEvent } from './test-event.mjs'; import { runPast } from './past-scores.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(here, '..');
@@ -148,6 +151,10 @@ export async function run({ dir, req, dry, now, switchesOnly }) {
     }
     if (!switchesOnly && json && json.eventId && json.testEvent && typeof json.testEvent === 'object') { // a board test event (scripts/test-event.mjs; Kevin, Dec 17 2026)
       const r = await runTestEvent({ json, req, dry, now, tag: path.relative(dir, file) });
+      lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
+    }
+    if (!switchesOnly && json && json.eventId && json.pastScores && typeof json.pastScores === 'object') { // past results board (scripts/past-scores.mjs)
+      const r = await runPast({ json, req, dry, now, tag: path.relative(dir, file) });
       lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
     }
     if (!switchesOnly && json && json.eventId && json.field && typeof json.field === 'object') { // an event's field as played (scripts/field-sync.mjs)

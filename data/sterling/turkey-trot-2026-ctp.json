@@ -1,0 +1,21 @@
+{
+ "note": "Kevin, Dec 18 2026 (same message): the 2026 Turkey Trot closest-to-the-pin sheets on the results board (Nov 14): #13 Tony Hogg, #5 James Lashbrook (the last name not crossed out on each sheet). The 81 Turkey Trot scores were already on the site and match the board apart from three noted in BUILD-AGENT.md. Played by scripts/past-scores.mjs, only until 'until'.",
+ "eventId": "2026-turkey-trot",
+ "until": "2026-12-21T06:00:00Z",
+ "pastScores": {
+  "setBy": "Turkey Trot results board (Nov 14 2026, Kevin's photo)",
+  "players": [],
+  "sidePrizes": [
+   {
+    "type": "Closest to the pin",
+    "hole": 13,
+    "winner": "Hogg, Tony"
+   },
+   {
+    "type": "Closest to the pin",
+    "hole": 5,
+    "winner": "Lashbrook, James"
+   }
+  ]
+ }
+}

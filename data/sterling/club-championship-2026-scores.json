@@ -1,0 +1,1112 @@
+{
+ "note": "Kevin, Dec 18 2026 (\"Make sure the historical data I've given you gets put in the mga sterling so it can be referenced and calculated\"): the 2026 Club Championship (Sep 12-13) as the clubhouse results board posted it, flights First to Sixth (flight 1-6), each player's two rounds gross and net. The Championship flight was cut off in Kevin's photo and is not here yet. Played by scripts/past-scores.mjs during the data sync, only until 'until'. Names as the event's Results rows have them; guests (not on the roster) are left out.",
+ "eventId": "2026-club-champ",
+ "until": "2026-12-21T06:00:00Z",
+ "pastScores": {
+  "setBy": "Club Championship results board (Sep 13 2026, Kevin's photo)",
+  "players": [
+   {
+    "name": "Chapman, Chapie",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 69,
+      "net": 74
+     },
+     {
+      "gross": 72,
+      "net": 77
+     }
+    ]
+   },
+   {
+    "name": "Egliht, John",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 80,
+      "net": 82
+     },
+     {
+      "gross": 80,
+      "net": 82
+     }
+    ]
+   },
+   {
+    "name": "Segundo, Fred",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 83,
+      "net": 83
+     },
+     {
+      "gross": 83,
+      "net": 83
+     }
+    ]
+   },
+   {
+    "name": "Bonham, David",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 74,
+      "net": 73
+     },
+     {
+      "gross": 71,
+      "net": 70
+     }
+    ]
+   },
+   {
+    "name": "Bartels, Greg",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 80,
+      "net": 78
+     },
+     {
+      "gross": 75,
+      "net": 73
+     }
+    ]
+   },
+   {
+    "name": "Foster, Jeffrey",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 82,
+      "net": 80
+     },
+     {
+      "gross": 81,
+      "net": 79
+     }
+    ]
+   },
+   {
+    "name": "Hogg, Tony",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 72,
+      "net": 70
+     },
+     {
+      "gross": 86,
+      "net": 84
+     }
+    ]
+   },
+   {
+    "name": "Quandahl, Clark",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 75,
+      "net": 73
+     },
+     {
+      "gross": 74,
+      "net": 72
+     }
+    ]
+   },
+   {
+    "name": "Wilkerson, Larry",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 88,
+      "net": 86
+     },
+     {
+      "gross": 82,
+      "net": 80
+     }
+    ]
+   },
+   {
+    "name": "Lashbrook, James",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 87,
+      "net": 84
+     },
+     {
+      "gross": 84,
+      "net": 81
+     }
+    ]
+   },
+   {
+    "name": "Reed, Ryan",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 80,
+      "net": 77
+     },
+     {
+      "gross": 73,
+      "net": 70
+     }
+    ]
+   },
+   {
+    "name": "Williams, Doug",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 80,
+      "net": 77
+     },
+     {
+      "gross": 75,
+      "net": 72
+     }
+    ]
+   },
+   {
+    "name": "Chesnutt, Bryan",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 73,
+      "net": 69
+     },
+     {
+      "gross": 76,
+      "net": 72
+     }
+    ]
+   },
+   {
+    "name": "Reed, Bob",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 83,
+      "net": 79
+     },
+     {
+      "gross": 87,
+      "net": 83
+     }
+    ]
+   },
+   {
+    "name": "Teran, Alex",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 87,
+      "net": 83
+     },
+     {
+      "gross": 91,
+      "net": 87
+     }
+    ]
+   },
+   {
+    "name": "Germain, Norm",
+    "flight": 1,
+    "days": [
+     {
+      "gross": 74,
+      "net": 70
+     },
+     {
+      "gross": 75,
+      "net": 71
+     }
+    ]
+   },
+   {
+    "name": "Wetzig, Patrick",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 82,
+      "net": 78
+     },
+     {
+      "gross": 84,
+      "net": 80
+     }
+    ]
+   },
+   {
+    "name": "Hebert, Roddy",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 76,
+      "net": 72
+     },
+     {
+      "gross": 74,
+      "net": 70
+     }
+    ]
+   },
+   {
+    "name": "Coleman, Ray",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 79,
+      "net": 75
+     },
+     {
+      "gross": 83,
+      "net": 79
+     }
+    ]
+   },
+   {
+    "name": "Gaecke, David",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 72,
+      "net": 68
+     },
+     {
+      "gross": 81,
+      "net": 77
+     }
+    ]
+   },
+   {
+    "name": "Huff, Ryan",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 88,
+      "net": 83
+     },
+     {
+      "gross": 85,
+      "net": 80
+     }
+    ]
+   },
+   {
+    "name": "Mcilwain, Zachary",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 86,
+      "net": 81
+     },
+     null
+    ],
+    "wd": true
+   },
+   {
+    "name": "Parker, Travis",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 79,
+      "net": 74
+     },
+     {
+      "gross": 88,
+      "net": 83
+     }
+    ]
+   },
+   {
+    "name": "Empie, Robert",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 84,
+      "net": 79
+     },
+     {
+      "gross": 87,
+      "net": 82
+     }
+    ]
+   },
+   {
+    "name": "Burns, Steve",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 79,
+      "net": 73
+     },
+     {
+      "gross": 79,
+      "net": 73
+     }
+    ]
+   },
+   {
+    "name": "Caravello, Edmundo",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 90,
+      "net": 84
+     },
+     {
+      "gross": 87,
+      "net": 81
+     }
+    ]
+   },
+   {
+    "name": "Gwin, Doug",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 83,
+      "net": 77
+     },
+     {
+      "gross": 82,
+      "net": 76
+     }
+    ]
+   },
+   {
+    "name": "Poe, Mike",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 87,
+      "net": 81
+     },
+     {
+      "gross": 84,
+      "net": 78
+     }
+    ]
+   },
+   {
+    "name": "Sparkman, Chris",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 80,
+      "net": 74
+     },
+     {
+      "gross": 75,
+      "net": 69
+     }
+    ]
+   },
+   {
+    "name": "Villarroel, Rigo",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 89,
+      "net": 82
+     },
+     {
+      "gross": 82,
+      "net": 75
+     }
+    ]
+   },
+   {
+    "name": "Gupta, Mukul",
+    "flight": 2,
+    "days": [
+     {
+      "gross": 91,
+      "net": 84
+     },
+     {
+      "gross": 80,
+      "net": 73
+     }
+    ]
+   },
+   {
+    "name": "Costales, Tone",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 84,
+      "net": 77
+     },
+     {
+      "gross": 81,
+      "net": 74
+     }
+    ]
+   },
+   {
+    "name": "Longoria, Mark",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 87,
+      "net": 80
+     },
+     {
+      "gross": 93,
+      "net": 86
+     }
+    ]
+   },
+   {
+    "name": "Hoehner, Mack",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 83,
+      "net": 76
+     },
+     {
+      "gross": 83,
+      "net": 76
+     }
+    ]
+   },
+   {
+    "name": "Rampy, Zach",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 80,
+      "net": 73
+     },
+     {
+      "gross": 90,
+      "net": 83
+     }
+    ]
+   },
+   {
+    "name": "Ritsema, James",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 76,
+      "net": 69
+     },
+     {
+      "gross": 84,
+      "net": 77
+     }
+    ]
+   },
+   {
+    "name": "McDaniel, Chris",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 93,
+      "net": 85
+     },
+     {
+      "gross": 83,
+      "net": 75
+     }
+    ]
+   },
+   {
+    "name": "Neuneker, Justin",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 80,
+      "net": 72
+     },
+     {
+      "gross": 82,
+      "net": 74
+     }
+    ]
+   },
+   {
+    "name": "Pascone, Matt",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 86,
+      "net": 78
+     },
+     {
+      "gross": 78,
+      "net": 70
+     }
+    ]
+   },
+   {
+    "name": "Fryar, Mike",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 99,
+      "net": 91
+     },
+     {
+      "gross": 98,
+      "net": 90
+     }
+    ]
+   },
+   {
+    "name": "Solis, Frenando",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 87,
+      "net": 79
+     },
+     {
+      "gross": 87,
+      "net": 79
+     }
+    ]
+   },
+   {
+    "name": "Hansen, Corey",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 87,
+      "net": 79
+     },
+     {
+      "gross": 90,
+      "net": 82
+     }
+    ]
+   },
+   {
+    "name": "Helton, Dan",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 89,
+      "net": 80
+     },
+     {
+      "gross": 88,
+      "net": 79
+     }
+    ]
+   },
+   {
+    "name": "McIlwain, Blake",
+    "flight": 3,
+    "days": [
+     {
+      "gross": 86,
+      "net": 77
+     },
+     {
+      "gross": 82,
+      "net": 73
+     }
+    ]
+   },
+   {
+    "name": "Carista, Greg",
+    "flight": 3,
+    "days": [
+     null,
+     null
+    ],
+    "wd": true
+   },
+   {
+    "name": "Thibodaux, David",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 89,
+      "net": 79
+     },
+     {
+      "gross": 86,
+      "net": 76
+     }
+    ]
+   },
+   {
+    "name": "Demko, II, Rick",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 91,
+      "net": 81
+     },
+     {
+      "gross": 94,
+      "net": 84
+     }
+    ]
+   },
+   {
+    "name": "Scott, Dale",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 79,
+      "net": 69
+     },
+     {
+      "gross": 83,
+      "net": 73
+     }
+    ]
+   },
+   {
+    "name": "Scheiderich, David",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 85,
+      "net": 75
+     },
+     {
+      "gross": 86,
+      "net": 76
+     }
+    ]
+   },
+   {
+    "name": "Tran, Lou",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 86,
+      "net": 76
+     },
+     {
+      "gross": 92,
+      "net": 82
+     }
+    ]
+   },
+   {
+    "name": "Cameron, James",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 97,
+      "net": 86
+     },
+     {
+      "gross": 94,
+      "net": 83
+     }
+    ]
+   },
+   {
+    "name": "Gray, Ronnie",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 99,
+      "net": 88
+     },
+     {
+      "gross": 94,
+      "net": 83
+     }
+    ]
+   },
+   {
+    "name": "Teague, David",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 92,
+      "net": 81
+     },
+     {
+      "gross": 78,
+      "net": 67
+     }
+    ]
+   },
+   {
+    "name": "Mihlbach, Nick",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 89,
+      "net": 78
+     },
+     {
+      "gross": 85,
+      "net": 74
+     }
+    ]
+   },
+   {
+    "name": "Miksch, Doug",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 85,
+      "net": 74
+     },
+     {
+      "gross": 81,
+      "net": 70
+     }
+    ]
+   },
+   {
+    "name": "Hogg, Bruce",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 75,
+      "net": 63
+     },
+     {
+      "gross": 87,
+      "net": 75
+     }
+    ]
+   },
+   {
+    "name": "Hernandez, George",
+    "flight": 4,
+    "days": [
+     {
+      "gross": 116,
+      "net": 104
+     },
+     {
+      "gross": 94,
+      "net": 82
+     }
+    ]
+   },
+   {
+    "name": "Brinkley, Bevan",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 99,
+      "net": 87
+     },
+     {
+      "gross": 98,
+      "net": 86
+     }
+    ]
+   },
+   {
+    "name": "Guidon, Larry",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 86,
+      "net": 74
+     },
+     {
+      "gross": 92,
+      "net": 80
+     }
+    ]
+   },
+   {
+    "name": "Brown, Glynn",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 87,
+      "net": 74
+     },
+     {
+      "gross": 86,
+      "net": 73
+     }
+    ]
+   },
+   {
+    "name": "Cilia, John",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 89,
+      "net": 76
+     },
+     {
+      "gross": 94,
+      "net": 81
+     }
+    ]
+   },
+   {
+    "name": "Feeley, Steve",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 100,
+      "net": 87
+     },
+     {
+      "gross": 105,
+      "net": 92
+     }
+    ]
+   },
+   {
+    "name": "Folkers, Joie",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 86,
+      "net": 73
+     },
+     {
+      "gross": 88,
+      "net": 75
+     }
+    ]
+   },
+   {
+    "name": "Giliberto, Emilio",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 91,
+      "net": 78
+     },
+     {
+      "gross": 88,
+      "net": 75
+     }
+    ]
+   },
+   {
+    "name": "Squyres, Kevin",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 89,
+      "net": 76
+     },
+     {
+      "gross": 86,
+      "net": 73
+     }
+    ]
+   },
+   {
+    "name": "Hebbal, Spoorthi",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 91,
+      "net": 78
+     },
+     {
+      "gross": 96,
+      "net": 83
+     }
+    ]
+   },
+   {
+    "name": "Sousa, Joseph",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 80,
+      "net": 66
+     },
+     {
+      "gross": 90,
+      "net": 76
+     }
+    ]
+   },
+   {
+    "name": "Lyon, James",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 89,
+      "net": 73
+     },
+     {
+      "gross": 101,
+      "net": 85
+     }
+    ]
+   },
+   {
+    "name": "Terry, Mark",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 94,
+      "net": 78
+     },
+     {
+      "gross": 87,
+      "net": 71
+     }
+    ]
+   },
+   {
+    "name": "Rodriguez, Jaime",
+    "flight": 5,
+    "days": [
+     {
+      "gross": 104,
+      "net": 88
+     },
+     null
+    ],
+    "wd": true
+   },
+   {
+    "name": "Olson, John",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 90,
+      "net": 73
+     },
+     {
+      "gross": 90,
+      "net": 73
+     }
+    ]
+   },
+   {
+    "name": "Buckey, David",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 106,
+      "net": 89
+     },
+     {
+      "gross": 96,
+      "net": 79
+     }
+    ]
+   },
+   {
+    "name": "Merchant, Sohil",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 107,
+      "net": 90
+     },
+     {
+      "gross": 97,
+      "net": 80
+     }
+    ]
+   },
+   {
+    "name": "Gatto, Michael",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 101,
+      "net": 83
+     },
+     {
+      "gross": 97,
+      "net": 79
+     }
+    ]
+   },
+   {
+    "name": "Evans, Nigel",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 88,
+      "net": 68
+     },
+     {
+      "gross": 101,
+      "net": 81
+     }
+    ]
+   },
+   {
+    "name": "Fulton, Tom",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 107,
+      "net": 87
+     },
+     null
+    ],
+    "wd": true
+   },
+   {
+    "name": "Cox, Ralph",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 111,
+      "net": 86
+     },
+     null
+    ],
+    "wd": true
+   },
+   {
+    "name": "Weidenheft, Hefty",
+    "flight": 6,
+    "days": [
+     null,
+     null
+    ],
+    "wd": true
+   },
+   {
+    "name": "Jones, Rick",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 99,
+      "net": 80
+     },
+     {
+      "gross": 105,
+      "net": 86
+     }
+    ]
+   },
+   {
+    "name": "Henderson, Seth",
+    "flight": 6,
+    "days": [
+     {
+      "gross": 105,
+      "net": 84
+     },
+     {
+      "gross": 95,
+      "net": 74
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "note": "Kevin, Dec 18 2026 (\"... so it can be referenced and calculated\"): the /board 'Recalculate MGA Tournament Handicaps' run from the repo after the 2026 Club Championship rounds load (club-championship-2026-scores.json runs first: files run in name order). Run by scripts/hcp-recalc.mjs during the data sync, only until 'until'.",
+ "recalc": "mga-tournament-handicaps",
+ "organizationId": "sterling-mga",
+ "asOf": "2026-12-18T23:00:00Z",
+ "until": "2026-12-21T06:00:00Z"
+}
