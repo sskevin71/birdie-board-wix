@@ -854,6 +854,13 @@ export const boardSaveCourseHoles = webMethod(Permissions.SiteMember, async (d) 
 function splitPct(d) { return d && d.skins === 'both' && d.skinsGrossPct !== undefined && d.skinsGrossPct !== null && d.skinsGrossPct !== '' ? Math.max(0, Math.min(100, Number(d.skinsGrossPct) || 0)) : null; }
 
 function skinsPotBuyIn(d, kind) { const b = Number(d.skinsBuyIn) || 0; const p = splitPct(d); if (p === null) return b; return Math.round(b * (kind === 'gross' ? p : 100 - p)) / 100; }
+/** One 18-hole list per day: day 1 Entries.holeScores, day N Entries.holeRounds.dN.holes. */
+function _skinDayHoles(e, nDays) {
+    const ok = h => (Array.isArray(h) && h.length === 18 ? h : Array(18).fill(null));
+    const out = { 1: ok(e.holeScores) };
+    for (let d = 2; d <= nDays; d++) out[d] = ok(((e.holeRounds || {})['d' + d] || {}).holes);
+    return out;
+}
 async function skinsData(eventId) {
     const ev = await wixData.get('Events', eventId, SA);
     const st = ev.details || {};
@@ -862,6 +869,7 @@ async function skinsData(eventId) {
     const si = course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18 ? course.mensHoleHandicaps : null;
     const par = course && Array.isArray(course.holePars) && course.holePars.length === 18 ? course.holePars : null;
     const all = st.skinsEntry === 'all';
+    const nDays = Math.max(1, Math.min(4, scoringDays(ev)));
     const rows = entries.map(e => ({
             entryId: e._id,
             memberId: e.memberId || null,
@@ -870,17 +878,21 @@ async function skinsData(eventId) {
             flight: e.flightNumber || null,
             handicap: e.tournamentHandicap ?? null,
             inSkins: e.status === 'entered' && (all ? e.skins !== false : !!e.skins),
-            holes: Array.isArray(e.holeScores) && e.holeScores.length === 18 ? e.holeScores : Array(18).fill(null)
+            holes: Array.isArray(e.holeScores) && e.holeScores.length === 18 ? e.holeScores : Array(18).fill(null),
+            // Kevin, Dec 17 2026: a 2-day event runs its skins each day ($20 a day, in for both days or neither); day 2 holes
+            // are on Entries.holeRounds.d2 (the two-day scoring fix).
+            days: _skinDayHoles(e, nDays)
         }))
         .sort((a, b) => (a.flight || 99) - (b.flight || 99) || a.name.localeCompare(b.name));
-    const players = rows.filter(r => r.inSkins).map(r => ({ id: r.entryId, memberId: r.memberId, name: r.name, handicap: r.handicap, holes: r.holes, flight: r.flight }));
+    const players = rows.filter(r => r.inSkins).map(r => ({ id: r.entryId, memberId: r.memberId, name: r.name, handicap: r.handicap, holes: r.holes, days: r.days, flight: r.flight }));
     // Skins run inside each flight: each flight has its own pot (buy-in x players in that flight's game) and its own winners.
     const kinds = skinGames(st.skins);
     const flightsOf = [...new Set(players.map(p => p.flight || 0))].sort((x, y) => (x || 99) - (y || 99));
     const games = [];
+    for (let day = 1; day <= nDays; day++)
     for (const kind of kinds)
         for (const f of flightsOf) {
-            const list = players.filter(p => (p.flight || 0) === f);
+            const list = players.filter(p => (p.flight || 0) === f).map(p => (nDays > 1 ? { ...p, holes: p.days[day] } : p));
             const g = computeSkins(list, {
                 kind,
                 strokeIndex: si,
@@ -890,12 +902,13 @@ async function skinsData(eventId) {
                 entrants: list.length
             });
             g.flight = f || null;
-            g.label = (f ? 'Flight ' + f + ' ' : '') + (kind === 'net' ? 'net skins' : (kinds.length > 1 ? 'gross skins' : 'skins'));
+            g.day = day;
+            g.label = (nDays > 1 ? 'Day ' + day + ' ' : '') + (f ? 'Flight ' + f + ' ' : '') + (kind === 'net' ? 'net skins' : (kinds.length > 1 ? 'gross skins' : 'skins'));
             g.inGame = list.map(p => p.name);
             g.missing = list.filter(p => !(p.holes || []).some(x => x !== null && x !== '' && x !== undefined)).map(p => p.name);
             games.push(g);
         }
-    return { ev, rows, players, games, par, si, settings: { skins: st.skins || 'none', buyIn: Number(st.skinsBuyIn) || 0, grossPct: splitPct(st), entry: all ? 'all' : 'optin', carryover: !!st.skinsCarryover, allowance: Number(st.skinsAllowance) || 100 } };
+    return { ev, rows, players, games, par, si, days: nDays, settings: { skins: st.skins || 'none', days: nDays, buyIn: Number(st.skinsBuyIn) || 0, grossPct: splitPct(st), entry: all ? 'all' : 'optin', carryover: !!st.skinsCarryover, allowance: Number(st.skinsAllowance) || 100 } };
 }
 export const boardSkins = webMethod(Permissions.SiteMember, async (eventId) => {
     await admin('boardSkins');
@@ -951,7 +964,7 @@ export const boardPublishSkins = webMethod(Permissions.SiteMember, async (eventI
                     eventId,
                     type: `${g.label}${h.skins > 1 ? ` (${h.skins} skins)` : ''}`,
                     hole: h.hole,
-                    day: 1,
+                    day: g.day || 1,
                     flight: g.flight || null,
                     winnerMemberIds: memberOf.get(h.winner.id) ? [memberOf.get(h.winner.id)] : [],
                     winnerNames: h.winner.name,
@@ -1292,7 +1305,7 @@ export const boardMoney = webMethod(Permissions.SiteMember, async (season) => {
             const prizes = results.reduce((s, r) => s + (Number(r.prize) || 0), 0);
             const d = ev.details || {};
             const inSkins = d.skins && d.skins !== 'none' ? entries.filter(e => (d.skinsEntry === 'all' ? e.skins !== false : !!e.skins)).length : 0;
-            const skinsPot = inSkins ? inSkins * (splitPct(d) !== null ? Number(d.skinsBuyIn) || 0 : (Number(d.skinsBuyIn) || 0) * (d.skins === 'both' ? 2 : 1)) : 0;
+            const skinsPot = inSkins ? inSkins * (splitPct(d) !== null ? Number(d.skinsBuyIn) || 0 : (Number(d.skinsBuyIn) || 0) * (d.skins === 'both' ? 2 : 1)) * Math.max(1, scoringDays(ev)) : 0; // per day on a 2-day event
             rows.push({ _id: ev._id, title: ev.title, date: ev.startDate, players: entries.length, fees, charged, prizes, skinsPot, net: fees - prizes });
         }
         const tot = rows.reduce((t, r) => ({ players: t.players + r.players, fees: t.fees + r.fees, prizes: t.prizes + r.prizes, skinsPot: t.skinsPot + r.skinsPot, net: t.net + r.net }), { players: 0, fees: 0, prizes: 0, skinsPot: 0, net: 0 });
@@ -2799,10 +2812,11 @@ function _skinsFlights(d) {
             }
         const winners = [...by.values()].map(w => ({ ...w, money: Math.round(w.skins * (g.value || 0) * 100) / 100 }))
             .sort((x, y) => x.holes[0] - y.holes[0]);
-        const players = d.players.filter(p => (p.flight || 0) === (g.flight || 0)).map(p => ({ id: p.id, name: p.name, holes: p.holes }));
+        const players = d.players.filter(p => (p.flight || 0) === (g.flight || 0)).map(p => ({ id: p.id, name: p.name, holes: (g.day > 1 && p.days && p.days[g.day]) || p.holes }));
         return {
             flight: g.flight,
             label: g.label,
+            day: g.day || 1,
             kind: g.kind,
             pot: g.pot || 0,
             value: g.value || 0,
@@ -2872,7 +2886,7 @@ export const boardSendSkinResults = webMethod(Permissions.SiteMember, async (eve
                     eventId,
                     type: g.label + (h.skins > 1 ? ' (' + h.skins + ' skins)' : ''),
                     hole: h.hole,
-                    day: 1,
+                    day: g.day || 1,
                     flight: g.flight || null,
                     winnerMemberIds: memberOf.get(h.winner.id) ? [memberOf.get(h.winner.id)] : [],
                     winnerNames: h.winner.name,
