@@ -21,6 +21,8 @@
 .sc.cf td .pre{font-weight:700}
 .sc.cf td .wf{font-size:.85em;color:#333}
 .sc.cf td.nm{white-space:normal;line-height:1.1}
+/* Kevin's board, Dec 17: stroke holes (pops) marked so they are easy to see */
+.sc.cf .dot{font-size:1.15em;font-weight:700;color:#000}
 /* Kevin, Dec 15: the line runs top right to bottom left (/), gross above it, net below */
 .sc.cf td.g{background:linear-gradient(to bottom right,transparent calc(50% - .4pt),#cfcfcf 50%,transparent calc(50% + .4pt))}
 /* Kevin, Dec 16 (landscape): the event header and the team line run across the whole card, larger and bold, so the
@@ -72,7 +74,9 @@ function fromFormat(ev){
   if(/wolf/i.test(f))return 'wolf';
   if(/rack|team[\s-]*games?|nassau/i.test(f))return 'games';
   if(/stableford/i.test(f))return 'stableford';
-  if(/scramble|pinehurst|chapman|alternate[\s-]*shot|foursomes/i.test(f))return 'scramble';
+  /* Kevin's board, Dec 17: the Pinehurst is a best ball (each player's own score with his pops), not a team handicap event. */
+  if(/pinehurst|chapman/i.test(f))return 'bestball';
+  if(/scramble|alternate[\s-]*shot|foursomes/i.test(f))return 'scramble';
   if(/shamble|best[\s-]*ball|better[\s-]*ball|four[\s-]*ball|two[\s-]*(man|person)|2[\s-]*(man|person)/i.test(f))return 'bestball';
   if(/stroke|medal|individual|championship/i.test(f))return 'individual';
   return ts>1?'bestball':'individual';
@@ -143,7 +147,7 @@ function build(c,D,o,L,X){
   } else if(L==='bestball'){
     players.forEach(function(q){rows.push(score(q))});
     if(dr)rows.push(line('Drive used <span class="wf">(initials)</span>','xr',0.6));
-    rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">'+(c.team?E(c.team)+' best ball':'Team best ball')+'</span>'+teamHcp(),cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
+    rows.push({k:'w',cls:'team',w:1.1,g:1,lab:'<span class="lb">'+(c.team?E(c.team)+' best ball':'Team best ball')+'</span>',cell:function(col){return col.t==='hcp'&&team&&team.value!=null?'<b>'+E(H(team.value))+'</b>':''}});
     rows.push(line('<span class="lb">Marker&#39;s score</span>','xr',0.8));
   } else if(L==='stableford'){
     players.forEach(function(q){rows.push(score(q));rows.push(line('<span class="wf">Points</span>','xr',0.6))});
@@ -169,7 +173,7 @@ function render(c,D,o,L){
   var nameWs=narrow?[3.9,3.0]:[o.h<6?5.6:4.8],cw=function(x){return x.t==='h'?1:x.t==='out'||x.t==='in'?1.25:1.55};
   var units=Math.max.apply(null,tables.map(function(t,ti){return t.reduce(function(a,x){return a+cw(x)},0)+nameWs[ti]}));
   var info=rows.filter(function(r){return r.k!=='w'}).length,wr=rows.filter(function(r){return r.k==='w'}),wsum=wr.reduce(function(a,r){return a+r.w},0)||1;
-  var team=(c.teams&&c.teams[0])||null,dr=drives(ev),showWho=(L==='scramble'||L==='bestball')&&c.players.length&&!(!narrow&&o.h<6);
+  var team=L==='scramble'?((c.teams&&c.teams[0])||null):null,dr=drives(ev),showWho=(L==='scramble'||L==='bestball')&&c.players.length&&!(!narrow&&o.h<6);
   var land=!narrow&&o.h<6,whoLines=showWho?(land?Math.ceil((c.players.length+(team?1:0)+(dr&&L!=='scramble'?1:0))/3):c.players.length+(team?1:0)+(dr&&L!=='scramble'?1:0)):0;
   var wPt=(o.w-0.3)*72,hPt=(o.h-0.3)*72,fs=Math.min(11,(wPt/units)*0.5),unit=0;
   for(;fs>4.5;fs-=0.25){var head=fs*(land?1.25*4.3+1.2:1.25*3.6+1.2)+(whoLines?fs*1.3*(land?1.2:1)*(whoLines+0.4):0)+fs*1.25*2.4;unit=(hPt-head-tables.length*(info*fs*1.55+fs*0.6))/(tables.length*wsum);if(unit>=fs*2.6)break}
@@ -181,7 +185,7 @@ function render(c,D,o,L){
   var st=startTxt(c,ev),fmt=ev.format||NAMES[L]||'';
   var hd=land?landHead(c,ev,logo,fmt)
    :'<div class="hd2">'+(logo?'<img src="'+E(logo)+'" alt="">':'')+'<div class="tt"><b class="ev">'+E(ev.title)+'</b><span>'+[E(dateTxt(ev.startDate)),st?'<b>'+E(st)+'</b>':''].filter(Boolean).join(' · ')+'</span><span>'+[E(ev.courseName||''),fmt?'<span class="fmt">'+E(fmt)+'</span>':'',c.flights&&c.flights.length?'Flight '+E(c.flights.join(', ')):''].filter(Boolean).join(' · ')+'</span></div></div>';
-  var who=showWho?'<div class="who">'+c.players.map(function(p){return '<div><span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b> · Hcp '+E(H(p.handicap))+(p.tee?' · '+E(p.tee)+' tees':'')+'</div>'}).join('')+(team?'<div class="th">Team handicap '+(team.value==null?'needs a handicap':E(H(team.value))+(team.text?' <span class="wf">('+E(team.text)+')</span>':''))+'</div>':'')+(dr&&L!=='scramble'?'<div class="wf">Minimum '+dr.n+' drive'+(dr.n===1?'':'s')+' each'+(dr.per===9?' on each nine':'')+'</div>':'')+'</div>':'';
+  var who=showWho?'<div class="who">'+c.players.map(function(p){return '<div><span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b> · Hcp '+E(H(p.handicap))+(p.tee?' · '+E(p.tee)+' tees':'')+'</div>'}).join('')+(team&&L==='scramble'?'<div class="th">Team handicap '+(team.value==null?'needs a handicap':E(H(team.value))+(team.text?' <span class="wf">('+E(team.text)+')</span>':''))+'</div>':'')+(dr&&L!=='scramble'?'<div class="wf">Minimum '+dr.n+' drive'+(dr.n===1?'':'s')+' each'+(dr.per===9?' on each nine':'')+'</div>':'')+'</div>':'';
   var key=[];if(c.players.some(function(p){return p&&p.strokes&&p.strokes.some(function(s){return s>0})}))key.push('● stroke');if(c.players.some(function(p){return p&&p.strokes&&p.strokes.some(function(s){return s<0})}))key.push('○ gives one back');
   if(L==='scramble'&&dr)key.push('Tick whose drive was used · minimum '+dr.n+' each'+(dr.per===9?' on each nine':''));
   if(c.players.some(function(p){return p&&p.skins}))key.push('S in skins');

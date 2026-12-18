@@ -10,7 +10,9 @@ const ctx = { document: { getElementById: id => id === 'c_lay' ? { value: lay } 
 ctx.window = ctx; vm.createContext(ctx); vm.runInContext(js, ctx);
 const W = ctx.window;
 const pick = f => W.bbsCardLayoutOf({ format: f, teamSize: 1 });
-ok(pick('3-Man Scramble') === 'scramble' && pick('2-Man Modified Pinehurst') === 'scramble' && pick('Alternate shot') === 'scramble', 'scramble, Pinehurst, alternate shot -> one team score');
+ok(pick('3-Man Scramble') === 'scramble' && pick('Alternate shot') === 'scramble', 'scramble, alternate shot -> one team score');
+// Kevin's board, Dec 17: the Pinehurst is a best ball, each player with his pops, no team handicap.
+ok(pick('2-Man Modified Pinehurst') === 'bestball', 'Pinehurst -> best ball (each player and his pops)');
 ok(pick('2-Man Shamble') === 'bestball' && pick('Two-man best ball · 36 holes') === 'bestball', 'shamble and best ball -> each player and the team');
 ok(pick('Individual Stroke Play') === 'individual' && pick('Stableford') === 'stableford' && pick('5-Man Wolf') === 'wolf' && pick("Bill Henry's Rack") === 'games', 'individual, Stableford, wolf, rack');
 ok(W.bbsCardLayoutOf({ format: '', teamSize: 2 }) === 'bestball' && W.bbsCardLayoutOf({ format: '' }) === 'individual', 'no format: team size decides');
@@ -21,6 +23,8 @@ const D = (format, md) => ({ event: { title: 'Test Event', format, startDate: '2
 const card = (n, team) => ({ start: 'Starting hole 12A', flights: [3], players: ppl.slice(0, n), tees: [], teams: team ? [{ value: 12, text: '25% of 48' }] : [] });
 const o = { w: 4.25, h: 11, fill: true, yards: false };
 const rows = (h, cls) => (h.match(new RegExp('<tr class="' + cls + '"', 'g')) || []).length;
+{ const hp = W.bbsCardFmt({ start: 'Starting hole 3A', startHole: '3A', flights: [1], players: ppl.slice(0, 2), tees: [], teams: [{ value: 9, text: '' }], team: 'Team 5' }, D('2-man Modified Pinehurst'), { w: 11, h: 4.25, fill: true, yards: false });
+  ok(/data-layout="bestball"/.test(hp) && rows(hp, 'pl') >= 2 && /class="dot"/.test(hp) && !/Team handicap/.test(hp) && /Team 5 best ball/.test(hp), 'Pinehurst card: a score row with stroke dots for each player, gross and net boxes, no team handicap'); }
 let h = W.bbsCardFmt(card(1), D('Individual Stroke Play'), o);
 ok(/data-layout="individual"/.test(h) && /Marker&#39;s score/.test(h) && /Putts/.test(h) && /Fairway hit/.test(h) && /Green in reg/.test(h), 'individual: score, Marker and stat rows');
 ok(/Kevin Squyres/.test(h) && /Hcp 16 · White tees/.test(h) && /Hole 12A · 9:00 AM shotgun/.test(h) && /<img src="https:\/\/example.com\/logo.png"/.test(h), 'header: name first-last, handicap and tee, start, logo');

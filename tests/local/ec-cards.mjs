@@ -57,7 +57,7 @@ for (const w of [390, 1280]) {
   // A 2-man group: best ball by format, team handicap on the card.
   await page.evaluate(() => { history.back && 0; });
   await page.evaluate(() => window.bbsEccOpen('willett-one', 'w1')); await page.waitForTimeout(800); s = await st();
-  ok(s.layout === 'bestball' && /Best ball/.test(s.layTxt) && /Team handicap/.test(await page.evaluate(() => document.querySelector('#c_prev .sc').textContent)), w + ' 2-man best ball: best ball cards with the team handicap');
+  ok(s.layout === 'bestball' && /Best ball/.test(s.layTxt) && !/Team handicap/.test(await page.evaluate(() => document.querySelector('#c_prev .sc').textContent)), w + ' 2-man best ball: best ball cards, each player with his own pops (no team handicap; Kevin\'s board, Dec 17)');
   await page.evaluate(() => document.getElementById('eccBack').click());
   ok(!errs.length, w + ' no page errors ' + errs.join(';'));
   await browser.close();
