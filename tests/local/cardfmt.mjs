@@ -24,7 +24,7 @@ const card = (n, team) => ({ start: 'Starting hole 12A', flights: [3], players: 
 const o = { w: 4.25, h: 11, fill: true, yards: false };
 const rows = (h, cls) => (h.match(new RegExp('<tr class="' + cls + '"', 'g')) || []).length;
 { const hp = W.bbsCardFmt({ start: 'Starting hole 3A', startHole: '3A', flights: [1], players: ppl.slice(0, 2), tees: [], teams: [{ value: 9, text: '' }], team: 'Team 5' }, D('2-man Modified Pinehurst'), { w: 11, h: 4.25, fill: true, yards: false });
-  ok(/data-layout="bestball"/.test(hp) && rows(hp, 'pl') >= 2 && /class="dot"/.test(hp) && !/Team handicap/.test(hp) && /Team 5 best ball/.test(hp), 'Pinehurst card: a score row with stroke dots for each player, gross and net boxes, no team handicap'); }
+  ok(/data-layout="bestball"/.test(hp) && rows(hp, 'pl') >= 2 && /class="dot"/.test(hp) && !/Team handicap/.test(hp) && />Low gross</.test(hp) && />Low net</.test(hp) && !/best ball</.test(hp) && rows(hp, 'team') === 2, 'Pinehurst card: a score row with stroke dots for each player, then Low gross and Low net rows hole by hole, no team handicap'); }
 let h = W.bbsCardFmt(card(1), D('Individual Stroke Play'), o);
 ok(/data-layout="individual"/.test(h) && /Marker&#39;s score/.test(h) && /Putts/.test(h) && /Fairway hit/.test(h) && /Green in reg/.test(h), 'individual: score, Marker and stat rows');
 ok(/Kevin Squyres/.test(h) && /Hcp 16 · White tees/.test(h) && /Hole 12A · 9:00 AM shotgun/.test(h) && /<img src="https:\/\/example.com\/logo.png"/.test(h), 'header: name first-last, handicap and tee, start, logo');
