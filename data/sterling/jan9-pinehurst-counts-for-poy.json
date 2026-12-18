@@ -1,0 +1,6 @@
+{
+  "note": "Kevin, Dec 18 2026, 5:57 PM Central: \"The Pinehurst is qualified for Player of the Year points and money. The practice round is not.\" The Jan 9 2-Man Modified Pinehurst COUNTS toward Player of the Year and the money list. An earlier version of this file (commit 485efda) wrongly switched it off; this puts it back on. After 'until' this file does nothing.",
+  "eventId": "49d34d71-5982-4153-af2a-c121f6dd7099",
+  "set": { "countsForPOY": true },
+  "until": "2027-02-01T06:00:00Z"
+}
