@@ -53,6 +53,15 @@ import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
 import { BOARD_VIDEOS as _HOWTO_BOARD } from 'backend/howToVideos';
 import { horseRaceStandings } from 'backend/horserace';
+import { isBoardTest as _isBoardTest, testRecipient as _testRecipient, fbOrderIsTest as _fbOrderIsTest } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
+/** A board test event's pro shop / club mail goes to the board member in Events.testRouteTo (James Lashbrook for the Test 2027 MGA
+ *  Masters), never to the pro shop or the club; no texts. Any other event: the pro as given. */
+async function _proFor(ev, pro) {
+    if (!_isBoardTest(ev)) return pro;
+    const m = ev.testRouteTo ? await wixData.get('Members', ev.testRouteTo, SA).catch(() => null) : null;
+    const t = _testRecipient(ev, m);
+    return { name: t.name, email: t.email, cell: '', test: true };
+}
 import { electionBoardView, electionSave, electionNomineeAction, electionAnnounce } from 'backend/messageCenter';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
@@ -1062,6 +1071,7 @@ export const boardSendToPro = webMethod(Permissions.SiteMember, async (eventId, 
         const m = pairingsMessage(ev, groups, { ...info, greeting: `${pro.name || 'Hi'},`, link: `${note ? note + '\n\n' : ''}Please look these over and tap Approve or Request changes:\n${link}` });
         let emailed = false,
             texted = false;
+        pro = await _proFor(ev, pro);
         if (pro.email) emailed = (await sendEmail({ email: pro.email, firstName: pro.name || '' }, `For approval \u2014 ${m.subject}`, m.text).catch(() => ({ ok: false }))).ok;
         if (pro.cell) texted = (await sendText(pro.cell, `${ev.title} pairings from the ${info.orgTitle || 'MGA'} for your approval: ${link}`).catch(() => ({ ok: false }))).ok;
         return { link, emailed, texted, subject: `For approval \u2014 ${m.subject}`, text: m.text };
@@ -1153,9 +1163,11 @@ export const boardProCodeLogin = webMethod(Permissions.Anyone, async (lastName, 
 /** The board's "Send pairings to the pro shop": every active staff row gets the pairings by email (and a text when a cell is on
  *  file), with a link straight to Flights on MGA Admin and the approve link. Test mode routes these to the test address. */
 async function _sendToProShop(me, eventId, note) {
-    const staff = proRecipients(await _proRows());
-    if (!staff.length) throw new Error('Nobody is on the pro shop list yet. Add them on Board & roles, under Pro shop staff.');
     const ev = await wixData.get('Events', eventId, SA);
+    let staff;
+    if (_isBoardTest(ev)) { const t = await _proFor(ev, {}); staff = t.email ? [{ firstName: t.name || 'Board', lastName: '(test: in place of the pro shop)', email: t.email, cell: '' }] : []; if (!staff.length) throw new Error('This test event has no board member to send the pro shop mail to.'); }
+    else staff = proRecipients(await _proRows());
+    if (!staff.length) throw new Error('Nobody is on the pro shop list yet. Add them on Board & roles, under Pro shop staff.');
     const { info, base } = await _boardBase();
     const token = [1, 2, 3, 4].map(() => Math.random().toString(36).slice(2, 10)).join('');
     const groups = await pairingGroups(ev);
@@ -1561,6 +1573,7 @@ export const boardSendChargeList = webMethod(Permissions.SiteMember, async (even
     await admin('boardSendChargeList');
     return (async () => {
         const d = await chargeDraft(eventId);
+        d.pro = await _proFor(await wixData.get('Events', eventId, SA), d.pro);
         if (!d.pro.email) throw new Error('Add the pro\u2019s email first (Today \u2192 Send pairings to the pro).');
         const r = await sendEmail({ email: d.pro.email, firstName: d.pro.name || '' }, subject, text).catch(e => ({ ok: false, reason: String(e.message || e) }));
         let marked = 0;
@@ -2883,7 +2896,7 @@ export const boardSendSkinResults = webMethod(Permissions.SiteMember, async (eve
         const total = list.reduce((t, x) => t + x.money, 0);
         const proText = 'Skins payouts for ' + d.ev.title + ' (pro shop credit), checked by ' + ((me.firstName || '') + ' ' + (me.lastName || '')).trim() + ':\n\n' + list.map(x => (x.flight ? 'Flight ' + x.flight + ' \u2014 ' : '') + x.name + ' \u2014 ' + _money(x.money)).join('\n') + '\n\nTotal: ' + _money(total) + '\n\n' + text;
         const org = await orgOf(d.ev.organizationId || ORG);
-        const pro = (org && org.settings && org.settings.pro) || null;
+        const pro = await _proFor(d.ev, (org && org.settings && org.settings.pro) || null);
         let proSent = { emailed: false, texted: false, to: pro ? (pro.name || pro.email || pro.cell) : null };
         if (pro && pro.email) proSent.emailed = !!(await sendEmail({ email: pro.email, firstName: pro.name || '' }, 'Skins payouts \u2014 ' + d.ev.title, proText).catch(() => ({ ok: false }))).ok;
         if (pro && pro.cell) proSent.texted = !!(await sendText(pro.cell, d.ev.title + ' skins payouts: ' + list.length + ' players, ' + _money(total) + ' total. Full list is in your email.').catch(() => ({ ok: false }))).ok;
@@ -3937,7 +3950,8 @@ async function _h1Season(eventId, s) {
   const ev = await wixData.get('Events', eventId, SA).catch(() => null);
   if (!ev || ev.organizationId !== ORG) throw new Error('Event not found.');
   const season = hioSeason(ev);
-  const all = await ALL(wixData.query('Events').eq('organizationId', ORG).ge('startDate', new Date(Number(season), 0, 1)).lt('startDate', new Date(Number(season) + 1, 0, 1)));
+  // a board test event is its own Hole-in-One season (backend/hioClub seasonOf): only itself
+  const all = _isBoardTest(ev) ? [ev] : await ALL(wixData.query('Events').eq('organizationId', ORG).ge('startDate', new Date(Number(season), 0, 1)).lt('startDate', new Date(Number(season) + 1, 0, 1)));
   return { ev, season, evs: hioSeasonEvents(all, season, s.rule) };
 }
 export const boardH1CheckIn = webMethod(Permissions.SiteMember, async (eventId) => {
@@ -4516,6 +4530,14 @@ export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
     const body = [`${toName ? toName.split(/\s+/)[0] : 'Hello'},`, '', `Please have the following ready for ${_fbDay(forDate)} at ${_fbTime(forTime)}${eventName ? ' for ' + eventName : ''}, ${people} ${people === 1 ? 'person' : 'people'}:`, '', ...lines, '', 'Prices as listed on the club\'s 2026 private event menu; please confirm the total.', '', note ? `Note: ${note}` : null, note ? '' : null,
         `Ordered by ${g.name}${g.m.boardTitle ? ', ' + g.m.boardTitle : ''}, ${club}.`, g.m.email ? `Reply to: ${g.m.email}` : null, '', 'Thank you.'].filter(x => x !== null).join('\n');
     let sent = false, status;
+    // Board test event (Kevin, Dec 17 2026): an order for a test event's day, or one whose "what it is for" says test, goes to
+    // the board member who ordered it, never to the club.
+    const testEvs = await ALL(wixData.query('Events').eq('organizationId', ORG).eq('testEvent', true)).catch(() => []);
+    if (_fbOrderIsTest({ eventName, forDate }, testEvs)) {
+        if (!g.m.email) status = 'Not sent: test order, and there is no email on file for you.';
+        else { const r = await sendEmail({ email: g.m.email, firstName: g.m.nickname || g.m.firstName || '', organizationId: ORG }, '[TEST ORDER, not sent to the club] ' + subject, '(Test event: this order was not sent to the club. It came to you so you can see what the club would get.)\n\n' + body).catch(e => ({ ok: false, reason: String((e && e.message) || e) }));
+            sent = !!(r && r.ok); status = sent ? 'Test order: sent to you, not to the club' : `Not sent: ${(r && r.reason) || 'the email could not be sent'}`; }
+    } else
     if (menu.sample) status = 'Not sent: this is the sample menu. The real menu has not been loaded yet.';
     else if (!toEmail) status = 'Not sent: no email address is on file yet for the food and beverage manager.';
     else {

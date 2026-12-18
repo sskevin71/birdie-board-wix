@@ -119,7 +119,8 @@ export function roundDate(startDate, day) {
   return d;
 }
 
-const INELIGIBLE_FORMATS = ['scramble', 'shamble', 'pinehurst', 'modified pinehurst', 'match play', 'alternate shot', 'best ball', 'ryder cup', 'member-member', 'abc draft'];
+const INELIGIBLE_FORMATS = ['scramble', 'shamble', 'pinehurst', 'modified pinehurst', 'match play', 'alternate shot', 'best ball', 'ryder cup', 'member-member', 'abc draft',
+  'test event']; // a board test event's scores never count (backend/testEvent.js, Kevin Dec 17 2026)
 
 /** Individual own-ball rounds only count toward the MGA Competition Handicap. */
 export function isEligibleFormat(format) {

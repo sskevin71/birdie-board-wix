@@ -63,7 +63,7 @@ export function whiteTeeOf(ev, tees) {
  * A 2027+ Birdie Mania score that cannot be moved (no index or tee on file) is skipped rather than counted unmoved.
  */
 export function scoreForHandicap(ev, score, gross, ctx = {}) {
-  if (ev && ev.countsForHandicap === false) return { skip: true };
+  if (ev && (ev.countsForHandicap === false || ev.testEvent === true)) return { skip: true }; // a board test event never counts (Kevin, Dec 17 2026)
   if (!isBirdieMania(ev)) return { value: gross, gross };
   if (!birdieManiaCounts(ev)) return { skip: true };
   const m = moveToWhite(gross, indexOn(ctx.handicapRows, ev.startDate), playedTeeOf(ev, score, ctx.entry, ctx.tees), whiteTeeOf(ev, ctx.tees));

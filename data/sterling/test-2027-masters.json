@@ -1,0 +1,112 @@
+{
+  "note": "Kevin, Dec 17 2026: Kurt wants a full individual test tournament run start to finish by the Sterling MGA board before the Jan 9 trial. The Test 2027 MGA Masters, one-man stroke play over 2 days, a full field of 124: the board members sign up and each marks his own card and one opponent's; the other test players are made up here (no email, no phone) and their scores are simulated. Kept apart from everything real (src/backend/testEvent.js). Set sim.day to 1 or 2 (after pairings) to score that day for the made-up players; set remove to true to take every row of the test off the site.",
+  "eventId": "test-2027-masters",
+  "until": "2027-01-31T06:00:00Z",
+  "testEvent": {
+    "players": 116,
+    "seed": 2027,
+    "routeTo": "m-6810",
+    "event": {
+      "organizationId": "sterling-mga",
+      "title": "Test 2027 MGA Masters",
+      "format": "Individual stroke play (2 days) · test event",
+      "description": "Board test only, not a real tournament. Only Sterling MGA board members see it and can sign up. Every email it sends goes to board members only. Its results, player of the year points, money, skins and Hole-in-One Club lines stay in the test (season 9027) and never count for 2027 or for anyone's MGA Tournament Handicap.",
+      "season": 9027,
+      "startDate": {
+        "$date": "2027-01-02T12:00:00Z"
+      },
+      "endDate": {
+        "$date": "2027-01-03T12:00:00Z"
+      },
+      "startTime": "0900",
+      "startType": "shotgun",
+      "courseId": "sterling",
+      "courseName": "Sterling",
+      "signupOpens": {
+        "$date": "2026-12-18T06:00:00Z"
+      },
+      "deadline": {
+        "$date": "2026-12-31T00:00:00Z"
+      },
+      "status": "open",
+      "onlineSignup": true,
+      "guestsAllowed": false,
+      "fieldLimit": 124,
+      "teamSize": 1,
+      "unit": "player",
+      "countsForPOY": true,
+      "pointsTable": "major",
+      "participationPoints": 4,
+      "handicapAllowance": 100,
+      "partnerHandicapLimit": 8,
+      "teeRule": "by age",
+      "handicapLockRule": "default",
+      "handicapLockTime": "12:00",
+      "handicapLockDate": null,
+      "entryFee": null,
+      "feeHandling": "club account",
+      "details": {
+        "rangeOpens": "",
+        "skinsEntry": "optin",
+        "poyPlaces": 4,
+        "formatNotes": [],
+        "teeOptions": [
+          {
+            "age": 65,
+            "tee": "Gold"
+          },
+          {
+            "age": 80,
+            "tee": "Red"
+          }
+        ],
+        "rainDate": "",
+        "closing": "Good Luck, Play Well & Have Fun",
+        "localRules": {
+          "holeOut": true,
+          "clubLimit": true,
+          "liftCleanPlace": "in closely mown areas through the green",
+          "oneBall": "NOT in effect",
+          "lateralHazards": true,
+          "twoBalls": true,
+          "paceOfPlay": "MGA Pace of Play Guidelines",
+          "outOfBounds": "White Stakes, Homeowner's Fence Lines or inside edge of road curbs"
+        },
+        "rulesCommittee": "",
+        "skinsCarryover": false,
+        "governingBody": "U.S.G.A.",
+        "skinsAllowance": 100,
+        "contact": "",
+        "tieRule": "playoff",
+        "maxHandicap": null,
+        "checkIn": "",
+        "horseRace": false,
+        "teeSelection": "player",
+        "dressCode": "",
+        "teeBase": "White",
+        "flighted": true,
+        "skins": "gross",
+        "skinsBuyIn": 20,
+        "netPrizes": true,
+        "feeNote": "",
+        "customRules": [],
+        "teesOffered": [
+          "White",
+          "Gold",
+          "Red"
+        ],
+        "sideGames": "",
+        "grossPrizes": true,
+        "moneyPlaces": 2,
+        "foodAndAwards": "Lunch and a keg on Saturday (test order: Zip)",
+        "carts": "",
+        "days": 2
+      },
+      "countsForHandicap": false
+    }
+  },
+  "sim": {
+    "day": 0
+  },
+  "remove": false
+}

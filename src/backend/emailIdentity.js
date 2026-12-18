@@ -119,6 +119,8 @@ export const STERLING_AUTO_EMAILS_FROM = '2027-02-01';
 
 /** Why automatic emails are off for an event, or '' when they are on. Push-button sends from the board are not affected. */
 export function autoEmailsOff(ev, org) {
+  // A board test event (testEvent: true, Kevin Dec 17 2026) sends its automatic emails, to board members only (messageCenter).
+  if (ev && ev.testEvent === true) return '';
   if (isPracticeEvent(ev, org)) return 'Practice or test event: automatic emails are not sent.';
   const s = (org && org.settings) || {};
   const from = s.autoEmailsFrom !== undefined ? s.autoEmailsFrom : ((org && org._id) === STERLING ? STERLING_AUTO_EMAILS_FROM : '');

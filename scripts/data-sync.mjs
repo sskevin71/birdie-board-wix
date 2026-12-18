@@ -17,10 +17,12 @@
 //   data/<client>/*.json with { orgId, orgSet, from, until } -> Organizations row orgId: each ORG_SETTABLE setting in orgSet
 //                                                (settings.<name>) that differs on the site, only from `from` until `until`
 //                                                (Kevin, Dec 15 2026: test mode off on Dec 16 in the morning). Hourly run too.
+//   data/<client>/*.json with { eventId, testEvent, until, sim, remove } -> a board test event: adds the event and its made-up test
+//                                                players, scores a day for them, or removes it all (scripts/test-event.mjs; Kevin, Dec 17 2026).
 //   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
 //   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
 // usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry] [--switches]   (--switches: only the dated set files, for the hourly run)
-import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { runRecalc } from './hcp-recalc.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
+import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { runRecalc } from './hcp-recalc.mjs'; import { runTestEvent } from './test-event.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(here, '..');
@@ -142,6 +144,10 @@ export async function run({ dir, req, dry, now, switchesOnly }) {
     let json; try { json = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { lines.push('skip ' + path.relative(dir, file) + ': not JSON'); continue; }
     if (!switchesOnly && json && json.recalc === 'mga-tournament-handicaps') { // the /board handicap recalculation, from the repo (scripts/hcp-recalc.mjs)
       const r = await runRecalc({ json, req, dry, now, tag: path.relative(dir, file) });
+      lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
+    }
+    if (!switchesOnly && json && json.eventId && json.testEvent && typeof json.testEvent === 'object') { // a board test event (scripts/test-event.mjs; Kevin, Dec 17 2026)
+      const r = await runTestEvent({ json, req, dry, now, tag: path.relative(dir, file) });
       lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
     }
     if (!switchesOnly && json && json.eventId && json.field && typeof json.field === 'object') { // an event's field as played (scripts/field-sync.mjs)
