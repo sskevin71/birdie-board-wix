@@ -116,7 +116,7 @@ function first(n){var s=String(n||'');return s.indexOf(',')>0?s.split(',')[1].tr
 function build(c,D,o,L,X){
   var Hs=D.holes||{},ev=D.event||{},par=Hs.par,si=Hs.si,narrow=o.w<6.5;
   var players=c.players.slice(),dr=drives(ev),team=(c.teams&&c.teams[0])||null;
-  var slots={individual:1,scramble:4,bestball:4,stableford:4,wolf:5,games:5}[L]||4;if(L==='scramble'&&Number(ev.teamSize)>1)slots=Number(ev.teamSize);
+  var slots={individual:1,scramble:4,bestball:4,stableford:4,wolf:5,games:5}[L]||4;if((L==='scramble'||L==='bestball')&&Number(ev.teamSize)>1)slots=Number(ev.teamSize);if(L==='stableford'&&ev.teamSize!=null&&Number(ev.teamSize)>=1)slots=Number(ev.teamSize);/* Kevin, Dec 17: one team per card, its own size */
   if(o.fill&&L!=='individual')while(players.length<slots)players.push(null);
   players=players.slice(0,Math.max(slots,c.players.length));
   var land=!narrow&&o.h<6,teamHcp=function(){return land&&team?' <span class="wf">Team handicap '+(team.value==null?'needed':E(H(team.value)))+'</span>':''};

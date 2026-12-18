@@ -1,0 +1,31 @@
+# TEMP (Dec 16 2026): renders the landscape scorecard prints and runs the card tests on this branch only. Delete with the branch.
+name: TMP card print render
+on:
+  push:
+    branches: [one-team]
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Tests
+        run: |
+          node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/board.html
+          node tests/local/codec.mjs dec src/public/eventCenterApp.js /tmp/ec.html
+          mkdir -p out; set +e
+          for t in "cardfmt.mjs" "board-cards-prev.mjs /tmp/board.html" "ec-cards.mjs /tmp/ec.html" "board-compact.mjs /tmp/board.html"; do echo "== $t" >> out/tests.txt; node tests/local/$t >> out/tests.txt 2>&1; echo "exit $?" >> out/tests.txt; done
+          cat out/tests.txt
+      - name: Render
+        run: node tests/tmp/render-cards.mjs /tmp/board.html out
+      - name: Push renders to branch landscape-cards-out
+        run: |
+          cd out
+          git init -q -b landscape-cards-out && git add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "renders"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" landscape-cards-out

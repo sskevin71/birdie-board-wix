@@ -755,7 +755,7 @@ async function _scorecardsData(ev, fallbackCourse) {
         logoUrl: (org && (org.logoUrl || org.logo)) || '',
         papers: PAPERS,
         prefs: (org && org.settings && org.settings.scorecard) || null,
-        ...withTeamHcps(buildCards(ev, course, tees, entries), ev, entries)
+        ...withTeamHcps(buildCards(ev, course, tees, entries, { oneTeamPerCard: true }), ev, entries)
     };
 }
 export const boardScorecards = webMethod(Permissions.SiteMember, async (eventId) => {

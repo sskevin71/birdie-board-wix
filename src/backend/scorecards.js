@@ -105,7 +105,18 @@ export function buildCards(ev, course, tees, entries, opts = {}) {
   const sum = (a, i, j) => (a ? a.slice(i, j).reduce((s, x) => s + (Number(x) || 0), 0) : null);
   const skinsOn = ev.details && ev.details.skins && ev.details.skins !== 'none';
   const skinsAll = skinsOn && ev.details.skinsEntry === 'all';
-  const cards = groupPlayers(entries, ev, opts.perCard || 4).map(g => {
+  // Kevin, Dec 17: one team per card, for every event, whatever the team size (1 to 5). Players who share a starting hole or
+  // tee time are split by team; an individual event (team of one) gets a card per player. Wolf and team-game groups
+  // (Bill Henry's rack, Nassau) play as one group, so the group stays on one card.
+  const ts = Math.max(1, Number(ev.teamSize) || 1), groupGame = /wolf|rack|nassau|team games/i.test(String(ev.format || ''));
+  const oneTeam = g => {
+    if (groupGame || g.players.length <= 1) return [g];
+    const parts = [], byTeam = new Map(), loose = [];
+    for (const e of g.players) { if (ts > 1 && e.teamId) { if (!byTeam.has(e.teamId)) { byTeam.set(e.teamId, []); parts.push(byTeam.get(e.teamId)); } byTeam.get(e.teamId).push(e); } else loose.push(e); }
+    for (let i = 0; i < loose.length; i += ts) parts.push(loose.slice(i, i + ts));
+    return parts.length <= 1 ? [g] : parts.map((pl, i) => ({ ...g, key: `${g.key}~${i + 1}`, players: pl }));
+  };
+  const cards = (opts.oneTeamPerCard ? groupPlayers(entries, ev, opts.perCard || 4).flatMap(oneTeam) : groupPlayers(entries, ev, opts.perCard || 4)).map(g => {
     const players = g.players.map(e => {
       const tee = teeBy.get(e.teeChoice) || teeBy.get(defaultTee) || null;
       const ph = playingHandicap(e, ev);
