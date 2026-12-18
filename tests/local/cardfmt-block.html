@@ -21,8 +21,8 @@
 .sc.cf td .pre{font-weight:700}
 .sc.cf td .wf{font-size:.85em;color:#333}
 .sc.cf td.nm{white-space:normal;line-height:1.1}
-/* Kevin's board, Dec 17: stroke holes (pops) marked so they are easy to see */
-.sc.cf .dot{font-size:1.15em;font-weight:700;color:#000}
+/* Kevin, Dec 17: pops are a solid dot tucked in the top right corner of the hole box, out of the way of the score */
+.sc.cf .dot{position:absolute;top:.6pt;right:1.2pt;left:auto;bottom:auto;font-size:.9em;line-height:1;font-weight:700;color:#000;letter-spacing:-.5pt}
 /* Kevin, Dec 15: the line runs top right to bottom left (/), gross above it, net below */
 .sc.cf td.g{background:linear-gradient(to bottom right,transparent calc(50% - .4pt),#cfcfcf 50%,transparent calc(50% + .4pt))}
 /* Kevin, Dec 16 (landscape): the event header and the team line run across the whole card, larger and bold, so the
