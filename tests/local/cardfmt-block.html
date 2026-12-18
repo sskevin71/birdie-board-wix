@@ -42,6 +42,8 @@
 /* Printed scorecards come out on plain white: the site's striped background and crest watermark stay off the paper. */
 @media print{body:has(>#printArea .sheet){background:#fff!important}body:has(>#printArea .sheet)::before{display:none!important}}
 .sc.cf .key{margin-top:.25em;font-size:.85em;color:#222;line-height:1.2}
+/* Kevin, Dec 17: on landscape cards the key and both signature lines share one line across the bottom */
+.sc.cf .ft.one{flex-wrap:nowrap;align-items:baseline;justify-content:space-between;gap:2em}.sc.cf .ft.one .key{margin:0;font-size:1em;white-space:nowrap}.sc.cf .ft.one span{white-space:nowrap}
 </style>
 <script id="bbs-cardfmt">
 /* bbs-cardfmt (Kevin, Dec 15 2026): "build a custom scorecard format for each event ... it makes no sense to have 4 places
@@ -101,11 +103,14 @@ function landHead(c,ev,logo,fmt){
   if(c.startHole)tee='#'+String(c.startHole).replace(/^#/,'');if(c.teeTime)time=clock(c.teeTime);
   if(!tee&&time)tee='#1';
   var tm=c.team||(/^Team \d+/.exec(String(c.label||''))||[''])[0];
-  var l1=['Round: '+E(ev.round||1),numDate(ev.startDate)?'Date: '+E(numDate(ev.startDate)):'',tm?E(tm):''].filter(Boolean).join(' <i>|</i> ');
+  var fl=c.flights&&c.flights.length?(c.flights.length>1?'Flights ':'Flight ')+E(c.flights.join(', ')):'';
+  var l1=['Round: '+E(ev.round||1),numDate(ev.startDate)?'Date: '+E(numDate(ev.startDate)):'',tm?E(tm):'',fl].filter(Boolean).join(' <i>|</i> ');
   var l2=[tee?'Starting Tee: '+E(tee):'',time?'Starting Time: '+E(time):''].filter(Boolean).join(' <i>|</i> ');
   var tees=(c.tees||[]).filter(function(x){return x.rating&&x.slope});
   var rt=tees.length===1?'Course Rating = '+E(tees[0].rating)+' · Slope Rating = '+E(tees[0].slope):tees.map(function(x){return E(x.title)+' '+E(x.rating)+'/'+E(x.slope)}).join(' · ');
-  var r2=[E(ev.courseName||''),fmt?'<span class="fmt">'+E(fmt)+'</span>':'',c.flights&&c.flights.length?'Flight '+E(c.flights.join(', ')):''].filter(Boolean).join(' · ');
+  /* Kevin, Dec 17: no repeats up top. The flight is on the left; the format only when the event's name doesn't say it. */
+  var norm=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')},showFmt=fmt&&norm(ev.title).indexOf(norm(fmt))<0&&norm(fmt).indexOf(norm(ev.title))<0;
+  var r2=[E(ev.courseName||''),showFmt?'<span class="fmt">'+E(fmt)+'</span>':''].filter(Boolean).join(' · ');
   return '<div class="hd2 lh">'+(logo?'<img src="'+E(logo)+'" alt="">':'')+'<div class="lft"><div class="l1">'+l1+'</div>'+(l2?'<div class="l2">'+l2+'</div>':'')+'</div>'+
     '<div class="rgt"><b class="ev">'+E(ev.title)+'</b>'+(r2?'<div class="r2">'+r2+'</div>':'')+(rt?'<div class="rt">'+rt+'</div>':'')+'</div></div>'}
 function drives(ev){var m=ev&&ev.minDrives;if(!m||!(Number(m.count)>=1))return null;return {n:Number(m.count),per:Number(m.per)===9?9:18}}
@@ -116,16 +121,16 @@ function first(n){var s=String(n||'');return s.indexOf(',')>0?s.split(',')[1].tr
 function build(c,D,o,L,X){
   var Hs=D.holes||{},ev=D.event||{},par=Hs.par,si=Hs.si,narrow=o.w<6.5;
   var players=c.players.slice(),dr=drives(ev),team=(c.teams&&c.teams[0])||null;
-  var slots={individual:1,scramble:4,bestball:4,stableford:4,wolf:5,games:5}[L]||4;if(L==='scramble'&&Number(ev.teamSize)>1)slots=Number(ev.teamSize);
+  var slots={individual:1,scramble:4,bestball:4,stableford:4,wolf:5,games:5}[L]||4;if((L==='scramble'||L==='bestball')&&Number(ev.teamSize)>1)slots=Number(ev.teamSize);if(L==='stableford'&&ev.teamSize!=null&&Number(ev.teamSize)>=1)slots=Number(ev.teamSize);/* Kevin, Dec 17: one team per card, its own size */
   if(o.fill&&L!=='individual')while(players.length<slots)players.push(null);
   players=players.slice(0,Math.max(slots,c.players.length));
   var land=!narrow&&o.h<6,teamHcp=function(){return land&&team?' <span class="wf">Team handicap '+(team.value==null?'needed':E(H(team.value)))+'</span>':''};
   var ends=L==='stableford'?['tot','net','pts']:['tot','net'];
-  var nameLab=function(p){return p?'<span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b>'+(p.skins?' <span class="sk">S</span>':'')+'<div class="sub">'+(p.handicap!=null?'Hcp '+E(H(p.handicap)):'Hcp –')+(p.tee?' · '+E(p.tee)+' tees':'')+(p.flight?' · Flt '+E(p.flight):'')+'</div>':''};
+  var nameLab=function(p){return p?'<span class="sw" style="background:'+E(p.teeColor||'#fff')+'"></span><b>'+E(first(p.name))+'</b>'+(p.skins?' <span class="sk">S</span>':'')+'<div class="sub">'+(p.handicap!=null?'Hcp '+E(H(p.handicap)):'Hcp –')+(p.tee?' · '+E(p.tee)+' tees':'')+(p.flight&&!land?' · Flt '+E(p.flight):'')+'</div>':''};
   var dot=function(p,i){if(!p||!p.strokes||!p.strokes[i])return '';var s=p.strokes[i];return '<span class="dot">'+(s>0?'●'.repeat(s):'○'.repeat(-s))+'</span>'};
   var sumPar=function(a,b){return par?par.slice(a,b).reduce(function(x,y){return x+(Number(y)||0)},0):''};
   var rows=[{k:'hole',lab:'Hole',cell:function(col){return col.t==='h'?col.i+1:{out:'Out','in':'In',tot:'Gross',hcp:'Hcp',net:'Net',pts:'Pts'}[col.t]}}];
-  (o.yards?(c.tees||[]).filter(function(t){return t.yards}):[]).forEach(function(t){rows.push({k:'tee',lab:'<span class="sw" style="background:'+E(t.color)+'"></span>'+E(t.title)+(t.rating&&t.slope?' <span class="wf">'+E(t.rating)+'/'+E(t.slope)+'</span>':''),cell:function(col){return col.t==='h'?t.yards[col.i]:col.t==='out'?t.out:col.t==='in'?t['in']:col.t==='tot'?t.total:''}})});
+  (o.yards?(c.tees||[]).filter(function(t){return t.yards}):[]).forEach(function(t){rows.push({k:'tee',lab:'<span class="sw" style="background:'+E(t.color)+'"></span>'+E(t.title)+(t.rating&&t.slope&&!land?' <span class="wf">'+E(t.rating)+'/'+E(t.slope)+'</span>':''),cell:function(col){return col.t==='h'?t.yards[col.i]:col.t==='out'?t.out:col.t==='in'?t['in']:col.t==='tot'?t.total:''}})});
   if(par)rows.push({k:'par',lab:'Par',cell:function(col){return col.t==='h'?par[col.i]:col.t==='out'?Hs.outPar:col.t==='in'?Hs.inPar:col.t==='tot'?Hs.totalPar:''}});
   if(si)rows.push({k:'si',lab:'Handicap',cell:function(col){return col.t==='h'?si[col.i]:''}});
   var score=function(p,cls){return {k:'w',cls:cls||'pl',w:1,g:1,lab:nameLab(p),cell:function(col){if(!p)return '';if(col.t==='h')return dot(p,col.i);if(col.t==='hcp')return p.handicap!=null?'<b>'+E(H(p.handicap))+'</b>':'';return ''}}};
@@ -175,13 +180,18 @@ function render(c,D,o,L){
   var info=rows.filter(function(r){return r.k!=='w'}).length,wr=rows.filter(function(r){return r.k==='w'}),wsum=wr.reduce(function(a,r){return a+r.w},0)||1;
   var team=L==='scramble'?((c.teams&&c.teams[0])||null):null,dr=drives(ev),showWho=(L==='scramble'||L==='bestball')&&c.players.length&&!(!narrow&&o.h<6);
   var land=!narrow&&o.h<6,whoLines=showWho?(land?Math.ceil((c.players.length+(team?1:0)+(dr&&L!=='scramble'?1:0))/3):c.players.length+(team?1:0)+(dr&&L!=='scramble'?1:0)):0;
-  var wPt=(o.w-0.3)*72,hPt=(o.h-0.3)*72,fs=Math.min(11,(wPt/units)*0.5),unit=0;
-  for(;fs>4.5;fs-=0.25){var head=fs*(land?1.25*4.3+1.2:1.25*3.6+1.2)+(whoLines?fs*1.3*(land?1.2:1)*(whoLines+0.4):0)+fs*1.25*2.4;unit=(hPt-head-tables.length*(info*fs*1.55+fs*0.6))/(tables.length*wsum);if(unit>=fs*2.6)break}
+  var wPt=(o.w-0.3)*72,hPt=(o.h-0.3)*72,fs=Math.min(11,(wPt/units)*0.5),fs0=fs,unit=0;
+  for(;fs>4.5;fs-=0.25){var head=fs*(land?1.25*3.8+0.9:1.25*3.6+1.2)+(whoLines?fs*1.3*(land?1.2:1)*(whoLines+0.4):0)+fs*1.25*(land?1.2:2.4);unit=(hPt-head-tables.length*(info*fs*1.55+fs*0.6))/(tables.length*wsum);if(unit>=fs*2.6)break}
   unit=Math.min(Math.max(unit,fs*1.7),fs*7);
+  /* Kevin, Dec 17: when a landscape card has room to spare, it becomes blank write-in rows (up to 3), each the size of the
+     marker's row, under the marker's line, as long as every row keeps a comfortable writing height. */
+  if(land&&fs===fs0){var avail=(hPt-head-tables.length*(info*fs*1.55+fs*0.6))/tables.length,nb=0;
+    while(nb<3&&avail/(wsum+0.75*(nb+1))>=fs*2.2)nb++;
+    if(nb){wsum+=0.75*nb;unit=Math.min(avail/wsum,fs*7);for(var bi=0;bi<nb;bi++)rows.push({k:'w',cls:'xr blank',w:0.75,lab:'',cell:function(){return ''}})}}
   var logo=D.logoUrl||(function(){try{return (S&&S.org&&(S.org.logoUrl||S.org.logo))||''}catch(e){return ''}})();if(!/^https:\/\//.test(String(logo)))logo='';
   var tbl=function(cs,ti){var nameW=nameWs[ti],tot=nameW+cs.reduce(function(a,x){return a+cw(x)},0);
     return '<table style="font-size:'+fs.toFixed(2)+'pt"><colgroup><col style="width:'+(nameW/tot*100).toFixed(2)+'%">'+cs.map(function(x){return '<col style="width:'+(cw(x)/tot*100).toFixed(2)+'%">'}).join('')+'</colgroup>'+
-    rows.map(function(r){var h=r.k==='w'?Math.max(r.w>=1?fs*2.6:fs*1.7,unit*r.w):fs*1.55,lab=typeof r.lab==='function'?r.lab(cs):r.lab;return '<tr class="'+(r.k==='w'?r.cls:r.k)+'"'+(r.game?' data-game="'+r.game+'"':'')+' style="height:'+h.toFixed(1)+'pt"><td class="nm">'+lab+'</td>'+cs.map(function(x){var v=r.cell(x),off=/class="off"/.test(String(v));return '<td class="'+(x.t==='h'?(r.g&&!off?'g':''):'sum')+(off?' off':'')+(r.k==='w'&&x.t!=='h'?' end':'')+'">'+(off?'':v)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
+    rows.map(function(r){var h=r.k==='w'?Math.max(r.w>=1?fs*(land?2.2:2.6):fs*1.7,unit*r.w):fs*1.55,lab=typeof r.lab==='function'?r.lab(cs):r.lab;return '<tr class="'+(r.k==='w'?r.cls:r.k)+'"'+(r.game?' data-game="'+r.game+'"':'')+' style="height:'+h.toFixed(1)+'pt"><td class="nm">'+lab+'</td>'+cs.map(function(x){var v=r.cell(x),off=/class="off"/.test(String(v));return '<td class="'+(x.t==='h'?(r.g&&!off?'g':''):'sum')+(off?' off':'')+(r.k==='w'&&x.t!=='h'?' end':'')+'">'+(off?'':v)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
   var st=startTxt(c,ev),fmt=ev.format||NAMES[L]||'';
   var hd=land?landHead(c,ev,logo,fmt)
    :'<div class="hd2">'+(logo?'<img src="'+E(logo)+'" alt="">':'')+'<div class="tt"><b class="ev">'+E(ev.title)+'</b><span>'+[E(dateTxt(ev.startDate)),st?'<b>'+E(st)+'</b>':''].filter(Boolean).join(' · ')+'</span><span>'+[E(ev.courseName||''),fmt?'<span class="fmt">'+E(fmt)+'</span>':'',c.flights&&c.flights.length?'Flight '+E(c.flights.join(', ')):''].filter(Boolean).join(' · ')+'</span></div></div>';
@@ -190,7 +200,8 @@ function render(c,D,o,L){
   if(L==='scramble'&&dr)key.push('Tick whose drive was used · minimum '+dr.n+' each'+(dr.per===9?' on each nine':''));
   if(c.players.some(function(p){return p&&p.skins}))key.push('S in skins');
   return '<div class="sc cf'+(land?' land':'')+'" data-layout="'+L+'" style="width:'+o.w+'in;height:'+o.h+'in;font-size:'+fs.toFixed(2)+'pt">'+hd+who+tables.map(tbl).join('<div style="height:'+(fs*0.6).toFixed(1)+'pt"></div>')+
-    '<div class="ft"><span>Marker&#39;s signature ____________</span><span>Attest ____________</span></div>'+(key.length?'<div class="key">'+E(key.join(' · '))+'</div>':'')+'</div>';
+    (land?'<div class="ft one">'+(key.length?'<span class="key">'+E(key.join(' · '))+'</span>':'')+'<span>Marker&#39;s signature ________________</span><span>Attest signature ________________</span></div>'
+      :'<div class="ft"><span>Marker&#39;s signature ____________</span><span>Attest ____________</span></div>'+(key.length?'<div class="key">'+E(key.join(' · '))+'</div>':''))+'</div>';
 }
 window.bbsCardLayoutOf=fromFormat;
 window.bbsCardFmt=function(c,D,o){try{var x=opts(),L=pick(D,x);if(L==='classic'||!c||!D)return null;var o2={};for(var k in o)o2[k]=o[k];o2.lay=x.lay;o2.stats=x.stats;o2.games=x.games;return render(c,D,o2,L)}catch(e){return null}};

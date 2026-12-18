@@ -742,6 +742,14 @@ async function _cardCourseId(ev, org, fallback) {
     return '';
 }
 /** One event's printed scorecards (shared by the MGA Admin Scorecards tab and My Event Center's Print scorecards). */
+/** The course line on a printed card. Sterling MGA cards (Kevin, Dec 17 2026): 'Sterling Country Club' at home, and
+ *  'Sterling Country Club @ <course>' away, as the club's own cards print it. Other groups keep the event's course name. */
+function _cardCourseName(ev, course, fallbackCourse) {
+    const nm = ev.courseName || (course && (course.club || course.title)) || '';
+    if (fallbackCourse !== 'sterling') return ev.courseName || (course && course.title) || '';
+    const home = (course && course._id === 'sterling') || (!course && /sterling/i.test(nm)) || /^sterling( cc| country club)?$/i.test(String(nm).trim());
+    return home ? 'Sterling Country Club' : (nm ? 'Sterling Country Club @ ' + nm : 'Sterling Country Club');
+}
 async function _scorecardsData(ev, fallbackCourse) {
     const org = await orgOf(ev.organizationId || ORG);
     const courseId = await _cardCourseId(ev, org, fallbackCourse);
@@ -749,13 +757,13 @@ async function _scorecardsData(ev, fallbackCourse) {
         ALL(wixData.query('Entries').eq('eventId', ev._id).eq('status', 'entered'))
     ]);
     return {
-        event: { _id: ev._id, title: ev.title, startDate: ev.startDate, startType: ev.startType, startTime: ev.startTime, format: ev.format, courseName: ev.courseName || (course && course.title) || '',
+        event: { _id: ev._id, title: ev.title, startDate: ev.startDate, startType: ev.startType, startTime: ev.startTime, format: ev.format, courseName: _cardCourseName(ev, course, fallbackCourse),
             minDrives: ev.minDrives || null, teamSize: Number(ev.teamSize) || 1, round: Number(ev.round) || 1, handicapAllowance: ev.handicapAllowance || null }, // bbs-cardfmt: the card layout follows the format
         orgTitle: (org && org.title) || (ev.organizationId === ORG ? 'Sterling Country Club MGA' : ''),
         logoUrl: (org && (org.logoUrl || org.logo)) || '',
         papers: PAPERS,
         prefs: (org && org.settings && org.settings.scorecard) || null,
-        ...withTeamHcps(buildCards(ev, course, tees, entries), ev, entries)
+        ...withTeamHcps(buildCards(ev, course, tees, entries, { oneTeamPerCard: true }), ev, entries)
     };
 }
 export const boardScorecards = webMethod(Permissions.SiteMember, async (eventId) => {

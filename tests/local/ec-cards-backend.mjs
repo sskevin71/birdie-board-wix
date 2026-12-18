@@ -25,12 +25,12 @@ const as = (who, email, f) => als.run({ who, email }, f);
 const err = async f => { try { await f(); return ''; } catch (e) { return e.message; } };
 
 let d = await as('wm-org', 'org@example.invalid', () => B.groupScorecards('sample-trip', 'ev-trip'));
-ok(d.orgId === 'sample-trip' && d.cards.length === 2 && d.cards.every(c => c.players.length === 4) && d.holes.par && d.holes.si && d.event.courseName === 'Sample Golf Club', 'a group admin gets the trip round: 2 cards of 4 on the event\'s course ("courses:" id) ' + JSON.stringify([d.cards.length, d.event.courseName]));
-ok(d.cards[0].teams && d.cards[0].teams.length === 2 && d.cards[0].tees[0].yards && d.event.format === '2-man best ball', 'team handicaps and tee yardages on each card, format sent for the layout');
+ok(d.orgId === 'sample-trip' && d.cards.length === 4 && d.cards.every(c => c.players.length === 2) && d.holes.par && d.holes.si && d.event.courseName === 'Sample Golf Club', 'a group admin gets the trip round: one team a card (Kevin, Dec 17), 4 cards of 2 on the event\'s course ("courses:" id) ' + JSON.stringify([d.cards.length, d.event.courseName]));
+ok(d.cards[0].teams && d.cards[0].teams.length === 1 && d.cards[0].team === 'Team 1' && d.cards[0].tees[0].yards && d.event.format === '2-man best ball', 'team handicaps and tee yardages on each card, format sent for the layout');
 d = await as('wm-org', 'org@example.invalid', () => B.groupScorecards(null, 'ev-trip'));
-ok(d.orgId === 'sample-trip' && d.cards.length === 2, 'the event alone finds its group');
+ok(d.orgId === 'sample-trip' && d.cards.length === 4, 'the event alone finds its group');
 d = await as('wm-club', 'club@example.invalid', () => B.groupScorecards('sample-club', 'ev-club'));
-ok(d.holes.par && d.cards.length === 1 && d.cards[0].players.length === 3 && d.notes.length === 0, 'an event with only a course name finds the course by name (Le Triomphe case) ' + JSON.stringify(d.notes));
+ok(d.holes.par && d.cards.length === 3 && d.cards.every(c => c.players.length === 1) && d.notes.length === 0, 'an event with only a course name finds the course by name (Le Triomphe case) ' + JSON.stringify(d.notes));
 ok(/not an admin/.test(await err(() => as('wm-org', 'org@example.invalid', () => B.groupScorecards('sample-club', 'ev-club')))), 'another group\'s admin is refused');
 ok(/not found/i.test(await err(() => as('wm-org', 'org@example.invalid', () => B.groupScorecards('sample-club', 'ev-trip')))), 'a group and event that do not match are refused');
 ok(/MGA Admin/.test(await err(() => as('wm-org', 'org@example.invalid', () => B.groupScorecards('sterling-mga', 'ev-mga')))), 'Sterling MGA cards stay on MGA Admin');
