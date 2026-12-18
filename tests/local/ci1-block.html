@@ -45,7 +45,8 @@
      skins, a total, tick boxes Paid HIO / Paid skins / Played; players who owe back pay are bold with a ★.
    - ⬆ Upload check-in: tick on screen, or choose a photo / PDF of the ticked sheet: it shows beside the list and the board
      member ticks each row from it and confirms the row ("✓ Row checked"); only confirmed rows are saved
-     (boardCheckInSave, money area, board admin or Kevin). The site does not read the ticks itself.
+     (boardCheckInSave, money area, board admin or Kevin). Kevin, Dec 18 2026: "🔍 Read the ticks from the photo" (boardReadCheckIn)
+     fills in the ticks it reads as suggestions; the board member still checks each row and ticks "✓ Row checked".
    - A waived back-pay line needs a reason (kept on the ledger line and the entry's log).
    - Skins have no back pay (Kevin, Dec 9 2026, 3:10 PM): $20 at an event he plays, never owed for a missed one.
    Opened from Club money (beside ⛳ Check-in; a tournament picker on top, next event first; not on the event form, which B128
@@ -78,6 +79,7 @@ function rowHtml(p){
     + (sv ? '<div class="ci-sv">Saved ' + E(dd(sv.at)) + (sv.by ? ' by ' + E(sv.by) : '') + ': ' + [sv.hio ? 'HIO paid' : '', sv.skins ? 'skins paid' : '', sv.backHio ? 'HIO back pay paid' : '', sv.played === true ? 'played' : sv.played === false ? 'did not play' : ''].filter(Boolean).join(', ') + (sv.waived ? ' · waived: ' + E(sv.waived.hio || '') : '') + '</div>' : '');
   if (!C.up) return '<div class="ci-row' + (p.owesBack ? ' back' : '') + '" data-ci-row="' + E(p.entryId) + '">' + body + '</div>';
   var hb = p.backHio && p.backHio.amount > 0;
+  if (t.fromPhoto) body += '<div class="muted" style="font-size:16px">📷 Read from the photo' + (t.note ? ': ' + E(t.note) : '') + ' · check it against the sheet</div>';
   return '<div class="ci-row' + (p.owesBack ? ' back' : '') + '" data-ci-row="' + E(p.entryId) + '">' + body + '<div class="ci-ticks">'
     + tick('hio', 'Paid HIO ' + $m(p.thisHio), p.hioHere && !p.hioPaidHere) + tick('skins', 'Paid skins ' + $m(p.thisSkins), p.skinsHere && !p.skinsPaidHere)
     + tick('backHio', 'Paid HIO back pay ' + (hb ? $m(p.backHio.amount) : ''), hb && !t.waiveHio)
@@ -96,7 +98,8 @@ function draw(){
     + '<div class="ci-top"><b>' + E(d.event.title) + '</b><span class="muted">' + E(dd(d.event.startDate)) + ' · ' + d.players.length + ' players · ' + d.owedBack + ' owe back pay · ' + (here ? 'this event: ' + E(here) : 'no hole-in-one or skins at this event') + ' · total ' + $m(d.total) + '</span></div><div id="ciMsg"></div>'
     + '<div class="ci-acts"><button type="button" class="btn" id="ciPrint">🖨 Check-in sheet</button><button type="button" class="btn ' + (C.up ? '' : 'alt') + '" id="ciUp" aria-pressed="' + C.up + '">⬆ Upload check-in</button></div>'
     + (C.up ? '<div class="ci-photo"><label style="display:block;font-weight:800">Photo or PDF of the ticked sheet (optional) <input type="file" id="ciFile" multiple accept="image/*,application/pdf"></label>'
-      + (C.photo ? (C.pages || [{ u: C.photo, t: C.photoType }]).map(function(pg, n, all){ var al = 'The ticked sheet' + (all.length > 1 ? ', page ' + (n + 1) + ' of ' + all.length : ''); return pg.t === 'pdf' ? '<object data="' + E(pg.u) + '" type="application/pdf" aria-label="' + al + '"></object>' : '<img src="' + E(pg.u) + '" alt="' + al + '">'; }).join('') : '<p class="muted" style="margin:6px 0 0">Tick each row below from the sheet (or straight on screen), then tick ✓ Row checked. Only checked rows are saved. The site does not read the ticks itself.</p>') + '</div>' : '')
+      + (C.photo ? (C.pages || [{ u: C.photo, t: C.photoType }]).map(function(pg, n, all){ var al = 'The ticked sheet' + (all.length > 1 ? ', page ' + (n + 1) + ' of ' + all.length : ''); return pg.t === 'pdf' ? '<object data="' + E(pg.u) + '" type="application/pdf" aria-label="' + al + '"></object>' : '<img src="' + E(pg.u) + '" alt="' + al + '">'; }).join('') : '<p class="muted" style="margin:6px 0 0">Tick each row below from the sheet (or straight on screen), then tick ✓ Row checked. Only checked rows are saved.</p>')
+      + (C.photo ? '<button type="button" class="btn" id="ciRead" style="margin-top:8px"' + (C.reading ? ' disabled' : '') + '>' + (C.reading ? 'Reading the sheet…' : '🔍 Read the ticks from the photo') + '</button><span class="muted" style="margin-left:8px">' + (C.readNote ? E(C.readNote) : 'The ticks it reads are filled in below for you to check row by row.') + '</span>' : '') + '</div>' : '')
     + (d.players.length > 6 ? '<input id="ciQ" placeholder="Find a name" aria-label="Find a name" value="' + E(C.q) + '" style="width:100%;min-height:44px;margin:4px 0">' : '')
     + (ps.length ? ps.map(rowHtml).join('') : '<p class="muted">' + (d.players.length ? 'No name matches.' : 'Nobody is in the field yet.') + '</p>')
     + (C.up ? '<div class="ci-save"><button type="button" class="btn" id="ciSave"' + (nConf ? '' : ' disabled') + '>Save ' + nConf + ' checked row' + (nConf === 1 ? '' : 's') + '</button><span class="muted">Saved to the money ledger and each player\'s entry. Results, scores and prize money are not touched.</span></div>' : '')
@@ -107,7 +110,7 @@ R.ci = async function(eventId){
   var L = evs(); C.ev = eventId || C.ev || ((L[0] || {})._id) || '';
   if (!C.ev) { app.innerHTML = '<h2>Check-in sheet</h2><p class="muted">No events yet.</p>'; return; }
   var d = await call('boardCheckInSheet', C.ev); if (S.cur !== 'ci') return;
-  if (!C.d || C.d.event._id !== d.event._id) { C.ticks = {}; C.photo = null; C.pages = null; C.q = ''; }
+  if (!C.d || C.d.event._id !== d.event._id) { C.ticks = {}; C.photo = null; C.pages = null; C.q = ''; C.readNote = ''; }
   C.d = d; draw();
 };
 function sheetHtml(d){
@@ -128,6 +131,28 @@ function printSheet(){
   area.innerHTML = sheetHtml(C.d);
   setTimeout(function(){ window.print(); }, 150);
 }
+/* Kevin, Dec 18 2026: read the ticks off the photo(s). Photos go as JPEG at most 2000 px; a PDF goes as it is. Suggestions only. */
+function pageB64(pg){ return new Promise(function(res){
+  if (pg.t === 'pdf') { res({ mime: 'application/pdf', b64: String(pg.u).split(',')[1] || '' }); return; }
+  var img = new Image(); img.onload = function(){ var max = 2000, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+    var cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    res({ mime: 'image/jpeg', b64: cv.toDataURL('image/jpeg', 0.85).split(',')[1] }); };
+  img.onerror = function(){ res(null); }; img.src = pg.u; }); }
+async function readSheet(){
+  if (C.reading || !C.photo) return; C.reading = true; C.readNote = ''; draw();
+  try {
+    var pages = (await Promise.all((C.pages || [{ u: C.photo, t: C.photoType }]).map(pageB64))).filter(Boolean);
+    var r = await call('boardReadCheckIn', C.ev, pages);
+    var byId = {}; (C.d.players || []).forEach(function(p){ byId[p.entryId] = p; });
+    var n = 0;
+    (r.rows || []).forEach(function(x){ var p = byId[x.entryId]; if (!p) return; var o = C.ticks[x.entryId] = C.ticks[x.entryId] || {};
+      if (o.confirmed) return; // a row the board member already checked stays as they left it
+      o.hio = !!(x.hio && p.hioHere && !p.hioPaidHere); o.skins = !!(x.skins && p.skinsHere && !p.skinsPaidHere); o.played = !!x.played;
+      o.fromPhoto = true; o.note = x.note || ''; n++; });
+    C.readNote = 'Read ' + n + ' row' + (n === 1 ? '' : 's') + (r.unread && r.unread.length ? '; could not read ' + r.unread.length + ' (tick those by hand)' : '') + '. Check each row against the sheet, then tick ✓ Row checked.';
+  } catch (x) { C.readNote = (x && x.message) || 'Could not read the sheet. Tick the rows by hand.'; }
+  C.reading = false; draw();
+}
 async function save(btn){
   var rows = C.d.players.filter(function(p){ return (C.ticks[p.entryId] || {}).confirmed; }).map(function(p){ var t = C.ticks[p.entryId];
     return { entryId: p.entryId, memberId: p.memberId, hio: !!t.hio, skins: !!t.skins, backHio: !!t.backHio, played: t.played ? true : null, waiveHio: t.backHio ? '' : (t.waiveHio || ''), confirmed: true }; });
@@ -146,7 +171,7 @@ document.addEventListener('change', function(e){
   /* Kevin, Dec 13 2026: pick several pages (photos or PDFs) of the ticked sheet at once; all of them show above the list. */
   if (t.id === 'ciFile') { var fs = [].slice.call(t.files || []); if (!fs.length) return; var big = fs.filter(function(f){ return f.size > 15e6; }); if (big.length) { say((fs.length > 1 ? big.length + ' of those files are' : 'That file is') + ' too big to show (15 MB at most).', true); return; }
     Promise.all(fs.map(function(f){ return new Promise(function(res, rej){ var rd = new FileReader(); rd.onload = function(){ res({ u: rd.result, t: /pdf/i.test(f.type) ? 'pdf' : 'img' }); }; rd.onerror = rej; rd.readAsDataURL(f); }); }))
-      .then(function(pg){ C.pages = pg; C.photo = pg[0].u; C.photoType = pg[0].t; draw(); }, function(){ say('Could not open that file.', true); }); return; }
+      .then(function(pg){ C.pages = pg; C.photo = pg[0].u; C.photoType = pg[0].t; C.readNote = ''; draw(); }, function(){ say('Could not open that file.', true); }); return; }
   var k = t.getAttribute('data-ci-t'), id = t.getAttribute('data-ci-id');
   if (k && id) { var o = C.ticks[id] = C.ticks[id] || {}; o[k] = !!t.checked; draw(); }
 });
@@ -158,6 +183,7 @@ document.addEventListener('click', async function(e){
   if (b.id === 'ciPrint') { printSheet(); return; }
   if (b.id === 'ciUp') { C.up = !C.up; draw(); return; }
   if (b.id === 'ciSave') { save(b); return; }
+  if (b.id === 'ciRead') { readSheet(); return; }
   var wv = b.getAttribute('data-ci-wv'), id = b.getAttribute('data-ci-id');
   if (wv && id) { var o = C.ticks[id] = C.ticks[id] || {};
     if (o[wv]) { o[wv] = ''; draw(); return; }

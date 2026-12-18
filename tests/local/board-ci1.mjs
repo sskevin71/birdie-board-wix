@@ -16,6 +16,11 @@ var CIP = ['Able, A', 'Baker, B', 'Cole, C', 'Dunn, D', 'Eads, E', 'Fox, F', 'Gr
     thisHio: guest ? 0 : 5, thisSkins: guest ? 0 : 20, hioHere: !guest, skinsHere: !guest, hioPaidHere: i === 0, skinsPaidHere: i === 0, backTotal: kurt ? 10 : 0, total: guest ? 0 : i === 0 ? 0 : kurt ? 35 : 25, owesBack: kurt, saved: null };
 });
 MOCK.boardCheckInSheet = function (id) { return { event: { _id: id, title: 'Sample Rust Buster', startDate: '2027-02-13T15:00:00Z' }, season: '2027', hioOn: true, hioFee: 5, skins: 20, players: CIP, owedBack: 1, total: 215 }; };
+window.__rd = [];
+MOCK.boardReadCheckIn = function (id, pages) { window.__rd.push({ id: id, pages: pages }); return { rows: [
+  { entryId: 'e3', name: 'Dunn, D', hio: true, skins: true, played: true, note: '' },
+  { entryId: 'e0', name: 'Able, A', hio: true, skins: true, played: true, note: '' },
+  { entryId: 'e5', name: 'Fox, F', hio: false, skins: false, played: false, note: 'WD' } ], unread: ['Gray, G'] }; };
 MOCK.boardCheckInSave = function (id, rows, src) { window.__ci.push({ id: id, rows: rows, src: src }); rows.forEach(function (r) { CIP.forEach(function (p) { if (p.entryId === r.entryId) p.saved = { hio: r.hio, skins: r.skins, played: r.played, by: 'Sample Admin', at: new Date().toISOString() }; }); }); return { ok: true, saved: rows.length, rows: rows.map(function (r) { return { ok: true, message: r.entryId + ': saved.' }; }), message: rows.length + ' players saved.' }; };
 `);
 const png = '/tmp/ci-sheet.png'; fs.writeFileSync(png, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64'));
@@ -52,6 +57,17 @@ for (const w of [390, 1280]) {
   ok(r1 && r1.hio && r1.skins && r1.played === true && r1.confirmed && r7 && !r7.backHio && r7.hio && r7.waiveHio === 'Board leniency, first time' && !('waiveSkins' in r7) && !('backSkins' in r7), w + ' rows carry what was ticked and the waiver reason ' + JSON.stringify(r7));
   ok(/2 players saved/.test(s.m) && /Saved/.test(s.sv || ''), w + ' saved message and the row shows what was saved: ' + s.sv);
   ok(await page.evaluate(() => !document.getElementById('ciSet') && !/skins back pay/i.test(document.getElementById('app').innerText)), w + ' no skins back pay anywhere on the screen');
+  // SA-8 (Kevin, Dec 18 2026): read the ticks off the photo; suggestions only, nothing saved until a row is checked
+  ok(await page.evaluate(() => !!document.getElementById('ciRead')), w + ' 🔍 Read the ticks from the photo button shows with a photo');
+  await page.click('#ciRead'); await page.waitForTimeout(900);
+  s = await page.evaluate(() => { const q = (r, k) => { const b = document.querySelector('[data-ci-row="' + r + '"] [data-ci-t="' + k + '"]'); return b ? b.checked : null; };
+    return { rd: window.__rd.slice(-1)[0], e3: [q('e3', 'hio'), q('e3', 'skins'), q('e3', 'played'), q('e3', 'confirmed')], e0: [q('e0', 'hio'), q('e0', 'skins'), q('e0', 'played')],
+      n5: (document.querySelector('[data-ci-row="e5"]') || {}).innerText || '', msg: document.getElementById('app').innerText, save: document.getElementById('ciSave').disabled, sent: window.__ci.length }; });
+  ok(s.rd && s.rd.id === 'ev1' && s.rd.pages.length === 1 && s.rd.pages[0].mime === 'image/jpeg' && s.rd.pages[0].b64.length > 10, w + ' the photo goes to the reader as a JPEG');
+  ok(JSON.stringify(s.e3) === '[true,true,true,false]', w + ' read ticks filled in, row not checked for the board member ' + JSON.stringify(s.e3));
+  ok(s.e0[0] === null && s.e0[1] === null && s.e0[2] === true, w + ' already-paid boxes stay off the screen ' + JSON.stringify(s.e0));
+  ok(/Read from the photo: WD/.test(s.n5), w + ' the note read beside a row shows: ' + s.n5.replace(/\s+/g, ' ').slice(0, 80));
+  ok(/Read 3 rows; could not read 1/.test(s.msg) && s.save === true && s.sent === 1, w + ' says what it read and what to tick by hand; nothing saved, Save still off');
   s = await page.evaluate(() => ({ side: document.documentElement.scrollWidth <= innerWidth + 1, small: [...document.querySelectorAll('#app button, #app select, #app input:not([type=checkbox]):not([type=file])')].filter(b => b.offsetHeight && b.offsetHeight < 44).map(b => b.id || b.textContent).slice(0, 4) }));
   ok(s.side && !s.small.length, w + ' no sideways scroll, 44 px controls ' + JSON.stringify(s));
   await page.click('#ciBack'); await page.waitForTimeout(1500);

@@ -33,7 +33,8 @@ export const SITE_ID = 'd4c74191-75fd-4a99-9b0f-b807d3e5c836'; // My Site 3 (BUI
 const API = 'https://www.wixapis.com/wix-data/v2/items/';
 const SYSTEM = new Set(['_id', '_owner', '_createdDate', '_updatedDate', 'id']);
 /** Event fields a data file may switch with `set` (Kevin, Dec 15 2026: Jan 9 Pinehurst sign-up on through the repo). */
-export const SETTABLE = new Set(['onlineSignup', 'status', 'guestsAllowed']);
+// countsForPOY: Kevin, Dec 18 2026: "practice events do not count toward money list and player of the year" (true/false only).
+export const SETTABLE = new Set(['onlineSignup', 'status', 'guestsAllowed', 'countsForPOY']);
 const STATUS = new Set(['draft', 'open', 'closed', 'complete']);
 /** Organization settings a dated data file may switch with `orgSet` (settings.<name>, true/false only). */
 export const ORG_SETTABLE = new Set(['testMode']);

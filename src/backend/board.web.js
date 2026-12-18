@@ -1,4 +1,5 @@
 import { fetch as __skFetch } from 'wix-fetch';
+import { ciReadPrompt, ciReadParse } from 'backend/checkInRead';
 import { canList } from 'backend/publicListing'; // B127 opt-in public event listing
 import { loadPublicEvents } from 'backend/publicEventsData'; // B127 piece 2
 import { getSecret as __skSecret } from 'wix-secrets-backend';
@@ -4126,11 +4127,45 @@ export const boardCheckInSave = webMethod(Permissions.SiteMember, async (eventId
     const ci = { hioPaid: !!(prev.hioPaid || r.hio), skinsPaid: !!(prev.skinsPaid || r.skins), backHioPaid: !!(prev.backHioPaid || r.backHio),
       played: r.played === true ? true : r.played === false ? false : (prev.played === undefined ? null : prev.played), waived: Object.keys(waived).length ? waived : null, by, at, source: src };
     const log = (Array.isArray(en.checkInLog) ? en.checkInLog : []).concat([{ at, by, source: src, ticked: { hio: !!r.hio, skins: !!r.skins, backHio: !!r.backHio, played: r.played === true ? 'yes' : r.played === false ? 'no' : '' }, recorded: done, waiveHio: r.waiveHio || '' }]).slice(-30);
-    await wixData.update('Entries', Object.assign({}, en, { checkIn: ci, checkInLog: log }), SA); // only these two fields change; status, scores and results stay
+    // Kevin, Dec 18 2026 (held item SA-9, "a go"): skins paid on the printed check-in sheet also puts the player in the skins game,
+    // as the phone tick page does (boardQuickTick). Only turns it on: the Skins page still decides anything else.
+    const skinsIn = !!(r.skins && skinsDue(ev, s.skinsPerDay) > 0) && !en.skins;
+    if (skinsIn) done.push('in the skins game');
+    await wixData.update('Entries', Object.assign({}, en, { checkIn: ci, checkInLog: log }, skinsIn ? { skins: true } : {}), SA); // only these fields change; status, scores and results stay
     out.push({ entryId: en._id, ok: true, name: en.playerName || en.guestName || '', message: (en.playerName || en.guestName || '') + ': ' + (done.length ? done.join(', ') : 'saved (nothing new to record)') + '.' });
   }
   const n = out.filter(x => x.ok).length;
   return { ok: true, saved: n, rows: out, message: n + ' player' + (n === 1 ? '' : 's') + ' saved' + (out.length > n ? ', ' + (out.length - n) + ' not saved' : '') + '.' };
+});
+/* Kevin, Dec 18 2026 (held item SA-8, "We definitely want to read the text off of a photo on the check-in sheet"): read the ticks off
+   a photo or PDF of the printed check-in sheet. Returns a suggested tick per row only; nothing is saved here. The board member still
+   checks each row against the sheet and ticks "Row checked" before boardCheckInSave records anything. pages: [{ mime, b64 }]. */
+export const boardReadCheckIn = webMethod(Permissions.SiteMember, async (eventId, pages = []) => {
+  await _cmbBoard('boardCheckInSheet');
+  const { s } = await _cmbSettings();
+  const { entries } = await _ciContext(eventId, s);
+  const seen = new Set(), players = [];
+  for (const en of entries) { const key = en.memberId && !en.isGuest ? en.memberId : 'e:' + en._id; if (seen.has(key)) continue; seen.add(key); players.push({ entryId: en._id, name: en.playerName || en.guestName || '' }); }
+  players.sort((a, b) => String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase())); // the printed order (A–Z)
+  let k = null;
+  for (const nm of ['anthropic_api_key', 'ANTHROPIC_API_KEY']) { try { k = await __skSecret(nm); } catch (e) { k = null; } if (k) break; }
+  if (!k) throw new Error('The sheet reader is not connected (no AI key found). Tick the rows by hand from the photo.');
+  const pg = (Array.isArray(pages) ? pages : []).filter(x => x && x.b64).slice(0, 6);
+  if (!pg.length) throw new Error('Choose a photo or PDF of the ticked sheet first.');
+  const content = pg.map(x => /pdf/i.test(x.mime || '') ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: String(x.b64) } }
+    : { type: 'image', source: { type: 'base64', media_type: /png/i.test(x.mime || '') ? 'image/png' : 'image/jpeg', data: String(x.b64) } });
+  content.push({ type: 'text', text: ciReadPrompt(players) });
+  const body = { model: 'claude-opus-5-5', max_tokens: 6000, messages: [{ role: 'user', content }] };
+  let res = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    res = await __skFetch('https://api.anthropic.com/v1/messages', { method: 'post', headers: { 'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(body) });
+    if (res.ok || (res.status < 500 && res.status !== 429)) break;
+  }
+  if (!res.ok) throw new Error('Sheet reader error ' + res.status + '. Tick the rows by hand from the photo.');
+  const j = await res.json();
+  const parsed = ciReadParse(((j.content || []).find(c => c.type === 'text') || {}).text || '', players);
+  if (!parsed) throw new Error('Could not read the sheet. Retake it flat, close up, no glare, or tick the rows by hand.');
+  return parsed;
 });
 /* ===================================================================================================
    Kevin, Dec 15 2026 (Kurt likes it): Skins & Hole-in-One sign-up on a phone, for the board at the check-in table.

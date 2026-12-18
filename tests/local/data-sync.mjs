@@ -92,5 +92,5 @@ LIVE4 = { ...LIVE4, signupOpens: null };
 calls4.length = 0; out = await run({ dir: dir4, req: r4, dry: false, now: new Date('2027-01-10T06:03:00Z'), switchesOnly: true });
 ok(!calls4.some(c => c[0] === 'PATCH') && /no sign-up open date/.test(out.lines.join(' ')), 'no open date on the site: nothing switched');
 out = await run({ dir: real, req: empty, dry: true, now: T0, switchesOnly: true });
-ok(out.failed === 0 && out.lines.filter(l => /open-2027-/.test(l)).length === 13 && out.lines.length === 15 && out.lines.some(l => /test-mode-off/.test(l)) && !out.lines.some(l => /le-triomphe|sbs\/|as-played/.test(l)), 'the repo\'s 13 event switch files and the test-mode switch read cleanly in the hourly run, and nothing else');
+ok(out.failed === 0 && out.lines.filter(l => /open-2027-/.test(l)).length === 13 && out.lines.length === 17 && out.lines.filter(l => /practice-.*no-points/.test(l)).length === 2 && out.lines.some(l => /test-mode-off/.test(l)) && !out.lines.some(l => /le-triomphe|sbs\/|as-played/.test(l)), 'the repo\'s 13 event switch files, the 2 practice no-points files (Kevin, Dec 18) and the test-mode switch read cleanly in the hourly run, and nothing else');
 console.log(bad ? bad + ' FAILED' : 'PASS'); process.exit(bad ? 1 : 0);
