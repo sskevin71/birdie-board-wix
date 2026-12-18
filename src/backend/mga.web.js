@@ -148,7 +148,7 @@ async function _bmContext(orgId, evList) {
 function signupState(ev, entry, now = new Date()) {
   if (!ev.onlineSignup) return { state: 'none', label: '' };
   // P1 item 8 (Dec 5 2026): "Sign Up opens Sun, Jan 10" (Central time) until the event's own sign-up open date
-  if (ev.signupOpens && now < new Date(ev.signupOpens)) return { state: 'notOpen', label: `Sign Up opens ${new Date(ev.signupOpens).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' })}` };
+  if (ev.signupOpens && now < new Date(ev.signupOpens) && !_isBoardTest(ev)) return { state: 'notOpen', label: `Sign Up opens ${new Date(ev.signupOpens).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' })}` };
   const closed = ev.deadline && now > new Date(ev.deadline);
   if (entry && ['entered', 'waitlist'].includes(entry.status)) return closed ? { state: 'lockedIn', label: entry.status === 'waitlist' ? 'On Waitlist' : 'Signed Up' } : { state: 'cancel', label: 'Cancel Sign Up' };
   if (closed) return { state: 'closed', label: 'Sign Up Closed' };
@@ -1651,7 +1651,8 @@ export const myTeeTimes = webMethod(Permissions.SiteMember, async (orgId = DEFAU
   const yesterday = new Date(now.getTime() - 36 * 3600000);
   const evs = (await wixData.query('Events').eq('organizationId', member.organizationId || orgId)
     .ge('startDate', yesterday).le('startDate', soon).ne('status', 'draft').find(SA)).items
-    .filter(ev => ev.status !== 'complete' && ev.status !== 'cancelled' && (!ev.deadline || new Date(ev.deadline) < now) && (!_isTestEv(ev) || _isBoardRow(member)));
+    .concat(_isBoardRow(member) ? (await wixData.query('Events').eq('organizationId', member.organizationId || orgId).eq('testEvent', true).find(SA)).items.filter(e => new Date(e.startDate) > soon || new Date(e.startDate) < yesterday) : [])
+    .filter(ev => ev.status !== 'complete' && ev.status !== 'cancelled' && (_isBoardTest(ev) || !ev.deadline || new Date(ev.deadline) < now) && (!_isTestEv(ev) || _isBoardRow(member))); // board test: tee times now, before its date and deadline
   const out = [];
   for (const ev of evs) {
     const mine = (await wixData.query('Entries').eq('eventId', ev._id).eq('memberId', member._id).eq('status', 'entered').find(SA)).items[0];
@@ -2057,7 +2058,8 @@ export const eventDayEvents = webMethod(Permissions.SiteMember, async () => {
   if (!meRow) return [];
   const now = Date.now();
   const evs = _visEvents(await ALL(wixData.query('Events').eq('organizationId', meRow.organizationId || DEFAULT_ORG).ne('status', 'draft')), meRow);
-  return evs.filter(e => { const t = new Date(e.startDate).getTime(); return t && t > now - 36 * 3600e3 && t < now + 4 * 864e5; })
+  // Kevin, Dec 17 2026: the board runs a board test now, each at his own pace, not on its date: it stays on event day until it is complete.
+  return evs.filter(e => { if (_isBoardTest(e)) return e.status !== 'complete' && e.status !== 'cancelled'; const t = new Date(e.startDate).getTime(); return t && t > now - 36 * 3600e3 && t < now + 4 * 864e5; })
     .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
     .map(e => { const list = Array.isArray(e.captureMembers) ? e.captureMembers : []; return { id: e._id, title: e.title, startDate: e.startDate, canCapture: true, liveOff: _liveOff(e) }; });
 });
