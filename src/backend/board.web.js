@@ -936,10 +936,14 @@ export const boardSaveHoleScores = webMethod(Permissions.SiteMember, async (even
             const e = await wixData.get('Entries', r.entryId, SA);
             if (!e || e.eventId !== eventId) continue;
             const holes = Array.from({ length: 18 }, (_, i) => { const v = (r.holes || [])[i]; return v === '' || v === null || v === undefined || !(Number(v) > 0) ? null : Number(v); });
-            e.holeScores = holes;
+            // Two-day events (Kevin, Dec 18 2026, Test Masters sweep): the board's Skins card writes the day it is on. Day 1 stays on
+            // holeScores; day 2+ go to holeRounds.dN like the scorecard capture, so a day 2 card no longer writes over day 1.
+            const day = Math.max(1, Math.min(scoringDays(ev), Math.round(Number(r.day) || 1)));
+            if (day === 1) e.holeScores = holes;
+            else e.holeRounds = Object.assign({}, e.holeRounds || {}, { ['d' + day]: Object.assign({}, (e.holeRounds || {})['d' + day] || {}, { holes, by: 'board (skins card)', at: new Date() }) });
             await wixData.update('Entries', e, SA);
             saved++;
-            if ((ev.teamSize || 1) === 1 && holes.every(v => v !== null)) gross.push({ entryId: e._id, gross: holes.reduce((a, b) => a + b, 0), holes });
+            if ((ev.teamSize || 1) === 1 && holes.every(v => v !== null)) gross.push({ entryId: e._id, gross: holes.reduce((a, b) => a + b, 0), holes, day });
         }
         let grossSaved = 0;
         if (gross.length) grossSaved = (await boardSaveScores(eventId, gross)).saved;
@@ -1578,7 +1582,7 @@ async function chargeDraft(eventId) {
     const [entries, org] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', eventId)), orgOf(ev.organizationId || ORG)]);
     const d = ev.details || {},
         pro = (org && org.settings && org.settings.pro) || {};
-    const m = chargeListMessage(ev, entries, { skinsBuyIn: Number(d.skinsBuyIn) || 0, skinsGames: splitPct(d) !== null ? 1 : skinGames(d.skins).length, skinsAll: d.skinsEntry === 'all', greeting: `${pro.name || 'Hi'},`, orgTitle: org && org.title });
+    const m = chargeListMessage(ev, entries, { skinsBuyIn: Number(d.skinsBuyIn) || 0, skinsGames: splitPct(d) !== null ? 1 : skinGames(d.skins).length, skinsAll: d.skinsEntry === 'all', skinsDays: Math.max(1, Math.min(4, scoringDays(ev))), greeting: `${pro.name || 'Hi'},`, orgTitle: org && org.title });
     return { ...m, pro };
 }
 export const boardChargeList = webMethod(Permissions.SiteMember, async (eventId) => { await admin('boardChargeList'); return chargeDraft(eventId); });
@@ -2831,9 +2835,11 @@ function _skinsFlights(d) {
 }
 
 function _skinsText(ev, flights) {
-    const L = [ev.title + ' ' + (new Date(ev.startDate).getFullYear()) + ' \u2014 Skins', ''];
+    // Dec 18 2026 (Test Masters sweep): no year twice ("Test 2027 MGA Masters 2027"), and a 2-day event says which day each pot is.
+    const yr = String(new Date(ev.startDate).getFullYear()), two = flights.some(f => Number(f.day) > 1);
+    const L = [ev.title + (String(ev.title || '').includes(yr) ? '' : ' ' + yr) + ' \u2014 Skins', ''];
     for (const f of flights) {
-        L.push((f.flight ? 'FLIGHT ' + f.flight : 'SKINS') + (f.kind === 'net' ? ' (net)' : '') + ' \u2014 Pot ' + _money(f.pot));
+        L.push((two ? 'DAY ' + (f.day || 1) + ' ' : '') + (f.flight ? 'FLIGHT ' + f.flight : 'SKINS') + (f.kind === 'net' ? ' (net)' : '') + ' \u2014 Pot ' + _money(f.pot));
         if (!f.winners.length) L.push('  No skins won (every hole tied).');
         for (const w of f.winners) L.push('  ' + w.name + ' \u2014 hole' + (w.holes.length > 1 ? 's ' : ' ') + w.holes.join(', ') + ' \u2014 ' + _money(w.money));
         L.push('');
@@ -4058,7 +4064,7 @@ export const boardCheckInSheet = webMethod(Permissions.SiteMember, async (eventI
     const guest = !en.memberId || !!en.isGuest;
     const d = guest ? null : dues(en.memberId);
     const ci = en.checkIn || null;
-    players.push({ entryId: en._id, memberId: guest ? null : en.memberId, name: en.playerName || '', guest, status: en.status,
+    players.push({ entryId: en._id, memberId: guest ? null : en.memberId, name: en.playerName || en.guestName || '', guest, status: en.status,
       backHio: d ? d.hioBack : null, why: d ? d.why : '', thisHio: d ? d.thisHio : 0, thisSkins: d ? d.thisSkins : 0,
       hioHere: d ? d.hioHere : false, skinsHere: d ? d.skinsHere : false, hioPaidHere: d ? d.hioPaidHere : false, skinsPaidHere: d ? d.skinsPaidHere : false,
       backTotal: d ? d.backTotal : 0, total: d ? d.total : 0, owesBack: !!(d && d.backTotal > 0),
@@ -4121,7 +4127,7 @@ export const boardCheckInSave = webMethod(Permissions.SiteMember, async (eventId
       played: r.played === true ? true : r.played === false ? false : (prev.played === undefined ? null : prev.played), waived: Object.keys(waived).length ? waived : null, by, at, source: src };
     const log = (Array.isArray(en.checkInLog) ? en.checkInLog : []).concat([{ at, by, source: src, ticked: { hio: !!r.hio, skins: !!r.skins, backHio: !!r.backHio, played: r.played === true ? 'yes' : r.played === false ? 'no' : '' }, recorded: done, waiveHio: r.waiveHio || '' }]).slice(-30);
     await wixData.update('Entries', Object.assign({}, en, { checkIn: ci, checkInLog: log }), SA); // only these two fields change; status, scores and results stay
-    out.push({ entryId: en._id, ok: true, name: en.playerName || '', message: (en.playerName || '') + ': ' + (done.length ? done.join(', ') : 'saved (nothing new to record)') + '.' });
+    out.push({ entryId: en._id, ok: true, name: en.playerName || en.guestName || '', message: (en.playerName || en.guestName || '') + ': ' + (done.length ? done.join(', ') : 'saved (nothing new to record)') + '.' });
   }
   const n = out.filter(x => x.ok).length;
   return { ok: true, saved: n, rows: out, message: n + ' player' + (n === 1 ? '' : 's') + ' saved' + (out.length > n ? ', ' + (out.length - n) + ' not saved' : '') + '.' };
@@ -4502,7 +4508,10 @@ export const boardFbHome = webMethod(Permissions.SiteMember, async () => {
         recipient: { name: (st && st.recipientName) || '', email, hasEmail: !!email },
         canSend: !!email && !menu.sample && g.canOrder,
         orders: orders.map(_fbOrderOut),
-        duties: { minutesPending, membershipPending: membership, electionStage: el && el.election ? (el.stage || '') : '' }
+        duties: { minutesPending, membershipPending: membership, electionStage: el && el.election ? (el.stage || '') : '' },
+        // Board test running (Kevin, Dec 18 2026, Test Masters sweep): the form shows "Board test order" ticked, so an order typed
+        // for the test on any date goes to the board member, not to the club.
+        testEvents: (await ALL(wixData.query('Events').eq('organizationId', ORG).eq('testEvent', true)).catch(() => [])).filter(e => !['complete', 'cancelled'].includes(String(e.status || ''))).map(e => ({ _id: e._id, title: e.title }))
     };
 });
 
@@ -4547,7 +4556,7 @@ export const boardFbSend = webMethod(Permissions.SiteMember, async (order) => {
     // Board test event (Kevin, Dec 17 2026): an order for a test event's day, or one whose "what it is for" says test, goes to
     // the board member who ordered it, never to the club.
     const testEvs = await ALL(wixData.query('Events').eq('organizationId', ORG).eq('testEvent', true)).catch(() => []);
-    if (_fbOrderIsTest({ eventName, forDate }, testEvs)) {
+    if (order.test === true || _fbOrderIsTest({ eventName, forDate }, testEvs)) {
         if (!g.m.email) status = 'Not sent: test order, and there is no email on file for you.';
         else { const r = await sendEmail({ email: g.m.email, firstName: g.m.nickname || g.m.firstName || '', organizationId: ORG }, '[TEST ORDER, not sent to the club] ' + subject, '(Test event: this order was not sent to the club. It came to you so you can see what the club would get.)\n\n' + body).catch(e => ({ ok: false, reason: String((e && e.message) || e) }));
             sent = !!(r && r.ok); status = sent ? 'Test order: sent to you, not to the club' : `Not sent: ${(r && r.reason) || 'the email could not be sent'}`; }

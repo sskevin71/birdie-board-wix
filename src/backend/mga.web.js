@@ -718,8 +718,9 @@ export async function fillWaitlist(eventId) {
 }
 
 export const whosPlaying = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => {
-  await requireMe(orgId);
+  const _wpMe = await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
+  if (_isBoardTest(ev) && !_isBoardRow(_wpMe)) throw new Error('This event is a board test. Only board members see its field.'); // Dec 18 2026
   const entries = await ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist']).ascending('playerName'));
   const teams = new Map();
   for (const e of entries) {
@@ -745,13 +746,16 @@ export const seasonResults = webMethod(Permissions.SiteMember, async (season, or
   const _me = await requireMe(orgId);
   const s = season || new Date().getFullYear();
   if (_isTestSeason(s) && !_isBoardRow(_me)) return [];
-  const events = _visEvents(await ALL(wixData.query('Events').eq('organizationId', orgId).eq('season', s).le('startDate', new Date()).descending('startDate')), _me);
+  // A board test runs before its date (Kevin, Dec 17 2026), so its season lists its events whatever their date.
+  const _eq = wixData.query('Events').eq('organizationId', orgId).eq('season', s);
+  const events = _visEvents(await ALL((_isTestSeason(s) ? _eq : _eq.le('startDate', new Date())).descending('startDate')), _me);
   return events.map(e => ({ _id: e._id, title: e.title, startDate: e.startDate, hasResults: !!e.resultsPublishedAt || !!e.skinsPublishedAt || !!e.resultsPdf || !!(e.horseRace && e.horseRace.publishedAt), resultsPdf: e.resultsPdf || null }));
 });
 
 export const eventResults = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => {
-  await requireMe(orgId);
+  const _erMe = await requireMe(orgId);
   const ev = await wixData.get('Events', eventId, SA);
+  if (ev && _isBoardTest(ev) && !_isBoardRow(_erMe)) throw new Error('This event is a board test. Only board members see its results.'); // Dec 18 2026
   const [rows, side] = await Promise.all([
     ALL(wixData.query('Results').eq('eventId', eventId).ascending('flightNumber').ascending('place')),
     ALL(wixData.query('SidePrizes').eq('eventId', eventId)),
@@ -770,7 +774,7 @@ export const eventResults = webMethod(Permissions.SiteMember, async (eventId, or
     list.push({ unitId: key, memberId: r.memberId, team: !!r.team, player: r.unitName || r.playerName, placeText: r.placeText, place: r.place, prize: r.prize, points: r.finishPoints, score: r.placeKind === 'Net' ? r.net : r.gross });
   }
   return {
-    title: `${new Date(ev.startDate).getFullYear()} ${ev.title} — Posted Tournament Results`,
+    title: `${String(ev.title || '').includes(String(new Date(ev.startDate).getFullYear())) ? '' : new Date(ev.startDate).getFullYear() + ' '}${ev.title} — Posted Tournament Results`, // no "2027 Test 2027 ..." (Dec 18 2026)
     teamEvent: (ev.teamSize || 1) > 1, oldSite: !!ev.oldSite, resultsPdf: ev.resultsPdf || null, logoUrl: _evOwnLogo(ev),
     horseRace: ev.horseRace && ev.horseRace.publishedAt ? (() => { const st = horseRaceStandings(ev.horseRace.field || [], ev.horseRace.log || []); return { finished: st.finished, winner: st.winner, order: st.order, log: (ev.horseRace.log || []).map(s => ({ hole: s.hole, names: s.out.map(o => (ev.horseRace.field.find(f => f.id === o.id) || {}).name || o.name), note: s.note })) }; })() : null,
     flights: [...flights.values()].map(f => ({ ...f, gross: f.gross.sort((a, b) => a.place - b.place), net: f.net.sort((a, b) => a.place - b.place), overall: f.overall.sort((a, b) => a.place - b.place) })),
@@ -1164,7 +1168,7 @@ export const suggestEventFlights = webMethod(Permissions.SiteMember, async (even
   await requireAdmin(orgId);
   const org = await getOrg(orgId);
   const entries = await ALL(wixData.query('Entries').eq('eventId', eventId).eq('status', 'entered'));
-  const flights = suggestFlights(entries.map(e => ({ id: e._id, name: e.playerName, tournamentHandicap: e.tournamentHandicap })), {
+  const flights = suggestFlights(entries.map(e => ({ id: e._id, name: e.playerName || e.guestName || '', tournamentHandicap: e.tournamentHandicap })), {
     targetSize: targetSize || (org.settings && org.settings.flightTargetSize) || 12, maxSpread: (org.settings && org.settings.flightMaxSpread) || 4,
   });
   return flights.map(f => ({ number: f.number, low: f.low, high: f.high, spreadOk: f.spreadOk, players: f.players.map(p => ({ entryId: p.id, name: p.name, th: p.tournamentHandicap })) }));
@@ -1388,11 +1392,15 @@ export const chatUnread = webMethod(Permissions.SiteMember, async (orgId = DEFAU
 
 /** Seasons that have results (for the year picker): the whole club's, or one player's. */
 export const resultSeasons = webMethod(Permissions.SiteMember, async (memberId = null, orgId = DEFAULT_ORG) => {
-  await requireMe(orgId);
+  const _me = await requireMe(orgId);
   const q = memberId ? wixData.query('Results').eq('memberId', memberId) : wixData.query('Results').eq('organizationId', orgId);
   const rows = await ALL(q);
   const ev = memberId ? [] : await ALL(wixData.query('Events').eq('organizationId', orgId).le('startDate', new Date()));
-  const set = new Set(rows.map(r => r.season).concat(ev.map(e => e.season)).filter(Boolean).map(Number).filter(x => !_isTestSeason(x))); // test seasons (9000+) never listed
+  // Test seasons (9000+) are listed for board members only (Kevin, Dec 18 2026, Test Masters sweep: the board could not find the
+  // test's posted results or points); members never see them.
+  const _bd = _isBoardRow(_me);
+  const _tev = !memberId && _bd ? await ALL(wixData.query('Events').eq('organizationId', orgId).eq('testEvent', true)) : [];
+  const set = new Set(rows.map(r => r.season).concat(ev.map(e => e.season), _tev.map(e => e.season)).filter(Boolean).map(Number).filter(x => !_isTestSeason(x) || _bd));
   if (memberId) (await ALL(wixData.query('MoneyList').eq('memberId', memberId))).forEach(r => set.add(Number(r.season)));
   else { const d = await wixData.query('MoneyList').eq('organizationId', orgId).limit(1000).distinct('season', SA).catch(() => null); ((d && d.items) || []).forEach(x => set.add(Number(x))); }
   set.add(new Date().getFullYear());
@@ -1661,10 +1669,15 @@ export const myTeeTimes = webMethod(Permissions.SiteMember, async (orgId = DEFAU
     try { ctx = await _bbsPairCtx(ev); } catch (e) { continue; }
     const cards = (ctx && ctx.cards) || [];
     if (!cards.length) continue;
+    // Kevin, Dec 18 2026: a board test shows its tee times before its deadline, but only once pairings are made (a starting
+    // hole or tee time on the entries). Before that the groups are the site's draft by handicap, not James's pairings.
+    if (_isBoardTest(ev) && !cards.some(c => c.startHole || c.teeTime)) continue;
     const myKey = _bbsNameKey(mine.playerName || ((member.firstName || '') + ' ' + (member.lastName || '')));
     const isMe = p => (p.entryId && p.entryId === mine._id) || (p.memberId && p.memberId === member._id) || _bbsNameKey(p.name) === myKey;
     const teeLbl = l => { const c = String(l == null ? '' : l).replace(/^(starting\s+)?(tee|hole)\s*#?/i, '').trim(); return /^\d+[A-Za-z]?$/.test(c) ? '#' + c : String(l || ''); };
-    const timeOf = s => (/\d{1,2}:\d{2}/.test(String(s || '')) ? String(s).match(/\d{1,2}:\d{2}\s*(am|pm)?/i)[0] : (ev.startTime || ''));
+    // Dec 18 2026 (Test Masters sweep): the event's own start time reads "9:00 AM", not "0900", on the member's tee time card.
+    const evStart = (() => { try { return _flClock(_flMin(ev.startTime)) || ev.startTime || ''; } catch (e) { return ev.startTime || ''; } })();
+    const timeOf = s => (/\d{1,2}:\d{2}/.test(String(s || '')) ? String(s).match(/\d{1,2}:\d{2}\s*(am|pm)?/i)[0] : evStart);
     // Kevin, Nov 23 2026: each pairing carries the scorecard group key (the same key captureInfo uses), so a pairing's QR code opens that group on /scorecards.
     const keyBy = {};
     // Open events (Dec 3 2026): a guest signed up from the Sterling club list or from another club shows where he is from after his name.
@@ -1691,7 +1704,7 @@ export const myTeeTimes = webMethod(Permissions.SiteMember, async (orgId = DEFAU
       myTeam = teams.find(t => t.mine) || null;
     }
     out.push({
-      eventId: ev._id, title: ev.title, startDate: ev.startDate, startTime: ev.startTime || '', startType: ev.startType || '',
+      eventId: ev._id, title: ev.title, startDate: ev.startDate, startTime: evStart, startType: ev.startType || '',
       venue: _bbsVenue(ev),
       mine: myGroup ? { tee: myGroup.label, start: myGroup.start, flight: meP && meP.flight, teeBox: (meP && meP.tee) || mine.teeChoice || null, handicap: meP ? meP.handicap : mine.tournamentHandicap, group: myGroup.players, teamHcp: myTeam ? { value: myTeam.value, text: myTeam.text } : null } : null,
       groups, flights, teams

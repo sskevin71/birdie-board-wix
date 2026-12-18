@@ -216,12 +216,15 @@ export function courseAlertMessage(ev, note, o = {}) {
 
 /** Who the pro shop should charge: entry fees not yet charged (entered and late cancels / no-shows owe), plus skins buy-ins. */
 export function chargeListMessage(ev, entries, o = {}) {
-  const fee = Number(ev.entryFee) || 0, skins = (Number(o.skinsBuyIn) || 0) * (o.skinsGames || 0);
+  // Two-day events (Kevin, Dec 18 2026, Test Masters sweep): skins are $20 a day, both days or neither, so the charge is the
+  // buy-in x games x days ("$40 skins (2 days)"); it used to bill one day.
+  const days = Math.max(1, Math.round(Number(o.skinsDays) || 1));
+  const fee = Number(ev.entryFee) || 0, skins = (Number(o.skinsBuyIn) || 0) * (o.skinsGames || 0) * days;
   const owes = entries.filter(e => !e.feeCharged && ['entered', 'late cancel', 'NS', 'WD', 'DQ'].includes(e.status)).sort((a, b) => String(a.playerName || a.guestName).localeCompare(String(b.playerName || b.guestName)));
   let total = 0;
   const rows = owes.map(e => {
     const sk = e.status === 'entered' && (o.skinsAll ? e.skins !== false : e.skins) ? skins : 0, amt = fee + sk; total += amt;
-    const parts = [fee ? `$${fee} entry` : '', sk ? `$${sk} skins` : ''].filter(Boolean);
+    const parts = [fee ? `$${fee} entry` : '', sk ? `$${sk} skins${days > 1 ? ` (${days} days)` : ''}` : ''].filter(Boolean);
     return `${(e.playerName || e.guestName || '').padEnd(24)} ${parts.join(' + ') || '$0'}${parts.length > 1 ? ` = $${amt}` : ''}${e.status !== 'entered' ? ` (${e.status === 'NS' ? 'no-show' : e.status})` : ''}${e.isGuest ? ' (guest)' : ''}`;
   });
   const lines = [o.greeting || 'Hi,', '', `Charges for the ${ev.title} on ${longDate(ev.startDate)} — please bill these to each member's club account:`, '', ...(rows.length ? rows : ['Nothing to charge — every fee is marked charged.']), '', `${owes.length} players · $${total} total`, '', 'Thanks!', o.from || (o.orgTitle || 'Sterling Country Club MGA')];

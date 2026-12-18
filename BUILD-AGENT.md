@@ -769,3 +769,17 @@ Rules for this list:
 - Nobody already in the MGA is removed or changed because of the list. On Dec 3, 49 active MGA members were on the club file under a type that "cannot join", and 30 were not on the file at all. That is for Kevin and the board to decide; do not act on it.
 - Not built yet: the file has no male/female column, so the drop-down shows every club member who is not in the MGA.
 - Tests: `tests/local/board-clublist.mjs`, `tests/local/mem-open.mjs`, `tests/local/clublist-names.mjs`.
+
+## TEST MASTERS SWEEP (Kevin, Dec 18 2026: "test every possible function of a player or an admin")
+When Kevin asks for a test on an event, test every player, board and pro shop function, first load AND after a refresh, at phone,
+tablet and laptop widths, before he finds it. The Dec 18 sweep found and fixed (tests/local/test-masters-sweep.mjs):
+- Home "Where & when you play" card landed on whatever screen a refresh reopened (Who's playing showed a "Your group" table only
+  after a refresh); it now goes in only while Home shows, and refreshes after a sign-up or cancel.
+- Board test tee times: no draft groups before pairings are made; start time reads 9:00 AM, not 0900 (every event).
+- Board Skins screen on a 2-day event: Day 1 / Day 2 cards; a day 2 card no longer writes over day 1 (boardSaveHoleScores day).
+- Charge list billed one day of 2-day skins ($20); now $40 (2 days). Skins results message names each day's pots.
+- Suggested flights and the HIO check-in list showed guests (test players) with no name.
+- Board members see the test season as "Board test" in Results and POY; members can't open a board test's field or results.
+- Food order: while a board test runs, the form has "Board test order" ticked, so a test lunch or keg never reaches the club.
+Local tools used: jsdom stand-in for tests/local/harness.mjs (no browser download in the agent box) and a Node loader that runs
+the backend files against an in-memory copy of the site's collections (made-up people; nothing written to the site).
