@@ -3039,7 +3039,7 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
     if (evs.length) year = Object.assign(hioMemberYear(mine, evs, s.rule, s.h1Fee, now), { season: ys, fee: _cmFee(evs[0], s), startsOn: s.rule && s.rule.starts, first: { title: evs[0].title, startDate: evs[0].startDate } });
   } catch (e) { year = null; }
   return {
-    year, potCash: potCollected,
+    year, potCash: potCollected, potStart: Number(s.rule && s.rule.potStart) || 0, potNow: (Number(s.rule && s.rule.potStart) || 0) + potCollected, // Kurt, Dec 17 2026: current HIO pot in plain view
     h1On: s.h1On !== false, h1Fee: nextH1 ? _cmFee(nextH1, s) : (year ? year.fee : Number(s.h1Fee) || 0), skinsPerDay: Number(s.skinsPerDay) || 0,
     inClub: !!(nextH1 && covered.has(nextH1._id)) || (!!h1Mine.length && !(rejoin && rejoin.missed)),
     eventsCharged: covered.size, eventsPaid: new Set(h1Mine.filter(c => c.status === 'collected' || c.status === 'paid_out').map(c => c.forEventId)).size,

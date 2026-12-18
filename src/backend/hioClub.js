@@ -7,7 +7,10 @@
 //   shows on the Sterling MGA home. No online payment. The payout, split and year-end drawing rules are not built
 //   (Kurt and Jason are writing them).
 
-export const STERLING_HIO = { starts: '2027-01-09', fee: { 2027: 5 } };
+// potStart: the Hole-in-One pot already on hand (Kurt Lilley, Dec 17 2026: "Current HIO Pot $2,650"). The members' home
+// shows potStart + the Hole-in-One money collected at check-in. A ClubMoneySettings row may set h1PotStart instead.
+// Lower it here when the pot is paid out.
+export const STERLING_HIO = { starts: '2027-01-09', fee: { 2027: 5 }, potStart: 2650 };
 
 const CLUB_EVENT = /club\s*championship|member[\s-]*guest/i;
 const HORSE = /horse\s*race/i;
@@ -19,7 +22,8 @@ export function hioRule(orgId, row) {
   const sterling = /^sterling-mga/.test(String(orgId || ''));
   const starts = r.h1Starts || (sterling ? STERLING_HIO.starts : null);
   const fees = Object.assign({}, sterling ? STERLING_HIO.fee : {}, r.h1FeeBySeason || {});
-  return { starts: starts ? String(starts).slice(0, 10) : null, fees, mgaOnly: sterling || r.h1MgaOnly === true };
+  const ps = r.h1PotStart != null && r.h1PotStart !== '' && !isNaN(Number(r.h1PotStart)) ? Number(r.h1PotStart) : (sterling ? STERLING_HIO.potStart : 0);
+  return { starts: starts ? String(starts).slice(0, 10) : null, fees, mgaOnly: sterling || r.h1MgaOnly === true, potStart: ps };
 }
 
 function dayOf(d) { if (!d) return ''; const x = new Date(d); return isNaN(x.getTime()) ? '' : x.toISOString().slice(0, 10); }

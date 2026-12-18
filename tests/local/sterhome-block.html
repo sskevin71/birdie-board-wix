@@ -182,6 +182,8 @@ header #shMenu button:hover,header #shMenu button:focus-visible{background:#EDE6
 #shSeason .sh-hio tr.nx td{background:#FFF6D6;font-weight:800}
 #shSeason .sh-hio td.ow{color:#8a1c1c;font-weight:800}
 #shSeason .sh-hio td.z{color:#1d7a3e}
+#shSeason .sh-hpot{margin:2px 0 10px;text-align:center;font-size:20px;font-weight:800;color:#0B1F33}
+#shSeason .sh-hpot b{font-size:26px;font-weight:900;color:#1d7a3e}
 #shSeason .sh-hbtns{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:4px 0 8px}
 #shSeason .sh-hbtns .sh-pot{margin:0}
 .sh-hrb{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:2px solid #0B1F33;border-radius:12px;background:#fff;color:#0B1F33;font-size:17px;font-weight:800;cursor:pointer;width:auto;margin:6px 0 0}
@@ -515,22 +517,23 @@ function seasonShort(d){
   else {
     var hy = cm.year, rows = hy && hy.rows, inC = !!(cm.inClub || (hy && hy.paid > 0));
     var where = cm.moneyBoxes === false ? 'sign up in the main dining room' : 'tick it at Sign Up';
-    var note = !hy ? '<p class="sh-hnote">The Hole-in-One schedule is not posted yet.</p>'
-      : !inC ? '<p class="sh-hnote" id="shHioNote">Not in the club yet · ' + e(M(hy.fee)) + ' a tournament · ' + e(where) + '.</p>' : '';
+    /* Kurt Lilley (Dec 17 2026, via Kevin): the "Not in the club yet" line is gone; the current Hole-in-One pot sits right under
+       the Hole in One Club heading, before the list, in plain view (not behind a button): "Current HIO Pot $2,650".
+       cm.potNow = the pot on hand (hioRule potStart) + Hole-in-One money collected. */
+    var potN = Number(cm.potNow != null ? cm.potNow : (Number(cm.potStart) || 0) + (Number(cm.potCash) || 0)) || 0;
+    var potT = '$' + Math.round(potN).toLocaleString('en-US');
+    var note = '<p class="sh-hpot" id="shHioPot">Current HIO Pot <b>' + e(potT) + '</b></p>' + (!hy ? '<p class="sh-hnote">The Hole-in-One schedule is not posted yet.</p>' : '');
     var tb = '';
     if (rows && rows.length) {
       var mm = function(v){ return v == null ? '' : M(v); }, nx = null;
       tb = '<table class="sh-hio" id="shHio"><thead><tr><th><span>Events</span></th><th><span>Entry</span></th><th><span>Paid</span></th><th><span>Owed</span></th></tr></thead><tbody>'
         + rows.map(function(r){ if (r.next) nx = r; var ow = inC ? r.owed : null;
           return '<tr' + (r.next ? ' class="nx"' : '') + '><td>Event ' + e(r.n) + ' of ' + e(rows.length) + '</td><td>' + e(M(r.fee)) + '</td><td>' + e(mm(r.paid)) + '</td><td' + (ow > 0 ? ' class="ow"' : ow === 0 ? ' class="z"' : '') + '>' + e(mm(ow)) + '</td></tr>'; }).join('')
-        + '</tbody></table>' + (nx ? '<p class="sh-hnote" id="shHioNext">Next: Event ' + e(nx.n) + ', ' + e(nx.title) + ', ' + e(DY(nx.startDate)) + (inC ? ' · owed ' + e(M(nx.owed)) : '') + '</p>' : '');
+        + '</tbody></table>'; // Kurt, Dec 17 2026: the "Next: Event ..." line under the list is gone
     } else if (hy && hy.next != null) tb = '<p class="sh-hnote">Eligible tournament # ' + e(hy.next) + ' of ' + e(hy.events) + ' · Paid - ' + e(hy.paid) + ' · Balance ' + e(M(hy.balance || 0)) + '</p>';
-    /* Kevin, Dec 16 2026: members should still see the Hole-in-One pot, "maybe within a button for now": a tap shows the cash
-       collected (cm.potCash once the year has started, as on the old tile) and how many are in the club. */
-    var pot = String(M((hy ? cm.potCash : cm.pot) || 0)), pm = Number(cm.potMembers) || 0;
-    var potB = '<details class="sh-pot" id="shPot"><summary class="bb-noic">💰 Hole-in-One pot</summary><p><b>' + e(pot) + '</b> in the pot' + (pm ? ' · ' + e(pm) + ' in the club' : '') + '</p></details>';
-    var rulesB = '<button type="button" class="sh-hrb bb-noic" id="shHioRulesBtn" onclick="go(\'shHioRules\')">📜 Rules</button>';
-    hio = '<div class="sh-pill" id="shHioH">Hole in One Club</div>' + note + tb + '<div class="sh-hbtns">' + rulesB + potB + '</div>';
+    /* Kurt, Dec 17 2026: the 📜 Rules and 💰 Hole-in-One pot buttons under the list are gone (the pot is now shown above the
+       list; the rules stay in Policies & Bylaws and Headlines). Kurt: lock the MGA home, no more changes or additions. */
+    hio = '<div class="sh-pill" id="shHioH">Hole in One Club</div>' + note + tb;
   }
   var due = ps && ps.dues && ps.dues.backTotal > 0 ? '<p class="sh-due" id="shOwe">⚠ You owe ' + e(M(ps.dues.backTotal)) + ' back pay' + (ps.next && ps.next.title ? ' at ' + e(ps.next.title) : '') + '. See 📊 My Results.</p>' : '';
   return poy + hio + due;

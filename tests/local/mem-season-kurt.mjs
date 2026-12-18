@@ -1,6 +1,7 @@
 // Kurt Lilley's sketch (Dec 16 2026, via Kevin): the My 2027 Season box on the Sterling MGA home has two sections:
 // "Player of the Year" (points, place, points out of 1st, points out of the top 24) and "Hole in One Club"
 // (Events | Entry | Paid | Owed, one row per Hole-in-One event: Event 1 of 12 ... from clubMoneyMine.year.rows).
+// Dec 17 2026 (Kurt): pot amount in plain view under the heading; Next line, Rules and pot buttons removed.
 // Sample data follows the sketch (place Tied 30th so the top-24 gap shows): 45 points, 90 out of 1st, 43.27 out of top 24; $5 / $5 / blank paid, $0 / $5 / $10 owed.
 // usage: node tests/local/mem-season-kurt.mjs <members.html> [screenshot dir]
 import { open } from './harness.mjs';
@@ -19,8 +20,8 @@ MOCK.mySeasonList = { season: '2027', rows: [], totals: {}, dues: { total: 0, ba
   MOCK.poy = { myId: 'm1', cutoff: 24, list: L }; })();
 `;
 const CASES = [
-  ['in-club', base + `MOCK.clubMoneyMine = { h1On: true, h1Fee: 5, pot: 100, potCash: 60, potMembers: 4, inClub: true, lines: [], eventsCharged: 1, eventsPaid: 1, owed: 0, moneyBoxes: false, note: 'n', payment: 'p', year: { season: '2027', fee: 5, events: 12, paid: 1, next: 3, behind: 1, balance: 10, rows: ${JSON.stringify(ROWS)} } };`],
-  ['not-in', base + `MOCK.clubMoneyMine = { h1On: true, h1Fee: 5, pot: 0, potMembers: 0, inClub: false, lines: [], eventsCharged: 0, eventsPaid: 0, owed: 0, moneyBoxes: false, note: 'n', payment: 'p', year: { season: '2027', fee: 5, events: 12, paid: 0, next: 1, behind: 0, balance: 5, rows: ${JSON.stringify(ROWS.map((r, i) => ({ ...r, paid: null, owed: i === 0 ? 5 : null, next: i === 0 })))} } };`],
+  ['in-club', base + `MOCK.clubMoneyMine = { h1On: true, h1Fee: 5, pot: 100, potCash: 60, potStart: 2650, potNow: 2710, potMembers: 4, inClub: true, lines: [], eventsCharged: 1, eventsPaid: 1, owed: 0, moneyBoxes: false, note: 'n', payment: 'p', year: { season: '2027', fee: 5, events: 12, paid: 1, next: 3, behind: 1, balance: 10, rows: ${JSON.stringify(ROWS)} } };`],
+  ['not-in', base + `MOCK.clubMoneyMine = { h1On: true, h1Fee: 5, pot: 0, potCash: 0, potStart: 2650, potNow: 2650, potMembers: 0, inClub: false, lines: [], eventsCharged: 0, eventsPaid: 0, owed: 0, moneyBoxes: false, note: 'n', payment: 'p', year: { season: '2027', fee: 5, events: 12, paid: 0, next: 1, behind: 0, balance: 5, rows: ${JSON.stringify(ROWS.map((r, i) => ({ ...r, paid: null, owed: i === 0 ? 5 : null, next: i === 0 })))} } };`],
 ];
 for (const [name, extra] of CASES) for (const w of [390, 1280]) {
   const f = '/tmp/mem-kurt-mocks.js'; fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + extra);
@@ -31,7 +32,7 @@ for (const [name, extra] of CASES) for (const w of [390, 1280]) {
     const tiles = [...SE.querySelectorAll('#shPoy > div')].map(d => d.innerText.replace(/\s+/g, ' ').trim());
     const t = SE.querySelector('#shHio'), th = t ? [...t.querySelectorAll('th')].map(x => x.innerText.trim()) : [], rows = t ? [...t.querySelectorAll('tbody tr')].map(r => [...r.cells].map(c => c.innerText.trim())) : [];
     let small = []; SE.querySelectorAll('*').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (own && parseFloat(getComputedStyle(el).fontSize) < 16) small.push(el.tagName + ':' + el.textContent.trim().slice(0, 30)); });
-    return { h3: SE.querySelector('h3').innerText, mr: !!SE.querySelector('#shMyRes'), pills: [...SE.querySelectorAll('.sh-pill')].map(x => x.innerText), tiles, th, rows, nx: (SE.querySelector('#shHio tr.nx td') || {}).innerText || '', note: (document.getElementById('shHioNote') || {}).innerText || '', next: (document.getElementById('shHioNext') || {}).innerText || '',
+    return { h3: SE.querySelector('h3').innerText, mr: !!SE.querySelector('#shMyRes'), pills: [...SE.querySelectorAll('.sh-pill')].map(x => x.innerText), tiles, th, rows, nx: (SE.querySelector('#shHio tr.nx td') || {}).innerText || '', note: (document.getElementById('shHioNote') || {}).innerText || '', next: (document.getElementById('shHioNext') || {}).innerText || '', potT: (document.getElementById('shHioPot') || {}).innerText || '', potFs: document.getElementById('shHioPot') ? parseFloat(getComputedStyle(document.querySelector('#shHioPot b')).fontSize) : 0, order: [...SE.querySelectorAll('#shHioH, #shHioPot, #shHio')].map(x => x.id).join('>'), btns: !!(SE.querySelector('#shPot, #shHioRulesBtn, .sh-hbtns')),
       side: document.documentElement.scrollWidth <= innerWidth, small, h: Math.round(SE.getBoundingClientRect().height) };
   });
   const tag = name + ' ' + w;
@@ -39,14 +40,14 @@ for (const [name, extra] of CASES) for (const w of [390, 1280]) {
   ok(s.pills.join('|') === 'Player of the Year|Hole in One Club', tag + ': two sections ' + s.pills.join('|'));
   ok(s.tiles.join('|') === '45 points|Tied 30th place|90 out of 1st|43.27 out of top 24', tag + ': POY ' + s.tiles.join('|'));
   ok(s.th.join('|') === 'Events|Entry|Paid|Owed' && s.rows.length === 12, tag + ': list ' + s.th.join('|') + ', 12 rows (' + s.rows.length + ')');
-  if (name === 'in-club') {
-    ok(JSON.stringify(s.rows.slice(0, 4)) === JSON.stringify([['Event 1 of 12', '$5.00', '$5.00', '$0.00'], ['Event 2 of 12', '$5.00', '$0.00', '$5.00'], ['Event 3 of 12', '$5.00', '', '$10.00'], ['Event 4 of 12', '$5.00', '', '']]), tag + ": rows as Kurt drew them " + JSON.stringify(s.rows.slice(0, 3)));
-    ok(s.nx === 'Event 3 of 12' && /^Next: Event 3, Sample Event 3, .* · owed \$10\.00$/.test(s.next) && !s.note, tag + ': next event marked: ' + s.next);
-  } else {
-    ok(/^Not in the club yet · \$5\.00 a tournament · sign up in the main dining room\.$/.test(s.note) && s.rows.every(r => r[3] === ''), tag + ': not in the club: note, no owed ' + s.note);
-  }
-  const pot = await page.evaluate(async () => { const d = document.getElementById('shPot'); if (!d) return null; const before = d.open; d.querySelector('summary').click(); await new Promise(r => setTimeout(r, 200)); return { before, after: d.open, t: d.innerText.replace(/\s+/g, ' '), h: d.querySelector('summary').offsetHeight }; });
-  ok(pot && !pot.before && pot.after && (name === 'in-club' ? /\$60\.00 in the pot · 4 in the club/.test(pot.t) : /\$0\.00 in the pot/.test(pot.t)) && pot.h >= 44, tag + ': Hole-in-One pot button opens to the pot (Kevin, Dec 16): ' + (pot && pot.t));
+  // Kurt Lilley, Dec 17 2026: "Current HIO Pot $2,650" right under the Hole in One Club heading, before the list, in plain view;
+  // no "Not in the club yet" line, no "Next: Event ..." line, no 📜 Rules or 💰 Hole-in-One pot buttons.
+  const want = name === 'in-club' ? 'Current HIO Pot $2,710' : 'Current HIO Pot $2,650';
+  ok(s.potT.replace(/\s+/g, ' ').trim() === want && s.potFs >= 20, tag + ': pot in plain view: ' + s.potT + ' (' + s.potFs + ' px)');
+  ok(s.order === 'shHioH>shHioPot>shHio', tag + ': pot sits under the heading, before the list: ' + s.order);
+  ok(!s.note && !s.next && !s.btns, tag + ': no "Not in the club yet", no "Next:" line, no Rules or pot buttons');
+  if (name === 'in-club') ok(JSON.stringify(s.rows.slice(0, 4)) === JSON.stringify([['Event 1 of 12', '$5.00', '$5.00', '$0.00'], ['Event 2 of 12', '$5.00', '$0.00', '$5.00'], ['Event 3 of 12', '$5.00', '', '$10.00'], ['Event 4 of 12', '$5.00', '', '']]) && s.nx === 'Event 3 of 12', tag + ": rows as Kurt drew them " + JSON.stringify(s.rows.slice(0, 3)));
+  else ok(s.rows.every(r => r[3] === ''), tag + ': not in the club: no owed');
   ok(s.side && !s.small.length, tag + ': no sideways scroll, no fine print ' + JSON.stringify(s.small));
   ok(!errs.length, tag + ': no page errors ' + errs.join(' | '));
   ok(s.h < 920, tag + ': box height ' + s.h + ' px (the list shows 6 rows, then Show all 12)');
