@@ -36,6 +36,7 @@ import { electionForMember, electionNominate, electionRespond, electionVote } fr
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
+import { isTestEvent as _isTestEv, isBoardTest as _isBoardTest, visibleEvents as _visEvents, realEvents as _realEvents, isTestSeason as _isTestSeason, isBoardRow as _isBoardRow } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
 import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
 import { seasonList as _seasonList } from 'backend/mySeason';
@@ -310,7 +311,7 @@ export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEF
   const season = now.getFullYear();
   const [hmap, allTees, events, myEntries, results, news] = await Promise.all([
     latestHandicaps(orgId), tees(),
-    ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getTime() - 86400000)).ascending('startDate')),
+    ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getTime() - 86400000)).ascending('startDate')).then(x => _visEvents(x, member)),
     ALL(wixData.query('Entries').eq('organizationId', orgId).eq('memberId', member._id)),
     ALL(wixData.query('Results').eq('organizationId', orgId).eq('season', season)),
     wixData.query('News').eq('organizationId', orgId).eq('featured', true).descending('updatedAt').limit(1).find(SA),
@@ -375,7 +376,7 @@ export const listSignups = webMethod(Permissions.SiteMember, async (orgId = DEFA
   const member = await requireMe(orgId);
   const now = new Date();
   const [events, entries] = await Promise.all([
-    ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getTime() - 86400000)).ne('status', 'draft').ascending('startDate')),
+    ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getTime() - 86400000)).ne('status', 'draft').ascending('startDate')).then(x => _visEvents(x, member)),
     ALL(wixData.query('Entries').eq('organizationId', orgId).eq('memberId', member._id)),
   ]);
   const byEvent = new Map(entries.map(e => [e.eventId, e]));
@@ -520,6 +521,8 @@ export const signUp = webMethod(Permissions.SiteMember, async (eventId, partnerI
   // through as null and requireMe(null) found no roster row: every member's own Confirm Sign Up failed. Same fix as rosterLogin.
   orgId = orgId || DEFAULT_ORG; partnerIds = partnerIds || []; extras = extras || {};
   const member = await requireMe(orgId);
+  // Board test event (Kevin, Dec 17 2026): only board members can sign up for it.
+  if (!_isBoardRow(member)) { const tev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null); if (_isTestEv(tev)) throw new Error('This event is a board test. Sign-up is for Sterling MGA board members only.'); }
   return _signUpCore(member, eventId, partnerIds, orgId, teeTitle, extras, null);
 });
 
@@ -739,9 +742,10 @@ export const whosPlaying = webMethod(Permissions.SiteMember, async (eventId, org
 /* ---------- results, POY, player detail ---------- */
 
 export const seasonResults = webMethod(Permissions.SiteMember, async (season, orgId = DEFAULT_ORG) => {
-  await requireMe(orgId);
+  const _me = await requireMe(orgId);
   const s = season || new Date().getFullYear();
-  const events = await ALL(wixData.query('Events').eq('organizationId', orgId).eq('season', s).le('startDate', new Date()).descending('startDate'));
+  if (_isTestSeason(s) && !_isBoardRow(_me)) return [];
+  const events = _visEvents(await ALL(wixData.query('Events').eq('organizationId', orgId).eq('season', s).le('startDate', new Date()).descending('startDate')), _me);
   return events.map(e => ({ _id: e._id, title: e.title, startDate: e.startDate, hasResults: !!e.resultsPublishedAt || !!e.skinsPublishedAt || !!e.resultsPdf || !!(e.horseRace && e.horseRace.publishedAt), resultsPdf: e.resultsPdf || null }));
 });
 
@@ -911,8 +915,8 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
   const last12 = season === 'last12';
   const since = new Date(); since.setFullYear(since.getFullYear() - 1);
   const s = last12 ? 'last12' : Number(season || new Date().getFullYear());
-  const rows = last12 ? await ALL(wixData.query('Results').eq('organizationId', orgId).ge('eventDate', since))
-    : await ALL(wixData.query('Results').eq('organizationId', orgId).eq('season', s));
+  const rows = (last12 ? await ALL(wixData.query('Results').eq('organizationId', orgId).ge('eventDate', since))
+    : await ALL(wixData.query('Results').eq('organizationId', orgId).eq('season', s))).filter(r => !_isTestSeason(r.season) || _isBoardRow(member)); // board test results: board only
   const seen = new Set(), out = [], evs = new Map();
   for (const r of rows) {
     if (r.eventId && !evs.has(r.eventId)) evs.set(r.eventId, { eventId: r.eventId, event: r.eventName || '', date: r.eventDate || null });
@@ -1091,9 +1095,9 @@ export const newsList = webMethod(Permissions.SiteMember, async (topOnly = false
 });
 
 export const calendar = webMethod(Permissions.SiteMember, async (year, month, orgId = DEFAULT_ORG) => {
-  await requireMe(orgId);
+  const _me = await requireMe(orgId);
   const start = new Date(year, month, 1), end = new Date(year, month + 1, 1);
-  const events = await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', start).lt('startDate', end).ascending('startDate'));
+  const events = _visEvents(await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', start).lt('startDate', end).ascending('startDate')), _me);
 // K2027 (Kevin, Nov 21): next season's events show while they're still drafts (marked tentative); 'Practice:' test events stay hidden.
 const shown = events.filter(e => !/^practice:/i.test(String(e.title || '')));
   // Kevin, Nov 21: until the board approves an event (still a draft), members see only the basics — title, date, format
@@ -1388,7 +1392,7 @@ export const resultSeasons = webMethod(Permissions.SiteMember, async (memberId =
   const q = memberId ? wixData.query('Results').eq('memberId', memberId) : wixData.query('Results').eq('organizationId', orgId);
   const rows = await ALL(q);
   const ev = memberId ? [] : await ALL(wixData.query('Events').eq('organizationId', orgId).le('startDate', new Date()));
-  const set = new Set(rows.map(r => r.season).concat(ev.map(e => e.season)).filter(Boolean).map(Number));
+  const set = new Set(rows.map(r => r.season).concat(ev.map(e => e.season)).filter(Boolean).map(Number).filter(x => !_isTestSeason(x))); // test seasons (9000+) never listed
   if (memberId) (await ALL(wixData.query('MoneyList').eq('memberId', memberId))).forEach(r => set.add(Number(r.season)));
   else { const d = await wixData.query('MoneyList').eq('organizationId', orgId).limit(1000).distinct('season', SA).catch(() => null); ((d && d.items) || []).forEach(x => set.add(Number(x))); }
   set.add(new Date().getFullYear());
@@ -1647,7 +1651,7 @@ export const myTeeTimes = webMethod(Permissions.SiteMember, async (orgId = DEFAU
   const yesterday = new Date(now.getTime() - 36 * 3600000);
   const evs = (await wixData.query('Events').eq('organizationId', member.organizationId || orgId)
     .ge('startDate', yesterday).le('startDate', soon).ne('status', 'draft').find(SA)).items
-    .filter(ev => ev.status !== 'complete' && ev.status !== 'cancelled' && (!ev.deadline || new Date(ev.deadline) < now));
+    .filter(ev => ev.status !== 'complete' && ev.status !== 'cancelled' && (!ev.deadline || new Date(ev.deadline) < now) && (!_isTestEv(ev) || _isBoardRow(member)));
   const out = [];
   for (const ev of evs) {
     const mine = (await wixData.query('Entries').eq('eventId', ev._id).eq('memberId', member._id).eq('status', 'entered').find(SA)).items[0];
@@ -2052,7 +2056,7 @@ export const eventDayEvents = webMethod(Permissions.SiteMember, async () => {
   const meRow = await requireMe(DEFAULT_ORG).catch(() => null);
   if (!meRow) return [];
   const now = Date.now();
-  const evs = await ALL(wixData.query('Events').eq('organizationId', meRow.organizationId || DEFAULT_ORG).ne('status', 'draft'));
+  const evs = _visEvents(await ALL(wixData.query('Events').eq('organizationId', meRow.organizationId || DEFAULT_ORG).ne('status', 'draft')), meRow);
   return evs.filter(e => { const t = new Date(e.startDate).getTime(); return t && t > now - 36 * 3600e3 && t < now + 4 * 864e5; })
     .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
     .map(e => { const list = Array.isArray(e.captureMembers) ? e.captureMembers : []; return { id: e._id, title: e.title, startDate: e.startDate, canCapture: true, liveOff: _liveOff(e) }; });
@@ -2341,9 +2345,9 @@ One upcoming event's rules, topic by topic, in the tournament sheet's own words
 Sign Up list (approved, not yet played). Read only; saves nothing. */
 export const rulesHelp = webMethod(Permissions.SiteMember, async (eventId, orgId = DEFAULT_ORG) => {
 orgId = orgId || DEFAULT_ORG;
-await requireMe(orgId);
+const _me = await requireMe(orgId);
 const now = new Date();
-const events = await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getTime() - 86400000)).ne('status', 'draft').ascending('startDate'));
+const events = _visEvents(await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getTime() - 86400000)).ne('status', 'draft').ascending('startDate')), _me);
 const list = events.map((e) => ({ _id: e._id, title: e.title || '', startDate: e.startDate || null, courseName: e.courseName || '' }));
 const ev = eventId ? events.find((e) => e._id === String(eventId)) : null;
 if (eventId && !ev) return { ok: false, message: 'That event is not on the upcoming list any more.', events: list };
@@ -2882,7 +2886,7 @@ function _cmSeasonStart(ev, s) {
   if (s.seasonStart) { const d = new Date(s.seasonStart); if (!isNaN(d.getTime())) return d; }
   return new Date(new Date(ev.startDate || Date.now()).getFullYear(), 0, 1);
 }
-function _cmSeason(ev) { return String(new Date(ev.startDate || Date.now()).getFullYear()); }
+function _cmSeason(ev) { return hioSeason(ev); } // a board test event's charges go to its own test season (backend/hioClub seasonOf)
 function _cmKey(type, memberId, forEventId) { return type + '|' + memberId + '|' + forEventId; }
 async function _cmActive(memberId) {
   return ALL(wixData.query('ClubCharges').eq('memberId', memberId).ne('status', 'void'));
@@ -2900,7 +2904,7 @@ async function _cmQuote(ev, member, wantSkins, wantH1, orgId, s) {
     const fee = _cmFee(ev, s);
     const start = _cmSeasonStart(ev, s);
     const evStart = new Date(ev.startDate || Date.now());
-    const evs = await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', start).lt('startDate', evStart).ne('status', 'draft').ascending('startDate'));
+    const evs = _isBoardTest(ev) ? [] : _realEvents(await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', start).lt('startDate', evStart).ne('status', 'draft').ascending('startDate')));
     const covered = new Set(active.filter(c => /^h1_/.test(c.type)).map(c => c.forEventId));
     for (const e of evs) {
       if (e._id === ev._id || !_cmH1Eligible(e, s) || covered.has(e._id)) continue;
@@ -3015,12 +3019,12 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
   const [mine, orgLines, nextList] = await Promise.all([
     ALL(wixData.query('ClubCharges').eq('memberId', member._id).descending('_createdDate')),
     ALL(wixData.query('ClubCharges').eq('organizationId', orgId).ne('status', 'void')),
-    wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getTime() - 86400000)).ne('status', 'draft').ascending('startDate').limit(6).find(SA).then(r => r.items).catch(() => []),
+    wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getTime() - 86400000)).ne('status', 'draft').ascending('startDate').limit(8).find(SA).then(r => _realEvents(r.items).slice(0, 6)).catch(() => []),
   ]);
   const live = mine.filter(c => c.status !== 'void');
   const season = String(now.getFullYear());
   const h1Mine = live.filter(c => /^h1_/.test(c.type) && c.season === season);
-  const h1Pot = orgLines.filter(c => /^h1_/.test(c.type) && (c.status === 'open' || c.status === 'collected'));
+  const h1Pot = orgLines.filter(c => /^h1_/.test(c.type) && (c.status === 'open' || c.status === 'collected') && !_isTestSeason(c.season)); // test-season money never in the real pot
   const pot = h1Pot.reduce((t, c) => t + (Number(c.amount) || 0), 0);
   const potCollected = h1Pot.filter(c => c.status === 'collected').reduce((t, c) => t + (Number(c.amount) || 0), 0);
   const nextEv = nextList.find(e => !hrOn(e)) || null;
@@ -3032,7 +3036,7 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
   // P4 item 15: the member's Hole-in-One year (paid through, owed, what the year costs). Drafts count: the 2027 schedule is still in draft.
   let year = null;
   try {
-    const all = await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getFullYear(), 0, 1)).ne('status', 'cancelled'));
+    const all = _realEvents(await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getFullYear(), 0, 1)).ne('status', 'cancelled')));
     const up = all.filter(e => _cmH1Eligible(e, s) && new Date(e.endDate || e.startDate) >= new Date(now.getTime() - 86400000)).sort((a, b) => new Date(a.startDate) - new Date(b.startDate))[0];
     const ys = up ? hioSeason(up) : String(now.getFullYear());
     const evs = hioSeasonEvents(all, ys, s.rule);
@@ -3063,7 +3067,7 @@ export const mySeasonList = webMethod(Permissions.SiteMember, async (orgId = DEF
   const start = s.rule && s.rule.starts ? new Date(s.rule.starts + 'T00:00:00Z') : null;
   const season = String(start && start > now ? start.getUTCFullYear() : now.getFullYear());
   const y0 = new Date(Date.UTC(Number(season), 0, 1)), y1 = new Date(Date.UTC(Number(season) + 1, 0, 1));
-  const evs = (await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', y0).lt('startDate', y1))).filter(e => e.status !== 'cancelled' && !hrOn(e));
+  const evs = (await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', y0).lt('startDate', y1))).filter(e => e.status !== 'cancelled' && !hrOn(e) && !_isTestEv(e));
   const ids = evs.map(e => e._id);
   const [entries, results, charges, side] = await Promise.all([
     ALL(wixData.query('Entries').eq('memberId', member._id)).then(r => r.filter(x => ids.includes(x.eventId))).catch(() => []),

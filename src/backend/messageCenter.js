@@ -16,6 +16,9 @@ import { buildSheet as _bbsBuildSheet, ruleLines as _bbsRuleLines, DEFAULT_DETAI
 import { buildCards as _bbsBuildCards } from 'backend/scorecards';
 import { collections as _bbsCollections } from 'wix-data.v2';
 import { emailIdentity, orgLink, fixOldLinks, isPracticeEvent, autoEmailsOff, STERLING } from 'backend/emailIdentity';
+import { isBoardTest as _isBoardTest, boardOnlyPeople as _boardOnly } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
+/** The organization's board (Members role admin, active): a board test event's messages reach only them. */
+async function _boardOf(orgId) { return (await ALL(wixData.query('Members').eq('organizationId', orgId || STERLING).eq('role', 'admin'))).filter(m => m.active !== false); }
 import { elevate as _bbsElevate } from 'wix-auth';
 // Sterling MGA crest (Media Manager: sterling-mga-crest.png), shown at the top of Sterling MGA emails.
 const _BBS_CREST_IMG = '<img src="https://static.wixstatic.com/media/9c35bb_52c8afd698dd4e82bbad028035b92b96~mv2.png" width="120" alt="Sterling Country Club MGA" style="display:inline-block;border:0;width:120px;height:auto;margin:0 0 12px 0;">';
@@ -62,7 +65,7 @@ export async function ensureEventMessages(eventId, { refreshText = false } = {})
   if (!ev || ev.status === 'complete') return ALL(wixData.query('EventMessages').eq('eventId', eventId).ascending('sendAt'));
   const info = await orgInfo(ev.organizationId);
   // Practice and test events get no automatic emails (Kevin, Dec 13 2026).
-  if (isPracticeEvent(ev, info.org)) return ALL(wixData.query('EventMessages').eq('eventId', eventId).ascending('sendAt'));
+  if (isPracticeEvent(ev, info.org) && !_isBoardTest(ev)) return ALL(wixData.query('EventMessages').eq('eventId', eventId).ascending('sendAt'));
   const weather = await weatherForEvent(ev);
   const sugg = suggestedMessages(ev, { ...info, weather, cutoff: lockDateFor(ev, info.org) });
   const existing = new Map((await ALL(wixData.query('EventMessages').eq('eventId', eventId))).map(m => [m._id, m]));
@@ -162,7 +165,8 @@ async function audience(msg, ev) {
 export async function sendMessage(msg) {
   // a promotion (LGA / FGA / club event) isn't an MGA event: it goes to the members of the organization that sent it
   const ev = msg.promoId ? { _id: msg.promoId, organizationId: msg.organizationId } : await wixData.get('Events', msg.eventId, SA);
-  const people = (msg.kind === 'pairings' && !msg.promoId ? await playerNumbers(ev._id) : await audience(msg, ev));
+  let people = (msg.kind === 'pairings' && !msg.promoId ? await playerNumbers(ev._id) : await audience(msg, ev));
+  if (!msg.promoId && _isBoardTest(ev)) people = _boardOnly(people, await _boardOf(ev.organizationId)); // test: board members only
   let emails = 0, texts = 0; const problems = new Set();
   const _pp = (msg.kind === 'pairings' && !msg.promoId) ? await pairingsContext(ev).catch(() => null) : null;
   const orgId = ev.organizationId || msg.organizationId;
@@ -204,7 +208,8 @@ export async function jobSendMessages() {
 /** Who a quick send would reach (count only), for the confirm step. */
 export async function audienceCount(eventId, audienceName) {
   const ev = await wixData.get('Events', eventId, SA);
-  const people = await audience({ audience: audienceName, perPlayer: false }, ev);
+  let people = await audience({ audience: audienceName, perPlayer: false }, ev);
+  if (_isBoardTest(ev)) people = _boardOnly(people, await _boardOf(ev.organizationId)); // test: board members only
   return { people: people.length, withEmail: people.filter(p => p.email).length, withCell: people.filter(p => p.cell).length };
 }
 /** Push-button send: saves the message on the event (so the board sees it was sent) and sends it now. */

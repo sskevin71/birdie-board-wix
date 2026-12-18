@@ -7,6 +7,8 @@
 //   shows on the Sterling MGA home. No online payment. The payout, split and year-end drawing rules are not built
 //   (Kurt and Jason are writing them).
 
+// Same rule as backend/testEvent.js isTestEvent (kept inline: this file has no imports so the local tests run it).
+const isTestEvent = ev => !!(ev && (ev.testEvent === true || ev.practice || ev.testData || /^\s*(practice|qa test|test)\b/i.test(String(ev.title || ''))));
 // potStart: the Hole-in-One pot already on hand (Kurt Lilley, Dec 17 2026: "Current HIO Pot $2,650"). The members' home
 // shows potStart + the Hole-in-One money collected at check-in. A ClubMoneySettings row may set h1PotStart instead.
 // Lower it here when the pot is paid out.
@@ -27,11 +29,20 @@ export function hioRule(orgId, row) {
 }
 
 function dayOf(d) { if (!d) return ''; const x = new Date(d); return isNaN(x.getTime()) ? '' : x.toISOString().slice(0, 10); }
-export function seasonOf(ev) { return String(new Date((ev && ev.startDate) || Date.now()).getFullYear()); }
+// A board test event (backend/testEvent.js, Kevin Dec 17 2026) keeps a Hole-in-One season of its own (Events.season 9000 + year),
+// so its charges and payments never mix with the real year and the real year never counts it.
+const isBoardTestEv = ev => !!(ev && ev.testEvent === true);
+export function seasonOf(ev) { if (isBoardTestEv(ev) && Number(ev.season) >= 9000) return String(ev.season); return String(new Date((ev && ev.startDate) || Date.now()).getFullYear()); }
+/** Only the lines of the same kind as the season's events: test-season lines with a test season, real lines otherwise. */
+export function sameKindLines(lines, seasonEvents) {
+  const test = (seasonEvents || []).some(isBoardTestEv);
+  return (lines || []).filter(l => (Number(l && l.season) >= 9000) === test);
+}
 
 /** The fee for an event: the season's fee from the rule, else the club's general fee. */
 export function hioFee(ev, rule, generalFee) {
-  const f = rule && rule.fees ? rule.fees[seasonOf(ev)] : undefined;
+  const key = seasonOf(ev), k = Number(key) >= 9000 ? String(Number(key) - 7000) : key; // test season 9027 -> 2027's fee
+  const f = rule && rule.fees ? rule.fees[k] : undefined;
   return f != null && f !== '' && !isNaN(Number(f)) ? Number(f) : Number(generalFee) || 0;
 }
 
@@ -39,6 +50,9 @@ export function hioFee(ev, rule, generalFee) {
 export function hioEligible(ev, rule) {
   if (!ev || ev.status === 'cancelled') return false;
   if (ev.h1Eligible === false) return false;
+  // board test event: counts in its own test season (so the board can try the club); other test / practice events never count
+  if (isBoardTestEv(ev)) return true;
+  if (isTestEvent(ev)) return false;
   if (ev.h1Eligible === true) return true;
   const d = ev.details || {};
   if (d.horseRace || HORSE.test(String(ev.format || '')) || HORSE.test(String(ev.title || ''))) return false;
@@ -63,7 +77,7 @@ const PAID = s => s === 'collected' || s === 'paid_out';
  * @param seasonEvents hioSeasonEvents(...)
  */
 export function hioMemberYear(lines, seasonEvents, rule, generalFee, now = new Date()) {
-  const h1 = (lines || []).filter(l => /^h1_/.test(l.type) && l.status !== 'void');
+  const h1 = sameKindLines(lines, seasonEvents).filter(l => /^h1_/.test(l.type) && l.status !== 'void');
   const byEv = new Map();
   for (const l of h1) { const k = l.forEventId; const was = byEv.get(k); if (!was || PAID(l.status)) byEv.set(k, l); }
   const evs = seasonEvents || [];
@@ -117,7 +131,7 @@ export function hioCheckInPlan(memberLines, seasonEvents, fromEventId, count, ru
   const at = evs.findIndex(e => e._id === fromEventId);
   if (at < 0) throw new Error('This event does not count for the Hole-in-One Club.');
   const n = Math.max(1, Math.min(evs.length - at, Math.round(Number(count) || 1)));
-  const live = (memberLines || []).filter(l => /^h1_/.test(l.type) && l.status !== 'void');
+  const live = sameKindLines(memberLines, seasonEvents).filter(l => /^h1_/.test(l.type) && l.status !== 'void');
   const mark = [], add = [], skip = [];
   for (const e of evs.slice(at)) {
     if (mark.length + add.length >= n) break;

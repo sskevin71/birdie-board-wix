@@ -8,7 +8,7 @@
 // Skins have NO back pay (Kevin, Dec 9 2026, 3:10 PM: skins is $20 per event, only for events he plays in).
 // The board can waive a back-pay line with a reason (ClubCharges rows h1_waived, status 'waived', amount 0):
 // a waived tournament is not owed again. Pure (no Wix imports) so tests/local/check-in.mjs runs it.
-import { hioMemberYear, hioFee } from 'backend/hioClub';
+import { hioMemberYear, hioFee, sameKindLines } from 'backend/hioClub';
 
 const PAID = s => s === 'collected' || s === 'paid_out';
 const dayKey = d => { const x = new Date(d); return isNaN(x.getTime()) ? '' : x.toISOString().slice(0, 10); };
@@ -49,7 +49,7 @@ const skinsFor = (l, id) => l.forEventId === id || (l.type === 'skins' && l.even
  */
 export function memberDues(o) {
   const evs = o.seasonEvents || [], t = o.target || null;
-  const lines = (o.charges || []).filter(l => l && l.status !== 'void');
+  const lines = sameKindLines(o.charges || [], evs.length ? evs : (t ? [t] : [])).filter(l => l && l.status !== 'void');
   const tDay = t ? dayKey(t.startDate) : dayKey(new Date());
   const before = evs.filter(e => dayKey(e.endDate || e.startDate) < tDay && (!t || e._id !== t._id));
   const waivedH1 = new Set(lines.filter(l => l.type === 'h1_waived').map(l => l.forEventId));

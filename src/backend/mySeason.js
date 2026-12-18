@@ -4,6 +4,8 @@
 // Hole-in-One paid, are flagged red. The owe sentence uses hioMemberYear (backend/hioClub.js: $5 a tournament, back pay to
 // stay in); this file does no Hole-in-One money rules of its own. Pure (no Wix imports) so tests/local/my-season.mjs runs it.
 
+// Same rule as backend/testEvent.js isTestEvent (kept inline: this file has no imports so the local tests run it).
+const isTestEvent = ev => !!(ev && (ev.testEvent === true || ev.practice || ev.testData || /^\s*(practice|qa test|test)\b/i.test(String(ev.title || ''))));
 const PAID = s => s === 'collected' || s === 'paid_out' || s === 'paid';
 const PRACTICE = /^\s*practice\b/i;
 const dayKey = d => { const x = new Date(d); return isNaN(x.getTime()) ? '' : x.toISOString().slice(0, 10); };
@@ -30,7 +32,7 @@ const money = n => { n = Math.round(Number(n || 0) * 100) / 100; return '$' + (N
 export function seasonList(o) {
   const now = o.now ? new Date(o.now) : new Date();
   const today = dayKey(now);
-  const evs = (o.events || []).filter(e => e && e.status !== 'cancelled' && !PRACTICE.test(String(e.title || '')))
+  const evs = (o.events || []).filter(e => e && e.status !== 'cancelled' && !PRACTICE.test(String(e.title || '')) && !isTestEvent(e))
     .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
   const entBy = new Map(); for (const e of o.entries || []) { const was = entBy.get(e.eventId); if (!was || (e.status === 'entered' && was.status !== 'entered')) entBy.set(e.eventId, e); }
   const resBy = new Map(); for (const r of o.results || []) if (!resBy.has(r.eventId)) resBy.set(r.eventId, r);
