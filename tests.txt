@@ -1,0 +1,128 @@
+== cardfmt.mjs
+ok   scramble, alternate shot -> one team score
+ok   Pinehurst -> best ball (each player and his pops)
+ok   shamble and best ball -> each player and the team
+ok   individual, Stableford, wolf, rack
+ok   no format: team size decides
+ok   Pinehurst card: a score row with stroke dots for each player, then Low gross and Low net rows hole by hole, no team handicap
+ok   individual: score, Marker and stat rows
+ok   header: name first-last, handicap and tee, start, logo
+ok   scramble: one Team score row (front and back), no player score rows or stroke dots
+ok   scramble with minimum drives: a drive tick row for each player, team handicap shown
+ok   landscape scramble: team handicap on the Team row, a drive row per player slot (4 when the team size is not set), Team 27, then Marker, no separate names line
+ok   landscape header: Round | Date, Starting Tee | Starting Time, course and slope rating
+ok   3-man scramble: three drive rows
+ok   2-man card: 1 blank write-in rows, key and both signatures on one line
+ok   landscape header: Flight 3 on the left, no Flt under names, event name once, rating once
+ok   tee-time card: Starting Tee #1, Starting Time, Team 4 in the header and on the team row
+ok   shotgun card: Starting Tee #15A, shotgun time, team
+ok   scramble without minimum drives: no drive rows
+ok   shamble: each player, Drive used, Team best ball
+ok   Stableford: a points row under each player, Pts column
+ok   Stableford: Gross and Net boxes too
+ok   wolf: 5 players, wolf rotation filled in, partner row
+ok   rack: front 9 (game 1) and back 9 (game 2) share one line
+ok   rack: one ball gross, then par 3s with the other holes shaded
+ok   rack: games 5 and 6 when 6 games are chosen
+ok   plus handicap gives a stroke back (○)
+ok   Classic: the old card draws
+ok   individual: one card per player
+ok   every card: Gross and Net boxes; score boxes have the gross/net diagonal
+ok   score rows at least 18 pt tall (room for a 5/4): 60.9, 60.9
+ok   gross/net line runs top right to bottom left
+ok   Individual Stroke Play: the marker row and line say Marker's score
+ok   3-Man Scramble: the marker row and line say Marker's score
+ok   2-Man Shamble: the marker row and line say Marker's score
+ok   letter 11 × 4.25, Individual Stroke Play: one row of 18 holes, type 11 pt, score rows 24.5 pt
+ok   letter 11 × 4.25, 3-Man Scramble: one row of 18 holes, type 10.75 pt, score rows 39.9 pt
+ok   letter 11 × 4.25, 2-Man Shamble: one row of 18 holes, type 9.5 pt, score rows 25.6/25.6/25.6/25.6/28.2 pt
+ok   letter 11 × 4.25, Stableford: one row of 18 holes, type 9.75 pt, score rows 25.5/25.5/25.5/25.5 pt
+ok   letter 11 × 4.25, 5-Man Wolf: one row of 18 holes, type 7.75 pt, score rows 20.6/20.6/20.6/20.6/20.6 pt
+ok   letter 11 × 4.25, Bill Henry's Rack: one row of 18 holes, type 7.75 pt, score rows 20.9/20.9/20.9/20.9/20.9 pt
+ok   legal 14 × 4.25, Individual Stroke Play: one row of 18 holes, type 11 pt, score rows 24.5 pt
+ok   legal 14 × 4.25, 3-Man Scramble: one row of 18 holes, type 10.75 pt, score rows 39.9 pt
+ok   legal 14 × 4.25, 2-Man Shamble: one row of 18 holes, type 9.5 pt, score rows 25.6/25.6/25.6/25.6/28.2 pt
+ok   legal 14 × 4.25, Stableford: one row of 18 holes, type 9.75 pt, score rows 25.5/25.5/25.5/25.5 pt
+ok   legal 14 × 4.25, 5-Man Wolf: one row of 18 holes, type 7.75 pt, score rows 20.6/20.6/20.6/20.6/20.6 pt
+ok   legal 14 × 4.25, Bill Henry's Rack: one row of 18 holes, type 7.75 pt, score rows 20.9/20.9/20.9/20.9/20.9 pt
+all ok
+exit 0
+== board-cards-prev.mjs /tmp/board.html
+ok   390 one sheet in the preview (1.53 screens)
+ok   390 Show sheet 2 adds the second
+ok   390 Show 1 sheet goes back
+ok   390 size bar shut, shows "⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet"
+ok   390 settings card 332 px (was 538 at 1280, 937 at 390)
+ok   390 Print button in view
+ok   390 preset changes the bar: ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet
+ok   390 a size that does not fit opens the bar
+     height after (bad size, no preview) 1.92
+ok   1280 one sheet in the preview (2.13 screens)
+ok   1280 Show sheet 2 adds the second
+ok   1280 Show 1 sheet goes back
+ok   1280 size bar shut, shows "⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet"
+ok   1280 settings card 377 px (was 538 at 1280, 937 at 390)
+ok   1280 Print button in view
+ok   1280 preset changes the bar: ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet
+ok   1280 a size that does not fit opens the bar
+     height after (bad size, no preview) 1.59
+all ok
+exit 0
+== ec-cards.mjs /tmp/ec.html
+ok   390 Event day card has Print scorecards beside Capture scorecards {"t":"🖨 Print scorecards","org":"game-one","ev":"gd1","sib":true,"vis":true}
+ok   390 the screen opens and asks for that group's event ["game-one","gd1"]
+ok   390 layout matches the format (stroke play -> Individual) Match the event’s format (Individual) individual
+ok   390 individual: one card a player, 12 cards on 6 Letter sheets, one sheet in the preview: 12 cards · 2 per sheet (sheet turned sideways) · 6 sheets to print
+ok   390 course notes show
+ok   390 44 px controls, 16 px text, no sideways scroll  / 
+ok   390 Best ball layout: one card a group, 3 cards on 2 sheets 3 cards · 2 per sheet (sheet turned sideways) · 2 sheets to print
+ok   390 Full page preset: one card a sheet 3 cards · 1 per sheet · 3 sheets to print
+ok   390 Classic card draws the plain MGA card
+ok   390 Print puts 3 sheets in the print area with the page size last in the page {"n":1,"sheets":3,"page":"@media print{@page{size:8.5in 11in;margin:0}}","last":"bbsEccPage","saved":["game-one",{"paper":"letter","w":8.5,"h":11,"fill":true,"yards":true}]}
+ok   390 Print saves the card size for the group
+ok   390 Back closes the screen
+ok   390 2-man best ball: best ball cards, each player with his own pops (no team handicap; Kevin's board, Dec 17)
+ok   390 no page errors 
+ok   1280 Event day card has Print scorecards beside Capture scorecards {"t":"🖨 Print scorecards","org":"game-one","ev":"gd1","sib":true,"vis":true}
+ok   1280 the screen opens and asks for that group's event ["game-one","gd1"]
+ok   1280 layout matches the format (stroke play -> Individual) Match the event’s format (Individual) individual
+ok   1280 individual: one card a player, 12 cards on 6 Letter sheets, one sheet in the preview: 12 cards · 2 per sheet (sheet turned sideways) · 6 sheets to print
+ok   1280 course notes show
+ok   1280 44 px controls, 16 px text, no sideways scroll  / 
+ok   1280 Best ball layout: one card a group, 3 cards on 2 sheets 3 cards · 2 per sheet (sheet turned sideways) · 2 sheets to print
+ok   1280 Full page preset: one card a sheet 3 cards · 1 per sheet · 3 sheets to print
+ok   1280 Classic card draws the plain MGA card
+ok   1280 Print puts 3 sheets in the print area with the page size last in the page {"n":1,"sheets":3,"page":"@media print{@page{size:8.5in 11in;margin:0}}","last":"bbsEccPage","saved":["game-one",{"paper":"letter","w":8.5,"h":11,"fill":true,"yards":true}]}
+ok   1280 Print saves the card size for the group
+ok   1280 Back closes the screen
+ok   1280 2-man best ball: best ball cards, each player with his own pops (no team handicap; Kevin's board, Dec 17)
+ok   1280 no page errors 
+PASS
+exit 0
+== board-compact.mjs /tmp/board.html
+ok   390 Today: 15 action tiles, 16 px text, nothing cut off
+ok   390 Today: tiles 3 across (7 from 1000 px since bbs-td1)
+ok   390 Today: no sideways scroll
+ok   390 Today: sent list shows 6 with Show all 12
+ok   390 Today: a tile still opens its screen
+ok   390 Handicaps: first card open, the rest shut (ossssss)
+ok   390 Handicaps: tap opens one card, the other closes, 6 rows shown
+ok   390 Handicaps: Show all shows every row (12 + heading)
+ok   390 Handicaps: tap the open title to close it
+ok   390 Handicaps: the card that shows a message opens by itself
+ok   390 Handicaps: a shut card is one title line, 44 px or more
+ok   390 no script errors 
+ok   1280 Today: 15 action tiles, 16 px text, nothing cut off
+ok   1280 Today: tiles 7 across (7 from 1000 px since bbs-td1)
+ok   1280 Today: no sideways scroll
+ok   1280 Today: sent list shows 6 with Show all 12
+ok   1280 Today: a tile still opens its screen
+ok   1280 Handicaps: first card open, the rest shut (ossssss)
+ok   1280 Handicaps: tap opens one card, the other closes, 6 rows shown
+ok   1280 Handicaps: Show all shows every row (12 + heading)
+ok   1280 Handicaps: tap the open title to close it
+ok   1280 Handicaps: the card that shows a message opens by itself
+ok   1280 Handicaps: a shut card is one title line, 44 px or more
+ok   1280 no script errors 
+PASS: board compact screens
+exit 0

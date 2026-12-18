@@ -1,0 +1,28 @@
+letter | individual | ⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet | 2 cards per Letter 8.5 × 11 sheet (sheet turned sideways) · 6 sheets to print | list bars in preview: 0 | side QR strips: 2
+letter individual printed: 1, page errors: none
+letter | scramble | ⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet | 2 cards per Letter 8.5 × 11 sheet (sheet turned sideways) · 2 sheets to print | list bars in preview: 0 | side QR strips: 2
+letter scramble printed: 1, page errors: none
+letter | bestball | ⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet | 2 cards per Letter 8.5 × 11 sheet (sheet turned sideways) · 3 sheets to print | list bars in preview: 0 | side QR strips: 2
+letter bestball printed: 1, page errors: none
+letter | stableford | ⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet | 2 cards per Letter 8.5 × 11 sheet (sheet turned sideways) · 6 sheets to print | list bars in preview: 0 | side QR strips: 2
+letter stableford printed: 1, page errors: none
+letter | wolf | ⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet | 2 cards per Letter 8.5 × 11 sheet (sheet turned sideways) · 2 sheets to print | list bars in preview: 0 | side QR strips: 2
+letter wolf printed: 1, page errors: none
+letter | games | ⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet | 2 cards per Letter 8.5 × 11 sheet (sheet turned sideways) · 2 sheets to print | list bars in preview: 0 | side QR strips: 2
+letter games printed: 1, page errors: none
+letter | pinehurst | ⚙️ Card size: 11 × 4.25 in · Letter · 2 per sheet | 2 cards per Letter 8.5 × 11 sheet (sheet turned sideways) · 3 sheets to print | list bars in preview: 0 | side QR strips: 2
+letter pinehurst printed: 1, page errors: none
+legal | individual | ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet | 2 cards per Legal 8.5 × 14 sheet (sheet turned sideways) · 6 sheets to print | list bars in preview: 0 | side QR strips: 2
+legal individual printed: 1, page errors: none
+legal | scramble | ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet | 2 cards per Legal 8.5 × 14 sheet (sheet turned sideways) · 2 sheets to print | list bars in preview: 0 | side QR strips: 2
+legal scramble printed: 1, page errors: none
+legal | bestball | ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet | 2 cards per Legal 8.5 × 14 sheet (sheet turned sideways) · 3 sheets to print | list bars in preview: 0 | side QR strips: 2
+legal bestball printed: 1, page errors: none
+legal | stableford | ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet | 2 cards per Legal 8.5 × 14 sheet (sheet turned sideways) · 6 sheets to print | list bars in preview: 0 | side QR strips: 2
+legal stableford printed: 1, page errors: none
+legal | wolf | ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet | 2 cards per Legal 8.5 × 14 sheet (sheet turned sideways) · 2 sheets to print | list bars in preview: 0 | side QR strips: 2
+legal wolf printed: 1, page errors: none
+legal | games | ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet | 2 cards per Legal 8.5 × 14 sheet (sheet turned sideways) · 2 sheets to print | list bars in preview: 0 | side QR strips: 2
+legal games printed: 1, page errors: none
+legal | pinehurst | ⚙️ Card size: 14 × 4.25 in · Legal · 2 per sheet | 2 cards per Legal 8.5 × 14 sheet (sheet turned sideways) · 3 sheets to print | list bars in preview: 0 | side QR strips: 2
+legal pinehurst printed: 1, page errors: none
