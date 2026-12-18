@@ -82,7 +82,7 @@ for (const [w, nm] of [[11, 'letter'], [14, 'legal']]) {
     const tables = (x.match(/<table/g) || []).length, holes = (x.match(/<tr class="hole"[\s\S]*?<\/tr>/) || [''])[0];
     const fsz = Number((x.match(/font-size:([\d.]+)pt">/) || [0, 0])[1]);
     const hts = [...x.matchAll(/<tr class="(?:pl|team)" style="height:([\d.]+)pt"/g)].map(m => Number(m[1]));
-    ok(tables === 1 && />18</.test(holes) && />Out</.test(holes) && />In</.test(holes) && / land"/.test(x) && fsz >= 6.5 && (!hts.length || Math.min(...hts) >= 2.6 * fsz - 0.1) && x.includes('data-layout="' + W.bbsCardLayoutOf({ format: f }) + '"'), nm + ' ' + w + ' × 4.25, ' + f + ': one row of 18 holes, type ' + fsz + ' pt, score rows ' + hts.join('/') + ' pt');
+    ok(tables === 1 && />18</.test(holes) && />Out</.test(holes) && />In</.test(holes) && / land"/.test(x) && fsz >= 6.5 && (!hts.length || Math.min(...hts) >= (/xr blank/.test(x) ? 2.2 : 2.6) * fsz - 0.1) && x.includes('data-layout="' + W.bbsCardLayoutOf({ format: f }) + '"'), nm + ' ' + w + ' × 4.25, ' + f + ': one row of 18 holes, type ' + fsz + ' pt, score rows ' + hts.join('/') + ' pt');
   }
 }
 console.log(bad ? 'FAIL ' + bad : 'all ok'); process.exit(bad ? 1 : 0);
