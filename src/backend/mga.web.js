@@ -35,7 +35,7 @@ import { computeFlightResults, suggestFlights, poyStandings, standingGapText, ra
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
-import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
+import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioPotRun, seasonOf as hioSeason } from 'backend/hioClub';
 import { isTestEvent as _isTestEv, isBoardTest as _isBoardTest, visibleEvents as _visEvents, realEvents as _realEvents, isTestSeason as _isTestSeason, isBoardRow as _isBoardRow } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
 import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
@@ -3049,16 +3049,24 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
   if (nextH1 && s.h1On !== false && _cmFee(nextH1, s) > 0) { const q = await _cmQuote(nextH1, member, false, true, orgId, s); rejoin = { eventId: nextH1._id, eventTitle: nextH1.title, missed: q.missed, backPay: q.backPay, thisEvent: q.h1This, total: q.total, text: q.text }; }
   const covered = new Set(h1Mine.map(c => c.forEventId));
   // P4 item 15: the member's Hole-in-One year (paid through, owed, what the year costs). Drafts count: the 2027 schedule is still in draft.
-  let year = null;
+  let year = null, livePot = null;
   try {
     const all = _realEvents(await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now.getFullYear(), 0, 1)).ne('status', 'cancelled')));
     const up = all.filter(e => _cmH1Eligible(e, s) && new Date(e.endDate || e.startDate) >= new Date(now.getTime() - 86400000)).sort((a, b) => new Date(a.startDate) - new Date(b.startDate))[0];
     const ys = up ? hioSeason(up) : String(now.getFullYear());
     const evs = hioSeasonEvents(all, ys, s.rule);
     if (evs.length) year = Object.assign(hioMemberYear(mine, evs, s.rule, s.h1Fee, now), { season: ys, fee: _cmFee(evs[0], s), startsOn: s.rule && s.rule.starts, first: { title: evs[0].title, startDate: evs[0].startDate } });
+    // Kevin, Dec 18 2026, 6:50 PM Central: the Hole-in-One pot on MGA Home is live at all times: everything paid in for the
+    // events so far plus the next event, set back to $0 after a hole-in-one wins it, and never carried into the next year.
+    if (evs.length) {
+      const side = await ALL(wixData.query('SidePrizes').hasSome('eventId', evs.map(e => e._id))).catch(() => []);
+      const aces = side.filter(x => x.type === 'Hole-in-one').map(x => ({ eventId: x.eventId, memberId: (x.winnerMemberIds || [])[0] || null, name: x.winnerNames || '' }));
+      const run = hioPotRun(evs, orgLines, aces, s.rule, { today: now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) });
+      livePot = run.next ? run.next.pot : 0;
+    }
   } catch (e) { year = null; }
   return {
-    year, potCash: potCollected, potStart: Number(s.rule && s.rule.potStart) || 0, potNow: (Number(s.rule && s.rule.potStart) || 0) + potCollected, // Kurt, Dec 17 2026: current HIO pot in plain view
+    year, potCash: potCollected, potStart: Number(s.rule && s.rule.potStart) || 0, potNow: livePot != null ? livePot : (Number(s.rule && s.rule.potStart) || 0) + potCollected, // Kurt, Dec 17 2026: current HIO pot in plain view
     h1On: s.h1On !== false, h1Fee: nextH1 ? _cmFee(nextH1, s) : (year ? year.fee : Number(s.h1Fee) || 0), skinsPerDay: Number(s.skinsPerDay) || 0,
     inClub: !!(nextH1 && covered.has(nextH1._id)) || (!!h1Mine.length && !(rejoin && rejoin.missed)),
     eventsCharged: covered.size, eventsPaid: new Set(h1Mine.filter(c => c.status === 'collected' || c.status === 'paid_out').map(c => c.forEventId)).size,

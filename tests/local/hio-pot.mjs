@@ -29,4 +29,13 @@ ok(JSON.stringify(r.drawing.eligible.map(x => x.name)) === '["Able, A","Baker, B
 r = hioPotRun(evs, lines, [{ eventId: 'dec', memberId: 'a', name: 'A' }], rule, { today: '2027-12-12' });
 ok(!r.drawing.due && r.drawing.pot === 0, 'an ace in December: no drawing');
 ok(hioPotRun([], [], [], rule).rows.length === 0, 'no events: nothing');
+// Kevin, Dec 18 2026, 6:50 PM Central: live at all times, keeps totaling until someone wins, $0 after a win, stays in 2027.
+const k = [E('j', '2027-01-09'), E('f', '2027-02-13'), E('m', '2027-03-13')];
+const kl = [L('a', 'j'), L('b', 'j'), L('a', 'f'), L('b', 'f')];
+const kr = { potStart: 2650, starts: '2027-01-09' };
+ok(hioPotRun(k, kl, [], kr, { today: '2027-03-01' }).next.pot === 2670, 'nobody has won: Jan + Feb keep totaling on top of the $2,650 ($2,670 going into March)');
+ok(hioPotRun(k, kl, [{ eventId: 'f', memberId: 'a', name: 'A' }], kr, { today: '2027-03-01' }).next.pot === 0, 'won at the Rust Buster: March shows $0');
+ok(hioPotRun(k, kl.concat([L('c', 'm')]), [{ eventId: 'f', memberId: 'a', name: 'A' }], kr, { today: '2027-03-14' }).rows[2].pot === 5, 'March builds again from its own entries');
+const n28 = hioPotRun([E('j8', '2028-01-08')], [L('a', 'j8')], [], kr, { today: '2028-01-01' });
+ok(n28.rows[0].carriedIn === 0 && n28.next.pot === 5, '2028 starts at $0: the $2,650 and 2027 money never carry over');
 console.log(bad ? 'FAILED ' + bad : 'PASS'); process.exit(bad ? 1 : 0);

@@ -166,7 +166,11 @@ export function hioPotRun(seasonEvents, lines, aces, rule, opts = {}) {
     paidIn.set(l.forEventId, r2(paidIn.get(l.forEventId) + (Number(l.amount) || 0)));
     if (l.memberId) paidBy.get(l.forEventId).add(l.memberId);
   }
-  let carry = r2((rule && rule.potStart) || 0);
+  // The money on hand goes into the club's first season only (2027). Each later season starts at $0: Kevin, Dec 18 2026,
+  // "it will not carry over to 2028. It will stay 2027" (no hole-in-one by December: the balance goes to the drawing).
+  const firstSeason = rule && rule.starts ? String(rule.starts).slice(0, 4) : null;
+  const startsHere = !firstSeason || !evs.length || seasonOf(evs[0]) === firstSeason;
+  let carry = startsHere ? r2((rule && rule.potStart) || 0) : 0;
   const rows = evs.map((e, i) => {
     const carriedIn = carry, pin = paidIn.get(e._id), pot = r2(carriedIn + pin);
     const mine = (aces || []).filter(a => a && a.eventId === e._id);
