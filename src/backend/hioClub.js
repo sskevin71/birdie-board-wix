@@ -9,10 +9,10 @@
 
 // Same rule as backend/testEvent.js isTestEvent (kept inline: this file has no imports so the local tests run it).
 const isTestEvent = ev => !!(ev && (ev.testEvent === true || ev.practice || ev.testData || /^\s*(practice|qa test|test)\b/i.test(String(ev.title || ''))));
-// potStart: the Hole-in-One pot already on hand (Kurt Lilley, Dec 17 2026: "Current HIO Pot $2,650"). The members' home
-// shows potStart + the Hole-in-One money collected at check-in. A ClubMoneySettings row may set h1PotStart instead.
-// Lower it here when the pot is paid out.
-export const STERLING_HIO = { starts: '2027-01-09', fee: { 2027: 5 }, potStart: 2650 };
+// potStart: money in the pot before the first event. Kevin, Dec 18 2026, 7:01 PM Central: "0 is at 2027, not 2650. That was
+// just a number." (Kurt's Dec 17 "Current HIO Pot $2,650" was only a sample figure.) The 2027 pot starts at $0 and builds from
+// what members pay in. A ClubMoneySettings row may set h1PotStart instead.
+export const STERLING_HIO = { starts: '2027-01-09', fee: { 2027: 5 }, potStart: 0 };
 
 const CLUB_EVENT = /club\s*championship|member[\s-]*guest/i;
 const HORSE = /horse\s*race/i;
@@ -153,7 +153,7 @@ export function hioCheckInPlan(memberLines, seasonEvents, fromEventId, count, ru
      any odd cent carries); the pot then starts over in the next event; no hole-in-one: the whole pot carries over;
    - no hole-in-one in December: the balance (December entries included) goes to a drawing among members paid for all the
      qualifying events, present to win; the board sets how many names are drawn before December.
-   The first event starts from rule.potStart (the pot already on hand, Kurt Lilley Dec 17 2026: $2,650).
+   The first event starts from rule.potStart ($0 for Sterling's 2027: Kevin, Dec 18 2026).
    aces: [{ eventId, memberId, name, hole }]. names: { memberId: name } for the drawing list. Read only. */
 const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
 export function hioPotRun(seasonEvents, lines, aces, rule, opts = {}) {

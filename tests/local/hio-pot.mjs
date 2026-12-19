@@ -38,4 +38,6 @@ ok(hioPotRun(k, kl, [{ eventId: 'f', memberId: 'a', name: 'A' }], kr, { today: '
 ok(hioPotRun(k, kl.concat([L('c', 'm')]), [{ eventId: 'f', memberId: 'a', name: 'A' }], kr, { today: '2027-03-14' }).rows[2].pot === 5, 'March builds again from its own entries');
 const n28 = hioPotRun([E('j8', '2028-01-08')], [L('a', 'j8')], [], kr, { today: '2028-01-01' });
 ok(n28.rows[0].carriedIn === 0 && n28.next.pot === 5, '2028 starts at $0: the $2,650 and 2027 money never carry over');
+import { hioRule } from '../../src/backend/hioClub.js';
+ok(hioRule('sterling-mga').potStart === 0, 'Sterling 2027 pot starts at $0 (Kevin, Dec 18 2026: "0 is at 2027, not 2650")');
 console.log(bad ? 'FAILED ' + bad : 'PASS'); process.exit(bad ? 1 : 0);
