@@ -1,0 +1,27 @@
+# One-off: runs the /board check-in screen test (tests/local/board-ci1.mjs) in a real browser before it goes live. Delete after.
+name: Check-in screen test
+on:
+  push:
+    branches: [claude/check-in-read-test]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Test
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/board.html
+          node tests/local/check-in-read.mjs
+          node tests/local/hio-pot.mjs
+          node tests/local/board-hiop.mjs /tmp/board.html
+          node tests/local/board-ci1.mjs /tmp/board.html
