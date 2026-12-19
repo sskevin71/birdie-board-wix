@@ -49,7 +49,7 @@ import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
 import { computeSkins, skinGames } from 'backend/skins';
 import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/find';
 import { poyStandings, scoringDays, combineDayScores } from 'backend/results';
-import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, seasonOf as hioSeason } from 'backend/hioClub';
+import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, hioPotRun, seasonOf as hioSeason } from 'backend/hioClub';
 import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
 import { BOARD_VIDEOS as _HOWTO_BOARD } from 'backend/howToVideos';
@@ -81,14 +81,14 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
+    view: 'boardHioPot boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardFlightPlan boardSaveStarts boardSaveFlights boardSendToPro',
     handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
-    money: 'boardH1CheckInSave boardCheckInSave boardQuickTick boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
+    money: 'boardH1CheckInSave boardCheckInSave boardQuickTick boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave boardHioAceSave boardHioDrawSet',
     minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
     members: 'boardDecideMembership',
     roles: 'boardSaveRoles boardProShopSave'
@@ -4166,6 +4166,76 @@ export const boardReadCheckIn = webMethod(Permissions.SiteMember, async (eventId
   const parsed = ciReadParse(((j.content || []).find(c => c.type === 'text') || {}).text || '', players);
   if (!parsed) throw new Error('Could not read the sheet. Retake it flat, close up, no glare, or tick the rows by hand.');
   return parsed;
+});
+/* ===================================================================================================
+   Kevin, Dec 18 2026 (held item SA-6, "I uploaded the rules... They're on the website"): the Hole-in-One Club pot by the posted
+   rules (hioClub.js hioPotRun). /board Club money → "🏆 Hole-in-One pot": each qualifying event's pot (carried in + paid in),
+   any hole-in-one and what it pays, what carries over, and the December drawing (members paid for all the qualifying events,
+   and how many names the board will draw). A hole-in-one is one SidePrizes row (type 'Hole-in-one') per player, which the
+   results pages already list. Nothing here moves money: the treasurer pays the winner as always. MGA Home is not touched.
+   =================================================================================================== */
+const _HIO_TYPE = 'Hole-in-one';
+async function _hioPotData(forSeason) {
+  const { s, row } = await _cmbSettings();
+  const now = new Date();
+  const all = (await ALL(wixData.query('Events').eq('organizationId', ORG).ne('status', 'cancelled'))).filter(e => e.testEvent !== true);
+  const up = all.filter(e => hioEligible(e, s.rule) && new Date(e.endDate || e.startDate) >= new Date(now.getTime() - 86400000)).sort((a, b) => new Date(a.startDate) - new Date(b.startDate))[0];
+  const season = forSeason ? String(forSeason) : up ? hioSeason(up) : String(now.getFullYear());
+  const evs = hioSeasonEvents(all, season, s.rule);
+  const ids = evs.map(e => e._id);
+  const [lines, side] = ids.length ? await Promise.all([
+    ALL(wixData.query('ClubCharges').eq('organizationId', ORG).hasSome('forEventId', ids)),
+    ALL(wixData.query('SidePrizes').hasSome('eventId', ids))]) : [[], []];
+  const aces = side.filter(x => x.type === _HIO_TYPE).map(x => ({ eventId: x.eventId, memberId: (x.winnerMemberIds || [])[0] || null, name: x.winnerNames || '', hole: x.hole || null, _id: x._id }));
+  const mids = [...new Set(lines.filter(l => l.memberId).map(l => l.memberId))];
+  const mem = mids.length ? await ALL(wixData.query('Members').hasSome('_id', mids)) : [];
+  const names = {}; mem.forEach(m => { names[m._id] = [m.lastName, m.nickname || m.firstName].filter(Boolean).join(', '); });
+  const drawNames = row && row.h1DrawNames != null ? Number(row.h1DrawNames) : null;
+  const today = now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  return { s, row, evs, aces, run: hioPotRun(evs, lines, aces, s.rule, { today, drawNames, names }), season, drawNames };
+}
+export const boardHioPot = webMethod(Permissions.SiteMember, async (season) => {
+  await _cmbBoard('boardHioPot');
+  const d = await _hioPotData(/^\d{4}$/.test(String(season || '')) ? String(season) : null);
+  return { season: d.season, potStart: d.s.rule.potStart, fee: d.evs.length ? hioFee(d.evs[0], d.s.rule, d.s.h1Fee) : 0, events: d.evs.length, ...d.run };
+});
+/** The board records (or clears) the hole-in-ones of one event: [{ memberId, hole }]. Players are taken from the event's field. */
+export const boardHioAceSave = webMethod(Permissions.SiteMember, async (eventId, list = []) => {
+  await _cmbBoard('boardHioAceSave');
+  const { s } = await _cmbSettings();
+  const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
+  if (!ev || ev.organizationId !== ORG || !hioEligible(ev, s.rule)) throw new Error('That event is not a Hole-in-One Club event.');
+  const entries = await ALL(wixData.query('Entries').eq('eventId', ev._id));
+  const byM = new Map(entries.filter(e => e.memberId).map(e => [e.memberId, e]));
+  const rows = [], seen = new Set();
+  for (const x of (Array.isArray(list) ? list : []).slice(0, 10)) {
+    const en = byM.get(String((x && x.memberId) || '')); if (!en || seen.has(en.memberId)) continue; seen.add(en.memberId);
+    const h = Math.round(Number(x.hole));
+    rows.push({ _id: ev._id + '-hio-' + en.memberId, organizationId: ORG, eventId: ev._id, type: _HIO_TYPE, hole: h >= 1 && h <= 18 ? h : null, winnerMemberIds: [en.memberId], winnerNames: en.playerName || '' });
+  }
+  const old = (await ALL(wixData.query('SidePrizes').eq('eventId', ev._id))).filter(x => x.type === _HIO_TYPE);
+  for (const o of old) await wixData.remove('SidePrizes', o._id, SA);
+  // amount: what each ace pays by the rules, so the results pages show it
+  const d0 = await _hioPotData(hioSeason(ev));
+  if (rows.length) {
+    const lines = await ALL(wixData.query('ClubCharges').eq('organizationId', ORG).hasSome('forEventId', d0.evs.map(e => e._id)));
+    const aces = d0.aces.filter(a => a.eventId !== ev._id).concat(rows.map(r => ({ eventId: ev._id, memberId: r.winnerMemberIds[0], name: r.winnerNames, hole: r.hole })));
+    const after = hioPotRun(d0.evs, lines, aces, d0.s.rule);
+    const er = after.rows.find(r => r._id === ev._id) || { winners: [], pot: 0 };
+    for (const r of rows) { const w = er.winners.find(x => x.memberId === r.winnerMemberIds[0]); r.amount = w ? w.amount : 0; r.pot = er.pot; r.note = w ? '' : 'not paid into the Hole-in-One Club for this event: no payout'; }
+    await wixData.bulkInsert('SidePrizes', rows, SA);
+  }
+  return { saved: rows.length, rows: rows.map(r => ({ name: r.winnerNames, hole: r.hole, amount: r.amount, note: r.note })) };
+});
+/** How many names the board will draw in December if no one makes a hole-in-one (set before the December event). */
+export const boardHioDrawSet = webMethod(Permissions.SiteMember, async (n) => {
+  const me = await _cmbBoard('boardHioDrawSet');
+  const k = Math.round(Number(n));
+  if (!(k >= 1 && k <= 50)) throw new Error('Pick 1 to 50 names.');
+  const { row } = await _cmbSettings();
+  const out = Object.assign({}, row || { organizationId: ORG }, { h1DrawNames: k, changedBy: ((me.firstName || '') + ' ' + (me.lastName || '')).trim() });
+  if (out._id) await wixData.update('ClubMoneySettings', out, SA); else await wixData.insert('ClubMoneySettings', out, SA);
+  return { ok: true, drawNames: k };
 });
 /* ===================================================================================================
    Kevin, Dec 15 2026 (Kurt likes it): Skins & Hole-in-One sign-up on a phone, for the board at the check-in table.

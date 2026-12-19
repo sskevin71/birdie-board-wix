@@ -1,0 +1,114 @@
+<style id="bbs-hiop-css">
+/* Kevin, Dec 18 2026 (held item SA-6): Hole-in-One pot by the posted HIO Club rules. */
+#app .hp-top{border:2px solid #0B1F33;border-radius:12px;background:#fff;padding:10px 12px;margin:8px 0}
+#app .hp-top b{font-size:22px}
+#app .hp-ev{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:6px 0;padding:8px 10px}
+#app .hp-ev.next{border:2px solid #1F6E43}
+#app .hp-ev .hp-n{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#app .hp-ev .hp-n b{font-size:17px;overflow-wrap:anywhere}
+#app .hp-ev .hp-n span{flex:none;font-weight:800;color:#0B1F33}
+#app .hp-win{font-weight:800;color:#1F6E43;margin-top:4px}
+#app .hp-no{color:#B3261E;margin-top:4px}
+#app .hp-ace{border:1px dashed #9a927d;border-radius:10px;padding:8px;margin-top:8px}
+#app .hp-ace select,#app .hp-ace input,#app #hpDraw{min-height:44px;font-size:16px;box-sizing:border-box}
+#app .hp-ace select{width:100%}
+#app .hp-ace input{width:90px}
+#app .hp-ace .btn,#app .hp-ev .btn,#app .hp-dr .btn{min-height:44px}
+#app .hp-dr{border:1px solid #d9d3c3;border-radius:10px;background:#fff;margin:10px 0;padding:8px 12px}
+#app .hp-dr ol{margin:6px 0 0 20px;padding:0}
+</style>
+<script>
+(function(){
+/* Birdie Board Solutions - /board, Kevin, Dec 18 2026 (held item SA-6, "I uploaded the rules... They're on the website").
+   Screen go('hiop') ("🏆 Hole-in-One pot", from Club money): the Hole-in-One Club pot by the posted rules (hioPotRun):
+   - the pot for the next event in big type, and what has been paid out this year;
+   - one card per qualifying event: carried in + paid in = pot, any hole-in-one and what it pays (several split it), what
+     carries over, or that the pot starts over; a hole-in-one by a member who had not paid in for that event pays nothing;
+   - "Record a hole-in-one" on an event that has been played or is today: pick the player from the field and the hole;
+   - the December drawing: members paid for every qualifying event, and how many names the board will draw (set before December).
+   Backend boardHioPot / boardHioAceSave / boardHioDrawSet (+ boardCheckInSheet for the field). Never moves money. */
+if (window.__bbsHiop) return; window.__bbsHiop = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
+function $m(v){ v = Math.round(Number(v || 0) * 100) / 100; var s = v % 1 ? v.toFixed(2) : String(v); return '$' + s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function dd(x){ if (!x) return ''; var d = new Date(x); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' }); }
+var H = { d: null, ace: null, field: null, list: [] };
+function say(t, bad){ var b = document.getElementById('hpMsg'); if (b) b.innerHTML = t ? '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>' : ''; }
+function todayCt(){ return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); }
+function canRecord(r){ return r.played || String(new Date(r.startDate).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })) <= todayCt(); }
+/* ---- entry point on Club money ---- */
+function addBtn(where){ if (!where || document.getElementById('hiopOpenCm')) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'hiopOpenCm'; b.className = 'btn alt'; b.textContent = '🏆 Hole-in-One pot'; b.setAttribute('aria-label', 'Hole-in-One pot by event, hole-in-ones and the December drawing'); where.appendChild(b); }
+if (R.cmoney && !R.cmoney.__hiop) { var _c = R.cmoney; R.cmoney = keep(async function(){ var r = await _c.apply(this, arguments);
+  try { if (S.cur !== 'cmoney') return r; var h = app.querySelector('h2'), pot = h ? h.nextElementSibling : null; if (pot && pot.classList.contains('card')) addBtn(pot.lastElementChild || pot); } catch(x){}
+  return r; }, _c); R.cmoney.__hiop = 1; }
+/* ---- the screen ---- */
+function evCard(r){
+  var next = H.d.next && H.d.next._id === r._id;
+  var h = '<div class="hp-ev' + (next ? ' next' : '') + '" data-hp-ev="' + E(r._id) + '"><div class="hp-n"><b>' + r.n + '. ' + E(r.title) + '</b><span>' + E(dd(r.startDate)) + '</span></div>'
+    + '<div>Carried in ' + $m(r.carriedIn) + ' + paid in ' + $m(r.paidIn) + ' (' + r.members + ' member' + (r.members === 1 ? '' : 's') + ') = <b>pot ' + $m(r.pot) + '</b>' + (next ? ' · next event' : '') + '</div>';
+  r.winners.forEach(function(w){ h += '<div class="hp-win">🏆 ' + E(w.name) + (w.hole ? ' (hole ' + w.hole + ')' : '') + ' wins ' + $m(w.amount) + '</div>'; });
+  r.notInClub.forEach(function(w){ h += '<div class="hp-no">' + E(w.name) + (w.hole ? ' (hole ' + w.hole + ')' : '') + ' made a hole-in-one but had not paid in for this event: no payout.</div>'; });
+  if (r.winners.length) h += '<div class="muted">The pot starts over at the next event' + (r.carriedOut ? ' (' + $m(r.carriedOut) + ' left over carries)' : '') + '.</div>';
+  else if (r.played) h += '<div class="muted">No hole-in-one: ' + $m(r.carriedOut) + ' carries over.</div>';
+  if (canRecord(r)) {
+    if (H.ace === r._id) {
+      var opts = (H.field || []).map(function(p){ return '<option value="' + E(p.memberId) + '">' + E(p.name) + (p.hioPaidHere ? '' : ' (not paid in)') + '</option>'; }).join('');
+      h += '<div class="hp-ace">' + (H.field ? (H.list.length ? H.list.map(function(x, i){ return '<div style="margin:4px 0"><label>Player<select data-hp-p="' + i + '" aria-label="Player who made the hole-in-one"><option value="">Choose the player</option>' + opts.replace('value="' + E(x.memberId) + '"', 'value="' + E(x.memberId) + '" selected') + '</select></label> <label>Hole <input type="number" min="1" max="18" inputmode="numeric" data-hp-h="' + i + '" value="' + E(x.hole || '') + '" aria-label="Hole"></label> <button type="button" class="btn alt" data-hp-rm="' + i + '">Remove</button></div>'; }).join('') : '<p class="muted">No hole-in-one recorded. Add one, or save to clear.</p>')
+        + '<button type="button" class="btn alt" id="hpAdd">+ Add a player</button> <button type="button" class="btn" id="hpSave">Save hole-in-ones</button> <button type="button" class="btn alt" id="hpCancel">Cancel</button>' : '<p class="muted">Loading the field…</p>') + '</div>';
+    } else h += '<button type="button" class="btn alt" data-hp-rec="' + E(r._id) + '" style="margin-top:6px">' + (r.winners.length || r.notInClub.length ? 'Change hole-in-ones' : 'Record a hole-in-one') + '</button>';
+  }
+  return h + '</div>';
+}
+function draw(){
+  if (S.cur !== 'hiop' || !H.d) return;
+  var d = H.d, dr = d.drawing || {}, last = d.rows[d.rows.length - 1];
+  app.innerHTML = '<button type="button" class="btn alt" id="hpBack">← Club money</button><h2>Hole-in-One pot</h2>'
+    + (d.rows.length ? '<div class="hp-top">' + (d.next ? 'Pot for the next event, ' + E(d.next.title) + ' (' + E(dd(d.next.startDate)) + '): <b>' + $m(d.next.pot) + '</b>' : 'Season over.') + '<div class="muted">' + E(d.season) + ' · ' + d.events + ' qualifying events · ' + $m(d.fee) + ' an event · paid out so far ' + $m(d.paidOut) + '</div></div>'
+      + '<p class="muted">By the posted Hole in One Club rules: each event\u2019s fees go in that event\u2019s pot (paid-ahead money in its own event). A hole-in-one by a member who paid in wins the pot, several split it, and it starts over; no hole-in-one carries the whole pot to the next event.</p>'
+      + '<div id="hpMsg" role="status"></div>' + d.rows.map(evCard).join('')
+      + '<div class="hp-dr"><b>December drawing' + (last ? ' (no hole-in-one at ' + E(last.title) + ')' : '') + '</b>'
+      + (dr.due ? '<div>Drawing pot: <b>' + $m(dr.pot) + '</b>' + (dr.each ? ' · ' + $m(dr.each) + ' a name' : '') + '</div>' : '<div class="muted">Only if no one makes a hole-in-one in December. Members must have paid for all ' + d.events + ' events and be present to win.</div>')
+      + '<label style="display:block;margin-top:6px">Names to draw (set before December) <input type="number" min="1" max="50" inputmode="numeric" id="hpDraw" value="' + E(dr.names || '') + '" style="width:90px"></label> <button type="button" class="btn alt" id="hpDrawSave">Save</button>'
+      + '<div style="margin-top:6px">Paid for all ' + d.events + ' events: <b>' + dr.eligible.length + '</b></div>'
+      + (dr.eligible.length ? '<ol>' + dr.eligible.map(function(x){ return '<li>' + E(x.name) + '</li>'; }).join('') + '</ol>' : '') + '</div>'
+    : '<p class="muted">No Hole-in-One Club events yet.</p>');
+}
+R.hiop = async function(){
+  app.innerHTML = '<h2>Hole-in-One pot</h2><p class="muted">Loading…</p>';
+  try { H.d = await call('boardHioPot'); } catch (x) { app.innerHTML = '<button type="button" class="btn alt" id="hpBack">← Club money</button><h2>Hole-in-One pot</h2><div class="msg err">' + E((x && x.message) || 'Could not load the pot.') + '</div>'; return; }
+  if (S.cur !== 'hiop') return; H.ace = null; draw();
+};
+async function openAce(id){
+  var r = H.d.rows.find(function(x){ return x._id === id; }); if (!r) return;
+  H.ace = id; H.field = null; H.list = r.winners.concat(r.notInClub).map(function(w){ return { memberId: w.memberId || '', hole: w.hole || '' }; }); if (!H.list.length) H.list = [{ memberId: '', hole: '' }]; draw();
+  try { var f = await call('boardCheckInSheet', id); if (H.ace !== id) return; H.field = (f.players || []).filter(function(p){ return p.memberId && !p.guest; }); draw(); }
+  catch (x) { H.ace = null; draw(); say((x && x.message) || 'Could not load the field.', true); }
+}
+async function saveAce(btn){
+  var list = H.list.filter(function(x){ return x.memberId; });
+  btn.disabled = true;
+  try { var r = await call('boardHioAceSave', H.ace, list); H.ace = null; H.d = await call('boardHioPot'); draw();
+    say(r.saved ? r.rows.map(function(x){ return x.name + (x.hole ? ' (hole ' + x.hole + ')' : '') + (x.amount ? ': wins ' + $m(x.amount) : ': ' + (x.note || 'no payout')); }).join('. ') + '.' : 'No hole-in-one recorded for that event.'); }
+  catch (x) { btn.disabled = false; say((x && x.message) || 'Could not save.', true); }
+}
+document.addEventListener('change', function(e){
+  if (typeof S === 'undefined' || S.cur !== 'hiop' || !e.target || !e.target.getAttribute) return;
+  var t = e.target, p = t.getAttribute('data-hp-p'), h = t.getAttribute('data-hp-h');
+  if (p != null) H.list[+p].memberId = t.value; if (h != null) H.list[+h].hole = t.value;
+});
+document.addEventListener('click', async function(e){
+  var b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b || typeof S === 'undefined') return;
+  if (b.id === 'hiopOpenCm') { e.preventDefault(); go('hiop'); return; }
+  if (S.cur !== 'hiop') return;
+  if (b.id === 'hpBack') { go('cmoney'); return; }
+  var rec = b.getAttribute('data-hp-rec'); if (rec) { openAce(rec); return; }
+  var rm = b.getAttribute('data-hp-rm'); if (rm != null) { H.list.splice(+rm, 1); draw(); return; }
+  if (b.id === 'hpAdd') { H.list.push({ memberId: '', hole: '' }); draw(); return; }
+  if (b.id === 'hpCancel') { H.ace = null; draw(); return; }
+  if (b.id === 'hpSave') { saveAce(b); return; }
+  if (b.id === 'hpDrawSave') { var n = (document.getElementById('hpDraw') || {}).value; b.disabled = true;
+    try { await call('boardHioDrawSet', n); H.d = await call('boardHioPot'); draw(); say('Saved: ' + n + ' name' + (+n === 1 ? '' : 's') + ' will be drawn.'); }
+    catch (x) { b.disabled = false; say((x && x.message) || 'Could not save.', true); } return; }
+});
+})();
+</script>

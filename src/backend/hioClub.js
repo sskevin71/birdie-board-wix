@@ -144,3 +144,53 @@ export function hioCheckInPlan(memberLines, seasonEvents, fromEventId, count, ru
   const total = add.reduce((t, l) => t + l.amount, 0) + live.filter(l => mark.includes(l._id)).reduce((t, l) => t + (Number(l.amount) || 0), 0);
   return { mark, add, skip, events: mark.length + add.length, total: Math.round(total * 100) / 100 };
 }
+
+/* Kevin, Dec 18 2026 (held item SA-6, "I uploaded the rules... They're on the website"): the Hole-in-One pot event by event,
+   from the posted HIO Club rules (membersApp HIO_RULES):
+   - each qualifying event's pot = what carried in + the fees paid for that event (a member who pays the year up front has $5
+     allocated to each event, so paid-ahead money lands in its own event's pot, not January's);
+   - a hole-in-one in a qualifying event by a member who paid that event's fee wins that event's pot; several split it (to the cent,
+     any odd cent carries); the pot then starts over in the next event; no hole-in-one: the whole pot carries over;
+   - no hole-in-one in December: the balance (December entries included) goes to a drawing among members paid for all the
+     qualifying events, present to win; the board sets how many names are drawn before December.
+   The first event starts from rule.potStart (the pot already on hand, Kurt Lilley Dec 17 2026: $2,650).
+   aces: [{ eventId, memberId, name, hole }]. names: { memberId: name } for the drawing list. Read only. */
+const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+export function hioPotRun(seasonEvents, lines, aces, rule, opts = {}) {
+  const evs = seasonEvents || [];
+  const today = String(opts.today || new Date().toISOString()).slice(0, 10);
+  const paidLines = sameKindLines(lines, evs).filter(l => /^h1_/.test(l.type) && PAID(l.status));
+  const paidIn = new Map(evs.map(e => [e._id, 0])), paidBy = new Map(evs.map(e => [e._id, new Set()]));
+  for (const l of paidLines) {
+    if (!paidIn.has(l.forEventId)) continue;
+    paidIn.set(l.forEventId, r2(paidIn.get(l.forEventId) + (Number(l.amount) || 0)));
+    if (l.memberId) paidBy.get(l.forEventId).add(l.memberId);
+  }
+  let carry = r2((rule && rule.potStart) || 0);
+  const rows = evs.map((e, i) => {
+    const carriedIn = carry, pin = paidIn.get(e._id), pot = r2(carriedIn + pin);
+    const mine = (aces || []).filter(a => a && a.eventId === e._id);
+    const win = mine.filter(a => a.memberId && paidBy.get(e._id).has(a.memberId));
+    const each = win.length ? Math.floor(pot * 100 / win.length) / 100 : 0;
+    carry = win.length ? r2(pot - each * win.length) : pot;
+    return { _id: e._id, n: i + 1, title: e.title, startDate: e.startDate, played: dayOf(e.endDate || e.startDate) < today,
+      carriedIn, paidIn: pin, members: paidBy.get(e._id).size, pot,
+      winners: win.map(a => ({ memberId: a.memberId, name: a.name || '', hole: a.hole || null, amount: each })),
+      notInClub: mine.filter(a => !win.includes(a)).map(a => ({ memberId: a.memberId || null, name: a.name || '', hole: a.hole || null })),
+      carriedOut: carry };
+  });
+  const next = rows.find(r => !r.played) || null;
+  const last = rows[rows.length - 1] || null;
+  // Paid for every qualifying event (the $60 for 2027): the only members who can be drawn.
+  const allPaid = evs.length ? [...paidBy.get(evs[0]._id)].filter(id => evs.every(e => paidBy.get(e._id).has(id))) : [];
+  const names = opts.names || {};
+  const n = Math.round(Number(opts.drawNames) || 0);
+  const drawingPot = last ? (last.winners.length ? 0 : last.carriedOut) : 0;
+  const drawing = {
+    due: !!(last && last.played && !last.winners.length), pot: drawingPot,
+    names: n > 0 ? n : null, each: n > 0 && drawingPot > 0 ? Math.floor(drawingPot * 100 / n) / 100 : null,
+    eligible: allPaid.map(id => ({ memberId: id, name: names[id] || '' })).sort((a, b) => String(a.name).localeCompare(String(b.name))),
+  };
+  return { rows, next: next ? { _id: next._id, title: next.title, startDate: next.startDate, pot: next.pot } : null,
+    paidOut: r2(rows.reduce((t, r) => t + r.winners.reduce((s, w) => s + w.amount, 0), 0)), drawing };
+}
