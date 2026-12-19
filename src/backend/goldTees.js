@@ -66,10 +66,29 @@ export function teeChoices(member, today) {
 }
 function longDate(s) { const p = ymd(s); return new Date(Date.UTC(p.y, p.m - 1, p.d)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }
 /** The email draft the board copies or opens in its own email. The site never sends it. */
-export function goldOfferDraft(member, turns65, orgTitle) {
+export function goldOfferDraft(member, turns65, orgTitle, replyTo) {
   const first = String((member && (member.nickname || member.firstName)) || '').trim() || 'there';
   const club = orgTitle || 'Sterling Country Club MGA';
   const subject = `${club}: gold tees from your 65th birthday`;
-  const text = `Hi ${first},\n\nYou turn 65 on ${longDate(turns65)}. From then on you may play MGA events from the gold tees instead of the white tees.\n\nWould you like your default tee changed to gold? Reply yes or no to this email and the board will set it on the MGA website. Your handicaps on the site follow the tee you play.\n\nThank you,\n${club} Board`;
+  const text = `Hi ${first},\n\nYou turn 65 on ${longDate(turns65)}. From then on you may play MGA events from the gold tees instead of the white tees.\n\nWould you like your default tee changed to gold? Reply yes or no ${replyTo ? 'to ' + replyTo : 'to this email'} and the board will set it on the MGA website. Your handicaps on the site follow the tee you play.\n\nThank you,\n${club} Board`;
   return { subject, text };
+}
+
+/* Kevin, Dec 18 2026, 5:57 PM Central ("yes, turn the birthday box on"; held item SA-7): the site emails the member himself
+   20 days before he turns 65, in the board's wording above. The site sends from a no-reply address, so the email asks him to
+   reply to the board's mailbox. One email per member per 65th birthday; the board's "Offer gold tees" line stays until it answers. */
+export const GOLD_EMAIL_DAYS = 20;
+export const BOARD_MAILBOX = 'mgasccinfo@gmail.com';
+/** Is the 65th-birthday email due today? { turns65, days } from 20 days before up to the day itself, once. */
+export function goldEmailDue(member, today) {
+  const t = today && today.y ? today : centralToday(today);
+  if (!member || member.active === false || isGold(member.chosenTee)) return null;
+  if (!member.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(member.email).trim())) return null;
+  const go = member.goldOffer || {};
+  if (go.answer) return null;
+  const at65 = birthdayAt(member.birthdate, GOLD_AGE); if (!at65) return null;
+  if (go.emailedFor === at65) return null;
+  const days = Math.round((utc(ymd(at65)) - utc(t)) / DAY);
+  if (days < 0 || days > GOLD_EMAIL_DAYS) return null;
+  return { turns65: at65, days };
 }

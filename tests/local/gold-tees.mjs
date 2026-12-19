@@ -1,5 +1,5 @@
 // Checks src/backend/goldTees.js (P1 item 6 part 2, Dec 5 2026). usage: node tests/local/gold-tees.mjs
-import { goldOfferDue, teeChoices, birthdayAt, ageOn, goldOfferDraft } from '../../src/backend/goldTees.js';
+import { goldOfferDue, teeChoices, birthdayAt, ageOn, goldOfferDraft, goldEmailDue } from '../../src/backend/goldTees.js';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const T = { y: 2026, m: 12, d: 5 };
 ok(birthdayAt('1961-12-19', 65) === '2026-12-19', '65th birthday date');
@@ -21,4 +21,15 @@ ok(JSON.stringify(teeChoices({}, T)) === '["White"]', 'no birthday: White');
 ok(JSON.stringify(teeChoices({ chosenTee: 'Blue' }, T)) === '["White","Blue"]', 'his current tee is always offered');
 const dr = goldOfferDraft({ firstName: 'Sam', nickname: '' }, '2026-12-19', 'Sterling Country Club MGA');
 ok(/Hi Sam/.test(dr.text) && /Saturday, December 19, 2026/.test(dr.text) && /gold tees/.test(dr.subject), 'draft names him and the day');
+// SA-7 (Kevin, Dec 18 2026): the member's own email, 20 days before 65, once
+const M = { birthdate: '1961-12-25', email: 'sam@example.com' };
+let g = goldEmailDue(M, T); ok(g && g.days === 20 && g.turns65 === '2026-12-25', 'email due exactly 20 days before 65');
+ok(!goldEmailDue({ ...M, birthdate: '1961-12-26' }, T), 'not due 21 days before');
+ok(goldEmailDue({ ...M, birthdate: '1961-12-05' }, T) && !goldEmailDue({ ...M, birthdate: '1961-12-04' }, T), 'due on the birthday itself, not after');
+ok(!goldEmailDue({ ...M, goldOffer: { emailedFor: '2026-12-25' } }, T), 'sent once per 65th birthday');
+ok(!goldEmailDue({ ...M, goldOffer: { answer: 'yes' } }, T) && !goldEmailDue({ ...M, chosenTee: 'Gold' }, T) && !goldEmailDue({ ...M, active: false }, T), 'not after the board answered, on Gold already, or inactive');
+ok(!goldEmailDue({ birthdate: '1961-12-25' }, T) && !goldEmailDue({ ...M, email: 'not an address' }, T), 'no email address: nothing sent');
+const de = goldOfferDraft({ firstName: 'Sam' }, '2026-12-25', 'Sterling Country Club MGA', 'mgasccinfo@gmail.com');
+ok(/Reply yes or no to mgasccinfo@gmail\.com and the board will set it/.test(de.text), 'the sent email asks him to reply to the board mailbox');
+ok(/Reply yes or no to this email/.test(dr.text), 'the board\'s own draft still says reply to this email');
 console.log(bad ? 'FAILED ' + bad : 'PASS'); process.exit(bad ? 1 : 0);
