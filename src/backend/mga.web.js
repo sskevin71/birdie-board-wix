@@ -35,7 +35,7 @@ import { computeFlightResults, suggestFlights, poyStandings, standingGapText, ra
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
-import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, seasonOf as hioSeason } from 'backend/hioClub';
+import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioRealEvents, hioPotNow, HIO_PAY_KIND, seasonOf as hioSeason } from 'backend/hioClub';
 import { isTestEvent as _isTestEv, isBoardTest as _isBoardTest, visibleEvents as _visEvents, realEvents as _realEvents, isTestSeason as _isTestSeason, isBoardRow as _isBoardRow } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
 import { hcpMathView, hcpOnFile } from 'backend/hcpMath';
@@ -3057,8 +3057,16 @@ export const clubMoneyMine = webMethod(Permissions.SiteMember, async (orgId = DE
     const evs = hioSeasonEvents(all, ys, s.rule);
     if (evs.length) year = Object.assign(hioMemberYear(mine, evs, s.rule, s.h1Fee, now), { season: ys, fee: _cmFee(evs[0], s), startsOn: s.rule && s.rule.starts, first: { title: evs[0].title, startDate: evs[0].startDate } });
   } catch (e) { year = null; }
+  // SA-6 (Kevin, Dec 18 2026): the pot by the posted rules: payouts come out, money paid ahead counts from its own tournament on
+  let potNow = (Number(s.rule && s.rule.potStart) || 0) + potCollected;
+  if (s.rule && s.rule.starts) {
+    try {
+      const [evsAll, payouts] = await Promise.all([ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(s.rule.starts + 'T00:00:00Z'))), ALL(wixData.query('MoneyBook').eq('organizationId', orgId).eq('kind', HIO_PAY_KIND))]);
+      potNow = hioPotNow({ events: hioRealEvents(evsAll, s.rule), lines: h1Pot, payouts, start: s.rule.potStart }, now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }));
+    } catch (e) { /* keep the plain sum */ }
+  }
   return {
-    year, potCash: potCollected, potStart: Number(s.rule && s.rule.potStart) || 0, potNow: (Number(s.rule && s.rule.potStart) || 0) + potCollected, // Kurt, Dec 17 2026: current HIO pot in plain view
+    year, potCash: potCollected, potStart: Number(s.rule && s.rule.potStart) || 0, potNow, // Kurt, Dec 17 2026: current HIO pot in plain view
     h1On: s.h1On !== false, h1Fee: nextH1 ? _cmFee(nextH1, s) : (year ? year.fee : Number(s.h1Fee) || 0), skinsPerDay: Number(s.skinsPerDay) || 0,
     inClub: !!(nextH1 && covered.has(nextH1._id)) || (!!h1Mine.length && !(rejoin && rejoin.missed)),
     eventsCharged: covered.size, eventsPaid: new Set(h1Mine.filter(c => c.status === 'collected' || c.status === 'paid_out').map(c => c.forEventId)).size,

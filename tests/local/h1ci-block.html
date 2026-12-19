@@ -23,8 +23,8 @@
    a "⛳ Check-in" button in the pot card of Skins & Hole-in-One $ (Club money), and screen go('h1ci', eventId) (tournament picker, the year's rule):
    the event's field, one row a player (paid / owes / not in, paid through), "Paid $5" for this event and "Paid ahead" for
    more events (up to the rest of the year). Backend boardH1CheckIn (view) and boardH1CheckInSave (money area); paid lines
-   are ClubCharges h1_event_fee rows, status collected. Nothing moves money. The payout and year-end drawing are not built
-   (Kurt and Jason are writing the rules). Adds only. */
+   are ClubCharges h1_event_fee rows, status collected. Nothing moves money. The payout and year-end drawing are the
+   bbs-h1po block (🏆 Payout button). Adds only. */
 if (window.__bbsH1ci) return; window.__bbsH1ci = 1;
 function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function keep(w,o){ try { for (var k in o) w[k] = o[k]; } catch(x){} return w; }
@@ -73,8 +73,8 @@ function draw(){
     + (!d.h1On ? '<p class="muted">The Hole-in-One Club is switched off in Prices and season.</p>' : !d.eligible ? '<p class="muted">This tournament does not count for the Hole-in-One Club' + (d.startsOn ? ' (it starts ' + E(dd(d.startsOn + 'T18:00:00Z')) + ', MGA tournaments only)' : '') + '.</p>'
       : (d.players.length ? (d.players.length > 6 ? '<div class="h1ci-find"><input id="h1ciQ" placeholder="Find a name" aria-label="Find a name" value="' + E(H.q) + '"></div>' : '') + show.map(function(p){ return rowHtml(p, d); }).join('')
         + (!H.all && !q && ps.length > 6 ? '<button type="button" class="btn alt" id="h1ciAll">Show all ' + ps.length + '</button>' : '') : '<p class="muted">Nobody is in the field yet.</p>'))
-    + '<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn alt" id="h1ciBack">Back to Club money</button></div>'
-    + '<p class="muted">Paid lines show in the ledger as collected. A wrong tick: void the line in the ledger with a reason. The payout and year-end drawing wait for the board\'s rules.</p>';
+    + '<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn alt" id="h1ciBack">Back to Club money</button>' + (d.eligible ? '<button type="button" class="btn alt" id="h1ciPay">🏆 Payout</button>' : '') + '</div>'
+    + '<p class="muted">Paid lines show in the ledger as collected. A wrong tick: void the line in the ledger with a reason.</p>';
   var qi = document.getElementById('h1ciQ'); if (qi && H.q) { qi.focus(); try { qi.setSelectionRange(H.q.length, H.q.length); } catch(x){} }
 }
 R.h1ci = async function(eventId){
@@ -97,6 +97,7 @@ document.addEventListener('click', function(e){
   if (typeof S === 'undefined' || S.cur !== 'h1ci') return;
   var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
   if (t.id === 'h1ciBack') { go('cmoney'); return; }
+  if (t.id === 'h1ciPay') { go('h1po', H.ev); return; }
   if (t.id === 'h1ciAll') { H.all = true; draw(); return; }
   var id = t.getAttribute('data-h1-pay'); if (id) pay(id, 1, t);
 });

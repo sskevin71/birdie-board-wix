@@ -4,14 +4,14 @@
 //   Senior Club Championship, Member-Guest); $5 per tournament in 2027; cash collected each morning before the
 //   tournament; a member may pay the year up front or pay as he goes. Only the ledger is built: a board member at
 //   check-in ticks who paid and for how many events, each member sees paid-through and what he owes, and the pot
-//   shows on the Sterling MGA home. No online payment. The payout, split and year-end drawing rules are not built
-//   (Kurt and Jason are writing them).
+//   shows on the Sterling MGA home. No online payment. The payout, split and year-end drawing follow the Hole in One Club
+//   rules the MGA posted (membersApp HIO_RULES; Kevin, Dec 18 2026, Sterling queue SA-6): see the end of this file.
 
 // Same rule as backend/testEvent.js isTestEvent (kept inline: this file has no imports so the local tests run it).
 const isTestEvent = ev => !!(ev && (ev.testEvent === true || ev.practice || ev.testData || /^\s*(practice|qa test|test)\b/i.test(String(ev.title || ''))));
 // potStart: the Hole-in-One pot already on hand (Kurt Lilley, Dec 17 2026: "Current HIO Pot $2,650"). The members' home
 // shows potStart + the Hole-in-One money collected at check-in. A ClubMoneySettings row may set h1PotStart instead.
-// Lower it here when the pot is paid out.
+// Never lower it when the pot is paid out: a recorded payout (MoneyBook kind 'hio-payout') takes the money out of the pot.
 export const STERLING_HIO = { starts: '2027-01-09', fee: { 2027: 5 }, potStart: 2650 };
 
 const CLUB_EVENT = /club\s*championship|member[\s-]*guest/i;
@@ -143,4 +143,73 @@ export function hioCheckInPlan(memberLines, seasonEvents, fromEventId, count, ru
   }
   const total = add.reduce((t, l) => t + l.amount, 0) + live.filter(l => mark.includes(l._id)).reduce((t, l) => t + (Number(l.amount) || 0), 0);
   return { mark, add, skip, events: mark.length + add.length, total: Math.round(total * 100) / 100 };
+}
+
+/* ---- Payouts (Sterling queue SA-6, approved by Kevin Dec 18 2026: "I uploaded the rules ... They're on the website") ----
+   From the posted rules: a hole-in-one in a qualifying event wins the pot available for THAT event; more than one in the same
+   event split it; the pot then starts over in the next qualifying event; no hole-in-one carries the money to the next one; money
+   paid ahead goes into each event's own pot, not the January pot; nothing in by the December event = a drawing for the whole
+   balance among eligible members paid for every qualifying event. Records only: nothing here moves money. */
+const cents = x => Math.round((Number(x) || 0) * 100);
+export const HIO_PAY_KIND = 'hio-payout'; // MoneyBook rows: eventId, how 'ace' | 'drawing', pot, winners [{memberId, name, amount}], removed
+const endDay = ev => dayOf(ev.endDate || ev.startDate);
+
+/** Every real qualifying event, all seasons, in date order: the pot carries over the new year when nobody wins it. */
+export function hioRealEvents(events, rule) {
+  return (events || []).filter(e => !isBoardTestEv(e) && hioEligible(e, rule)).sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+}
+
+/**
+ * The pot event by event. A collected line goes in the later of the event it is for and the event it was paid at: paid ahead
+ * = the event it is for; back pay = the event it was paid at. A line for an event that no longer counts goes in the first
+ * event on or after the day it was paid.
+ * @returns {{rows: {_id,title,startDate,season,carry,added,pot,paid,left}[], later: number}}
+ */
+export function hioPotByEvent(o) {
+  const evs = o.events || [], at = new Map(evs.map((e, i) => [e._id, i])), added = evs.map(() => 0);
+  let later = 0;
+  for (const l of o.lines || []) {
+    if (!l || !/^h1_/.test(l.type) || l.status !== 'collected') continue;
+    const a = at.get(l.forEventId), b = at.get(l.eventId);
+    let i = Math.max(a == null ? -1 : a, b == null ? -1 : b);
+    if (i < 0) { const day = dayOf(l.collectedAt || l._createdDate) || '0000'; i = evs.findIndex(e => endDay(e) >= day); }
+    if (i < 0) later += cents(l.amount); else added[i] += cents(l.amount);
+  }
+  const paidAt = {};
+  for (const p of o.payouts || []) if (p && p.removed !== true) paidAt[p.eventId] = (paidAt[p.eventId] || 0) + (p.winners || []).reduce((t, w) => t + cents(w.amount), 0);
+  let carry = cents(o.start);
+  const rows = evs.map((e, i) => {
+    const pot = carry + added[i], paid = paidAt[e._id] || 0, left = Math.max(0, pot - paid);
+    const r = { _id: e._id, title: e.title, startDate: e.startDate, season: seasonOf(e), carry: carry / 100, added: added[i] / 100, pot: pot / 100, paid: paid / 100, left: left / 100 };
+    carry = left; return r;
+  });
+  return { rows, later: later / 100 };
+}
+
+/** The current pot: what a hole-in-one at the next qualifying event (today's counts) would win. today = 'YYYY-MM-DD'. */
+export function hioPotNow(o, today) {
+  const { rows, later } = hioPotByEvent(o), evs = o.events || [];
+  const i = evs.findIndex((e, k) => endDay(e) >= today && !(rows[k].paid > 0));
+  if (i >= 0) return rows[i].pot;
+  return (cents(rows.length ? rows[rows.length - 1].left : o.start) + cents(later)) / 100;
+}
+
+const covers = (lines, id, waived) => (lines || []).some(l => l.forEventId === id && /^h1_/.test(l.type) && (PAID(l.status) || (waived && l.type === 'h1_waived' && l.status !== 'void')));
+/** Can this member win the pot at this event? Paid for it, and no earlier tournament of the season left unpaid (a board waiver counts). */
+export function hioCanWin(lines, seasonEvents, eventId) {
+  const evs = seasonEvents || [], at = evs.findIndex(e => e._id === eventId), mine = sameKindLines(lines, evs);
+  if (at < 0) return { ok: false, why: 'this tournament does not count' };
+  if (!covers(mine, eventId, false)) return { ok: false, why: 'not paid for this tournament' };
+  const miss = evs.slice(0, at).filter(e => !covers(mine, e._id, true)).length;
+  return miss ? { ok: false, why: 'owes back pay for ' + miss + ' missed tournament' + (miss === 1 ? '' : 's') } : { ok: true, why: '' };
+}
+/** The year-end drawing: paid for every qualifying tournament of the season. */
+export function hioCanDraw(lines, seasonEvents) {
+  const evs = seasonEvents || [], mine = sameKindLines(lines, evs), n = evs.filter(e => covers(mine, e._id, false)).length;
+  return { ok: evs.length > 0 && n === evs.length, paid: n, of: evs.length };
+}
+/** Split to the cent; shares always add up to the total (odd cents go to the first names). */
+export function hioSplit(total, n) {
+  const t = cents(total), k = Math.max(0, Math.round(Number(n) || 0)); if (!k) return [];
+  return Array.from({ length: k }, (_, i) => (Math.floor(t / k) + (i < t % k ? 1 : 0)) / 100);
 }

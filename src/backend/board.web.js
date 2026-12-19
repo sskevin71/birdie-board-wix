@@ -49,7 +49,7 @@ import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
 import { computeSkins, skinGames } from 'backend/skins';
 import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/find';
 import { poyStandings, scoringDays, combineDayScores } from 'backend/results';
-import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, seasonOf as hioSeason } from 'backend/hioClub';
+import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, hioRealEvents, hioPotByEvent, hioPotNow, hioCanWin, hioCanDraw, hioSplit, HIO_PAY_KIND, seasonOf as hioSeason } from 'backend/hioClub';
 import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
 import { BOARD_VIDEOS as _HOWTO_BOARD } from 'backend/howToVideos';
@@ -81,14 +81,14 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
+    view: 'boardHioPayout boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardFlightPlan boardSaveStarts boardSaveFlights boardSendToPro',
     handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
-    money: 'boardH1CheckInSave boardCheckInSave boardQuickTick boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
+    money: 'boardHioPayoutSave boardHioPayoutUndo boardH1CheckInSave boardCheckInSave boardQuickTick boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave',
     minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
     members: 'boardDecideMembership',
     roles: 'boardSaveRoles boardProShopSave'
@@ -3892,11 +3892,13 @@ export const boardClubMoney = webMethod(Permissions.SiteMember, async (f = {}) =
   const all = await ALL(wixData.query('ClubCharges').eq('organizationId', f.test ? 'test-cm' : ORG).ne('status', 'void'));
   const h1 = all.filter(r => /^h1_/.test(r.type) && (r.status === 'open' || r.status === 'collected') && (Number(r.season) >= 9000) === (Number(f.season) >= 9000)); // test-season money stays out of the real pot
   const events = await ALL(wixData.query('Events').eq('organizationId', ORG).descending('startDate'));
+  // SA-6: the pot by the posted rules, the same number as the members' home (what the next tournament's hole-in-one would win)
+  const potNow = f.test || Number(f.season) >= 9000 || !s.rule.starts ? null : hioPotNow({ events: hioRealEvents(events, s.rule), lines: all.filter(r => !(Number(r.season) >= 9000)), payouts: await _hioPayouts(), start: s.rule.potStart }, _ctToday());
   return {
     settings: s, rows: rows.slice(0, 600), count: rows.length,
     h1Year: (() => { const y = String(new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)); return { season: y, starts: s.rule.starts, fee: s.rule.fees[y] != null ? Number(s.rule.fees[y]) : Number(s.h1Fee) || 0 }; })(),
     totals: Object.values(byEvent).map(t => Object.assign(t, { players: Object.keys(t.players).length })),
-    pot: h1.reduce((t, r) => t + (Number(r.amount) || 0), 0), potCollected: h1.filter(r => r.status === 'collected').reduce((t, r) => t + (Number(r.amount) || 0), 0),
+    pot: potNow != null ? potNow : h1.reduce((t, r) => t + (Number(r.amount) || 0), 0), potCollected: h1.filter(r => r.status === 'collected').reduce((t, r) => t + (Number(r.amount) || 0), 0),
     potMembers: new Set(h1.map(r => r.memberId)).size,
     events: events.filter(e => e.status !== 'draft' || true).slice(0, 60).map(e => ({ _id: e._id, title: e.title, startDate: e.startDate, status: e.status, h1Eligible: _cmbEligible(e, s), h1Fee: hioFee(e, s.rule, s.h1Fee) })),
     payment: 'Payment collection: not connected yet', note: '100% of the money goes to the members who signed up and won. Nothing is held back.'
@@ -3984,6 +3986,7 @@ export const boardH1CheckIn = webMethod(Permissions.SiteMember, async (eventId) 
   const ids = [...new Set(entries.map(e => e.memberId))];
   const lines = ids.length ? await ALL(wixData.query('ClubCharges').eq('organizationId', ORG).hasSome('memberId', ids).ne('status', 'void')) : [];
   const potRows = (await ALL(wixData.query('ClubCharges').eq('organizationId', ORG).hasSome('type', ['h1_event_fee', 'h1_back_pay']).eq('status', 'collected'))).filter(r => (Number(r.season) >= 9000) === _isBoardTest(ev)); // a test's pot is its own
+  const evPot = eligible && !_isBoardTest(ev) && s.rule.starts ? (await _hioPots(ev, s)).rows.find(r => r._id === ev._id) : null; // SA-6: this tournament's pot by the posted rules
   const at = evs.findIndex(e => e._id === ev._id);
   const players = ids.map(id => {
     const en = entries.find(e => e.memberId === id);
@@ -3995,7 +3998,7 @@ export const boardH1CheckIn = webMethod(Permissions.SiteMember, async (eventId) 
   }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   return { event: { _id: ev._id, title: ev.title, startDate: ev.startDate }, season, eligible, startsOn: s.rule.starts, fee: hioFee(ev, s.rule, s.h1Fee),
     eventsLeft: at >= 0 ? evs.length - at : 0, seasonEvents: evs.map(e => ({ _id: e._id, title: e.title, startDate: e.startDate })), yearFee: evs.reduce((t, e) => t + hioFee(e, s.rule, s.h1Fee), 0),
-    players, pot: Math.round(potRows.reduce((t, r) => t + (Number(r.amount) || 0), 0) * 100) / 100, h1On: s.h1On !== false };
+    players, pot: evPot ? evPot.pot : Math.round(potRows.reduce((t, r) => t + (Number(r.amount) || 0), 0) * 100) / 100, h1On: s.h1On !== false };
 });
 export const boardH1CheckInSave = webMethod(Permissions.SiteMember, async (eventId, memberId, count) => {
   const me = await _cmbBoard('boardH1CheckInSave');
@@ -4025,6 +4028,90 @@ export const boardH1CheckInSave = webMethod(Permissions.SiteMember, async (event
   }
   const n = plan.events;
   return { ok: true, plan, message: lastFirst(m) + ': $' + plan.total + ' cash for ' + n + ' event' + (n === 1 ? '' : 's') + ' recorded.' };
+});
+
+/* ---- SA-6 (approved by Kevin, Dec 18 2026): Hole-in-One payout and year-end drawing, from the posted Hole in One Club rules ----
+   Rules in backend/hioClub.js (hioPotByEvent, hioCanWin, hioCanDraw, hioSplit). One MoneyBook row (kind 'hio-payout') per payout;
+   taking one back marks it removed, nothing is deleted. Nothing moves money and nobody is messaged: it records what was handed out. */
+const _ctToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+const _hioPayouts = async () => ALL(wixData.query('MoneyBook').eq('organizationId', ORG).eq('kind', HIO_PAY_KIND));
+async function _hioPots(ev, s) {
+  const test = _isBoardTest(ev);
+  const [lines, payouts, events] = await Promise.all([
+    ALL(wixData.query('ClubCharges').eq('organizationId', ORG).hasSome('type', ['h1_event_fee', 'h1_back_pay']).eq('status', 'collected')),
+    _hioPayouts(),
+    test ? Promise.resolve([ev]) : ALL(wixData.query('Events').eq('organizationId', ORG).ge('startDate', new Date((s.rule.starts || '2000-01-01') + 'T00:00:00Z')))
+  ]);
+  // a board test event keeps its own pot: only itself, no start money
+  const evs = test ? [ev] : hioRealEvents(events, s.rule);
+  return { evs, payouts, rows: hioPotByEvent({ events: evs, lines: lines.filter(l => (Number(l.season) >= 9000) === test), payouts, start: test ? 0 : s.rule.potStart }).rows };
+}
+async function _hioPayData(eventId) {
+  const { s } = await _cmbSettings();
+  const { ev, season, evs } = await _h1Season(eventId, s);
+  const pots = await _hioPots(ev, s), here = pots.rows.find(r => r._id === ev._id) || null;
+  const order = pots.evs.map(e => e._id), at = order.indexOf(ev._id), live = pots.payouts.filter(p => p.removed !== true);
+  const payout = live.find(p => p.eventId === ev._id) || null;
+  const laterPaid = at >= 0 && live.some(p => order.indexOf(p.eventId) > at);
+  const [members, entries, lines] = await Promise.all([
+    ALL(wixData.query('Members').eq('organizationId', ORG)),
+    ALL(wixData.query('Entries').eq('eventId', ev._id).hasSome('status', ['entered', 'WD'])),
+    ALL(wixData.query('ClubCharges').eq('organizationId', ORG).ne('status', 'void'))
+  ]);
+  const byM = {}; for (const l of lines) if (/^h1_/.test(l.type)) (byM[l.memberId] = byM[l.memberId] || []).push(l);
+  const inField = new Set(entries.filter(e => e.memberId && !e.isGuest).map(e => e.memberId));
+  const last = evs.length > 0 && evs[evs.length - 1]._id === ev._id;
+  const byName = (a, b) => a.name.localeCompare(b.name), act = members.filter(m => m.active !== false);
+  const players = here ? act.filter(m => inField.has(m._id)).map(m => Object.assign({ memberId: m._id, name: lastFirst(m) }, hioCanWin(byM[m._id], evs, ev._id))).sort(byName) : [];
+  const draw = here && last ? act.map(m => Object.assign({ memberId: m._id, name: lastFirst(m) }, hioCanDraw(byM[m._id], evs))).filter(m => m.ok).sort(byName) : [];
+  return { ev, season, evs, here, payout, laterPaid, live, last, players, draw, future: String(new Date(ev.startDate).toISOString()).slice(0, 10) > _ctToday() };
+}
+const _hioPayOut = p => ({ _id: p._id, eventId: p.eventId, eventTitle: p.eventTitle, date: p.eventDate, how: p.how, pot: p.pot, winners: p.winners || [], by: p.by, at: p.at });
+export const boardHioPayout = webMethod(Permissions.SiteMember, async (eventId) => {
+  const me = await _cmbBoard('boardHioPayout');
+  const d = await _hioPayData(eventId);
+  return { event: { _id: d.ev._id, title: d.ev.title, startDate: d.ev.startDate }, season: d.season, eligible: !!d.here, future: d.future, last: d.last, laterPaid: d.laterPaid, canEdit: canDo(me, 'money') && !_VA_ROWS.has(me),
+    pot: d.here ? d.here.pot : 0, carry: d.here ? d.here.carry : 0, added: d.here ? d.here.added : 0, of: d.evs.length,
+    events: d.evs.map(e => ({ _id: e._id, title: e.title, startDate: e.startDate })), players: d.players, draw: d.draw.map(m => ({ memberId: m.memberId, name: m.name })),
+    payout: d.payout ? _hioPayOut(d.payout) : null, history: d.live.filter(p => (Number(p.season) >= 9000) === _isBoardTest(d.ev)).sort((a, b) => new Date(b.eventDate) - new Date(a.eventDate)).map(_hioPayOut) };
+});
+/** v: { how: 'ace' | 'drawing', winners: [{ memberId, amount }], pot: the pot the screen showed }. Ace shares are worked out here. */
+export const boardHioPayoutSave = webMethod(Permissions.SiteMember, async (eventId, v = {}) => {
+  const me = await _cmbBoard('boardHioPayoutSave'); _vaNoWrite(me);
+  const d = await _hioPayData(eventId), no = message => ({ ok: false, message });
+  const drawing = v.how === 'drawing', ids = [...new Set((v.winners || []).map(w => w && w.memberId).filter(Boolean))];
+  if (!d.here) return no('This tournament does not count for the Hole-in-One Club.');
+  if (d.payout) return no('A payout is already recorded for this tournament.');
+  if (d.laterPaid) return no('A later tournament already has a payout. Take that one back first.');
+  if (d.future) return no('This tournament has not been played yet.');
+  if (drawing && !d.last) return no('The drawing is only after the last qualifying tournament of the year.');
+  if (!ids.length) return no('Pick who won.');
+  if (!(d.here.pot > 0)) return no('There is no money in the pot for this tournament.');
+  if (Math.abs(Number(v.pot) - d.here.pot) > 0.004) return no('The pot changed while this screen was open. Look at it again, then record it.');
+  const pool = drawing ? d.draw : d.players.filter(p => p.ok), who = ids.map(id => pool.find(p => p.memberId === id));
+  if (who.some(p => !p)) return no(drawing ? 'Only members paid for every qualifying tournament can be drawn.' : 'Only players in the field who are paid up in the Hole-in-One Club can win the pot.');
+  const r2 = x => Math.round((Number(x) || 0) * 100) / 100;
+  const shares = drawing ? ids.map(id => r2(v.winners.find(w => w.memberId === id).amount)) : hioSplit(d.here.pot, ids.length);
+  if (shares.some(a => !(a > 0))) return no('Every name drawn needs an amount.');
+  if (r2(shares.reduce((t, a) => t + a, 0)) !== r2(d.here.pot)) return no('The amounts must add up to the pot, $' + d.here.pot.toFixed(2) + '.');
+  const winners = who.map((p, i) => ({ memberId: p.memberId, name: p.name, amount: shares[i] }));
+  const undone = await wixData.query('MoneyBook').eq('organizationId', ORG).eq('kind', HIO_PAY_KIND).eq('eventId', d.ev._id).count(SA);
+  const row = { _id: ('hio-pay-' + d.ev._id + '-' + undone).slice(0, 180), organizationId: ORG, kind: HIO_PAY_KIND, season: d.season, eventId: d.ev._id, eventTitle: d.ev.title, eventDate: d.ev.startDate,
+    how: drawing ? 'drawing' : 'ace', pot: d.here.pot, winners, removed: false, by: ((me.firstName || '') + ' ' + (me.lastName || '')).trim(), at: new Date() };
+  try { await wixData.insert('MoneyBook', row, SA); } catch (e) { return no('Not saved. If two people pressed at once, the other one is recorded: open this screen again to see.'); }
+  return { ok: true, message: 'Recorded: ' + winners.map(w => w.name + ' $' + w.amount.toFixed(2)).join(' · ') + '. The pot starts over at the next tournament.' };
+});
+export const boardHioPayoutUndo = webMethod(Permissions.SiteMember, async (payoutId, reason) => {
+  const me = await _cmbBoard('boardHioPayoutUndo'); _vaNoWrite(me);
+  const why = String(reason || '').trim(), no = message => ({ ok: false, message });
+  if (!why) return no('Say why it is taken back.');
+  const p = await wixData.get('MoneyBook', String(payoutId || ''), SA).catch(() => null);
+  if (!p || p.organizationId !== ORG || p.kind !== HIO_PAY_KIND) return no('Payout not found.');
+  if (p.removed === true) return no('It is already taken back.');
+  if ((await _hioPayData(p.eventId)).laterPaid) return no('A later tournament already has a payout. Take that one back first.');
+  Object.assign(p, { removed: true, removedBy: ((me.firstName || '') + ' ' + (me.lastName || '')).trim(), removedAt: new Date(), removedWhy: why.slice(0, 300) });
+  await wixData.update('MoneyBook', p, SA);
+  return { ok: true, message: 'Taken back. The money is in the pot again.' };
 });
 
 /* ===================================================================================================

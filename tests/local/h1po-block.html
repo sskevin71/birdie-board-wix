@@ -1,0 +1,99 @@
+<style id="bbs-h1po-css">
+/* Sterling queue SA-6 (approved by Kevin, Dec 18 2026): Hole-in-One payout and year-end drawing on /board. */
+#app .h1po-pot{font-size:18px}#app .h1po-pot b{font-size:24px}
+#app .h1po-r{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #d9d3c3;font-size:17px;cursor:pointer}
+#app .h1po-r input[type=checkbox]{width:24px;height:24px;min-height:0;flex:0 0 auto}
+#app .h1po-r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .h1po-r input[type=number]{width:112px;min-height:44px;font-size:16px;flex:0 0 auto}
+#app .h1po-how{display:flex;gap:8px;margin:8px 0}#app .h1po-how .btn{flex:1;min-height:44px;font-size:16px}
+#app .h1po-how .btn[aria-pressed=true]{outline:3px solid #C9A86A}
+#app #h1poEv,#app #h1poQ,#app #h1poWhy{min-height:44px;font-size:16px;width:100%;max-width:100%}
+#app .h1po-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#app .h1po-foot .btn{min-height:44px;font-size:16px}
+</style>
+<script id="bbs-h1po">
+(function(){
+/* Birdie Board Solutions - /board, Hole-in-One payout (Sterling queue SA-6, approved by Kevin Dec 18 2026), from the MGA's posted
+   Hole in One Club rules: an ace wins the pot for that tournament, more than one split it, the pot starts over at the next one;
+   no ace by the last tournament of the year = a drawing among members paid for all of them. Screen go('h1po', eventId), opened
+   from Hole-in-One check-in. Backend boardHioPayout (view), boardHioPayoutSave / boardHioPayoutUndo (money area). Records only:
+   no money moves and nobody is messaged. The rules are worked out on the server (backend/hioClub.js). */
+if (window.__bbsH1po) return; window.__bbsH1po = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function $m(v){ v = Math.round(Number(v || 0) * 100) / 100; return '$' + (v % 1 ? v.toFixed(2) : String(v)).replace(/\B(?=(\d{3})+(?!\d))/, ','); }
+function dd(x){ var d = new Date(x); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+function split(total, n){ var t = Math.round(total * 100), o = []; for (var i = 0; i < n; i++) o.push((Math.floor(t / n) + (i < t % n ? 1 : 0)) / 100); return o; }
+var P = { d: null, ev: null, how: 'ace', on: [], amt: {}, q: '', all: false };
+function reset(){ P.how = 'ace'; P.on = []; P.amt = {}; P.q = ''; P.all = false; }
+function say(t, bad){ var b = document.getElementById('h1poMsg'); if (b) b.innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + E(t) + '</div>'; }
+function won(p){ return (p.winners || []).map(function(w){ return E(w.name) + ' ' + $m(w.amount); }).join(' · '); }
+function even(){ var s = split(P.d.pot, P.on.length); P.amt = {}; P.on.forEach(function(id, i){ P.amt[id] = s[i]; }); }
+function list(){ return P.how === 'drawing' ? P.d.draw : P.d.players.filter(function(p){ return p.ok; }); }
+function sumLine(){ var n = P.on.length; if (!n) return P.how === 'drawing' ? 'Tick each name drawn. The member must be present.' : 'Tick who made the hole-in-one.';
+  if (P.how === 'ace') { var s = split(P.d.pot, n); return n === 1 ? 'Wins ' + $m(s[0]) : n + ' split ' + $m(P.d.pot) + ': ' + $m(s[n - 1]) + ' each'; }
+  var t = P.on.reduce(function(a, id){ return a + Math.round((Number(P.amt[id]) || 0) * 100); }, 0) / 100, left = Math.round((P.d.pot - t) * 100) / 100;
+  return n + ' drawn · ' + $m(t) + ' of ' + $m(P.d.pot) + (left > 0 ? ' · ' + $m(left) + ' still to give' : left < 0 ? ' · ' + $m(-left) + ' too much' : ''); }
+function pickHtml(d){
+  var L = list(), q = P.q.toLowerCase(), f = L.filter(function(p){ return !q || p.name.toLowerCase().indexOf(q) >= 0; });
+  var show = P.all || q ? f : f.filter(function(p, i){ return i < 6 || P.on.indexOf(p.memberId) >= 0; });
+  var out = d.players.filter(function(p){ return !p.ok; });
+  return (d.last ? '<div class="h1po-how"><button type="button" class="btn alt" data-h1po-how="ace" aria-pressed="' + (P.how === 'ace') + '">Hole-in-one</button><button type="button" class="btn alt" data-h1po-how="drawing" aria-pressed="' + (P.how === 'drawing') + '">No ace: drawing</button></div>' : '')
+    + (L.length ? (L.length > 6 ? '<input id="h1poQ" placeholder="Find a name" aria-label="Find a name" value="' + E(P.q) + '">' : '')
+      + show.map(function(p){ var on = P.on.indexOf(p.memberId) >= 0; return '<label class="h1po-r"><input type="checkbox" data-h1po="' + E(p.memberId) + '"' + (on ? ' checked' : '') + (d.canEdit ? '' : ' disabled') + '><span>' + E(p.name) + '</span>' + (on && P.how === 'drawing' ? '<input type="number" min="0" step="0.01" data-h1po-amt="' + E(p.memberId) + '" aria-label="Amount: ' + E(p.name) + '" value="' + E(P.amt[p.memberId]) + '">' : '') + '</label>'; }).join('')
+      + (show.length < f.length ? '<button type="button" class="btn alt" id="h1poAll">Show all ' + f.length + '</button>' : '')
+      : '<p class="muted">' + (P.how === 'drawing' ? 'No member is paid for all ' + d.of + ' tournaments.' : 'Nobody in the field is paid up for this tournament yet.') + '</p>')
+    + '<p id="h1poSum" aria-live="polite" style="font-weight:700">' + E(sumLine()) + '</p>'
+    + (d.canEdit && L.length ? '<button type="button" class="btn" id="h1poSave">Record payout</button>' : '')
+    + (P.how === 'drawing' && L.length ? '<p class="muted">Draw the names in the room. The rules leave the number of names to the board; amounts start even and can be changed.</p>' : '')
+    + (P.how === 'ace' && out.length ? '<details style="margin-top:8px"><summary>In the field, not eligible (' + out.length + ')</summary>' + out.map(function(p){ return '<div>' + E(p.name) + ' <span class="muted">· ' + E(p.why) + '</span></div>'; }).join('') + '</details>' : '');
+}
+function draw(){
+  var app = document.getElementById('app'), d = P.d; if (!app || S.cur !== 'h1po' || !d) return;
+  var evs = d.events.some(function(e){ return e._id === d.event._id; }) ? d.events : [d.event].concat(d.events);
+  var body;
+  if (!d.eligible) body = '<p class="muted">This tournament does not count for the Hole-in-One Club.</p>';
+  else if (d.payout) body = '<p style="font-size:18px"><b>' + (d.payout.how === 'drawing' ? 'Drawing' : 'Hole-in-one') + ' paid:</b> ' + won(d.payout) + '</p><p class="muted">Recorded by ' + E(d.payout.by) + '. The pot starts over at the next tournament.</p>'
+    + (d.canEdit && !d.laterPaid ? '<details><summary>Recorded by mistake?</summary><input id="h1poWhy" placeholder="Why it is taken back" aria-label="Why it is taken back"><button type="button" class="btn alt" id="h1poUndo" style="margin-top:8px">Take it back</button></details>' : '');
+  else if (d.future) body = '<p class="muted">Not played yet. A payout can be recorded from the day of the tournament.</p>';
+  else if (d.laterPaid) body = '<p class="muted">A later tournament already has a payout.</p>';
+  else if (!(d.pot > 0)) body = '<p class="muted">There is no money in the pot for this tournament.</p>';
+  else body = pickHtml(d);
+  var hist = d.history.filter(function(p){ return p.eventId !== d.event._id; });
+  app.innerHTML = '<h2>Hole-in-One payout</h2><select id="h1poEv" aria-label="Tournament">' + evs.map(function(e){ return '<option value="' + E(e._id) + '"' + (e._id === d.event._id ? ' selected' : '') + '>' + E(dd(e.startDate)) + ' — ' + E(e.title) + '</option>'; }).join('') + '</select><div id="h1poMsg"></div>'
+    + '<div class="card">' + (d.eligible ? '<div class="h1po-pot">Pot for this tournament <b>' + $m(d.pot) + '</b></div><div class="muted">' + $m(d.carry) + ' carried in + ' + $m(d.added) + ' for this tournament</div>' : '') + body + '</div>'
+    + (hist.length ? '<details class="card"><summary>Other payouts (' + hist.length + ')</summary>' + hist.map(function(p){ return '<div>' + E(dd(p.date)) + ' ' + E(p.eventTitle) + ': ' + won(p) + '</div>'; }).join('') + '</details>' : '')
+    + '<p class="muted">This only records what the board hands out. No money moves and nobody is messaged.</p>'
+    + '<div class="h1po-foot"><button type="button" class="btn alt" id="h1poBack">Back to check-in</button></div>';
+  var qi = document.getElementById('h1poQ'); if (qi && P.q) { qi.focus(); try { qi.setSelectionRange(P.q.length, P.q.length); } catch(x){} }
+}
+R.h1po = async function(eventId){
+  if (eventId && eventId !== P.ev) { reset(); P.ev = eventId; }
+  if (!P.ev) { document.getElementById('app').innerHTML = '<h2>Hole-in-One payout</h2><p class="muted">Open it from Hole-in-One check-in.</p>'; return; }
+  var d = await call('boardHioPayout', P.ev); if (S.cur !== 'h1po') return; P.d = d; draw();
+};
+async function send(btn, fn, a, b){
+  btn.disabled = true;
+  try { var r = await call(fn, a, b); if (r.ok) { reset(); P.d = await call('boardHioPayout', P.ev); draw(); } else btn.disabled = false; say(r.message, !r.ok); }
+  catch(x){ btn.disabled = false; say(String(x.message || x), true); }
+}
+function mine(e){ return typeof S !== 'undefined' && S.cur === 'h1po' && e.target && e.target.getAttribute; }
+document.addEventListener('input', function(e){ if (!mine(e)) return;
+  if (e.target.id === 'h1poQ') { P.q = e.target.value; draw(); return; }
+  var id = e.target.getAttribute('data-h1po-amt'); if (id) { P.amt[id] = e.target.value; document.getElementById('h1poSum').textContent = sumLine(); } });
+document.addEventListener('change', function(e){ if (!mine(e)) return;
+  if (e.target.id === 'h1poEv') { go('h1po', e.target.value); return; }
+  var id = e.target.getAttribute('data-h1po'); if (!id) return;
+  P.on = P.on.filter(function(x){ return x !== id; }); if (e.target.checked) P.on.push(id); even(); draw(); });
+document.addEventListener('click', async function(e){ if (!mine(e)) return; var t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'h1poBack') { go('h1ci', P.ev); return; }
+  if (t.id === 'h1poAll') { P.all = true; draw(); return; }
+  var how = t.getAttribute('data-h1po-how'); if (how) { P.how = how; P.on = []; P.amt = {}; P.q = ''; P.all = false; draw(); return; }
+  if (t.id === 'h1poUndo') { send(t, 'boardHioPayoutUndo', P.d.payout._id, document.getElementById('h1poWhy').value); return; }
+  if (t.id === 'h1poSave') {
+    if (!P.on.length) { say('Tick who won first.', true); return; }
+    var names = P.on.map(function(id){ return list().filter(function(p){ return p.memberId === id; })[0].name; }).join(', ');
+    if (!await bbConfirm('Record ' + $m(P.d.pot) + ' paid to ' + names + '?')) return;
+    send(t, 'boardHioPayoutSave', P.ev, { how: P.how, pot: P.d.pot, winners: P.on.map(function(id){ return { memberId: id, amount: Number(P.amt[id]) }; }) });
+  }
+});
+})();
+</script>
