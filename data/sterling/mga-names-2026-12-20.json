@@ -1,0 +1,15 @@
+{
+ "note": "Kevin, Dec 20 2026 (\"ensure that the MGA names match the GHIN names\", from his Dec 18 roster vs club list workbook and the Dec 20 GHIN list): roster names fixed to the GHIN name with clear junk taken out (a title or word typed into a GHIN name field) and plain spelling fixes the club's list confirms. Names only. scripts/name-sync.mjs makes each fix once, during the data sync, only while the site still has the old name, until 'until'. Left as GHIN has them: suffixes (Demko, II; Roseberry, III; Welch, JR) and the GHIN tag (IO), which the roster never carried. None of these changes the last name a member types to log in.",
+ "until": "2027-01-31T06:00:00Z",
+ "renames": {
+  "organizationId": "sterling-mga",
+  "players": [
+   { "from": { "firstName": "Kelly", "lastName": "Kennedy, Lord" }, "to": { "firstName": "Kelly", "lastName": "Kennedy" } },
+   { "from": { "firstName": "Mike", "lastName": "Vineyard, Mr." }, "to": { "firstName": "Mike", "lastName": "Vineyard" } },
+   { "from": { "firstName": "OC mechanic", "lastName": "Medina" }, "to": { "firstName": "Octavio", "lastName": "Medina" } },
+   { "from": { "firstName": "Frenando", "lastName": "Solis" }, "to": { "firstName": "Fernando", "lastName": "Solis" } },
+   { "from": { "firstName": "Zachary", "lastName": "Mcilwain" }, "to": { "firstName": "Zachary", "lastName": "McIlwain" } },
+   { "from": { "firstName": "Sean", "lastName": "OCallaghan" }, "to": { "firstName": "Sean", "lastName": "O'Callaghan" } }
+  ]
+ }
+}
