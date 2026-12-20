@@ -22,10 +22,13 @@
 //   data/<client>/*.json with { eventId, until, pastScores } -> past results from the clubhouse board: each player's rounds as
 //                                                individual Scores rows, the Results row's empty totals, closest-to-the-pin rows
 //                                                (scripts/past-scores.mjs; Kevin, Dec 18 2026), only until `until`.
+//   data/<client>/*.json with { indexes: { organizationId, asOf, source, players }, until } -> GHIN Handicap Indexes for the
+//                                                roster: a new Handicaps row per member whose index is not in yet (scripts/index-import.mjs;
+//                                                Kevin, Dec 20 2026), names and indexes only, only until `until`. Logs counts only.
 //   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
 //   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
 // usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry] [--switches]   (--switches: only the dated set files, for the hourly run)
-import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { runRecalc } from './hcp-recalc.mjs'; import { runTestEvent } from './test-event.mjs'; import { runPast } from './past-scores.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
+import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { runRecalc } from './hcp-recalc.mjs'; import { runTestEvent } from './test-event.mjs'; import { runPast } from './past-scores.mjs'; import { runIndexes } from './index-import.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(here, '..');
@@ -148,6 +151,10 @@ export async function run({ dir, req, dry, now, switchesOnly }) {
     let json; try { json = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { lines.push('skip ' + path.relative(dir, file) + ': not JSON'); continue; }
     if (!switchesOnly && json && json.recalc === 'mga-tournament-handicaps') { // the /board handicap recalculation, from the repo (scripts/hcp-recalc.mjs)
       const r = await runRecalc({ json, req, dry, now, tag: path.relative(dir, file) });
+      lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
+    }
+    if (!switchesOnly && json && json.indexes && typeof json.indexes === 'object') { // a GHIN index list for the roster (scripts/index-import.mjs; Kevin, Dec 20 2026)
+      const r = await runIndexes({ json, req, dry, now, tag: path.relative(dir, file) });
       lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
     }
     if (!switchesOnly && json && json.eventId && json.testEvent && typeof json.testEvent === 'object') { // a board test event (scripts/test-event.mjs; Kevin, Dec 17 2026)

@@ -1,0 +1,931 @@
+{
+ "note": "Kevin, Dec 20 2026 (\"here are the latest GHIN HCI's for the 234 MGA members\", file 122026_directory.csv): each member's GHIN Handicap Index as of Dec 20 2026, loaded as a new Handicaps row per member by scripts/index-import.mjs during the data sync, only until 'until'. Matched to the roster by GHIN number first (GHIN numbers are kept out of this public repo), names as the roster has them. Plus indexes are negative (-5.8 = +5.8). Left out: Corky Tubb (the list says GHIN Number Invalid) and three names not on the roster (Roland Deike, Chris Pena, Payton Phelps).",
+ "until": "2027-01-08T06:00:00Z",
+ "indexes": {
+  "organizationId": "sterling-mga",
+  "asOf": "2026-12-20T18:00:00Z",
+  "source": "GHIN list Dec 20 2026 (Kevin)",
+  "players": [
+   {
+    "name": "Acosta, Kendall",
+    "index": 8.1
+   },
+   {
+    "name": "Adamoli, Randy",
+    "index": 11.5
+   },
+   {
+    "name": "Allen, Chris",
+    "index": 5.7
+   },
+   {
+    "name": "Almandoz, Zach",
+    "index": 0.6
+   },
+   {
+    "name": "Alvarez, Nestor",
+    "index": 2.2
+   },
+   {
+    "name": "Ammel, Mike",
+    "index": 13.2
+   },
+   {
+    "name": "Anikienko, Greg",
+    "index": 12.9
+   },
+   {
+    "name": "Barnett, Richard",
+    "index": 13.5
+   },
+   {
+    "name": "Bartels, Greg",
+    "index": 2.3
+   },
+   {
+    "name": "Beevers, Robert",
+    "index": 4.0
+   },
+   {
+    "name": "Belcher, Lloyd",
+    "index": 18.5
+   },
+   {
+    "name": "Bennett, Adam",
+    "index": 10.6
+   },
+   {
+    "name": "Bidinger, Brett",
+    "index": 7.0
+   },
+   {
+    "name": "Blair, Ian",
+    "index": 11.4
+   },
+   {
+    "name": "Boggs, Jon",
+    "index": 19.6
+   },
+   {
+    "name": "Bonham, David",
+    "index": 2.1
+   },
+   {
+    "name": "Boortz, Larry",
+    "index": 11.5
+   },
+   {
+    "name": "Bowman, David",
+    "index": 11.5
+   },
+   {
+    "name": "Boyle, Rikki",
+    "index": 4.4
+   },
+   {
+    "name": "Braly, Matt",
+    "index": 5.8
+   },
+   {
+    "name": "Bramwell, Joah",
+    "index": -5.8
+   },
+   {
+    "name": "Brinkley, Bevan",
+    "index": 12.8
+   },
+   {
+    "name": "Brooks, Zach",
+    "index": 6.7
+   },
+   {
+    "name": "Brown, Ed",
+    "index": 7.0
+   },
+   {
+    "name": "Brown, Glynn",
+    "index": 16.3
+   },
+   {
+    "name": "Brown, Reece",
+    "index": 18.7
+   },
+   {
+    "name": "Buchanan, Jim",
+    "index": 13.5
+   },
+   {
+    "name": "Buckey, David",
+    "index": 16.7
+   },
+   {
+    "name": "Buitrago, Dave",
+    "index": 10.9
+   },
+   {
+    "name": "Burch, Robert",
+    "index": 25.5
+   },
+   {
+    "name": "Burns, Steve",
+    "index": 8.1
+   },
+   {
+    "name": "Calhoun, Kris",
+    "index": 10.7
+   },
+   {
+    "name": "Camacho, John",
+    "index": 14.4
+   },
+   {
+    "name": "Cameron, James",
+    "index": 17.8
+   },
+   {
+    "name": "Cannon, Dick",
+    "index": 18.2
+   },
+   {
+    "name": "Caravello, Edmundo",
+    "index": 9.7
+   },
+   {
+    "name": "Carista, Greg",
+    "index": 8.5
+   },
+   {
+    "name": "Carroll, Phil",
+    "index": 19.6
+   },
+   {
+    "name": "Catchings, Kevin",
+    "index": 11.7
+   },
+   {
+    "name": "Chambers, Mike",
+    "index": 12.3
+   },
+   {
+    "name": "Chapman, Chapie",
+    "index": 0.5
+   },
+   {
+    "name": "Chesnutt, Bryan",
+    "index": 3.4
+   },
+   {
+    "name": "Cho, Steve",
+    "index": 18.6
+   },
+   {
+    "name": "Choi, Jordan",
+    "index": 15.8
+   },
+   {
+    "name": "Cilia, John",
+    "index": 13.1
+   },
+   {
+    "name": "Clarke, Ryan",
+    "index": 0.0
+   },
+   {
+    "name": "Cleeland, Tom",
+    "index": 11.5
+   },
+   {
+    "name": "Corcoran, Bob",
+    "index": 9.9
+   },
+   {
+    "name": "Costales, Tone",
+    "index": 5.2
+   },
+   {
+    "name": "Cox, Kurt",
+    "index": 8.6
+   },
+   {
+    "name": "Cox, Ralph",
+    "index": 27.0
+   },
+   {
+    "name": "Crafton, Dave",
+    "index": 16.4
+   },
+   {
+    "name": "Cross, LC",
+    "index": 13.1
+   },
+   {
+    "name": "Curry, Steve",
+    "index": 14.6
+   },
+   {
+    "name": "Davidson, Todd",
+    "index": 7.5
+   },
+   {
+    "name": "DeBauche, Tal",
+    "index": -1.8
+   },
+   {
+    "name": "DeGuise, Andrew",
+    "index": 4.2
+   },
+   {
+    "name": "Demko, II, Rick",
+    "index": 8.6
+   },
+   {
+    "name": "Deo, Michael",
+    "index": 5.4
+   },
+   {
+    "name": "Devitt, William",
+    "index": 12.6
+   },
+   {
+    "name": "Dhillon, Dilsher",
+    "index": 8.6
+   },
+   {
+    "name": "Dorsey, Randy",
+    "index": 11.7
+   },
+   {
+    "name": "Duff, Bob",
+    "index": 6.9
+   },
+   {
+    "name": "Egliht, John",
+    "index": 2.8
+   },
+   {
+    "name": "Elliott, Brent",
+    "index": 16.7
+   },
+   {
+    "name": "Ellis, Robin",
+    "index": 4.0
+   },
+   {
+    "name": "Emmite, Fred",
+    "index": 20.0
+   },
+   {
+    "name": "Empie, Robert",
+    "index": 4.6
+   },
+   {
+    "name": "Erickson, Peter",
+    "index": 19.0
+   },
+   {
+    "name": "Evans, Nigel",
+    "index": 21.0
+   },
+   {
+    "name": "Faver, Jack",
+    "index": 34.2
+   },
+   {
+    "name": "Feeley, Steve",
+    "index": 14.7
+   },
+   {
+    "name": "Folkers, Joie",
+    "index": 15.5
+   },
+   {
+    "name": "Foster, Jeffrey",
+    "index": 6.9
+   },
+   {
+    "name": "Fryar, Mike",
+    "index": 8.2
+   },
+   {
+    "name": "Fulton, Tom",
+    "index": 17.8
+   },
+   {
+    "name": "Gaecke, David",
+    "index": 4.0
+   },
+   {
+    "name": "Gaspard, Chris",
+    "index": 12.6
+   },
+   {
+    "name": "Gatto, Michael",
+    "index": 17.7
+   },
+   {
+    "name": "Gilbert, John",
+    "index": 2.5
+   },
+   {
+    "name": "Giliberto, Emilio",
+    "index": 13.6
+   },
+   {
+    "name": "Gillespie, Matthew",
+    "index": 19.6
+   },
+   {
+    "name": "Goetz, Rick",
+    "index": 11.4
+   },
+   {
+    "name": "Gonzalez, Pablo",
+    "index": 16.0
+   },
+   {
+    "name": "Graebner, Adam",
+    "index": 8.8
+   },
+   {
+    "name": "Gray, Brandon",
+    "index": 13.4
+   },
+   {
+    "name": "Gray, Ronnie",
+    "index": 10.4
+   },
+   {
+    "name": "Greene, Jeff",
+    "index": 8.8
+   },
+   {
+    "name": "Guidon, Larry",
+    "index": 12.2
+   },
+   {
+    "name": "Gwin, Doug",
+    "index": 8.6
+   },
+   {
+    "name": "Hance, Matthew",
+    "index": 0.7
+   },
+   {
+    "name": "Hansen, Corey",
+    "index": 10.2
+   },
+   {
+    "name": "Haroz, Hector",
+    "index": 4.4
+   },
+   {
+    "name": "Hauck, Ron",
+    "index": 7.1
+   },
+   {
+    "name": "Hebert, Roddy",
+    "index": 3.2
+   },
+   {
+    "name": "Heller, Ritch",
+    "index": 16.3
+   },
+   {
+    "name": "Helton, Dan",
+    "index": 15.6
+   },
+   {
+    "name": "Henderson, Seth",
+    "index": 19.3
+   },
+   {
+    "name": "Henry, Bill",
+    "index": 11.7
+   },
+   {
+    "name": "Hernandez, George",
+    "index": 13.8
+   },
+   {
+    "name": "Hoehner, Mack",
+    "index": 8.0
+   },
+   {
+    "name": "Hogg, Bruce",
+    "index": 8.4
+   },
+   {
+    "name": "Hogg, Tony",
+    "index": 2.7
+   },
+   {
+    "name": "Hook, Josh",
+    "index": 7.5
+   },
+   {
+    "name": "Horton, George",
+    "index": 19.4
+   },
+   {
+    "name": "Hott, Tom",
+    "index": 18.1
+   },
+   {
+    "name": "Howell, Jason",
+    "index": 8.2
+   },
+   {
+    "name": "Huff, Ryan",
+    "index": 6.0
+   },
+   {
+    "name": "Hurdle, Mike",
+    "index": 15.9
+   },
+   {
+    "name": "Hurt, Allen",
+    "index": 7.7
+   },
+   {
+    "name": "Hyde, Steve",
+    "index": 13.5
+   },
+   {
+    "name": "Jasmin, Carvel",
+    "index": 17.4
+   },
+   {
+    "name": "Jensen, Mark",
+    "index": 23.7
+   },
+   {
+    "name": "Johnson, Kyle",
+    "index": -2.5
+   },
+   {
+    "name": "Johnson, Steve",
+    "index": 17.3
+   },
+   {
+    "name": "Jones, Rick",
+    "index": 18.4
+   },
+   {
+    "name": "Kelley, David",
+    "index": 11.0
+   },
+   {
+    "name": "Kennedy, Lord, Kelly",
+    "index": 12.1
+   },
+   {
+    "name": "Kessler, Paul",
+    "index": 5.4
+   },
+   {
+    "name": "Kinard, Jim",
+    "index": 18.5
+   },
+   {
+    "name": "Kirkes, Gary",
+    "index": 4.1
+   },
+   {
+    "name": "Laird, John",
+    "index": 8.1
+   },
+   {
+    "name": "Langland, Marc",
+    "index": 15.0
+   },
+   {
+    "name": "Larsen, Chris",
+    "index": 8.5
+   },
+   {
+    "name": "Lashbrook, James",
+    "index": 5.4
+   },
+   {
+    "name": "Lilley, Kurt",
+    "index": 0.2
+   },
+   {
+    "name": "Lindsey, Jackie",
+    "index": -0.4
+   },
+   {
+    "name": "Longoria, Mark",
+    "index": 9.1
+   },
+   {
+    "name": "Ludlow, Matt",
+    "index": 11.7
+   },
+   {
+    "name": "Lyon, James",
+    "index": 18.3
+   },
+   {
+    "name": "Maldonado, Daniel",
+    "index": 9.5
+   },
+   {
+    "name": "Malloch, Greg",
+    "index": 7.4
+   },
+   {
+    "name": "Manalili, Ramon",
+    "index": 11.5
+   },
+   {
+    "name": "Masterson, Mitch",
+    "index": 14.0
+   },
+   {
+    "name": "McDaniel, Chris",
+    "index": 6.7
+   },
+   {
+    "name": "McGee, Rayce",
+    "index": 18.9
+   },
+   {
+    "name": "McGonigle, Tom",
+    "index": 20.6
+   },
+   {
+    "name": "McIlwain, Blake",
+    "index": 9.0
+   },
+   {
+    "name": "Mcilwain, Zachary",
+    "index": 6.7
+   },
+   {
+    "name": "McKinney, Lane",
+    "index": 9.2
+   },
+   {
+    "name": "Medina, OC mechanic",
+    "index": 7.7
+   },
+   {
+    "name": "Megason, Scott",
+    "index": 15.0
+   },
+   {
+    "name": "Merchant, Sohil",
+    "index": 15.1
+   },
+   {
+    "name": "Messmer, Scott",
+    "index": 3.9
+   },
+   {
+    "name": "Miksch, Doug",
+    "index": 15.0
+   },
+   {
+    "name": "Millard, Justin",
+    "index": 7.6
+   },
+   {
+    "name": "Moore, Geno",
+    "index": 14.6
+   },
+   {
+    "name": "Morgan, Curt",
+    "index": 9.9
+   },
+   {
+    "name": "Mullaney, Butch",
+    "index": 14.2
+   },
+   {
+    "name": "Neely, Todd",
+    "index": 21.4
+   },
+   {
+    "name": "Neff, Augie",
+    "index": 14.8
+   },
+   {
+    "name": "Neuneker, Justin",
+    "index": 7.8
+   },
+   {
+    "name": "OCallaghan, Sean",
+    "index": 13.2
+   },
+   {
+    "name": "Olson, John",
+    "index": 16.2
+   },
+   {
+    "name": "Parker, Travis",
+    "index": 6.7
+   },
+   {
+    "name": "Parks, Larry",
+    "index": 17.0
+   },
+   {
+    "name": "Pascone, Matt",
+    "index": 6.5
+   },
+   {
+    "name": "Paterson, Mark",
+    "index": 13.6
+   },
+   {
+    "name": "Philipp, Justin",
+    "index": 14.8
+   },
+   {
+    "name": "Pinheiro, Marco",
+    "index": 10.0
+   },
+   {
+    "name": "Poe, Mike",
+    "index": 11.8
+   },
+   {
+    "name": "Pool, Jeffrey",
+    "index": 9.0
+   },
+   {
+    "name": "Prather, Sean",
+    "index": 16.9
+   },
+   {
+    "name": "Price, Landon",
+    "index": -0.1
+   },
+   {
+    "name": "Quandahl, Clark",
+    "index": 5.3
+   },
+   {
+    "name": "Quebedeaux, Paul",
+    "index": 5.3
+   },
+   {
+    "name": "Quinn, Ryan",
+    "index": 13.8
+   },
+   {
+    "name": "Rampy, Zach",
+    "index": 6.7
+   },
+   {
+    "name": "Reed, Bob",
+    "index": 5.6
+   },
+   {
+    "name": "Reed, Ryan",
+    "index": 1.4
+   },
+   {
+    "name": "Ritsema, James",
+    "index": 10.5
+   },
+   {
+    "name": "Rivich, Michael",
+    "index": -2.0
+   },
+   {
+    "name": "Roach, Alan",
+    "index": 9.1
+   },
+   {
+    "name": "Rodgers, Zip",
+    "index": 10.1
+   },
+   {
+    "name": "Rodriguez, Jaime",
+    "index": 18.4
+   },
+   {
+    "name": "Romer, Pete",
+    "index": 6.6
+   },
+   {
+    "name": "Roseberry, III, Don",
+    "index": 9.8
+   },
+   {
+    "name": "Schmidt, Bob",
+    "index": 9.1
+   },
+   {
+    "name": "Schneider, Cory",
+    "index": 10.1
+   },
+   {
+    "name": "Scott, Dale",
+    "index": 15.9
+   },
+   {
+    "name": "Segundo, Fred",
+    "index": 1.0
+   },
+   {
+    "name": "Sepulveda, Mark",
+    "index": 7.0
+   },
+   {
+    "name": "Sharrett, Casey",
+    "index": 3.4
+   },
+   {
+    "name": "Shirey, David",
+    "index": 13.2
+   },
+   {
+    "name": "Silva, Juan",
+    "index": 12.6
+   },
+   {
+    "name": "Solis, Frenando",
+    "index": 10.0
+   },
+   {
+    "name": "Sousa, Joseph",
+    "index": 17.7
+   },
+   {
+    "name": "Southern, Jon",
+    "index": 6.2
+   },
+   {
+    "name": "Sparkman, Chris",
+    "index": 5.0
+   },
+   {
+    "name": "Squyres, Kevin",
+    "index": 16.0
+   },
+   {
+    "name": "Steinberger, Clark",
+    "index": 25.9
+   },
+   {
+    "name": "Stoeckert, George",
+    "index": 3.7
+   },
+   {
+    "name": "Storrick, Gabe",
+    "index": 8.5
+   },
+   {
+    "name": "Sutter, Stuart",
+    "index": 3.1
+   },
+   {
+    "name": "Swanson, Matt",
+    "index": 0.4
+   },
+   {
+    "name": "Tackett, John",
+    "index": 12.8
+   },
+   {
+    "name": "Teague, David",
+    "index": 8.3
+   },
+   {
+    "name": "Teran, Alex",
+    "index": 5.8
+   },
+   {
+    "name": "Terry, Mark",
+    "index": 15.4
+   },
+   {
+    "name": "Thibodaux, David",
+    "index": 9.3
+   },
+   {
+    "name": "Thrower, Lance",
+    "index": 15.6
+   },
+   {
+    "name": "Tinney, David",
+    "index": 15.2
+   },
+   {
+    "name": "Touchet, Shawn",
+    "index": 9.4
+   },
+   {
+    "name": "Tran, Lou",
+    "index": 14.5
+   },
+   {
+    "name": "Travis, Jason",
+    "index": 0.0
+   },
+   {
+    "name": "Valderrama, Hector",
+    "index": 10.3
+   },
+   {
+    "name": "Vera, Jean Carlo",
+    "index": -1.5
+   },
+   {
+    "name": "Villarreal, Chris",
+    "index": 16.2
+   },
+   {
+    "name": "Villarreal, Scott",
+    "index": 0.6
+   },
+   {
+    "name": "Villarroel, Rigo",
+    "index": 9.4
+   },
+   {
+    "name": "Vineyard, Mr., Mike",
+    "index": 13.0
+   },
+   {
+    "name": "Walker, Wesley",
+    "index": -3.7
+   },
+   {
+    "name": "Weeks, Tad",
+    "index": 3.7
+   },
+   {
+    "name": "Weidenheft, Hefty",
+    "index": 26.1
+   },
+   {
+    "name": "Weinberg, John",
+    "index": 20.5
+   },
+   {
+    "name": "Weiss, Alan",
+    "index": 8.2
+   },
+   {
+    "name": "Welborn, Jason",
+    "index": 7.5
+   },
+   {
+    "name": "Welch, JR, Jeffrey",
+    "index": 8.0
+   },
+   {
+    "name": "Wetzig, Patrick",
+    "index": 4.0
+   },
+   {
+    "name": "Wilder, Adam",
+    "index": 12.9
+   },
+   {
+    "name": "Wilkerson, Larry",
+    "index": 7.4
+   },
+   {
+    "name": "Willett, Mike",
+    "index": 7.7
+   },
+   {
+    "name": "Williams, Ben",
+    "index": 19.7
+   },
+   {
+    "name": "Williams, David",
+    "index": 6.8
+   },
+   {
+    "name": "Williams, Doug",
+    "index": 5.8
+   },
+   {
+    "name": "Williams, Scot",
+    "index": 16.5
+   },
+   {
+    "name": "Williford, Jake",
+    "index": 18.5
+   },
+   {
+    "name": "Wood, John",
+    "index": 12.7
+   },
+   {
+    "name": "Wright, Jeff",
+    "index": 22.3
+   },
+   {
+    "name": "Young, JC",
+    "index": 13.6
+   }
+  ]
+ }
+}
