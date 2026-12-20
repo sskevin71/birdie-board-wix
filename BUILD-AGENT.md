@@ -847,3 +847,5 @@ tablet and laptop widths, before he finds it. The Dec 18 sweep found and fixed (
 - Food order: while a board test runs, the form has "Board test order" ticked, so a test lunch or keg never reaches the club.
 Local tools used: jsdom stand-in for tests/local/harness.mjs (no browser download in the agent box) and a Node loader that runs
 the backend files against an in-memory copy of the site's collections (made-up people; nothing written to the site).
+RUN 1635 Dec 20 (4:35 PM Central): health check 80 ok / 0 FAIL (site check run 50689462960; 60 WARN, same known lines). On main since run 1435: Kevin's own chat commits 6a16818 (Dec 20 GHIN indexes) and 4cc1e10 (roster names match GHIN), both published (Publish runs 50680406422, 50681636160: success); the build agent did not touch them. No new APPROVED BY KEVIN lines. Queues unchanged (SA items wait on Kevin; SBS-006 step 2 / LT-007 piece 2 wait on /charity; other LT items on the golf shop; KS none open). Docs only: nothing built or published, no message. NEXT: nothing buildable without Kevin.
+
