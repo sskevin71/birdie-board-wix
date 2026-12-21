@@ -12,7 +12,7 @@ fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + `
 var PLUS = { name: 'Plus, Test Player', index: -2.1, competition: -1, tournament: -3, course: -3, onTee: 'White',
   tees: [['Black', '#111', -3, -4], ['Blue', '#1d4ed8', -2, -3], ['White', '#fff', -1, -3], ['Gold', '#C9A86A', 0, -1], ['Red', '#b91c1c', 2, 1]].map(function (t) { return { course: 'Sterling Country Club', tee: t[0], color: t[1], ch: t[2], play: t[3] }; }) };
 HCP.unshift(PLUS);
-DIR.unshift({ name: 'Test Plus', lastFirst: 'Plus, Test', nickname: '', photo: '', ghinIndex: -2.1, mgaHandicap: -1, spouse: '', address: '', phone: '', cell: '', email: '' });
+DIR.unshift({ name: 'Test Plus', lastFirst: 'Plus, Test', nickname: '', photo: '', ghinIndex: -2.1, mgaHandicap: -1, mgaCompetition: -3, mgaCompetitionTee: 'White', mgaCompetitionTees: [{ tee: 'Blue', color: '#1d4ed8', play: -3, mine: false }, { tee: 'White', color: '#fff', play: -3, mine: true }, { tee: 'Red', color: '#b91c1c', play: 1, mine: false }], spouse: '', address: '', phone: '', cell: '', email: '' });
 MOCK.courseHandicapAt = function () { return { course: 'Sample Country Club', courseId: 'c1', index: -2.1, tees: [{ tee: 'Blue', rating: 72.1, slope: 131, playingTo: -2 }, { tee: 'White', rating: 70.4, slope: 125, playingTo: -1 }, { tee: 'Gold', rating: 68, slope: 118, playingTo: 4 }] }; };
 `);
 for (const w of [390, 1280]) {
@@ -27,8 +27,12 @@ for (const w of [390, 1280]) {
   ok(!s.chips.some(x => /-|−/.test(x)), w + ' no minus sign beside any tee color');
   if (process.argv[3] && w === 390) await page.locator('#hl .card').first().screenshot({ path: process.argv[3] });
   await page.evaluate(() => window.go('directory')); await page.waitForTimeout(1200);
-  const d = await page.evaluate(() => [...document.querySelectorAll('#dl .muted')].map(x => x.innerText).filter(t => /GHIN Index/.test(t))[0] || '');
-  ok(/GHIN Index \+2\.1 · MGA \+1/.test(d), w + ' Directory line reads GHIN Index +2.1 · MGA +1 ' + JSON.stringify(d));
+  const d = await page.evaluate(() => [...document.querySelectorAll('#dl .muted')].map(x => x.innerText).filter(t => /GHIN Handicap Index/.test(t))[0] || '');
+  ok(/GHIN Handicap Index \+2\.1 · MGA Tournament Handicap \+1/.test(d), w + ' Directory line reads GHIN Handicap Index +2.1 · MGA Tournament Handicap +1 ' + JSON.stringify(d));
+  // Kurt via Kevin, Dec 21 2026: the Directory also shows the MGA Competition Handicap, per tee
+  const dc = await page.evaluate(() => { const c = document.querySelector('#dl .card'); return { line: c && c.querySelector('.dir-mga') ? c.querySelector('.dir-mga').innerText : '', chips: c ? [...c.querySelectorAll('.chip')].map(x => x.innerText.replace(/\s+/g, ' ').trim()) : [] }; });
+  ok(/MGA Competition Handicap \+3 \(White tees\)/.test(dc.line), w + ' Directory: MGA Competition Handicap +3 (White tees) ' + JSON.stringify(dc.line));
+  ok(dc.chips.join('|') === 'Blue +3|White +3|Red 1', w + ' Directory: plus numbers by tee read with a + ' + JSON.stringify(dc.chips));
   ok(!errs.length, w + ' no page errors ' + JSON.stringify(errs));
   await browser.close();
 }

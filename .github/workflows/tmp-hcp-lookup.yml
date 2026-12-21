@@ -1,0 +1,45 @@
+# TEMPORARY (Dec 21 2026, branch hcp-lookup-comp only): runs the members-app tests in a real browser on this branch and
+# on main side by side, so any test this change breaks shows up. Deleted before the branch is merged. Writes nothing.
+name: TEMP hcp lookup tests
+on:
+  push:
+    branches: [hcp-lookup-comp]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Run tests (branch and main)
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          node tests/local/codec.mjs dec src/public/membersApp.js /tmp/new.html
+          git show origin/main:src/public/membersApp.js > /tmp/mainApp.js
+          node tests/local/codec.mjs dec /tmp/mainApp.js /tmp/old.html
+          mkdir -p /tmp/out/shots
+          node tests/local/hcp-lookup-backend.mjs > /tmp/out/hcp-lookup-backend.txt 2>&1 || true
+          node tests/local/mem-hcp-lookup.mjs /tmp/new.html /tmp/out/shots > /tmp/out/mem-hcp-lookup.txt 2>&1 || true
+          echo "test | main | branch" > /tmp/out/summary.txt
+          for t in tests/local/mem-*.mjs; do
+            n=$(basename $t .mjs); [ "$n" = "mem-hcp-lookup" ] && continue
+            a=$(timeout 240 node $t /tmp/old.html > /tmp/out/$n.main.txt 2>&1 && echo pass || echo FAIL)
+            b=$(timeout 240 node $t /tmp/new.html > /tmp/out/$n.branch.txt 2>&1 && echo pass || echo FAIL)
+            echo "$n | $a | $b" >> /tmp/out/summary.txt
+          done
+          tail -3 /tmp/out/hcp-lookup-backend.txt; cat /tmp/out/mem-hcp-lookup.txt; cat /tmp/out/summary.txt
+          for n in mem-lists mem-hcp-plus; do echo "== $n branch"; grep -v "^ok" /tmp/out/$n.branch.txt | head -20; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hcp-lookup-tests
+          path: /tmp/out/

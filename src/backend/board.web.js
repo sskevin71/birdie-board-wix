@@ -1785,12 +1785,22 @@ async function findPlayer(q, events) {
     const members = (await ALL(wixData.query('Members').eq('organizationId', ORG))).filter(m => w.every(x => `${m.lastName} ${m.firstName} ${m.nickname || ''}`.toLowerCase().includes(x)));
     if (!members.length) return [{ kind: 'note', title: 'Nothing found', text: `No player or event matches “${q.rest}”. Try: ${FIND_CHIPS.slice(0, 5).join(' · ')}.` }];
     const out = [];
+    // Kurt Lilley via Kevin, Dec 21 2026: a player look-up shows his MGA Competition Handicap too, on each Sterling tee
+    // (handicapOnTee from his own tee, as the Handicaps list and the member pages work it out).
+    const sTees = (await ALL(wixData.query('Tees').eq('courseId', 'sterling')).catch(() => [])).filter(t => t.slope && t.rating !== undefined && t.rating !== null)
+        .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+    const compLine = (m, h) => {
+        const base = baseTee(sTees, m.chosenTee, 'sterling');
+        if (!base) return '';
+        const by = sTees.map(t => `${t.title} ${hcpTxt(handicapOnTee(h.index ?? null, h.competitionHandicap ?? null, h.adjustment || 0, t, base).play) ?? '–'}`);
+        return ` · MGA Competition (${base.title}) ${hcpTxt(handicapOnTee(h.index ?? null, h.competitionHandicap ?? null, h.adjustment || 0, base, base).play) ?? '–'} · by tee: ${by.join(', ')}`;
+    };
     for (const m of members.slice(0, 3)) {
         const [res, h] = await Promise.all([ALL(wixData.query('Results').eq('memberId', m._id).descending('eventDate')), wixData.query('Handicaps').eq('memberId', m._id).descending('asOf').limit(1).find(SA).then(r => r.items[0] || {})]);
         const seen = new Set();
         const rows = res.filter(r => { if (seen.has(r.eventId)) return false;
             seen.add(r.eventId); return true; }).slice(0, 20).map(r => [r.eventDate ? new Date(r.eventDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '', r.eventName || '', r.flightNumber ? `F${r.flightNumber}` : '', r.gross ?? '', r.net ?? '', r.placeText || '', r.prize ? `$${Number(r.prize).toFixed(2)}` : '', r.points ?? '']);
-        out.push(tbl(`${lastFirst(m)} — GHIN ${hcpTxt(h.index) ?? '–'} · MGA ${hcpTxt(h.competitionHandicap) ?? '–'}${m.cell ? ` · ${m.cell}` : ''}`, ['Date', 'Event', 'Flight', 'Gross', 'Net', 'Finish', 'Prize', 'Points'], rows, { note: rows.length ? '' : 'No results on file.' }));
+        out.push(tbl(`${lastFirst(m)} — GHIN ${hcpTxt(h.index) ?? '–'} · MGA Tournament ${hcpTxt(h.competitionHandicap) ?? '–'}${compLine(m, h)}${m.cell ? ` · ${m.cell}` : ''}`, ['Date', 'Event', 'Flight', 'Gross', 'Net', 'Finish', 'Prize', 'Points'], rows, { note: rows.length ? '' : 'No results on file.' }));
     }
     return out;
 }
