@@ -9,6 +9,7 @@ const EXTRA = { courseHandicapAt, groupCourseList, memberEventContests, ownerSta
 import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 import wixSeoFrontend from 'wix-seo-frontend';
+import { hideBbsHeader, within } from 'public/mgaHeader';
 
 // Club landing link (Sterling queue S-002, Kevin Dec 5 2026): /members?club=sterling-mga shows the club's own name and logo
 // (block bbs-clubland in public/membersApp.js). Only ids starting "sterling-" count; anything else is ignored.
@@ -18,9 +19,9 @@ const clubParam = () => { const c = String(wixLocation.query.club || '').trim().
 // The header's Birdie Board Solutions logo picture used to be hidden only after the clubBrand server call came back, so it
 // showed for a few seconds on every load of the club link. It is now hidden first, before any server call. The small
 // Birdie Board Solutions menu at the top may stay (Kevin: "I'm fine with that being visible").
-function hideBbsLogo() {
-  try { $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.hide(); } catch (e) { } }); } catch (e) { }
-}
+// Kevin, Dec 21 2026: "Every page under the MGA should not have Birdie Board Solutions, a higher game in a header or top of
+// the page anywhere." That small menu no longer stays either: the site's Log In bar goes with the logo (public/mgaHeader.js).
+function hideBbsLogo() { hideBbsHeader($w); }
 async function brandPage(club) {
   if (!club) return;
   hideBbsLogo();
@@ -64,7 +65,12 @@ $w.onReady(function () {
   try { if (!String(portal.src || '').includes(BBS_LOADER_ID)) portal.src = BBS_LOADER_URL; } catch (e) { }
   const reply = (msg) => portal.postMessage(Object.assign({ bb: 1 }, msg));
   if (clubParam()) brandDone = true;
-  brandPage(clubParam());
+  let dressed = brandPage(clubParam());
+  // Kevin, Dec 21 2026: a signed-in Sterling MGA member on plain /members (no ?club) gets the club look before the page is
+  // drawn, not after the app has loaded (the Birdie Board Solutions header used to show until then).
+  if (!clubParam() && authentication.loggedIn()) {
+    dressed = mga.myClubBrand().then((b) => { if (b && b.id && !brandDone) { brandDone = true; brandClub = String(b.id); return brandPage(String(b.id)); } return null; }).catch(() => null);
+  }
 
   reply(initMsg());
   portal.onMessage(async (event) => {
@@ -136,4 +142,6 @@ else wixLocation.queryParams.remove(['view', 'event']);
       wixLocation.to(club ? '/members?club=' + club : '/members');
     }
   });
+  // Waits (at most 2.5 s) for the club look, so the page is first drawn without the Birdie Board Solutions header.
+  return within(dressed, 2500);
 });

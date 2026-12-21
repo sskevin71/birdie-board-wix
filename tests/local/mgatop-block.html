@@ -1,0 +1,34 @@
+<style id="bbs-mgatop-css">
+/* Kevin, Dec 21 2026: "Every page under the MGA should not have Birdie Board Solutions, a higher game in a header or top of
+   the page anywhere." The event header's words wait until the page says whose event it is, so a Sterling MGA event never
+   shows "Birdie Board Solutions · A Higher Game" first (other events show them once the page answers, or after 5 s). */
+html:not(.bbs-top-ok) .top .brand,html:not(.bbs-top-ok) .top .tag,html:not(.bbs-top-ok) #bbsTv .tvb{visibility:hidden}
+html.bbs-branded .top .tag{display:none!important}
+</style>
+<script id="bbs-mgatop">
+(function(){
+/* The page code answers {type:'bbs-brand', brand:{title,...}} for a branded event (a Sterling MGA event, or a client with its
+   own logo) and {type:'bbs-brand', brand:null} for any other. Branded: the club's name in place of "Birdie Board Solutions"
+   in the event header and on Clubhouse TV, no tagline, and the sign-in lines say "Sign in to ..." without our name.
+   Block bbs-cbrand does the logo and colours; this block covers a brand that has no logo file and the first moments. */
+if(window.__bbsMT)return;window.__bbsMT=1;
+var R=document.documentElement,T=null,BBS='Birdie Board Solutions';
+function ok(){R.classList.add('bbs-top-ok')}
+function fix(){
+ if(!T)return;
+ try{
+  var br=document.querySelector('.top .brand');if(br&&br.textContent.trim()===BBS)br.textContent=T;
+  var tvb=document.querySelector('#bbsTv .tvb');if(tvb&&tvb.textContent.trim()===BBS)tvb.textContent=T;
+  var ps=document.querySelectorAll('main p,#main p,.card p');
+  for(var i=0;i<ps.length;i++){var t=ps[i].textContent;if(t.indexOf('Sign in to '+BBS+' to ')===0)ps[i].textContent=t.replace('Sign in to '+BBS+' to ','Sign in to ')}
+  if(document.title!==T)document.title=T;
+ }catch(e){}
+}
+addEventListener('message',function(e){var m=e.data||{};if(m.type!=='bbs-brand')return;var b=m.brand;
+ if(b&&b.title&&!T){T=String(b.title).slice(0,120);R.classList.add('bbs-branded')}
+ fix();ok()});
+setTimeout(ok,5000);
+function watch(){try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}}
+if(document.body)watch();else document.addEventListener('DOMContentLoaded',watch);
+})();
+</script>

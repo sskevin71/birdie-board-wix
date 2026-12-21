@@ -236,6 +236,12 @@ const _orgGet = (id) => wixData.get('Organizations', id, SA).catch(() => null);
 export const clubBrand = webMethod(Permissions.Anyone, async (orgId) => brandFor(orgId, _orgGet));
 /** The brand of the client that owns an event (the HFD live board on /scorecards). Sterling and other clubs: null. */
 export const eventBrand = webMethod(Permissions.Anyone, async (eventId) => eventBrandFor(eventId, (id) => wixData.get('Events', id, SA).catch(() => null), _orgGet));
+/** Kevin, Dec 21 2026 (no Birdie Board Solutions at the top of any MGA page): the club brand of the signed-in visitor when
+ *  he is on the Sterling MGA roster, so plain /members drops the Birdie Board Solutions header before the page is drawn.
+ *  Null for anyone else or signed out. Read only: title, logo address, two colours and the club id. */
+export const myClubBrand = webMethod(Permissions.Anyone, async () => {
+  try { const row = await me(DEFAULT_ORG); return row ? await brandFor(DEFAULT_ORG, _orgGet) : null; } catch (e) { return null; }
+});
 
 export const submitHelp = webMethod(Permissions.Anyone, async (form) => {
   await wixData.insert('HelpRequests', { organizationId: form.orgId || DEFAULT_ORG, title: form.name, email: form.email, phone: form.phone, message: form.message, status: 'new' }, SA);

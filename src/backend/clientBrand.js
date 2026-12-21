@@ -31,13 +31,18 @@ export async function brandFor(orgId, getOrg, hop = 0) {
   return { id, title: String(org.title || ''), logoUrl: logo, primaryColor: col(org.primaryColor), accentColor: col(org.accentColor) };
 }
 
-/** Brand of the client that owns an event (SBS-001: the HFD live board on /scorecards). Sterling and other clubs: null
- *  (their scorecards pages are unchanged). getEvent(id) -> Events row or null. */
+/** An MGA club id ("sterling-…"). Kevin, Dec 21 2026: every page under the MGA shows no Birdie Board Solutions name,
+ *  tagline or logo at the top. */
+export const isMgaOrg = (id) => /^sterling-[a-z0-9-]{1,40}$/.test(String(id || '').trim().toLowerCase());
+
+/** Brand of the client that owns an event (SBS-001: the HFD live board on /scorecards). Kevin, Dec 21 2026: a Sterling MGA
+ *  event's /scorecards page (live board, Clubhouse TV, hole by hole) carries the club's brand too, never Birdie Board
+ *  Solutions. Other clubs: null (their scorecards pages are unchanged). getEvent(id) -> Events row or null. */
 export async function eventBrandFor(eventId, getEvent, getOrg) {
   const e = String(eventId || '').trim().slice(0, 100);
   if (!e) return null;
   const ev = await Promise.resolve(getEvent(e)).catch(() => null);
   const oid = ev && String(ev.organizationId || '').toLowerCase();
-  if (!oid || !CLIENT_BRANDS.includes(oid)) return null;
+  if (!oid || !(CLIENT_BRANDS.includes(oid) || isMgaOrg(oid))) return null;
   return brandFor(oid, getOrg);
 }
