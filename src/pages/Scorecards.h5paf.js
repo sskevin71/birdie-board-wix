@@ -8,6 +8,7 @@ import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 import wixWindowFrontend from 'wix-window-frontend';
 import { clientBrandPage } from 'public/clientBrandPage';
+import { hideBbsLogo, showBbsLogo, isMgaClub, within } from 'public/mgaHeader';
 
 const ALLOWED = ['captureAccess', 'captureInfo', 'captureUpload', 'captureRead', 'captureSave', 'liveLeaderboard', 'setEntryHandicap', 'holesInfo', 'holesSave', 'roundCourses', 'roundsMine', 'roundStart', 'roundInfo', 'roundSave', 'roundAddPlayer', 'roundRemove', 'roundCourseInfo', 'roundSetTee', 'holesSetTee']; // Nov 27 2026: hole-by-hole scoring
 
@@ -16,6 +17,12 @@ $w.onReady(function () {
   const eventId = String(wixLocation.query.event || '').slice(0, 100);
   // SBS-001 (Kevin, Dec 6 2026): the HFD Golf Classic live board carries its client's logo; every other event's page is unchanged (eventBrand answers null).
   const brandMsg = clientBrandPage($w, frame, eventId ? mga.eventBrand(eventId) : null);
+  // Kevin, Dec 21 2026: no Birdie Board Solutions at the top of a Sterling MGA event's page. The header's logo picture is
+  // hidden until the event's brand is known (masterPage leaves this page alone), then shown again only for other events.
+  // Back, Sign in and the sign-in message on an MGA event go to the Sterling MGA's own pages, never Birdie Board Solutions ones.
+  let mgaClub = '';
+  if (eventId) hideBbsLogo($w);
+  const dressed = brandMsg.ready.then((b) => { mgaClub = b && isMgaClub(b.id) ? String(b.id).toLowerCase() : ''; if (!b) showBbsLogo($w); return b; });
   const init = () => frame.postMessage({ type: 'init', eventId, loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), group: String(wixLocation.query.group || '').slice(0, 60), round: String(wixLocation.query.round || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80), base: String(wixLocation.baseUrl || '') });
   frame.onMessage(async (event) => {
     const m = event.data || {};
@@ -46,15 +53,20 @@ if (m.bb && m.type === 'top') { try { frame.scrollTo(); } catch (e) {} return; }
         frame.postMessage({ type: 'result', id: m.id, ok: true, data });
       } catch (e) {
         const msg = String((e && e.message) || e);
-        frame.postMessage({ type: 'result', id: m.id, ok: false, error: /permission|forbidden|not logged/i.test(msg) ? 'Please sign in to Birdie Board Solutions.' : msg });
+        frame.postMessage({ type: 'result', id: m.id, ok: false, error: /permission|forbidden|not logged/i.test(msg) ? (mgaClub ? 'Please sign in.' : 'Please sign in to Birdie Board Solutions.') : msg });
       }
     } else if (m.type === 'login') {
+      // A Sterling MGA member signs in on the club's own page (last name + GHIN), never the Birdie Board Solutions log-in.
+      if (mgaClub) { wixLocation.to('/members?club=' + mgaClub); return; }
       authentication.promptLogin({ mode: 'login' }) /* Kevin, Nov 24 2026: open the log-in form first, not sign-up */.then(init).catch(() => {});
     } else if (m.type === 'back') {
-      wixLocation.to('/dashboard');
+      wixLocation.to(mgaClub ? '/members?club=' + mgaClub : '/dashboard'); // an MGA event: back to MGA Home
     } else if (m.type === 'tell') {
       wixLocation.to('/contact');
     }
   });
   authentication.onLogin(() => init());
+  if (!eventId) showBbsLogo($w);
+  // Waits (at most 2.5 s) for the event's brand, so the page is first drawn without the Birdie Board Solutions header.
+  return within(dressed, 2500);
 });

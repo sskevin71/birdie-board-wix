@@ -65,6 +65,9 @@ $w.onReady(function () {
     const club = String((wixLocationFrontend.query && wixLocationFrontend.query.club) || '').toLowerCase();
     const sterlingLink = /^members/.test(path) && /^sterling-[a-z0-9-]+$/.test(club);
     if (sterlingLink) return;
+    // Kevin, Dec 21 2026 (no Birdie Board Solutions at the top of any MGA page): /board is the Sterling MGA's only, and
+    // /scorecards decides for itself once it knows whose event it is (public/mgaHeader.js), so neither is shown here.
+    if (/^board(\/|$)/.test(path) || /^scorecards(\/|$)/.test(path)) return;
     $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.show(); } catch (e) { } });
   } catch (e) { }
 });

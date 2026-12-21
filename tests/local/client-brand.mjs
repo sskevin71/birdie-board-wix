@@ -38,7 +38,9 @@ const EVS = { '2027-hfd-golf-classic': { organizationId: 'hfd-golf-classic' }, '
 const gete = (id) => EVS[id] || null;
 b = await eventBrandFor('2027-hfd-golf-classic', gete, get);
 ok(b && b.logoUrl === LOGO && b.title === 'Signature Brand Strategies', 'HFD event brand ' + JSON.stringify(b));
-ok(await eventBrandFor('2026-santa', gete, get) === null && await eventBrandFor('cox-2026', gete, get) === null && await eventBrandFor('nope', gete, get) === null && await eventBrandFor('', gete, get) === null, 'Sterling, other clients and unknown events: null (their scorecards pages unchanged)');
+b = await eventBrandFor('2026-santa', gete, get);
+ok(b && b.id === 'sterling-mga' && b.title === 'Sterling Country Club MGA' && b.logoUrl === 'https://static.wixstatic.com/media/9c35bb_st.png', 'Sterling MGA event: the club brand (Kevin, Dec 21 2026: no Birdie Board Solutions at the top of any MGA page) ' + JSON.stringify(b));
+ok(await eventBrandFor('cox-2026', gete, get) === null && await eventBrandFor('nope', gete, get) === null && await eventBrandFor('', gete, get) === null, 'other clients and unknown events: null (their scorecards pages unchanged)');
 
 // ---------- Part 2 ----------
 const exp = (file, name) => { const line = fs.readFileSync(path.join(here, '../../src/public', file), 'utf8').split('\n').find(l => l.startsWith('export const ' + name + ' = "')); return JSON.parse(line.match(/^export const \w+ = (".*");\s*$/)[1]); };

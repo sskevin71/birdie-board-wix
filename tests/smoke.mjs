@@ -18,6 +18,7 @@ const PAGES = [
   ['/board', ['MGA Board', 'Board only', 'Log in on the Sterling MGA site']],
   ['/scorecards', []],
   ['/scorecards?event=2027-hfd-golf-classic', ['Powered by Birdie Board Solutions']], // SBS-001: the HFD live board carries Sheldra's logo and the small credit at the foot
+  ['/scorecards?event=2026-christmas-scramble', ['Sterling Country Club MGA']], // Kevin, Dec 21 2026: a Sterling MGA event's scores page carries the club's name at the top, never "Birdie Board Solutions · A Higher Game"
   // client pages (HTML from src/public/*App.js through the embed loader)
   ['/cox-classic', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
   ['/willett-2man', []],

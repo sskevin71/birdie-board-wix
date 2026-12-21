@@ -3,6 +3,9 @@ import wixLocation from 'wix-location';
 // Board page — bridges the #board embed to backend/board.web.js (board admins only; checked on the server).
 import * as board from 'backend/board.web';
 import { authentication } from 'wix-members-frontend';
+import wixSeoFrontend from 'wix-seo-frontend';
+import { clubBrand } from 'backend/mga.web';
+import { hideBbsHeader, within } from 'public/mgaHeader';
 
 const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
 const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
@@ -11,7 +14,10 @@ $w.onReady(function () {
   const el = $w('#board');
   // Kevin, Dec 5 2026: MGA Admin looks like MGA Home (the club's look). The site header's Birdie Board Solutions logo picture
   // is hidden on this page, as on the Sterling MGA link of /members; the board is the Sterling MGA's only.
-  try { $w('Image').forEach((img) => { try { if (/880f585108ee42d68fa83674e5af5e49/.test(String(img.src || ''))) img.hide(); } catch (e) { } }); } catch (e) { }
+  // Kevin, Dec 21 2026: nothing of Birdie Board Solutions at the top of any MGA page: the logo picture and the site's Log In
+  // bar are hidden (public/mgaHeader.js), and the browser tab reads "<club> Admin", not "Board | Birdie Board Solutions".
+  hideBbsHeader($w);
+  const titled = clubBrand('sterling-mga').then((b) => (b && b.title ? wixSeoFrontend.setTitle(b.title + ' Admin') : null)).catch(() => null);
   // Embed loader set from code (Dec 1 2026): the page's embed is pointed at the small loader file (the same file the client
   // pages' embeds use), which asks this page code for the app HTML kept in GitHub. A GitHub publish can put back an older
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
@@ -50,4 +56,5 @@ $w.onReady(function () {
     try { reply({ type: 'result', id: m.id, ok: true, data: await board[m.fn](...(m.args || [])) }); }
     catch (e) { reply({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); }
   });
+  return within(titled, 2500);
 });
