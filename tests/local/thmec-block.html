@@ -9,7 +9,7 @@ var prev = window.printSheet;
 var w = function(kind, s){
   try {
     if (s && s.teams && s.teams.length && !s.__thm) {
-      var lines = s.teams.map(function(t){ return t.names.join(' / ') + ' — ' + (t.value == null ? 'team needs a handicap' : 'team handicap ' + t.value + ' (' + t.text + ')'); });
+      var lines = s.teams.map(function(t){ return t.names.join(' / ') + ' — ' + (t.value == null ? 'team needs a handicap' : 'team handicap ' + hcpT(t.value) + ' (' + t.text + ')'); });
       s = Object.assign({}, s, { __thm: 1 });
       if (kind === 'flights') s.flights = (s.flights || []).concat([{ label: 'Team handicaps', players: lines }]);
       else s.groups = (s.groups || []).concat([{ display: 'Team handicaps', teeTime: '', hole: '', flight: '', players: lines }]);

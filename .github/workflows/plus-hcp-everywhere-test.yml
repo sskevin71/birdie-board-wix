@@ -1,0 +1,59 @@
+# TEMPORARY (branch plus-sign-everywhere only; drop before merging to main): runs the local sample-data browser tests for the
+# plus-handicap fix on this branch and on main, side by side, and saves screenshots of the scorecards with a plus 2.
+name: Plus handicap everywhere test
+on:
+  push:
+    branches: [plus-sign-everywhere]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Tests (branch, then main)
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          set +e; mkdir -p /tmp/out
+          git worktree add /tmp/main origin/main >/dev/null 2>&1
+          # main gets this branch's test files so both run the same checks
+          cp tests/local/sc-hcp-plus.mjs tests/local/hcp-plus-everywhere.mjs tests/local/hcp-plus-everywhere.json /tmp/main/tests/local/
+          suite() { d=$1; tag=$2; cd $d
+            for a in membersApp mgaBoardApp eventCenterApp; do node tests/local/codec.mjs dec src/public/$a.js /tmp/$tag-$a.html >/dev/null 2>&1; done
+            run() { n=$1; shift; out=$(timeout 600 node "$@" 2>&1); c=$?; echo "$out" | grep -E "^(FAIL|ok|PASS)|FAIL " | grep -v "^ok" | head -40 | sed "s/^/  [$tag $n] /"; echo "RESULT $tag $n $([ $c = 0 ] && echo PASS || echo FAIL)"; }
+            run hcp-plus-everywhere tests/local/hcp-plus-everywhere.mjs
+            run hcp-plus tests/local/hcp-plus.mjs
+            run hcp-audit-backend tests/local/hcp-audit-backend.mjs
+            run team-hcp tests/local/team-hcp.mjs
+            run sc-hcp-plus tests/local/sc-hcp-plus.mjs /tmp/out
+            run sc-compact tests/local/sc-compact.mjs
+            run sc-multi tests/local/sc-multi.mjs
+            run cardfmt tests/local/cardfmt.mjs
+            for t in mem-hcp-plus mem-hcp-lookup mem-hcp2 mem-hcp-home mem-thm mem-lhelp mem-s014 mem-sterhome; do run $t tests/local/$t.mjs /tmp/$tag-membersApp.html; done
+            for t in board-hadj board-thm board-cl1 board-cards-prev; do run $t tests/local/$t.mjs /tmp/$tag-mgaBoardApp.html; done
+            for t in ec-hcp-plus ec-cards ec-thm ec-home ec-compact; do run $t tests/local/$t.mjs /tmp/$tag-eventCenterApp.html; done
+            for a in tripApp groupsApp willettApp ryderApp santaApp mgApp; do run pe-compact-$a tests/local/pe-compact.mjs src/public/$a.js; done
+            for t in charity-pkg charity-prt; do run $t tests/local/$t.mjs; done
+            cd - >/dev/null; }
+          suite $GITHUB_WORKSPACE branch | tee /tmp/branch.txt
+          suite /tmp/main main | tee /tmp/main.txt
+          echo "=== SUMMARY (test: branch / main)"
+          grep RESULT /tmp/branch.txt | while read _ _ n r; do m=$(grep "RESULT main $n " /tmp/main.txt | awk '{print $4}'); echo "$n: $r / $m"; done
+          worse=$(grep RESULT /tmp/branch.txt | while read _ _ n r; do m=$(grep "RESULT main $n " /tmp/main.txt | awk '{print $4}'); [ "$r" = FAIL ] && [ "$m" = PASS ] && echo $n; done)
+          echo "WORSE THAN MAIN: ${worse:-none}"
+          for f in /tmp/out/*.png; do [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
+          [ -z "$worse" ] && grep -q "RESULT branch sc-hcp-plus PASS" /tmp/branch.txt && grep -q "RESULT branch hcp-plus-everywhere PASS" /tmp/branch.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plus-hcp-everywhere-shots
+          path: /tmp/out/

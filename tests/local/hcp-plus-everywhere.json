@@ -1,0 +1,930 @@
+{
+ "tripApp": [
+  {
+   "from": "<script>window.__BBS_Q=\"__BBS_Q__\";</script>",
+   "to": "<script>window.__BBS_Q=\"__BBS_Q__\";function hcpT(v){if(v===null||v===undefined||v==='')return'\\u2013';if(typeof v==='number'&&!isFinite(v))return'';var s=String(v).trim();if(s.charAt(0)==='+')return s;var n=Number(s.replace(/\\u2212/g,'-'));return isFinite(n)&&n<0?'+'+String(-n):s}function hcpV(v){if(v===null||v===undefined||v==='')return'';if(typeof v==='number'&&!isFinite(v))return'';return hcpT(v)}function hcpN(v){if(typeof v!=='string')return Number(v);var s=v.trim().replace(/\\u2212/g,'-');if(s==='')return null;if(/^\\+\\s*(\\d+\\.?\\d*|\\.\\d+)$/.test(s)){var n=-Number(s.replace(/^\\+\\s*/,''));return n===0?0:n}return Number(s)}</script>",
+   "n": 1,
+   "why": "Adds global hcpT (plus-aware display), hcpV (plus-aware input prefill) and hcpN (\"+2\" parses as -2) used by the fixes below"
+  },
+  {
+   "from": "'s index to ${ye(e.hcp)}",
+   "to": "'s index to ${hcpT(ye(e.hcp))}",
+   "n": 1,
+   "why": "Helper \"Change X's index to N\" action label printed a stored plus index as -2"
+  },
+  {
+   "from": "team hcp ${m.hcp}",
+   "to": "team hcp ${hcpT(m.hcp)}",
+   "n": 1,
+   "why": "Team handicap printed raw (plus team showed -N)"
+  },
+  {
+   "from": "\\xD7 ${eo(n)} = ${d} \\u2192 ${Gt(c.ph)}",
+   "to": "\\xD7 ${eo(n)} = ${hcpT(d)} \\u2192 ${Gt(c.ph)}",
+   "n": 1,
+   "why": "How-did-I-get-this-handicap: \"index x allowance = N\" step printed the unrounded plus playing handicap as -N"
+  },
+  {
+   "from": "Team handicap ${r} \\u2192 ${_i(i)} off the team's score",
+   "to": "Team handicap ${hcpT(r)} \\u2192 ${i<0?\"+\"+_i(-i):_i(i)} off the team's score",
+   "n": 1,
+   "why": "Team handicap explanation text (team handicap and strokes) printed raw"
+  },
+  {
+   "from": "y.strokes<0?\"\\u22121\":\"\\xB7\"",
+   "to": "y.strokes<0?\"+\"+-y.strokes:\"\\xB7\"",
+   "n": 1,
+   "why": "Hole-by-hole strokes row showed a give-back hole as \"-1\"; now \"+1\""
+  },
+  {
+   "from": "\"\\u22121 = you give one back\"",
+   "to": "\"+1 = you give one back\"",
+   "n": 1,
+   "why": "Legend for the give-back mark now matches \"+1\""
+  },
+  {
+   "from": "\"data-bhc-teamhcp\":\"\"},String(i.team)",
+   "to": "\"data-bhc-teamhcp\":\"\"},hcpT(i.team)",
+   "n": 1,
+   "why": "Team handicap table cell printed raw"
+  },
+  {
+   "from": "${i.team} \\u2192 ${i.strokes} stroke${i.strokes===1?\"\":\"s\"} off the team's score",
+   "to": "${hcpT(i.team)} \\u2192 ${hcpT(i.strokes)} stroke${Math.abs(i.strokes)===1?\"\":\"s\"} off the team's score",
+   "n": 1,
+   "why": "Team handicap / strokes headline printed raw"
+  },
+  {
+   "from": "String(m.diff)),z(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},String(m.strokes)",
+   "to": "hcpT(m.diff)),z(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},hcpT(m.strokes)",
+   "n": 1,
+   "why": "Ryder Cup match-strokes table: handicap difference / strokes printed raw (negative in full-handicap mode)"
+  },
+  {
+   "from": "\\xD7 ${d.rows[d.rows.length-1].diff} \\xF7 2 = ${d.rows[d.rows.length-1].exact} \\u2192 ${d.rows[d.rows.length-1].strokes}.",
+   "to": "\\xD7 ${hcpT(d.rows[d.rows.length-1].diff)} \\xF7 2 = ${hcpT(d.rows[d.rows.length-1].exact)} \\u2192 ${hcpT(d.rows[d.rows.length-1].strokes)}.",
+   "n": 1,
+   "why": "Ryder Cup example sentence printed the difference/strokes raw"
+  },
+  {
+   "from": "(team ${ia(s.team)} vs ${ia(r.team)})`:`Even on this nine (team ${s.team} vs ${r.team})`",
+   "to": "(team ${s.team<0?\"+\"+ia(-s.team):ia(s.team)} vs ${r.team<0?\"+\"+ia(-r.team):ia(r.team)})`:`Even on this nine (team ${hcpT(s.team)} vs ${hcpT(r.team)})`",
+   "n": 1,
+   "why": "Scramble/alt-shot nine: team handicaps used the points formatter (plus 1.6 showed \"-2\") or printed raw"
+  },
+  {
+   "from": "plays ${T?.ch??\"\\u2014\"}",
+   "to": "plays ${hcpT(T?.ch??\"\\u2014\")}",
+   "n": 1,
+   "why": "Course handicap (\"plays N\") printed raw on groups, leaderboard and scorecards"
+  },
+  {
+   "from": "plays ${g.ch??\"\\u2014\"}",
+   "to": "plays ${hcpT(g.ch??\"\\u2014\")}",
+   "n": 2,
+   "why": "Course handicap (\"plays N\") printed raw on groups, leaderboard and scorecards"
+  },
+  {
+   "from": "plays ${s.ch??\"\\u2014\"}",
+   "to": "plays ${hcpT(s.ch??\"\\u2014\")}",
+   "n": 1,
+   "why": "Course handicap (\"plays N\") printed raw on groups, leaderboard and scorecards"
+  },
+  {
+   "from": " \\xB7 gets ${i[m.id]||0}",
+   "to": " \\xB7 gets ${hcpT(i[m.id]||0)}",
+   "n": 1,
+   "why": "Side-bets player pill \"gets N\" printed negative strokes raw (full-handicap mode)"
+  },
+  {
+   "from": "(\"input\",{type:\"number\",step:\"0.1\",inputmode:\"decimal\",id:`gt-hcp-${t.id}`,value:t.hcp??\"\",onchange:r=>{let i=r.target.value===\"\"?null:Number(r.target.value)",
+   "to": "(\"input\",{type:\"text\",step:\"0.1\",inputmode:\"decimal\",id:`gt-hcp-${t.id}`,value:hcpV(t.hcp),onchange:r=>{let i=r.target.value===\"\"?null:hcpN(r.target.value)",
+   "n": 1,
+   "why": "Handicap box: type=number cannot show or accept \"+2\", prefill showed -2; now text box prefilled \"+2\" and \"+2\" is read as a plus 2 (stored -2)"
+  },
+  {
+   "from": "(\"input\",{type:\"number\",id:\"gt-add-hcp\",step:\"0.1\",inputmode:\"decimal\",value:a.hcp??\"\",oninput:l=>{a.hcp=l.target.value===\"\"?null:Number(l.target.value)",
+   "to": "(\"input\",{type:\"text\",id:\"gt-add-hcp\",step:\"0.1\",inputmode:\"decimal\",value:hcpV(a.hcp),oninput:l=>{a.hcp=l.target.value===\"\"?null:hcpN(l.target.value)",
+   "n": 1,
+   "why": "Handicap box: type=number cannot show or accept \"+2\", prefill showed -2; now text box prefilled \"+2\" and \"+2\" is read as a plus 2 (stored -2)"
+  },
+  {
+   "from": "handicap between -10 and 54.",
+   "to": "handicap between +10 and 54.",
+   "n": 2,
+   "why": "Error message wrote the plus limit as -10"
+  },
+  {
+   "from": "+8 (type \\u22128) to ",
+   "to": "+8 to ",
+   "n": 1,
+   "why": "Message told people to type a plus handicap as a minus; the box now takes \"+8\""
+  },
+  {
+   "from": "(type a plus handicap as a minus)",
+   "to": "(type a plus handicap with a +, like +2)",
+   "n": 1,
+   "why": "Help text told people to type a plus handicap as a minus; the box now takes \"+2\""
+  },
+  {
+   "from": "['plays (\\\\d+)', ",
+   "to": "['plays (\\\\+?\\\\d+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"plays N\" also matches \"plays +2\""
+  },
+  {
+   "from": "['Team hcp ([\\\\d.]+)', ",
+   "to": "['Team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"Team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+[–-][\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+[–-]\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for a team hcp range also matches \"+N\""
+  }
+ ],
+ "groupsApp": [
+  {
+   "from": "<script>window.__BBS_Q=\"__BBS_Q__\";</script>",
+   "to": "<script>window.__BBS_Q=\"__BBS_Q__\";function hcpT(v){if(v===null||v===undefined||v==='')return'\\u2013';if(typeof v==='number'&&!isFinite(v))return'';var s=String(v).trim();if(s.charAt(0)==='+')return s;var n=Number(s.replace(/\\u2212/g,'-'));return isFinite(n)&&n<0?'+'+String(-n):s}function hcpV(v){if(v===null||v===undefined||v==='')return'';if(typeof v==='number'&&!isFinite(v))return'';return hcpT(v)}function hcpN(v){if(typeof v!=='string')return Number(v);var s=v.trim().replace(/\\u2212/g,'-');if(s==='')return null;if(/^\\+\\s*(\\d+\\.?\\d*|\\.\\d+)$/.test(s)){var n=-Number(s.replace(/^\\+\\s*/,''));return n===0?0:n}return Number(s)}</script>",
+   "n": 1,
+   "why": "Adds global hcpT (plus-aware display), hcpV (plus-aware input prefill) and hcpN (\"+2\" parses as -2) used by the fixes below"
+  },
+  {
+   "from": "'s index to ${ge(e.hcp)}",
+   "to": "'s index to ${hcpT(ge(e.hcp))}",
+   "n": 1,
+   "why": "Helper \"Change X's index to N\" action label printed a stored plus index as -2"
+  },
+  {
+   "from": "team hcp ${h.hcp}",
+   "to": "team hcp ${hcpT(h.hcp)}",
+   "n": 1,
+   "why": "Team handicap printed raw (plus team showed -N)"
+  },
+  {
+   "from": "\\xD7 ${to(n)} = ${d} \\u2192 ${zt(c.ph)}",
+   "to": "\\xD7 ${to(n)} = ${hcpT(d)} \\u2192 ${zt(c.ph)}",
+   "n": 1,
+   "why": "How-did-I-get-this-handicap: \"index x allowance = N\" step printed the unrounded plus playing handicap as -N"
+  },
+  {
+   "from": "Team handicap ${r} \\u2192 ${ll(i)} off the team's score",
+   "to": "Team handicap ${hcpT(r)} \\u2192 ${i<0?\"+\"+ll(-i):ll(i)} off the team's score",
+   "n": 1,
+   "why": "Team handicap explanation text (team handicap and strokes) printed raw"
+  },
+  {
+   "from": "w.strokes<0?\"\\u22121\":\"\\xB7\"",
+   "to": "w.strokes<0?\"+\"+-w.strokes:\"\\xB7\"",
+   "n": 1,
+   "why": "Hole-by-hole strokes row showed a give-back hole as \"-1\"; now \"+1\""
+  },
+  {
+   "from": "\"\\u22121 = you give one back\"",
+   "to": "\"+1 = you give one back\"",
+   "n": 1,
+   "why": "Legend for the give-back mark now matches \"+1\""
+  },
+  {
+   "from": "\"data-bhc-teamhcp\":\"\"},String(i.team)",
+   "to": "\"data-bhc-teamhcp\":\"\"},hcpT(i.team)",
+   "n": 1,
+   "why": "Team handicap table cell printed raw"
+  },
+  {
+   "from": "${i.team} \\u2192 ${i.strokes} stroke${i.strokes===1?\"\":\"s\"} off the team's score",
+   "to": "${hcpT(i.team)} \\u2192 ${hcpT(i.strokes)} stroke${Math.abs(i.strokes)===1?\"\":\"s\"} off the team's score",
+   "n": 1,
+   "why": "Team handicap / strokes headline printed raw"
+  },
+  {
+   "from": "String(h.diff)),O(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},String(h.strokes)",
+   "to": "hcpT(h.diff)),O(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},hcpT(h.strokes)",
+   "n": 1,
+   "why": "Ryder Cup match-strokes table: handicap difference / strokes printed raw (negative in full-handicap mode)"
+  },
+  {
+   "from": "\\xD7 ${d.rows[d.rows.length-1].diff} \\xF7 2 = ${d.rows[d.rows.length-1].exact} \\u2192 ${d.rows[d.rows.length-1].strokes}.",
+   "to": "\\xD7 ${hcpT(d.rows[d.rows.length-1].diff)} \\xF7 2 = ${hcpT(d.rows[d.rows.length-1].exact)} \\u2192 ${hcpT(d.rows[d.rows.length-1].strokes)}.",
+   "n": 1,
+   "why": "Ryder Cup example sentence printed the difference/strokes raw"
+  },
+  {
+   "from": "(team ${ha(s.team)} vs ${ha(r.team)})`:`Even on this nine (team ${s.team} vs ${r.team})`",
+   "to": "(team ${s.team<0?\"+\"+ha(-s.team):ha(s.team)} vs ${r.team<0?\"+\"+ha(-r.team):ha(r.team)})`:`Even on this nine (team ${hcpT(s.team)} vs ${hcpT(r.team)})`",
+   "n": 1,
+   "why": "Scramble/alt-shot nine: team handicaps used the points formatter (plus 1.6 showed \"-2\") or printed raw"
+  },
+  {
+   "from": " \\xB7 gets ${i[h.id]||0}",
+   "to": " \\xB7 gets ${hcpT(i[h.id]||0)}",
+   "n": 1,
+   "why": "Side-bets player pill \"gets N\" printed negative strokes raw (full-handicap mode)"
+  },
+  {
+   "from": "handicap between -10 and 54.",
+   "to": "handicap between +10 and 54.",
+   "n": 2,
+   "why": "Error message wrote the plus limit as -10"
+  },
+  {
+   "from": "['plays (\\\\d+)', ",
+   "to": "['plays (\\\\+?\\\\d+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"plays N\" also matches \"plays +2\""
+  },
+  {
+   "from": "['Team hcp ([\\\\d.]+)', ",
+   "to": "['Team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"Team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+[–-][\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+[–-]\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for a team hcp range also matches \"+N\""
+  },
+  {
+   "from": "group handicaps ${e.lo}\\u2013${e.hi} (field average ${e.fieldAvg})",
+   "to": "group handicaps ${hcpT(e.lo)}\\u2013${hcpT(e.hi)} (field average ${hcpT(e.fieldAvg)})",
+   "n": 1,
+   "why": "Group balance line printed average handicaps raw"
+  },
+  {
+   "from": "Group handicaps (average playing handicap): ${i.lo} to ${i.hi} \\xB7 field average ${i.fieldAvg}",
+   "to": "Group handicaps (average playing handicap): ${hcpT(i.lo)} to ${hcpT(i.hi)} \\xB7 field average ${hcpT(i.fieldAvg)}",
+   "n": 1,
+   "why": "Group balance line printed average handicaps raw"
+  },
+  {
+   "from": "playing handicap ${Kt(m.hcp,n.hcpPct)}",
+   "to": "playing handicap ${hcpT(Kt(m.hcp,n.hcpPct))}",
+   "n": 1,
+   "why": "Playing handicap printed raw (Find me, people list, groups list)"
+  },
+  {
+   "from": "plays ${Kt(p.hcp,n.hcpPct)}",
+   "to": "plays ${hcpT(Kt(p.hcp,n.hcpPct))}",
+   "n": 1,
+   "why": "Playing handicap printed raw (Find me, people list, groups list)"
+  },
+  {
+   "from": "(${Kt(f?.hcp,n.hcpPct)}",
+   "to": "(${hcpT(Kt(f?.hcp,n.hcpPct))}",
+   "n": 1,
+   "why": "Playing handicap printed raw (Find me, people list, groups list)"
+  },
+  {
+   "from": "`${ce(r)} \\xB7 plays ${l}`",
+   "to": "`${ce(r)} \\xB7 plays ${hcpT(l)}`",
+   "n": 1,
+   "why": "Scorecard heading \"plays N\" printed raw"
+  },
+  {
+   "from": "plays ${u.c.ph}",
+   "to": "plays ${hcpT(u.c.ph)}",
+   "n": 1,
+   "why": "Leaderboard \"plays N\" printed raw"
+  },
+  {
+   "from": "Plays ${u.c.ph}",
+   "to": "Plays ${hcpT(u.c.ph)}",
+   "n": 1,
+   "why": "Leaderboard \"plays N\" printed raw"
+  },
+  {
+   "from": "plays ${c.c.ph}",
+   "to": "plays ${hcpT(c.c.ph)}",
+   "n": 1,
+   "why": "Leaderboard \"plays N\" printed raw"
+  }
+ ],
+ "willettApp": [
+  {
+   "from": "<script>window.__BBS_Q=\"__BBS_Q__\";</script>",
+   "to": "<script>window.__BBS_Q=\"__BBS_Q__\";function hcpT(v){if(v===null||v===undefined||v==='')return'\\u2013';if(typeof v==='number'&&!isFinite(v))return'';var s=String(v).trim();if(s.charAt(0)==='+')return s;var n=Number(s.replace(/\\u2212/g,'-'));return isFinite(n)&&n<0?'+'+String(-n):s}function hcpV(v){if(v===null||v===undefined||v==='')return'';if(typeof v==='number'&&!isFinite(v))return'';return hcpT(v)}function hcpN(v){if(typeof v!=='string')return Number(v);var s=v.trim().replace(/\\u2212/g,'-');if(s==='')return null;if(/^\\+\\s*(\\d+\\.?\\d*|\\.\\d+)$/.test(s)){var n=-Number(s.replace(/^\\+\\s*/,''));return n===0?0:n}return Number(s)}</script>",
+   "n": 1,
+   "why": "Adds global hcpT (plus-aware display), hcpV (plus-aware input prefill) and hcpN (\"+2\" parses as -2) used by the fixes below"
+  },
+  {
+   "from": "'s index to ${ye(e.hcp)}",
+   "to": "'s index to ${hcpT(ye(e.hcp))}",
+   "n": 1,
+   "why": "Helper \"Change X's index to N\" action label printed a stored plus index as -2"
+  },
+  {
+   "from": "team hcp ${f.hcp}",
+   "to": "team hcp ${hcpT(f.hcp)}",
+   "n": 1,
+   "why": "Team handicap printed raw (plus team showed -N)"
+  },
+  {
+   "from": "(${n.hcp})",
+   "to": "(${hcpT(n.hcp)})",
+   "n": 1,
+   "why": "Player handicap in parentheses printed raw"
+  },
+  {
+   "from": "\\xD7 ${_n(n)} = ${d} \\u2192 ${Bt(c.ph)}",
+   "to": "\\xD7 ${_n(n)} = ${hcpT(d)} \\u2192 ${Bt(c.ph)}",
+   "n": 1,
+   "why": "How-did-I-get-this-handicap: \"index x allowance = N\" step printed the unrounded plus playing handicap as -N"
+  },
+  {
+   "from": "Team handicap ${r} \\u2192 ${Ki(i)} off the team's score",
+   "to": "Team handicap ${hcpT(r)} \\u2192 ${i<0?\"+\"+Ki(-i):Ki(i)} off the team's score",
+   "n": 1,
+   "why": "Team handicap explanation text (team handicap and strokes) printed raw"
+  },
+  {
+   "from": "v.strokes<0?\"\\u22121\":\"\\xB7\"",
+   "to": "v.strokes<0?\"+\"+-v.strokes:\"\\xB7\"",
+   "n": 1,
+   "why": "Hole-by-hole strokes row showed a give-back hole as \"-1\"; now \"+1\""
+  },
+  {
+   "from": "\"\\u22121 = you give one back\"",
+   "to": "\"+1 = you give one back\"",
+   "n": 1,
+   "why": "Legend for the give-back mark now matches \"+1\""
+  },
+  {
+   "from": "\"data-bhc-teamhcp\":\"\"},String(i.team)",
+   "to": "\"data-bhc-teamhcp\":\"\"},hcpT(i.team)",
+   "n": 1,
+   "why": "Team handicap table cell printed raw"
+  },
+  {
+   "from": "${i.team} \\u2192 ${i.strokes} stroke${i.strokes===1?\"\":\"s\"} off the team's score",
+   "to": "${hcpT(i.team)} \\u2192 ${hcpT(i.strokes)} stroke${Math.abs(i.strokes)===1?\"\":\"s\"} off the team's score",
+   "n": 1,
+   "why": "Team handicap / strokes headline printed raw"
+  },
+  {
+   "from": "String(f.diff)),B(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},String(f.strokes)",
+   "to": "hcpT(f.diff)),B(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},hcpT(f.strokes)",
+   "n": 1,
+   "why": "Ryder Cup match-strokes table: handicap difference / strokes printed raw (negative in full-handicap mode)"
+  },
+  {
+   "from": "\\xD7 ${d.rows[d.rows.length-1].diff} \\xF7 2 = ${d.rows[d.rows.length-1].exact} \\u2192 ${d.rows[d.rows.length-1].strokes}.",
+   "to": "\\xD7 ${hcpT(d.rows[d.rows.length-1].diff)} \\xF7 2 = ${hcpT(d.rows[d.rows.length-1].exact)} \\u2192 ${hcpT(d.rows[d.rows.length-1].strokes)}.",
+   "n": 1,
+   "why": "Ryder Cup example sentence printed the difference/strokes raw"
+  },
+  {
+   "from": "(team ${Xo(s.team)} vs ${Xo(r.team)})`:`Even on this nine (team ${s.team} vs ${r.team})`",
+   "to": "(team ${s.team<0?\"+\"+Xo(-s.team):Xo(s.team)} vs ${r.team<0?\"+\"+Xo(-r.team):Xo(r.team)})`:`Even on this nine (team ${hcpT(s.team)} vs ${hcpT(r.team)})`",
+   "n": 1,
+   "why": "Scramble/alt-shot nine: team handicaps used the points formatter (plus 1.6 showed \"-2\") or printed raw"
+  },
+  {
+   "from": " \\xB7 gets ${i[f.id]||0}",
+   "to": " \\xB7 gets ${hcpT(i[f.id]||0)}",
+   "n": 1,
+   "why": "Side-bets player pill \"gets N\" printed negative strokes raw (full-handicap mode)"
+  },
+  {
+   "from": "(\"input\",{type:\"number\",step:\"0.1\",inputmode:\"decimal\",value:a.hcp??\"\",\"aria-label\":`Player ${s+1} handicap`,oninput:l=>{a.hcp=l.target.value===\"\"?null:Number(l.target.value)",
+   "to": "(\"input\",{type:\"text\",step:\"0.1\",inputmode:\"decimal\",value:hcpV(a.hcp),\"aria-label\":`Player ${s+1} handicap`,oninput:l=>{a.hcp=l.target.value===\"\"?null:hcpN(l.target.value)",
+   "n": 1,
+   "why": "Handicap box: type=number cannot show or accept \"+2\", prefill showed -2; now text box prefilled \"+2\" and \"+2\" is read as a plus 2 (stored -2)"
+  },
+  {
+   "from": "handicap between -10 and 54.",
+   "to": "handicap between +10 and 54.",
+   "n": 2,
+   "why": "Error message wrote the plus limit as -10"
+  },
+  {
+   "from": "['plays (\\\\d+)', ",
+   "to": "['plays (\\\\+?\\\\d+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"plays N\" also matches \"plays +2\""
+  },
+  {
+   "from": "['Team hcp ([\\\\d.]+)', ",
+   "to": "['Team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"Team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+[–-][\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+[–-]\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for a team hcp range also matches \"+N\""
+  }
+ ],
+ "ryderApp": [
+  {
+   "from": "<script>window.__BBS_Q=\"__BBS_Q__\";</script>",
+   "to": "<script>window.__BBS_Q=\"__BBS_Q__\";function hcpT(v){if(v===null||v===undefined||v==='')return'\\u2013';if(typeof v==='number'&&!isFinite(v))return'';var s=String(v).trim();if(s.charAt(0)==='+')return s;var n=Number(s.replace(/\\u2212/g,'-'));return isFinite(n)&&n<0?'+'+String(-n):s}function hcpV(v){if(v===null||v===undefined||v==='')return'';if(typeof v==='number'&&!isFinite(v))return'';return hcpT(v)}function hcpN(v){if(typeof v!=='string')return Number(v);var s=v.trim().replace(/\\u2212/g,'-');if(s==='')return null;if(/^\\+\\s*(\\d+\\.?\\d*|\\.\\d+)$/.test(s)){var n=-Number(s.replace(/^\\+\\s*/,''));return n===0?0:n}return Number(s)}</script>",
+   "n": 1,
+   "why": "Adds global hcpT (plus-aware display), hcpV (plus-aware input prefill) and hcpN (\"+2\" parses as -2) used by the fixes below"
+  },
+  {
+   "from": "'s index to ${be(e.hcp)}",
+   "to": "'s index to ${hcpT(be(e.hcp))}",
+   "n": 1,
+   "why": "Helper \"Change X's index to N\" action label printed a stored plus index as -2"
+  },
+  {
+   "from": "team hcp ${h.hcp}",
+   "to": "team hcp ${hcpT(h.hcp)}",
+   "n": 1,
+   "why": "Team handicap printed raw (plus team showed -N)"
+  },
+  {
+   "from": "\\xD7 ${Yn(n)} = ${d} \\u2192 ${Ct(c.ph)}",
+   "to": "\\xD7 ${Yn(n)} = ${hcpT(d)} \\u2192 ${Ct(c.ph)}",
+   "n": 1,
+   "why": "How-did-I-get-this-handicap: \"index x allowance = N\" step printed the unrounded plus playing handicap as -N"
+  },
+  {
+   "from": "Team handicap ${r} \\u2192 ${Hi(i)} off the team's score",
+   "to": "Team handicap ${hcpT(r)} \\u2192 ${i<0?\"+\"+Hi(-i):Hi(i)} off the team's score",
+   "n": 1,
+   "why": "Team handicap explanation text (team handicap and strokes) printed raw"
+  },
+  {
+   "from": "k.strokes<0?\"\\u22121\":\"\\xB7\"",
+   "to": "k.strokes<0?\"+\"+-k.strokes:\"\\xB7\"",
+   "n": 1,
+   "why": "Hole-by-hole strokes row showed a give-back hole as \"-1\"; now \"+1\""
+  },
+  {
+   "from": "\"\\u22121 = you give one back\"",
+   "to": "\"+1 = you give one back\"",
+   "n": 1,
+   "why": "Legend for the give-back mark now matches \"+1\""
+  },
+  {
+   "from": "\"data-bhc-teamhcp\":\"\"},String(i.team)",
+   "to": "\"data-bhc-teamhcp\":\"\"},hcpT(i.team)",
+   "n": 1,
+   "why": "Team handicap table cell printed raw"
+  },
+  {
+   "from": "${i.team} \\u2192 ${i.strokes} stroke${i.strokes===1?\"\":\"s\"} off the team's score",
+   "to": "${hcpT(i.team)} \\u2192 ${hcpT(i.strokes)} stroke${Math.abs(i.strokes)===1?\"\":\"s\"} off the team's score",
+   "n": 1,
+   "why": "Team handicap / strokes headline printed raw"
+  },
+  {
+   "from": "String(h.diff)),z(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},String(h.strokes)",
+   "to": "hcpT(h.diff)),z(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},hcpT(h.strokes)",
+   "n": 1,
+   "why": "Ryder Cup match-strokes table: handicap difference / strokes printed raw (negative in full-handicap mode)"
+  },
+  {
+   "from": "\\xD7 ${d.rows[d.rows.length-1].diff} \\xF7 2 = ${d.rows[d.rows.length-1].exact} \\u2192 ${d.rows[d.rows.length-1].strokes}.",
+   "to": "\\xD7 ${hcpT(d.rows[d.rows.length-1].diff)} \\xF7 2 = ${hcpT(d.rows[d.rows.length-1].exact)} \\u2192 ${hcpT(d.rows[d.rows.length-1].strokes)}.",
+   "n": 1,
+   "why": "Ryder Cup example sentence printed the difference/strokes raw"
+  },
+  {
+   "from": "(team ${he(s.team)} vs ${he(r.team)})`:`Even on this nine (team ${s.team} vs ${r.team})`",
+   "to": "(team ${s.team<0?\"+\"+he(-s.team):he(s.team)} vs ${r.team<0?\"+\"+he(-r.team):he(r.team)})`:`Even on this nine (team ${hcpT(s.team)} vs ${hcpT(r.team)})`",
+   "n": 1,
+   "why": "Scramble/alt-shot nine: team handicaps used the points formatter (plus 1.6 showed \"-2\") or printed raw"
+  },
+  {
+   "from": " \\xB7 gets ${i[h.id]||0}",
+   "to": " \\xB7 gets ${hcpT(i[h.id]||0)}",
+   "n": 1,
+   "why": "Side-bets player pill \"gets N\" printed negative strokes raw (full-handicap mode)"
+  },
+  {
+   "from": "(\"input\",{type:\"number\",id:\"rc-add-hcp\",step:\"0.1\",inputmode:\"decimal\",value:a.hcp??\"\",oninput:l=>{a.hcp=l.target.value===\"\"?null:Number(l.target.value)",
+   "to": "(\"input\",{type:\"text\",id:\"rc-add-hcp\",step:\"0.1\",inputmode:\"decimal\",value:hcpV(a.hcp),oninput:l=>{a.hcp=l.target.value===\"\"?null:hcpN(l.target.value)",
+   "n": 1,
+   "why": "Handicap box: type=number cannot show or accept \"+2\", prefill showed -2; now text box prefilled \"+2\" and \"+2\" is read as a plus 2 (stored -2)"
+  },
+  {
+   "from": "handicap between -10 and 54.",
+   "to": "handicap between +10 and 54.",
+   "n": 2,
+   "why": "Error message wrote the plus limit as -10"
+  },
+  {
+   "from": "+8 (type \\u22128) to ",
+   "to": "+8 to ",
+   "n": 1,
+   "why": "Message told people to type a plus handicap as a minus; the box now takes \"+8\""
+  },
+  {
+   "from": "a plus handicap as a minus: +2 \\u2192 \\u22122",
+   "to": "a plus handicap with a +, like +2",
+   "n": 1,
+   "why": "Help text told people to type a plus handicap as a minus; the box now takes \"+2\""
+  },
+  {
+   "from": "['plays (\\\\d+)', ",
+   "to": "['plays (\\\\+?\\\\d+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"plays N\" also matches \"plays +2\""
+  },
+  {
+   "from": "['Team hcp ([\\\\d.]+)', ",
+   "to": "['Team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"Team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+[–-][\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+[–-]\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for a team hcp range also matches \"+N\""
+  }
+ ],
+ "santaApp": [
+  {
+   "from": "<script>window.__BBS_Q=\"__BBS_Q__\";</script>",
+   "to": "<script>window.__BBS_Q=\"__BBS_Q__\";function hcpT(v){if(v===null||v===undefined||v==='')return'\\u2013';if(typeof v==='number'&&!isFinite(v))return'';var s=String(v).trim();if(s.charAt(0)==='+')return s;var n=Number(s.replace(/\\u2212/g,'-'));return isFinite(n)&&n<0?'+'+String(-n):s}function hcpV(v){if(v===null||v===undefined||v==='')return'';if(typeof v==='number'&&!isFinite(v))return'';return hcpT(v)}function hcpN(v){if(typeof v!=='string')return Number(v);var s=v.trim().replace(/\\u2212/g,'-');if(s==='')return null;if(/^\\+\\s*(\\d+\\.?\\d*|\\.\\d+)$/.test(s)){var n=-Number(s.replace(/^\\+\\s*/,''));return n===0?0:n}return Number(s)}</script>",
+   "n": 1,
+   "why": "Adds global hcpT (plus-aware display), hcpV (plus-aware input prefill) and hcpN (\"+2\" parses as -2) used by the fixes below"
+  },
+  {
+   "from": "'s index to ${me(e.hcp)}",
+   "to": "'s index to ${hcpT(me(e.hcp))}",
+   "n": 1,
+   "why": "Helper \"Change X's index to N\" action label printed a stored plus index as -2"
+  },
+  {
+   "from": "team hcp ${h.hcp}",
+   "to": "team hcp ${hcpT(h.hcp)}",
+   "n": 1,
+   "why": "Team handicap printed raw (plus team showed -N)"
+  },
+  {
+   "from": "Team hcp ${e.hcp}",
+   "to": "Team hcp ${hcpT(e.hcp)}",
+   "n": 1,
+   "why": "Team handicap printed raw (plus team showed -N)"
+  },
+  {
+   "from": "team hcp ${s.hcp}",
+   "to": "team hcp ${hcpT(s.hcp)}",
+   "n": 1,
+   "why": "Team handicap printed raw (plus team showed -N)"
+  },
+  {
+   "from": "team hcp ${r.lo}\\u2013${r.hi}",
+   "to": "team hcp ${hcpT(r.lo)}\\u2013${hcpT(r.hi)}",
+   "n": 1,
+   "why": "Flight team-handicap range printed raw"
+  },
+  {
+   "from": "team handicap ${Vt(r.hcp)}",
+   "to": "team handicap ${hcpT(Vt(r.hcp))}",
+   "n": 1,
+   "why": "Rounded team handicap printed raw"
+  },
+  {
+   "from": "(${r.hcp})",
+   "to": "(${hcpT(r.hcp)})",
+   "n": 1,
+   "why": "Player handicap in parentheses printed raw"
+  },
+  {
+   "from": "\\xD7 ${_n(n)} = ${d} \\u2192 ${Et(c.ph)}",
+   "to": "\\xD7 ${_n(n)} = ${hcpT(d)} \\u2192 ${Et(c.ph)}",
+   "n": 1,
+   "why": "How-did-I-get-this-handicap: \"index x allowance = N\" step printed the unrounded plus playing handicap as -N"
+  },
+  {
+   "from": "Team handicap ${r} \\u2192 ${Ai(i)} off the team's score",
+   "to": "Team handicap ${hcpT(r)} \\u2192 ${i<0?\"+\"+Ai(-i):Ai(i)} off the team's score",
+   "n": 1,
+   "why": "Team handicap explanation text (team handicap and strokes) printed raw"
+  },
+  {
+   "from": "T.strokes<0?\"\\u22121\":\"\\xB7\"",
+   "to": "T.strokes<0?\"+\"+-T.strokes:\"\\xB7\"",
+   "n": 1,
+   "why": "Hole-by-hole strokes row showed a give-back hole as \"-1\"; now \"+1\""
+  },
+  {
+   "from": "\"\\u22121 = you give one back\"",
+   "to": "\"+1 = you give one back\"",
+   "n": 1,
+   "why": "Legend for the give-back mark now matches \"+1\""
+  },
+  {
+   "from": "\"data-bhc-teamhcp\":\"\"},String(i.team)",
+   "to": "\"data-bhc-teamhcp\":\"\"},hcpT(i.team)",
+   "n": 1,
+   "why": "Team handicap table cell printed raw"
+  },
+  {
+   "from": "${i.team} \\u2192 ${i.strokes} stroke${i.strokes===1?\"\":\"s\"} off the team's score",
+   "to": "${hcpT(i.team)} \\u2192 ${hcpT(i.strokes)} stroke${Math.abs(i.strokes)===1?\"\":\"s\"} off the team's score",
+   "n": 1,
+   "why": "Team handicap / strokes headline printed raw"
+  },
+  {
+   "from": "String(h.diff)),M(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},String(h.strokes)",
+   "to": "hcpT(h.diff)),M(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},hcpT(h.strokes)",
+   "n": 1,
+   "why": "Ryder Cup match-strokes table: handicap difference / strokes printed raw (negative in full-handicap mode)"
+  },
+  {
+   "from": "\\xD7 ${d.rows[d.rows.length-1].diff} \\xF7 2 = ${d.rows[d.rows.length-1].exact} \\u2192 ${d.rows[d.rows.length-1].strokes}.",
+   "to": "\\xD7 ${hcpT(d.rows[d.rows.length-1].diff)} \\xF7 2 = ${hcpT(d.rows[d.rows.length-1].exact)} \\u2192 ${hcpT(d.rows[d.rows.length-1].strokes)}.",
+   "n": 1,
+   "why": "Ryder Cup example sentence printed the difference/strokes raw"
+  },
+  {
+   "from": "(team ${Qo(s.team)} vs ${Qo(r.team)})`:`Even on this nine (team ${s.team} vs ${r.team})`",
+   "to": "(team ${s.team<0?\"+\"+Qo(-s.team):Qo(s.team)} vs ${r.team<0?\"+\"+Qo(-r.team):Qo(r.team)})`:`Even on this nine (team ${hcpT(s.team)} vs ${hcpT(r.team)})`",
+   "n": 1,
+   "why": "Scramble/alt-shot nine: team handicaps used the points formatter (plus 1.6 showed \"-2\") or printed raw"
+  },
+  {
+   "from": " \\xB7 gets ${i[h.id]||0}",
+   "to": " \\xB7 gets ${hcpT(i[h.id]||0)}",
+   "n": 1,
+   "why": "Side-bets player pill \"gets N\" printed negative strokes raw (full-handicap mode)"
+  },
+  {
+   "from": "(\"input\",{type:\"number\",step:\"0.1\",inputmode:\"decimal\",value:s.hcp??\"\",\"aria-label\":`Player ${r+1} handicap`,oninput:c=>{s.hcp=c.target.value===\"\"?null:Number(c.target.value)",
+   "to": "(\"input\",{type:\"text\",step:\"0.1\",inputmode:\"decimal\",value:hcpV(s.hcp),\"aria-label\":`Player ${r+1} handicap`,oninput:c=>{s.hcp=c.target.value===\"\"?null:hcpN(c.target.value)",
+   "n": 1,
+   "why": "Handicap box: type=number cannot show or accept \"+2\", prefill showed -2; now text box prefilled \"+2\" and \"+2\" is read as a plus 2 (stored -2)"
+  },
+  {
+   "from": "handicap between -10 and 54.",
+   "to": "handicap between +10 and 54.",
+   "n": 2,
+   "why": "Error message wrote the plus limit as -10"
+  },
+  {
+   "from": "['plays (\\\\d+)', ",
+   "to": "['plays (\\\\+?\\\\d+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"plays N\" also matches \"plays +2\""
+  },
+  {
+   "from": "['Team hcp ([\\\\d.]+)', ",
+   "to": "['Team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"Team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+[–-][\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+[–-]\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for a team hcp range also matches \"+N\""
+  }
+ ],
+ "mgApp": [
+  {
+   "from": "<script>window.__BBS_Q=\"__BBS_Q__\";</script>",
+   "to": "<script>window.__BBS_Q=\"__BBS_Q__\";function hcpT(v){if(v===null||v===undefined||v==='')return'\\u2013';if(typeof v==='number'&&!isFinite(v))return'';var s=String(v).trim();if(s.charAt(0)==='+')return s;var n=Number(s.replace(/\\u2212/g,'-'));return isFinite(n)&&n<0?'+'+String(-n):s}function hcpV(v){if(v===null||v===undefined||v==='')return'';if(typeof v==='number'&&!isFinite(v))return'';return hcpT(v)}function hcpN(v){if(typeof v!=='string')return Number(v);var s=v.trim().replace(/\\u2212/g,'-');if(s==='')return null;if(/^\\+\\s*(\\d+\\.?\\d*|\\.\\d+)$/.test(s)){var n=-Number(s.replace(/^\\+\\s*/,''));return n===0?0:n}return Number(s)}</script>",
+   "n": 1,
+   "why": "Adds global hcpT (plus-aware display), hcpV (plus-aware input prefill) and hcpN (\"+2\" parses as -2) used by the fixes below"
+  },
+  {
+   "from": "'s index to ${ye(e.hcp)}",
+   "to": "'s index to ${hcpT(ye(e.hcp))}",
+   "n": 1,
+   "why": "Helper \"Change X's index to N\" action label printed a stored plus index as -2"
+  },
+  {
+   "from": "team hcp ${h.hcp}",
+   "to": "team hcp ${hcpT(h.hcp)}",
+   "n": 1,
+   "why": "Team handicap printed raw (plus team showed -N)"
+  },
+  {
+   "from": "\\xD7 ${Vn(n)} = ${d} \\u2192 ${Dt(c.ph)}",
+   "to": "\\xD7 ${Vn(n)} = ${hcpT(d)} \\u2192 ${Dt(c.ph)}",
+   "n": 1,
+   "why": "How-did-I-get-this-handicap: \"index x allowance = N\" step printed the unrounded plus playing handicap as -N"
+  },
+  {
+   "from": "Team handicap ${r} \\u2192 ${Hi(i)} off the team's score",
+   "to": "Team handicap ${hcpT(r)} \\u2192 ${i<0?\"+\"+Hi(-i):Hi(i)} off the team's score",
+   "n": 1,
+   "why": "Team handicap explanation text (team handicap and strokes) printed raw"
+  },
+  {
+   "from": "v.strokes<0?\"\\u22121\":\"\\xB7\"",
+   "to": "v.strokes<0?\"+\"+-v.strokes:\"\\xB7\"",
+   "n": 1,
+   "why": "Hole-by-hole strokes row showed a give-back hole as \"-1\"; now \"+1\""
+  },
+  {
+   "from": "\"\\u22121 = you give one back\"",
+   "to": "\"+1 = you give one back\"",
+   "n": 1,
+   "why": "Legend for the give-back mark now matches \"+1\""
+  },
+  {
+   "from": "\"data-bhc-teamhcp\":\"\"},String(i.team)",
+   "to": "\"data-bhc-teamhcp\":\"\"},hcpT(i.team)",
+   "n": 1,
+   "why": "Team handicap table cell printed raw"
+  },
+  {
+   "from": "${i.team} \\u2192 ${i.strokes} stroke${i.strokes===1?\"\":\"s\"} off the team's score",
+   "to": "${hcpT(i.team)} \\u2192 ${hcpT(i.strokes)} stroke${Math.abs(i.strokes)===1?\"\":\"s\"} off the team's score",
+   "n": 1,
+   "why": "Team handicap / strokes headline printed raw"
+  },
+  {
+   "from": "String(h.diff)),B(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},String(h.strokes)",
+   "to": "hcpT(h.diff)),B(\"td\",{class:\"r\",\"data-bhc-st\":\"\"},hcpT(h.strokes)",
+   "n": 1,
+   "why": "Ryder Cup match-strokes table: handicap difference / strokes printed raw (negative in full-handicap mode)"
+  },
+  {
+   "from": "\\xD7 ${d.rows[d.rows.length-1].diff} \\xF7 2 = ${d.rows[d.rows.length-1].exact} \\u2192 ${d.rows[d.rows.length-1].strokes}.",
+   "to": "\\xD7 ${hcpT(d.rows[d.rows.length-1].diff)} \\xF7 2 = ${hcpT(d.rows[d.rows.length-1].exact)} \\u2192 ${hcpT(d.rows[d.rows.length-1].strokes)}.",
+   "n": 1,
+   "why": "Ryder Cup example sentence printed the difference/strokes raw"
+  },
+  {
+   "from": "(team ${aa(s.team)} vs ${aa(r.team)})`:`Even on this nine (team ${s.team} vs ${r.team})`",
+   "to": "(team ${s.team<0?\"+\"+aa(-s.team):aa(s.team)} vs ${r.team<0?\"+\"+aa(-r.team):aa(r.team)})`:`Even on this nine (team ${hcpT(s.team)} vs ${hcpT(r.team)})`",
+   "n": 1,
+   "why": "Scramble/alt-shot nine: team handicaps used the points formatter (plus 1.6 showed \"-2\") or printed raw"
+  },
+  {
+   "from": " \\xB7 gets ${i[h.id]||0}",
+   "to": " \\xB7 gets ${hcpT(i[h.id]||0)}",
+   "n": 1,
+   "why": "Side-bets player pill \"gets N\" printed negative strokes raw (full-handicap mode)"
+  },
+  {
+   "from": "(\"input\",{type:\"number\",id:\"mg-add-mh\",step:\"0.1\",inputmode:\"decimal\",value:o.member.hcp??\"\",oninput:r=>{o.member.hcp=r.target.value===\"\"?null:Number(r.target.value)",
+   "to": "(\"input\",{type:\"text\",id:\"mg-add-mh\",step:\"0.1\",inputmode:\"decimal\",value:hcpV(o.member.hcp),oninput:r=>{o.member.hcp=r.target.value===\"\"?null:hcpN(r.target.value)",
+   "n": 1,
+   "why": "Handicap box: type=number cannot show or accept \"+2\", prefill showed -2; now text box prefilled \"+2\" and \"+2\" is read as a plus 2 (stored -2)"
+  },
+  {
+   "from": "(\"input\",{type:\"number\",id:\"mg-add-gh\",step:\"0.1\",inputmode:\"decimal\",value:o.guest.hcp??\"\",oninput:r=>{o.guest.hcp=r.target.value===\"\"?null:Number(r.target.value)",
+   "to": "(\"input\",{type:\"text\",id:\"mg-add-gh\",step:\"0.1\",inputmode:\"decimal\",value:hcpV(o.guest.hcp),oninput:r=>{o.guest.hcp=r.target.value===\"\"?null:hcpN(r.target.value)",
+   "n": 1,
+   "why": "Handicap box: type=number cannot show or accept \"+2\", prefill showed -2; now text box prefilled \"+2\" and \"+2\" is read as a plus 2 (stored -2)"
+  },
+  {
+   "from": "handicap between -10 and 54.",
+   "to": "handicap between +10 and 54.",
+   "n": 2,
+   "why": "Error message wrote the plus limit as -10"
+  },
+  {
+   "from": "a plus handicap as a minus: +2 \\u2192 \\u22122",
+   "to": "a plus handicap with a +, like +2",
+   "n": 2,
+   "why": "Help text told people to type a plus handicap as a minus; the box now takes \"+2\""
+  },
+  {
+   "from": "handicap ${o} looks wrong",
+   "to": "handicap ${hcpT(o)} looks wrong",
+   "n": 1,
+   "why": "Error message echoed a plus handicap as -N"
+  },
+  {
+   "from": "['plays (\\\\d+)', ",
+   "to": "['plays (\\\\+?\\\\d+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"plays N\" also matches \"plays +2\""
+  },
+  {
+   "from": "['Team hcp ([\\\\d.]+)', ",
+   "to": "['Team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"Team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for \"team hcp N\" also matches \"+N\""
+  },
+  {
+   "from": "['team hcp ([\\\\d.]+[–-][\\\\d.]+)', ",
+   "to": "['team hcp (\\\\+?[\\\\d.]+[–-]\\\\+?[\\\\d.]+)', ",
+   "n": 2,
+   "why": "Translation pattern for a team hcp range also matches \"+N\""
+  }
+ ],
+ "charityApp": [
+  {
+   "from": "<script>window.__BBS_Q=\"__BBS_Q__\";</script>",
+   "to": "<script>window.__BBS_Q=\"__BBS_Q__\";function hcpT(v){if(v===null||v===undefined||v==='')return'\\u2013';if(typeof v==='number'&&!isFinite(v))return'';var s=String(v).trim();if(s.charAt(0)==='+')return s;var n=Number(s.replace(/\\u2212/g,'-'));return isFinite(n)&&n<0?'+'+String(-n):s}function hcpV(v){if(v===null||v===undefined||v==='')return'';if(typeof v==='number'&&!isFinite(v))return'';return hcpT(v)}function hcpN(v){if(typeof v!=='string')return Number(v);var s=v.trim().replace(/\\u2212/g,'-');if(s==='')return null;if(/^\\+\\s*(\\d+\\.?\\d*|\\.\\d+)$/.test(s)){var n=-Number(s.replace(/^\\+\\s*/,''));return n===0?0:n}return Number(s)}</script>",
+   "n": 1,
+   "why": "Adds global hcpT (plus-aware display), hcpV (plus-aware input prefill) and hcpN (\"+2\" parses as -2) used by the fixes below"
+  },
+  {
+   "from": "value=\"${r(t.hcp??\"\")}\"",
+   "to": "value=\"${r(hcpV(t.hcp))}\"",
+   "n": 1,
+   "why": "Team sign-up handicap box prefilled a plus handicap as -N"
+  },
+  {
+   "from": "\"index \"+r(y.index)",
+   "to": "\"index \"+r(hcpT(y.index))",
+   "n": 1,
+   "why": "Member look-up list printed a plus index raw"
+  },
+  {
+   "from": "w.index!=null&&(p.value=w.index)",
+   "to": "w.index!=null&&(p.value=hcpT(w.index))",
+   "n": 1,
+   "why": "Picking a member filled the box with -N"
+  },
+  {
+   "from": "hcp:m(o.root.querySelector(`[data-ph=\"${y}\"]`).value)",
+   "to": "hcp:m(hcpN(o.root.querySelector(`[data-ph=\"${y}\"]`).value))",
+   "n": 1,
+   "why": "Saving read \"+2\" as 2 (money parser); now \"+2\" is stored -2"
+  },
+  {
+   "from": "\" (\"+h.hcp+\")\"",
+   "to": "\" (\"+hcpT(h.hcp)+\")\"",
+   "n": 1,
+   "why": "Team list printed player handicaps raw"
+  }
+ ],
+ "rackApp": [
+  {
+   "from": "<script>window.__BBS_Q=\"__BBS_Q__\";</script>",
+   "to": "<script>window.__BBS_Q=\"__BBS_Q__\";function hcpT(v){if(v===null||v===undefined||v==='')return'\\u2013';if(typeof v==='number'&&!isFinite(v))return'';var s=String(v).trim();if(s.charAt(0)==='+')return s;var n=Number(s.replace(/\\u2212/g,'-'));return isFinite(n)&&n<0?'+'+String(-n):s}function hcpV(v){if(v===null||v===undefined||v==='')return'';if(typeof v==='number'&&!isFinite(v))return'';return hcpT(v)}function hcpN(v){if(typeof v!=='string')return Number(v);var s=v.trim().replace(/\\u2212/g,'-');if(s==='')return null;if(/^\\+\\s*(\\d+\\.?\\d*|\\.\\d+)$/.test(s)){var n=-Number(s.replace(/^\\+\\s*/,''));return n===0?0:n}return Number(s)}</script>",
+   "n": 1,
+   "why": "Adds global hcpT (plus-aware display), hcpV (plus-aware input prefill) and hcpN (\"+2\" parses as -2) used by the fixes below"
+  },
+  {
+   "from": "\"\\xB7 \"+m(n[r].hcp)",
+   "to": "\"\\xB7 \"+m(hcpT(n[r].hcp))",
+   "n": 1,
+   "why": "Golfer row printed handicap raw"
+  },
+  {
+   "from": "\"\\xB7 hcp \"+m(n[f].hcp)",
+   "to": "\"\\xB7 hcp \"+m(hcpT(n[f].hcp))",
+   "n": 1,
+   "why": "Group row printed handicap raw"
+  },
+  {
+   "from": "\"index \"+m(c.index)",
+   "to": "\"index \"+m(hcpT(c.index))",
+   "n": 1,
+   "why": "Member look-up list printed a plus index raw"
+  },
+  {
+   "from": "hcp ${i.hcp==null?\"\\u2013\":m(i.hcp)}",
+   "to": "hcp ${i.hcp==null?\"\\u2013\":m(hcpT(i.hcp))}",
+   "n": 1,
+   "why": "Golfers list printed handicap raw"
+  },
+  {
+   "from": "id=\"rk-hc\" placeholder=\"Hcp\" value=\"${m(d.hcp)}\"",
+   "to": "id=\"rk-hc\" placeholder=\"Hcp\" value=\"${m(hcpV(d.hcp))}\"",
+   "n": 1,
+   "why": "Add-golfer box prefilled a plus handicap as -N"
+  },
+  {
+   "from": "value=\"${i.hcp??\"\"}\"",
+   "to": "value=\"${hcpV(i.hcp)}\"",
+   "n": 1,
+   "why": "Edit handicap box prefilled a plus handicap as -N"
+  }
+ ]
+}
