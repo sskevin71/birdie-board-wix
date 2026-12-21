@@ -25,7 +25,10 @@ body.ch-menu #bbsNav2{z-index:70!important}
    "Powered by Birdie Board Solutions" line, and the tile row under the header is two tiles, MGA HOME (the members page)
    and MGA ADMIN (this page). My Event Center and the owner's Clients and Board Members move to a ☰ menu at the right of the tile row. */
 if (window.__bbsClubHead) return; window.__bbsClubHead = 1;
-function org(){ try { return (typeof S !== 'undefined' && S && S.org) || null; } catch(x){ return null; } }
+/* Kevin, Dec 21 2026 (no Birdie Board Solutions at the top of any MGA page): signed out, the board has no S.org yet, so the
+   page code sends the club's brand ({type:'bbs-club'}) and the club look is used from the first screen. */
+window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type === 'bbs-club' && m.brand && m.brand.title && !window.__bbsClubOrg) window.__bbsClubOrg = { title: String(m.brand.title).slice(0, 120), logoUrl: /^https:\/\//i.test(String(m.brand.logoUrl || '')) ? String(m.brand.logoUrl) : '', primaryColor: m.brand.primaryColor, accentColor: m.brand.accentColor }; });
+function org(){ try { return (typeof S !== 'undefined' && S && S.org) || window.__bbsClubOrg || null; } catch(x){ return window.__bbsClubOrg || null; } }
 function on(){ var o = org(); return !!(o && /sterling/i.test(String(o.title || ''))); }
 function hex(c){ return /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : ''; }
 function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
