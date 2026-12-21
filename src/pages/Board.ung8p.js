@@ -17,13 +17,17 @@ $w.onReady(function () {
   // Kevin, Dec 21 2026: nothing of Birdie Board Solutions at the top of any MGA page: the logo picture and the site's Log In
   // bar are hidden (public/mgaHeader.js), and the browser tab reads "<club> Admin", not "Board | Birdie Board Solutions".
   hideBbsHeader($w);
-  const titled = clubBrand('sterling-mga').then((b) => (b && b.title ? wixSeoFrontend.setTitle(b.title + ' Admin') : null)).catch(() => null);
+  const brandP = clubBrand('sterling-mga').catch(() => null);
+  const titled = brandP.then((b) => (b && b.title ? wixSeoFrontend.setTitle(b.title + ' Admin') : null)).catch(() => null);
+  // The app shows the club's look signed out too (block bbs-clubhead): it gets the club's brand from here.
+  const sendClub = () => brandP.then((b) => { if (b && b.title) { try { el.postMessage({ type: 'bbs-club', brand: { title: b.title, logoUrl: b.logoUrl || '', primaryColor: b.primaryColor, accentColor: b.accentColor } }); } catch (e) { } } });
   // Embed loader set from code (Dec 1 2026): the page's embed is pointed at the small loader file (the same file the client
   // pages' embeds use), which asks this page code for the app HTML kept in GitHub. A GitHub publish can put back an older
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
   try { if (!String(el.src || '').includes(BBS_LOADER_ID)) el.src = BBS_LOADER_URL; } catch (e) { }
   const reply = (m) => el.postMessage(Object.assign({ bb: 1 }, m));
   reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
+  sendClub();
   el.onMessage(async (event) => {
     const m = event.data || {};
     // Embed loader: the app's HTML lives in public/ (GitHub) and is sent here on request.
@@ -33,7 +37,7 @@ $w.onReady(function () {
     if (m.type === 'top') { try { el.scrollTo(); } catch (e) { } return; }
     if (m.type === 'view') { try { const add = {}, rem = []; [['view', m.view], ['arg', m.arg], ['ev', m.ev]].forEach(([k, v]) => { if (v === undefined || v === null || v === '') rem.push(k); else add[k] = String(v); }); if (Object.keys(add).length) wixLocation.queryParams.add(add); if (rem.length) wixLocation.queryParams.remove(rem); } catch (e) { } return; }
     if (m.type === 'navq') { const q = wixLocation.query || {}; reply({ type: 'navr', view: String(q.view || ''), arg: String(q.arg || ''), ev: String(q.ev || '') }); return; }
-    if (m.type === 'ready') return reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
+    if (m.type === 'ready') { sendClub(); return reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') }); }
     if (m.type === 'nav' && ['/dashboard','/members','/dashboard?view=c~list','/members?club=sterling-mga'].includes(m.to)) { wixLocation.to(m.to); return; } // the last one: owner's Clients tile
     // Kevin, Dec 7 2026 (no Birdie Board Solutions front door for Sterling MGA members): the board is the Sterling MGA's only,
     // so 'Log off and log in again' (block bbs-door) logs off and opens the Sterling MGA site (club link), never the home page.
