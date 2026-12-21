@@ -27,6 +27,8 @@ How it works
 ## Waiting on Kevin – approval needed
 Moved here by run 2235, Dec 17 2026 (first run after the rule). "Open items" was empty; these are the Sterling items still planned in BUILD-AGENT.md or this file. None is approved, none is being built.
 
+- **SA-14 · MGA Competition Handicap when looking up another member** (Kurt Lilley via Kevin, Dec 21 2026). What: Directory rows and cards, Handicaps list rows and the /board player look-up show the member's MGA Competition Handicap (own tee, and each Sterling tee). Screens: /members Directory and Handicaps, /board Find. Could break: those two list screens (each row two lines on a phone). APPROVED BY KEVIN Dec 21 2026 (chat: "Put it live"). LIVE from branch hcp-lookup-comp.
+
 - **SA-1 · Fix what broke at the Santa's Revenge trial** (BUILD-AGENT P3 item 11). What: correct any fault the board met on Dec 12. Why: Kevin's Dec 5 order. Screens: whichever failed (scores, /scorecards, results). Could break: scoring and results. No fault list has been given yet, so there is nothing to approve until Kevin names one.
 - **SA-2 · Load the Jan 9 2-Man Modified Pinehurst results** (P5 item 21). What: add the pro shop's results to the site after Jan 9. Why: Kevin's Dec 5 order. Screens: Results, money list, Player of the Year, My Results. Could break: points and money totals if loaded twice or wrongly.
   - RULE, Kevin, Dec 18 2026, 5:57 PM Central: "The Pinehurst is qualified for Player of the Year points and money. The practice round is not." The Jan 9 Pinehurst counts; practice events (the draft "Practice: Client Setup") never count toward the money list or Player of the Year. (Commit 485efda wrongly switched Jan 9 off; data/sterling/jan9-pinehurst-counts-for-poy.json puts it back.)

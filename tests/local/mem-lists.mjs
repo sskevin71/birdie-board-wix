@@ -48,7 +48,7 @@ for (const w of [390, 1280]) {
   await go('handicaps'); s = await q();
   ok(s.rows === 6 && !s.low && s.open === 0 && !s.small, w + ' handicaps: six one-line rows (of 120, Show all under them), all shut, 44 px, 16 px');
   ok(await page.evaluate(() => /Index 4\.7/.test(document.querySelectorAll('.r1-t')[1].textContent)), w + ' handicaps: the index is on the line');
-  fits(s, 1.15, phone ? '2.6' : '1.8', 'handicaps');
+  fits(s, phone ? 1.35 : 1.15, phone ? '2.6' : '1.8', 'handicaps'); // Dec 21 2026 (Kurt): each row also shows the MGA Competition Handicap, two lines on a phone
   await page.click('.r1-t >> nth=1'); await page.waitForTimeout(200); s = await q();
   ok(s.open === 1 && s.exp === 1 && /MGA Tournament (Handicap )?3\.5/.test(s.openText) && /White 13/.test(s.openText), w + ' handicaps: a tap opens the card (index, competition, tees)');
   await page.click('.r1-t >> nth=3'); await page.waitForTimeout(200); s = await q();
@@ -59,7 +59,7 @@ for (const w of [390, 1280]) {
   await go('directory'); s = await q();
   ok(s.rows === 6 && s.calls === 6 && !s.low && !s.small, w + ' directory: one-line rows, each with a call button');
   ok(await page.evaluate(() => document.querySelector('.r1-call').getAttribute('href').startsWith('tel:')), w + ' directory: the call button is a phone link');
-  fits(s, phone ? 1.3 : 1.25, '2.5', 'directory');
+  fits(s, phone ? 1.55 : 1.25, '2.5', 'directory'); // Dec 21 2026 (Kurt): each row also shows the MGA Competition Handicap, two lines on a phone
   await page.click('.r1-t >> nth=0'); await page.waitForTimeout(200); s = await q();
   ok(s.open === 1 && /Sample Street/.test(s.openText) && /@example\.invalid/.test(s.openText), w + ' directory: a tap opens address, phone and email');
   await go('news'); s = await q();

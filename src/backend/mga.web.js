@@ -1034,15 +1034,24 @@ export const handicapList = webMethod(Permissions.SiteMember, async (search = ''
 
 export const directory = webMethod(Permissions.SiteMember, async (search = '', orgId = DEFAULT_ORG) => {
   await requireMe(orgId);
-  const [members, hmap] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', orgId).ne('active', false).ascending('lastName')), latestHandicaps(orgId)]);
+  const [members, hmap, allTees] = await Promise.all([ALL(wixData.query('Members').eq('organizationId', orgId).ne('active', false).ascending('lastName')), latestHandicaps(orgId), tees()]);
   const q = search.trim().toLowerCase();
+  // Kurt Lilley via Kevin, Dec 21 2026: looking another member up shows his MGA Competition Handicap too, per tee at the
+  // home course, worked out exactly as the Handicaps list (handicapList) does: handicapOnTee from his own tee.
+  const home = allTees.find(t => t.courseId === 'sterling' && t.title === 'White');
+  const homeTees = home ? allTees.filter(t => t.courseId === home.courseId && t.slope && t.rating !== undefined && t.rating !== null) : [];
   return members.filter(m => !q || `${m.firstName} ${m.lastName} ${m.nickname || ''}`.toLowerCase().includes(q)).map(m => {
     const p = (m.preferences && m.preferences.privacyOnline) || {};
     const show = k => p[k] !== false; // default: shown unless the member hides it
     const h = hmap.get(m._id);
+    const idx = h ? h.index : null, comp = h ? h.competitionHandicap : null, adj = h ? h.adjustment || 0 : 0;
+    const base = baseTee(allTees, m.chosenTee, home && home.courseId);
+    const compTees = homeTees.map(t => ({ tee: t.title, color: t.color, play: handicapOnTee(idx, comp, adj, t, base).play, mine: !!base && t._id === base._id }));
+    const own = compTees.find(t => t.mine) || null;
     return {
       memberId: m._id, name: fullName(m), lastFirst: lastFirst(m), nickname: m.nickname, photo: m.photo,
-      ghinIndex: h ? h.index : null, mgaHandicap: h ? h.competitionHandicap : null,
+      ghinIndex: idx, mgaHandicap: comp,
+      mgaCompetition: own ? own.play : null, mgaCompetitionTee: own ? own.tee : null, mgaCompetitionTees: compTees,
       spouse: show('spouse') && m.spouse ? `${m.spouse.first || ''} ${m.spouse.last || ''}`.trim() || null : null,
       // Dec 8 2026 (Kevin): the spouse / +1 line also carries a phone and email, shown with the name
       spousePhone: show('spouse') && m.spouse && m.spouse.phone ? m.spouse.phone : null, spouseEmail: show('spouse') && m.spouse && m.spouse.email ? m.spouse.email : null,
