@@ -16,12 +16,14 @@ $w.onReady(function () {
   const frame = $w('#html1');
   const eventId = String(wixLocation.query.event || '').slice(0, 100);
   // SBS-001 (Kevin, Dec 6 2026): the HFD Golf Classic live board carries its client's logo; every other event's page is unchanged (eventBrand answers null).
-  const brandMsg = clientBrandPage($w, frame, eventId ? mga.eventBrand(eventId) : null);
+  // Kevin, Dec 21 2026: /scorecards?club=sterling-… (a Sterling MGA member's "play a round now", no event) carries the club look.
+  const club = String(wixLocation.query.club || '').trim().toLowerCase().slice(0, 50);
+  const brandMsg = clientBrandPage($w, frame, eventId ? mga.eventBrand(eventId) : (isMgaClub(club) ? mga.clubBrand(club) : null));
   // Kevin, Dec 21 2026: no Birdie Board Solutions at the top of a Sterling MGA event's page. The header's logo picture is
   // hidden until the event's brand is known (masterPage leaves this page alone), then shown again only for other events.
   // Back, Sign in and the sign-in message on an MGA event go to the Sterling MGA's own pages, never Birdie Board Solutions ones.
   let mgaClub = '';
-  if (eventId) hideBbsLogo($w);
+  if (eventId || isMgaClub(club)) hideBbsLogo($w);
   const dressed = brandMsg.ready.then((b) => { mgaClub = b && isMgaClub(b.id) ? String(b.id).toLowerCase() : ''; if (!b) showBbsLogo($w); return b; });
   const init = () => frame.postMessage({ type: 'init', eventId, loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), group: String(wixLocation.query.group || '').slice(0, 60), round: String(wixLocation.query.round || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80), base: String(wixLocation.baseUrl || '') });
   frame.onMessage(async (event) => {
@@ -66,7 +68,7 @@ if (m.bb && m.type === 'top') { try { frame.scrollTo(); } catch (e) {} return; }
     }
   });
   authentication.onLogin(() => init());
-  if (!eventId) showBbsLogo($w);
+  if (!eventId && !isMgaClub(club)) showBbsLogo($w);
   // Waits (at most 2.5 s) for the event's brand, so the page is first drawn without the Birdie Board Solutions header.
   return within(dressed, 2500);
 });

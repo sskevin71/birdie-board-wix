@@ -93,7 +93,8 @@ $w.onReady(function () {
       if (['/dashboard', '/board', '/dashboard?view=c~list'].includes(m.to)) wixLocation.to(m.to); // the last one: owner's Clients tile
     } else if (m.type === 'holes') {
 // Kevin, Nov 27 2026: hole-by-hole scoring for every event lives on the Scorecards page
-wixLocation.to(m.event ? '/scorecards?event=' + encodeURIComponent(String(m.event).slice(0, 100)) + '&view=holes' : '/scorecards'); // no event = play a round now
+// Kevin, Dec 21 2026: a Sterling MGA member's "play a round now" keeps the club look there too (?club=, see Scorecards page).
+wixLocation.to(m.event ? '/scorecards?event=' + encodeURIComponent(String(m.event).slice(0, 100)) + '&view=holes' : '/scorecards' + ((clubParam() || brandClub) ? '?club=' + (clubParam() || brandClub) : '')); // no event = play a round now
 } else if (m.type === 'top') {
       // After a scorecard is posted: bring the page back up to the group list
       portal.scrollTo().catch(() => {});
