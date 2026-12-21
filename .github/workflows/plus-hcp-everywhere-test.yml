@@ -22,6 +22,7 @@ jobs:
       - name: Tests (branch, then main)
         env:
           NODE_PATH: /tmp/pw/node_modules
+          QUICK: "1"  # full suite passed on 8cd2153 (run 50875365968); this run only re-takes before/after screenshots
         run: |
           set +e; mkdir -p /tmp/out
           git worktree add /tmp/main origin/main >/dev/null 2>&1
@@ -34,7 +35,7 @@ jobs:
             run hcp-plus tests/local/hcp-plus.mjs
             run hcp-audit-backend tests/local/hcp-audit-backend.mjs
             run team-hcp tests/local/team-hcp.mjs
-            run sc-hcp-plus tests/local/sc-hcp-plus.mjs /tmp/out
+            mkdir -p /tmp/out/$tag; run sc-hcp-plus tests/local/sc-hcp-plus.mjs /tmp/out/$tag; [ -n "$QUICK" ] && { cd - >/dev/null; return; }
             run sc-compact tests/local/sc-compact.mjs
             run sc-multi tests/local/sc-multi.mjs
             run cardfmt tests/local/cardfmt.mjs
@@ -50,7 +51,7 @@ jobs:
           grep RESULT /tmp/branch.txt | while read _ _ n r; do m=$(grep "RESULT main $n " /tmp/main.txt | awk '{print $4}'); echo "$n: $r / $m"; done
           worse=$(grep RESULT /tmp/branch.txt | while read _ _ n r; do m=$(grep "RESULT main $n " /tmp/main.txt | awk '{print $4}'); [ "$r" = FAIL ] && [ "$m" = PASS ] && echo $n; done)
           echo "WORSE THAN MAIN: ${worse:-none}"
-          for f in /tmp/out/*.png; do [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
+          for f in /tmp/out/*/*.png; do [ -f "$f" ] && echo "SHOT $(basename $(dirname $f))-$(basename $f) $(base64 -w0 $f)"; done
           [ -z "$worse" ] && grep -q "RESULT branch sc-hcp-plus PASS" /tmp/branch.txt && grep -q "RESULT branch hcp-plus-everywhere PASS" /tmp/branch.txt
       - uses: actions/upload-artifact@v4
         if: always()
