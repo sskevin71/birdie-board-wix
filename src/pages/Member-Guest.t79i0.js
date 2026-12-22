@@ -3,11 +3,20 @@
 import { storeGet, storeList, storeSet, storeMerge, storeDelete, storeCanEdit, storeMe, storeIsOwner } from 'backend/clients.web';
 import { MG_HTML } from 'public/mgApp';
 import wixLocation from 'wix-location';
+import wixSeoFrontend from 'wix-seo-frontend';
+import { within, MGA_META } from 'public/mgaHeader';
 
 const STORE_FNS = { storeGet, storeList, storeSet, storeMerge, storeDelete, storeCanEdit, storeMe, storeIsOwner };
 const clean = (v) => String(v || '').replace(/[^a-z0-9-]/gi, '').slice(0, 20);
 
 $w.onReady(function () {
+  // Sterling MGA event (Kevin, Dec 21 2026: no Birdie Board Solutions in the header or at the top of any MGA page). The marker
+  // lets the site CSS hide the site header, the blank band and the floating Tell Kevin (public/mgaHeader.js MGA_META).
+  const mga = true;
+  const marked = mga ? Promise.all([
+    wixSeoFrontend.setTitle("Sterling CC Member-Guest").catch(() => null),
+    wixSeoFrontend.setMetaTags([MGA_META('sterling-mga')]).catch(() => null),
+  ]) : null;
   const frame = $w('#html1');
   frame.onMessage(async (event) => {
     const m = event.data || {};
@@ -26,4 +35,5 @@ $w.onReady(function () {
     }
     if (m.type === 'bbs-scroll') { try { frame.scrollTo(); } catch (e) {} }
   });
+  return marked ? within(marked, 2500) : undefined;
 });
