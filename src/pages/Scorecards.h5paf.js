@@ -10,7 +10,7 @@ import wixWindowFrontend from 'wix-window-frontend';
 import { clientBrandPage } from 'public/clientBrandPage';
 import { hideBbsLogo, showBbsLogo, isMgaClub, within } from 'public/mgaHeader';
 
-const ALLOWED = ['captureAccess', 'captureInfo', 'captureUpload', 'captureRead', 'captureSave', 'liveLeaderboard', 'setEntryHandicap', 'holesInfo', 'holesSave', 'roundCourses', 'roundsMine', 'roundStart', 'roundInfo', 'roundSave', 'roundAddPlayer', 'roundRemove', 'roundCourseInfo', 'roundSetTee', 'holesSetTee']; // Nov 27 2026: hole-by-hole scoring
+const ALLOWED = ['captureAccess', 'captureScoringTime', 'captureInfo', 'captureUpload', 'captureRead', 'captureSave', 'liveLeaderboard', 'setEntryHandicap', 'holesInfo', 'holesSave', 'roundCourses', 'roundsMine', 'roundStart', 'roundInfo', 'roundSave', 'roundAddPlayer', 'roundRemove', 'roundCourseInfo', 'roundSetTee', 'holesSetTee']; // Nov 27 2026: hole-by-hole scoring
 
 $w.onReady(function () {
   const frame = $w('#html1');

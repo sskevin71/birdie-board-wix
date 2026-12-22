@@ -1,0 +1,71 @@
+<style id="bbs-sctime-css">
+/* SA-18 (APPROVED BY KEVIN Dec 21 2026): /board Scores & results, when scoring opens. */
+#app .sct-card{border-left:5px solid #C9A86A}
+#app .sct-card h3{margin:0 0 6px;font-size:18px}
+#app .sct-day{padding:8px 0;border-top:1px solid #e3ddcc}
+#app .sct-day:first-of-type{border-top:0}
+#app .sct-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+#app .sct-row input[type=time]{min-height:44px;font-size:16px;padding:4px 8px;max-width:100%;width:auto}
+#app .sct-msg{min-height:0}
+</style>
+<script id="bbs-sctime">
+(function(){
+/* SA-18 · Scoring stays locked until 5 minutes before the tee time, with a "Change scoring time" button (Kevin, Dec 21 2026;
+   APPROVED BY KEVIN Dec 21 2026, 8:27 PM Central: "Yes, put it live"). MGA Admin → Scores & results, on the picked event: a card
+   with when scoring opens each day ("Scoring opens at 8:55 AM on Sat, Jan 9."; it also stays shut while sign-up is open), and for
+   the board "Change scoring time" (pick a new time that day, e.g. 8:00 AM for weather), "Open scoring now" and "Back to the tee
+   time". Saves who changed it and when (backend boardScoringTime, board.web.js; rules backend/scoringTime.js). Board test events
+   and events that are not the Sterling MGA's are never locked, so the card does not show for them. */
+if (window.__bbsScTime) return; window.__bbsScTime = 1;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var busy = false, seen = '', data = null;
+function hm(d){ try { var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(d)); var g = function(k){ return (p.find(function(y){ return y.type === k; }) || {}).value || '00'; }; return g('hour') + ':' + g('minute'); } catch(e){ return '08:00'; } }
+function t12(v){ var m = String(v || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return ''; var h = Number(m[1]), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + m[2] + ' ' + ap; }
+function card(d){
+  var days = (d && d.days || []).filter(function(x){ return x.applies; });
+  if (!days.length) return '';
+  var many = (d.days || []).length > 1;
+  return '<div class="card sct-card" id="sctCard" data-ev="' + E(d.eventId) + '"><h3>🔒 When scoring opens</h3>'
+    + '<p class="muted" style="margin:0 0 4px">Players, scorers and the board can enter scores from 5 minutes before the tee time, once sign-up is closed. Change it here (for example for weather).</p>'
+    + days.map(function(x){ var o = x.override;
+      return '<div class="sct-day" data-day="' + x.day + '">' + (many ? '<b>Day ' + x.day + ':</b> ' : '')
+        + (x.open ? '<b class="good">Scoring is open.</b>' : '<b>' + E(x.label) + '</b>')
+        + (o ? '<div class="muted">Changed by ' + E(o.by || 'the board') + (o.open ? ' (opened now)' : '') + '.</div>' : '')
+        + '<div class="sct-row"><input type="time" aria-label="New scoring time' + (many ? ' for day ' + x.day : '') + '" value="' + E(hm((o && o.at) || x.opensAt || x.autoAt)) + '">'
+        + '<button class="btn" type="button" data-sct="time">Change scoring time</button>'
+        + (x.open ? '' : '<button class="btn alt" type="button" data-sct="open">Open scoring now</button>')
+        + (o ? '<button class="btn alt" type="button" data-sct="reset">Back to the tee time</button>' : '') + '</div></div>';
+    }).join('') + '<div class="muted sct-msg" id="sctMsg" role="status"></div></div>';
+}
+function onScores(){ var a = document.getElementById('app'), h = a && a.querySelector('h2'); return !!(h && /^Scores & results/.test(h.textContent || '')); }
+function put(){
+  var a = document.getElementById('app'); if (!a || !data) return;
+  var old = document.getElementById('sctCard'); if (old) old.remove();
+  var h = card(data); if (!h) return;
+  var m = document.getElementById('msg'); var w = document.createElement('div'); w.innerHTML = h; var c = w.firstChild;
+  if (m && m.parentNode) m.parentNode.insertBefore(c, m.nextSibling); else a.appendChild(c);
+}
+function tick(){
+  try {
+    if (typeof S === 'undefined' || typeof call !== 'function') return;
+    if (!onScores() || !S.ev) { seen = ''; return; } // opened again later: read it fresh
+    var c = document.getElementById('sctCard');
+    if (c && c.getAttribute('data-ev') === String(S.ev)) return;
+    if (data && data.eventId === S.ev && seen === S.ev) { put(); if (document.getElementById('sctCard')) return; if (!card(data)) return; }
+    if (busy) return; busy = true;
+    var ev = S.ev;
+    call('boardScoringTime', ev).then(function(d){ busy = false; data = d; seen = ev; if (onScores() && S.ev === ev) put(); }).catch(function(){ busy = false; seen = ev; data = { eventId: ev, days: [] }; });
+  } catch(x){ busy = false; }
+}
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest && e.target.closest('#sctCard [data-sct]'); if (!b || busy) return;
+  var row = b.closest('.sct-day'), day = Number(row && row.getAttribute('data-day')) || 1, k = b.getAttribute('data-sct'), ch = { day: day };
+  if (k === 'time') { var v = (row.querySelector('input[type=time]') || {}).value; if (!v) return; ch.time = t12(v); }
+  else if (k === 'open') ch.open = true; else ch.reset = true;
+  busy = true; var ev = S.ev;
+  call('boardScoringTime', ev, ch).then(function(d){ busy = false; data = d; seen = ev; put(); var n = document.getElementById('sctMsg'); if (n) n.textContent = 'Saved.'; })
+    .catch(function(x){ busy = false; var n = document.getElementById('sctMsg'); if (n) n.textContent = 'Not changed: ' + ((x && x.message) || x); });
+});
+setInterval(tick, 500);
+})();
+</script>

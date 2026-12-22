@@ -54,6 +54,10 @@ const hcpTxt = x => { if (x === null || x === undefined || x === '') return x; c
 
 const SA = { suppressAuth: true };
 const DEFAULT_ORG = 'sterling-mga';
+// SA-18 (APPROVED BY KEVIN Dec 21 2026): scoring stays locked until sign-up is closed and 5 minutes before the tee time; the
+// event's admins can change the time or open it now. Sterling MGA events only; board test events stay open (backend/scoringTime.js).
+import { scoringState as _scState, assertScoringOpen as _scAssert, applyChange as _scChange } from 'backend/scoringTime';
+function _scView(st) { return { applies: !!st.applies, open: !!st.open, why: st.why, label: st.label || '', opensAt: st.opensAt || null, autoAt: st.autoAt || null, override: st.override ? { open: !!st.override.open, at: st.override.at || null, by: st.override.by || '', changedAt: st.override.changedAt || null } : null }; }
 const ALL = async (q) => { let r = await q.limit(1000).find(SA); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
 // Team handicap (Kevin, Dec 7 2026, HANDICAP ALLOWANCES 2b): a team entry's Scores row uses the TEAM's handicap (backend/teamHandicap.js),
 // worked out from every player on the team who started (entered or WD) and the event's method. null = not a team row (individual rules as before).
@@ -1926,11 +1930,28 @@ export const captureInfo = webMethod(Permissions.SiteMember, async (eventId, day
   const list = [...groups.values()].sort((a, b) => _grpSort(a.key, b.key));
   list.forEach(g => { g.players.sort((a, b) => String(a.name).localeCompare(String(b.name))); g.posted = g.players.every(p => p.status === 'WD' || p.status === 'NS' || p.holes.every(h => h != null)); });
   const ph = photos.map(p => ({ id: p._id, group: p.group || '', players: p.players || [], status: p.status || 'new', read: p.read || null, at: p._createdDate, by: p.uploadedBy || '' }));
-  return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, day: cday, days: scoringDays(ev), format: ev.format, teamScore, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
+  return { isAdmin: isEvAdmin, scoring: _scView(_scState(ev, cday)), event: { id: ev._id, title: ev.title, startDate: ev.startDate, day: cday, days: scoringDays(ev), format: ev.format, teamScore, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
+});
+
+/** SA-18 (APPROVED BY KEVIN Dec 21 2026): "Change scoring time" / "Open scoring now" for the event's admins on /scorecards.
+ *  change: undefined (just read), { open: true }, { time: '8:00 AM' } or { reset: true }; day: the event's day (two-day events).
+ *  Saves Events.scoringTime with who changed it and when. Returns the scoring state for that day. */
+export const captureScoringTime = webMethod(Permissions.SiteMember, async (eventId, day, change) => { await _vaBlock();
+  const { ev, meRow } = await _captureGate(eventId);
+  const cday = _capDay(ev, day);
+  if (change) {
+    if (!(await _isEventAdmin(ev, meRow).catch(() => false))) throw new Error('Only the board and the event\'s admins can change the scoring time.');
+    const fresh = await wixData.get('Events', ev._id, SA);
+    fresh.scoringTime = _scChange(fresh, cday, change, fullName(meRow));
+    await wixData.update('Events', fresh, SA);
+    return { day: cday, isAdmin: true, scoring: _scView(_scState(fresh, cday)) };
+  }
+  return { day: cday, isAdmin: await _isEventAdmin(ev, meRow).catch(() => false), scoring: _scView(_scState(ev, cday)) };
 });
 
 export const captureUpload = webMethod(Permissions.SiteMember, async (eventId, group, mime, base64, entryIds) => { await _vaBlock();
   const { ev, meRow } = await _captureGate(eventId);
+  _scAssert(ev, _capDay(ev)); // SA-18: no card photos before scoring opens
   if (_OWN_ROWS.has(meRow) && ev.organizationId !== DEFAULT_ORG) await ownerAudit('Uploaded a scorecard', ev.organizationId, ev.title || ev._id, '');
   if (!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(String(mime || ''))) throw new Error('Take or pick a photo (JPG or PNG).');
   const buf = Buffer.from(String(base64 || ''), 'base64');
@@ -1977,6 +1998,7 @@ async function _skinsReadyCheck(ev) {
 export const captureSave = webMethod(Permissions.SiteMember, async (eventId, group, rows, photoId, day) => { await _vaBlock();
   const { ev, meRow } = await _captureGate(eventId);
   const cday = _capDay(ev, day); // two-day events (Kevin, Dec 16 2026): day 2 cards no longer write over day 1
+  _scAssert(ev, cday); // SA-18: "Scoring opens at 8:55 AM on Sat, Jan 9." until it opens (checked here, on the server)
   if (_OWN_ROWS.has(meRow) && ev.organizationId !== DEFAULT_ORG) await ownerAudit('Saved scorecard scores', ev.organizationId, ev.title || ev._id, '');
   let saved = 0;
   for (const r of rows || []) {
@@ -2105,6 +2127,7 @@ export const captureIdentify = webMethod(Permissions.SiteMember, async (eventId,
 });
 export const captureRead = webMethod(Permissions.SiteMember, async (eventId, photoId, mime, base64, entryIds, onlyThese) => {
   const { ev } = await _captureGate(eventId);
+  _scAssert(ev, _capDay(ev)); // SA-18
   const ids = Array.isArray(entryIds) ? entryIds.map(String).slice(0, 60) : [];
   const field = await ALL(wixData.query('Entries').eq('eventId', ev._id).eq('status', 'entered'));
   const byId = new Map(field.map(x => [x._id, x]));
@@ -2542,11 +2565,12 @@ export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) 
   const st = c.ev.startDate ? new Date(c.ev.startDate).getTime() : NaN;
   const dates = Array.from({ length: c.days }, (_, i) => (isNaN(st) ? null : new Date(st + i * 864e5)));
   const players = c.people.map(p => ({ key: p.key, name: p.name, hcp: p.hcp, gross: p.gross, teamId: p.teamId, mine: p.mine, tee: p.tee || '', index: p.index === undefined ? null : p.index, canIndex: !!(c.admin || p.mine), ..._hhRound(p, c.day) })).sort((a, b) => a.name.localeCompare(b.name));
-  return { event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga };
+  return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga };
 });
 /** Save one hole of one round: rows = [{key, score (1-20 or blank), stats}]. Only that hole is changed, for those players only. */
 export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, hole, rows) => { await _vaBlock();
   const c = await _hhCtx(eventId, day);
+  _scAssert(c.ev, c.day); // SA-18: hole by hole waits for scoring to open too
   const i = Math.round(Number(hole)) - 1;
   if (!(i >= 0 && i <= 17)) throw new Error('Pick a hole from 1 to 18.');
   const byKey = new Map(c.people.map(p => [p.key, p]));

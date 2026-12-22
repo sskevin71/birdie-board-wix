@@ -54,6 +54,9 @@ import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
 import { BOARD_VIDEOS as _HOWTO_BOARD } from 'backend/howToVideos';
 import { horseRaceStandings } from 'backend/horserace';
+// SA-18 (APPROVED BY KEVIN Dec 21 2026): scoring locked until sign-up is closed and 5 minutes before the tee time (Sterling MGA
+// events only; board tests stay open). backend/scoringTime.js
+import { scoringState as _scState, assertScoringOpen as _scAssert, applyChange as _scChange } from 'backend/scoringTime';
 import { isBoardTest as _isBoardTest, testRecipient as _testRecipient, fbOrderIsTest as _fbOrderIsTest } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
 /** A board test event's pro shop / club mail goes to the board member in Events.testRouteTo (James Lashbrook for the Test 2027 MGA
  *  Masters), never to the pro shop or the club; no texts. Any other event: the pro as given. */
@@ -86,7 +89,7 @@ const AREA_OF = {
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardFlightPlan boardSaveStarts boardSaveFlights boardSendToPro',
     handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
-    scores: 'boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
+    scores: 'boardScoringTime boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
     money: 'boardH1CheckInSave boardCheckInSave boardQuickTick boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave boardHioAceSave boardHioDrawSet',
     minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
@@ -362,6 +365,7 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
     return (async () => {
         const ev = await wixData.get('Events', eventId, SA);
         const me = await admin();
+        for (const d of new Set((rows || []).filter(r => !(r.gross === null || r.gross === '' || r.gross === undefined)).map(r => Math.max(1, Math.round(Number(r.day) || 1))))) _scAssert(ev, d); // SA-18
         let saved = 0;
         for (const r of rows) {
             if (r.gross === null || r.gross === '' || r.gross === undefined) continue;
@@ -926,11 +930,28 @@ export const boardSetSkins = webMethod(Permissions.SiteMember, async (entryId, o
         return wixData.update('Entries', e, SA);
     })();
 });
+/** SA-18 (APPROVED BY KEVIN Dec 21 2026): when scoring opens for each day of an event, and "Change scoring time" / "Open scoring
+ *  now" for the board. change: undefined (read), { day, open: true }, { day, time: '8:00 AM' } or { day, reset: true }. Saves
+ *  Events.scoringTime with who changed it and when. Returns { days: [{ day, applies, open, label, opensAt, autoAt, override }] }. */
+export const boardScoringTime = webMethod(Permissions.SiteMember, async (eventId, change) => {
+    const me = await admin('boardScoringTime');
+    let ev = await wixData.get('Events', String(eventId || ''), SA);
+    if (!ev) throw new Error('Event not found.');
+    if (change && typeof change === 'object') {
+        const day = Math.max(1, Math.min(scoringDays(ev), Math.round(Number(change.day) || 1)));
+        ev.scoringTime = _scChange(ev, day, change, [me.firstName, me.lastName].filter(Boolean).join(' ') || 'the board');
+        ev = await wixData.update('Events', ev, SA);
+    }
+    const view = st => ({ applies: !!st.applies, open: !!st.open, why: st.why, label: st.label || '', opensAt: st.opensAt || null, autoAt: st.autoAt || null, override: st.override ? { open: !!st.override.open, at: st.override.at || null, by: st.override.by || '', changedAt: st.override.changedAt || null } : null });
+    return { eventId: ev._id, title: ev.title || '', days: Array.from({ length: scoringDays(ev) }, (_, i) => Object.assign({ day: i + 1 }, view(_scState(ev, i + 1)))) };
+});
+
 /** Hole-by-hole scores. For an individual event a complete card also fills in the gross score for results. */
 export const boardSaveHoleScores = webMethod(Permissions.SiteMember, async (eventId, rows) => {
     await admin('boardSaveHoleScores');
     return (async () => {
         const ev = await wixData.get('Events', eventId, SA);
+        for (const d of new Set((rows || []).map(r => Math.max(1, Math.min(scoringDays(ev), Math.round(Number(r.day) || 1)))))) _scAssert(ev, d); // SA-18
         let saved = 0;
         const gross = [];
         for (const r of rows || []) {

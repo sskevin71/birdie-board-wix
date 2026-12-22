@@ -1,0 +1,83 @@
+<style id="bbs-sclock-css">
+/* SA-18 (APPROVED BY KEVIN Dec 21 2026): /scorecards while scoring is not open yet. */
+#slBar{margin:10px auto;max-width:760px;padding:12px 14px;border-radius:12px;background:#FFF6DD;border-left:5px solid #C9A86A;color:#14202c;font-size:17px;line-height:1.4}
+#slBar b{color:#0B1F33}
+#slBar .sl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#slBar input[type=time]{min-height:44px;font-size:17px;padding:4px 8px;border:1px solid #c9bf9f;border-radius:8px;max-width:100%}
+#slBar button{min-height:44px;font-size:16px;font-weight:700;padding:6px 14px;border-radius:10px;border:0;background:#0B1F33;color:#F8F6EF;cursor:pointer}
+#slBar button.sl-alt{background:#fff;color:#0B1F33;border:1px solid #0B1F33}
+#slBar .sl-note{font-size:16px;color:#5b6672;margin-top:6px}
+body.sl-locked.sl-cards #main button,body.sl-locked.sl-cards #main label,body.sl-locked.sl-cards #main input,body.sl-locked.sl-cards #main select{opacity:.45;pointer-events:none}
+</style>
+<script id="bbs-sclock">
+(function(){
+/* SA-18 · Scoring stays locked until 5 minutes before the tee time (Kevin, Dec 21 2026, after the Test 2027 MGA Masters round was
+   scored before the field was released; APPROVED BY KEVIN Dec 21 2026, 8:27 PM Central: "Yes, put it live"). Sterling MGA events
+   only; board test events stay open; both locks apply (sign-up closed AND 5 minutes before the tee time).
+   While it is locked this page shows "Scoring opens at 8:55 AM on Sat, Jan 9." at the top, the card buttons are greyed out, and
+   the hole-by-hole screen shows the same line. The server refuses every save before that time anyway (backend/scoringTime.js).
+   The board and the event's admins get "Change scoring time" (a new time that day) and "Open scoring now" here; /board has the
+   same on Scores & results. Viewing scores and the live board is unchanged. Backend captureScoringTime (mga.web.js). */
+if (window.__bbsSlock) return; window.__bbsSlock = 1;
+var EV = '', LOGGED = false, ST = null, seq = 0, P = {}, busy = false, last = 0;
+function $(i){ return document.getElementById(i); }
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function post(m){ m.bb = 1; window.parent.postMessage(m, '*'); }
+function call(fn){ var a = [].slice.call(arguments, 1); return new Promise(function(res, rej){ var id = 'sl' + (++seq); P[id] = { res: res, rej: rej }; post({ type: 'call', id: id, fn: fn, args: a }); }); }
+addEventListener('message', function(e){
+  var m = e.data || {};
+  if (m.type === 'result' && P[m.id]) { var p = P[m.id]; delete P[m.id]; m.ok ? p.res(m.data) : p.rej(new Error(m.error || 'Something went wrong')); return; }
+  /* The start-up message can arrive before this block is read (a big page): the app's own captureInfo / holesInfo answers carry
+     the event, the scoring state and whether this person is an admin, so they are read here too (nothing is called twice). */
+  if (m.type === 'result' && m.ok && m.data && m.data.scoring && m.data.event && m.data.event.id) {
+    var d = m.data; EV = String(d.event.id); LOGGED = true; last = Date.now();
+    ST = { day: d.event.day || d.day || 1, isAdmin: !!d.isAdmin, scoring: d.scoring }; draw(); return;
+  }
+  if (m.type === 'init' && !m.__hh) { var ev = String(m.eventId || ''), lg = !!m.loggedIn; if (ev !== EV || lg !== LOGGED) { EV = ev; LOGGED = lg; ST = null; load(); } }
+});
+function load(){
+  if (!EV || !LOGGED || busy) { draw(); return; }
+  busy = true; last = Date.now();
+  call('captureScoringTime', EV, 0).then(function(d){ busy = false; ST = d || null; draw(); }).catch(function(){ busy = false; ST = null; draw(); });
+}
+function hm(d){ try { var x = new Date(d); var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(x); var g = function(k){ return (p.find(function(y){ return y.type === k; }) || {}).value || '00'; }; return g('hour') + ':' + g('minute'); } catch(e){ return '08:00'; } }
+function t12(v){ var m = String(v || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return ''; var h = Number(m[1]), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + m[2] + ' ' + ap; }
+function change(c){
+  if (busy) return; busy = true;
+  call('captureScoringTime', EV, ST && ST.day || 0, c).then(function(d){ busy = false; ST = d || ST; draw(); }).catch(function(e){ busy = false; var n = $('slMsg'); if (n) n.textContent = 'Not changed: ' + ((e && e.message) || e); });
+}
+function html(){
+  var s = ST && ST.scoring; if (!s || !s.applies) return '';
+  var admin = !!ST.isAdmin, o = s.override, h = '';
+  if (!s.open) h += '<div><b>🔒 ' + E(s.label || 'Scoring is not open yet.') + '</b></div><div class="sl-note">Scores can be entered from then on. Viewing scores and the live board is open now.</div>';
+  else if (admin && o) h += '<div><b>Scoring is open.</b></div>';
+  else return '';
+  if (admin) {
+    if (o) h += '<div class="sl-note">Scoring time changed by ' + E(o.by || 'an admin') + (o.open ? ' (opened now)' : '') + '.</div>';
+    h += '<div class="sl-row"><input type="time" id="slTime" aria-label="New scoring time" value="' + E(hm((o && o.at) || s.opensAt || s.autoAt)) + '"><button type="button" id="slSet">Change scoring time</button>'
+      + (s.open ? '' : '<button type="button" class="sl-alt" id="slNow">Open scoring now</button>')
+      + (o ? '<button type="button" class="sl-alt" id="slReset">Back to the tee time</button>' : '') + '</div><div class="sl-note" id="slMsg" role="status"></div>';
+  }
+  return h;
+}
+function draw(){
+  var s = ST && ST.scoring, locked = !!(s && s.applies && !s.open);
+  document.body.classList.toggle('sl-locked', locked);
+  var tc = $('tCards'); document.body.classList.toggle('sl-cards', !!(tc && tc.className === 'on' && !$('bbsHH')));
+  var h = html(), host = $('bbsHH') || $('main'); var bar = $('slBar');
+  if (!h || !host) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'slBar'; bar.setAttribute('role', 'note'); }
+  if (bar.getAttribute('data-h') !== h) { bar.innerHTML = h; bar.setAttribute('data-h', h);
+    var b1 = bar.querySelector('#slSet'), b2 = bar.querySelector('#slNow'), b3 = bar.querySelector('#slReset'); // the bar may not be on the page yet
+    if (b1) b1.onclick = function(){ var v = ($('slTime') || {}).value; if (!v) return; change({ time: t12(v) }); };
+    if (b2) b2.onclick = function(){ change({ open: true }); };
+    if (b3) b3.onclick = function(){ change({ reset: true }); }; }
+  if (host.parentNode && host.previousSibling !== bar) host.parentNode.insertBefore(bar, host); // beside the list, not in it (the greyed rules do not reach the bar)
+}
+var pend = false;
+function soon(){ if (pend) return; pend = true; setTimeout(function(){ pend = false; draw(); }, 60); }
+try { new MutationObserver(function(ms){ for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.id === 'slBar') return; if (t && t.closest && t.closest('#slBar')) return; } soon(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } catch(e){}
+/* re-check each minute so the screen opens by itself at the time */
+setInterval(function(){ if (ST && ST.scoring && ST.scoring.applies && Date.now() - last > 60000) load(); }, 15000);
+})();
+</script>
