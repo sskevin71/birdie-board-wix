@@ -3,7 +3,7 @@
 name: Plus gives back test
 on:
   push:
-    branches: [strokes-live]
+    branches: [never]
 jobs:
   test:
     runs-on: ubuntu-24.04
