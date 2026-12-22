@@ -32,3 +32,26 @@
 .header .mobile-menu__icon {
     display: none !important;
 }
+
+/* bbs-mgatop (Kevin, Dec 21 2026: nothing of Birdie Board Solutions at the top of any MGA page). Every Sterling MGA page
+   carries <meta name="bbs-club"> (public/mgaHeader.js MGA_META). There the site header strip, now empty, is dropped so no
+   blank white band sits above the club's own header, and the floating "Tell Kevin" button (site Custom Code, #bbsTk) is
+   hidden: each MGA screen has its own "Ask the Board" button that emails the board (mgasccinfo@gmail.com). */
+:root:has(meta[name="bbs-club"]) .header {
+    display: none !important;
+}
+/* Written as [id=...] and the button's own label: the site's CSS build drops #id selectors for elements it did not make. */
+:root:has(meta[name="bbs-club"]) [id="bbsTk"],
+:root:has(meta[name="bbs-club"]) [id="bbsTkP"],
+:root:has(meta[name="bbs-club"]) button[aria-label^="Tell Kevin"] {
+    display: none !important;
+}
+/* bbs-mgatop: the club's app starts at the top of the page, with no leftover gap above it from the page layout. */
+/* Matched by the section's data-testid: the site's CSS build renames id and class values (they become wixui-...). */
+:root:has(meta[name="bbs-club"]) main section [data-testid="responsive-container-content"] > div {
+    margin-top: 0 !important;
+}
+:root:has(meta[name="bbs-club"]) main section,
+:root:has(meta[name="bbs-club"]) main [data-testid="columns"] {
+    padding-top: 0 !important;
+}

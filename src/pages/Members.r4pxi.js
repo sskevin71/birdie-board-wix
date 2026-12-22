@@ -9,7 +9,7 @@ const EXTRA = { courseHandicapAt, groupCourseList, memberEventContests, ownerSta
 import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 import wixSeoFrontend from 'wix-seo-frontend';
-import { hideBbsHeader, within } from 'public/mgaHeader';
+import { hideBbsHeader, within, isMgaClub, MGA_META } from 'public/mgaHeader';
 
 // Club landing link (Sterling queue S-002, Kevin Dec 5 2026): /members?club=sterling-mga shows the club's own name and logo
 // (block bbs-clubland in public/membersApp.js). Only ids starting "sterling-" count; anything else is ignored.
@@ -32,6 +32,7 @@ async function brandPage(club) {
   try {
     const tags = [{ property: 'og:title', content: b.title }, { name: 'description', content: b.title + ' member page: sign in with your last name and GHIN number.' }, { property: 'og:description', content: b.title + ' member page' }];
     if (b.logoUrl) tags.push({ property: 'og:image', content: b.logoUrl });
+    if (isMgaClub(b.id || club)) tags.push(MGA_META(b.id || club));
     await wixSeoFrontend.setMetaTags(tags);
   } catch (e) { }
   // The header lives on the master page; hide it here only (other pages keep it). Each try is safe when the element is not there.
