@@ -17,7 +17,7 @@ async function refresh(page) {
   if (page.addInitScript) { const d = await page.evaluate(() => JSON.stringify(window.STORE || {}));
     await page.addInitScript(`if(!window.__kept||window.__kept.n<${++keptN}){window.__kept={n:${keptN},d:${d}};if(window.STORE)Object.assign(window.STORE,window.__kept.d)}`); }
   await page.reload();
-}try{var kept=sessionStorage.getItem('__store');if(kept)Object.assign(STORE,JSON.parse(kept));['storeSet','storeMerge','storeDelete'].forEach(function(k){var f=MOCK[k];if(f)MOCK[k]=function(){var r=f.apply(null,arguments);sessionStorage.setItem('__store',JSON.stringify(STORE));return r}})}catch(e){}if(typeof STORE!=='undefined')window.STORE=STORE;`;
+}
 const mocks = (base, extra) => { const f = path.join(tmp, 'm' + Math.random().toString(36).slice(2) + '.js'); fs.writeFileSync(f, fs.readFileSync(path.join(here, base), 'utf8') + '\n' + extra + KEEP); return f; };
 const shot = async (page, name, sel) => { if (OUT && page.screenshot) { fs.mkdirSync(OUT, { recursive: true }); if (sel) await page.evaluate(s => { const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center' }); }, sel); await page.screenshot({ path: path.join(OUT, name + '.png') }); } };
 const FRONT = [1, 7, 9, 3, 17, 13, 5, 15, 11], BACK = [4, 8, 12, 18, 14, 16, 2, 6, 10], SI = [...FRONT, ...BACK];

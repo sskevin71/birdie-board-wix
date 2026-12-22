@@ -22,4 +22,4 @@ jobs:
       - env: { NODE_PATH: /tmp/pw/node_modules, SIDE: "${{ matrix.side }}" }
         run: |
           set +e
-          for i in 1 2 3 4 5; do timeout 100 node tests/local/mg-starts-full.mjs > /tmp/o$i.txt 2>&1; echo "RUN $i $(tail -1 /tmp/o$i.txt)"; grep FAIL /tmp/o$i.txt | cut -c1-240; done; exit 0
+          for i in 1 2; do timeout 100 node tests/local/mg-starts-full.mjs > /tmp/o$i.txt 2>&1; echo "RUN $i $(tail -1 /tmp/o$i.txt)"; grep FAIL /tmp/o$i.txt | cut -c1-240; done; exit 0
