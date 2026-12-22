@@ -1,11 +1,11 @@
 // Plus players give strokes back: what the screens show (Kevin, Dec 21 2026). Needs Playwright (harness.mjs), about 1 minute.
-//   node tests/local/hcp-plus-giveback-screens.mjs [folder for screenshots]
+//   node tests/local/hcp-plus-giveback-screens.mjs [folder for screenshots] [mg|day|trip|round]
 // Member-Guest at full handicap with a +1, +2, +3, +7, scratch and ordinary players (hole boxes, points, net skins, board cards, pairings,
 // "How did I get this handicap?"), first load and refresh; the same field off the low player; Game Day and Golf Trip individual
 // stroke play with a +2 and a +7; Play a round (scorecards app) with a +2 on a course without tees. Sample data, all made up.
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
 const { open } = await import(process.env.HARNESS || './harness.mjs');
-const here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || '', only = process.env.ONLY || '';
+const here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || '', only = process.argv[3] || process.env.ONLY || '';
 let bad = 0; const ok = (c, msg) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + msg); };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'giveback-'));
 const app = n => { const h = JSON.parse(fs.readFileSync(path.join(here, '../../src/public', n + '.js'), 'utf8').match(/export const \w+ = ("[\s\S]*")(;\s*)$/)[1]).replace('"__BBS_Q__"', '{}'); const f = path.join(tmp, n + '.html'); fs.writeFileSync(f, h); return f; };
