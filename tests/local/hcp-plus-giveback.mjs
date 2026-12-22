@@ -59,6 +59,6 @@ ok(give((h, i) => strokesOnHole(h, SI[i]), -2) === '5 13' && give((h, i) => stro
 { const h = app('captureApp'); const re = /function strokes\(hcp,\s*i\)\s*\{/g; let m, n = 0; while ((m = re.exec(h))) { n++; const f = vm.runInNewContext('var INFO={si:SI},D={si:SI};(' + body(h, m.index) + ')', { SI }); ok(give(f, -2) === '5 13' && give(f, -7) === '5 6 8 12 13 14 15', 'scorecards app strokes ' + n + ': +2 and +7'); } ok(n === 2, 'scorecards app: both strokes functions found'); }
 { const h = app('rackApp'), m = h.match(/function ([\w$]+)\(t,s\)\{let a=Math\.round\(Number\(t\)\|\|0\);/), u = h.match(/[,(=]U=(\[[\d,]+\])/); ok(!!m, 'rack: strokes function found'); if (m) { const f = vm.runInNewContext('(' + body(h, m.index) + ')', { U: SI }); ok(give(f, -2) === '5 13' && give(f, -7) === '5 6 8 12 13 14 15', "Bill Henry's rack: +2 and +7"); } void u; }
 // 6. a round started by a member: the typed handicap
-{ const m = src('backend/mga.web.js'), f = vm.runInNewContext('(' + body(m, m.indexOf('function _prHcp(')) + ')', { _hcpNum: hcpNumber });
+{ const m = src('backend/mga.web.js'), f = vm.runInNewContext('(' + body(m, m.indexOf('function _prHcp(')) + ')', { _hcpNum: hcpNumber, _rhu: x => Math.sign(x) * Math.round(Math.abs(x) + 1e-9) || 0 });
   ok(eq(['+2', '+7', '-2', '+0', '12', 5, '', null, 'abc', '60', '+11'].map(f), [-2, -7, -2, 0, 12, 5, null, null, null, null, null]), 'Play a round: +2 is kept as a plus 2, 12 as 12, nonsense as nothing'); }
 console.log(bad ? 'FAIL ' + bad : 'PASS hcp-plus-giveback'); process.exit(bad ? 1 : 0);
