@@ -83,7 +83,7 @@ function drawList(){
   var app = document.getElementById('app'); if (!app || S.cur !== 'goldtees') return;
   var due = G.due || [];
   app.innerHTML = '<h2>Gold tees</h2><div id="gtMsg"></div>'
-    + (due.length ? '<p class="muted">Members turning 65: offer the gold tees. Yes switches his default tee to Gold.</p>' + due.map(rowHtml).join('') : '<p class="muted">Nobody turns 65 in the next two weeks.</p>')
+    + (due.length ? '<p class="muted">Members turning 65: offer the gold tees. Yes switches his default tee to Gold.</p>' + due.map(rowHtml).join('') : '<p class="muted">Nobody turns 65 in the next 20 days.</p>')
     + '<div class="card gt-f"><label for="gtQ">Find a member (birthday and default tee)</label><input id="gtQ" type="search" placeholder="Last or first name" autocomplete="off"><div class="gt-hits" id="gtHits">' + G.hits.map(function(m){ return '<button type="button" class="btn alt" data-row="' + E(m._id) + '">' + E(m.name) + '</button>'; }).join('') + '</div></div>';
 }
 var qt = null;

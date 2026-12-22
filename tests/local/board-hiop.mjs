@@ -10,6 +10,7 @@ const f = '/tmp/board-hiop-mocks.js';
 fs.writeFileSync(f, fs.readFileSync(path.join(here, 'board-mocks.js'), 'utf8') + `
 window.__ace = []; window.__draw = [];
 var HP = function (aces) { var r1w = aces.length ? [{ memberId: 'm1', name: 'Baker, B', hole: 8, amount: 2685 }] : [];
+  if (window.__held) r1w = [{ memberId: 'm1', name: 'Baker, B', hole: 8, amount: 1342.5 }, { memberId: 'm2', name: 'Cole, C', hole: 12, amount: 0, held: 1342.5, owesBackPay: { events: 1, titles: ['Sample Pinehurst'], amount: 5 } }];
   return { season: '2027', potStart: 2650, fee: 5, events: 3, paidOut: aces.length ? 2685 : 0,
     next: aces.length ? { _id: 'h2', title: 'Sample St Patrick', startDate: '2027-03-13T15:00:00Z', pot: 10 } : { _id: 'h2', title: 'Sample St Patrick', startDate: '2027-03-13T15:00:00Z', pot: 2695 },
     rows: [
@@ -50,6 +51,12 @@ for (const w of [390, 1280]) {
   ok(s.d === 3 && s.v === '3' && /3 names will be drawn/.test(s.msg), w + ' names to draw saved: ' + s.msg);
   s = await page.evaluate(() => ({ side: document.documentElement.scrollWidth <= innerWidth + 1, small: [...document.querySelectorAll('#app button, #app select, #app input')].filter(b => b.offsetHeight && b.offsetHeight < 44).map(b => b.id || b.textContent) }));
   ok(s.side && !s.small.length, w + ' no sideways scroll, 44 px controls ' + JSON.stringify(s));
+  // SA-15 fix 2: a winner who still owes back pay shows his share held
+  await page.click('#hpBack'); await page.waitForTimeout(1200); await page.evaluate(() => { window.__held = true; });
+  await page.click('#hiopOpenCm'); await page.waitForTimeout(1200);
+  s = await page.evaluate(() => ({ c1: (document.querySelector('[data-hp-ev="h1"]') || {}).innerText || '', side: document.documentElement.scrollWidth <= innerWidth + 1 }));
+  ok(/Cole, C \(hole 12\) wins \$1,342\.50, held: he owes back pay for 1 earlier event \(\$5\)\. Paid once the board collects or waives it\./.test(s.c1) && /Baker, B \(hole 8\) wins \$1,342\.50/.test(s.c1) && s.side, w + ' owes back pay: share held, says why (SA-15) ' + s.c1.replace(/\s+/g, ' ').slice(0, 260));
+  await page.evaluate(() => { window.__held = false; });
   await page.click('#hpBack'); await page.waitForTimeout(1500);
   ok(await page.evaluate(() => S.cur === 'cmoney' && document.querySelectorAll('#hiopOpenCm').length === 1 && document.querySelectorAll('#ciOpenCm').length === 1), w + ' back to Club money, both buttons once');
   ok(!errs.length, w + ' no page errors ' + JSON.stringify(errs).slice(0, 200));

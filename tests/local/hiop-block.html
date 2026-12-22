@@ -46,7 +46,7 @@ function evCard(r){
   var next = H.d.next && H.d.next._id === r._id;
   var h = '<div class="hp-ev' + (next ? ' next' : '') + '" data-hp-ev="' + E(r._id) + '"><div class="hp-n"><b>' + r.n + '. ' + E(r.title) + '</b><span>' + E(dd(r.startDate)) + '</span></div>'
     + '<div>Carried in ' + $m(r.carriedIn) + ' + paid in ' + $m(r.paidIn) + ' (' + r.members + ' member' + (r.members === 1 ? '' : 's') + ') = <b>pot ' + $m(r.pot) + '</b>' + (next ? ' · next event' : '') + '</div>';
-  r.winners.forEach(function(w){ h += '<div class="hp-win">🏆 ' + E(w.name) + (w.hole ? ' (hole ' + w.hole + ')' : '') + ' wins ' + $m(w.amount) + '</div>'; });
+  r.winners.forEach(function(w){ var ob = w.owesBackPay; h += '<div class="hp-win">🏆 ' + E(w.name) + (w.hole ? ' (hole ' + w.hole + ')' : '') + (ob ? ' wins ' + $m(w.held) + ', held: he owes back pay for ' + ob.events + ' earlier event' + (ob.events === 1 ? '' : 's') + ' (' + $m(ob.amount) + '). Paid once the board collects or waives it.' : ' wins ' + $m(w.amount)) + '</div>'; });
   r.notInClub.forEach(function(w){ h += '<div class="hp-no">' + E(w.name) + (w.hole ? ' (hole ' + w.hole + ')' : '') + ' made a hole-in-one but had not paid in for this event: no payout.</div>'; });
   if (r.winners.length) h += '<div class="muted">The pot starts over at the next event' + (r.carriedOut ? ' (' + $m(r.carriedOut) + ' left over carries)' : '') + '.</div>';
   else if (r.played) h += '<div class="muted">No hole-in-one: ' + $m(r.carriedOut) + ' carries over.</div>';

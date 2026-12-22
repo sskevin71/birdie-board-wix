@@ -1,14 +1,18 @@
 // Birdie Board Solutions — Sterling MGA board plan, P1 item 6 part 2 (Dec 5 2026).
-// Every Sterling MGA member plays from the white tees by default. Two weeks before a member turns 65 the board sees an
+// Every Sterling MGA member plays from the white tees by default. 20 days before a member turns 65 the board sees an
 // "Offer gold tees" line on /board Today with an email draft (the site never sends it); on a yes the board switches his
 // default tee to Gold. Birthdays are kept on the member's own row and shown to him and the board only.
 // Pure helpers (no Wix imports) so tests/local/gold-tees.mjs can run them in node.
 
 export const GOLD_AGE = 65;
-export const OFFER_DAYS = 14;
+// SA-14 (APPROVED BY KEVIN Dec 22 2026): 20 days, the same day the 65th-birthday email goes out (GOLD_EMAIL_DAYS),
+// so a member who answers the email yes can be switched at once. Was 14.
+export const OFFER_DAYS = 20;
 // The offer list started on Dec 5 2026. A member whose 65th birthday was more than two weeks before that day
 // was already 65 before the list existed and is not put on it (the board can still set his tee on his member row).
+// Kept at two weeks: SA-14 opens the offer earlier, it does not add members who were 65 before the list began.
 export const OFFER_START = '2026-12-05';
+const START_GRACE_DAYS = 14;
 
 const DAY = 86400000;
 function ymd(v) {
@@ -37,7 +41,7 @@ export function ageOn(birthdate, day) {
 }
 const isGold = (tee) => String(tee || '').trim().toLowerCase() === 'gold';
 /**
- * Is a gold-tee offer due for this member today? Due from 14 days before his 65th birthday until the board answers
+ * Is a gold-tee offer due for this member today? Due from 20 days (OFFER_DAYS) before his 65th birthday until the board answers
  * (Yes or Not now). Not due when his default tee is already Gold, he has no birthday on file, or he turned 65 more than
  * two weeks before the list started.
  */
@@ -49,10 +53,10 @@ export function goldOfferDue(member, today) {
   const d65 = utc(ymd(at65)), now = utc(t);
   const days = Math.round((d65 - now) / DAY);
   if (days > OFFER_DAYS) return null;
-  if (d65 < utc(ymd(OFFER_START)) - OFFER_DAYS * DAY) return null;
+  if (d65 < utc(ymd(OFFER_START)) - START_GRACE_DAYS * DAY) return null;
   return { turns65: at65, days };
 }
-/** Tees the board can pick on a member row: by age (65+ Gold, 80+ Red), Gold also in the two weeks before 65, and his current tee. */
+/** Tees the board can pick on a member row: by age (65+ Gold, 80+ Red), Gold also in the 20 days before 65, and his current tee. */
 export function teeChoices(member, today) {
   const t = today && today.y ? today : centralToday(today);
   const age = ageOn(member && member.birthdate, t);

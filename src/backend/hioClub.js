@@ -156,16 +156,39 @@ export function hioCheckInPlan(memberLines, seasonEvents, fromEventId, count, ru
    The first event starts from rule.potStart ($0 for Sterling's 2027: Kevin, Dec 18 2026).
    aces: [{ eventId, memberId, name, hole }]. names: { memberId: name } for the drawing list. Read only. */
 const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+const BACK_PAY_GRACE_DAYS = 7;
+function centralDay(d) { if (!d) return ''; const x = new Date(d); return isNaN(x.getTime()) ? '' : x.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); }
+function addDays(day, n) { if (!day) return ''; const x = new Date(day + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
 export function hioPotRun(seasonEvents, lines, aces, rule, opts = {}) {
   const evs = seasonEvents || [];
   const today = String(opts.today || new Date().toISOString()).slice(0, 10);
-  const paidLines = sameKindLines(lines, evs).filter(l => /^h1_/.test(l.type) && PAID(l.status));
+  const kind = sameKindLines(lines, evs).filter(l => /^h1_/.test(l.type));
+  const paidLines = kind.filter(l => PAID(l.status));
   const paidIn = new Map(evs.map(e => [e._id, 0])), paidBy = new Map(evs.map(e => [e._id, new Set()]));
+  const evDay = e => dayOf(e.endDate || e.startDate), idx = new Map(evs.map((e, i) => [e._id, i]));
   for (const l of paidLines) {
     if (!paidIn.has(l.forEventId)) continue;
-    paidIn.set(l.forEventId, r2(paidIn.get(l.forEventId) + (Number(l.amount) || 0)));
+    // SA-15 fix 1 (APPROVED BY KEVIN Dec 22 2026): back pay (money for an event already played, taken at a later event) goes into
+    // the pot of the event where it was paid, never into a pot already played (and perhaps already won). The pot it lands in is
+    // the later of: the event paid for, the event the line was written at (eventId), and, for money marked collected more than a
+    // week after the event it pays for (Central day; a board member typing in the cash a day or two late does not move it), the
+    // first qualifying event on or after the day it was collected (after the last event: the last one). Paid-ahead money still
+    // sits in its own event. Who may win an event is unchanged (forEventId).
+    let at = idx.get(l.forEventId);
+    if (idx.has(l.eventId)) at = Math.max(at, idx.get(l.eventId));
+    const cd = centralDay(l.collectedAt);
+    if (cd && cd > addDays(evDay(evs[at]), BACK_PAY_GRACE_DAYS)) { const k = evs.findIndex(e => evDay(e) >= cd); at = Math.max(at, k < 0 ? evs.length - 1 : k); }
+    const into = evs[at]._id;
+    paidIn.set(into, r2(paidIn.get(into) + (Number(l.amount) || 0)));
     if (l.memberId) paidBy.get(l.forEventId).add(l.memberId);
   }
+  // SA-15 fix 2: a member must be paid up (or let off by the board: status waived) for every earlier qualifying event to keep
+  // taking part (posted rule: missed fees are made up at the next event he plays). A hole-in-one by a member who paid this event
+  // but still owes back pay is his win, but the payout is held (amount 0, held = his share) until the board collects or waives it;
+  // his share does not carry over to the next event.
+  const settled = new Map(evs.map(e => [e._id, new Set()]));
+  for (const l of kind) if ((PAID(l.status) || l.status === 'waived') && l.memberId && settled.has(l.forEventId)) settled.get(l.forEventId).add(l.memberId);
+  const owes = (mid, i) => evs.slice(0, i).filter(e => !settled.get(e._id).has(mid));
   // The money on hand goes into the club's first season only (2027). Each later season starts at $0: Kevin, Dec 18 2026,
   // "it will not carry over to 2028. It will stay 2027" (no hole-in-one by December: the balance goes to the drawing).
   const firstSeason = rule && rule.starts ? String(rule.starts).slice(0, 4) : null;
@@ -179,7 +202,12 @@ export function hioPotRun(seasonEvents, lines, aces, rule, opts = {}) {
     carry = win.length ? r2(pot - each * win.length) : pot;
     return { _id: e._id, n: i + 1, title: e.title, startDate: e.startDate, played: dayOf(e.endDate || e.startDate) < today,
       carriedIn, paidIn: pin, members: paidBy.get(e._id).size, pot,
-      winners: win.map(a => ({ memberId: a.memberId, name: a.name || '', hole: a.hole || null, amount: each })),
+      winners: win.map(a => {
+        const back = owes(a.memberId, i);
+        if (!back.length) return { memberId: a.memberId, name: a.name || '', hole: a.hole || null, amount: each };
+        return { memberId: a.memberId, name: a.name || '', hole: a.hole || null, amount: 0, held: each,
+          owesBackPay: { events: back.length, titles: back.map(x => x.title), amount: r2(back.reduce((t, x) => t + hioFee(x, rule, opts.generalFee), 0)) } };
+      }),
       notInClub: mine.filter(a => !win.includes(a)).map(a => ({ memberId: a.memberId || null, name: a.name || '', hole: a.hole || null })),
       carriedOut: carry };
   });
@@ -196,5 +224,6 @@ export function hioPotRun(seasonEvents, lines, aces, rule, opts = {}) {
     eligible: allPaid.map(id => ({ memberId: id, name: names[id] || '' })).sort((a, b) => String(a.name).localeCompare(String(b.name))),
   };
   return { rows, next: next ? { _id: next._id, title: next.title, startDate: next.startDate, pot: next.pot } : null,
-    paidOut: r2(rows.reduce((t, r) => t + r.winners.reduce((s, w) => s + w.amount, 0), 0)), drawing };
+    paidOut: r2(rows.reduce((t, r) => t + r.winners.reduce((s, w) => s + w.amount, 0), 0)),
+    held: r2(rows.reduce((t, r) => t + r.winners.reduce((s, w) => s + (w.held || 0), 0), 0)), drawing };
 }

@@ -4224,7 +4224,7 @@ async function _hioPotData(forSeason) {
   const names = {}; mem.forEach(m => { names[m._id] = [m.lastName, m.nickname || m.firstName].filter(Boolean).join(', '); });
   const drawNames = row && row.h1DrawNames != null ? Number(row.h1DrawNames) : null;
   const today = now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-  return { s, row, evs, aces, run: hioPotRun(evs, lines, aces, s.rule, { today, drawNames, names }), season, drawNames };
+  return { s, row, evs, aces, run: hioPotRun(evs, lines, aces, s.rule, { today, drawNames, names, generalFee: s.h1Fee }), season, drawNames };
 }
 export const boardHioPot = webMethod(Permissions.SiteMember, async (season) => {
   await _cmbBoard('boardHioPot');
@@ -4252,9 +4252,9 @@ export const boardHioAceSave = webMethod(Permissions.SiteMember, async (eventId,
   if (rows.length) {
     const lines = await ALL(wixData.query('ClubCharges').eq('organizationId', ORG).hasSome('forEventId', d0.evs.map(e => e._id)));
     const aces = d0.aces.filter(a => a.eventId !== ev._id).concat(rows.map(r => ({ eventId: ev._id, memberId: r.winnerMemberIds[0], name: r.winnerNames, hole: r.hole })));
-    const after = hioPotRun(d0.evs, lines, aces, d0.s.rule);
+    const after = hioPotRun(d0.evs, lines, aces, d0.s.rule, { generalFee: d0.s.h1Fee });
     const er = after.rows.find(r => r._id === ev._id) || { winners: [], pot: 0 };
-    for (const r of rows) { const w = er.winners.find(x => x.memberId === r.winnerMemberIds[0]); r.amount = w ? w.amount : 0; r.pot = er.pot; r.note = w ? '' : 'not paid into the Hole-in-One Club for this event: no payout'; }
+    for (const r of rows) { const w = er.winners.find(x => x.memberId === r.winnerMemberIds[0]); r.amount = w ? w.amount : 0; r.pot = er.pot; r.note = !w ? 'not paid into the Hole-in-One Club for this event: no payout' : w.owesBackPay ? 'owes back pay for ' + w.owesBackPay.events + ' earlier event' + (w.owesBackPay.events === 1 ? '' : 's') + ': payout held until the board collects or waives it' : ''; }
     await wixData.bulkInsert('SidePrizes', rows, SA);
   }
   return { saved: rows.length, rows: rows.map(r => ({ name: r.winnerNames, hole: r.hole, amount: r.amount, note: r.note })) };
@@ -5358,7 +5358,7 @@ function _gtRow(m, today) {
         tees: teeChoices(mm, today), goldOffer: m.goldOffer && m.goldOffer.answer ? { answer: m.goldOffer.answer, at: m.goldOffer.at || null, by: m.goldOffer.byName || '' } : null,
         due: due ? { turns65: due.turns65, days: due.days } : null, email: m.email || '', active: m.active !== false };
 }
-/** /board Today: members whose gold-tee offer is due (two weeks before 65 until the board answers), each with an email draft. */
+/** /board Today: members whose gold-tee offer is due (20 days before 65 until the board answers), each with an email draft. */
 export const boardGoldTees = webMethod(Permissions.SiteMember, async () => {
     await admin('boardGoldTees');
     const today = centralToday();

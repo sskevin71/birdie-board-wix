@@ -40,4 +40,33 @@ const n28 = hioPotRun([E('j8', '2028-01-08')], [L('a', 'j8')], [], kr, { today: 
 ok(n28.rows[0].carriedIn === 0 && n28.next.pot === 5, '2028 starts at $0: the $2,650 and 2027 money never carry over');
 import { hioRule } from '../../src/backend/hioClub.js';
 ok(hioRule('sterling-mga').potStart === 0, 'Sterling 2027 pot starts at $0 (Kevin, Dec 18 2026: "0 is at 2027, not 2650")');
+// SA-15 (APPROVED BY KEVIN Dec 22 2026). Fix 1: back pay goes into the pot of the event where it was paid.
+{
+  const ev3 = [E('jan', '2027-01-09'), E('feb', '2027-02-13'), E('mar', '2027-03-13')];
+  const base = [L('a', 'jan'), L('a', 'feb'), L('b', 'jan'), L('b', 'feb')];
+  const back = { ...L('c', 'jan'), collectedAt: '2027-03-13T14:00:00Z' }, back2 = { ...L('c', 'feb'), collectedAt: '2027-03-13T14:00:00Z' };
+  let q = hioPotRun(ev3, base.concat([back, back2, L('c', 'mar')]), [{ eventId: 'feb', memberId: 'a', name: 'A' }], { potStart: 0 }, { today: '2027-03-20' });
+  ok(q.rows[1].winners[0].amount === 20 && q.rows[1].pot === 20, 'Feb ace pays $20; $10 back pay taken in March does not raise it ' + JSON.stringify(q.rows[1].winners));
+  ok(q.rows[2].paidIn === 15 && q.rows[2].pot === 15, 'the $10 back pay lands in the March pot ($5 + $10)');
+  q = hioPotRun(ev3, base.concat([{ ...L('c', 'jan'), collectedAt: '2027-01-10T23:30:00Z' }]), [], { potStart: 0 }, { today: '2027-03-01' });
+  ok(q.rows[0].paidIn === 15, 'cash typed in the evening after the event (UTC next day) stays in its own event');
+  q = hioPotRun(ev3, base.concat([{ ...L('c', 'mar'), collectedAt: '2027-01-09T14:00:00Z' }]), [], { potStart: 0 }, { today: '2027-03-01' });
+  ok(q.rows[2].paidIn === 5 && q.rows[0].paidIn === 10, 'paid ahead in January still sits in March');
+  q = hioPotRun(ev3, base.concat([{ ...L('c', 'jan'), eventId: 'feb' }]), [], { potStart: 0 }, { today: '2027-03-01' });
+  ok(q.rows[1].paidIn === 15 && q.rows[0].paidIn === 10, 'a January fee written at the February check-in goes into February');
+  q = hioPotRun(ev3, base.concat([{ ...L('c', 'feb'), collectedAt: '2027-05-01T14:00:00Z' }]), [], { potStart: 0 }, { today: '2027-05-02' });
+  ok(q.rows[2].paidIn === 5 && q.rows[2].carriedOut === 25, 'back pay after the last event goes into the last pot');
+  // Fix 2: a member who paid this event but owes back pay for an earlier one: payout held until collected or waived.
+  const miss = [L('a', 'jan'), L('a', 'feb'), L('a', 'mar'), L('c', 'feb'), L('c', 'mar')];
+  q = hioPotRun(ev3, miss, [{ eventId: 'mar', memberId: 'c', name: 'C', hole: 4 }], { potStart: 0, fees: { 2027: 5 } }, { today: '2027-03-20' });
+  let w = q.rows[2].winners[0];
+  ok(w && w.amount === 0 && w.held === 25 && w.owesBackPay && w.owesBackPay.events === 1 && w.owesBackPay.amount === 5, 'owes January: listed with the pot held, no payout ' + JSON.stringify(w));
+  ok(q.paidOut === 0 && q.held === 25 && q.rows[2].carriedOut === 0, 'his share is held, not carried over and not paid out');
+  q = hioPotRun(ev3, miss.concat([{ ...L('c', 'jan'), status: 'waived' }]), [{ eventId: 'mar', memberId: 'c', name: 'C' }], { potStart: 0 }, { today: '2027-03-20' });
+  ok(q.rows[2].winners[0].amount === 25 && !q.rows[2].winners[0].owesBackPay, 'board waives January: he is paid the pot');
+  q = hioPotRun(ev3, miss.concat([{ ...L('c', 'jan'), collectedAt: '2027-03-25T14:00:00Z' }]), [{ eventId: 'mar', memberId: 'c', name: 'C' }], { potStart: 0 }, { today: '2027-03-26' });
+  ok(q.rows[2].winners[0].amount === 30 && !q.rows[2].winners[0].owesBackPay, 'board collects the back pay after the ace: he is paid (March pot incl. that $5)');
+  q = hioPotRun(ev3, miss, [{ eventId: 'mar', memberId: 'a', name: 'A' }, { eventId: 'mar', memberId: 'c', name: 'C' }], { potStart: 0 }, { today: '2027-03-20' });
+  ok(q.rows[2].winners.find(x => x.memberId === 'a').amount === 12.5 && q.rows[2].winners.find(x => x.memberId === 'c').held === 12.5, 'two aces: the paid-up member gets his half, the other half is held');
+}
 console.log(bad ? 'FAILED ' + bad : 'PASS'); process.exit(bad ? 1 : 0);

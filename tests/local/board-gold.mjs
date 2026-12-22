@@ -8,7 +8,7 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if
 const f = '/tmp/board-gold-mocks.js';
 fs.writeFileSync(f, fs.readFileSync(path.join(here, 'board-mocks.js'), 'utf8') + `
 window.__gold = [];
-var GT = { 'gm1': { id: 'gm1', name: 'Sample, Sam', firstName: 'Sam', birthdate: '1961-12-19', age: 64, tee: 'White', tees: ['White', 'Gold'], goldOffer: null, due: { turns65: '2026-12-19', days: 14 }, email: 'sam@example.invalid', active: true },
+var GT = { 'gm1': { id: 'gm1', name: 'Sample, Sam', firstName: 'Sam', birthdate: '1961-12-25', age: 64, tee: 'White', tees: ['White', 'Gold'], goldOffer: null, due: { turns65: '2026-12-25', days: 20 }, email: 'sam@example.invalid', active: true },
            'gm2': { id: 'gm2', name: 'Tester, Tom', firstName: 'Tom', birthdate: '1961-12-08', age: 64, tee: 'White', tees: ['White', 'Gold'], goldOffer: null, due: { turns65: '2026-12-08', days: 3 }, email: '', active: true } };
 MOCK.boardGoldTees = function () { if (window.__noneDue) return { due: [] }; return { due: Object.keys(GT).map(function (k) { return GT[k]; }).filter(function (r) { return r.due && !r.goldOffer && r.tee !== 'Gold'; }).map(function (r) { return Object.assign({}, r, { draft: { subject: 'Sterling Country Club MGA: gold tees from your 65th birthday', text: 'Hi ' + r.firstName + ',\\n\\nYou turn 65 on ...' } }); }) }; };
 MOCK.boardGoldAnswer = function (id, a) { window.__gold.push(['answer', id, a]); var r = GT[id]; r.goldOffer = { answer: a }; if (a === 'yes') r.tee = 'Gold'; return r; };
