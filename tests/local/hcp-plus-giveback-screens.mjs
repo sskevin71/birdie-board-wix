@@ -9,7 +9,9 @@ const here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2]
 let bad = 0; const ok = (c, msg) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + msg); };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'giveback-'));
 const app = n => { const h = JSON.parse(fs.readFileSync(path.join(here, '../../src/public', n + '.js'), 'utf8').match(/export const \w+ = ("[\s\S]*")(;\s*)$/)[1]).replace('"__BBS_Q__"', '{}'); const f = path.join(tmp, n + '.html'); fs.writeFileSync(f, h); return f; };
-const mocks = (base, extra) => { const f = path.join(tmp, 'm' + Math.random().toString(36).slice(2) + '.js'); fs.writeFileSync(f, fs.readFileSync(path.join(here, base), 'utf8') + '\n' + extra); return f; };
+// The sample store, readable from the page and kept through a refresh (the harness runs the mocks inside a function, afresh on each load).
+const KEEP = `;try{var kept=sessionStorage.getItem('__store');if(kept)Object.assign(STORE,JSON.parse(kept));addEventListener('pagehide',function(){sessionStorage.setItem('__store',JSON.stringify(STORE))})}catch(e){}if(typeof STORE!=='undefined')window.STORE=STORE;`;
+const mocks = (base, extra) => { const f = path.join(tmp, 'm' + Math.random().toString(36).slice(2) + '.js'); fs.writeFileSync(f, fs.readFileSync(path.join(here, base), 'utf8') + '\n' + extra + KEEP); return f; };
 const shot = async (page, name, sel) => { if (OUT && page.screenshot) { fs.mkdirSync(OUT, { recursive: true }); if (sel) await page.evaluate(s => { const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'center' }); }, sel); await page.screenshot({ path: path.join(OUT, name + '.png') }); } };
 const FRONT = [1, 7, 9, 3, 17, 13, 5, 15, 11], BACK = [4, 8, 12, 18, 14, 16, 2, 6, 10], SI = [...FRONT, ...BACK];
 const PARS = [4, 4, 5, 4, 3, 4, 4, 3, 5, 4, 5, 4, 3, 4, 3, 4, 5, 4];
