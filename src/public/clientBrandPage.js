@@ -12,7 +12,7 @@ export function clientBrandPage($w, frame, brandP) {
   const p = Promise.resolve(brandP).then((b) => (b && b.title && (b.logoUrl || isMgaClub(b.id)) ? b : null)).catch(() => null);
   const send = () => p.then((b) => {
     try {
-      if (b) frame.postMessage({ type: 'bbs-brand', brand: { title: b.title, logoUrl: b.logoUrl || '', primaryColor: b.primaryColor, accentColor: b.accentColor } });
+      if (b) frame.postMessage({ type: 'bbs-brand', brand: { id: String(b.id || ''), title: b.title, logoUrl: b.logoUrl || '', primaryColor: b.primaryColor, accentColor: b.accentColor } });
       else frame.postMessage({ type: 'bbs-brand', brand: null });
     } catch (e) { }
   });

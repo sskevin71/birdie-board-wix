@@ -9,6 +9,7 @@ import wixLocation from 'wix-location';
 import wixWindowFrontend from 'wix-window-frontend';
 import { clientBrandPage } from 'public/clientBrandPage';
 import { hideBbsLogo, showBbsLogo, isMgaClub, within } from 'public/mgaHeader';
+import { askTheBoard } from 'backend/askBoard.web'; // Ask the Board on a Sterling MGA event's scores page (block bbs-askb-cap, Dec 21 2026)
 
 const ALLOWED = ['captureAccess', 'captureScoringTime', 'captureInfo', 'captureUpload', 'captureRead', 'captureSave', 'liveLeaderboard', 'setEntryHandicap', 'holesInfo', 'holesSave', 'roundCourses', 'roundsMine', 'roundStart', 'roundInfo', 'roundSave', 'roundAddPlayer', 'roundRemove', 'roundCourseInfo', 'roundSetTee', 'holesSetTee']; // Nov 27 2026: hole-by-hole scoring
 
@@ -49,6 +50,8 @@ if (m.bb && m.type === 'top') { try { frame.scrollTo(); } catch (e) {} return; }
       if (m.fn === 'storeSterlingLookup') { try { const data = await storeSterlingLookup(...(Array.isArray(m.args) ? m.args : [])); frame.postMessage({ type: 'result', id: m.id, ok: true, data }); } catch (e) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); } return; }
       // B115 TV part (Dec 10 2026): raised so far on a charity event's Clubhouse TV (read only; answers {charity:false} for other events).
       if (m.fn === 'charityTvRaised') { try { const data = await charityTvRaised(...(Array.isArray(m.args) ? m.args.slice(0, 1) : [])); frame.postMessage({ type: 'result', id: m.id, ok: true, data }); } catch (e) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); } return; }
+      // Ask the Board (Dec 21 2026): only on a Sterling MGA page; the note goes to the board's inbox (mgasccinfo@gmail.com).
+      if (m.fn === 'askTheBoard') { try { const f = Object.assign({}, (Array.isArray(m.args) ? m.args[0] : null) || {}); if (!mgaClub) throw new Error('Unknown action'); f.club = mgaClub; const data = await askTheBoard(f); frame.postMessage({ type: 'result', id: m.id, ok: true, data }); } catch (e) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); } return; }
       if (!ALLOWED.includes(m.fn)) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: 'Unknown action' }); return; }
       try {
         const data = await mga[m.fn](...(Array.isArray(m.args) ? m.args : []));
