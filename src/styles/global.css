@@ -40,7 +40,9 @@
 :root:has(meta[name="bbs-club"]) .header {
     display: none !important;
 }
-:root:has(meta[name="bbs-club"]) #bbsTk,
-:root:has(meta[name="bbs-club"]) #bbsTkP {
+/* Written as [id=...] and the button's own label: the site's CSS build drops #id selectors for elements it did not make. */
+:root:has(meta[name="bbs-club"]) [id="bbsTk"],
+:root:has(meta[name="bbs-club"]) [id="bbsTkP"],
+:root:has(meta[name="bbs-club"]) button[aria-label^="Tell Kevin"] {
     display: none !important;
 }
