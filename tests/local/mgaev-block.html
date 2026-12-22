@@ -1,0 +1,128 @@
+<style id="bbs-mgaev-css">
+/* Sterling MGA event pages on the shared event app: Member-Guest, Santa's Revenge, the MGA Ryder Cup (Dec 22 2026).
+   Kevin, Dec 21: no Birdie Board Solutions at the top of any MGA page (the site header and Tell Kevin are hidden there);
+   Dec 15: an "Ask the Board" button on each MGA page, to mgasccinfo@gmail.com. Only when the page answers {type:'bbs-mgaev'}
+   (public/mgaEventPage.js); Bill Henry's Ryder Cup and Willett's 2-Man never answer, so nothing here shows for them. */
+.mgaev-row{display:flex;justify-content:center;padding:8px 12px 2px}
+#abBtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #C9A227;background:#C9A227;color:#1b1f1c;font-size:17px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.1;font-family:inherit}
+#abBtn:focus-visible{outline:3px solid #0B1F33;outline-offset:2px}
+.mgaev-in{margin:12px auto;max-width:560px;padding:16px;border-radius:16px;background:#fff;border:2px solid #C9A227;color:#14231a;text-align:center;font-size:17px;line-height:1.45}
+.mgaev-in h2{margin:0 0 6px;font-size:21px}
+.mgaev-in p{margin:0 0 12px}
+.mgaev-in button{min-height:48px;padding:8px 20px;border-radius:999px;border:0;background:#1f5f3a;color:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+.ab-back{position:fixed;inset:0;z-index:2147483100;background:rgba(11,31,51,.55);display:flex;justify-content:center;align-items:flex-start;padding:16px 12px;overflow:auto;box-sizing:border-box}
+.ab-box{position:relative;width:100%;max-width:520px;background:#F8F6EF;color:#1b1f1c;border-radius:18px;border:2px solid var(--cb-a,#C9A227);padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);box-sizing:border-box;font-size:17px;text-align:left}
+.ab-box h2{margin:0 52px 6px 0;font-size:22px}
+.ab-box p{margin:0 0 10px;line-height:1.45}
+.ab-box label{display:block;font-weight:700;margin:10px 0 4px}
+.ab-box textarea,.ab-box input{width:100%;box-sizing:border-box;font-family:inherit;font-size:18px;padding:10px 12px;border:2px solid #b9b3a3;border-radius:12px;background:#fff;color:#1b1f1c}
+.ab-box textarea{min-height:130px;resize:vertical}
+.ab-box .ab-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ab-box .ab-row button{flex:1 1 140px;min-height:48px;border-radius:999px;font-size:18px;font-weight:800;cursor:pointer;border:2px solid #0B1F33}
+.ab-box .ab-send{background:#0B1F33;color:#F8F6EF}
+.ab-box .ab-cancel{background:#F8F6EF;color:#0B1F33}
+.ab-box .ab-x{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;border-radius:999px;border:2px solid #0B1F33;background:#F8F6EF;color:#0B1F33;font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+.ab-box .ab-msg{margin-top:10px;font-weight:700}
+.ab-box .ab-msg.err{color:#9b1c1c}
+.ab-box .ab-msg.ok{color:#1F5A33}
+@media print{.mgaev-row,.ab-back{display:none!important}}
+</style>
+<script id="bbs-mgaev">
+(function(){
+if (window.__bbsMgaEv) return; window.__bbsMgaEv = 1;
+var EV = null, CLUB = 'Sterling MGA', n = 0, calls = {}, seq = 0;
+function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function post(m){ try { window.parent.postMessage(m, '*'); } catch(x){} }
+function root(){ return document.querySelector('.mg[role=dialog], .sr[role=dialog], .rc.sterling[role=dialog]'); }
+function where(){
+  var r = root(); var t = r ? (r.getAttribute('aria-label') || '') : '';
+  var on = r && r.querySelector('[role=tab][aria-selected=true]');
+  return ((t || 'MGA event') + (on ? ' (' + on.textContent.replace(/\s+/g,' ').trim() + ')' : '')).slice(0, 110);
+}
+function fix(){
+  if (!EV) return;
+  var r = root(); if (!r) return;
+  // 1. The club's logo in the empty crest box at the top left.
+  if (EV.logoUrl) { var im = r.querySelector('.mg-crest img, .sr-crest img, .rc-crest img');
+    if (im && im.getAttribute('src') !== EV.logoUrl) { im.setAttribute('src', EV.logoUrl); im.style.objectFit = 'contain'; } }
+  // 2. Ask the Board, under the page tabs.
+  if (!r.querySelector('#abBtn')) { var tl = r.querySelector('[role=tablist]');
+    if (tl) { var w = document.createElement('div'); w.className = 'mgaev-row';
+      w.innerHTML = '<button type="button" id="abBtn" aria-label="Ask the Board: send a question to the ' + E(CLUB) + ' board"><span aria-hidden="true">💬</span>Ask the Board</button>';
+      w.firstChild.onclick = open; tl.insertAdjacentElement('afterend', w); } }
+  // 3. Signed out: a plain "please sign in" in place of the red load error.
+  if (!EV.loggedIn) { var al = r.querySelectorAll('[role=alert]');
+    for (var i = 0; i < al.length; i++) { var a = al[i]; if (!/^Couldn.t load the event/.test(a.textContent.trim())) continue;
+      if (a.style.display !== 'none') a.style.display = 'none';
+      var nx = a.nextElementSibling; if (nx && nx.tagName === 'P' && /^Loading/.test(nx.textContent.trim()) && nx.style.display !== 'none') nx.style.display = 'none';
+      if (!a.parentNode.querySelector('.mgaev-in')) { var c = document.createElement('div'); c.className = 'mgaev-in';
+        c.innerHTML = '<h2>Please sign in to see this event</h2><p>' + E(CLUB) + ' members sign in on MGA Home with their last name and GHIN number.</p><button type="button">⛳ Sign in</button>';
+        c.querySelector('button').onclick = function(){ post({ type: 'bbs-mgalogin' }); };
+        a.parentNode.insertBefore(c, a); } } }
+}
+function call(form){ return new Promise(function(res, rej){ var id = 'ab' + (++seq); calls[id] = { res: res, rej: rej }; post({ type: 'bbs-askb', id: id, form: form });
+  setTimeout(function(){ if (calls[id]) { delete calls[id]; rej(new Error('no answer, try again in a minute.')); } }, 30000); }); }
+var showContact = false;
+function open(){
+  if (document.getElementById('abPop')) return;
+  showContact = !(EV && EV.loggedIn);
+  var d = document.createElement('div'); d.id = 'abPop'; d.className = 'ab-back';
+  d.onclick = function(e){ if (e.target === d) close(); };
+  d.innerHTML = '<div class="ab-box" role="dialog" aria-modal="true" aria-labelledby="abTitle">'
+    + '<button type="button" class="ab-x" aria-label="Close" data-ab="close">×</button>'
+    + '<h2 id="abTitle">Ask the ' + E(CLUB) + ' Board</h2>'
+    + '<p id="abWho">' + (showContact ? 'A question, a problem or an idea? It goes to the board by email. Add your name and an email or phone so they can answer you.' : 'A question, a problem or an idea? It goes to the board by email under your name, with the email and cell on your account, so they can answer you.') + '</p>'
+    + '<label for="abText">Your question</label><textarea id="abText" placeholder="e.g. My score on hole 7 is wrong on the board."></textarea>'
+    + '<p style="margin:6px 0 0">On a phone, tap the 🎤 on your keyboard to talk instead of typing.</p>'
+    + '<div id="abContact"' + (showContact ? '' : ' hidden') + '>'
+    + '<label for="abName">Your name</label><input id="abName" autocomplete="name">'
+    + '<label for="abEmail">Email</label><input id="abEmail" type="email" inputmode="email" autocomplete="email">'
+    + '<label for="abPhone">Or phone</label><input id="abPhone" type="tel" inputmode="tel" autocomplete="tel">'
+    + '</div>'
+    + '<div class="ab-row"><button type="button" class="ab-send" data-ab="send">Send to the Board</button><button type="button" class="ab-cancel" data-ab="close">Cancel</button></div>'
+    + '<div class="ab-msg" id="abMsg" aria-live="polite"></div></div>';
+  d.addEventListener('click', function(e){ var t = e.target.closest('[data-ab]'); if (!t) return; if (t.getAttribute('data-ab') === 'close') close(); else send(); });
+  d.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+  document.body.appendChild(d);
+  setTimeout(function(){ var t = document.getElementById('abText'); if (t) t.focus(); }, 50);
+}
+function close(){ var d = document.getElementById('abPop'); if (d) d.remove(); var b = document.getElementById('abBtn'); if (b) try { b.focus(); } catch(x){} }
+function msg(t, bad){ var m = document.getElementById('abMsg'); if (m) { m.className = 'ab-msg ' + (bad ? 'err' : 'ok'); m.textContent = t; } }
+var busy = false;
+function send(){
+  if (busy) return;
+  var text = (document.getElementById('abText').value || '').trim();
+  if (!text) return msg('Type your question first.', true);
+  var form = { text: text, page: where() };
+  if (showContact) {
+    form.name = document.getElementById('abName').value.trim();
+    form.email = document.getElementById('abEmail').value.trim();
+    form.phone = document.getElementById('abPhone').value.trim();
+    if (!form.name) return msg('Add your name so the board knows who is asking.', true);
+    if (!form.email && !form.phone) return msg('Add your email or phone number so the board can answer you.', true);
+  }
+  busy = true; msg('Sending…');
+  call(form).then(function(r){
+    busy = false;
+    if (!r || !r.ok) {
+      if (r && r.needContact && !showContact) { showContact = true; document.getElementById('abContact').hidden = false; document.getElementById('abWho').textContent = 'Add your name and an email or phone so the board can answer you.'; }
+      return msg((r && r.error) || 'That didn’t send. Try again in a minute.', true);
+    }
+    var box = document.querySelector('#abPop .ab-box');
+    box.innerHTML = '<h2 tabindex="-1" id="abDone">✅ Sent to the ' + E(CLUB) + ' Board</h2>'
+      + '<p>Thank you' + (r.name ? ', ' + E(String(r.name).split(' ')[0]) : '') + '. The board will answer you by email or phone' + (r.signedIn ? ', or in Message the board on the MGA site.' : '.') + '</p>'
+      + '<div class="ab-row"><button type="button" class="ab-send" data-ab="close">Done</button></div>';
+    setTimeout(function(){ var h = document.getElementById('abDone'); if (h) h.focus(); }, 30);
+  }).catch(function(e){ busy = false; msg('That didn’t send: ' + (e && e.message || 'try again in a minute.'), true); });
+}
+addEventListener('message', function(e){ var m = e.data || {};
+  if (m.type === 'bbs-askb-r' && calls[m.id]) { var c = calls[m.id]; delete calls[m.id]; if (m.ok) c.res(m.data); else c.rej(new Error(m.error || 'failed')); return; }
+  if (m.type !== 'bbs-mgaev' || !m.ev || EV) return;
+  if (!/^sterling-[a-z0-9-]{1,40}$/.test(String(m.ev.org || ''))) return;
+  EV = { org: m.ev.org, logoUrl: /^https:\/\//.test(m.ev.logoUrl || '') ? m.ev.logoUrl : '', loggedIn: !!m.ev.loggedIn };
+  fix(); });
+function ask(){ if (EV || n++ > 15) return; post({ type: 'bbs-mgaq' }); setTimeout(ask, 1000); }
+function watch(){ try { new MutationObserver(fix).observe(document.body, { childList: true, subtree: true }); } catch(x){} ask(); }
+if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
+})();
+</script>
