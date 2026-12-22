@@ -5,7 +5,14 @@ const { open } = await import(process.env.HARNESS || './harness.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || '', tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mgfull-'));
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m); };
 const file = path.join(tmp, 'mg.html'); fs.writeFileSync(file, JSON.parse(fs.readFileSync(path.join(here, '../../src/public/mgApp.js'), 'utf8').match(/export const \w+ = ("[\s\S]*")(;\s*)$/)[1]).replace('"__BBS_Q__"', '{}'));
-const KEEP = `;try{var kept=sessionStorage.getItem('__store');if(kept)Object.assign(STORE,JSON.parse(kept));['storeSet','storeMerge','storeDelete'].forEach(function(k){var f=MOCK[k];if(f)MOCK[k]=function(){var r=f.apply(null,arguments);sessionStorage.setItem('__store',JSON.stringify(STORE));return r}})}catch(e){}window.STORE=STORE;`;
+const KEEP = `;if(typeof STORE!=='undefined'){if(window.__kept)Object.assign(STORE,window.__kept.d);window.STORE=STORE}`;
+// Refresh the page with what is stored, as the server would. Kept here, outside the browser: its session storage can lose the last writes on a refresh.
+let keptN = 0;
+async function refresh(page) {
+  if (page.addInitScript) { const d = await page.evaluate(() => JSON.stringify(window.STORE || {}));
+    await page.addInitScript(`if(!window.__kept||window.__kept.n<${++keptN}){window.__kept={n:${keptN},d:${d}};if(window.STORE)Object.assign(window.STORE,window.__kept.d)}`); }
+  await page.reload();
+}
 const EV = 'bbsEvents/sterling-member-guest-2027', P = (first, last, hcp) => ({ first, last, hcp });
 const teams = [{ id: 't1', member: P('Al', 'Plustwo', -2), guest: P('Bo', 'Three', 3) }, { id: 't2', member: P('Cy', 'Scratch', 0), guest: P('Di', 'Ten', 10) }].map((t, i) => ({ ...t, signedUpAt: '2027-09-0' + (i + 1) + 'T15:00:00Z' }));
 const mocks = settings => { const f = path.join(tmp, Math.random().toString(36).slice(2) + '.js'); fs.writeFileSync(f, fs.readFileSync(path.join(here, 'pe-mocks.js'), 'utf8') + `\nSTORE['${EV}']=` + JSON.stringify({ id: 'sterling-member-guest-2027', settings, teams, skinsIn: {}, moves: {}, practice: {}, scores: {}, flightWin: {}, horse: { nets: {}, chips: {} }, pay: {}, posted: null, status: 'signup' }) + KEEP); return f; };
@@ -21,14 +28,14 @@ async function look(page, L, want) {
 }
 for (const [name, settings, want] of [['a new event', {}, 'full'], ['an event saved off the low', { strokes: 'low' }, 'low'], ['an event saved full', { strokes: 'full' }, 'full']]) {
   const { browser, page, errs } = await open(file, mocks(settings), 390); await page.waitForTimeout(1500);
-  await look(page, name + ' (first load)', want); await page.reload(); await page.waitForTimeout(3500); await look(page, name + ' (refresh)', want);
+  await look(page, name + ' (first load)', want); await refresh(page); await page.waitForTimeout(3500); await look(page, name + ' (refresh)', want);
   if (name === 'a new event') {
     if (OUT && page.screenshot) { fs.mkdirSync(OUT, { recursive: true }); await tab(page, 'Setup'); await page.evaluate(() => document.getElementById('mg-set-strokes').scrollIntoView({ block: 'center' })); await page.screenshot({ path: path.join(OUT, 'member-guest-setup.png') }); }
     for (const [pick, label] of [['low', 'switched to off the low'], ['full', 'switched back to full']]) {
       await tab(page, 'Setup'); await page.evaluate(p => { const s = document.getElementById('mg-set-strokes'); s.value = p; s.dispatchEvent(new Event('change')); }, pick);
       await page.evaluate(() => [...document.querySelectorAll('.mg-main button')].find(b => /Save setup/.test(b.textContent)).click()); await page.waitForTimeout(900);
       const saved = () => page.evaluate(ev => (STORE[ev].settings || {}).strokes, EV); ok(await saved() === pick, name + ', ' + label + ': saved as ' + pick);
-      await look(page, name + ', ' + label, pick); await page.reload(); await page.waitForTimeout(3500); ok(await saved() === pick, name + ', ' + label + ' (refresh): the saved choice is still ' + pick); await look(page, name + ', ' + label + ' (refresh)', pick);
+      await look(page, name + ', ' + label, pick); await refresh(page); await page.waitForTimeout(3500); ok(await saved() === pick, name + ', ' + label + ' (refresh): the saved choice is still ' + pick); await look(page, name + ', ' + label + ' (refresh)', pick);
     }
   }
   ok(!errs.length, name + ': no script errors ' + errs.slice(0, 2).join('; ')); await browser.close();
