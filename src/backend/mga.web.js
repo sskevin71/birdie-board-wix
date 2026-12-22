@@ -2648,7 +2648,11 @@ export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, 
 // Nothing here touches events, entries, handicaps, results or money.
 const _PR_MAX = 40;
 function _prName(v) { return String(v === null || v === undefined ? '' : v).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
-function _prHcp(v) { if (v === '' || v === null || v === undefined) return null; const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n <= 54 ? n : null; }
+/** The handicap typed for a round: 12, or +2 for a plus 2 (kept as -2, so he gives 2 back; Kevin, Dec 21 2026). */
+function _prHcp(v) {
+  const h = _hcpNum(v), n = h === null || h === undefined ? NaN : Math.round(h);
+  return Number.isFinite(n) && n >= -10 && n <= 54 ? n || 0 : null;
+}
 async function _prMe() {
   const wm = await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
   if (!wm) throw new Error('Please sign in to Birdie Board Solutions.');
