@@ -6,7 +6,7 @@
 // (public/mgaHeader.js), and the app is told when there is no brand too, so its header words wait for the answer instead of
 // showing "Birdie Board Solutions · A Higher Game" first.
 import wixSeoFrontend from 'wix-seo-frontend';
-import { hideBbsLogo, hideBbsHeader, isMgaClub } from 'public/mgaHeader';
+import { hideBbsLogo, hideBbsHeader, isMgaClub, MGA_META } from 'public/mgaHeader';
 
 export function clientBrandPage($w, frame, brandP) {
   const p = Promise.resolve(brandP).then((b) => (b && b.title && (b.logoUrl || isMgaClub(b.id)) ? b : null)).catch(() => null);
@@ -25,6 +25,7 @@ export function clientBrandPage($w, frame, brandP) {
     try {
       const tags = [{ property: 'og:title', content: b.title }, { property: 'og:description', content: b.title }];
       if (b.logoUrl) tags.push({ property: 'og:image', content: b.logoUrl });
+      if (isMgaClub(b.id)) tags.push(MGA_META(b.id));
       await wixSeoFrontend.setMetaTags(tags);
     } catch (e) { }
     return b;
