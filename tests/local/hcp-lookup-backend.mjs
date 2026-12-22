@@ -16,6 +16,7 @@ ok(/mgaCompetition: own \? own\.play : null/.test(dir) && /mgaCompetitionTees: c
 ok(/mgaHandicap: comp/.test(dir) && /ghinIndex: idx/.test(dir), 'Directory keeps GHIN index and MGA Tournament Handicap as before');
 ok(!/cell|phone|email/.test(dir.slice(dir.indexOf('const compTees'), dir.indexOf('const compTees') + 300)), 'the new numbers carry no contact details');
 const fp = board.slice(board.indexOf('async function findPlayer'), board.indexOf('export const boardFind'));
+ok(/\(m\.cell \|\| m\.phone\) \? ` · \$\{m\.cell \|\| m\.phone\}`/.test(fp), 'MGA Admin look-up shows the cell, else the phone on his row (Kevin, Dec 21: "so long as we can look them up")');
 ok(/MGA Tournament \$\{hcpTxt\(h\.competitionHandicap\)/.test(fp) && /compLine\(m, h\)/.test(fp), 'MGA Admin look-up title: MGA Tournament and MGA Competition');
 ok(/handicapOnTee\(h\.index \?\? null, h\.competitionHandicap \?\? null, h\.adjustment \|\| 0, t, base\)\.play/.test(fp), 'MGA Admin look-up per tee uses handicapOnTee from his own tee');
 // Numbers: Sample tees. A Gold-tee member, index 18.4, MGA Tournament 12 (earned on Gold), board adjustment 0.
