@@ -5,7 +5,7 @@ import * as board from 'backend/board.web';
 import { authentication } from 'wix-members-frontend';
 import wixSeoFrontend from 'wix-seo-frontend';
 import { clubBrand } from 'backend/mga.web';
-import { hideBbsHeader, within } from 'public/mgaHeader';
+import { hideBbsHeader, within, MGA_META } from 'public/mgaHeader';
 
 const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
 const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
@@ -19,6 +19,8 @@ $w.onReady(function () {
   hideBbsHeader($w);
   const brandP = clubBrand('sterling-mga').catch(() => null);
   const titled = brandP.then((b) => (b && b.title ? wixSeoFrontend.setTitle(b.title + ' Admin') : null)).catch(() => null);
+  // The board is the Sterling MGA's only: mark the page so the site CSS drops the empty header band (public/mgaHeader.js MGA_META).
+  const marked = wixSeoFrontend.setMetaTags([MGA_META('sterling-mga')]).catch(() => null);
   // The app shows the club's look signed out too (block bbs-clubhead): it gets the club's brand from here.
   const sendClub = () => brandP.then((b) => { if (b && b.title) { try { el.postMessage({ type: 'bbs-club', brand: { title: b.title, logoUrl: b.logoUrl || '', primaryColor: b.primaryColor, accentColor: b.accentColor } }); } catch (e) { } } });
   // Embed loader set from code (Dec 1 2026): the page's embed is pointed at the small loader file (the same file the client
@@ -60,5 +62,5 @@ $w.onReady(function () {
     try { reply({ type: 'result', id: m.id, ok: true, data: await board[m.fn](...(m.args || [])) }); }
     catch (e) { reply({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); }
   });
-  return within(titled, 2500);
+  return within(Promise.all([titled, marked]), 2500);
 });

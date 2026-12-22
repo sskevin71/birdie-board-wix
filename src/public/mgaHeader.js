@@ -30,3 +30,9 @@ export function hideBbsHeader($w) {
 export function within(p, ms) {
   return Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
 }
+
+// Kevin, Dec 21 2026 (no blank band, no Tell Kevin on MGA pages): every Sterling MGA page carries <meta name="bbs-club">.
+// src/styles/global.css keys on it to drop the empty site header strip (the white band where the Birdie Board Solutions logo
+// and Log In bar were) and the site-wide floating "Tell Kevin" button. On MGA screens the header's own "Ask the Board" button
+// takes its place and emails the board at mgasccinfo@gmail.com (backend/askBoard.js; Kevin, Dec 15 2026). Other pages are untouched.
+export const MGA_META = (id) => ({ name: 'bbs-club', content: String(id || '').trim().toLowerCase() });
