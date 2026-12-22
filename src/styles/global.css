@@ -47,7 +47,8 @@
     display: none !important;
 }
 /* bbs-mgatop: the club's app starts at the top of the page, with no leftover gap above it from the page layout. */
-:root:has(meta[name="bbs-club"]) main [id^="comp-"] {
+/* Matched by class: the site's CSS build renames id selectors (#x and [id^=...] become wixui-...). */
+:root:has(meta[name="bbs-club"]) main section div[class*="comp-"] {
     margin-top: 0 !important;
 }
 :root:has(meta[name="bbs-club"]) main section,
