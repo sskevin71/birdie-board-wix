@@ -5,7 +5,7 @@ const { open } = await import(process.env.HARNESS || './harness.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || '', tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mgfull-'));
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m); };
 const file = path.join(tmp, 'mg.html'); fs.writeFileSync(file, JSON.parse(fs.readFileSync(path.join(here, '../../src/public/mgApp.js'), 'utf8').match(/export const \w+ = ("[\s\S]*")(;\s*)$/)[1]).replace('"__BBS_Q__"', '{}'));
-const KEEP = `;try{var kept=sessionStorage.getItem('__store');if(kept)Object.assign(STORE,JSON.parse(kept));addEventListener('pagehide',function(){sessionStorage.setItem('__store',JSON.stringify(STORE))})}catch(e){}window.STORE=STORE;`;
+const KEEP = `;try{var kept=sessionStorage.getItem('__store');if(kept)Object.assign(STORE,JSON.parse(kept));['storeSet','storeMerge','storeDelete'].forEach(function(k){var f=MOCK[k];if(f)MOCK[k]=function(){var r=f.apply(null,arguments);sessionStorage.setItem('__store',JSON.stringify(STORE));return r}})}catch(e){}window.STORE=STORE;`;
 const EV = 'bbsEvents/sterling-member-guest-2027', P = (first, last, hcp) => ({ first, last, hcp });
 const teams = [{ id: 't1', member: P('Al', 'Plustwo', -2), guest: P('Bo', 'Three', 3) }, { id: 't2', member: P('Cy', 'Scratch', 0), guest: P('Di', 'Ten', 10) }].map((t, i) => ({ ...t, signedUpAt: '2027-09-0' + (i + 1) + 'T15:00:00Z' }));
 const mocks = settings => { const f = path.join(tmp, Math.random().toString(36).slice(2) + '.js'); fs.writeFileSync(f, fs.readFileSync(path.join(here, 'pe-mocks.js'), 'utf8') + `\nSTORE['${EV}']=` + JSON.stringify({ id: 'sterling-member-guest-2027', settings, teams, skinsIn: {}, moves: {}, practice: {}, scores: {}, flightWin: {}, horse: { nets: {}, chips: {} }, pay: {}, posted: null, status: 'signup' }) + KEEP); return f; };
@@ -27,7 +27,8 @@ for (const [name, settings, want] of [['a new event', {}, 'full'], ['an event sa
     for (const [pick, label] of [['low', 'switched to off the low'], ['full', 'switched back to full']]) {
       await tab(page, 'Setup'); await page.evaluate(p => { const s = document.getElementById('mg-set-strokes'); s.value = p; s.dispatchEvent(new Event('change')); }, pick);
       await page.evaluate(() => [...document.querySelectorAll('.mg-main button')].find(b => /Save setup/.test(b.textContent)).click()); await page.waitForTimeout(900);
-      await look(page, name + ', ' + label, pick); await page.reload(); await page.waitForTimeout(3500); await look(page, name + ', ' + label + ' (refresh)', pick);
+      const saved = () => page.evaluate(ev => (STORE[ev].settings || {}).strokes, EV); ok(await saved() === pick, name + ', ' + label + ': saved as ' + pick);
+      await look(page, name + ', ' + label, pick); await page.reload(); await page.waitForTimeout(3500); ok(await saved() === pick, name + ', ' + label + ' (refresh): the saved choice is still ' + pick); await look(page, name + ', ' + label + ' (refresh)', pick);
     }
   }
   ok(!errs.length, name + ': no script errors ' + errs.slice(0, 2).join('; ')); await browser.close();

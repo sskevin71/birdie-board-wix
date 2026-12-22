@@ -1,0 +1,26 @@
+# TEMPORARY (branch strokes-live only; not on main): the Setup choice test, five times on today's code and five on last night's.
+name: Setup choice repeat
+on:
+  push:
+    branches: [strokes-live]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [today, lastnight]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - env: { NODE_PATH: /tmp/pw/node_modules, SIDE: "${{ matrix.side }}" }
+        run: |
+          set +e
+          if [ "$SIDE" = lastnight ]; then git fetch -q origin mg-starts-full; git show FETCH_HEAD:src/public/mgApp.js > src/public/mgApp.js; fi
+          for i in 1 2 3 4 5; do timeout 170 node tests/local/mg-starts-full.mjs > /tmp/o$i.txt 2>&1; echo "RUN $i $(tail -1 /tmp/o$i.txt)"; grep FAIL /tmp/o$i.txt | cut -c1-220; done; exit 0
