@@ -103,7 +103,7 @@ export function roundAdjustedGross(s, course) {
   const pars = course && Array.isArray(course.holePars) && course.holePars.length === 18 ? course.holePars.map(Number) : null;
   const si = course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18 ? course.mensHoleHandicaps.map(Number) : null;
   const ch = s.handicapUsed !== null && s.handicapUsed !== undefined && s.handicapUsed !== '' ? Number(s.handicapUsed) : (s.net !== null && s.net !== undefined ? Number(s.gross) - Number(s.net) : null);
-  if (holes && pars && si && ch !== null && !isNaN(ch)) return { value: adjustedGrossScore(holes, pars, si, Math.round(ch)), how: 'net double bogey' };
+  if (holes && pars && si && ch !== null && !isNaN(ch)) return { value: adjustedGrossScore(holes, pars, si, roundHalfUp(ch)), how: 'net double bogey' };
   return { value: Number(s.gross), how: 'gross' };
 }
 

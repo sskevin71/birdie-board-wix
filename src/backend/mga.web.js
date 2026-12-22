@@ -22,7 +22,7 @@ import { authentication, currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow } from 'backend/owner';
 import { usesClubList, rosterMatcher, joinClubGate, lastKey as _clLastKey } from 'backend/clubList';
 import { CODE_MINUTES as _LC_MIN, cleanEmail as _lcClean, emailOk as _lcEmailOk, ghinClean as _lcGhin, newCode as _lcNewCode, codeHash as _lcHash, findRow as _lcFindRow, canSend as _lcCanSend, checkCode as _lcCheck, codeEmail as _lcEmail } from 'backend/loginCode'; // email-code log-in (Kevin, Dec 15 2026)
-import { hcpNumber as _hcpNum, roundDate as _roundDate } from 'backend/handicaps';
+import { hcpNumber as _hcpNum, roundDate as _roundDate, roundHalfUp as _rhu } from 'backend/handicaps';
 import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partnerGapCheck, tuesdayBefore, handicapOnTee, applyAllowance as _applyAllow } from 'backend/handicaps';
 // Handicap math audit (Kevin, Dec 8 2026): an individual's net uses the event's allowance on every save path (board, capture, hole by hole, admin change).
 const _hcpPlay = (h, ev) => (h === null || h === undefined || h === '' ? null : (ev && ev.handicapAllowance && Number(ev.handicapAllowance) !== 100 ? _applyAllow(Number(h), Number(ev.handicapAllowance)) : h));
@@ -623,7 +623,7 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   for (const g of guestRows) rows.push({
     organizationId: orgId, eventId, teamId, memberId: null, playerName: null, guestName: g.name, isGuest: true, guestFrom: g.from, guestClubMemberId: g.clubId || null, guestIndex: g.hci,
     signedUpAt: now, partnerPending: already + ids.length + guestRows.length < teamSize, status: full ? 'waitlist' : 'entered', waitlistPosition: full ? waitPos : null,
-    feeOwed: ev.entryFee || 0, feeCharged: false, tournamentHandicap: g.hci != null ? Math.round(g.hci) : 36,
+    feeOwed: ev.entryFee || 0, feeCharged: false, tournamentHandicap: g.hci != null ? _rhu(g.hci) : 36,
     handicapSource: g.hci != null ? 'Handicap Index ' + g.hci + (g.clubId && !g.hciTyped ? ' from the club list' : ' typed at sign-up') + '; the board confirms it' : 'default 36', addedFrom: 'signed up by ' + fullName(member)
   });
   await wixData.bulkInsert('Entries', rows, SA);
@@ -2650,7 +2650,7 @@ const _PR_MAX = 40;
 function _prName(v) { return String(v === null || v === undefined ? '' : v).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
 /** The handicap typed for a round: 12, or +2 for a plus 2 (kept as -2, so he gives 2 back; Kevin, Dec 21 2026). */
 function _prHcp(v) {
-  const h = _hcpNum(v), n = h === null || h === undefined ? NaN : Math.round(h);
+  const h = _hcpNum(v), n = h === null || h === undefined ? NaN : _rhu(h);
   return Number.isFinite(n) && n >= -10 && n <= 54 ? n || 0 : null;
 }
 async function _prMe() {
