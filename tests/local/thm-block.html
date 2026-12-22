@@ -30,9 +30,9 @@ function drawScores(){
     var cells = tr.children; if (cells.length < 3) return;
     var need = u.teamHcp.value == null;
     var box = document.createElement('span'); box.className = 'thm-box' + (need ? ' thm-need' : '');
-    box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(hcpT(u.teamHcp.value))) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(u.teamHcp.text) + ' · net = gross − ' + E(u.teamHcp.value));
+    box.innerHTML = '<b>Team handicap' + (need ? '' : ' ' + E(hcpT(u.teamHcp.value))) + '</b>' + (need ? ': needs a handicap' : ' · ' + E(u.teamHcp.text) + ' · net = gross ' + (Number(u.teamHcp.value) < 0 ? '+ ' + E(Math.abs(Number(u.teamHcp.value))) : '− ' + E(u.teamHcp.value)));
     cells[1].appendChild(box);
-    var hc = cells[2]; if (hc && hc.classList.contains('n')) hc.textContent = need ? '–' : String(u.teamHcp.value);
+    var hc = cells[2]; if (hc && hc.classList.contains('n')) hc.textContent = need ? '–' : String(hcpT(u.teamHcp.value));
   });
 }
 /* Field: the box under the first listed player of each team (rows are per player; the status drop-down carries the entry id). */

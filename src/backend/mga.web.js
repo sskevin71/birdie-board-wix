@@ -1822,8 +1822,8 @@ export const setEntryHandicap = webMethod(Permissions.SiteMember, async (eventId
   const meRow = (await me(DEFAULT_ORG).catch(() => null)) || (ev.organizationId !== DEFAULT_ORG ? await me(ev.organizationId).catch(() => null) : null);
   if (!(await _isEventAdmin(ev, meRow))) throw new Error('Only admins can change a handicap.');
   if (_OWN_ROWS.has(meRow)) await ownerAudit('Changed a handicap', ev.organizationId, (ev.title || ev._id) + ' · entry ' + entryId + ' → ' + hcp, '');
-  const h = Number(hcp);
-  if (!isFinite(h) || Math.abs(h) > 54) throw new Error('Enter a handicap like 17, or -3 for a plus 3.');
+  const h = _hcpNum(hcp); // Kevin, Dec 21 2026: "+2" typed on the scorecards is a plus 2 (-2), not 2
+  if (h === null || !isFinite(h) || Math.abs(h) > 54) throw new Error('Enter a handicap like 17, or +3 for a plus 3.');
   const hv = _round2(h); // two decimals (Kevin, Dec 13 2026; was one)
   const e = await wixData.get('Entries', String(entryId || ''), SA).catch(() => null);
   if (!e || e.eventId !== ev._id) throw new Error('That player is not in this event.');

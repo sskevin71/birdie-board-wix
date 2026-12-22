@@ -44,7 +44,7 @@ function draw(){
   var h = '<button type="button" class="btn alt" id="suBack">‹ Back to the event</button><h2>Test sign-up messages</h2>'
     + '<div class="su-note"><b>Sample members, made up.</b> Nothing is saved, charged or sent. ' + E(d.event.title) + '.</div>';
   h += sec('screen', 'What Sign Up shows', d.samples.map(function(s){ return s.name; }).join(' · '), d.samples.map(function(s){
-    return '<p style="margin:8px 0 2px"><b>' + E(s.name) + '</b> · ' + E(s.tee) + ' tees · sample handicap ' + E(s.handicap) + '</p>'
+    return '<p style="margin:8px 0 2px"><b>' + E(s.name) + '</b> · ' + E(s.tee) + ' tees · sample handicap ' + E(hcpT(s.handicap)) + '</p>'
       + '<div class="su-screen">' + E(s.entered) + (s.money ? '<br>' + E(s.money) : '') + '</div>'
       + '<div class="su-screen wait">' + E(s.waitlist) + (s.moneyWait ? '<br>' + E(s.moneyWait) : '') + '</div>';
   }).join('') + '<p class="muted">A sign-up sends no email today; this is what the member reads on the screen. The charge line shows when he ticks skins or the Hole-in-One Club (worked out as for a member with nothing paid yet).</p>');
