@@ -12,7 +12,7 @@
 //   - One-ball formats (scramble, alternate shot, foursomes, Chapman, classic Pinehurst): every player keys the team's one
 //     ball; the team card is the hole where they agree, and a hole where they differ is listed in mismatches.
 // Pure (no Wix imports) so tests/local/team-score.mjs runs it in node.
-import { strokesOnHole } from 'backend/handicaps';
+import { strokesOnHole, roundHalfUp } from 'backend/handicaps';
 
 /** 'own' when each player plays out his own ball and the team takes the best, 'one' when the team plays one ball. */
 export function teamBallKind(format) {
@@ -40,7 +40,7 @@ export function teamScore(players, opts = {}) {
     const hcp = num(p.hcp);
     const done = holes.filter((h) => h != null).length;
     const gross = done === 18 ? holes.reduce((a, b) => a + b, 0) : null;
-    const netHoles = holes.map((h, i) => (h == null || hcp == null || !si ? null : h - strokesOnHole(Math.round(hcp), si[i], 18)));
+    const netHoles = holes.map((h, i) => (h == null || hcp == null || !si ? null : h - strokesOnHole(roundHalfUp(hcp), si[i], 18)));
     const net = gross != null && hcp != null ? Math.round((gross - hcp) * 10) / 10 : null;
     return { entryId: String(p.entryId || ''), memberId: p.memberId || null, name: p.name || '', status: p.status || 'entered', hcp, holes, thru: done, gross, net, netHoles };
   });
