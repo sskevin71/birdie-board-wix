@@ -1,0 +1,68 @@
+# TEMPORARY (branch ryder-bestball-full only; drop before merging to main): the local sample-data tests for plus players giving strokes
+# back, on this branch and on main with the same test files, plus the neighbours that share the changed code. Nothing is published.
+name: Ryder best ball test
+on:
+  push:
+    branches: [ryder-bestball-full]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [branch, main]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Tests
+        env: { NODE_PATH: /tmp/pw/node_modules, SIDE: "${{ matrix.side }}" }
+        run: |
+          set +e; D=$GITHUB_WORKSPACE; mkdir -p /tmp/out /tmp/log
+          if [ "$SIDE" = main ]; then git worktree add /tmp/main origin/main >/dev/null 2>&1; cp tests/local/ryder-bestball-full.mjs /tmp/main/tests/local/; D=/tmp/main; fi
+          cd $D; for a in membersApp mgaBoardApp eventCenterApp captureApp; do node tests/local/codec.mjs dec src/public/$a.js /tmp/$a.html >/dev/null 2>&1; done
+          run() { n=$1; shift; timeout 300 node "$@" > /tmp/log/$n.txt 2>&1; c=$?; echo "RESULT $n $([ $c = 0 ] && echo PASS || echo FAIL)"; }
+          export -f run
+          cat > /tmp/list <<'L'
+          ryder-bb tests/local/ryder-bestball-full.mjs /tmp/out
+          plus-round tests/local/plus-round-same.mjs /tmp/out
+          giveback tests/local/hcp-plus-giveback.mjs
+          screens-mg tests/local/hcp-plus-giveback-screens.mjs /tmp/out mg
+          screens-day tests/local/hcp-plus-giveback-screens.mjs /tmp/out day
+          screens-trip tests/local/hcp-plus-giveback-screens.mjs /tmp/out trip
+          screens-round tests/local/hcp-plus-giveback-screens.mjs /tmp/out round
+          mg-starts-full tests/local/mg-starts-full.mjs /tmp/out
+          hcp-plus-everywhere tests/local/hcp-plus-everywhere.mjs
+          hcp-plus tests/local/hcp-plus.mjs
+          hcp-plus-two-day tests/local/hcp-plus-two-day.mjs
+          hcp-audit-backend tests/local/hcp-audit-backend.mjs
+          team-hcp tests/local/team-hcp.mjs
+          team-score tests/local/team-score.mjs
+          team-ball tests/local/team-ball.mjs
+          skins-two-day tests/local/skins-two-day.mjs
+          two-day-scoring tests/local/two-day-scoring.mjs
+          cardfmt tests/local/cardfmt.mjs
+          sc-hcp-plus tests/local/sc-hcp-plus.mjs
+          sc-compact tests/local/sc-compact.mjs
+          sc-lang tests/local/sc-lang.mjs
+          mg-sc1 tests/local/mg-sc1.mjs
+          pe-lang tests/local/pe-lang.mjs
+          pe-heads tests/local/pe-heads.mjs
+          pe-a11y tests/local/pe-a11y.mjs
+          pe-trip tests/local/pe-compact.mjs src/public/tripApp.js
+          pe-groups tests/local/pe-compact.mjs src/public/groupsApp.js
+          pe-willett tests/local/pe-compact.mjs src/public/willettApp.js
+          pe-ryder tests/local/pe-compact.mjs src/public/ryderApp.js
+          pe-santa tests/local/pe-compact.mjs src/public/santaApp.js
+          pe-mg tests/local/pe-compact.mjs src/public/mgApp.js
+          L
+          sed 's/^ *//' /tmp/list | xargs -P 3 -I{} bash -c 'run {}' | sort
+          for f in /tmp/log/*.txt; do n=$(basename $f .txt); grep -hE "FAIL|Error" $f | head -12 | cut -c1-300 | sed "s/^/  [$n] /"; done
+          [ "$SIDE" = branch ] && cat /tmp/log/ryder-bb.txt | cut -c1-260
+          for f in /tmp/out/ryderbb-*.png; do [ "$SIDE" = branch ] && [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done; exit 0
