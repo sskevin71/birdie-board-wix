@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: dryrun, apply or remove
+        description: dryrun, apply, remove or format
         required: true
         default: dryrun
       games:

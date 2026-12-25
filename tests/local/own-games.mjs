@@ -26,6 +26,7 @@ function site() {
     if (url.endsWith('/query')) { const f = body.query.filter, k = Object.keys(f); return { dataItems: db[body.dataCollectionId].filter(r => k.every(x => r[x] === f[x].$eq)).map(data => ({ data })) }; }
     writes.push(method);
     if (method === 'POST') { assert.ok(!db[body.dataCollectionId].some(r => r._id === body.dataItem.id), 'no double insert'); db[body.dataCollectionId].push(body.dataItem.data); return {}; }
+    if (method === 'PATCH') { const row = db[body.dataCollectionId].find(r => r._id === body.patch.dataItemId); body.patch.fieldModifications.forEach(m => { row[m.fieldPath] = m.setFieldOptions.value; }); return {}; }
     if (method === 'DELETE') { const u = new URL(url), c = u.searchParams.get('dataCollectionId'), id = decodeURIComponent(u.pathname.split('/').pop()); db[c] = db[c].filter(r => r._id !== id); return {}; }
     throw new Error('unexpected ' + method); };
   return { db, req, writes };
@@ -71,6 +72,17 @@ ok(bad(c => c.group.id = 'sterling-mga').length && bad(c => c.games[0].date = '2
 ok(bad(c => c.games[0].note = 'call 555-555-0100').length && bad(c => c.host.name = 'pat@example.com').length, 'an email or phone number is refused');
 S = site(); const w = copy(input); w.games[1].course = 'nowhere'; r = await runOwnGames({ input: w, req: S.req, mode: 'dryrun' });
 ok(r.failed === 1, 'a course that is not on the site fails');
+S = site(); await runOwnGames({ input, req: S.req, mode: 'apply' });
+const fi = copy(input); fi.games[0].setFormat = 'Open format'; const was = copy(S.db); S.writes.length = 0;
+r = await runOwnGames({ input: fi, req: S.req, mode: 'dryrun' });
+ok(r.done === 1 && !r.failed && !S.writes.length, 'format dry run: one would change, nothing written');
+r = await runOwnGames({ input: fi, req: S.req, mode: 'format' });
+was.Events[1].format = 'Open format';
+ok(r.done === 1 && S.writes.join() === 'PATCH' && JSON.stringify(S.db) === JSON.stringify(was), 'format changes that one field of that one game and nothing else');
+r = await runOwnGames({ input: fi, req: S.req, mode: 'format' });
+ok(r.done === 0 && !r.failed, 'a second format run changes nothing');
+S = site(); r = await runOwnGames({ input: fi, req: S.req, mode: 'format' });
+ok(r.failed === 1 && !S.writes.length, 'format never adds a game that is not there');
 // the log is public
 S = site(); const log = []; for (const m of ['dryrun', 'apply', 'apply', 'remove']) log.push(...(await runOwnGames({ input, req: S.req, mode: m })).lines); log.push(...r.lines, ...bad(c => { c.games.forEach(g => { g.date = 'x'; g.time = 'y'; g.courseName = ''; }); }));
 ok(!/2031|Sample|simulator|Pat|\d:\d\d|sample/i.test(log.join('\n')), 'the log names no date, time, place or person');

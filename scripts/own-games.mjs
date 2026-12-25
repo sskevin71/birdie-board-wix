@@ -13,7 +13,9 @@
 //          location?, tee?, format?, spots, note? }], host?: { memberId, name } }
 //   Only adds what is missing. A game that is on the site is never changed. remove: true takes the games off again, but never a
 //   game that somebody other than the host has signed up for or that has a score.
-// usage: WIX_API_KEY=... node scripts/own-games.mjs dryrun|apply|remove
+//   mode format: sets only the format of games already on the site, for each game in the input that has a setFormat
+//   (Kevin, Dec 25 2026: "leave the format open"). dryrun with a setFormat says how many would change.
+// usage: WIX_API_KEY=... node scripts/own-games.mjs dryrun|apply|remove|format
 import fs from 'fs'; import { pathToFileURL } from 'url';
 import { courseHandicap } from '../src/backend/handicaps.js';
 
@@ -77,7 +79,7 @@ export function hostRow(input, x, tee, index, now) {
 export async function runOwnGames({ input, req, mode, now }) {
   const lines = [], bad = problems(input); let done = 0, failed = 0; now = now || new Date();
   if (bad.length) return { lines: bad.map(b => 'FAIL ' + b), done, failed: bad.length };
-  const dry = mode !== 'apply' && mode !== 'remove', removing = mode === 'remove' || (dry && input.remove === true);
+  const dry = mode !== 'apply' && mode !== 'remove' && mode !== 'format', removing = mode === 'remove' || (dry && input.remove === true);
   const query = async (coll, filter) => { const out = []; for (let offset = 0; ; offset += 100) { const r = await req('POST', API + '/query', { dataCollectionId: coll, query: { filter, paging: { limit: 100, offset } }, consistentRead: true }); const it = ((r && r.dataItems) || []).map(i => i.data); out.push(...it); if (it.length < 100) return out; } };
   const byId = async (coll, id) => (await query(coll, { _id: { $eq: id } }))[0] || null;
   const insert = async (coll, row) => { if (!dry) await req('POST', API, { dataCollectionId: coll, dataItem: { id: row._id, data: row } }); done++; };
@@ -95,6 +97,20 @@ export async function runOwnGames({ input, req, mode, now }) {
       await del('Events', id); off++;
     }
     lines.push(verb + 'remove: games x' + off + (kept ? ', left alone because someone signed up or scored x' + kept : ''));
+    return { lines, done, failed };
+  }
+
+  if (mode === 'format' || (dry && input.games.some(x => x.setFormat))) {
+    let set = 0, same = 0;
+    for (const x of input.games) {
+      if (!x.setFormat) continue;
+      const cur = await byId('Events', gameId(input.group, x)), to = s(x.setFormat, 300);
+      if (!cur || cur.organizationId !== input.group.id) { failed++; lines.push('FAIL a game to change is not on the site'); continue; }
+      if (cur.format === to) { same++; continue; }
+      if (!dry) await req('PATCH', API + '/' + encodeURIComponent(cur._id), { dataCollectionId: 'Events', patch: { dataItemId: cur._id, fieldModifications: [{ fieldPath: 'format', action: 'SET_FIELD', setFieldOptions: { value: to } }] } });
+      set++; done++;
+    }
+    lines.push(verb + 'set the format: games x' + set + (same ? ', already right x' + same : ''));
     return { lines, done, failed };
   }
 
@@ -137,6 +153,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   };
   let out; try { out = await runOwnGames({ input, req, mode }); } catch (e) { console.log('::error::Stopped: ' + String(e.message || e).slice(0, 80)); process.exit(1); }
   out.lines.forEach(l => console.log(l));
-  console.log((mode === 'apply' || mode === 'remove' ? '' : 'DRY RUN, nothing written. ') + 'rows: ' + out.done + ', failures: ' + out.failed);
+  console.log((['apply', 'remove', 'format'].includes(mode) ? '' : 'DRY RUN, nothing written. ') + 'rows: ' + out.done + ', failures: ' + out.failed);
   process.exit(out.failed ? 1 : 0);
 }
