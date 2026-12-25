@@ -82,6 +82,22 @@ export async function gamesSetAnswer(q, eventId, pid, answer) {
   await settle(c, ev);
   return page(c);
 }
+/** One vote each for the simulator course, changeable until the host picks. Only a golfer who is in or waiting votes, and his vote stops counting if he drops out. */
+export async function gamesSetVote(q, eventId, pid, opt) {
+  const c = await ctx(q), id = c.role === 'player' ? c.me : String(pid || '');
+  if (!(id === HOST ? c.role === 'host' : c.book.people.some(p => p.id === id))) throw new Say('Tap your name first.');
+  const ev = await wixData.get('Events', String(eventId || ''), FRESH).catch(() => null), v = ev && ev.organizationId === c.org._id ? (ev.details || {}).vote : null;
+  if (!v || !(v.opts || []).some(o => o.id === opt)) throw new Say('That vote is not on the list any more.');
+  const g = gameView(ev, [], [], c.hostName);
+  if (g.cancelled) throw new Say('That game was cancelled.');
+  if (v.pick) throw new Say('The course is already picked.');
+  if (g.started && c.role !== 'host') throw new Say('That game has already started.');
+  if (id === HOST) await putEntry(c, ev, HOST, c.hostName, null);
+  const row = (await rowsOf(c, ev._id)).find(e => e.gamesPid === id && (e.status === 'entered' || e.status === 'waitlist'));
+  if (!row) throw new Say('Tap I’m in first, then vote.');
+  if (row.gamesVote !== opt) { row.gamesVote = opt; await wixData.update('Entries', row, SA); }
+  return page(c);
+}
 const rowsOf = async (c, eventId) => tagRows(await entriesOf([eventId]), c.book.people, c.hostName);
 async function putEntry(c, ev, pid, name, answer, again) {
   const _id = entryId(ev._id, pid), cur = (await rowsOf(c, ev._id)).find(e => e.gamesPid === pid) || null, live = !!cur && (cur.status === 'entered' || cur.status === 'waitlist');
@@ -126,6 +142,10 @@ export async function gamesHostDo(q, action, f) {
       await wixData.insert('Events', { organizationId: c.org._id, title: new Date(x.day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) + ' at ' + g.courseName, status: 'open', format: 'Stroke play', startType: 'Tee times', teamSize: 1,
         entryFee: 0, onlineSignup: false, guestsAllowed: true, publicListing: false, countsForPOY: false, countsForHandicap: false, details: { waitlist: true, waitlistFill: 'inOrder' }, ...g } /* the same settings as scripts/own-games.mjs: never an MGA event */, SA);
     }
+  } else if (action === 'votePick') { // the host picks the course (closes the vote); no course opens it again
+    const e = await ownGame(), v = (e.details || {}).vote, o = String(x.opt || '');
+    if (!v || (o && !v.opts.some(y => y.id === o))) throw new Say('That vote is not on the list any more.');
+    e.details = { ...e.details, vote: { ...v, pick: o } }; await wixData.update('Events', e, SA);
   } else if (action === 'cancelGame') { const e = await ownGame(); e.status = x.undo ? 'open' : 'cancelled'; await wixData.update('Events', e, SA);
   } else if (action === 'newLink') { b.key = c.org._id + '-' + randomBytes(10).toString('hex'); await saveBook(c.org._id, b, by);
   } else throw new Say('Unknown action');

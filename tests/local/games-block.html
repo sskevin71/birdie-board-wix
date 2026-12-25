@@ -67,6 +67,17 @@ body.bbs-kg-out header{display:none!important}
 #bbsKG .kdt select{width:auto;min-width:138px;margin:0}
 #bbsKG select{-webkit-appearance:auto;appearance:auto}
 #bbsKG .kx,#bbsKG a.kb{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+#bbsKG .vt{border:2px solid #C9A86A;border-radius:12px;margin-top:8px;overflow:hidden}
+#bbsKG .vt button.vh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;background:#0B1F33;color:#C9A86A;font-weight:800;text-align:left;padding:6px 12px}
+#bbsKG .vt button.vo{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid #E6DFCC;background:#fff;color:#0B1F33;text-align:left;padding:6px 10px;line-height:1.25}
+#bbsKG .vt button.vo.mine{background:#E3F1E3}
+#bbsKG .vt button.vo b{display:block}
+#bbsKG .vt .vn{font-weight:800;white-space:nowrap}
+#bbsKG .vt .vd{padding:0 10px 10px;background:#fff}
+#bbsKG .vt .vd.mine{background:#E3F1E3}
+#bbsKG .vt .vd p{margin:0 0 6px}
+#bbsKG .vt .vd img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin:0 0 6px}
+#bbsKG .vt .vs{padding:8px 10px;background:#fff;border-top:1px solid #E6DFCC;font-weight:700}
 @media(max-width:380px){#bbsKG .kc{padding:10px 8px}#bbsKG .k1{gap:8px}}
 @media(min-width:700px){#bbsKG .kl{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#bbsKG .kg{grid-template-columns:repeat(4,minmax(0,1fr))}#bbsKG .ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}}
 @media(min-width:1100px){#bbsKG .kl{grid-template-columns:repeat(3,minmax(0,1fr))}#bbsKG .kf{grid-template-columns:repeat(4,minmax(0,1fr))}#bbsKG .kf .w{grid-column:span 2}}
@@ -79,7 +90,7 @@ body.bbs-kg-out header{display:none!important}
    The host also adds games and golfers, answers for anybody and gets a text ready for each golfer. The page itself sends nothing. */
 (function(){
 if(window.__bbsKG)return;window.__bbsKG=1;
-var S={q:null,d:null,p:'',panel:'',open:'',edit:'',sure:'',msg:null,busy:false,base:'',form:{},cs:[],csFor:'',fromGroup:false,loading:false},P={},seq=0,groupReq='',asked=0,keyed=null;
+var S={q:null,d:null,p:'',panel:'',open:'',edit:'',vote:'',co:'',sure:'',msg:null,busy:false,base:'',form:{},cs:[],csFor:'',fromGroup:false,loading:false},P={},seq=0,groupReq='',asked=0,keyed=null;
 var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function post(m){try{window.send(m)}catch(e){}}
 function call(fn){var a=[].slice.call(arguments,1),id='kg'+(++seq);return new Promise(function(ok,no){P[id]={ok:ok,no:no};post({type:'gcall',id:id,fn:fn,args:a})})}
@@ -109,11 +120,21 @@ function card(g,plain){var x=dp(g.day),m=me(),host=S.d.role==='host',i=has(g.in,
  h+='<div class="kw"><b>In:</b> '+(g.in.length?g.in.map(function(p){return E(p.id===m&&!host?'You':nick(p.name))}).join(', '):'nobody yet')+'</div>';
  if(g.wait.length)h+='<div class="kw"><b>Wait list:</b> '+g.wait.map(function(p,n){return (n+1)+'. '+E(p.id===m&&!host?'You':nick(p.name))}).join(', ')+'</div>';
  if(g.note)h+='<div class="kw">'+E(g.note)+'</div>';
+ h+=vote(g,plain===true);
  if(host){if(S.open===g.id)h+=detail(g)}
  else if(g.cancelled)h+='<div class="kw"><b>'+E(first(S.d.host))+' cancelled this one.</b></div>';
  else if(lock)h+='<div class="kw"><b>Already teed off.</b></div>';
  else if(plain!==true)h+='<div class="kq"><button type="button" class="y'+(i>=0?' on':w>=0?' on w':'')+'" data-a="yes" aria-pressed="'+(i>=0||w>=0)+'"'+(S.busy?' disabled':'')+'>'+(i>=0?'✓ You’re in':w>=0?'✓ '+ord(w+1)+' on the wait list':g.left===0?'Join the wait list':'I’m in')+'</button><button type="button" class="n'+(no?' on':'')+'" data-a="no" aria-pressed="'+no+'"'+(S.busy?' disabled':'')+'>'+(i>=0||w>=0?'Drop out':no?'✓ Can’t make it':'Can’t make it')+'</button></div>';
  return h+'</article>'}
+/* The course vote (Kevin, Dec 25 2026: "click on it and see what kind of game it is, see where it's played, and say, yeah I want to play that one"). Only games that have one. */
+function vote(g,plain){var v=g.vote;if(!v||g.cancelled)return '';var m=me(),host=S.d.role==='host',live=has(g.in,m)>=0||has(g.wait,m)>=0,n=v.opts.reduce(function(a,o){return a+o.votes.length},0),mine=v.opts.filter(function(o){return has(o.votes,m)>=0})[0],pick=v.opts.filter(function(o){return o.id===v.pick})[0],open=S.vote===g.id,can=!v.pick&&!plain&&live&&(host||!g.started);
+ var h='<div class="vt"><button type="button" class="vh" data-a="vote" aria-expanded="'+open+'"><span>'+(pick?'⛳ We’re playing '+E(pick.name):can&&!mine?'🗳️ Vote for the course':'🗳️ Course vote · '+n+(n===1?' vote':' votes'))+'</span><span aria-hidden="true">'+(open?'▴':'▾')+'</span></button>';
+ if(!open)return h+'</div>';
+ var list=pick?[pick].concat(v.opts.filter(function(o){return o!==pick})):v.opts;
+ h+=list.map(function(o){var on=S.co===o.id,my=mine===o,c=o.votes.length;
+  return '<button type="button" class="vo'+(my?' mine':'')+'" data-o="'+E(o.id)+'" aria-expanded="'+on+'"><span><b>'+(my?'✓ ':'')+E(o.name)+'</b>'+E(o.where)+'</span><span class="vn">'+c+(c===1?' vote':' votes')+'</span><span aria-hidden="true">'+(on?'▴':'▾')+'</span></button>'+(on?'<div class="vd'+(my?' mine':'')+'">'+(o.img?'<img src="'+E(o.img)+'" alt="'+E(o.name)+'" loading="lazy">'+(o.credit?'<p>'+E(o.credit)+'</p>':''):'')+(o.about?'<p>'+E(o.about)+'</p>':'')+(o.par||o.yards?'<p><b>'+[o.par?'Par '+o.par:'',E(o.yards)].filter(Boolean).join(' · ')+'</b></p>':'')+(o.easy?'<p>'+E(o.easy)+'</p>':'')+(c?'<p><b>Votes:</b> '+o.votes.map(function(p){return E(p.id===m&&!host?'You':nick(p.name))}).join(', ')+'</p>':'')+'<div class="kz">'+(can?'<button type="button" class="kx go" data-v="'+E(o.id)+'"'+(my||S.busy?' disabled':'')+'>'+(my?'✓ Your vote':mine?'Change my vote to this':'Vote for this one')+'</button>':'')+'<a class="kb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(o.name+' '+o.where)+'">📍 See where it is</a>'+(host&&v.pick!==o.id?'<button type="button" class="kx" data-w="'+E(o.id)+'"'+(S.busy?' disabled':'')+'>Play this one</button>':'')+'</div></div>':'')}).join('');
+ h+=pick?(host?'<div class="vs"><button type="button" class="kx" data-w=""'+(S.busy?' disabled':'')+'>Open the vote again</button></div>':'<div class="vs">'+E(first(S.d.host))+' picked the course.</div>'):!plain&&!live&&!g.started?'<div class="vs">Tap I’m in first, then vote.</div>':plain?'<div class="vs">Tap your name first, then vote.</div>':'<div class="vs">One vote each. You can change it until '+(host?'you pick':E(first(S.d.host))+' picks')+' the course.</div>';
+ return h+'</div>'}
 function detail(g){var rows=[{id:'host',name:S.d.host}].concat(S.d.people).map(function(p){var i=has(g.in,p.id),w=has(g.wait,p.id),o=has(g.out,p.id),v=i>=0||w>=0?'yes':o>=0?'no':'';
   return '<div class="pr"><div><b>'+E(p.name)+'</b>'+(i>=0?'In':w>=0?ord(w+1)+' on the wait list':o>=0?'Can’t make it':'No answer yet')+'</div><select data-ans="'+E(p.id)+'" aria-label="Answer for '+E(p.name)+'"'+(S.busy||g.cancelled?' disabled':'')+'>'+(p.id==='host'?'':'<option value=""'+(v===''?' selected':'')+'>No answer</option>')+'<option value="yes"'+(v==='yes'?' selected':'')+'>Coming</option><option value="no"'+(v==='no'?' selected':'')+'>Can’t make it</option></select></div>'}).join('');
  return '<div class="kdt">'+rows+'<div class="kz">'+(g.cancelled?'<button type="button" class="kx" data-a="undo">Put this game back on</button>':'<button type="button" class="kx" data-a="edit">✏️ Change game</button>'+(g.courseId?'<button type="button" class="kx" data-a="score">⛳ Score it</button>':'')+'<button type="button" class="kx red'+(S.sure==='g'+g.id?' sure':'')+'" data-a="cancel">'+(S.sure==='g'+g.id?'Tap again to cancel it':'Cancel game')+'</button>')+'</div></div>'}
@@ -138,6 +159,7 @@ function draw(){var b=box(),d=S.d,h='';
  h+=d.games.length?'<div class="kl">'+d.games.map(function(g){return card(g)}).join('')+'</div>':'<div class="kp">No games coming up right now.'+(host?' Tap Add a game to put one on.':' Check back soon.')+'</div>';
  b.innerHTML=h}
 function head(t,s){return '<div class="kh">'+(S.fromGroup||S.logged?'<button type="button" class="hb" data-a="back" aria-label="Back to My Event Center">‹</button>':'')+'<div><h2>'+E(t)+'</h2>'+(s?'<div class="hs">'+E(s)+'</div>':'')+'</div></div>'}
+function vname(d,gid,oid){var g=d.games.filter(function(y){return y.id===gid})[0],o=g&&g.vote?g.vote.opts.filter(function(y){return y.id===oid})[0]:null;return o?o.name:'that course'}
 function val(id){var x=document.getElementById(id);return x?x.value.trim():''}
 function readGame(){S.form={day:val('kgDay'),start:val('kgStart'),course:val('kgCourse'),courseId:S.form.course===val('kgCourse')?S.form.courseId||'':'',where:S.form.course===val('kgCourse')?S.form.where||'':'',spots:val('kgSpots'),end:val('kgEnd'),note:val('kgNote')}}
 function readP(){S.form={adding:S.form.adding,name:val('kgName'),phone:val('kgPhone'),email:val('kgMail')}}
@@ -146,14 +168,18 @@ function top(){post({type:'top'});try{window.scrollTo(0,0)}catch(e){}}
 
 /* ---- taps ---- */
 document.addEventListener('click',function(e){var b=document.getElementById('bbsKG'),t=e.target;if(!b||!t||!t.closest||!b.contains(t))return;
- var x=t.closest('[data-me],[data-t],[data-c],[data-p],[data-a]');if(!x||x.disabled)return;var k=x.closest('[data-g]'),g=k?S.d.games.filter(function(y){return y.id===k.getAttribute('data-g')})[0]:null,a=x.getAttribute('data-a');
+ var x=t.closest('[data-me],[data-t],[data-c],[data-p],[data-o],[data-v],[data-w],[data-a]');if(!x||x.disabled)return;var k=x.closest('[data-g]'),g=k?S.d.games.filter(function(y){return y.id===k.getAttribute('data-g')})[0]:null,a=x.getAttribute('data-a');
  if(x.hasAttribute('data-me')){S.p=x.getAttribute('data-me');S.msg=null;post({type:'gamesMe',p:S.p});draw();top();return}
  if(x.hasAttribute('data-t')){var p=x.getAttribute('data-t');panel(S.panel===p?'':p);return}
  if(x.hasAttribute('data-c')){e.preventDefault();readGame();var c=S.cs[+x.getAttribute('data-c')];S.form.course=c.name;S.form.courseId=c.id;S.form.where=[c.city,c.state].filter(Boolean).join(', ');S.cs=[];draw();return}
  if(x.hasAttribute('data-p')){var q=S.d.people.filter(function(y){return y.id===x.getAttribute('data-p')})[0];S.edit=q.id;S.form={name:q.name,phone:q.phone,email:q.email};S.sure='';draw();return}
+ if(a==='vote'){S.vote=S.vote===g.id?'':g.id;S.co='';draw();return}
+ if(x.hasAttribute('data-o')){var oi=x.getAttribute('data-o');S.co=S.co===oi?'':oi;draw();return}
+ if(x.hasAttribute('data-v')){var vi=x.getAttribute('data-v');run(call('gamesVote',S.q,g.id,me(),vi),function(d){S.msg={t:'Your vote is in for '+vname(d,g.id,vi)+'.'}});return}
+ if(x.hasAttribute('data-w')){var wi=x.getAttribute('data-w');run(call('gamesHost',S.q,'votePick',{id:g.id,opt:wi}),function(d){S.co='';S.msg={t:wi?'You’re playing '+vname(d,g.id,wi)+'. It shows on everyone’s page.':'The vote is open again.'}});return}
  if(a==='back'){var bk=document.querySelector('#bbsGV #gvBk');if(S.fromGroup&&bk)bk.click();else{show(false);post({type:'gamesHome'});top()}return}
  if(a==='notme'){S.p='';post({type:'gamesMe',p:''});draw();return}
- if((a==='yes'||a==='no')&&g){var was=has(g.in,me())>=0||has(g.wait,me())>=0;if(a==='yes'&&was)return;run(call('gamesAnswer',S.q,g.id,me(),a),function(d){var n=d.games.filter(function(y){return y.id===g.id})[0],day=dp(g.day).l;if(!n)return;
+ if((a==='yes'||a==='no')&&g){var was=has(g.in,me())>=0||has(g.wait,me())>=0;if(a==='yes'&&was)return;run(call('gamesAnswer',S.q,g.id,me(),a),function(d){var n=d.games.filter(function(y){return y.id===g.id})[0],day=dp(g.day).l;if(!n)return;if(a==='yes'&&n.vote&&!n.vote.pick)S.vote=g.id;
    S.msg={t:a==='no'?(was?'You’re out for '+day+'.':'Got it, not '+day+'.'):has(n.in,me())>=0?'You’re in for '+day+(g.start?' at '+t12(g.start):'')+'.':'That one is full. You’re '+ord(has(n.wait,me())+1)+' on the wait list for '+day+', and you get the spot if someone drops out.'}});return}
  if(a==='open'){S.open=S.open===g.id?'':g.id;S.sure='';if(S.panel!=='add')S.panel='';keep();draw();return}
  if(a==='edit'){S.panel='add';S.edit=g.id;S.sure='';S.cs=[];S.form={day:g.day,start:g.start,end:g.end,course:g.course,courseId:g.courseId,where:g.where,spots:g.spots,note:g.note};draw();top();return}

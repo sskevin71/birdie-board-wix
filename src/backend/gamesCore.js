@@ -81,6 +81,23 @@ export function statusFixes(entries, cap) {
   const r = rank(entries, cap);
   return r.in.filter(e => e.status !== 'entered').map(e => [e, 'entered']).concat(r.wait.filter(e => e.status !== 'waitlist').map(e => [e, 'waitlist']));
 }
+const slug = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+/** The course vote on a simulator game (Kevin, Dec 25 2026: "make that a voting option ... click on it and see what kind of game it is, see where it's played").
+ *  Lives in Events.details.vote = { opts: [...], pick }. Each golfer who is in or waiting has one vote, kept on his own Entries row (gamesVote). */
+export function cleanVote(opts) {
+  if (!Array.isArray(opts) || opts.length < 2 || opts.length > 8) throw new Say('A vote needs 2 to 8 courses.');
+  const seen = new Set();
+  return opts.map(o => {
+    const x = o || {}, name = str(x.name, 80), id = slug(name), img = str(x.img, 300);
+    if (name.length < 3 || !id || seen.has(id)) throw new Say('Each course needs its own name.');
+    seen.add(id);
+    return { id, name, where: str(x.where, 80), par: Number(x.par) > 0 ? Number(x.par) : null, yards: str(x.yards, 80), about: str(x.about, 300), easy: str(x.easy, 200), img: /^https:\/\//.test(img) ? img : '', credit: str(x.credit, 120) };
+  });
+}
+function voteView(ev, live, who) {
+  const v = (ev.details || {}).vote; if (!v || !Array.isArray(v.opts) || !v.opts.length) return null;
+  return { pick: v.opts.some(o => o.id === v.pick) ? v.pick : '', opts: v.opts.map(o => ({ ...o, votes: live.filter(e => e.gamesPid && e.gamesVote === o.id).map(who) })) };
+}
 /** One game as the page shows it. `people` = the invited list; `entries` = this game's rows (players added on other screens count too). */
 export function gameView(ev, entries, people, hostName, now) {
   const rows = tagRows(entries, people, hostName), start = to24(ev.startTime), end = to24(ev.endTime);
@@ -93,7 +110,7 @@ export function gameView(ev, entries, people, hostName, now) {
   return { id: ev._id, title: str(ev.title, 120), day, start, end, course: str(ev.courseName, 120), courseId: str(ev.courseId, 200), where: str(ev.location, 160),
     note: str(typeof ev.description === 'string' ? ev.description.replace(/<[^>]+>/g, ' ') : '', 300), spots: cap, left: cap == null ? null : Math.max(0, cap - r.in.length),
     in: r.in.map(who), wait: r.wait.map(who), out, quiet: (people || []).filter(p => !said.has(p.id)).map(p => ({ id: p.id, name: p.name })),
-    cancelled, started: day < t.day || (day === t.day && !!start && start <= t.time) };
+    vote: voteView(ev, r.in.concat(r.wait), who), cancelled, started: day < t.day || (day === t.day && !!start && start <= t.time) };
 }
 /** Games to show: today and later, soonest first. */
 export function upcoming(events, now) {
