@@ -4,6 +4,7 @@ import { storeGet, storeList, storeSet, storeMerge, storeDelete, storeCanEdit, s
 import { RYDER_HTML } from 'public/ryderApp';
 import wixLocation from 'wix-location';
 import { mgaEventPage } from 'public/mgaEventPage';
+import { signInNote } from 'public/signInNote';
 
 const STORE_FNS = { storeGet, storeList, storeSet, storeMerge, storeDelete, storeCanEdit, storeMe, storeIsOwner };
 const clean = (v) => String(v || '').replace(/[^a-z0-9-]/gi, '').slice(0, 20);
@@ -14,9 +15,12 @@ $w.onReady(function () {
   // lets the site CSS hide the site header, the blank band and the floating Tell Kevin; the club logo, Ask the Board, a plain
   // sign-in note and Back to MGA Home come from public/mgaEventPage.js and block bbs-mgaev in the app.
   const mga = String((wixLocation.query || {}).cup || '') === 'mga' ? mgaEventPage(frame, "Sterling MGA Ryder Cup") : null;
+  // Bill Henry's Ryder Cup (Kevin, Dec 25 2026): signed out, a plain sign-in note instead of the red load error (block bbs-signin).
+  const signIn = mga ? null : signInNote(frame);
   frame.onMessage(async (event) => {
     const m = event.data || {};
     if (mga && await mga(m)) return;
+    if (signIn && signIn(m)) return;
     if (m.bb && m.type === 'call') {
       const fn = STORE_FNS[m.fn];
       if (!fn) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: 'Unknown action' }); return; }

@@ -1,0 +1,39 @@
+# TEMPORARY (branch bill-signin-note only; drop before merging to main). Nothing is published.
+on:
+  push:
+    branches: [bill-signin-note]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [branch, main]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Tests
+        env: { NODE_PATH: /tmp/pw/node_modules, SIDE: "${{ matrix.side }}" }
+        run: |
+          set +e; D=$GITHUB_WORKSPACE; mkdir -p /tmp/out /tmp/log
+          if [ "$SIDE" = main ]; then git worktree add /tmp/main origin/main >/dev/null 2>&1; cp tests/local/signin-note.mjs /tmp/main/tests/local/; D=/tmp/main; fi
+          cd $D; for a in membersApp mgaBoardApp eventCenterApp captureApp; do node tests/local/codec.mjs dec src/public/$a.js /tmp/$a.html >/dev/null 2>&1; done
+          run() { n=$1; shift; timeout 300 node "$@" > /tmp/log/$n.txt 2>&1; c=$?; echo "RESULT $n $([ $c = 0 ] && echo PASS || echo FAIL)"; }
+          export -f run
+          cat > /tmp/list <<'L'
+          signin tests/local/signin-note.mjs /tmp/out
+          ryder-bb tests/local/ryder-bestball-full.mjs
+          pe-ryder tests/local/pe-compact.mjs src/public/ryderApp.js
+          pe-mg tests/local/pe-compact.mjs src/public/mgApp.js
+          L
+          sed 's/^ *//' /tmp/list | xargs -P 3 -I{} bash -c 'run {}' | sort
+          for f in /tmp/log/*.txt; do n=$(basename $f .txt); grep -hE "FAIL|Error" $f | head -12 | cut -c1-300 | sed "s/^/  [$n] /"; done
+          [ "$SIDE" = branch ] && cat /tmp/log/signin.txt | cut -c1-260
+          for f in /tmp/out/signin-*.png; do [ "$SIDE" = branch ] && [ -f "$f" ] && echo "SHOT $(basename $f) $(base64 -w0 $f)"; done; exit 0
