@@ -15,4 +15,8 @@ ok((await runPeople({ input: { ...input, group: 'club' }, req, mode: 'apply' }))
   const votes = [{ day: '2031-05-06', opts: [{ name: 'Sample Bay Links', where: 'Sampletown', par: 72 }, { name: 'Sample Palms' }] }]; r = await runPeople({ input: { ...input, votes }, req: rq, mode: 'apply' });
   ok(!r.failed && puts.length === 1 && puts[0].data.details.waitlist && puts[0].data.details.vote.opts.length === 2 && puts[0].data.details.vote.opts[0].id === 'sample-bay-links', 'a course vote goes on the one game that day, the rest of the game stays');
   ok((await runPeople({ input: { ...input, votes: [{ ...votes[0], day: '2031-05-07' }] }, req: rq, mode: 'apply' })).failed === 1 && puts.length === 1, 'a day with no game is refused'); }
+{ const leads = [{ phone: '+15550100177' }, { phone: '(555) 010-0177' }]; const rq = async (m, u, b) => b.dataCollectionId === 'Leads' ? { dataItems: b.query.filter.title.$eq === 'Sample Bob' ? leads.map(data => ({ data })) : [] } : req(m, u, b);
+  r = await runPeople({ input: { ...input, people: [{ name: 'Sample Bob', phoneFromLead: true }] }, req: rq, mode: 'apply' }); const l = DB.BBSStore['bbsGames~sample-golfer'].data.people;
+  ok(!r.failed && l.find(x => x.name === 'Sample Bob').phone === '555-010-0177' && l.length === 3 && l[0].phone === '555-010-0100' && DB.BBSStore['bbsGames~sample-golfer'].data.key === k && !/555/.test(r.lines.join()), 'a missing phone is filled in from his own request on the site; nothing else changes, the number is not printed');
+  ok((await runPeople({ input: { ...input, people: [{ name: 'Sample Cal', phoneFromLead: true }] }, req: rq, mode: 'apply' })).failed === 1, 'no number found: refused'); }
 console.log(bad ? 'FAIL ' + bad : 'PASS'); process.exit(bad ? 1 : 0);

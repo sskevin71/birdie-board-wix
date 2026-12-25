@@ -22,16 +22,21 @@ export async function runPeople({ input, req, mode }) {
   if (!org) return fail('that group is not on the site yet: run Own games first');
   if (org.type !== 'individual golfer') return fail('that group is another kind of client');
   const id = 'bbsGames~' + x.group, row = await byId('BBSStore', id), book = Object.assign({ host: String(x.host).trim(), key: '', people: [] }, (row && row.data) || {});
-  let added = 0, phones = 0, done = 0;
+  let added = 0, phones = 0, done = 0, filled = 0;
+  // phoneFromLead: true fills in a missing phone from that same person's own request on the site (Leads, found by the exact name; one number only).
+  const leadPhone = async name => { const r = await req('POST', API + '/query', { dataCollectionId: 'Leads', query: { filter: { title: { $eq: name } }, paging: { limit: 50 } }, consistentRead: true });
+    const t = [...new Set((r.dataItems || []).map(i => String((i.data || {}).phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '')).filter(x => x.length === 10))]; return t.length === 1 ? t[0].replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3') : ''; };
   for (const p of x.people) {
-    if (book.people.some(y => lc(y.name) === lc(p.name))) continue;
+    const old = book.people.find(y => lc(y.name) === lc(p.name));
+    if (old && (old.phone || !p.phoneFromLead)) continue;
+    if (old) { const n = await leadPhone(p.name); if (!n) return fail('no single phone number was found for a golfer in the site\'s requests'); old.phone = cleanPerson({ name: old.name, phone: n, email: old.email }, book.people, old.id).phone; filled++; continue; }
     const src = p.from ? await byId('Organizations', String(p.from)) : null, own = src && src.type === 'individual golfer' ? ((src.settings || {}).adminList || []).filter(a => a.addedBy) : [];
     const c = own.length === 1 ? own[0] : {};
     let one; try { one = cleanPerson({ name: p.name, phone: c.cell || c.phone || '', email: c.email || '' }, book.people); } catch (e) { return fail('a name or contact on the list is not usable'); }
     book.people.push({ id: personId(one.name, book.people), ...one }); added++; if (one.phone) phones++;
   }
   const newKey = !keyOk(book.key); if (newKey) book.key = x.group + '-' + randomBytes(10).toString('hex');
-  if (added || newKey) { await save('BBSStore', { _id: id, title: 'bbsGames/' + x.group, path: 'bbsGames/' + x.group, parent: 'bbsGames', docId: x.group, scope: 'bbsGames', data: book, updatedBy: 'repo' }); done++; }
+  if (added || newKey || filled) { await save('BBSStore', { _id: id, title: 'bbsGames/' + x.group, path: 'bbsGames/' + x.group, parent: 'bbsGames', docId: x.group, scope: 'bbsGames', data: book, updatedBy: 'repo' }); done++; }
   // votes: [{ day: 'YYYY-MM-DD', opts: [{ name, where, par, yards, about, easy, img, credit }] }] puts a course vote on that day's game. Votes already cast stay.
   for (const v of x.votes || []) {
     let opts; try { opts = cleanVote(v.opts); } catch (e) { return fail('a course vote on the input is not usable'); }
@@ -43,7 +48,7 @@ export async function runPeople({ input, req, mode }) {
     lines.push((dry ? 'would put' : 'put') + ' on: course vote with ' + opts.length + ' courses');
   }
   if (!(org.settings || {}).games) { org.settings = Object.assign({}, org.settings, { games: true }); await save('Organizations', org); done++; lines.push((dry ? 'would turn' : 'turned') + ' on the games page'); }
-  lines.push((dry ? 'would add' : 'added') + ': golfers x' + added + ', with a phone x' + phones + ', on the list now x' + book.people.length + (newKey ? ', private link made' : ', private link kept'));
+  lines.push((dry ? 'would add' : 'added') + ': golfers x' + added + ', with a phone x' + phones + ', phone filled in x' + filled + ', on the list now x' + book.people.length + (newKey ? ', private link made' : ', private link kept'));
   return { lines, done, failed: 0 };
 }
 
