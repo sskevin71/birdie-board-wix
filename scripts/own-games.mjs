@@ -57,7 +57,8 @@ export function gameRow(input, x) {
     startDate: { $date: when }, endDate: null, startTime: x.time, startType: 'Tee times',
     courseId: x.course ? 'courses:' + s(x.course, 100) : '', courseName: s(x.courseName, 120), location: s(x.location, 160), teeName: x.course ? s(x.tee || 'White', 60) : '',
     format: s(x.format || 'Stroke play', 300), description: s(x.note, 4000), teamSize: 1, fieldLimit: x.spots, status: 'open',
-    entryFee: 0, onlineSignup: false, guestsAllowed: true, publicListing: false, countsForPOY: false, countsForHandicap: false };
+    entryFee: 0, onlineSignup: false, guestsAllowed: true, publicListing: false, countsForPOY: false, countsForHandicap: false,
+    details: { waitlist: true, waitlistFill: 'inOrder' } }; // a full game takes a wait list; the first one waiting gets a spot that opens (Kevin, Dec 25 2026)
 }
 
 /** The host's own spot. His handicap is the plain Course Handicap from the game's tee, never the MGA Competition Handicap (Kevin, Dec 15 2026),

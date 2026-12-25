@@ -3,6 +3,7 @@ import assert from 'assert'; import fs from 'fs'; import os from 'os'; import pa
 import { runOwnGames, problems, gameRow, groupRow, gameId } from '../../scripts/own-games.mjs';
 import { isListable } from '../../src/backend/publicListing.js';
 import { autoEmailsOff } from '../../src/backend/emailIdentity.js';
+import { spotsLeft, signupFull, waitlistRules } from '../../src/backend/waitlist.js';
 import { lockApplies, teeMinutes } from '../../src/backend/scoringTime.js';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../..');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok  ', m); };
@@ -52,6 +53,8 @@ ok(live.every(e => e.countsForPOY === false && e.entryFee === 0), 'no Player of 
 ok(live.every(e => !isListable(e, e.organizationId, '2031-05-01')), 'not on the public events list');
 ok(live.every(e => !lockApplies(e)), 'no Sterling scoring lock');
 ok(autoEmailsOff(live[0], S.db.Organizations[1]) !== '', 'no automatic emails');
+const five = [0, 1, 2, 3, 4].map(i => ({ _id: 'p' + i, status: 'entered' }));
+ok(waitlistRules(real).on && spotsLeft(real, five.slice(0, 1)) === 4 && !signupFull(real, five.slice(0, 4), 1).full && signupFull(real, five, 1).full && !signupFull(real, five, 1).refuse, 'host in: 4 spots left; the 6th person goes on the wait list');
 r = await runOwnGames({ input, req: S.req, mode: 'apply' });
 ok(r.done === 0 && S.db.Events.length === 4 && S.db.Entries.length === 3, 'a second run adds nothing');
 S.db.Events[1].title = 'Renamed by the host'; await runOwnGames({ input, req: S.req, mode: 'apply' });
