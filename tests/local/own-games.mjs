@@ -13,7 +13,7 @@ fs.writeFileSync(tmp, fs.readFileSync(path.join(root, 'src/backend/birdieMania.j
 const { scoreForHandicap } = await import(pathToFileURL(tmp).href);
 
 const input = { group: { id: 'pat-sample', title: 'Pat Sample' }, host: { memberId: 'm-1', name: 'Pat Sample' }, games: [
-  { date: '2031-05-05', time: '11:00 AM', courseName: 'Sample Simulator Bar', title: 'Monday at the simulator', spots: 6, note: 'Bay 9' },
+  { date: '2031-05-05', time: '11:00 AM', end: '3:00 PM', courseName: 'Sample Simulator Bar', title: 'Monday at the simulator', spots: 6, note: 'Bay 9' },
   { date: '2031-05-06', time: '8:07 AM', course: 'sample-cc', courseName: 'Sample Country Club', title: 'Tuesday at Sample', spots: 5 },
   { date: '2031-05-07', time: '1:30 PM', course: 'sample-cc', courseName: 'Sample Country Club', title: 'Wednesday at Sample', spots: 5 } ] };
 const copy = o => JSON.parse(JSON.stringify(o));
@@ -40,6 +40,7 @@ ok(S.db.Events.filter(e => e.organizationId === 'sterling-mga').length === 1 && 
 const evs = S.db.Events.slice(1), sim = evs[0], real = evs[1];
 ok(evs.map(e => e.startDate.$date).join() === '2031-05-05T12:00:00Z,2031-05-06T12:00:00Z,2031-05-07T12:00:00Z', 'each game is on its own day');
 ok(evs.map(e => teeMinutes(e.startTime)).join() === '660,487,810', 'the site reads every tee time');
+ok(sim.endTime === '3:00 PM' && real.endTime === '' && S.db.Organizations[1].settings.games === true, 'the end time when there is one; the group is a games group');
 ok(evs.map(e => e.fieldLimit).join() === '6,5,5', 'spots, host included');
 ok(evs.every(e => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', day: 'numeric' }).format(new Date(e.startDate.$date)) === String(Number(e._id.split('-')[4]))), 'the day is right in Central time');
 ok(sim.courseId === '' && sim.teeName === '' && real.courseId === 'courses:sample-cc' && real.teeName === 'White', 'the simulator has no course card; the club has its own');

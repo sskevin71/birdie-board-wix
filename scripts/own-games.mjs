@@ -9,7 +9,7 @@
 // member's own-ball score in ANY group is read by mga.web.js _myHcpMath unless the event says countsForHandicap false), no
 // entry fee, not on the public list, and no automatic emails (settings.autoEmailsFrom).
 //
-// Input: { group: { id, title }, games: [{ date: 'YYYY-MM-DD', time: '10:38 AM', title?, course: 'sterling' | null, courseName,
+// Input: { group: { id, title }, games: [{ date: 'YYYY-MM-DD', time: '10:38 AM', end?: '3:00 PM', title?, course: 'sterling' | null, courseName,
 //          location?, tee?, format?, spots, note? }], host?: { memberId, name } }
 //   Only adds what is missing. A game that is on the site is never changed. remove: true takes the games off again, but never a
 //   game that somebody other than the host has signed up for or that has a score.
@@ -35,6 +35,7 @@ export function problems(input) {
     const d = new Date(String(x.date) + 'T12:00:00Z');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) || isNaN(d) || d.toISOString().slice(0, 10) !== x.date) out.push(n + ': date');
     if (!/^(1[0-2]|[1-9]):[0-5]\d (AM|PM)$/.test(String(x.time || ''))) out.push(n + ': time');
+    if (x.end && !/^(1[0-2]|[1-9]):[0-5]\d (AM|PM)$/.test(String(x.end))) out.push(n + ': end time');
     if (!s(x.courseName, 120)) out.push(n + ': place');
     if (!(Number.isInteger(x.spots) && x.spots >= 1 && x.spots <= 144)) out.push(n + ': spots');
     const id = gameId(g, x); if (seen.has(id)) out.push(n + ': same day and time as another'); seen.add(id);
@@ -45,16 +46,17 @@ export function problems(input) {
 
 export const gameId = (group, x) => [group.id, x.date, String(x.time || '').toLowerCase().replace(/[^0-9apm]/g, '')].join('-');
 
+/** The golfer's group is his one tile in My Event Center (My groups). settings.games turns its screen into the games page once that page is live. */
 export function groupRow(input) {
   const g = input.group;
   return { _id: g.id, slug: g.id, title: s(g.title, 80), type: 'individual golfer', homeCourse: '', feeHandling: 'off-platform', rosterLogin: false,
-    settings: { organizer: s(g.title, 80), notMGA: true, countsForPOY: false, adminList: [], pendingAdmins: [], autoEmailsFrom: NO_AUTO_EMAILS } };
+    settings: { organizer: s(g.title, 80), notMGA: true, countsForPOY: false, games: true, adminList: [], pendingAdmins: [], autoEmailsFrom: NO_AUTO_EMAILS } };
 }
 
 export function gameRow(input, x) {
   const g = input.group, when = x.date + 'T12:00:00Z'; // the site keeps a game's day at 12:00 UTC
   return { _id: gameId(g, x), organizationId: g.id, title: s(x.title || x.courseName, 120), season: Number(x.date.slice(0, 4)),
-    startDate: { $date: when }, endDate: null, startTime: x.time, startType: 'Tee times',
+    startDate: { $date: when }, endDate: null, startTime: x.time, endTime: s(x.end, 8), startType: 'Tee times',
     courseId: x.course ? 'courses:' + s(x.course, 100) : '', courseName: s(x.courseName, 120), location: s(x.location, 160), teeName: x.course ? s(x.tee || 'White', 60) : '',
     format: s(x.format || 'Stroke play', 300), description: s(x.note, 4000), teamSize: 1, fieldLimit: x.spots, status: 'open',
     entryFee: 0, onlineSignup: false, guestsAllowed: true, publicListing: false, countsForPOY: false, countsForHandicap: false,
