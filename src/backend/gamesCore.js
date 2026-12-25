@@ -7,6 +7,8 @@
 //                     and printed cards find the players the same way as on any other event.
 //   BBSStore row      bbsGames~<group>: the invited people (name, phone, email) and the private link's key. Readable by the server only.
 //                     (Organizations rows can be read by anyone, so nothing private goes there.)
+/** A refusal in words meant for the golfer. The live site hides the text of any other error, so games.web.js answers these instead of throwing them. */
+export class Say extends Error {}
 export const HOST = 'host';
 export const MAX_PEOPLE = 60, MAX_SPOTS = 24;
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -40,20 +42,20 @@ export function personId(name, people) {
 /** Checks what the host typed for a person. Returns { name, phone, email } or throws in plain words. */
 export function cleanPerson(f, people, exceptId) {
   const name = str(f && f.name, 60), phone = str(f && f.phone, 24), email = lc(str(f && f.email, 120));
-  if (name.length < 2) throw new Error('Type the golfer’s name.');
-  if (phone && phone.replace(/\D/g, '').length < 10) throw new Error('That phone number looks short. Use 10 digits, or leave it blank.');
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Error('Check the email address, or leave it blank.');
-  if ((people || []).some(p => p.id !== exceptId && lc(p.name) === lc(name))) throw new Error(name + ' is already on your list.');
+  if (name.length < 2) throw new Say('Type the golfer’s name.');
+  if (phone && phone.replace(/\D/g, '').length < 10) throw new Say('That phone number looks short. Use 10 digits, or leave it blank.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Say('Check the email address, or leave it blank.');
+  if ((people || []).some(p => p.id !== exceptId && lc(p.name) === lc(name))) throw new Say(name + ' is already on your list.');
   return { name, phone, email };
 }
 /** Checks what the host picked for a game. Returns the Events fields or throws in plain words. */
 export function cleanGame(f) {
   const x = f || {}, course = str(x.course, 120), spots = Number(x.spots);
-  if (!isDay(x.day)) throw new Error('Pick the day.');
-  if (!isTime(x.start)) throw new Error('Pick the tee time.');
-  if (x.end && (!isTime(x.end) || x.end <= x.start)) throw new Error('The end time has to be after the start time.');
-  if (course.length < 2) throw new Error('Pick the course.');
-  if (!Number.isInteger(spots) || spots < 2 || spots > MAX_SPOTS) throw new Error('Pick how many can play, you included.');
+  if (!isDay(x.day)) throw new Say('Pick the day.');
+  if (!isTime(x.start)) throw new Say('Pick the tee time.');
+  if (x.end && (!isTime(x.end) || x.end <= x.start)) throw new Say('The end time has to be after the start time.');
+  if (course.length < 2) throw new Say('Pick the course.');
+  if (!Number.isInteger(spots) || spots < 2 || spots > MAX_SPOTS) throw new Say('Pick how many can play, you included.');
   return { startDate: new Date(x.day + 'T12:00:00Z'), season: Number(x.day.slice(0, 4)), startTime: to12(x.start), endTime: to12(x.end || ''), courseId: str(x.courseId, 200), courseName: course,
     location: str(x.where, 160), fieldLimit: spots, description: str(x.note, 300) };
 }

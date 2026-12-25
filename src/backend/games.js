@@ -4,7 +4,7 @@ import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { randomBytes } from 'crypto';
 import { PLATFORM_OWNER_ID, ownerRow, viewAsOf, auditIfOwner } from 'backend/owner';
-import { HOST, MAX_PEOPLE, keyOk, keyOrg, entryId, personId, cleanPerson, cleanGame, statusFixes, tagRows, gameView, upcoming, dayOf, to12 } from 'backend/gamesCore';
+import { Say, HOST, MAX_PEOPLE, keyOk, keyOrg, entryId, personId, cleanPerson, cleanGame, statusFixes, tagRows, gameView, upcoming, dayOf, to12 } from 'backend/gamesCore';
 
 const SA = { suppressAuth: true };
 const FRESH = { suppressAuth: true, consistentRead: true };
@@ -37,16 +37,16 @@ const GONE = 'This link does not work any more. Ask for the new one.';
 /** Who is asking, by log-in or by the private link. Throws in plain words when it is neither. */
 async function ctx(q) {
   const x = q || {}, orgId = x.key ? keyOrg(x.key) : String(x.org || '');
-  if (x.key && !keyOk(x.key)) throw new Error(GONE);
+  if (x.key && !keyOk(x.key)) throw new Say(GONE);
   const org = orgId ? await wixData.get('Organizations', orgId, SA).catch(() => null) : null;
-  if (!org || !(org.settings || {}).games) throw new Error(x.key ? GONE : 'Group not found.');
+  if (!org || !(org.settings || {}).games) throw new Say(x.key ? GONE : 'Group not found.');
   const book = await readBook(orgId), v = await viewer(), hostName = book.host || org.title || 'Host';
   const admin = !!v && (v.owner || ((org.settings.adminList || []).some(a => v.emails.has(lc(a.email)))));
   if (admin) return { org, book, hostName, role: 'host', me: HOST };
   const mine = v ? book.people.find(p => p.email && v.emails.has(lc(p.email))) : null;
   if (mine) return { org, book, hostName, role: 'player', me: mine.id };
   if (x.key && book.key && x.key === book.key) return { org, book, hostName, role: 'link', me: '' };
-  throw new Error(x.key ? GONE : 'This page is for the golfers invited to these games.');
+  throw new Say(x.key ? GONE : 'This page is for the golfers invited to these games.');
 }
 const eventsOf = async orgId => (await wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(Date.now() - 2 * 864e5)).limit(200).find(FRESH)).items;
 const entriesOf = async ids => {
@@ -69,14 +69,14 @@ export async function gamesRead(q) { return page(await ctx(q)); }
 /** One person's answer for one game. The host answers for anybody; a signed-in golfer for himself; with the link, for the name he tapped. */
 export async function gamesSetAnswer(q, eventId, pid, answer) {
   const c = await ctx(q), id = c.role === 'player' ? c.me : String(pid || '');
-  if (!['yes', 'no', ''].includes(answer)) throw new Error('Pick I’m in or Can’t make it.');
+  if (!['yes', 'no', ''].includes(answer)) throw new Say('Pick I’m in or Can’t make it.');
   const person = id === HOST ? (c.role === 'host' ? { id: HOST, name: c.hostName } : null) : c.book.people.find(p => p.id === id);
-  if (!person) throw new Error('Tap your name first.');
+  if (!person) throw new Say('Tap your name first.');
   const ev = await wixData.get('Events', String(eventId || ''), FRESH).catch(() => null);
-  if (!ev || ev.organizationId !== c.org._id) throw new Error('That game is not on the list any more.');
+  if (!ev || ev.organizationId !== c.org._id) throw new Say('That game is not on the list any more.');
   const g = gameView(ev, [], [], c.hostName);
-  if (g.cancelled) throw new Error('That game was cancelled.');
-  if (g.started && c.role !== 'host') throw new Error('That game has already started.');
+  if (g.cancelled) throw new Say('That game was cancelled.');
+  if (g.started && c.role !== 'host') throw new Say('That game has already started.');
   await putEntry(c, ev, HOST, c.hostName, null); // the host has a row too, so scoring finds him
   await putEntry(c, ev, person.id, person.name, answer);
   await settle(c, ev);
@@ -104,17 +104,17 @@ async function settle(c, ev) {
 /** The host's own changes: people, games and the link. */
 export async function gamesHostDo(q, action, f) {
   const c = await ctx(q), x = f || {}, b = c.book;
-  if (c.role !== 'host') throw new Error('Only the host can change this.');
+  if (c.role !== 'host') throw new Say('Only the host can change this.');
   const by = c.hostName;
-  const ownGame = async () => { const e = await wixData.get('Events', String(x.id || ''), FRESH).catch(() => null); if (!e || e.organizationId !== c.org._id) throw new Error('That game is not on the list any more.'); return e; };
+  const ownGame = async () => { const e = await wixData.get('Events', String(x.id || ''), FRESH).catch(() => null); if (!e || e.organizationId !== c.org._id) throw new Say('That game is not on the list any more.'); return e; };
   if (action === 'addPerson') {
-    if (b.people.length >= MAX_PEOPLE) throw new Error('The list is full (' + MAX_PEOPLE + ' golfers).');
+    if (b.people.length >= MAX_PEOPLE) throw new Say('The list is full (' + MAX_PEOPLE + ' golfers).');
     const p = cleanPerson(x, b.people); b.people.push({ id: personId(p.name, b.people), ...p }); await saveBook(c.org._id, b, by);
   } else if (action === 'editPerson') {
-    const p = b.people.find(y => y.id === x.id); if (!p) throw new Error('That golfer is not on your list any more.');
+    const p = b.people.find(y => y.id === x.id); if (!p) throw new Say('That golfer is not on your list any more.');
     Object.assign(p, cleanPerson(x, b.people, p.id)); await saveBook(c.org._id, b, by);
   } else if (action === 'removePerson') {
-    const id = String(x.id || ''); if (!b.people.some(y => y.id === id)) throw new Error('That golfer is not on your list any more.');
+    const id = String(x.id || ''); if (!b.people.some(y => y.id === id)) throw new Say('That golfer is not on your list any more.');
     for (const e of upcoming(await eventsOf(c.org._id))) { const r = (await rowsOf(c, e._id)).find(y => y.gamesPid === id && y.status !== 'cancelled'); if (r) { r.status = 'cancelled'; r.gamesAnswer = ''; await wixData.update('Entries', r, SA); await settle(c, e); } }
     b.people = b.people.filter(y => y.id !== id); await saveBook(c.org._id, b, by);
   } else if (action === 'saveGame') {
@@ -122,13 +122,13 @@ export async function gamesHostDo(q, action, f) {
     if (x.id) { const e = await ownGame(); await wixData.update('Events', Object.assign(e, g), SA); await settle(c, e); }
     else {
       const same = (await eventsOf(c.org._id)).some(e => dayOf(e.startDate) === x.day && e.startTime === to12(x.start) && lc(e.courseName) === lc(g.courseName) && !/^cancel/i.test(e.status || ''));
-      if (same) throw new Error('That game is already on your list.');
+      if (same) throw new Say('That game is already on your list.');
       await wixData.insert('Events', { organizationId: c.org._id, title: new Date(x.day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) + ' at ' + g.courseName, status: 'open', format: 'Stroke play', startType: 'Tee times', teamSize: 1,
         entryFee: 0, onlineSignup: false, guestsAllowed: true, publicListing: false, countsForPOY: false, countsForHandicap: false, details: { waitlist: true, waitlistFill: 'inOrder' }, ...g } /* the same settings as scripts/own-games.mjs: never an MGA event */, SA);
     }
   } else if (action === 'cancelGame') { const e = await ownGame(); e.status = x.undo ? 'open' : 'cancelled'; await wixData.update('Events', e, SA);
   } else if (action === 'newLink') { b.key = c.org._id + '-' + randomBytes(10).toString('hex'); await saveBook(c.org._id, b, by);
-  } else throw new Error('Unknown action');
+  } else throw new Say('Unknown action');
   await auditIfOwner('Games page: ' + action, c.org._id, String(x.name || x.course || x.id || ''));
   return page(c);
 }

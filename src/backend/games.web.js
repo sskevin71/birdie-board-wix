@@ -2,7 +2,11 @@
 // private link's key says which page it is. Who may do what is checked in backend/games.js on every call.
 import { Permissions, webMethod } from 'wix-web-module';
 import { gamesRead, gamesSetAnswer, gamesHostDo } from 'backend/games';
+import { Say } from 'backend/gamesCore';
 
-export const gamesPage = webMethod(Permissions.Anyone, async (q) => gamesRead(q));
-export const gamesAnswer = webMethod(Permissions.Anyone, async (q, eventId, pid, answer) => gamesSetAnswer(q, eventId, pid, answer));
-export const gamesHost = webMethod(Permissions.SiteMember, async (q, action, f) => gamesHostDo(q, action, f));
+// On the live site a thrown error reaches the page as "Unable to handle the request", so a refusal goes back as { say: 'plain words' } (Dashboard.wnss9.js turns it into the message).
+const plain = p => p.catch(e => { if (e instanceof Say) return { say: e.message }; throw e; });
+
+export const gamesPage = webMethod(Permissions.Anyone, async (q) => plain(gamesRead(q)));
+export const gamesAnswer = webMethod(Permissions.Anyone, async (q, eventId, pid, answer) => plain(gamesSetAnswer(q, eventId, pid, answer)));
+export const gamesHost = webMethod(Permissions.SiteMember, async (q, action, f) => plain(gamesHostDo(q, action, f)));

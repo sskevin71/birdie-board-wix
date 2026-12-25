@@ -2,7 +2,7 @@
 // in-memory store with made-up people. usage: node --import ./tests/local/wixsim/register.mjs tests/local/games-core.mjs
 import { db, als, jitter } from './wixsim/store.mjs';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
-const G = await import('../../src/backend/games.web.js'), C = await import('../../src/backend/gamesCore.js'), B = await import('../../src/backend/board.web.js');
+const GW = await import('../../src/backend/games.web.js'), said = f => async (...a) => { const r = await f(...a); if (r && r.say) throw new Error(r.say); return r; }, G = { gamesPage: said(GW.gamesPage), gamesAnswer: said(GW.gamesAnswer), gamesHost: said(GW.gamesHost) }, C = await import('../../src/backend/gamesCore.js'), B = await import('../../src/backend/board.web.js');
 const DAY = 864e5, iso = n => new Date(Date.now() + n * DAY).toISOString().slice(0, 10), at = n => new Date(iso(n) + 'T12:00:00Z');
 const KEY = 'sample-golfer-' + 'ab12'.repeat(5), names = ['Sample Ann', 'Sample Bob', 'Sample Cal', 'Sample Dee', 'Sample Eve', 'Sample Fay'];
 db.put('Organizations', [{ _id: 'sample-golfer', title: 'Sample Golfer', type: 'individual golfer', settings: { games: true, adminList: [{ name: 'Sample Golfer', email: 'host@example.invalid' }] } },
@@ -19,6 +19,7 @@ ok(d.role === 'link' && d.me === '' && d.games.map(x => x.id).join() === 'g1,g2,
 ok(!/example\.invalid|555010/.test(JSON.stringify(d)) && d.link === '' && !JSON.stringify(d).includes(KEY), 'no phone, email or link key is sent to a golfer');
 ok(g(d, 'g1').left === 3 && nm(g(d, 'g1').in) === 'Golfer' && g(d, 'g1').quiet.length === 6, 'the host holds one of the 4 spots before anyone answers');
 ok(/does not work/.test(await err(() => out(() => G.gamesPage({ key: 'sample-golfer-' + 'f'.repeat(20) })))) && /does not work/.test(await err(() => out(() => G.gamesPage({ key: 'junk' })))) && /invited/.test(await err(() => out(() => G.gamesPage(o)))), 'a wrong link, and no link with no log-in, are refused');
+ok(/does not work/.test((await out(() => GW.gamesPage({ key: 'junk' }))).say) && /invited/.test((await out(() => GW.gamesPage(o))).say) && /Only the host/.test((await out(() => GW.gamesHost(q, 'newLink'))).say), 'a refusal goes back in plain words, never thrown: the live site hides the text of a thrown error');
 ok(/not found/i.test(await err(() => as('wm-o', 'other@example.invalid', () => G.gamesPage({ org: 'other-golfer' })))), 'a group without the page is refused');
 
 for (const p of ['sample-ann', 'sample-bob', 'sample-cal', 'sample-dee', 'sample-eve']) { d = await out(() => G.gamesAnswer(q, 'g1', p, 'yes')); await new Promise(r => setTimeout(r, 4)); }

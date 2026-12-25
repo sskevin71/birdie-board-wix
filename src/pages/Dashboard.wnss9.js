@@ -77,6 +77,8 @@ $w.onReady(function () {
       return send({ type: 'data', ok: true, data: { me: trips.me, limited: true, traveler: true, myOrgs: [], capture: [], groupAdmins: {}, myTrips: trips.trips, mga: (trips.me && trips.me.mga) || null, ownerInfo, consDesk } });
     }
   };
+  // backend/games.web.js answers a refusal as { say }, because the live site hides the words of a thrown error.
+  const said = (f) => async (...a) => { const r = await f(...a).catch(() => { throw new Error('That did not go through. Try again.'); }); if (r && r.say) throw new Error(r.say); return r; };
   const gfn = (fn, args) => {
     const va = viewAs();
     if (va && va.cons) {
@@ -90,7 +92,7 @@ $w.onReady(function () {
       if (fn === 'tripRooms') return ownerAsTripRooms(va, ...args);
       if (VA_ARG[fn] !== undefined) { args = args.slice(0, VA_ARG[fn]); while (args.length < VA_ARG[fn]) args.push(undefined); args.push(va.name || va.email); }
     }
-    const F = { myGroups, groupPage, groupScorecards, groupSaveCardPrefs, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck, playerStatsMine, playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead, gamesPage, gamesAnswer, gamesHost }[fn];
+    const F = { myGroups, groupPage, groupScorecards, groupSaveCardPrefs, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck, playerStatsMine, playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead, gamesPage: said(gamesPage), gamesAnswer: said(gamesAnswer), gamesHost: said(gamesHost) }[fn];
     return F ? F(...args) : Promise.reject(new Error('Unknown action'));
   };
   ui.onMessage((event) => {

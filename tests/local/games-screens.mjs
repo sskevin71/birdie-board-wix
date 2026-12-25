@@ -9,7 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [,, html, dataFile, shots] = process.argv;
-const core = fs.readFileSync(path.join(here, '../../src/backend/gamesCore.js'), 'utf8').replace(/^export (const|function)/gm, '$1');
+const core = fs.readFileSync(path.join(here, '../../src/backend/gamesCore.js'), 'utf8').replace(/^export (const|function|class)/gm, '$1');
 const iso = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const data = dataFile ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : { host: 'Sample Golfer', people: ['Sample Ann', 'Sample Bob', 'Sample Cal', 'Sample Dee', 'Sample Eve', 'Sample Fay', 'Sample Gus'].map((name, i) => ({ name, phone: i === 6 ? '' : '555-010-010' + i, email: '' })),
   games: [2, 3, 4, 5, 6, 7, 8].map((d, i) => ({ day: iso(d), start: i ? '10:23' : '11:00', end: i ? '' : '15:00', course: i ? 'Sample Country Club' : 'Sample Simulator', courseId: i ? 'courses:sample' : '', spots: i ? 4 : 6, note: i ? '' : 'Bay 1. Fill out the waiver before you come.' })) };
