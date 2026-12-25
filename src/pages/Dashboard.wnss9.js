@@ -8,7 +8,9 @@ import { playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead } from 
 import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, groupScorecards, groupSaveCardPrefs, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent,
   ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner,
   ownerClient, ownerBoardCheck, consultantViewAs, consultantAsMyGroups, consultantAsGroupPage, consultantAsTripRooms } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
+import { gamesPage, gamesAnswer, gamesHost } from 'backend/games.web'; // Kevin, Dec 25 2026: a golfer's own games page; every call is checked on the server
 import { authentication } from 'wix-members-frontend';
+import wixSeoFrontend from 'wix-seo-frontend';
 import wixLocation from 'wix-location';
 import wixData from 'wix-data';
 import wixWindowFrontend from 'wix-window-frontend';
@@ -37,6 +39,8 @@ const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
 const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
 
 $w.onReady(function () {
+  // A games link (sent by text) shows its own name in the message and stays out of search engines.
+  if ((wixLocation.query || {}).games) { try { wixSeoFrontend.setTitle('Golf games: who is in? | Birdie Board Solutions'); wixSeoFrontend.setMetaTags([{ name: 'robots', content: 'noindex, nofollow' }, { property: 'og:title', content: 'Golf games: who is in?' }]); } catch (e) { } }
   const ui = $w('#board');
   // Embed loader set from code (Dec 1 2026): the page's embed is pointed at the small loader file (the same file the client
   // pages' embeds use), which asks this page code for the app HTML kept in GitHub. A GitHub publish can put back an older
@@ -86,7 +90,7 @@ $w.onReady(function () {
       if (fn === 'tripRooms') return ownerAsTripRooms(va, ...args);
       if (VA_ARG[fn] !== undefined) { args = args.slice(0, VA_ARG[fn]); while (args.length < VA_ARG[fn]) args.push(undefined); args.push(va.name || va.email); }
     }
-    const F = { myGroups, groupPage, groupScorecards, groupSaveCardPrefs, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck, playerStatsMine, playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead }[fn];
+    const F = { myGroups, groupPage, groupScorecards, groupSaveCardPrefs, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck, playerStatsMine, playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead, gamesPage, gamesAnswer, gamesHost }[fn];
     return F ? F(...args) : Promise.reject(new Error('Unknown action'));
   };
   ui.onMessage((event) => {
@@ -100,6 +104,10 @@ $w.onReady(function () {
     if (m.type === 'view' && bbsGroupHome(m.view)) { wixLocation.to(bbsGroupHome(m.view)); return; }
     if (m.type === 'navq' && bbsGroupHome(wixLocation.query && wixLocation.query.view)) { const to = bbsGroupHome(wixLocation.query.view); try { wixLocation.queryParams.remove(['view']); } catch (e) { } wixLocation.to(to); return; }
     if (m.type === 'view') { try { if (m.view) wixLocation.queryParams.add({ view: String(m.view) }); else wixLocation.queryParams.remove(['view']); } catch (e) { } return; }
+    // bbs-games: the private link of a golfer's games page (/dashboard?games=<key>&p=<golfer>). No log-in needed.
+    if (m.type === 'gamesq') { const q = wixLocation.query || {}; send({ type: 'gamesKey', key: String(q.games || '').slice(0, 90), p: String(q.p || '').slice(0, 60), signed: authentication.loggedIn() }); return; }
+    if (m.type === 'gamesHome') { try { wixLocation.queryParams.remove(['games', 'p']); } catch (e) { } return; }
+    if (m.type === 'gamesMe') { try { if (m.p) wixLocation.queryParams.add({ p: String(m.p) }); else wixLocation.queryParams.remove(['p']); } catch (e) { } return; }
     if (m.type === 'navq') { send({ type: 'nav', view: String((wixLocation.query && wixLocation.query.view) || '') }); return; }
     // QR code per group: the embed asks for this site's address so the code it draws opens this same page.
     if (m.type === 'siteq') { send({ type: 'site', base: String(wixLocation.baseUrl || '') }); return; }

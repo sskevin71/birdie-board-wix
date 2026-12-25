@@ -13,6 +13,7 @@ import { currentMember, authentication as _psAuth } from 'wix-members-backend';
 import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, codeHash as _psHash, canSend as _psCanSend, checkCode as _psCheck, CODE_MINUTES as _PS_MIN } from 'backend/loginCode';
 import { sendLoginCodeLive as _psSendCode } from 'backend/messageCenter';
 import { PRO_ORG, PRO_AREAS_DEFAULT, PRO_AREA_CHOICES, PRO_VIEW, PRO_MAX, proRowOk, proRowFrom, proFindRow, proCodeEmail, proShopMail, proShopText, proRecipients } from 'backend/proShop'; // pro shop staff log-in (Kevin, Dec 15 2026)
+import { invitedByEmail } from 'backend/games';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { JOIN_ASK_SOURCE } from 'backend/joinAsk';
@@ -2544,6 +2545,7 @@ async function _gRole(org, me) {
     // SBS-003 (Dec 7 2026): a consultant of this group (it is her consultancy or settings.runBy names it) is an admin.
     // Matched on the Wix member id Wix reports (view-as members have none, so they never get it). An extra yes only.
     if (me.wm && me.wm._id) { if (!me._cons) me._cons = await consultantScope(me.wm); if (me._cons.orgIds.includes(org._id)) return 'admin'; }
+    if ((org.settings || {}).games && await invitedByEmail(org, me.emails)) return 'player'; // Kevin, Dec 25 2026: invited to a golfer's own games page (backend/games.js)
     const evs = await _gEventsFor(org);
     const ids = evs.map(e => e._id);
     if (!ids.length) return null;
@@ -2595,6 +2597,7 @@ async function _groupPage(orgId, eventId, as) {
     const kind = _gKind(org);
     const out = { org: { id: org._id, title: org.title, type: org.type || '', kind, logoUrl: org.logoUrl || null }, role, events: evs.map(_gEv), event: _gEv(ev), admins: role === 'admin' ? _gAdmins(org).map(a => ({ name: a.name || '', email: a.email || '' })) : [] };
     out.viewerIsOwner = !!me.owner;
+    if ((org.settings || {}).games) { out.games = true; return out; } // Kevin, Dec 25 2026: this group's screen is the games page (block bbs-games), which reads its own data
     if (role === 'admin' && !me.owner && (org.settings || {}).showOwner) { out.platformOwner = { name: PLATFORM_OWNER.name }; try { out.ownerLog = (await wixData.query('OwnerAudit').eq('orgId', org._id).descending('at').limit(20).find(SA)).items.map(x => ({ at: x.at, action: x.action, detail: x.detail })); } catch (e) { out.ownerLog = []; } }
     if (!ev) return out;
     try { out.playingTo = await _playingTo(ev, me); } catch (e) { out.playingTo = null; } // Kevin, Nov 22

@@ -1,0 +1,191 @@
+<style id="bbs-games-css">
+/* Kevin, Dec 25 2026: a golfer's own games page (his tee times, who is coming, room left). Nothing under 16 px, every tap 44 px or more. */
+body.bbs-kg #app,body.bbs-kg #bbsGV,body.bbs-kg #bbsGroups,body.bbs-kg #bbsFind,body.bbs-kg #bbsFindJump,body.bbs-kg #bbsMga,body.bbs-kg #bbsOwner,body.bbs-kg #bbsAEBtn,body.bbs-kg #bbsPlay,body.bbs-kg #bbsConsDesk{display:none!important}
+#bbsKG{display:none;font-size:16px;line-height:1.35;color:#0B1F33}
+body.bbs-kg #bbsKG{display:block}
+body.bbs-kg-out header{display:none!important}
+#bbsKG *{box-sizing:border-box}
+#bbsKG button,#bbsKG a.kb,#bbsKG input,#bbsKG select{font:inherit;font-size:16px;min-height:44px}
+#bbsKG button{cursor:pointer}
+#bbsKG .kh{display:flex;align-items:center;gap:10px;background:#0B1F33;border:2px solid #C9A86A;border-radius:14px;padding:8px 14px;margin:0 0 10px;color:#F8F6EF;min-height:56px}
+#bbsKG .kh h2{margin:0;font-size:22px;line-height:1.2;color:#C9A86A}
+#bbsKG .kh .hs{font-size:16px}
+#bbsKG .kh .hb{flex:none;width:44px;border:2px solid #C9A86A;border-radius:10px;background:transparent;color:#C9A86A;font-size:26px;font-weight:800;line-height:1;padding:0}
+#bbsKG .kt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+#bbsKG .kt button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border:2px solid #0B1F33;border-radius:12px;background:#fff;color:#0B1F33;font-weight:800;line-height:1.15;padding:6px 4px}
+#bbsKG .kt button i{font-style:normal;font-size:22px;line-height:1}
+#bbsKG .kt button.on{background:#C9A86A}
+#bbsKG .kl{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#bbsKG .kc{background:#fff;border:2px solid #E6DFCC;border-radius:14px;padding:8px 10px}
+#bbsKG .kc.yes{border-color:#1F5E3A}
+#bbsKG .kc.off{opacity:.75}
+#bbsKG .k1{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center}
+#bbsKG button.k1{width:100%;grid-template-columns:54px minmax(0,1fr) 24px;border:0;background:none;color:#0B1F33;text-align:left;padding:0;font-weight:400}
+#bbsKG button.k1 .ch{font-size:26px;font-weight:800;line-height:1;text-align:center}
+#bbsKG .kd{background:#0B1F33;color:#F8F6EF;border-radius:10px;text-align:center;padding:3px 2px;font-weight:700;line-height:1.1}
+#bbsKG .kd b{display:block;font-size:22px;color:#C9A86A;line-height:1.1}
+#bbsKG .kn b{display:block;font-size:18px;line-height:1.2}
+#bbsKG .kn>span{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:4px}
+#bbsKG .kr{border-radius:999px;padding:2px 11px;font-weight:800;text-align:center;line-height:1.2;background:#E3F1E3;color:#1F5E3A}
+#bbsKG .kr.few{background:#FBEFCF;color:#6B4A00}
+#bbsKG .kr.full{background:#0B1F33;color:#F8F6EF}
+#bbsKG .kr.off{background:#F8E1DF;color:#8A1F17}
+#bbsKG .kw{margin:5px 0 0}
+#bbsKG .kw b{font-weight:800}
+#bbsKG .kq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
+#bbsKG .kq button,#bbsKG .kf .go,#bbsKG .kx,#bbsKG a.kb{border:2px solid #0B1F33;border-radius:10px;background:#fff;color:#0B1F33;font-weight:800;padding:6px 10px;line-height:1.2}
+#bbsKG .kq .y{background:#C9A86A}
+#bbsKG .kq .y.on{background:#1F5E3A;border-color:#1F5E3A;color:#fff}
+#bbsKG .kq .y.on.w{background:#FBEFCF;border-color:#6B4A00;color:#6B4A00}
+#bbsKG .kq .n.on{background:#5b6470;border-color:#5b6470;color:#fff}
+#bbsKG button:disabled{opacity:.55;cursor:default}
+#bbsKG .km{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:700;background:#E3F1E3;color:#1F5E3A}
+#bbsKG .km.bad{background:#F8E1DF;color:#8A1F17}
+#bbsKG .kp{background:#fff;border:2px solid #C9A86A;border-radius:14px;padding:12px;margin:0 0 10px}
+#bbsKG .kp h3{margin:0 0 6px;font-size:18px}
+#bbsKG .kp p{margin:0 0 8px}
+#bbsKG .kg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bbsKG .kg button{border:2px solid #0B1F33;border-radius:12px;background:#fff;color:#0B1F33;font-weight:800;padding:8px;min-height:52px}
+#bbsKG .kf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bbsKG .kf label{display:block;font-weight:700;color:#3f4854;min-width:0}
+#bbsKG .kf .w{grid-column:1/-1}
+#bbsKG input,#bbsKG select,#bbsKG textarea{display:block;width:100%;min-width:0;border:2px solid #cfc6ae;border-radius:10px;padding:8px;background:#fff;color:#0B1F33;margin:2px 0 0;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+#bbsKG .kf .go,#bbsKG .go{background:#C9A86A}
+#bbsKG .kcl{border:2px solid #cfc6ae;border-radius:10px;margin-top:4px;overflow:hidden}
+#bbsKG .kcl button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #E6DFCC;background:#fff;color:#0B1F33;padding:8px}
+#bbsKG .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid #E6DFCC;padding:6px 0}
+#bbsKG .pr b{display:block}
+#bbsKG .pb{display:flex;gap:6px}
+#bbsKG a.kb{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#bbsKG .kx.red{border-color:#8A1F17;color:#8A1F17}
+#bbsKG .kx.sure{background:#8A1F17;border-color:#8A1F17;color:#fff}
+#bbsKG .kz{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#bbsKG .kz>*{flex:1 1 130px}
+#bbsKG .kwho{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin:0 0 6px;font-weight:700}
+#bbsKG .kwho button{border:0;background:none;color:#0B1F33;text-decoration:underline;font-weight:800;padding:0 4px}
+#bbsKG .kdt{margin-top:8px;border-top:2px solid #E6DFCC}
+#bbsKG .kdt select{width:auto;min-width:138px;margin:0}
+#bbsKG select{-webkit-appearance:auto;appearance:auto}
+#bbsKG .kx,#bbsKG a.kb{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:380px){#bbsKG .kc{padding:10px 8px}#bbsKG .k1{gap:8px}}
+@media(min-width:700px){#bbsKG .kl{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#bbsKG .kg{grid-template-columns:repeat(4,minmax(0,1fr))}#bbsKG .ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}}
+@media(min-width:1100px){#bbsKG .kl{grid-template-columns:repeat(3,minmax(0,1fr))}#bbsKG .kf{grid-template-columns:repeat(4,minmax(0,1fr))}#bbsKG .kf .w{grid-column:span 2}}
+</style>
+<script id="bbs-games">
+/* A golfer's own games page ("Kevin's Games", Kevin, Dec 25 2026: "they can just log in and say, oh yeah, there's still some room, let me go ahead and sign up").
+   Opens two ways: (1) the group tile in My Event Center when groupPage answers games:true; (2) the private link /dashboard?games=<key>, no log-in:
+   the golfer taps his name once. Each game shows the day, tee time, course, room left and who is in; I'm in / Can't make it; a full game has a
+   wait list and the first one waiting gets the spot when somebody drops out (the server works that out, backend/gamesCore.js rank).
+   The host also adds games and golfers, answers for anybody and gets a text ready for each golfer. The page itself sends nothing. */
+(function(){
+if(window.__bbsKG)return;window.__bbsKG=1;
+var S={q:null,d:null,p:'',panel:'',open:'',edit:'',sure:'',msg:null,busy:false,base:'',form:{},cs:[],csFor:'',fromGroup:false,loading:false},P={},seq=0,groupReq='',asked=0,keyed=null;
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function post(m){try{window.send(m)}catch(e){}}
+function call(fn){var a=[].slice.call(arguments,1),id='kg'+(++seq);return new Promise(function(ok,no){P[id]={ok:ok,no:no};post({type:'gcall',id:id,fn:fn,args:a})})}
+function first(n){return String(n||'').trim().split(/\s+/)[0]}
+/* names the way friends say them: first name, with the last initial when two share it */
+function nick(n){var f=first(n),all=S.d?[S.d.host].concat(S.d.people.map(function(p){return p.name})):[],same=all.filter(function(x){return first(x).toLowerCase()===f.toLowerCase()}).length>1,l=String(n).trim().split(/\s+/);return same&&l.length>1?f+' '+l[l.length-1].charAt(0)+'.':f}
+function own(n){var f=first(n);return f+(/s$/i.test(f)?'’':'’s')}
+function t12(t){if(!t)return '';var h=+t.slice(0,2);return (h%12||12)+':'+t.slice(3)+(h<12?' AM':' PM')}
+function dp(day){var d=new Date(day+'T12:00:00');return {w:d.toLocaleDateString('en-US',{weekday:'short'}),n:d.getDate(),m:d.toLocaleDateString('en-US',{month:'short'}),l:d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}}
+function ord(n){return n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')}
+function me(){return S.d?(S.d.role==='link'?(S.d.people.some(function(p){return p.id===S.p})?S.p:''):S.d.me):''}
+function nameOf(id){var p=S.d.people.filter(function(x){return x.id===id})[0];return id==='host'?S.d.host:p?p.name:''}
+function has(l,id){for(var i=0;i<l.length;i++)if(l[i].id===id)return i;return -1}
+function link(pid){return S.base&&S.d.link?S.base.replace(/\/$/,'')+'/dashboard?games='+S.d.link+(pid?'&p='+pid:''):''}
+function invite(pid){return 'Want to play golf? Here are my tee times. Tap the ones you can make: '+link(pid)}
+function keep(){try{sessionStorage.setItem('bbsKG',JSON.stringify({panel:S.panel==='people'||S.panel==='link'?S.panel:'',open:S.open}))}catch(e){}}
+function box(){var b=document.getElementById('bbsKG');if(!b){b=document.createElement('section');b.id='bbsKG';b.setAttribute('aria-label','Golf games');var a=document.getElementById('app');a.parentNode.insertBefore(b,a)}return b}
+function show(on){document.body.classList.toggle('bbs-kg',!!on);document.body.classList.toggle('bbs-kg-out',!!on&&!S.logged&&!S.fromGroup);if(!on){S.q=null;S.d=null;S.fromGroup=false}}
+function start(q,group){S.q=q;S.fromGroup=!!group;S.d=null;S.msg=null;S.edit='';S.sure='';S.form={};try{var k=JSON.parse(sessionStorage.getItem('bbsKG')||'{}');S.panel=k.panel||'';S.open=k.open||''}catch(e){}show(true);post({type:'siteq'});load()}
+function load(quiet){var q=S.q;if(!q)return;if(!quiet){S.loading=true;draw()}call('gamesPage',q).then(function(d){if(S.q!==q)return;S.loading=false;S.d=d;draw()}).catch(function(e){if(S.q!==q)return;S.loading=false;if(!quiet){S.msg={bad:1,t:e.message};draw()}})}
+function run(pr,done){if(S.busy)return;S.busy=true;S.msg=null;S.sure='';draw();pr.then(function(d){S.busy=false;S.d=d;if(done)done(d);draw()}).catch(function(e){S.busy=false;S.msg={bad:1,t:e.message||'That did not save. Try again.'};draw()})}
+
+/* ---- pieces ---- */
+function badge(g){if(g.cancelled)return '<span class="kr off">Cancelled</span>';if(g.left==null)return '<span class="kr">Open</span>';if(!g.left)return '<span class="kr full">Full'+(g.wait.length?' · '+g.wait.length+' waiting':'')+'</span>';return '<span class="kr'+(g.left===1?' few':'')+'">'+g.left+(g.left===1?' spot':' spots')+' left</span>'}
+function card(g,plain){var x=dp(g.day),m=me(),host=S.d.role==='host',i=has(g.in,m),w=has(g.wait,m),no=has(g.out,m)>=0,lock=g.cancelled||(g.started&&!host);
+ var h='<article class="kc'+(i>=0&&!host?' yes':'')+(g.cancelled||g.started?' off':'')+'" data-g="'+E(g.id)+'">'+(host?'<button type="button" class="k1" data-a="open" aria-expanded="'+(S.open===g.id)+'" aria-label="'+E(x.l+', '+g.course)+': who’s in and changes">':'<div class="k1">')+'<span class="kd">'+E(x.w)+'<b>'+x.n+'</b>'+E(x.m)+'</span><span class="kn"><b>'+E(g.course)+'</b><span>'+E(t12(g.start))+(g.end?' to '+E(t12(g.end)):'')+' '+badge(g)+'</span></span>'+(host?'<span class="ch" aria-hidden="true">'+(S.open===g.id?'▴':'▾')+'</span></button>':'</div>');
+ h+='<div class="kw"><b>In:</b> '+(g.in.length?g.in.map(function(p){return E(p.id===m&&!host?'You':nick(p.name))}).join(', '):'nobody yet')+'</div>';
+ if(g.wait.length)h+='<div class="kw"><b>Wait list:</b> '+g.wait.map(function(p,n){return (n+1)+'. '+E(p.id===m&&!host?'You':nick(p.name))}).join(', ')+'</div>';
+ if(g.note)h+='<div class="kw">'+E(g.note)+'</div>';
+ if(host){if(S.open===g.id)h+=detail(g)}
+ else if(g.cancelled)h+='<div class="kw"><b>'+E(first(S.d.host))+' cancelled this one.</b></div>';
+ else if(lock)h+='<div class="kw"><b>Already teed off.</b></div>';
+ else if(plain!==true)h+='<div class="kq"><button type="button" class="y'+(i>=0?' on':w>=0?' on w':'')+'" data-a="yes" aria-pressed="'+(i>=0||w>=0)+'"'+(S.busy?' disabled':'')+'>'+(i>=0?'✓ You’re in':w>=0?'✓ '+ord(w+1)+' on the wait list':g.left===0?'Join the wait list':'I’m in')+'</button><button type="button" class="n'+(no?' on':'')+'" data-a="no" aria-pressed="'+no+'"'+(S.busy?' disabled':'')+'>'+(i>=0||w>=0?'Drop out':no?'✓ Can’t make it':'Can’t make it')+'</button></div>';
+ return h+'</article>'}
+function detail(g){var rows=[{id:'host',name:S.d.host}].concat(S.d.people).map(function(p){var i=has(g.in,p.id),w=has(g.wait,p.id),o=has(g.out,p.id),v=i>=0||w>=0?'yes':o>=0?'no':'';
+  return '<div class="pr"><div><b>'+E(p.name)+'</b>'+(i>=0?'In':w>=0?ord(w+1)+' on the wait list':o>=0?'Can’t make it':'No answer yet')+'</div><select data-ans="'+E(p.id)+'" aria-label="Answer for '+E(p.name)+'"'+(S.busy||g.cancelled?' disabled':'')+'>'+(p.id==='host'?'':'<option value=""'+(v===''?' selected':'')+'>No answer</option>')+'<option value="yes"'+(v==='yes'?' selected':'')+'>Coming</option><option value="no"'+(v==='no'?' selected':'')+'>Can’t make it</option></select></div>'}).join('');
+ return '<div class="kdt">'+rows+'<div class="kz">'+(g.cancelled?'<button type="button" class="kx" data-a="undo">Put this game back on</button>':'<button type="button" class="kx" data-a="edit">✏️ Change game</button>'+(g.courseId?'<button type="button" class="kx" data-a="score">⛳ Score it</button>':'')+'<button type="button" class="kx red'+(S.sure==='g'+g.id?' sure':'')+'" data-a="cancel">'+(S.sure==='g'+g.id?'Tap again to cancel it':'Cancel game')+'</button>')+'</div></div>'}
+function opts(a,b,v){var o='';for(var n=a;n<=b;n++)o+='<option'+(n===v?' selected':'')+'>'+n+'</option>';return o}
+function gameForm(){var f=S.form,list=S.cs.length?'<div class="kcl">'+S.cs.map(function(c,i){return '<button type="button" data-c="'+i+'">'+E(c.name)+(c.city?' · '+E(c.city):'')+'</button>'}).join('')+'</div>':'';
+ return '<div class="kp"><h3>'+(S.edit?'Change this game':'Add a game')+'</h3><div class="kf"><label>Day<input type="date" id="kgDay" value="'+E(f.day||'')+'"></label><label>Tee time<input type="time" id="kgStart" value="'+E(f.start||'')+'"></label><label class="w">Course<input id="kgCourse" autocomplete="off" placeholder="Start typing the course" value="'+E(f.course||'')+'"><span id="kgCl">'+list+'</span></label><label>Spots, with you<select id="kgSpots">'+opts(2,12,+f.spots||4)+'</select></label><label>Ends (if it has a set time)<input type="time" id="kgEnd" value="'+E(f.end||'')+'"></label><label class="w">Note for everyone<input id="kgNote" maxlength="300" value="'+E(f.note||'')+'"></label></div><div class="kz"><button type="button" class="kx go" data-a="saveGame"'+(S.busy?' disabled':'')+'>'+(S.edit?'Save changes':'Add this game')+'</button><button type="button" class="kx" data-a="shut">Cancel</button></div></div>'}
+function tally(id){var i=0,w=0,n=0;S.d.games.forEach(function(g){if(g.cancelled)return;if(has(g.in,id)>=0)i++;else if(has(g.wait,id)>=0)w++;else if(has(g.out,id)>=0)n++});return i||w||n?['In '+i,w?'waiting '+w:'',n?'can’t '+n:''].filter(Boolean).join(' · '):'No answers yet'}
+function people(){var f=S.form,h='<div class="kp"><h3>Golfers you invite ('+S.d.people.length+')</h3>';
+ if(S.edit||f.adding)h+='<div class="kf"><label class="w">Name<input id="kgName" autocomplete="off" value="'+E(f.name||'')+'"></label><label>Phone<input id="kgPhone" type="tel" autocomplete="off" value="'+E(f.phone||'')+'"></label><label>Email<input id="kgMail" type="email" autocomplete="off" value="'+E(f.email||'')+'"></label></div><div class="kz"><button type="button" class="kx go" data-a="saveP"'+(S.busy?' disabled':'')+'>'+(S.edit?'Save':'Add golfer')+'</button>'+(S.edit?'<button type="button" class="kx red'+(S.sure==='p'?' sure':'')+'" data-a="delP">'+(S.sure==='p'?'Tap again to remove':'Remove')+'</button>':'')+'<button type="button" class="kx" data-a="noP">Cancel</button></div>';
+ else{h+='<div class="ppl">'+S.d.people.map(function(p){var t=String(p.phone||'').replace(/[^0-9+]/g,'');return '<div class="pr"><div><b>'+E(p.name)+'</b>'+E(tally(p.id))+'</div><div class="pb">'+(t&&link(p.id)?'<a class="kb go" href="sms:'+E(t)+'?&amp;body='+encodeURIComponent(invite(p.id))+'" aria-label="Text '+E(p.name)+' the invite">💬 Text</a>':'')+'<button type="button" class="kx" data-p="'+E(p.id)+'" aria-label="Change '+E(p.name)+'">✏️</button></div></div>'}).join('')+'</div><div class="kz"><button type="button" class="kx go" data-a="addP">➕ Add a golfer</button></div>'}
+ return h+'</div>'}
+function share(){var l=link('');return '<div class="kp"><h3>Invite link</h3><p>Send this to your golfers. They tap their name, then the games they can make. No log-in needed.</p>'+(l?'<textarea id="kgInv" rows="5" readonly aria-label="Invite text">'+E(invite(''))+'</textarea><div class="kz"><button type="button" class="kx go" data-a="copy">📋 Copy it</button><button type="button" class="kx red'+(S.sure==='l'?' sure':'')+'" data-a="newLink">'+(S.sure==='l'?'Tap again: the old link stops working':'Make a new link')+'</button></div>':'<div class="kz"><button type="button" class="kx go" data-a="newLink">Make the link</button></div>')+'</div>'}
+function draw(){var b=box(),d=S.d,h='';
+ if(!d){b.innerHTML=head('Golf games','')+(S.msg?'<div class="km bad" role="alert">'+E(S.msg.t)+'</div>':'<div class="kp">Loading…</div>');return}
+ var on=d.games.filter(function(g){return !g.cancelled&&!g.started}),room=on.filter(function(g){return g.left==null||g.left>0}).length,m=me(),host=d.role==='host';
+ h=head(own(d.host)+' Games',on.length?on.length+(on.length===1?' game':' games')+' · '+(room?room+(room===1?' has room':' have room'):'all full'):'');
+ if(S.msg)h+='<div class="km'+(S.msg.bad?' bad':'')+'" role="'+(S.msg.bad?'alert':'status')+'">'+E(S.msg.t)+'</div>';
+ if(host){h+='<div class="kt">'+[['add','➕','Add a game'],['people','👥','Golfers ('+d.people.length+')'],['link','🔗','Invite link']].map(function(t){return '<button type="button" data-t="'+t[0]+'" class="'+(S.panel===t[0]?'on':'')+'" aria-expanded="'+(S.panel===t[0])+'"><i aria-hidden="true">'+t[1]+'</i>'+t[2]+'</button>'}).join('')+'</div>';
+  if(S.panel==='add')h+=gameForm();if(S.panel==='people')h+=people();if(S.panel==='link')h+=share()}
+ else if(!m){b.innerHTML=h+'<div class="kp"><h3>Tap your name</h3>'+(d.people.length?'<div class="kg">'+d.people.map(function(p){return '<button type="button" data-me="'+E(p.id)+'">'+E(p.name)+'</button>'}).join('')+'</div>':'')+'<p style="margin:10px 0 0">Not on the list? Ask '+E(first(d.host))+' to add you.</p></div>'+(d.games.length?'<div class="kl">'+d.games.map(function(g){return card(g,true)}).join('')+'</div>':'');return}
+ else if(d.role==='link')h+='<div class="kwho">Hi '+E(first(nameOf(m)))+'! Tap the games you can make. <button type="button" data-a="notme">Not '+E(first(nameOf(m)))+'?</button></div>';
+ h+=d.games.length?'<div class="kl">'+d.games.map(function(g){return card(g)}).join('')+'</div>':'<div class="kp">No games coming up right now.'+(host?' Tap Add a game to put one on.':' Check back soon.')+'</div>';
+ b.innerHTML=h}
+function head(t,s){return '<div class="kh">'+(S.fromGroup||S.logged?'<button type="button" class="hb" data-a="back" aria-label="Back to My Event Center">‹</button>':'')+'<div><h2>'+E(t)+'</h2>'+(s?'<div class="hs">'+E(s)+'</div>':'')+'</div></div>'}
+function val(id){var x=document.getElementById(id);return x?x.value.trim():''}
+function readGame(){S.form={day:val('kgDay'),start:val('kgStart'),course:val('kgCourse'),courseId:S.form.course===val('kgCourse')?S.form.courseId||'':'',where:S.form.course===val('kgCourse')?S.form.where||'':'',spots:val('kgSpots'),end:val('kgEnd'),note:val('kgNote')}}
+function readP(){S.form={adding:S.form.adding,name:val('kgName'),phone:val('kgPhone'),email:val('kgMail')}}
+function panel(p){S.panel=p;if(p)S.open='';S.edit='';S.sure='';S.msg=null;S.cs=[];S.form={};if(p==='add'){var g=S.d.games[S.d.games.length-1];if(g)S.form={course:g.course,courseId:g.courseId,where:g.where,spots:g.spots}}keep();draw()}
+function top(){post({type:'top'});try{window.scrollTo(0,0)}catch(e){}}
+
+/* ---- taps ---- */
+document.addEventListener('click',function(e){var b=document.getElementById('bbsKG'),t=e.target;if(!b||!t||!t.closest||!b.contains(t))return;
+ var x=t.closest('[data-me],[data-t],[data-c],[data-p],[data-a]');if(!x||x.disabled)return;var k=x.closest('[data-g]'),g=k?S.d.games.filter(function(y){return y.id===k.getAttribute('data-g')})[0]:null,a=x.getAttribute('data-a');
+ if(x.hasAttribute('data-me')){S.p=x.getAttribute('data-me');S.msg=null;post({type:'gamesMe',p:S.p});draw();top();return}
+ if(x.hasAttribute('data-t')){var p=x.getAttribute('data-t');panel(S.panel===p?'':p);return}
+ if(x.hasAttribute('data-c')){e.preventDefault();readGame();var c=S.cs[+x.getAttribute('data-c')];S.form.course=c.name;S.form.courseId=c.id;S.form.where=[c.city,c.state].filter(Boolean).join(', ');S.cs=[];draw();return}
+ if(x.hasAttribute('data-p')){var q=S.d.people.filter(function(y){return y.id===x.getAttribute('data-p')})[0];S.edit=q.id;S.form={name:q.name,phone:q.phone,email:q.email};S.sure='';draw();return}
+ if(a==='back'){var bk=document.querySelector('#bbsGV #gvBk');if(S.fromGroup&&bk)bk.click();else{show(false);post({type:'gamesHome'});top()}return}
+ if(a==='notme'){S.p='';post({type:'gamesMe',p:''});draw();return}
+ if((a==='yes'||a==='no')&&g){var was=has(g.in,me())>=0||has(g.wait,me())>=0;if(a==='yes'&&was)return;run(call('gamesAnswer',S.q,g.id,me(),a),function(d){var n=d.games.filter(function(y){return y.id===g.id})[0],day=dp(g.day).l;if(!n)return;
+   S.msg={t:a==='no'?(was?'You’re out for '+day+'.':'Got it, not '+day+'.'):has(n.in,me())>=0?'You’re in for '+day+(g.start?' at '+t12(g.start):'')+'.':'That one is full. You’re '+ord(has(n.wait,me())+1)+' on the wait list for '+day+', and you get the spot if someone drops out.'}});return}
+ if(a==='open'){S.open=S.open===g.id?'':g.id;S.sure='';if(S.panel!=='add')S.panel='';keep();draw();return}
+ if(a==='edit'){S.panel='add';S.edit=g.id;S.sure='';S.cs=[];S.form={day:g.day,start:g.start,end:g.end,course:g.course,courseId:g.courseId,where:g.where,spots:g.spots,note:g.note};draw();top();return}
+ if(a==='score'){post({type:'openCapture',event:g.id,view:'holes'});return}
+ if(a==='cancel'){if(S.sure!=='g'+g.id){S.sure='g'+g.id;draw();return}run(call('gamesHost',S.q,'cancelGame',{id:g.id}),function(){S.msg={t:'Cancelled. It shows as cancelled on everyone’s page; nobody was messaged.'}});return}
+ if(a==='undo'){run(call('gamesHost',S.q,'cancelGame',{id:g.id,undo:true}));return}
+ if(a==='shut'){panel('');return}
+ if(a==='saveGame'){readGame();var f=Object.assign({},S.form,{id:S.edit}),ed=S.edit;run(call('gamesHost',S.q,'saveGame',f),function(){S.panel='';S.edit='';S.form={};S.msg={t:ed?'Game changed.':'Game added.'};keep()});return}
+ if(a==='addP'){S.form={adding:1};S.edit='';draw();var i=document.getElementById('kgName');if(i)i.focus();return}
+ if(a==='noP'){S.form={};S.edit='';S.sure='';draw();return}
+ if(a==='saveP'){readP();var id=S.edit,n=S.form.name;run(call('gamesHost',S.q,id?'editPerson':'addPerson',{id:id,name:n,phone:S.form.phone,email:S.form.email}),function(){S.form={};S.edit='';S.msg={t:n+(id?' is saved.':' is on your list.')}});return}
+ if(a==='delP'){readP();if(S.sure!=='p'){S.sure='p';draw();return}var r=S.edit;run(call('gamesHost',S.q,'removePerson',{id:r}),function(){S.form={};S.edit='';S.msg={t:'Removed from your list and from your games.'}});return}
+ if(a==='newLink'){if(S.d.link&&S.sure!=='l'){S.sure='l';draw();return}run(call('gamesHost',S.q,'newLink',{}),function(){S.msg={t:'The new link is ready.'}});return}
+ if(a==='copy'){var ta=document.getElementById('kgInv'),done=function(){x.textContent='✓ Copied'},old=function(){ta.focus();ta.select();try{document.execCommand('copy');done()}catch(z){}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,old);else old()}
+});
+document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-ans');if(!k)return;var g=t.closest('[data-g]').getAttribute('data-g');run(call('gamesAnswer',S.q,g,k,t.value))});
+var tm=0;
+document.addEventListener('input',function(e){if(!e.target||e.target.id!=='kgCourse')return;clearTimeout(tm);var v=e.target.value.trim();tm=setTimeout(function(){if(v.length<2){S.cs=[];list();return}call('groupCourseSearch',v).then(function(l){if(val('kgCourse')!==v)return;S.cs=(l||[]).slice(0,6);list()}).catch(function(){})},300)});
+function list(){var c=document.getElementById('kgCl');if(c)c.innerHTML=S.cs.length?'<div class="kcl">'+S.cs.map(function(x,i){return '<button type="button" data-c="'+i+'">'+E(x.name)+(x.city?' · '+E(x.city):'')+'</button>'}).join('')+'</div>':''}
+
+/* ---- how it opens ---- */
+function hook(){var s=window.send;if(typeof s!=='function'||s.__kg)return;var w=function(m){try{if(m&&m.type==='gcall'&&m.fn==='groupPage')groupReq=m.id}catch(e){}return s.apply(this,arguments)};for(var k in s){try{w[k]=s[k]}catch(e){}}w.__kg=1;window.send=w}
+window.addEventListener('message',function(ev){var m=ev.data||{};
+ if(m.type==='gresult'&&P[m.id]){var p=P[m.id];delete P[m.id];m.ok?p.ok(m.data):p.no(new Error(m.error||'Something went wrong. Try again.'));return}
+ if(m.type==='data'){var lg=!!m.ok&&!m.needLogin;if(lg!==!!S.logged){S.logged=lg;if(S.q)show(true);if(S.q&&idle())draw()}return}
+ if(m.type==='site'){if(m.base&&m.base!==S.base){S.base=String(m.base);if(S.d&&S.d.role==='host'&&(S.panel==='link'||S.panel==='people')&&!S.edit&&!S.form.adding)draw()}return}
+ if(m.type==='gamesKey'){if(keyed!==null)return;keyed=String(m.key||'');S.p=String(m.p||'');if(m.signed)S.logged=true;if(keyed)start({key:keyed},false);return}
+ if(m.type==='gresult'&&m.id===groupReq){groupReq='';if(m.ok&&m.data&&m.data.games&&m.data.org)start({org:m.data.org.id},true);else if(S.fromGroup)show(false)}});
+function ask(){hook();if(keyed!==null||asked>25)return;asked++;post({type:'gamesq'});setTimeout(ask,500)}
+setInterval(function(){hook();if(S.fromGroup){var v=document.getElementById('bbsGV');if(!v||v.style.display!=='block')show(false)}},300);
+function idle(){return S.d&&!S.busy&&!S.edit&&!S.form.adding&&S.panel!=='add'&&!S.sure&&document.visibilityState==='visible'&&!(document.activeElement&&/^(SELECT|TEXTAREA)$/.test(document.activeElement.tagName))}
+document.addEventListener('visibilitychange',function(){if(idle())load(true)});setInterval(function(){if(idle())load(true)},60000);
+ask();
+})();
+</script>

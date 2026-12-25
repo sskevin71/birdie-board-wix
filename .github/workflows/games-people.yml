@@ -1,0 +1,33 @@
+# Turns on a golfer's own games page with his first golfers (scripts/games-people.mjs; Kevin, Dec 25 2026). Run by hand only, and "apply"
+# only on Kevin's yes. This repo and its logs are public: names come in as the input and are read from the event file, never printed.
+# Do not add run-name, env or echo lines that use inputs.people.
+name: Games page golfers
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dryrun or apply
+        required: true
+        default: dryrun
+      people:
+        description: The group, host and golfers as JSON (see scripts/games-people.mjs)
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: own-games
+  cancel-in-progress: false
+jobs:
+  people:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Golfers
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          MODE: ${{ inputs.mode }}
+        run: node scripts/games-people.mjs "$MODE"
