@@ -13,9 +13,10 @@
 //          location?, tee?, format?, spots, note? }], host?: { memberId, name } }
 //   Only adds what is missing. A game that is on the site is never changed. remove: true takes the games off again, but never a
 //   game that somebody other than the host has signed up for or that has a score.
-//   mode format: sets only the format of games already on the site, for each game in the input that has a setFormat
-//   (Kevin, Dec 25 2026: "leave the format open"). dryrun with a setFormat says how many would change.
-// usage: WIX_API_KEY=... node scripts/own-games.mjs dryrun|apply|remove|format
+//   mode set: changes only the format (setFormat) or the number of spots (setSpots) of games already on the site, for each game in
+//   the input that has one (Kevin, Dec 25 2026: "leave the format open", "Raise it to 8"). dryrun says how many would change.
+//   Spots stop when somebody is on the wait list: the games page moves people up, this script does not.
+// usage: WIX_API_KEY=... node scripts/own-games.mjs dryrun|apply|remove|set
 import fs from 'fs'; import { pathToFileURL } from 'url';
 import { courseHandicap } from '../src/backend/handicaps.js';
 
@@ -40,6 +41,7 @@ export function problems(input) {
     if (x.end && !/^(1[0-2]|[1-9]):[0-5]\d (AM|PM)$/.test(String(x.end))) out.push(n + ': end time');
     if (!s(x.courseName, 120)) out.push(n + ': place');
     if (!(Number.isInteger(x.spots) && x.spots >= 1 && x.spots <= 144)) out.push(n + ': spots');
+    if (x.setSpots != null && !(Number.isInteger(x.setSpots) && x.setSpots >= 2 && x.setSpots <= 24)) out.push(n + ': new spots');
     const id = gameId(g, x); if (seen.has(id)) out.push(n + ': same day and time as another'); seen.add(id);
   });
   if (/@|\b\d{3}[-. )]*\d{3}[-. ]*\d{4}\b/.test(JSON.stringify(input || {}))) out.push('an email or phone number is in the input: take it out');
@@ -79,7 +81,7 @@ export function hostRow(input, x, tee, index, now) {
 export async function runOwnGames({ input, req, mode, now }) {
   const lines = [], bad = problems(input); let done = 0, failed = 0; now = now || new Date();
   if (bad.length) return { lines: bad.map(b => 'FAIL ' + b), done, failed: bad.length };
-  const dry = mode !== 'apply' && mode !== 'remove' && mode !== 'format', removing = mode === 'remove' || (dry && input.remove === true);
+  const dry = mode !== 'apply' && mode !== 'remove' && mode !== 'set', removing = mode === 'remove' || (dry && input.remove === true);
   const query = async (coll, filter) => { const out = []; for (let offset = 0; ; offset += 100) { const r = await req('POST', API + '/query', { dataCollectionId: coll, query: { filter, paging: { limit: 100, offset } }, consistentRead: true }); const it = ((r && r.dataItems) || []).map(i => i.data); out.push(...it); if (it.length < 100) return out; } };
   const byId = async (coll, id) => (await query(coll, { _id: { $eq: id } }))[0] || null;
   const insert = async (coll, row) => { if (!dry) await req('POST', API, { dataCollectionId: coll, dataItem: { id: row._id, data: row } }); done++; };
@@ -100,17 +102,22 @@ export async function runOwnGames({ input, req, mode, now }) {
     return { lines, done, failed };
   }
 
-  if (mode === 'format' || (dry && input.games.some(x => x.setFormat))) {
+  if (mode === 'set' || (dry && input.games.some(x => x.setFormat || x.setSpots))) {
     let set = 0, same = 0;
     for (const x of input.games) {
-      if (!x.setFormat) continue;
-      const cur = await byId('Events', gameId(input.group, x)), to = s(x.setFormat, 300);
+      if (!x.setFormat && !x.setSpots) continue;
+      const cur = await byId('Events', gameId(input.group, x)), to = {};
       if (!cur || cur.organizationId !== input.group.id) { failed++; lines.push('FAIL a game to change is not on the site'); continue; }
-      if (cur.format === to) { same++; continue; }
-      if (!dry) await req('PATCH', API + '/' + encodeURIComponent(cur._id), { dataCollectionId: 'Events', patch: { dataItemId: cur._id, fieldModifications: [{ fieldPath: 'format', action: 'SET_FIELD', setFieldOptions: { value: to } }] } });
+      if (x.setFormat && cur.format !== s(x.setFormat, 300)) to.format = s(x.setFormat, 300);
+      if (x.setSpots && cur.fieldLimit !== x.setSpots) {
+        if ((await query('Entries', { eventId: { $eq: cur._id } })).some(e => e.waitlistPosition != null || /wait/i.test(String(e.status || '')))) { failed++; lines.push('FAIL somebody is on the wait list: change the spots on the games page'); continue; }
+        to.fieldLimit = x.setSpots;
+      }
+      if (!Object.keys(to).length) { same++; continue; }
+      if (!dry) await req('PATCH', API + '/' + encodeURIComponent(cur._id), { dataCollectionId: 'Events', patch: { dataItemId: cur._id, fieldModifications: Object.keys(to).map(k => ({ fieldPath: k, action: 'SET_FIELD', setFieldOptions: { value: to[k] } })) } });
       set++; done++;
     }
-    lines.push(verb + 'set the format: games x' + set + (same ? ', already right x' + same : ''));
+    lines.push(verb + 'change: games x' + set + (same ? ', already right x' + same : ''));
     return { lines, done, failed };
   }
 
@@ -153,6 +160,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   };
   let out; try { out = await runOwnGames({ input, req, mode }); } catch (e) { console.log('::error::Stopped: ' + String(e.message || e).slice(0, 80)); process.exit(1); }
   out.lines.forEach(l => console.log(l));
-  console.log((['apply', 'remove', 'format'].includes(mode) ? '' : 'DRY RUN, nothing written. ') + 'rows: ' + out.done + ', failures: ' + out.failed);
+  console.log((['apply', 'remove', 'set'].includes(mode) ? '' : 'DRY RUN, nothing written. ') + 'rows: ' + out.done + ', failures: ' + out.failed);
   process.exit(out.failed ? 1 : 0);
 }
