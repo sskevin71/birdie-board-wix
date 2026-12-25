@@ -1,0 +1,33 @@
+# Adds a golfer's own games to the site (scripts/own-games.mjs; Kevin, Dec 25 2026). Run by hand only, and "apply" only on Kevin's yes.
+# This repo and its logs are public: the games are handed in as the input and are read from the event file, never printed.
+# Do not add run-name, env or echo lines that use inputs.games.
+name: Own games
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dryrun, apply or remove
+        required: true
+        default: dryrun
+      games:
+        description: The games as JSON (see scripts/own-games.mjs)
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: own-games
+  cancel-in-progress: false
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Games
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          MODE: ${{ inputs.mode }}
+        run: node scripts/own-games.mjs "$MODE"
