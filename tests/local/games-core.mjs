@@ -39,6 +39,8 @@ let mg = await as('wm-a', 'ann@example.invalid', () => B.myGroups()); ok(mg.some
 const gp = await as('wm-a', 'ann@example.invalid', () => B.groupPage('sample-golfer')); ok(gp.games === true && gp.admins.length === 0 && !/example\.invalid/.test(JSON.stringify(gp)), 'its group screen is the games page');
 ok(!(await as('wm-z', 'stranger@example.invalid', () => B.myGroups())).length && /invited/.test(await err(() => as('wm-z', 'stranger@example.invalid', () => G.gamesPage(o)))), 'a stranger who is logged in sees nothing');
 
+db.put('Organizations', [{ _id: 'sample-trip', title: 'A Sample Trip', type: 'annual trip', settings: { adminList: [{ email: 'host@example.invalid' }] } }]);
+mg = await host(() => B.myGroups()); ok(mg.length === 2 && mg[0].id === 'sample-golfer' && mg[0].title === "Sample's games" && mg[0].role === 'admin' && mg[0].next && mg.filter(x => x.games).length === 1, "the host's own games are one tile, first in My Event Center, ahead of his trips");
 d = await host(() => G.gamesPage(o)); ok(d.role === 'host' && d.link === KEY && d.people[0].phone, 'the host gets phones and the link');
 d = await host(() => G.gamesHost(o, 'addPerson', { name: 'Sample  Gus', phone: '(555) 010-0199' })); ok(d.people.some(p => p.id === 'sample-gus' && p.name === 'Sample Gus'), 'the host adds a golfer');
 ok(/already on your list/.test(await err(() => host(() => G.gamesHost(o, 'addPerson', { name: 'sample gus' })))) && /short/.test(await err(() => host(() => G.gamesHost(o, 'addPerson', { name: 'Al X', phone: '12' })))), 'a double name and a short phone are caught');

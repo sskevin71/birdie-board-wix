@@ -18,13 +18,15 @@ const KEY = 'sample-golfer-' + 'ab12'.repeat(5);
 fs.writeFileSync(mocks, fs.readFileSync(path.join(here, 'ec-mocks.js'), 'utf8') + `
 ;var H0=HOST,setHost=function(f){HOST=f};(function(){ ${core}
 var D=${JSON.stringify(data)}, KEY=${JSON.stringify(KEY)};
-var sv=null;try{sv=JSON.parse(sessionStorage.getItem('kgdb')||'null')}catch(e){}
+// what the stand-in server keeps lives in window.name: headless Chromium now and then empties sessionStorage of a file:// page on reload
+var KEEP={all:function(){try{return JSON.parse(window.name||'{}')}catch(e){return {}}},get:function(k){var v=KEEP.all()[k];return v===undefined?null:v},set:function(k,v){var a=KEEP.all();a[k]=v;window.name=JSON.stringify(a)}};
+var sv=null;try{sv=JSON.parse(KEEP.get('kgdb')||'null')}catch(e){}
 var db=sv||{people:[],ev:[],en:[],n:0,key:KEY};if(!sv){D.people.forEach(function(p){db.people.push({id:personId(p.name,db.people),name:p.name,phone:p.phone||'',email:p.email||''})});D.games.forEach(function(g,i){var c=cleanGame(g);db.ev.push(Object.assign({_id:'g'+(i+1),status:'open',title:g.course},c))});(D.answers||[]).forEach(function(a){set(a[0],a[1],a[2])})}
-function keep(){try{sessionStorage.setItem('kgdb',JSON.stringify(db))}catch(e){}}
+function keep(){try{KEEP.set('kgdb',JSON.stringify(db))}catch(e){}}
 function set(ev,pid,ans){var id=entryId(ev,pid),r=db.en.filter(function(e){return e._id===id})[0];if(!r){r={_id:id,eventId:ev,gamesPid:pid,guestName:pid};db.en.push(r)}var live=r.status==='entered'||r.status==='waitlist';if(ans==='yes'&&live)return;r.gamesAnswer=ans;r.status=ans==='yes'?'waitlist':'cancelled';if(ans==='yes')r.signedUpAt=new Date(pid==='host'?0:Date.now()+(++db.n)).toISOString();var e=db.ev.filter(function(x){return x._id===ev})[0];statusFixes(db.en.filter(function(x){return x.eventId===ev}),e.fieldLimit).forEach(function(f){f[0].status=f[1]})}
 var ROLE=window.__ROLE||(/link/.test(location.hash)?'link':/player/.test(location.hash)?'player':'host');
 function page(){var host=ROLE==='host';return {org:'sample-golfer',host:D.host,role:ROLE,me:host?'host':ROLE==='player'?db.people[1].id:'',people:db.people.map(function(p){return host?p:{id:p.id,name:p.name}}),games:upcoming(db.ev).map(function(e){return gameView(e,db.en.filter(function(x){return x.eventId===e._id}),db.people,D.host)}),link:host?db.key:''}}
-GROUPS.push({id:'sample-golfer',title:D.host,sub:'',kind:'group',role:ROLE==='host'?'admin':'player',logoUrl:null,next:gev('g1','Sample Country Club',2)});
+GROUPS.unshift({id:'sample-golfer',games:true,title:D.host.split(' ')[0]+"'s games",sub:'',kind:'group',role:ROLE==='host'?'admin':'player',logoUrl:null,next:gev('g1','Sample Country Club',2)});
 MOCK.myGroups=GROUPS;var gp=MOCK.groupPage;MOCK.groupPage=function(o){if(o==='sample-golfer')return {org:{id:o,title:D.host,type:'individual golfer',kind:'group',logoUrl:null},role:'admin',events:[],event:null,admins:[],games:true};return typeof gp==='function'?gp.apply(null,arguments):GP(o)};
 MOCK.gamesPage=function(q){if(q.key&&q.key!==db.key)throw new Error('This link does not work any more. Ask for the new one.');return page()};
 MOCK.gamesAnswer=function(q,ev,pid,a){set(ev,ROLE==='player'?db.people[1].id:pid,a);keep();return page()};
@@ -35,8 +37,8 @@ MOCK.gamesHost=function(q,act,f){if(act==='addPerson'){var p=cleanPerson(f,db.pe
  else if(act==='saveGame'){var g=cleanGame(f);if(f.id)Object.assign(db.ev.filter(function(e){return e._id===f.id})[0],g);else db.ev.push(Object.assign({_id:'n'+(++db.n),status:'open'},g))}
  else if(act==='cancelGame')db.ev.filter(function(e){return e._id===f.id})[0].status=f.undo?'open':'cancelled';
  else if(act==='newLink')db.key='sample-golfer-'+'cd34'.repeat(5);keep();return page()};
-setHost(function(m,post){window.__out=(window.__out||[]).concat([m]);if(m.type==='gamesq'){post({bb:1,type:'gamesKey',key:/link/.test(location.hash)?(/bad/.test(location.hash)?'x-'+'0'.repeat(20):db.key):'',p:sessionStorage.getItem('kgp')||(/p=([\\w-]+)/.exec(location.hash)||[])[1]||'',signed:/signed/.test(location.hash)});return}
- if(m.type==='gamesMe'){sessionStorage.setItem('kgp',m.p||'');return}
+setHost(function(m,post){window.__out=(window.__out||[]).concat([m]);if(m.type==='gamesq'){post({bb:1,type:'gamesKey',key:/link/.test(location.hash)?(/bad/.test(location.hash)?'x-'+'0'.repeat(20):db.key):'',p:KEEP.get('kgp')||(/p=([\\w-]+)/.exec(location.hash)||[])[1]||'',signed:/signed/.test(location.hash)});return}
+ if(m.type==='gamesMe'){KEEP.set('kgp',m.p||'');return}
  if(m.type==='siteq'){post({bb:1,type:'site',base:'https://example.invalid'});return}
  if(m.type==='ready'&&/link/.test(location.hash)&&!/signed/.test(location.hash)){post({bb:1,type:'data',ok:false,needLogin:true});return}
  return H0(m,post)});

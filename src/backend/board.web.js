@@ -2579,10 +2579,11 @@ async function _myGroups(as) {
         const role = await _gRole(o, me).catch(() => null);
         if (!role) continue;
         const evs = await _gEventsFor(o);
-        out.push({ id: o._id, title: GROUP_TILE_TITLES[o._id] || o.title, sub: GROUP_TILE_SUBS[o._id] || '', kind: _gKind(o), role, logoUrl: o.logoUrl || null, next: _gEv(_gMain(evs)) });
+        out.push({ id: o._id, games: (o.settings || {}).games === true, title: GROUP_TILE_TITLES[o._id] || ((o.settings || {}).games === true ? String(o.title || '').trim().split(/\s+/)[0] + "'s games" : o.title), sub: GROUP_TILE_SUBS[o._id] || '', kind: _gKind(o), role, logoUrl: o.logoUrl || null, next: _gEv(_gMain(evs)) });
     }
     const order = { ryder: 1, willett: 2, trip: 3, group: 4 };
-    return out.sort((a, b) => (order[a.kind] - order[b.kind]) || String(a.title).localeCompare(String(b.title)));
+    // Kevin, Dec 25 2026 ("make sure this is all under my events for me"): a golfer's own games come first in My Event Center.
+    return out.sort((a, b) => (b.games - a.games) || (order[a.kind] - order[b.kind]) || String(a.title).localeCompare(String(b.title)));
 }
 export const myGroups = webMethod(Permissions.SiteMember, async () => _myGroups(null));
 

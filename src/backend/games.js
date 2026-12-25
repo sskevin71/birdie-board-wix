@@ -83,7 +83,7 @@ export async function gamesSetAnswer(q, eventId, pid, answer) {
   return page(c);
 }
 const rowsOf = async (c, eventId) => tagRows(await entriesOf([eventId]), c.book.people, c.hostName);
-async function putEntry(c, ev, pid, name, answer) {
+async function putEntry(c, ev, pid, name, answer, again) {
   const _id = entryId(ev._id, pid), cur = (await rowsOf(c, ev._id)).find(e => e.gamesPid === pid) || null, live = !!cur && (cur.status === 'entered' || cur.status === 'waitlist');
   if (answer === null && cur) return;
   const yes = answer === null || answer === 'yes';
@@ -92,7 +92,9 @@ async function putEntry(c, ev, pid, name, answer) {
     tournamentHandicap: 0, guestNoHandicap: true, handicapSource: 'guest with no handicap: plays gross', gamesPid: pid };
   if (!row.playerName) row.guestName = name; row.gamesAnswer = yes ? 'yes' : answer; row.status = yes ? (cur && cur.status === 'entered' ? 'entered' : 'waitlist') : 'cancelled';
   if (yes) row.signedUpAt = new Date();
-  await wixData.save('Entries', row, SA);
+  // Two people answering at the same moment can both make the host's row (same id): the second one reads it again and carries on.
+  try { await wixData.save('Entries', row, SA); }
+  catch (e) { if (cur || again || !(await wixData.get('Entries', _id, FRESH).catch(() => null))) throw e; await putEntry(c, ev, pid, name, answer, true); }
 }
 /** The first `spots` who said yes are in, the rest wait: put every row's status right after any change. */
 async function settle(c, ev) {
