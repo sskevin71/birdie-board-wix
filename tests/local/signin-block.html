@@ -1,0 +1,40 @@
+<style id="bbs-signin-css">
+/* Signed out on a client's event page: a plain "Please sign in" note in place of the red load error (Kevin, Dec 25 2026, for
+   Bill Henry's Ryder Cup). Only when the page answers that nobody is signed in (public/signInNote.js); someone who is signed
+   in still sees a real loading error. Not on the Sterling MGA Ryder Cup, which has its own note (block bbs-mgaev). */
+.sin-in{margin:12px auto;max-width:560px;padding:16px;border-radius:16px;background:#fff;border:2px solid #C9A227;color:#16202a;text-align:center;font-size:17px;line-height:1.45}
+.sin-in h2{margin:0 0 6px;font-size:21px;color:#16202a}
+.sin-in p{margin:0 0 12px;color:#16202a}
+.sin-in button{min-height:48px;padding:8px 24px;border-radius:999px;border:0;background:#14213d;color:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+.sin-in button:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+</style>
+<script id="bbs-signin">
+(function(){
+if (window.__bbsSignIn) return; window.__bbsSignIn = 1;
+if (((window.__BBS_Q || {}).cup) === 'mga') return;
+var OUT = null, n = 0, again = false;
+var W = { es: ['Inicia sesión para ver este evento', 'Usa tu cuenta de Birdie Board Solutions.', 'Iniciar sesión'], fr: ['Connectez-vous pour voir cet événement', 'Utilisez votre compte Birdie Board Solutions.', 'Se connecter'] };
+var EN = ['Please sign in to see this event', 'Use your Birdie Board Solutions account.', 'Sign in'];
+try { ['es', 'fr'].forEach(function(l){ var d = window.BBS_LANG && window.BBS_LANG[l]; if (d && d.exact) EN.forEach(function(k, i){ if (!d.exact[k]) d.exact[k] = W[l][i]; }); }); } catch(x){}
+function post(t){ try { window.parent.postMessage({ bb: 1, type: t }, '*'); } catch(x){} }
+// Not loaded = the page's main part holds only lines of text: the red error and "Loading…" (a tab tapped later shows "Loading…" alone).
+function fix(){
+  if (OUT !== true) return;
+  var main = document.querySelector('.rc[role=dialog] .rc-main'); if (!main) return;
+  var k = [].filter.call(main.children, function(x){ return !x.classList.contains('sin-in'); });
+  if (!k.length || k.some(function(x){ return x.tagName !== 'P'; }) || !k[k.length - 1].classList.contains('mut')) return;
+  k.forEach(function(x){ if (x.style.display !== 'none') x.style.display = 'none'; });
+  if (main.querySelector('.sin-in')) return;
+  var c = document.createElement('div'); c.className = 'sin-in';
+  c.innerHTML = '<h2>' + EN[0] + '</h2><p>' + EN[1] + '</p><button type="button">' + EN[2] + '</button>';
+  c.querySelector('button').onclick = function(){ post('bbs-signgo'); };
+  main.insertBefore(c, main.firstChild);
+}
+addEventListener('message', function(e){ var m = e.data || {};
+  if (m.type === 'bbs-signa' && OUT === null) { OUT = m.loggedIn === false; fix(); }
+  else if (m.type === 'bbs-signed' && OUT === true && !again) { again = true; location.reload(); } });
+function ask(){ if (OUT !== null || n++ > 15) return; post('bbs-signq'); setTimeout(ask, 1000); }
+function start(){ try { new MutationObserver(fix).observe(document.body, { childList: true, subtree: true }); } catch(x){} ask(); }
+if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>
