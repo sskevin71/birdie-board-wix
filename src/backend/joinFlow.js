@@ -8,7 +8,7 @@ import { sendEmail, orgInfo } from 'backend/messageCenter';
 import { askBoardTo, ASK_BOARD_ORGS } from 'backend/askBoard';
 import { typeEligible } from 'backend/clubList';
 import { joinAskClubLine, joinAskEmail, joinDirectorEmail, joinApproveEmail, joinNotEligibleEmail, joinWelcomeEmail, joinStage,
-  JOIN_ASK_SOURCE, JOIN_ASK_STATUS, JOIN_BOARD_STATUS } from 'backend/joinAsk';
+  JOIN_ASK_SOURCE, JOIN_ASK_STATUS, JOIN_BOARD_STATUS, FRESH_MS } from 'backend/joinAsk';
 
 const SA = { suppressAuth: true };
 /** A link's key: 40 hex characters from the server's random source. */
@@ -38,7 +38,7 @@ const chat = (orgId, text, by) => wixData.insert('BoardChat', {
   text: String(text).replace(/\s+/g, ' ').trim(), fromBoard: false, by, at: new Date(), seenByBoard: false, seenByPlayer: true
 }, SA).catch(() => null);
 
-/** A new request: email the membership director her approve link, then tell the board. r: the saved MembershipRequests row. */
+/** A new request: email the membership director her Approve and Deny buttons, then tell the board. r: the saved MembershipRequests row. */
 export async function startJoin(r, org, { clubLine = '' } = {}) {
   const orgId = r.organizationId, q = person(r), club = clubName(org, orgId), d = directorOf(org), url = await clubUrl(orgId);
   const directorLink = `${url}&mr=${r.directorToken}`;
@@ -51,13 +51,17 @@ export async function startJoin(r, org, { clubLine = '' } = {}) {
   return { director: okD, board: !!(sentB && sentB.ok), test: !!(sentB && sentB.test) };
 }
 
+/** She has answered and the board has not: she may still add a note or change her answer. */
+const canChange = (r) => !!parse(r.directorDecision) && !r.presidentDecision && (r.status === JOIN_BOARD_STATUS || r.status === 'declined');
+
 /** What the emailed link's page shows. role: 'director' or 'board'. */
 export async function joinView(r, role, message) {
   const org = await orgRow(r.organizationId), d = parse(r.directorDecision);
   return {
     ask: true, title: clubName(org, r.organizationId), role, message: message || '', status: r.status,
     stage: joinStage(r.status, directorName(org)), directorName: directorName(org) || 'The club’s membership director',
-    myTurn: r.status === role, clubLine: clubLineOf(r), confirmed: d && d.yes ? { at: d.at, note: d.note || '' } : null,
+    myTurn: r.status === role, fresh: Date.now() - new Date(r.submittedAt).getTime() < FRESH_MS,
+    answer: role === JOIN_ASK_STATUS && d ? { yes: !!d.yes, at: d.at, note: d.note || '', canChange: canChange(r) } : null, clubLine: clubLineOf(r), confirmed: d && d.yes ? { at: d.at, note: d.note || '' } : null,
     request: { ...person(r), submittedAt: r.submittedAt, onRoster: !!r.onRoster }
   };
 }
@@ -85,13 +89,24 @@ async function addToRoster(r) {
 
 /**
  * One decision. requestId: the row; role: 'director' (is the person eligible?) or 'board' (approve?); by: who pressed it.
+ * change: the director asked to switch the answer she already gave (allowed until the board decides).
  * Returns { ok, message, r } or { ok: false, error }. A request that has moved on is never decided twice.
  */
-export async function decideJoin(requestId, role, yes, note, by) {
+export async function decideJoin(requestId, role, yes, note, by, change) {
   const r = await wixData.get('MembershipRequests', requestId, { ...SA, consistentRead: true });
   if (!isJoinAsk(r)) return { ok: false, error: 'That request is no longer here.' };
   if (role !== JOIN_ASK_STATUS && role !== JOIN_BOARD_STATUS) return { ok: false, error: 'That request is no longer here.' };
-  if (r.status !== role) return { ok: true, r, message: r.status === JOIN_ASK_STATUS ? 'The club hasn’t confirmed this person yet.' : 'This request was already answered.' };
+  const was = role === JOIN_ASK_STATUS && canChange(r) ? parse(r.directorDecision) : null;
+  const changed = !!was && change === true && was.yes !== !!yes;
+  if (was && !changed && was.yes === !!yes) { // the same answer again: only a new note is kept
+    const more = String(note || '').trim().slice(0, 500);
+    if (!more || more === was.note) return { ok: true, r, message: `Thank you. You already ${was.yes ? 'approved' : 'denied'} this request.` };
+    r.directorDecision = JSON.stringify({ ...was, note: more });
+    await wixData.update('MembershipRequests', r, SA);
+    await chat(r.organizationId, `${by} added a note about ${r.firstName} ${r.lastName}: ${more}`, by);
+    return { ok: true, r, message: 'Thank you. The MGA board can see your note.' };
+  }
+  if (r.status !== role && !changed) return { ok: true, r, message: r.status === JOIN_ASK_STATUS ? 'The club hasn’t confirmed this person yet.' : 'This request was already answered.' };
   note = String(note || '').trim().slice(0, 500);
   const orgId = r.organizationId, org = await orgRow(orgId), club = clubName(org, orgId), q = person(r), url = await clubUrl(orgId);
   const stamp = JSON.stringify({ yes: !!yes, note, by, at: new Date() });
@@ -99,15 +114,15 @@ export async function decideJoin(requestId, role, yes, note, by) {
   if (role === JOIN_ASK_STATUS) {
     r.directorDecision = stamp;
     r.status = yes ? JOIN_BOARD_STATUS : 'declined';
-    if (!yes) r.decidedAt = new Date();
+    r.decidedAt = yes ? null : new Date();
     await wixData.update('MembershipRequests', r, SA);
     const m = yes
-      ? joinApproveEmail(q, { club, clubLine: clubLineOf(r), link: `${url}&mr=${r.presidentToken}`, director: by, note, when: r.submittedAt })
-      : joinNotEligibleEmail(q, { club, director: by, note });
+      ? joinApproveEmail(q, { club, clubLine: clubLineOf(r), link: `${url}&mr=${r.presidentToken}`, director: by, note, changed, when: r.submittedAt })
+      : joinNotEligibleEmail(q, { club, director: by, note, changed });
     const s = await boardMail(org, orgId, m);
-    message = yes ? `Thank you. ${q.name} is confirmed, and the ${club} board has it now.` : `Thank you. The request is closed, and the ${club} board was told.`;
-    await chat(orgId, yes ? `${by} confirmed ${q.name} is eligible. Waiting on the board: approve or decline on Board & roles, Membership requests.${note ? ' Note: ' + note : ''}${s && s.ok ? '' : ' (The email to the board did not go out.)'}`
-      : `${by} said ${q.name} isn’t eligible. The request is closed and ${q.firstName} has not been told.${note ? ' Note: ' + note : ''}`, by);
+    message = yes ? `Thank you. You approved ${q.name}, and the ${club} board has it now.` : `Thank you. You denied ${q.name}’s request. It’s closed, and the ${club} board was told.`;
+    await chat(orgId, yes ? `${by} ${changed ? 'changed the answer and ' : ''}confirmed ${q.name} is eligible. Waiting on the board: approve or decline on Board & roles, Membership requests.${note ? ' Note: ' + note : ''}${s && s.ok ? '' : ' (The email to the board did not go out.)'}`
+      : `${by} ${changed ? 'changed the answer and ' : ''}said ${q.name} isn’t eligible. The request is closed and ${q.firstName} has not been told.${note ? ' Note: ' + note : ''}`, by);
     return { ok: true, r, message };
   }
   if (yes) {

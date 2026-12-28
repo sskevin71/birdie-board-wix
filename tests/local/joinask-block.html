@@ -27,6 +27,8 @@
 #app .ja-rev .ja-g{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:17px}
 #app .ja-rev .ja-k{color:#3d4a43}#app .ja-rev .ja-v{font-weight:600;overflow-wrap:anywhere;min-width:0}
 #app .ja-rev .ja-q{margin:0 0 8px;font-size:20px;font-weight:800}#app .ja-rev .ja-how{margin:0 0 12px;font-size:16px;line-height:1.45}
+#app .ja-rev .ja-next{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:2px solid #C9A227;background:#FAF7EC;font-weight:700;font-size:17px}
+#app .ja-rev .ja-done.ja-den{background:#F7E9E7;color:#8a1f1f}
 #app .ja-rev .ja-stage{margin:14px 0 0}#app .ja-rev .ja-done{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#E8F1EA;color:#1F5A33;font-weight:700;font-size:17px}
 #app .ja-rev button.big.ja-no{background:#F8F6EF!important;color:#8a1f1f!important;border:2px solid #8a1f1f!important}
 @media print{.ja-btn,.ja-back{display:none!important}}
@@ -37,9 +39,10 @@
    'Not in the MGA? Want to be?' ... ask for the email, name, and phone number, and then that request ... should go to the Gmail
    that Kurt gave me ... It should not let them sign in"). A button under the log-in box on the Sterling MGA site (club link,
    signed out). It opens a short form: first and last name, email, phone. Send calls askToJoinMga (backend/joinAsk.web.js),
-   which emails the club's membership director her approve link and the MGA board (mgasccinfo@gmail.com) a heads-up, and keeps
+   which emails the club's membership director Approve and Deny buttons and the MGA board (mgasccinfo@gmail.com) a heads-up, and keeps
    the request for MGA Admin. The emailed links (/members?club=...&mr=KEY, no log-in) show the review page drawn here (Kevin,
-   Dec 28 2026: Joaquina confirms they are eligible, then the board approves). Nobody is signed in and no log-in is
+   Dec 28 2026: Joaquina confirms they are eligible, then the board approves). Her two buttons are in the email itself (&vote=yes /
+   &vote=no; Kevin, Dec 28 2026: "Just give a voting button with an email"): one tap records the answer and this page says so. Nobody is signed in and no log-in is
    made. The older join link (/members?join=1) opens this same form. Adds only: /members for any other club is unchanged. */
 if (window.__bbsJoinAsk) return; window.__bbsJoinAsk = 1;
 var CLUB = 'Sterling MGA', club = '';
@@ -113,24 +116,62 @@ document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && q(
 try { if (typeof mjJoin === 'function') mjJoin = function(){ if (typeof mjToLogin === 'function') mjToLogin(); setTimeout(open, 50); }; } catch(x){}
 /* The review page behind the emailed links: the membership director's, then the board's. Older requests keep the old page. */
 function when(d){ try { return new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); } catch(x){ return ''; } }
+/* A tap on Approve or Deny in her email. The answer is recorded here, not by the link itself, so a mail scanner that opens every
+   link records nothing: a request a few minutes old, a hidden page or a robot browser gets the page with one more tap instead. */
+var voteUsed = false;
+function vote(){ var v = String(((window.state || (typeof state !== 'undefined' ? state : null) || {}).prefill || {}).vote || ''); return v === 'yes' || v === 'no' ? v : ''; }
+function screen(html){ var a = q('app'); if (a) { a.innerHTML = html; window.scrollTo(0, 0); } }
+function answer(yes, note, change, first){
+  var tok = state.prefill.mr;
+  [].forEach.call(document.querySelectorAll('.ja-rev button'), function(b){ b.disabled = true; });
+  call('membershipDecide', tok, yes, note || '', !!change).then(function(d){
+    if (!d || !d.ok) throw new Error((d && d.error) || 'That did not go through. Please try again.');
+    screen(mjReviewHtml(d));
+  }).catch(function(e){
+    var t = (e && e.message) || 'That did not go through. Please try again.';
+    if (first) { screen(mjReviewHtml(first)); }
+    [].forEach.call(document.querySelectorAll('.ja-rev button'), function(b){ b.disabled = false; });
+    var m = q('msg'); if (m) { m.innerHTML = '<div class="msg err">' + E(t) + '</div>'; m.scrollIntoView({ block: 'center' }); }
+  });
+}
+window.jaAnswer = function(yes, change){ answer(yes, (q('mj_note') || {}).value || '', change); };
+/* After she has answered: say what was recorded, then a note or a change of mind, until the board decides. */
+function after(d){
+  var a = d.answer, r = d.request, w = a.yes ? 'Approve' : 'Deny', o = a.yes ? 'Deny' : 'Approve', v = vote();
+  if (!a.canChange) return '';
+  var other = !d.message && v && (v === 'yes') !== a.yes;
+  return '<div class="card">' + (other ? '<p class="ja-q">Change your answer to ' + o + '?</p>' : '')
+    + '<label for="mj_note">Note to the board (optional)</label><textarea id="mj_note" rows="2">' + E(a.note) + '</textarea><div id="msg"></div>'
+    + '<button type="button" class="big" onclick="jaAnswer(' + a.yes + ')">' + (a.note ? 'Save the note' : 'Send the note') + '</button>'
+    + '<p class="ja-how" style="margin:16px 0 8px">You tapped <b>' + w + '</b>. If that was the wrong button, you can change it until the board decides.</p>'
+    + '<button type="button" class="big' + (a.yes ? ' ja-no' : '') + '" onclick="jaAnswer(' + !a.yes + ',true)">Change to ' + o + '</button></div>';
+}
 function review(d){
-  var r = d.request, dir = d.role === 'director';
+  var r = d.request, dir = d.role === 'director', v = dir && d.myTurn ? vote() : '', next = '';
+  if (v && !voteUsed) {
+    voteUsed = true;
+    if (!d.fresh && document.visibilityState === 'visible' && !navigator.webdriver) {
+      setTimeout(function(){ answer(v === 'yes', '', false, d); }, 0);
+      return '<div class="ja-rev"><h2>' + E(d.title) + ': request to join</h2><div class="card"><p class="ja-q" role="status">Recording your answer…</p><p class="ja-how">' + (v === 'yes' ? 'Approve' : 'Deny') + ': ' + E(r.name) + '</p></div></div>';
+    }
+  }
+  if (v) next = '<div class="ja-next">Tap ' + (v === 'yes' ? 'Approve' : 'Deny') + ' below to finish.</div>';
   function row(k, v){ return v ? '<div class="ja-k">' + k + '</div><div class="ja-v">' + v + '</div>' : ''; }
   var tel = String(r.phone || '').replace(/[^\d+]/g, '');
   return '<div class="ja-rev"><h2>' + E(d.title) + ': request to join</h2>'
     + (dir && d.myTurn ? vid('m-confirm-member', 'Watch how this works') : '')
-    + (d.message ? '<div class="ja-done" role="status">✅ ' + E(d.message) + '</div>' : '')
+    + (d.message ? '<div class="ja-done' + (dir && d.answer && !d.answer.yes ? ' ja-den' : '') + '" role="status">' + (dir && d.answer && !d.answer.yes ? '' : '✅ ') + E(d.message) + '</div>' : '') + next
     + '<div class="card"><h3 style="margin-top:0">' + E(r.name) + '</h3><div class="ja-g">'
     + row('Email', '<a href="mailto:' + E(r.email) + '">' + E(r.email) + '</a>') + row('Phone', r.phone ? '<a href="tel:' + E(tel) + '">' + E(r.phone) + '</a>' : '') + row('Asked', E(when(r.submittedAt)))
     + row('Club list', E(String(d.clubLine || '').replace(/^Club list: /, '')))
-    + (d.confirmed ? row('Eligible', '✅ ' + E(d.directorName) + ' confirmed, ' + E(when(d.confirmed.at)) + (d.confirmed.note ? '<br>“' + E(d.confirmed.note) + '”' : '')) : '')
-    + '</div>' + (d.myTurn ? '' : '<p class="ja-stage"><b>' + E(d.stage) + '</b></p>') + '</div>'
+    + (d.confirmed && !dir ? row('Eligible', '✅ ' + E(d.directorName) + ' confirmed, ' + E(when(d.confirmed.at)) + (d.confirmed.note ? '<br>“' + E(d.confirmed.note) + '”' : '')) : '')
+    + '</div>' + (d.myTurn ? '' : '<p class="ja-stage"><b>' + (dir && d.answer ? 'You ' + (d.answer.yes ? 'approved' : 'denied') + ' this, ' + E(when(d.answer.at)) + '. ' : '') + E(d.stage) + '</b></p>') + '</div>' + (dir && d.answer ? after(d) : '')
     + (d.myTurn ? '<div class="card"><p class="ja-q">' + (dir ? 'Is ' + E(r.name) + ' eligible to join the ' + E(d.title) + '?' : 'Add ' + E(r.name) + ' to the ' + E(d.title) + '?') + '</p>'
-      + '<p class="ja-how">' + (dir ? 'Sterling Country Club golf members can join, and so can members on the club’s golf wait list. Junior and prepaid golf memberships can’t. If you say yes, it goes to the MGA board for final approval.'
+      + '<p class="ja-how">' + (dir ? 'Sterling Country Club golf members can join, and so can members on the club’s golf wait list. Junior and prepaid golf memberships can’t. If you approve, it goes to the MGA board for the final OK.'
         : 'Approve adds ' + E(r.firstName) + ' to the roster and emails them how to log in.') + '</p>'
       + '<label for="mj_note">' + (dir ? 'Note to the board (optional)' : 'Note for the board’s records (optional)') + '</label><textarea id="mj_note" rows="2"></textarea><div id="msg"></div>'
-      + '<button type="button" class="big" onclick="mjDecide(true)">' + (dir ? '✅ Yes, they’re eligible' : '✅ Approve') + '</button>'
-      + '<button type="button" class="big ja-no" onclick="mjDecide(false)">' + (dir ? '✖️ No, not eligible' : '✖️ Decline') + '</button></div>' : '') + '</div>';
+      + '<button type="button" class="big" onclick="mjDecide(true)">' + '✅ Approve' + '</button>'
+      + '<button type="button" class="big ja-no" onclick="mjDecide(false)">' + (dir ? '✖️ Deny' : '✖️ Decline') + '</button></div>' : '') + '</div>';
 }
 try { if (typeof mjReviewHtml === 'function') { var oldReview = mjReviewHtml; mjReviewHtml = function(d){ return d && d.ask ? review(d) : oldReview.apply(this, arguments); }; } } catch(x){}
 var joinDone = false;

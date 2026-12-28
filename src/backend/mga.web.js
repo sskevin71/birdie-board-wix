@@ -1510,14 +1510,14 @@ export const membershipReview = webMethod(Permissions.Anyone, async (token) => {
   return Object.assign({ ok: true }, mjView(await mjOrg(x.r.organizationId), x.r, x.role));
 });
 
-export const membershipDecide = webMethod(Permissions.Anyone, async (token, yes, note) => { await _vaBlock();
+export const membershipDecide = webMethod(Permissions.Anyone, async (token, yes, note, change) => { await _vaBlock();
   const x = await mjFind(token);
   if (!x) return { ok: false, error: 'This link is no longer valid. Ask the MGA board for a new one.' };
   if (_jfAsk(x.r)) { // "Not in the MGA? Want to be?" (Kevin, Dec 28 2026): the emailed link's key says who is answering
     const jr = x.role === 'director' ? 'director' : 'board';
     const org = await wixData.get('Organizations', x.r.organizationId, SA).catch(() => null);
     const by = jr === 'director' ? ((((org && org.settings) || {}).membershipDirector || {}).name || 'The club’s membership director') : 'The MGA board (emailed link)';
-    const d = await _jfDecide(x.r._id, jr, yes === true, note, by);
+    const d = await _jfDecide(x.r._id, jr, yes === true, note, by, change === true);
     return d.ok ? Object.assign({ ok: true }, await _jfView(d.r, jr, d.message)) : d;
   }
   const r = x.r, role = x.role;

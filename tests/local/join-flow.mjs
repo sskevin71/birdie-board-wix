@@ -30,7 +30,7 @@ const ask = (firstName, lastName, email) => out(() => J.askToJoinMga({ club: 'st
 let r = await ask('Vic', 'Newman', 'vic@example.invalid');
 ok(r.ok && /membership office will confirm/.test(r.done) && /board approves/.test(r.done), 'the person is told both steps: ' + r.done);
 ok(mails.length === 2 && mails[0].to === DIR && mails[1].to === BOARD, 'two emails: the membership director, then the board inbox ' + mails.map(m => m.to));
-ok(/eligible/.test(mails[0].subject) && /Review this request/.test(mails[0].html) && key(mails[0]).length === 40 && /club=sterling-mga&mr=/.test(mails[0].text), 'director: subject asks if eligible, button, 40-character key, club link: ' + mails[0].subject);
+ok(/eligible/.test(mails[0].subject) && /Approve<\/a>/.test(mails[0].html) && /Deny<\/a>/.test(mails[0].html) && /&amp;vote=yes"/.test(mails[0].html) && /&amp;vote=no"/.test(mails[0].html) && /Approve: https:\S+&vote=yes/.test(mails[0].text) && /Deny: https:\S+&vote=no/.test(mails[0].text) && key(mails[0]).length === 40 && /club=sterling-mga&mr=/.test(mails[0].text), 'director: subject asks if eligible, Approve and Deny buttons in the email, 40-character key, club link: ' + mails[0].subject);
 ok(!key(mails[1]) && /Nothing to do yet/.test(mails[1].text) && /Jo Office was emailed/.test(mails[1].text), 'board heads-up says nothing to do yet and carries no approve link');
 ok(!/undefined|null|not loaded/.test(mails[0].text + mails[0].html), 'director is not told about a club list the site does not have');
 const dk = key(mails[0]);
@@ -41,6 +41,9 @@ ok(r.ok && /already have your request/.test(r.done) && mails.length === 2 && req
 ok(/hasn’t confirmed/.test((await as('wm-pres', () => B.boardDecideMembership(reqs()[0]._id, true, ''))).message) && reqs()[0].status === 'director' && db.all('Members').length === 3, 'the board cannot approve before she confirms');
 let v = await out(() => M.membershipReview(dk));
 ok(v.ok && v.ask && v.role === 'director' && v.myTurn && v.request.name === 'Vic Newman' && reqs()[0].status === 'director', 'opening her link shows the request and changes nothing');
+ok(v.fresh === true && v.answer === null, 'a request seconds old is marked fresh, so a mail scanner opening the vote links records nothing');
+db.put('MembershipRequests', [{ ...reqs()[0], submittedAt: new Date(Date.now() - 4 * 60e3) }]);
+ok((await out(() => M.membershipReview(dk))).fresh === false, 'four minutes later one tap in the email is enough');
 ok(!(await out(() => M.membershipReview('x'.repeat(40)))).ok && !(await out(() => M.membershipReview(''))).ok, 'a made-up or empty key is refused');
 ok(!JSON.stringify(v).includes(reqs()[0].presidentToken), 'her page never carries the board key');
 let list = await as('wm-pres', () => B.boardMembershipRequests());
@@ -53,6 +56,17 @@ ok(mails.length === 3 && mails[2].to === BOARD && /Ready for board approval/.tes
 const bk = key(mails[2]);
 v = await out(() => M.membershipDecide(dk, false, ''));
 ok(/already answered/.test(v.message) && reqs()[0].status === 'board' && mails.length === 3, 'her link pressed again changes nothing');
+ok(v.answer && v.answer.yes === true && v.answer.canChange === true && !('answer' in (await out(() => M.membershipReview(bk))) && (await out(() => M.membershipReview(bk))).answer), 'she sees her own answer and can still change it; the board page does not carry it');
+v = await out(() => M.membershipDecide(dk, true, ''));
+ok(/already approved/.test(v.message) && mails.length === 3, 'Approve tapped twice: one answer, one email');
+v = await out(() => M.membershipDecide(dk, true, 'Joined in May'));
+ok(/can see your note/.test(v.message) && v.answer.note === 'Joined in May' && reqs()[0].status === 'board' && mails.length === 3, 'a note after the tap is kept for the board');
+v = await out(() => M.membershipDecide(dk, false, '', true));
+ok(v.status === 'declined' && v.answer.yes === false && v.answer.canChange && mails.length === 4 && /changed the answer to no/.test(mails[3].text), 'wrong button: she changes it to Deny and the board is told');
+ok((await out(() => M.membershipDecide(bk, true, ''))).status === 'declined' && db.all('Members').length === 3, 'the board’s first link cannot approve it any more');
+v = await out(() => M.membershipDecide(dk, true, 'Full member since May', true));
+ok(v.status === 'board' && !reqs()[0].decidedAt && mails.length === 5 && /changed the answer to yes/.test(mails[4].text) && key(mails[4]) === bk, 'and back to Approve: the board has it again');
+mails.splice(3, 2);
 list = await as('wm-tia', () => B.boardMembershipRequests());
 ok(list.canDecide === false && list.asks[0].status === 'board' && list.asks[0].directorLink === null, 'a board member without the job sees it with no buttons');
 ok(/membership requests/i.test(await err(() => as('wm-tia', () => B.boardDecideMembership(reqs()[0]._id, true, '')))) && reqs()[0].status === 'board', 'and the server refuses an approve from that person');
@@ -66,6 +80,8 @@ ok(mails.length === 4 && mails[3].to === 'vic@example.invalid' && /Welcome to th
 v = await out(() => M.membershipDecide(bk, true, ''));
 ok(/already answered/.test(v.message) && db.all('Members').length === 4 && mails.length === 4, 'the emailed board link afterwards: no second roster row or email');
 list = await as('wm-pres', () => B.boardMembershipRequests());
+v = await out(() => M.membershipDecide(dk, false, '', true));
+ok(/already answered/.test(v.message) && v.status === 'approved' && v.answer.canChange === false && mails.length === 4, 'once the board has decided she can no longer change it');
 ok(list.asks[0].status === 'approved' && list.asks[0].decided.by === 'Pres Sample' && list.asks[0].confirmed.by === 'Jo Office', 'MGA Admin keeps who confirmed and who approved');
 const code = await out(() => M.loginCodeSend('Newman', 'vic@example.invalid', 'sterling-mga'));
 ok(code.ok && mails.length === 5 && /\d{6}/.test(mails[4].text), 'the new member can get a log-in code right away');
@@ -96,5 +112,6 @@ ok(/already on Pres Sample/.test(await err(() => as('wm-pres', () => B.boardDeci
 failFor = DIR; n = mails.length; await ask('Fay', 'Bounce', 'fay@example.invalid');
 ok(mails.length === n + 1 && mails[n].to === BOARD && /could not be emailed/.test(mails[n].text) && key(mails[n]) === reqs().find(x => x.lastName === 'Bounce').directorToken, 'her email cannot be sent: the board gets her link to pass on');
 const chat = db.all('BoardChat');
+ok(!db.all('BoardChat').some(c => /vote=/.test(c.text)), 'no vote links in the board chat');
 ok(chat.length > 8 && !chat.some(c => /mr=/.test(c.text)), 'every step is in the board chat, with no keys in it');
 console.log(bad ? 'FAIL ' + bad : 'PASS'); process.exit(bad ? 1 : 0);

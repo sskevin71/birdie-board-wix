@@ -6,11 +6,15 @@
 // the club's list is a "can join" type now (backend/clubList.js NOT_ELIGIBLE_TYPES).
 // Kevin, Dec 28 2026: "Joaquina should get an email also when someone wants to join mga. She should get an approval button
 // confirming they are eligible then she approves and it comes to the board for approval." So each request now goes:
-//   'director'  the club's membership director (Organizations.settings.membershipDirector) is emailed a link with one approve button;
+//   'director'  the club's membership director (Organizations.settings.membershipDirector) is emailed Approve and Deny buttons
+//               (Kevin, Dec 28 2026: "can the email itself have a voting button? So she can say approve or deny, versus having to
+//               like log in"): one tap answers, with no log-in;
 //   'board'     she confirmed: the board's inbox is emailed a link with the Approve button, and MGA Admin shows Approve / Decline;
 //   'approved'  on the roster, and the person is emailed how to log in;   'declined'  closed (the board is told, the person is not).
-// The steps themselves are in backend/joinFlow.js. An emailed link only opens the page: nothing is approved until a button on
-// it is pressed, because mail scanners open links on their own.
+// The steps themselves are in backend/joinFlow.js. Fetching an emailed link never decides anything, because mail scanners
+// open links on their own: her answer is recorded by the page once it is open on her screen (block bbs-joinask), and only when the
+// request is more than FRESH_MS old; before that, or if the page can't tell, she taps once more. She can change her answer until
+// the board decides.
 // Pure helpers only (no data calls), so tests/local/join-ask.mjs can run them in Node.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,6 +28,8 @@ export const JOIN_ASK_SOURCE = 'Not in the MGA button';
 /** A new request waits on the membership director first, then on the board (Kevin, Dec 28 2026). */
 export const JOIN_ASK_STATUS = 'director';
 export const JOIN_BOARD_STATUS = 'board';
+/** Mail scanners open every link within moments of delivery; a vote link used this soon asks for one more tap. */
+export const FRESH_MS = 3 * 60 * 1000;
 /** Plain words for a request's stage. director: the membership director's name. */
 export const joinStage = (status, director) => ({ director: `Waiting on ${director || 'the club’s membership director'}`, board: 'Waiting on the MGA board', approved: 'Approved and added to the roster', declined: 'Declined' }[status] || String(status || ''));
 
@@ -61,7 +67,12 @@ const wrap = (inner) => `<div style="font-family:Arial,Helvetica,sans-serif;font
 const para = (t) => `<p style="margin:0 0 12px">${htmlEsc(t)}</p>`;
 const gold = (t) => t ? `<p style="margin:0 0 12px;padding:10px 12px;border-left:4px solid #C9A227;background:#FAF7EC">${htmlEsc(t)}</p>` : '';
 const button = (href, label) => `<p style="margin:16px 0"><a href="${htmlEsc(href)}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#0B1F33;color:#F8F6EF;text-decoration:none;font-weight:700;font-size:18px">${htmlEsc(label)}</a></p>`;
-const plainLink = (href) => `<p style="margin:0 0 12px;color:#555">If the button doesn’t open, copy this address into your browser:<br><a href="${htmlEsc(href)}">${htmlEsc(href)}</a></p>`;
+/** Two buttons side by side, as a table so every mail app draws them. */
+const voteButtons = (yes, no) => {
+  const cell = (href, label, bg, fg, line) => `<td style="padding:0 12px 0 0"><a href="${htmlEsc(href)}" style="display:inline-block;white-space:nowrap;padding:14px 22px;border-radius:12px;border:2px solid ${line};background:${bg};color:${fg};text-decoration:none;font-weight:700;font-size:20px;line-height:1.2">${label}</a></td>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin:18px 0 14px"><tr>${cell(yes, '&#10003; Approve', '#1F5A33', '#FFFFFF', '#1F5A33')}${cell(no, '&#10007; Deny', '#FFFFFF', '#8A1F1F', '#8A1F1F')}</tr></table>`;
+};
+const plainLink = (href) => `<p style="margin:0 0 12px;color:#555;overflow-wrap:anywhere;word-break:break-word">If the button doesn’t open, copy this address into your browser:<br><a href="${htmlEsc(href)}">${htmlEsc(href)}</a></p>`;
 const facts = (q, when) => {
   const row = (k, v) => v ? `<tr><td style="padding:4px 12px 4px 0;color:#555;vertical-align:top">${k}</td><td style="padding:4px 0">${v}</td></tr>` : '';
   return `<table style="border-collapse:collapse;font-size:16px;margin:0 0 14px">${row('Name', htmlEsc(q.name))}${row('Email', `<a href="mailto:${encodeURIComponent(q.email)}">${htmlEsc(q.email)}</a>`)}${row('Phone', `<a href="tel:+1${digits(q.phone).slice(-10)}">${htmlEsc(q.phone)}</a>`)}${row('Asked', htmlEsc(whenCentral(when)))}</table>`;
@@ -71,15 +82,17 @@ const factLines = (q, when) => [`Name: ${q.name}`, `Email: ${q.email}`, `Phone: 
 export const JOIN_WHO = 'Sterling Country Club golf members can join, and so can members on the club’s golf wait list. Junior and prepaid golf memberships can’t.';
 
 /**
- * Step 1, to the membership director: one button that opens her approval page. o: { club, clubLine, link, when }.
+ * Step 1, to the membership director: vote in the email. link + &vote=yes / &vote=no records her answer. o: { club, clubLine, link, when }.
  */
 export function joinDirectorEmail(q, { club = 'Sterling MGA', clubLine = '', link = '', when = new Date() } = {}) {
-  const ask = `${q.name} asked to join the ${club}. Can you confirm they’re eligible?`;
-  const how = 'Tap the button to open the request, then tap Yes or No. There’s no log-in. If you say yes, it goes to the MGA board for final approval.';
+  const ask = `${q.name} asked to join the ${club}. Are they eligible?`;
+  const how = 'Tap Approve or Deny. That’s all you do, and there’s no log-in. If you approve, it goes to the MGA board for the final OK.';
+  const yes = `${link}&vote=yes`, no = `${link}&vote=no`;
   return {
-    subject: `Is ${q.name} eligible to join the ${club}?`.slice(0, 150),
-    body: tidy([ask, '', ...factLines(q, when), clubLine, '', JOIN_WHO, '', how, link]),
-    html: wrap(para(ask) + facts(q, when) + gold(clubLine) + para(JOIN_WHO) + button(link, 'Review this request') + para(how) + plainLink(link))
+    subject: `Approve or deny: is ${q.name} eligible to join the ${club}?`.slice(0, 150),
+    body: tidy([ask, '', ...factLines(q, when), clubLine, '', JOIN_WHO, '', 'There’s no log-in. Open one of these to answer:', `Approve: ${yes}`, `Deny: ${no}`, '', 'If you approve, it goes to the MGA board for the final OK.']),
+    html: wrap(para(ask) + facts(q, when) + gold(clubLine) + voteButtons(yes, no) + para(how) + para(JOIN_WHO)
+      + `<p style="margin:0 0 12px;color:#555;overflow-wrap:anywhere;word-break:break-word">If the buttons don’t open, copy one of these addresses into your browser:<br>Approve: <a href="${htmlEsc(yes)}">${htmlEsc(yes)}</a><br>Deny: <a href="${htmlEsc(no)}">${htmlEsc(no)}</a></p>`)
   };
 }
 
@@ -104,8 +117,8 @@ export function joinAskEmail(q, { club = 'Sterling MGA', clubLine = '', onRoster
 }
 
 /** Step 2, to the board: she confirmed. o: { club, clubLine, link, director, note, when }. */
-export function joinApproveEmail(q, { club = 'Sterling MGA', clubLine = '', link = '', director = '', note = '', when = new Date() } = {}) {
-  const ask = `${director || 'The club’s membership director'} confirmed that ${q.name} is eligible. Should ${q.firstName} join the ${club}?`;
+export function joinApproveEmail(q, { club = 'Sterling MGA', clubLine = '', link = '', director = '', note = '', changed = false, when = new Date() } = {}) {
+  const ask = `${director || 'The club’s membership director'} ${changed ? 'changed the answer to yes and ' : ''}confirmed that ${q.name} is eligible. Should ${q.firstName} join the ${club}?`;
   const how = `Tap the button to open the request, then tap Approve or Decline. Approve adds ${q.firstName} to the roster and emails them how to log in. You can also do it on MGA Admin, under Board & roles, Membership requests.`;
   const said = note ? `Note from ${director || 'the club'}: ${note}` : '';
   return {
@@ -116,8 +129,8 @@ export function joinApproveEmail(q, { club = 'Sterling MGA', clubLine = '', link
 }
 
 /** To the board when the membership director says no. The person is not emailed: how to tell them is the board's call. */
-export function joinNotEligibleEmail(q, { club = 'Sterling MGA', director = '', note = '' } = {}) {
-  const t = `${director || 'The club’s membership director'} said ${q.name} isn’t eligible to join the ${club} right now, so the request is closed.`;
+export function joinNotEligibleEmail(q, { club = 'Sterling MGA', director = '', note = '', changed = false } = {}) {
+  const t = `${director || 'The club’s membership director'} ${changed ? 'changed the answer to no and ' : ''}said ${q.name} isn’t eligible to join the ${club} right now, so the request is closed.`;
   const said = note ? `Note from ${director || 'the club'}: ${note}` : '';
   const tell = `The site didn’t tell ${q.firstName}. To let them know, write to ${q.email} or call ${q.phone}.`;
   return { subject: `Not eligible: ${q.name}’s request to join the ${club}`.slice(0, 150), body: tidy([t, said, '', tell]), html: wrap(para(t) + gold(said) + para(tell)) };

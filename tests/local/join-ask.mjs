@@ -30,12 +30,15 @@ const m = joinAskEmail(q, { club: 'Sterling MGA', clubLine: w8.line, when: new D
 ok(m.subject === 'Wants to join the Sterling MGA: Vic Sample', 'subject ' + m.subject);
 ok(/Name: Vic Sample/.test(m.body) && /Email: vic@example\.com/.test(m.body) && /Phone: \(281\) 555-0199/.test(m.body) && /Wed, Dec 16, 12:30 PM/.test(m.body) && /Nothing to do yet/.test(m.body) && /no-reply/.test(m.body), 'body: name, email, phone, Central time, nothing to do yet, how to answer');
 ok(/mailto:vic%40example\.com/.test(m.html), 'html: the email address can be tapped');
-for (const [f, t] of [[joinDirectorEmail, 'Review this request'], [joinApproveEmail, 'Approve or decline'], [joinWelcomeEmail, 'Open the MGA site']]) { const x = f(q, { link: 'https://example.invalid/a', loginUrl: 'https://example.invalid/a' }); ok(x.html.includes(t) && x.html.includes('href="https://example.invalid/a"') && x.body.includes('https://example.invalid/a') && !/undefined|null/.test(x.html + x.body + x.subject), t + ' email: button and plain address'); if (shots) fs.writeFileSync(path.join(shots, f.name + '.html'), x.html); }
+{ const x = joinDirectorEmail(q, { link: 'https://example.invalid/a?mr=k' }); ok(/Approve<\/a>/.test(x.html) && /Deny<\/a>/.test(x.html) && x.html.includes('href="https://example.invalid/a?mr=k&amp;vote=yes"') && x.html.includes('href="https://example.invalid/a?mr=k&amp;vote=no"') && x.body.includes('Approve: https://example.invalid/a?mr=k&vote=yes') && x.body.includes('Deny: https://example.invalid/a?mr=k&vote=no') && /no log-in/.test(x.html) && !/undefined|null/.test(x.html + x.body + x.subject), 'director email: Approve and Deny buttons in the email, and both addresses in words'); if (shots) fs.writeFileSync(path.join(shots, 'joinDirectorEmail.html'), x.html); }
+for (const [f, t] of [[joinApproveEmail, 'Approve or decline'], [joinWelcomeEmail, 'Open the MGA site']]) { const x = f(q, { link: 'https://example.invalid/a', loginUrl: 'https://example.invalid/a' }); ok(x.html.includes(t) && x.html.includes('href="https://example.invalid/a"') && x.body.includes('https://example.invalid/a') && !/undefined|null/.test(x.html + x.body + x.subject), t + ' email: button and plain address'); if (shots) fs.writeFileSync(path.join(shots, f.name + '.html'), x.html); }
 const evil = joinAskEmail(joinAskCheck({ firstName: '<b>Vic', lastName: '<script>x</script>', email: 'v@example.com', phone: '2815550199' }), {});
 const evil2 = joinApproveEmail(joinAskCheck({ firstName: '<b>Vic', lastName: 'X', email: 'v@example.com', phone: '2815550199' }), { note: '<img src=x>' });
 ok(!/<script>|<b>Vic/.test(evil.html) && !/<img|<b>Vic/.test(evil2.html), 'typed text escaped in the html');
 ok(/doesn't log you in/.test(joinAskThanks(q)), 'thank-you says it does not log you in');
 
+// WIDTH=390 or WIDTH=1280 runs one size, so the two can run side by side
+const WIDTHS = process.env.WIDTH ? [Number(process.env.WIDTH)] : [390, 1280];
 // ---- member app, signed out
 const vis = `(function(el){ if(!el) return false; var r=el.getBoundingClientRect(); var s=getComputedStyle(el); return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'; })`;
 const extra = (mode) => `
@@ -44,17 +47,20 @@ window.__joins = [];
 MOCK.askToJoinMga = function (f) { window.__joins.push(f); return { ok: true, emailed: true, done: 'Thanks, ' + f.firstName + '. Your request went to the Sterling MGA board. This doesn\\'t log you in.' }; };
 window.__rev = function (tok, msg, status) { var dir = /^director/.test(tok); return { ok: true, ask: true, title: 'Sterling MGA', role: dir ? 'director' : 'board', message: msg || '', status: status || (dir ? 'director' : 'board'), stage: dir ? 'Waiting on the MGA board' : 'Approved and added to the roster', directorName: 'Jo Office', myTurn: !msg, clubLine: '', confirmed: dir && !msg ? null : { at: '2026-12-27T15:00:00Z', note: 'Full member since May' }, request: { name: 'Vic Sample', firstName: 'Vic', email: 'vic@example.com', phone: '(281) 555-0199', submittedAt: '2026-12-26T18:30:00Z' } }; };
 MOCK.howToJoinVideo = function (k) { window.__vid = k; if (window.__vidFail) throw new Error('x'); return { key: k, url: 'https://example.invalid/v.mp4' }; };
-MOCK.membershipReview = function (t) { return window.__rev(t); };
-MOCK.membershipDecide = function (t, y, n) { window.__dec = [t, y, n]; return window.__rev(t, /^director/.test(t) ? 'Thank you. Vic Sample is confirmed, and the Sterling MGA board has it now.' : 'Vic Sample is on the roster. We emailed Vic how to log in.', /^director/.test(t) ? 'board' : 'approved'); };
+if (__VOTE__) Object.defineProperty(navigator, 'webdriver', { get: function () { return false; } });
+window.__ans = null; window.__votes = [];
+window.__dirv = function (msg) { var a = window.__ans, r = window.__rev('director', msg || '', a ? (a.yes ? 'board' : 'declined') : 'director'); r.myTurn = !a; r.fresh = __FRESH__; r.confirmed = null; r.stage = a && !a.yes ? 'Declined' : 'Waiting on the MGA board'; r.answer = a ? { yes: a.yes, at: '2026-12-28T15:00:00Z', note: a.note || '', canChange: true } : null; return r; };
+MOCK.membershipReview = function (t) { return /^director/.test(t) ? window.__dirv() : window.__rev(t); };
+MOCK.membershipDecide = function (t, y, n, c) { window.__dec = [t, y, n]; window.__votes.push([y, n, !!c]); if (window.__decFail) { window.__decFail = 0; throw new Error('No signal. Please try again.'); } if (/^director/.test(t)) { window.__ans = { yes: y, note: n }; return window.__dirv(y ? 'Thank you. You approved Vic Sample, and the Sterling MGA board has it now.' : 'Thank you. You denied Vic Sample’s request. It’s closed, and the Sterling MGA board was told.'); } return window.__rev(t, /^director/.test(t) ? 'Thank you. Vic Sample is confirmed, and the Sterling MGA board has it now.' : 'Vic Sample is on the roster. We emailed Vic how to log in.', /^director/.test(t) ? 'board' : 'approved'); };
 MOCK.askTheBoard = function () { return { ok: true }; };
 var HOST = function (m, post) {
   if (m.type === 'ready') { var im = { bb: 1, type: 'init', loggedIn: ${!!mode.in}, view: '', base: 'https://example.invalid', club: ${JSON.stringify(mode.club || '')}, prefill: ${JSON.stringify(mode.prefill || {})} }; post(im); setTimeout(function () { post(im); }, 600); }
 };`;
 async function member(w, mode) {
-  const f = '/tmp/join-ask-mem.js'; fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + extra(mode));
+  const f = `/tmp/join-ask-mem-${process.env.WIDTH || 'all'}.js`; fs.writeFileSync(f, fs.readFileSync(path.join(here, 'mem-mocks.js'), 'utf8') + extra(mode).replace('__VOTE__', String(!!mode.human)).replace('__FRESH__', String(!!mode.fresh)) + (mode.more || ''));
   const r = await open(memHtml, f, w); r.page.setDefaultTimeout(8000); await r.page.waitForTimeout(2500); return r;
 }
-for (const w of [390, 1280]) {
+for (const w of WIDTHS) {
   let { browser, page, errs } = await member(w, { in: false, club: 'sterling-mga' });
   await page.waitForTimeout(800);
   await page.evaluate(() => { const b = document.getElementById('jaBtn'); if (b) b.scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(200);
@@ -98,7 +104,7 @@ for (const w of [390, 1280]) {
   await browser.close();
 
   // the emailed links (Kevin, Dec 28 2026): the membership director's page, then the board's
-  for (const [role, yesText, noText] of [['director', 'Yes, they’re eligible', 'No, not eligible'], ['board', 'Approve', 'Decline']]) {
+  for (const [role, yesText, noText] of [['director', 'Approve', 'Deny'], ['board', 'Approve', 'Decline']]) {
     ({ browser, page, errs } = await member(w, { in: false, club: 'sterling-mga', prefill: { mr: role + '-key-0123456789012345678901234567890' } }));
     await page.waitForTimeout(900);
     s = await page.evaluate((vs) => { const vis = eval(vs); const b = [...document.querySelectorAll('.ja-rev button.big')]; return { t: (document.querySelector('.ja-rev') || {}).innerText || document.body.innerText.slice(0, 300), b: b.map(x => x.textContent), top: b.every(x => { x.scrollIntoView({ block: 'center' }); const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height >= 48 && e && e.closest('button') === x; }), login: vis(document.getElementById('ln')), join: vis(document.getElementById('jaBtn')), bbs: /higher game|Birdie Board Solutions/i.test((document.querySelector('header') || {}).innerText || ''), side: document.documentElement.scrollWidth <= innerWidth }; }, vis);
@@ -108,11 +114,40 @@ for (const w of [390, 1280]) {
     await page.evaluate(() => scrollTo(0, 0)); if (shots) await page.screenshot({ path: path.join(shots, `5-${role}-${w}.png`) });
     await page.fill('#mj_note', 'Looks good'); await page.click('.ja-rev button.big:not(.ja-no)'); await page.waitForTimeout(500);
     s = await page.evaluate(() => ({ t: document.querySelector('.ja-rev').innerText, b: document.querySelectorAll('.ja-rev button.big').length, d: window.__dec }));
-    ok(s.b === 0 && /Thank you|on the roster/.test(s.t) && s.d[1] === true && s.d[2] === 'Looks good', w + ' ' + role + ' says yes: thank-you, no buttons left ' + JSON.stringify(s));
+    ok(s.b === (role === 'director' ? 2 : 0) && /Thank you|on the roster/.test(s.t) && s.d[1] === true && s.d[2] === 'Looks good', w + ' ' + role + ' says yes: thank-you; only she keeps a note and a change button ' + JSON.stringify(s));
     if (shots) await page.screenshot({ path: path.join(shots, `6-${role}-done-${w}.png`) });
     ok(!errs.length, w + ' no page errors (' + role + ' link) ' + errs.join(' | '));
     await browser.close();
   }
+
+  // Approve / Deny tapped in the email itself (Kevin, Dec 28 2026)
+  for (const v of ['yes', 'no']) {
+    const mr = 'director-key-0123456789012345678901234567890', look = () => page.evaluate(() => { const b = [...document.querySelectorAll('.ja-rev button.big')]; return { t: (document.querySelector('.ja-rev') || {}).innerText || '', b: b.map(x => x.textContent), top: b.every(x => { x.scrollIntoView({ block: 'center' }); const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height >= 48 && e && e.closest('button') === x; }), calls: window.__votes, note: (document.getElementById('mj_note') || {}).value, side: document.documentElement.scrollWidth <= innerWidth, small: [...document.querySelectorAll('.ja-rev *')].some(x => x.children.length === 0 && x.textContent.trim() && parseFloat(getComputedStyle(x).fontSize) < 16) }; });
+    ({ browser, page, errs } = await member(w, { in: false, club: 'sterling-mga', human: true, prefill: { mr, vote: v } })); await page.waitForTimeout(900);
+    s = await look();
+    ok(s.calls.length === 1 && s.calls[0][0] === (v === 'yes') && new RegExp(v === 'yes' ? 'You approved Vic Sample' : 'You denied Vic Sample').test(s.t) && s.b.length === 2 && s.b[1] === (v === 'yes' ? 'Change to Deny' : 'Change to Approve') && s.top && s.side && !s.small, w + ' vote=' + v + ' in the email: recorded with that one tap, page says so ' + JSON.stringify(s));
+    await page.evaluate(() => scrollTo(0, 0)); if (shots) await page.screenshot({ path: path.join(shots, `7-vote-${v}-${w}.png`), fullPage: true });
+    await page.fill('#mj_note', 'Member since May'); await page.click('.ja-rev button.big >> nth=0'); await page.waitForTimeout(400); s = await look();
+    ok(s.calls.length === 2 && s.calls[1][0] === (v === 'yes') && s.calls[1][1] === 'Member since May' && !s.calls[1][2] && s.note === 'Member since May', w + ' vote=' + v + ': a note can be added after ' + JSON.stringify(s.calls));
+    await page.click('.ja-rev button.big >> nth=1'); await page.waitForTimeout(400); s = await look();
+    ok(s.calls.length === 3 && s.calls[2][0] === (v !== 'yes') && s.calls[2][2] === true && new RegExp(v === 'yes' ? 'You denied' : 'You approved').test(s.t), w + ' vote=' + v + ': the wrong button can be changed ' + JSON.stringify(s.calls));
+    ok(!errs.length, w + ' no page errors (vote ' + v + ') ' + errs.join(' | ')); await browser.close();
+    // seconds after the request, or a robot browser: nothing is recorded until a button is tapped
+    for (const [why, mode] of [['seconds after the request', { human: true, fresh: true }], ['a robot browser', {}]]) {
+      ({ browser, page, errs } = await member(w, { in: false, club: 'sterling-mga', prefill: { mr, vote: v }, ...mode })); await page.waitForTimeout(900); s = await look();
+      ok(s.calls.length === 0 && new RegExp('Tap ' + (v === 'yes' ? 'Approve' : 'Deny') + ' below to finish').test(s.t) && s.b.length === 2, w + ' vote=' + v + ', ' + why + ': nothing recorded, one more tap asked');
+      if (shots && mode.fresh) { await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: path.join(shots, `8-fresh-${v}-${w}.png`), fullPage: true }); }
+      await page.click(v === 'yes' ? '.ja-rev button.big:not(.ja-no)' : '.ja-rev button.ja-no'); await page.waitForTimeout(400); s = await look();
+      ok(s.calls.length === 1 && s.calls[0][0] === (v === 'yes') && !errs.length, w + ' vote=' + v + ', ' + why + ': the tap records it'); await browser.close();
+    }
+  }
+  // no signal on the tap, then a later look at the other button
+  ({ browser, page, errs } = await member(w, { in: false, club: 'sterling-mga', human: true, prefill: { mr: 'director-key-0123456789012345678901234567890', vote: 'yes' }, more: 'window.__decFail = 1;' })); await page.waitForTimeout(1000);
+  s = await page.evaluate(() => ({ t: document.querySelector('.ja-rev').innerText, b: [...document.querySelectorAll('.ja-rev button.big')].map(x => x.disabled) }));
+  ok(/No signal/.test(s.t) && /Tap Approve below to finish/.test(s.t) && s.b.length === 2 && !s.b.includes(true), w + ' the answer could not be sent: says so and the buttons still work ' + JSON.stringify(s)); await browser.close();
+  ({ browser, page, errs } = await member(w, { in: false, club: 'sterling-mga', human: true, prefill: { mr: 'director-key-0123456789012345678901234567890', vote: 'no' }, more: 'window.__ans = { yes: true, note: "" };' })); await page.waitForTimeout(1000);
+  s = await page.evaluate(() => ({ t: document.querySelector('.ja-rev').innerText, c: window.__votes.length }));
+  ok(s.c === 0 && /Change your answer to Deny\?/.test(s.t) && /You approved this/.test(s.t), w + ' already approved, then Deny in the old email: nothing changes until she taps Change to Deny ' + JSON.stringify(s)); if (shots) await page.screenshot({ path: path.join(shots, `9-other-${w}.png`), fullPage: true }); await browser.close();
 
   // signed in: no button
   ({ browser, page, errs } = await member(w, { in: true, club: 'sterling-mga' }));
@@ -125,8 +160,8 @@ for (const w of [390, 1280]) {
 }
 
 // ---- MGA Admin, Board & roles
-for (const w of [390, 1280]) {
-  const f = '/tmp/join-ask-board.js';
+for (const w of WIDTHS) {
+  const f = `/tmp/join-ask-board-${process.env.WIDTH || 'all'}.js`;
   fs.writeFileSync(f, fs.readFileSync(path.join(here, 'board-mocks.js'), 'utf8') + `
 MOCK.boardMembershipRequests = (function(){ var A = [
   { _id: 'ja1', name: 'Vic Sample', firstName: 'Vic', email: 'vic@example.com', phone: '(281) 555-0199', submittedAt: '2026-12-26T18:30:00Z', status: 'board', stage: 'Waiting on the MGA board', club: 'Golf Waitlist member.', onRoster: false, confirmed: { yes: true, by: 'Jo Office', at: '2026-12-27T15:00:00Z', note: 'On the wait list since May' } },
