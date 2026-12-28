@@ -18,7 +18,7 @@ export const MEMBER_VIDEOS = [
   { key: 'm-results', title: 'Results and standings', about: 'Event results, Player of the Year and the money list.', secs: 40 },
   { key: 'm-event-day', title: 'Event day', about: 'Your tee time and your group.', secs: 21 },
   { key: 'm-directory', title: 'Directory and My Account', about: 'Find a member, and keep your phone, email, spouse and birthday up to date.', secs: 54 },
-  { key: 'm-join', title: 'How someone joins the MGA', about: 'The request form, who approves it, and logging in the first time.', secs: 89 },
+  { key: 'm-join', title: 'How someone joins the MGA', about: 'The request form, who approves it, and logging in the first time.', secs: 72 },
   // Not on the members' list: it plays on the club membership director's approval page (Kevin, Dec 28 2026).
   { key: 'm-confirm-member', title: 'Confirm a new MGA member', about: 'For the club’s membership office.', secs: 64, unlisted: true }
 ];
@@ -59,7 +59,7 @@ export const BOARD_PARTS = [
     { key: 'b21-how-to-keep-score', n: 21, title: 'How to keep score', about: 'Hole by hole on a phone, typing in the paper card, or a photo of the card.', secs: 143 }
   ] },
   { part: 'New members', videos: [
-    { key: 'b22-new-members', n: 22, title: 'Approve a new MGA member', about: 'The two emails, Approve or Decline, and Membership requests on MGA Admin.', secs: 95 }
+    { key: 'b22-new-members', n: 22, title: 'Approve a new MGA member', about: 'The two emails, Approve or Decline, and Membership requests on MGA Admin.', secs: 81 }
   ] }
 ];
 
