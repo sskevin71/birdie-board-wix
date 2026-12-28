@@ -44,7 +44,7 @@ function tick(){
     var c = card(); if (!c || !sterling()) return;
     if (!q('lvBtn') && !q('lvPlayer')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'lv-btn'; b.id = 'lvBtn'; b.textContent = '▶ Watch the 1-minute log-in video'; c.parentNode.insertBefore(b, c); }
     var pf = (typeof state !== 'undefined' && state && state.prefill) || {};
-    if (!autoDone && pf.video === 'log-in') { autoDone = true; play(); }
+    if (!autoDone && pf.video === 'log-in') { autoDone = true; play(); } var pl = q('lvPlayer'); if (pl && pl.parentNode !== c.parentNode) { c.parentNode.insertBefore(pl, c); var lb = q('lvBtn'); if (lb) lb.hidden = true; var pv = pl.querySelector('video'); if (pv) { try { var pp = pv.play(); if (pp && pp.catch) pp.catch(function(){}); } catch(x){} } try { pl.scrollIntoView({ block: 'start' }); } catch(x){} }
   } catch(x){}
 }
 setInterval(tick, 400);
