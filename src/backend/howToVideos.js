@@ -17,8 +17,13 @@ export const MEMBER_VIDEOS = [
   { key: 'm-home', title: 'Your MGA Home', about: 'News, upcoming events, My Handicap, My MGA Tournament Scores, My 2027 Season and the Hole in One Club.', secs: 106 },
   { key: 'm-results', title: 'Results and standings', about: 'Event results, Player of the Year and the money list.', secs: 40 },
   { key: 'm-event-day', title: 'Event day', about: 'Your tee time and your group.', secs: 21 },
-  { key: 'm-directory', title: 'Directory and My Account', about: 'Find a member, and keep your phone, email, spouse and birthday up to date.', secs: 54 }
+  { key: 'm-directory', title: 'Directory and My Account', about: 'Find a member, and keep your phone, email, spouse and birthday up to date.', secs: 54 },
+  { key: 'm-join', title: 'How someone joins the MGA', about: 'The request form, who approves it, and logging in the first time.', secs: 89 },
+  // Not on the members' list: it plays on the club membership director's approval page (Kevin, Dec 28 2026).
+  { key: 'm-confirm-member', title: 'Confirm a new MGA member', about: 'For the club’s membership office.', secs: 72, unlisted: true }
 ];
+/** Videos anyone can play with no log-in: people asking to join, and the membership director, have none (Kevin, Dec 28 2026). */
+export const JOIN_VIDEOS = ['m-join', 'm-confirm-member'];
 
 /** Board (admin) videos: shown on MGA Admin (/board) to board members only. Numbers follow the board's list of 20. */
 export const BOARD_PARTS = [
@@ -52,6 +57,9 @@ export const BOARD_PARTS = [
   ] },
   { part: 'Keeping score', videos: [
     { key: 'b21-how-to-keep-score', n: 21, title: 'How to keep score', about: 'Hole by hole on a phone, typing in the paper card, or a photo of the card.', secs: 143 }
+  ] },
+  { part: 'New members', videos: [
+    { key: 'b22-new-members', n: 22, title: 'Approve a new MGA member', about: 'The two emails, Approve or Decline, and Membership requests on MGA Admin.', secs: 95 }
   ] }
 ];
 
@@ -85,7 +93,7 @@ export function screenList(side, have) {
   const has = k => !!(have && have[k]);
   const out = v => ({ key: v.key, n: v.n || 0, title: v.title, about: v.about, length: mins(v.secs), ready: has(v.key) });
   const parts = side === 'board' ? BOARD_PARTS.map(p => ({ part: p.part, videos: p.videos.map(out) }))
-    : side === 'members' ? [{ part: '', videos: MEMBER_VIDEOS.map((v, i) => Object.assign(out(v), { n: i + 1 })) }] : [];
+    : side === 'members' ? [{ part: '', videos: MEMBER_VIDEOS.filter(v => !v.unlisted).map((v, i) => Object.assign(out(v), { n: i + 1 })) }] : [];
   const all = parts.reduce((a, p) => a.concat(p.videos), []);
   return { parts, total: all.length, ready: all.filter(v => v.ready).length };
 }

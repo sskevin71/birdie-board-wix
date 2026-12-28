@@ -43,6 +43,7 @@ MOCK.clubBrand = function (id) { return /^sterling-/.test(id) ? { id: id, title:
 window.__joins = [];
 MOCK.askToJoinMga = function (f) { window.__joins.push(f); return { ok: true, emailed: true, done: 'Thanks, ' + f.firstName + '. Your request went to the Sterling MGA board. This doesn\\'t log you in.' }; };
 window.__rev = function (tok, msg, status) { var dir = /^director/.test(tok); return { ok: true, ask: true, title: 'Sterling MGA', role: dir ? 'director' : 'board', message: msg || '', status: status || (dir ? 'director' : 'board'), stage: dir ? 'Waiting on the MGA board' : 'Approved and added to the roster', directorName: 'Jo Office', myTurn: !msg, clubLine: '', confirmed: dir && !msg ? null : { at: '2026-12-27T15:00:00Z', note: 'Full member since May' }, request: { name: 'Vic Sample', firstName: 'Vic', email: 'vic@example.com', phone: '(281) 555-0199', submittedAt: '2026-12-26T18:30:00Z' } }; };
+MOCK.howToJoinVideo = function (k) { window.__vid = k; if (window.__vidFail) throw new Error('x'); return { key: k, url: 'https://example.invalid/v.mp4' }; };
 MOCK.membershipReview = function (t) { return window.__rev(t); };
 MOCK.membershipDecide = function (t, y, n) { window.__dec = [t, y, n]; return window.__rev(t, /^director/.test(t) ? 'Thank you. Vic Sample is confirmed, and the Sterling MGA board has it now.' : 'Vic Sample is on the roster. We emailed Vic how to log in.', /^director/.test(t) ? 'board' : 'approved'); };
 MOCK.askTheBoard = function () { return { ok: true }; };
@@ -66,6 +67,9 @@ for (const w of [390, 1280]) {
   await page.click('#jaBtn'); await page.waitForTimeout(300);
   s = await page.evaluate((vs) => { const vis = eval(vs); return { pop: vis(document.querySelector('#jaPop .ja-box')), ids: ['jaF', 'jaL', 'jaE', 'jaP'].every((id) => vis(document.getElementById(id))), text: document.querySelector('#jaPop').innerText, side: document.documentElement.scrollWidth <= innerWidth }; }, vis);
   ok(s.pop && s.ids && /wait list included/.test(s.text) && /doesn.t log you in/.test(s.text) && s.side, w + ' the form asks first name, last name, email, phone; says wait-list members can ask and that it does not log you in');
+  await page.click('[data-ja-vid]'); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => window.__vid === 'm-join' && !!document.querySelector('#jaPop video[src]')), w + ' the join video plays inside the form'); await page.click('.ja-vx'); ok(await page.evaluate(() => !document.querySelector('#jaPop video') && !!document.querySelector('[data-ja-vid]')), w + ' Close video puts the button back');
+  await page.evaluate(() => { window.__vidFail = 1; }); await page.click('[data-ja-vid]'); await page.waitForTimeout(400); ok(/could not load just now/.test(await page.textContent('.ja-vid')) && !!(await page.$('[data-ja-vid]:not([disabled])')), w + ' a video that cannot load says so and can be tried again');
   await page.click('[data-ja="send"]'); await page.waitForTimeout(200);
   ok(/first and last name/.test(await page.textContent('#jaMsg')), w + ' empty send: asks for the name');
   await page.fill('#jaF', 'Vic'); await page.fill('#jaL', 'Sample'); await page.fill('#jaE', 'vic@example.com'); await page.fill('#jaP', '281-555');
@@ -99,6 +103,7 @@ for (const w of [390, 1280]) {
     await page.waitForTimeout(900);
     s = await page.evaluate((vs) => { const vis = eval(vs); const b = [...document.querySelectorAll('.ja-rev button.big')]; return { t: (document.querySelector('.ja-rev') || {}).innerText || document.body.innerText.slice(0, 300), b: b.map(x => x.textContent), top: b.every(x => { x.scrollIntoView({ block: 'center' }); const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height >= 48 && e && e.closest('button') === x; }), login: vis(document.getElementById('ln')), join: vis(document.getElementById('jaBtn')), bbs: /higher game|Birdie Board Solutions/i.test((document.querySelector('header') || {}).innerText || ''), side: document.documentElement.scrollWidth <= innerWidth }; }, vis);
     ok(/Vic Sample/.test(s.t) && /vic@example\.com/.test(s.t) && s.b.length === 2 && s.b[0].includes(yesText) && s.b[1].includes(noText) && s.top && !s.login && !s.join && !s.bbs && s.side, w + ' ' + role + ' link: who is asking, two buttons that can be tapped, no log-in box over it, no BBS name on top ' + JSON.stringify(s));
+    ok((await page.$$('.ja-rev [data-ja-vid="m-confirm-member"]')).length === (role === 'director' ? 1 : 0), w + ' ' + role + ' page: the how-to video is on the membership director’s page only');
     if (role === 'board') ok(/confirmed/.test(s.t) && /Full member/.test(s.t), w + ' board page shows who confirmed and the note');
     await page.evaluate(() => scrollTo(0, 0)); if (shots) await page.screenshot({ path: path.join(shots, `5-${role}-${w}.png`) });
     await page.fill('#mj_note', 'Looks good'); await page.click('.ja-rev button.big:not(.ja-no)'); await page.waitForTimeout(500);

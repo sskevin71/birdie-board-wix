@@ -34,7 +34,7 @@ MOCK.howToVideoLink = function (k) { return { key: k, url: ${JSON.stringify(memV
   if (out) await page.screenshot({ path: `${out}/mem-${w}${board ? '-board' : ''}-home.png` });
   await page.click('#shVid'); await page.waitForTimeout(1200);
   const t = await page.evaluate(() => ({ h: (document.querySelector('#app h2') || {}).textContent, n: document.querySelectorAll('#app .hv-v').length, side: document.documentElement.scrollWidth <= innerWidth + 1 }));
-  ok(t.h === 'How-to Videos' && t.n === 6 && t.side, tag + ': screen with 6 videos ' + JSON.stringify(t));
+  ok(t.h === 'How-to Videos' && t.n === 7 && t.side, tag + ': screen with 7 videos ' + JSON.stringify(t));
   if (out) await page.screenshot({ path: `${out}/mem-${w}${board ? '-board' : ''}-list.png`, fullPage: true });
   await page.click('[data-hv="m-home"]'); await stop(page, '#hvVideo');
   const p = await page.evaluate(() => ({ src: (document.querySelector('#hvVideo') || {}).src || '', now: (document.querySelector('.hv-now') || {}).textContent, next: (document.querySelector('.hv-row2 [data-hv]') || {}).textContent }));

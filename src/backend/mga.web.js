@@ -8,7 +8,7 @@ import { mediaManager as _bbsMedia } from 'wix-media-backend';
 // Birdie Board Solutions — MGA member portal web methods (Velo).
 // Called from page code; all reads/writes go through here so privacy and org rules are enforced server-side.
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
-import { MEMBER_VIDEOS as _HOWTO_MEMBER } from 'backend/howToVideos';
+import { MEMBER_VIDEOS as _HOWTO_MEMBER, JOIN_VIDEOS as _HOWTO_JOIN } from 'backend/howToVideos';
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
@@ -3210,6 +3210,11 @@ export const howToVideoLink = webMethod(Permissions.SiteMember, async (key, orgI
 /** Kevin, Dec 15 2026 ("send the email to sign up with the one how-to video of how to sign up"): the log-in video plays on the
  *  log-in page before a member has logged in, from the link in the log-in email (?video=log-in) or the button on the page.
  *  Only the log-in video; the other member videos still need a log-in. */
+/** The join video (the form) and the membership director's video (her approval page): no log-in, these two only (Kevin, Dec 28 2026). */
+export const howToJoinVideo = webMethod(Permissions.Anyone, async (key) => {
+  if (!_HOWTO_JOIN.includes(key)) throw new Error('That video is not on the site.');
+  return _howToLink('members', key);
+});
 export const howToLoginVideo = webMethod(Permissions.Anyone, async () => _howToLink('members', 'm-log-in'));
 
 // ---- P1 item 9 (Sterling MGA board plan, Dec 5 2026): test sign-up messages with sample members (board only) ----
