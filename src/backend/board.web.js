@@ -1284,7 +1284,7 @@ export const boardMembershipRequests = webMethod(Permissions.SiteMember, async (
         // Kevin, Dec 28 2026: Joaquina confirms first (status 'director'), then the board approves (status 'board', boardDecideMembership).
         const asks = await joinAsksForBoard(all.filter(r => r.source === JOIN_ASK_SOURCE).slice(0, 60), ORG, can);
         return {
-            joinLink: `${base}/members?join=1`,
+            joinLink: `${base}/members?club=sterling-mga&join=1`,
             canDecide: can,
             asks,
             requests: rows.map(r => ({
