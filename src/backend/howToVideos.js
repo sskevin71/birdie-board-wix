@@ -20,7 +20,7 @@ export const MEMBER_VIDEOS = [
   { key: 'm-directory', title: 'Directory and My Account', about: 'Find a member, and keep your phone, email, spouse and birthday up to date.', secs: 54 },
   { key: 'm-join', title: 'How someone joins the MGA', about: 'The request form, who approves it, and logging in the first time.', secs: 89 },
   // Not on the members' list: it plays on the club membership director's approval page (Kevin, Dec 28 2026).
-  { key: 'm-confirm-member', title: 'Confirm a new MGA member', about: 'For the club’s membership office.', secs: 72, unlisted: true }
+  { key: 'm-confirm-member', title: 'Confirm a new MGA member', about: 'For the club’s membership office.', secs: 64, unlisted: true }
 ];
 /** Videos anyone can play with no log-in: people asking to join, and the membership director, have none (Kevin, Dec 28 2026). */
 export const JOIN_VIDEOS = ['m-join', 'm-confirm-member'];
