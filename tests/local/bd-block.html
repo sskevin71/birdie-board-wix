@@ -94,7 +94,7 @@
   if(cards.length<2)return;
   cards.forEach(function(c){
    var h=c.firstElementChild;
-   if(c.id==='mem_req'){var t=c.querySelector(':scope > table'),n=t?[].filter.call(t.rows,function(r){return !r.querySelector('th')}).length:0;if(n){if(h.getAttribute('data-n')!==n+' waiting')h.setAttribute('data-n',n+' waiting')}else if(h.hasAttribute('data-n'))h.removeAttribute('data-n')}
+   if(c.id==='mem_req'){var t=c.querySelector(':scope > table'),n=t?[].filter.call(t.rows,function(r){return !r.querySelector('th')}).length:0;n+=Number(c.getAttribute('data-ja-n'))||0;if(n){if(h.getAttribute('data-n')!==n+' waiting')h.setAttribute('data-n',n+' waiting')}else if(h.hasAttribute('data-n'))h.removeAttribute('data-n')}
    if(c.classList.contains('bd1-c'))return;
    fresh=true;c.classList.add('bd1-c');loose(h);var nx=h.nextElementSibling;if(nx&&nx.tagName==='SPAN'&&nx.classList.contains('muted')&&/^·\s*\S/.test(txt(nx))&&txt(nx).length<26&&!h.hasAttribute('data-n')){h.setAttribute('data-n',txt(nx).replace(/^·\s*/,''));nx.classList.add('bd1-h2')}
    h.classList.add('bd1-h');h.setAttribute('data-bd1',txt(h).slice(0,50));h.setAttribute('role','button');h.setAttribute('tabindex','0');h.setAttribute('aria-expanded','false');
@@ -141,8 +141,11 @@
    for(i=0;i<nc;i++){var c0=rows[0].cells[i];if(c0&&!txt(c0)&&c0.querySelector('input[type=checkbox]')&&c0.querySelectorAll('input,select,button').length===1&&(!heads[i]||i===0)){ck=i;break}}
    var hasCtl=!!t.querySelector('input,select,textarea,button');
    if(hasCtl&&rows.length>=MIN){
-    var key=s+'|'+ti,all=!!MORE[key],btn=t.parentNode.querySelector(':scope > .bd1-more')||(t.nextElementSibling&&t.nextElementSibling.classList.contains('bd1-more')?t.nextElementSibling:null);
-    if(!btn){btn=document.createElement('button');btn.type='button';btn.className='btn alt bd1-more';btn.setAttribute('data-bd1k',key);t.parentNode.insertBefore(btn,t.nextSibling)}
+    /* Site test, Dec 13 2026: the key was the table's place on the page, which moves when a panel above it loads (Scores:
+       Results by flight), so "Show all" flipped a key nobody read. Key on the table's own headings, and keep the button's key current. */
+    var key=s+'|'+heads.join('|'),all=!!MORE[key],btn=t.parentNode.querySelector(':scope > .bd1-more')||(t.nextElementSibling&&t.nextElementSibling.classList.contains('bd1-more')?t.nextElementSibling:null);
+    if(!btn){btn=document.createElement('button');btn.type='button';btn.className='btn alt bd1-more';t.parentNode.insertBefore(btn,t.nextSibling)}
+    if(btn.getAttribute('data-bd1k')!==key)btn.setAttribute('data-bd1k',key);
     var label=all?'🔼 Show first '+KEEP:'📋 Show all '+rows.length;if(btn.textContent!==label)btn.textContent=label;
     btn.setAttribute('aria-expanded',all?'true':'false');
     rows.forEach(function(r,ix){var tick=ck>=0&&r.cells[ck]?r.cells[ck].querySelector('input[type=checkbox]'):null;var hide=!all&&ix>=KEEP&&!(tick&&tick.checked)&&!r.classList.contains('bd1-on');if(r.classList.contains('bd1-h2')!==hide)r.classList.toggle('bd1-h2',hide)});

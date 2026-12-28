@@ -28,6 +28,7 @@ import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partn
 const _hcpPlay = (h, ev) => (h === null || h === undefined || h === '' ? null : (ev && ev.handicapAllowance && Number(ev.handicapAllowance) !== 100 ? _applyAllow(Number(h), Number(ev.handicapAllowance)) : h));
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { buildSheet } from 'backend/tournamentSheet';
+import { isJoinAsk as _jfAsk, joinView as _jfView, decideJoin as _jfDecide } from 'backend/joinFlow'; // Kevin, Dec 28 2026: Joaquina confirms, then the board approves
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign, sendLoginCodeLive as _lcSendLive } from 'backend/messageCenter';
 import { STERLING_BOARD_EMAIL as _sterlingBoardEmail } from 'backend/emailIdentity';
 import { horseRaceStandings } from 'backend/horserace';
@@ -1505,12 +1506,20 @@ export const joinSubmit = webMethod(Permissions.Anyone, async (f) => {
 export const membershipReview = webMethod(Permissions.Anyone, async (token) => {
   const x = await mjFind(token);
   if (!x) return { ok: false, error: 'This link is no longer valid. Ask the MGA board for a new one.' };
+  if (_jfAsk(x.r)) return Object.assign({ ok: true }, await _jfView(x.r, x.role === 'director' ? 'director' : 'board'));
   return Object.assign({ ok: true }, mjView(await mjOrg(x.r.organizationId), x.r, x.role));
 });
 
 export const membershipDecide = webMethod(Permissions.Anyone, async (token, yes, note) => { await _vaBlock();
   const x = await mjFind(token);
   if (!x) return { ok: false, error: 'This link is no longer valid. Ask the MGA board for a new one.' };
+  if (_jfAsk(x.r)) { // "Not in the MGA? Want to be?" (Kevin, Dec 28 2026): the emailed link's key says who is answering
+    const jr = x.role === 'director' ? 'director' : 'board';
+    const org = await wixData.get('Organizations', x.r.organizationId, SA).catch(() => null);
+    const by = jr === 'director' ? ((((org && org.settings) || {}).membershipDirector || {}).name || 'The club’s membership director') : 'The MGA board (emailed link)';
+    const d = await _jfDecide(x.r._id, jr, yes === true, note, by);
+    return d.ok ? Object.assign({ ok: true }, await _jfView(d.r, jr, d.message)) : d;
+  }
   const r = x.r, role = x.role;
   note = String(note || '').slice(0, 500);
   const o = await mjOrg(r.organizationId);

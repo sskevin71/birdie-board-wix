@@ -20,6 +20,11 @@
 .ja-box .ja-msg.err{color:#9b1c1c}
 .ja-box .ja-done{margin:6px 0 4px;padding:12px 14px;border-radius:12px;background:#E8F1EA;color:#1F5A33;font-weight:700}
 @media(max-width:380px){.ja-box .ja-two{grid-template-columns:1fr}}
+#app .ja-rev .ja-g{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:17px}
+#app .ja-rev .ja-k{color:#3d4a43}#app .ja-rev .ja-v{font-weight:600;overflow-wrap:anywhere;min-width:0}
+#app .ja-rev .ja-q{margin:0 0 8px;font-size:20px;font-weight:800}#app .ja-rev .ja-how{margin:0 0 12px;font-size:16px;line-height:1.45}
+#app .ja-rev .ja-stage{margin:14px 0 0}#app .ja-rev .ja-done{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#E8F1EA;color:#1F5A33;font-weight:700;font-size:17px}
+#app .ja-rev button.big.ja-no{background:#F8F6EF!important;color:#8a1f1f!important;border:2px solid #8a1f1f!important}
 @media print{.ja-btn,.ja-back{display:none!important}}
 </style>
 <script id="bbs-joinask">
@@ -28,7 +33,9 @@
    'Not in the MGA? Want to be?' ... ask for the email, name, and phone number, and then that request ... should go to the Gmail
    that Kurt gave me ... It should not let them sign in"). A button under the log-in box on the Sterling MGA site (club link,
    signed out). It opens a short form: first and last name, email, phone. Send calls askToJoinMga (backend/joinAsk.web.js),
-   which emails the MGA board (mgasccinfo@gmail.com) and keeps the request for MGA Admin. Nobody is signed in and no log-in is
+   which emails the club's membership director her approve link and the MGA board (mgasccinfo@gmail.com) a heads-up, and keeps
+   the request for MGA Admin. The emailed links (/members?club=...&mr=KEY, no log-in) show the review page drawn here (Kevin,
+   Dec 28 2026: Joaquina confirms they are eligible, then the board approves). Nobody is signed in and no log-in is
    made. The older join link (/members?join=1) opens this same form. Adds only: /members for any other club is unchanged. */
 if (window.__bbsJoinAsk) return; window.__bbsJoinAsk = 1;
 var CLUB = 'Sterling MGA', club = '';
@@ -44,7 +51,7 @@ function form(err){
   var v = last;
   return '<button type="button" class="ja-x" data-ja="close" aria-label="Close">✕</button>'
     + '<h2 id="jaTitle">Not in the MGA? Want to be?</h2>'
-    + '<p>Send your name, email and phone, and the ' + CLUB + ' board will contact you. Sterling Country Club members can ask to join, members on the club’s wait list included.</p>'
+    + '<p>Send your name, email and phone. The club’s membership office confirms you’re eligible, then the ' + CLUB + ' board approves it. Sterling Country Club members can ask to join, members on the club’s wait list included.</p>'
     + '<p style="color:#3d4a43">This doesn’t log you in. Already in the MGA? Close this and log in with your last name and GHIN number.</p>'
     + '<div class="ja-two"><div><label for="jaF">First name</label><input id="jaF" autocomplete="given-name" value="' + E(v.firstName) + '"></div>'
     + '<div><label for="jaL">Last name</label><input id="jaL" autocomplete="family-name" value="' + E(v.lastName) + '"></div></div>'
@@ -85,6 +92,27 @@ document.addEventListener('click', function(ev){
 document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && q('jaPop')) close(); });
 /* The older join link (/members?join=1, "full 7-day members only") opens this form instead, on the log-in page. */
 try { if (typeof mjJoin === 'function') mjJoin = function(){ if (typeof mjToLogin === 'function') mjToLogin(); setTimeout(open, 50); }; } catch(x){}
+/* The review page behind the emailed links: the membership director's, then the board's. Older requests keep the old page. */
+function when(d){ try { return new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); } catch(x){ return ''; } }
+function review(d){
+  var r = d.request, dir = d.role === 'director';
+  function row(k, v){ return v ? '<div class="ja-k">' + k + '</div><div class="ja-v">' + v + '</div>' : ''; }
+  var tel = String(r.phone || '').replace(/[^\d+]/g, '');
+  return '<div class="ja-rev"><h2>' + E(d.title) + ': request to join</h2>'
+    + (d.message ? '<div class="ja-done" role="status">✅ ' + E(d.message) + '</div>' : '')
+    + '<div class="card"><h3 style="margin-top:0">' + E(r.name) + '</h3><div class="ja-g">'
+    + row('Email', '<a href="mailto:' + E(r.email) + '">' + E(r.email) + '</a>') + row('Phone', r.phone ? '<a href="tel:' + E(tel) + '">' + E(r.phone) + '</a>' : '') + row('Asked', E(when(r.submittedAt)))
+    + row('Club list', E(String(d.clubLine || '').replace(/^Club list: /, '')))
+    + (d.confirmed ? row('Eligible', '✅ ' + E(d.directorName) + ' confirmed, ' + E(when(d.confirmed.at)) + (d.confirmed.note ? '<br>“' + E(d.confirmed.note) + '”' : '')) : '')
+    + '</div>' + (d.myTurn ? '' : '<p class="ja-stage"><b>' + E(d.stage) + '</b></p>') + '</div>'
+    + (d.myTurn ? '<div class="card"><p class="ja-q">' + (dir ? 'Is ' + E(r.name) + ' eligible to join the ' + E(d.title) + '?' : 'Add ' + E(r.name) + ' to the ' + E(d.title) + '?') + '</p>'
+      + '<p class="ja-how">' + (dir ? 'Sterling Country Club golf members can join, and so can members on the club’s golf wait list. Junior and prepaid golf memberships can’t. If you say yes, it goes to the MGA board for final approval.'
+        : 'Approve adds ' + E(r.firstName) + ' to the roster and emails them how to log in.') + '</p>'
+      + '<label for="mj_note">' + (dir ? 'Note to the board (optional)' : 'Note for the board’s records (optional)') + '</label><textarea id="mj_note" rows="2"></textarea><div id="msg"></div>'
+      + '<button type="button" class="big" onclick="mjDecide(true)">' + (dir ? '✅ Yes, they’re eligible' : '✅ Approve') + '</button>'
+      + '<button type="button" class="big ja-no" onclick="mjDecide(false)">' + (dir ? '✖️ No, not eligible' : '✖️ Decline') + '</button></div>' : '') + '</div>';
+}
+try { if (typeof mjReviewHtml === 'function') { var oldReview = mjReviewHtml; mjReviewHtml = function(d){ return d && d.ask ? review(d) : oldReview.apply(this, arguments); }; } } catch(x){}
 var joinDone = false;
 function tick(){
   try {

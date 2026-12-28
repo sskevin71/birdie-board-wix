@@ -1,42 +1,85 @@
 <style id="bbs-joinaskb-css">
-#mem_req .ja-list{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#FAF7EC;border-left:4px solid #C9A86A}
-#mem_req .ja-list h4{margin:0 0 6px;font-size:17px}
-#mem_req .ja-list ul{margin:0;padding-left:18px}
-#mem_req .ja-list li{margin:0 0 8px;line-height:1.4}
-#mem_req .ja-list a{color:#0B1F33;font-weight:700}
+#mem_req .ja-list{margin:10px 0 4px}
+#mem_req .ja-list h4{margin:14px 0 6px;font-size:18px}
+#mem_req .ja-it{margin:0 0 10px;padding:12px;border-radius:12px;background:#FAF7EC;border-left:4px solid #C9A86A;line-height:1.45;font-size:16px;overflow-wrap:anywhere}
+#mem_req .ja-it.ja-me{background:#E8F1EA;border-left-color:#1F5A33}
+#mem_req .ja-it b{font-size:18px}
+#mem_req .ja-it a{color:#0B1F33;font-weight:700}
+#mem_req .ja-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+#mem_req .ja-act button{flex:1 1 130px;min-height:48px;font-size:17px}
+#mem_req .ja-act button.ja-no{background:#F8F6EF!important;color:#8a1f1f!important;border:2px solid #8a1f1f!important}
+#mem_req .ja-said{margin:10px 0;padding:12px 14px;border-radius:12px;background:#E8F1EA;color:#1F5A33;font-weight:700}
+#mem_req .ja-said.err{background:#fbe9e3;color:#8a1f1f}
+#mem_req .ja-list details{margin-top:10px}#mem_req .ja-list summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+#mem_req .ja-list details ul{margin:0;padding-left:18px}#mem_req .ja-list details li{margin:0 0 8px}
 </style>
 <script id="bbs-joinaskb">
 (function(){
-/* "Not in the MGA? Want to be?" (Kevin, Dec 16 2026): MGA Admin, Board & roles, Membership requests card. Lists the requests sent
-   with the button on the Sterling MGA log-in page (backend/joinAsk.web.js; boardMembershipRequests returns them as `asks`):
-   name, email, phone, what the club's member list says, when. Each one was also emailed to the board's inbox. The card's old
-   line "Joaquina confirms the person has a full 7-day membership" now says wait-list members can join too (the MGA vote). */
+/* "Not in the MGA? Want to be?" on MGA Admin, Board & roles, Membership requests card (Kevin, Dec 16 2026; approval steps Dec 28
+   2026: "Joaquina should get an email also ... an approval button confirming they are eligible then she approves and it comes to
+   the board for approval"). Three parts: Ready for the board (Approve / Decline, boardDecideMembership), Waiting on the club's
+   membership director, and Decided. boardMembershipRequests returns the requests as `asks`; the steps are in backend/joinFlow.js.
+   Only a board member with the membership requests job (or full access) gets the buttons. */
 if (window.__bbsJoinAskB) return; window.__bbsJoinAskB = 1;
 function E(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function day(d){ try { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' }); } catch(x){ return ''; } }
-var busy = false;
-function draw(card, asks){
+var busy = false, last = null, said = '', bad = false;
+function who(r){
+  return '<b>' + E(r.name) + '</b> · asked ' + E(day(r.submittedAt)) + '<br><a href="mailto:' + E(r.email) + '">' + E(r.email) + '</a>'
+    + (r.phone ? ' · <a href="tel:' + E(String(r.phone).replace(/[^\d+]/g, '')) + '">' + E(r.phone) + '</a>' : '')
+    + (r.club ? '<br>Club list: ' + E(r.club) : '') + (r.onRoster ? '<br>This email is already on the MGA roster.' : '');
+}
+function draw(card, d){
+  var asks = (d && d.asks) || [], can = !!(d && d.canDecide);
+  var me = asks.filter(function(r){ return r.status === 'board'; }), club = asks.filter(function(r){ return r.status === 'director'; });
+  var done = asks.filter(function(r){ return r.status === 'approved' || r.status === 'declined'; }).slice(0, 20);
   var old = card.querySelector('.ja-list'); if (old) old.remove();
   var box = document.createElement('div'); box.className = 'ja-list';
-  box.innerHTML = '<h4>Asked with “Not in the MGA? Want to be?” (' + asks.length + ')</h4>'
-    + (asks.length ? '<ul>' + asks.map(function(r){ return '<li><b>' + E(r.name) + '</b> · asked ' + E(day(r.submittedAt))
-        + '<br><a href="mailto:' + E(r.email) + '">' + E(r.email) + '</a>' + (r.phone ? ' · <a href="tel:' + E(String(r.phone).replace(/[^\d+]/g, '')) + '">' + E(r.phone) + '</a>' : '')
-        + '<br><span class="muted">' + E(r.club) + (r.onRoster ? ' · this email is already on the MGA roster' : '') + '</span></li>'; }).join('') + '</ul>'
-      : '<p class="muted" style="margin:0">None yet. The button is under the log-in box on the Sterling MGA site. Each request is also emailed to the board.</p>')
-    + (asks.length ? '<p class="muted" style="margin:4px 0 0">Each one was emailed to the board too. Check the membership with the club office, then add the member on Members.</p>' : '');
+  box.innerHTML = (said ? '<div class="ja-said' + (bad ? ' err' : '') + '" role="status">' + E(said) + '</div>' : '')
+    + '<h4>Ready for the board (' + me.length + ')</h4>'
+    + (me.length ? me.map(function(r){ var c = r.confirmed || {}; return '<div class="ja-it ja-me" data-ja-id="' + E(r._id) + '">' + who(r)
+        + (c.yes ? '<br>✅ ' + E(c.by) + ' confirmed they’re eligible, ' + E(day(c.at)) + (c.note ? ': “' + E(c.note) + '”' : '') : '')
+        + (can ? '<div class="ja-act"><button type="button" class="btn" data-ja-do="yes">✅ Approve</button><button type="button" class="btn alt ja-no" data-ja-do="no">✖️ Decline</button></div>' : '<br><span class="muted">A board member with the membership requests job can approve this.</span>') + '</div>'; }).join('')
+      : '<p class="muted" style="margin:0">Nobody is waiting on the board.</p>')
+    + '<h4>Waiting on the club (' + club.length + ')</h4>'
+    + (club.length ? club.map(function(r){ return '<div class="ja-it">' + who(r) + '<br>' + E(r.stage) + ' to confirm they’re eligible.'
+        + (r.directorLink ? ' <a href="' + E(r.directorLink) + '" target="_blank" rel="noopener">Open that approval page</a>' : '') + '</div>'; }).join('')
+      : '<p class="muted" style="margin:0">None.</p>')
+    + (done.length ? '<details><summary>Decided (' + done.length + ')</summary><ul>' + done.map(function(r){ var x = r.decided || (r.confirmed && !r.confirmed.yes ? r.confirmed : {});
+        return '<li><b style="font-size:inherit">' + E(r.name) + '</b>: ' + (r.status === 'approved' ? '✅ approved' : r.decided ? 'declined' : 'not eligible') + (x.by ? ' by ' + E(x.by) : '') + ', ' + E(day(r.decidedAt)) + (x.note ? ' (“' + E(x.note) + '”)' : '') + '</li>'; }).join('') + '</ul></details>' : '');
   var head = card.firstElementChild;
   if (head && head.nextSibling) card.insertBefore(box, head.nextSibling); else card.appendChild(box);
-  card.setAttribute('data-ja', '1');
+  card.setAttribute('data-ja', '1'); card.setAttribute('data-ja-n', String(me.length));
+  if (!((d && d.requests) || []).length) [].forEach.call(card.querySelectorAll(':scope > p.muted'), function(p){ if (/^No open requests/.test(p.textContent)) p.remove(); });
 }
+function load(card){
+  busy = true; card.setAttribute('data-ja', 'wait');
+  return call('boardMembershipRequests').then(function(d){ busy = false; last = d; if (document.getElementById('mem_req') === card) draw(card, d); }).catch(function(){ busy = false; });
+}
+function decide(btn){
+  var it = btn.closest('[data-ja-id]'), card = document.getElementById('mem_req'); if (!it || !card) return;
+  var id = it.getAttribute('data-ja-id'), yes = btn.getAttribute('data-ja-do') === 'yes';
+  var r = ((last && last.asks) || []).filter(function(x){ return x._id === id; })[0]; if (!r) return;
+  var ask = yes ? bbConfirm('Add ' + r.name + ' to the MGA roster? This emails them how to log in.') : bbPrompt('Decline ' + r.name + '? You can add a note for the board’s records. The site doesn’t email them.', '');
+  Promise.resolve(ask).then(function(a){
+    if (yes ? !a : a == null || a === false) return;
+    [].forEach.call(card.querySelectorAll('[data-ja-do]'), function(b){ b.disabled = true; });
+    btn.textContent = yes ? 'Approving…' : 'Declining…';
+    return call('boardDecideMembership', id, yes, yes ? '' : String(a === true ? '' : a)).then(function(x){ said = (x && x.message) || 'Saved.'; bad = false; }).catch(function(e){ said = (e && e.message) || 'That did not save. Please try again.'; bad = true; })
+      .then(function(){ return load(card); }).then(function(){ var s = card.querySelector('.ja-said'); if (s) try { s.scrollIntoView({ block: 'center' }); } catch(x){} said = ''; });
+  });
+}
+document.addEventListener('click', function(ev){ var b = ev.target && ev.target.closest && ev.target.closest('#mem_req [data-ja-do]'); if (b) { ev.preventDefault(); decide(b); } });
 function tick(){
   try {
     var card = document.getElementById('mem_req');
     if (!card) return;
-    [].forEach.call(card.querySelectorAll('p.muted'), function(p){ if (/full 7-day membership/.test(p.textContent)) p.textContent = 'Joaquina confirms the person’s club membership (full 7-day, or the club’s wait list since the MGA vote of Dec 2026), then the president approves. Each step also shows up in Chat.'; });
+    [].forEach.call(card.querySelectorAll('p'), function(p){
+      if (/full 7-day membership/.test(p.textContent)) p.textContent = 'Joaquina gets an email to confirm the person is eligible. Once she does, the board gets an email and approves or declines here. Each step also shows up in Chat.';
+      else if (/Give this link to the membership director/.test(p.textContent)) p.textContent = 'Anyone who wants to join can use this link, or the “Not in the MGA? Want to be?” button on the log-in page:';
+    });
     if (card.getAttribute('data-ja') || busy || typeof call !== 'function') return;
-    busy = true; card.setAttribute('data-ja', 'wait');
-    call('boardMembershipRequests').then(function(d){ busy = false; if (document.getElementById('mem_req') === card) draw(card, (d && d.asks) || []); })
-      .catch(function(){ busy = false; });
+    load(card);
   } catch(x){ busy = false; }
 }
 setInterval(tick, 500);

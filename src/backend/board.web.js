@@ -17,6 +17,7 @@ import { invitedByEmail } from 'backend/games';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { JOIN_ASK_SOURCE } from 'backend/joinAsk';
+import { joinAsksForBoard, decideJoin } from 'backend/joinFlow';
 import { rosterCheck } from 'backend/rosterCheck';
 import { familyList, familyYears, oldEventRow, seasonList, memberSearch, signupTimeline, familyOf } from 'backend/signupStats';
 import { consultantViewAsCheck, viewAsOrgIds } from 'backend/consultant';
@@ -1280,11 +1281,8 @@ export const boardMembershipRequests = webMethod(Permissions.SiteMember, async (
         const all = (await wixData.query('MembershipRequests').eq('organizationId', ORG).descending('submittedAt').limit(100).find(SA)).items;
         // "Not in the MGA? Want to be?" requests (Kevin, Dec 16 2026, backend/joinAsk.web.js) are the board's own list, never the director / president links.
         const rows = all.filter(r => r.source !== JOIN_ASK_SOURCE).slice(0, 60);
-        const asks = all.filter(r => r.source === JOIN_ASK_SOURCE).slice(0, 40).map(r => ({
-            _id: r._id, name: `${r.firstName} ${r.lastName}`, email: r.email, phone: r.phone || '', submittedAt: r.submittedAt,
-            club: r.clubCheck === 'eligible' ? `${r.clubMemberType} member on the club list` : r.clubCheck === 'not eligible' ? `${r.clubMemberType} on the club list (a type the MGA has not opened)` : r.clubCheck === 'not on the club list' ? 'Not found on the club list' : r.clubCheck === 'on the club list' ? 'On the club list' : 'Club list not loaded',
-            onRoster: !!r.onRoster
-        }));
+        // Kevin, Dec 28 2026: Joaquina confirms first (status 'director'), then the board approves (status 'board', boardDecideMembership).
+        const asks = await joinAsksForBoard(all.filter(r => r.source === JOIN_ASK_SOURCE).slice(0, 60), ORG, can);
         return {
             joinLink: `${base}/members?join=1`,
             canDecide: can,
@@ -1307,6 +1305,17 @@ export const boardMembershipRequests = webMethod(Permissions.SiteMember, async (
             }))
         };
     })();
+});
+
+/** Approve or decline a "Not in the MGA? Want to be?" request the club has confirmed (Kevin, Dec 28 2026; backend/joinFlow.js). */
+export const boardDecideMembership = webMethod(Permissions.SiteMember, async (requestId, yes, note) => {
+    const me = await admin('boardDecideMembership');
+    _vaNoWrite(me);
+    const row = await wixData.get('MembershipRequests', String(requestId || ''), SA).catch(() => null);
+    if (!row || row.organizationId !== ORG) throw new Error('That request is no longer here.');
+    const d = await decideJoin(row._id, 'board', yes === true, note, `${me.firstName || ''} ${me.lastName || ''}`.trim() || 'The MGA board');
+    if (!d.ok) throw new Error(d.error);
+    return { ok: true, message: d.message, status: d.r.status };
 });
 
 // ---------- Money: balances the MGA watches, the accountant's P&L, and what the MGA controls ----------
@@ -4635,7 +4644,7 @@ export const boardFbHome = webMethod(Permissions.SiteMember, async () => {
         _fbMenu(), _fbSettings(),
         wixData.query('FbOrders').eq('organizationId', ORG).descending('_createdDate').limit(100).find(SA).then(r => r.items).catch(() => []),
         wixData.query('Minutes').eq('organizationId', ORG).eq('status', 'needs approval').count(SA).catch(() => 0),
-        wixData.query('MembershipRequests').eq('organizationId', ORG).hasSome('status', ['director', 'president']).count(SA).catch(() => 0),
+        wixData.query('MembershipRequests').eq('organizationId', ORG).hasSome('status', ['director', 'president', 'board']).count(SA).catch(() => 0),
         orgOf(ORG)
     ]);
     const el = await electionBoardView(ORG).catch(() => null);
