@@ -848,7 +848,7 @@ export const playerSeason = webMethod(Permissions.SiteMember, async (memberId, s
   if (key.startsWith('nk:')) {
     nameKey = key.slice(3);
     const mem = await ALL(wixData.query('Members').eq('organizationId', orgId));
-    m = mem.find(x => mlKeysFor(x).includes(nameKey)) || null;
+    m = mem.find(x => x.active !== false && mlKeysFor(x).includes(nameKey)) || mem.find(x => mlKeysFor(x).includes(nameKey)) || null;
   } else {
     m = await wixData.get('Members', key, SA).catch(() => null);
   }
@@ -864,7 +864,7 @@ export const playerSeason = webMethod(Permissions.SiteMember, async (memberId, s
     mid ? ALL(wixData.query('Scores').eq('memberId', mid)) : [],
     ALL(wixData.query('MoneyList').eq('organizationId', orgId).eq('season', s)),
   ]);
-  const ml = mlRows.find(r => (mid && r.memberId === mid) || keys.includes(r.nameKey)) || null;
+  const ml = mlRows.find(r => mid && r.memberId === mid) || mlRows.find(r => mlMine(r, mid, keys)) || null;
   const evIds = [...new Set(rows.map(r => r.eventId))];
   const evs = await Promise.all(evIds.map(id => wixData.get('Events', id, SA).catch(() => null)));
   const cIds = [...new Set(evs.filter(e => e && e.courseId).map(e => e.courseId))];
@@ -1421,7 +1421,11 @@ export const resultSeasons = webMethod(Permissions.SiteMember, async (memberId =
   const _bd = _isBoardRow(_me);
   const _tev = !memberId && _bd ? await ALL(wixData.query('Events').eq('organizationId', orgId).eq('testEvent', true)) : [];
   const set = new Set(rows.map(r => r.season).concat(ev.map(e => e.season), _tev.map(e => e.season)).filter(Boolean).map(Number).filter(x => !_isTestSeason(x) || _bd));
-  if (memberId) (await ALL(wixData.query('MoneyList').eq('memberId', memberId))).forEach(r => set.add(Number(r.season)));
+  if (memberId) {
+    const keys = mlKeysFor(await wixData.get('Members', memberId, SA).catch(() => null));
+    const [a, b] = await Promise.all([ALL(wixData.query('MoneyList').eq('memberId', memberId)), keys.length ? ALL(wixData.query('MoneyList').eq('organizationId', orgId).hasSome('nameKey', keys)) : []]);
+    a.concat(b).filter(r => mlMine(r, memberId, keys)).forEach(r => set.add(Number(r.season)));
+  }
   else { const d = await wixData.query('MoneyList').eq('organizationId', orgId).limit(1000).distinct('season', SA).catch(() => null); ((d && d.items) || []).forEach(x => set.add(Number(x))); }
   set.add(new Date().getFullYear());
   return [...set].sort((a, b) => b - a);
@@ -1599,13 +1603,19 @@ const ML_FIRST = { 'jimmy dollar': 'james', jimmy: 'james', jim: 'james', chapie
   william: 'bill', billy: 'bill', richard: 'dick', 'mr. mule': 'mule', crafty: 'dave', 'papa k': 'tom', 'papa joe': 'joe' };
 function mlFirst(f) { const s = String(f || '').toLowerCase().replace(/["'.]/g, '').trim(); if (ML_FIRST[s]) return ML_FIRST[s]; const w = s.split(/\s+/)[0] || ''; return ML_FIRST[w] || w; }
 function mlKey(last, first) { return String(last || '').toLowerCase().replace(/[^a-z]/g, '') + '|' + mlFirst(first); }
-function mlKeysFor(m) { if (!m) return []; const k = [mlKey(m.lastName, m.firstName)]; if (m.nickname) k.push(mlKey(m.lastName, m.nickname)); return k; }
+/* Kevin, Dec 29 2026 (past results for everyone who has played): a roster last name can carry an ending ("Welch, JR", "Demko, II",
+   "Kennedy, Lord"); the money list never does. The last name without the ending comes first, the name as typed is kept as well. */
+function mlLast(l) { return String(l || '').split(',')[0].trim().replace(/\s+(jr|sr|ii|iii|iv)\.?$/i, ''); }
+function mlKeysFor(m) { if (!m) return []; const k = []; for (const f of [m.firstName, m.nickname]) if (f) k.push(mlKey(mlLast(m.lastName), f), mlKey(m.lastName, f)); return [...new Set(k)]; }
+/** A money list row is this player's when it carries his id, or carries nobody's and has his name (never when it is another current member's). */
+function mlMine(r, mid, keys) { return (!!mid && r.memberId === mid) || ((!r.memberId || String(r.memberId).startsWith('x-')) && keys.includes(r.nameKey)); }
 const mlTitle = (s) => (s === s.toUpperCase() || s === s.toLowerCase()) ? s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) : s;
 async function ensureMoneyList() {
   const pend = await wixData.query('PrizeImport').eq('name', '(money list batch)').eq('status', 'pending').limit(3).find(SA);
   if (!pend.items.length) return 0;
   const members = await ALL(wixData.query('Members').eq('organizationId', DEFAULT_ORG));
   const byKey = new Map();
+  members.sort((a, b) => (a.active === false) - (b.active === false)); // a player's switched-on row wins over an old switched-off one
   members.forEach(m => mlKeysFor(m).forEach(k => { if (!byKey.has(k)) byKey.set(k, m._id); }));
   for (const b of pend.items) {
     const season = Number(String(b.eventId).replace('money-list-', ''));
@@ -1636,7 +1646,7 @@ export const moneyListHistory = webMethod(Permissions.SiteMember, async (who = n
   if (!who || !admin || who === member._id) {
     const keys = mlKeysFor(member);
     const [a, b] = await Promise.all([ALL(wixData.query('MoneyList').eq('organizationId', orgId).eq('memberId', member._id)), ALL(wixData.query('MoneyList').eq('organizationId', orgId).hasSome('nameKey', keys))]);
-    const seen = new Set(); rows = a.concat(b).filter(r => !seen.has(r._id) && seen.add(r._id));
+    const seen = new Set(); rows = a.concat(b).filter(r => mlMine(r, member._id, keys) && !seen.has(r._id) && seen.add(r._id));
   } else if (String(who).startsWith('key:')) {
     rows = await ALL(wixData.query('MoneyList').eq('organizationId', orgId).eq('nameKey', String(who).slice(4)));
     name = rows.length ? rows.slice().sort((x, y) => y.season - x.season)[0].playerName : '';
@@ -1644,7 +1654,7 @@ export const moneyListHistory = webMethod(Permissions.SiteMember, async (who = n
     const m = await wixData.get('Members', who, SA).catch(() => null);
     const keys = mlKeysFor(m);
     const [a, b] = await Promise.all([ALL(wixData.query('MoneyList').eq('organizationId', orgId).eq('memberId', who)), keys.length ? ALL(wixData.query('MoneyList').eq('organizationId', orgId).hasSome('nameKey', keys)) : []]);
-    const seen = new Set(); rows = a.concat(b).filter(r => !seen.has(r._id) && seen.add(r._id)); name = fullName(m);
+    const seen = new Set(); rows = a.concat(b).filter(r => mlMine(r, who, keys) && !seen.has(r._id) && seen.add(r._id)); name = fullName(m);
   }
   rows.sort((x, y) => y.season - x.season);
   return { name, admin, mine: !who || who === member._id, totals: mlTotals(rows), seasons: rows.map(mlRowOut) };
