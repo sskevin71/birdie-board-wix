@@ -1,0 +1,61 @@
+{
+ "note": "Kevin, Dec 29 2026 (\"Check everyone, all their scores that we have. Make sure it's correct\"): handicap scores on file that could not be right, found by checking every round against its gross and the posted results sheets. Masters 2026: the two days' handicap scores were stored on the wrong days (each is above that day's gross and fits the other day's), so 'the last 5' could keep the wrong round. Dorsey and Hauck: one stroke above the gross. Kennedy: one Masters round counted twice. Demko and Vineyard: their Turkey Trot round sits on a second, switched-off roster row. Roseberry: his tee is blank, he plays Gold. Run by scripts/score-fix.mjs during the data sync, only until 'until'; hcp-recalc-2026-12-29.json then reworks the handicaps (files run in name order).",
+ "until": "2027-01-08T06:00:00Z",
+ "scoreFixes": {
+  "organizationId": "sterling-mga",
+  "scores": [
+   { "name": "Carroll, Phil", "eventId": "2026-masters", "day": 1, "from": 89, "to": 90 },
+   { "name": "Carroll, Phil", "eventId": "2026-masters", "day": 2, "from": 90, "to": 89 },
+   { "name": "Chapman, Chapie", "eventId": "2026-masters", "day": 1, "from": 67, "to": 70 },
+   { "name": "Chapman, Chapie", "eventId": "2026-masters", "day": 2, "from": 70, "to": 67 },
+   { "name": "Dorsey, Randy", "eventId": "2026-st-patrick", "day": 1, "from": 86, "to": 85 },
+   { "name": "Folkers, Joie", "eventId": "2026-masters", "day": 1, "from": 89, "to": 91 },
+   { "name": "Folkers, Joie", "eventId": "2026-masters", "day": 2, "from": 91, "to": 89 },
+   { "name": "Hauck, Ron", "eventId": "2026-masters", "day": 1, "from": 83, "to": 87 },
+   { "name": "Hauck, Ron", "eventId": "2026-senior", "day": 1, "from": 90, "to": 89 },
+   { "name": "Hauck, Ron", "eventId": "2026-masters", "day": 2, "from": 87, "to": 83 },
+   { "name": "Hebert, Roddy", "eventId": "2026-masters", "day": 1, "from": 82, "to": 85 },
+   { "name": "Hebert, Roddy", "eventId": "2026-masters", "day": 2, "from": 85, "to": 82 },
+   { "name": "Helton, Dan", "eventId": "2026-masters", "day": 1, "from": 89, "to": 93 },
+   { "name": "Helton, Dan", "eventId": "2026-masters", "day": 2, "from": 93, "to": 89 },
+   { "name": "Jensen, Mark", "eventId": "2026-masters", "day": 1, "from": 98, "to": 101 },
+   { "name": "Jensen, Mark", "eventId": "2026-masters", "day": 2, "from": 101, "to": 98 },
+   { "name": "Johnson, Kyle", "eventId": "2026-masters", "day": 1, "from": 70, "to": 74 },
+   { "name": "Johnson, Kyle", "eventId": "2026-masters", "day": 2, "from": 74, "to": 70 },
+   { "name": "Kirkes, Gary", "eventId": "2026-masters", "day": 1, "from": 81, "to": 85 },
+   { "name": "Kirkes, Gary", "eventId": "2026-masters", "day": 2, "from": 85, "to": 81 },
+   { "name": "Lilley, Kurt", "eventId": "2026-masters", "day": 1, "from": 71, "to": 76 },
+   { "name": "Lilley, Kurt", "eventId": "2026-masters", "day": 2, "from": 76, "to": 71 },
+   { "name": "Longoria, Mark", "eventId": "2026-masters", "day": 1, "from": 81, "to": 82 },
+   { "name": "Longoria, Mark", "eventId": "2026-masters", "day": 2, "from": 82, "to": 81 },
+   { "name": "Lyon, James", "eventId": "2026-masters", "day": 1, "from": 94, "to": 97 },
+   { "name": "Lyon, James", "eventId": "2026-masters", "day": 2, "from": 97, "to": 94 },
+   { "name": "Pascone, Matt", "eventId": "2026-masters", "day": 1, "from": 87, "to": 90 },
+   { "name": "Pascone, Matt", "eventId": "2026-masters", "day": 2, "from": 90, "to": 87 },
+   { "name": "Schmidt, Bob", "eventId": "2026-masters", "day": 1, "from": 81, "to": 86 },
+   { "name": "Schmidt, Bob", "eventId": "2026-masters", "day": 2, "from": 86, "to": 81 },
+   { "name": "Sparkman, Chris", "eventId": "2026-masters", "day": 1, "from": 79, "to": 82 },
+   { "name": "Sparkman, Chris", "eventId": "2026-masters", "day": 2, "from": 82, "to": 79 },
+   { "name": "Tackett, John", "eventId": "2026-masters", "day": 1, "from": 84, "to": 88 },
+   { "name": "Tackett, John", "eventId": "2026-masters", "day": 2, "from": 88, "to": 84 },
+   { "name": "Villarreal, Scott", "eventId": "2026-masters", "day": 1, "from": 73, "to": 77 },
+   { "name": "Villarreal, Scott", "eventId": "2026-masters", "day": 2, "from": 77, "to": 73 },
+   { "name": "Wilder, Adam", "eventId": "2026-masters", "day": 1, "from": 89, "to": 93 },
+   { "name": "Wilder, Adam", "eventId": "2026-masters", "day": 2, "from": 93, "to": 89 },
+   { "name": "Williams, Doug", "eventId": "2026-masters", "day": 1, "from": 76, "to": 83 },
+   { "name": "Williams, Doug", "eventId": "2026-masters", "day": 2, "from": 83, "to": 76 },
+   { "name": "Kennedy, Kelly", "eventId": "2026-masters", "day": 1, "from": 78, "to": 80 },
+   { "name": "Kennedy, Kelly", "eventId": "2026-masters", "day": 2, "from": null, "to": 78 }
+  ],
+  "moves": [
+   { "name": "Demko, II, Rick", "eventId": "2026-turkey-trot", "day": 1 },
+   { "name": "Vineyard, Mike", "eventId": "2026-turkey-trot", "day": 1 }
+  ],
+  "tees": [
+   {
+    "name": "Roseberry, III, Don",
+    "tee": "Gold"
+   }
+  ]
+ }
+}

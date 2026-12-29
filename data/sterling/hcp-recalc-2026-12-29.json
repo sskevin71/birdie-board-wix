@@ -1,0 +1,7 @@
+{
+ "note": "Kevin, Dec 29 2026 (\"Make sure your math is correct. Check everyone\"): the /board 'Recalculate MGA Tournament Handicaps' run from the repo after the score corrections (hcp-fixes-2026-12-29.json runs first: files run in name order). Run by scripts/hcp-recalc.mjs during the data sync, only until 'until'. After that the daily job keeps the numbers current (src/backend/hcpRecalc.js).",
+ "recalc": "mga-tournament-handicaps",
+ "organizationId": "sterling-mga",
+ "asOf": "2026-12-30T06:00:00Z",
+ "until": "2027-01-08T06:00:00Z"
+}
