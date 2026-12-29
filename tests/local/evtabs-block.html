@@ -1,0 +1,16 @@
+<style id="bbs-evtabs-css">
+/* Dec 29 2026: on a phone no tab word is broken in two ("Messag-es", "Scoreca-rd"); each tab is as wide as its longest word needs and
+   the row wraps. The Weekend Rack's header keeps its badge, name, language and ✕ on the screen. Never on the Sterling MGA's own event. */
+@media (max-width:700px){
+html.evt1 body.pe1 [data-pe1s]>[class$="-tabs"]{display:flex!important;flex-wrap:wrap}
+html.evt1 body.pe1 [data-pe1s]>[class$="-tabs"]>button{flex:1 1 min-content!important;min-width:min-content!important;padding:3px 4px!important}
+html.evt1 body.pe1 [data-pe1s]>[class$="-tabs"]>button span{overflow-wrap:normal;max-width:none;-webkit-line-clamp:3}
+html.evt1 .rk-top{gap:8px;padding:8px 10px}
+html.evt1 .rk-top h1{min-width:0;font-size:18px}
+html.evt1 .rk-top h1 small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+}
+html.evt1 .rk-top>.rk-mark,html.evt1 .rk-top>.rk-x,html.evt1 .rk-top>#bbsLangBtn{flex:none}
+</style>
+<script id="bbs-evtabs">
+if(((window.__BBS_Q||{}).cup)!=='mga')document.documentElement.classList.add('evt1');
+</script>

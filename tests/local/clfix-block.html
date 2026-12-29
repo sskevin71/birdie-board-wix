@@ -1,0 +1,43 @@
+<style id="bbs-clfix-css">
+/* Dec 29 2026 (Kevin: the other client pages brought up to the Sterling MGA build): no text under 16 px on a client's page (the
+   sizes given in rem were missed by the Dec 16 pass), and no tile word broken in two on a phone ("Championshi-p"). */
+@media screen{
+html body .modebar,html body .top .who,html body .tile .bl,html body .pill,html body .muted,html body .btn.sm,html body .stat .l,html body .kv,html body table,html body th,html body .team,html body .team small{font-size:16px}
+html body th{letter-spacing:0}
+html body .btn.sm{min-height:44px}
+body.cc1-home .tiles .tile .tl{overflow-wrap:normal}
+body.cc1-home .tiles .tile.clf-t{padding-left:1px;padding-right:1px}
+body.cc1-home .tiles .tile.clf-t .tl{letter-spacing:-.035em}
+body.cc1-home .tiles.clf-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.clf-in{margin:0 auto 14px;max-width:560px;text-align:center}
+.clf-in button{min-height:48px;padding:8px 24px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:800 18px/1.2 var(--body-font);cursor:pointer}
+.clf-in button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<script id="bbs-clfix">
+(function(){
+/* Signed out: a Sign in button under "Please sign in ..." in place of "Tap Log In at the top of this page, then come back here."
+   The page opens the log-in form ({bb:1,type:'bbs-signgo'}, public/signInNote.js) and this app loads again after the sign-in. */
+if(window.__bbsClFix)return;window.__bbsClFix=1;
+var re=false,can=null,n=0;
+try{var W={es:'Iniciar sesión',fr:'Se connecter'};['es','fr'].forEach(function(l){var d=window.BBS_LANG&&window.BBS_LANG[l];if(d&&d.exact&&!d.exact['Sign in'])d.exact['Sign in']=W[l]})}catch(x){}
+function post(t){try{window.parent.postMessage({bb:1,type:t},'*')}catch(e){}}
+function sign(){
+ if(can!==true)return;
+ var m=document.getElementById('main'),c=m&&m.querySelector('.card.empty');if(!c)return;
+ var t=(window.bbsLang?bbsLang.en(c):c.textContent)||'';if(!/sign in/i.test(t)||m.querySelector('.clf-in'))return;
+ var old=document.getElementById('bbsQa2');if(old){old.textContent='';old.hidden=true;old.style.display='none'}
+ var d=document.createElement('div');d.className='clf-in';var b=document.createElement('button');b.type='button';b.className='bb-noic';b.textContent='Sign in';b.onclick=function(){post('bbs-signgo')};d.appendChild(b);c.parentNode.insertBefore(d,c.nextSibling);
+}
+function words(){
+ var g=document.querySelectorAll('body.cc1-home .tiles');
+ for(var i=0;i<g.length;i++){var ts=g[i].querySelectorAll('.tile'),k=ts.length+'|'+g[i].clientWidth+'|'+g[i].textContent.length;if(g[i].getAttribute('data-clf')===k||!g[i].clientWidth)continue;
+  g[i].classList.remove('clf-2');var two=false;
+  for(var j=0;j<ts.length;j++){var l=ts[j].querySelector('.tl');if(!l)continue;ts[j].classList.remove('clf-t');if(l.scrollWidth>l.clientWidth+1){ts[j].classList.add('clf-t');if(l.scrollWidth>l.clientWidth+1)two=true}}
+  if(two)g[i].classList.add('clf-2');g[i].setAttribute('data-clf',ts.length+'|'+g[i].clientWidth+'|'+g[i].textContent.length)}
+}
+addEventListener('message',function(e){var m=e.data||{};if(m.type==='bbs-signa')can=m.loggedIn===false;else if(m.type==='bbs-signed'&&!re){re=true;location.reload()}});
+(function ask(){if(can!==null||n++>15)return;post('bbs-signq');setTimeout(ask,1000)})();
+setInterval(function(){try{sign();words()}catch(e){}},300);
+})();
+</script>

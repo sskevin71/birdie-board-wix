@@ -6,6 +6,7 @@ const STORE_FNS = { storeGet, storeList, storeSet, storeMerge, storeDelete, stor
 import { APP_HTML } from 'public/clientApp';
 import { WILLETT_HTML } from 'public/willettApp';
 import wixLocation from 'wix-location';
+import { clientPage } from 'public/clientPage';
 
 const ORG = 'willett-2man';
 
@@ -13,8 +14,10 @@ $w.onReady(function () {
   const frame = $w('#html1');
   let data = null;
   let loading = null;
+  const page = clientPage(frame, 'Willett 2-Man Challenge', () => { data = null; }); // tab name, no gap under the header, plain sign-in note
   frame.onMessage(async (event) => {
     const m = event.data || {};
+    if (page(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
     if (m.bb && m.type === 'call') {
@@ -50,4 +53,5 @@ $w.onReady(function () {
       frame.scrollTo();
     }
   });
+  return page.ready;
 });

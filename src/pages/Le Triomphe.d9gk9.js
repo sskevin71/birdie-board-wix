@@ -5,6 +5,8 @@ import { APP_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { clubBrand } from 'backend/mga.web';
 import { clientBrandPage } from 'public/clientBrandPage';
+import { within } from 'public/mgaHeader';
+import { signInNote } from 'public/signInNote';
 
 const ORG = 'le-triomphe';
 
@@ -13,10 +15,11 @@ $w.onReady(function () {
   let data = null;
   let loading = null;
   // LT-001 (Kevin, Dec 6 2026): Le Triomphe's logo out front, as SBS-001 (tab title, link preview, header logo picture hidden, bbs-cbrand).
-  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG));
+  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG), { reset: () => { data = null; } }); // Dec 29 2026: the club's own bar leads (public/clubLook.js)
+  const signIn = signInNote({ postMessage: (m) => { if (m.type === 'bbs-signed') data = null; frame.postMessage(m); } }); // Sign in button when signed out
   frame.onMessage(async (event) => {
     const m = event.data || {};
-    if (brandMsg(m)) return;
+    if (brandMsg(m) || signIn(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
     if (m.type === 'bbs-loader') {
@@ -50,4 +53,5 @@ $w.onReady(function () {
       frame.scrollTo();
     }
   });
+  return within(brandMsg.ready, 2500); // first drawn with the club's top, never the Birdie Board Solutions header
 });
