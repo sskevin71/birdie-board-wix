@@ -1,0 +1,34 @@
+# Branch only (rules-2027): the pairs scoring and rules tests in a real browser. Taken out before this goes to main.
+name: Rules 2027 check
+on:
+  push:
+    branches: [rules-2027]
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Tests
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          set +e; bad=0
+          node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/board.html; node tests/local/codec.mjs dec src/public/membersApp.js /tmp/members.html
+          for t in pairs-own-ball rules-2027 data-sync team-hcp team-hcp-set team-ball team-score skins-two-day playoffs two-day-scoring check-in pot-team flight-purse; do [ -f tests/local/$t.mjs ] || continue; echo "== $t"; node tests/local/$t.mjs | grep -v '^ok' ; [ ${PIPESTATUS[0]} -eq 0 ] || bad=1; done
+          mkdir -p shots
+          for t in board-own-net board-thm board-scores-more board-playoffs board-ctp board-h1ci; do [ -f tests/local/$t.mjs ] || continue; echo "== $t"; SHOT=shots/$t.png timeout 300 node tests/local/$t.mjs /tmp/board.html | grep -v '^ok'; [ ${PIPESTATUS[0]} -eq 0 ] || bad=1; done
+          for t in mem-thm mem-sterhome mem-more; do [ -f tests/local/$t.mjs ] || continue; echo "== $t"; timeout 300 node tests/local/$t.mjs /tmp/members.html | grep -v '^ok'; [ ${PIPESTATUS[0]} -eq 0 ] || bad=1; done
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rules-shots
+          path: shots/

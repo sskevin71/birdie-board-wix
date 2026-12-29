@@ -1,0 +1,38 @@
+{
+ "note": "Kevin, Dec 29 2026: \"double check the rules of every tournament for 2027 and make sure that they match the rules ... from the 2026 setups.\" Each rule changes only while the site still has the value compared that day (was), so a later change by the board is never undone. After until this file does nothing.",
+ "eventId": "2027-horse-race",
+ "rules": {
+  "deadline": {
+   "was": {
+    "$date": "2027-11-20T00:00:00.000Z"
+   },
+   "is": {
+    "$date": "2027-11-18T00:00:00.000Z"
+   }
+  },
+  "details.flighted": {
+   "was": true,
+   "is": false
+  },
+  "details.grossPrizes": {
+   "was": true,
+   "is": false
+  },
+  "details.netPrizes": {
+   "was": true,
+   "is": false
+  },
+  "details.tieRule": {
+   "was": "playoff",
+   "is": "none"
+  },
+  "details.formatNotes": {
+   "was": [],
+   "is": [
+    "The top 24 players on the Player of the Year list play.",
+    "Prizes: 1st $400, 2nd $300, 3rd and 4th $200 each, 5th and 6th $100 each, everyone else $25."
+   ]
+  }
+ },
+ "until": "2027-03-01T06:00:00Z"
+}

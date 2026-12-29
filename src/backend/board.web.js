@@ -22,7 +22,7 @@ import { rosterCheck } from 'backend/rosterCheck';
 import { familyList, familyYears, oldEventRow, seasonList, memberSearch, signupTimeline, familyOf } from 'backend/signupStats';
 import { consultantViewAsCheck, viewAsOrgIds } from 'backend/consultant';
 import { applyAllowance } from 'backend/handicaps';
-import { suggestEventFlights, eventFlightPlan, saveEventStarts, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved, fillWaitlist } from 'backend/mga.web';
+import { suggestEventFlights, eventFlightPlan, saveEventStarts, saveFlights, publishResults, ytdBasePoints, winningsSheet, signUpForMember, signupTestPreview, teamHcpRow, teamHcpSaved, saveOwnBallTeam, fillWaitlist } from 'backend/mga.web';
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
 import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
@@ -33,7 +33,8 @@ import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'back
 import { shownYears } from 'backend/budgetView';
 import { BIZ_KIND, BIZ_SECTIONS, bizArea, bizSection, cleanBizDoc, finalMinutesText } from 'backend/bizDocs';
 import { normDrives } from 'backend/drives';
-import { teamHandicap, isTeamEvent, normTeamHcpMethod, teamHcpForm, applyTeamHcpForm, teamHcpMethod as _thMethod } from 'backend/teamHandicap';
+import { teamBallKind } from 'backend/teamBall';
+import { teamHandicap, isTeamEvent, ownHandicaps, showsTeamHandicap, normTeamHcpMethod, teamHcpForm, applyTeamHcpForm, teamHcpMethod as _thMethod } from 'backend/teamHandicap';
 import { teamHcps, round2 } from 'backend/teamHandicap';
 import { ctpFromText, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
@@ -48,7 +49,7 @@ import { boardRecipients as _bmTo, loginInfoMessage as _bmLoginMsg, cleanMessage
 import { fillPlayer, resultsMessage, pairingsMessage, suggestedMessages, fieldMessage, courseAlertMessage, chargeListMessage } from 'backend/messages';
 import { detectFlags, extractActions, eventForMonth, minutesEmail } from 'backend/minutes';
 import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
-import { computeSkins, skinGames } from 'backend/skins';
+import { skinTeams, computeSkins, skinGames } from 'backend/skins';
 import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/find';
 import { poyStandings, scoringDays, combineDayScores } from 'backend/results';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, hioPotRun, seasonOf as hioSeason } from 'backend/hioClub';
@@ -244,7 +245,7 @@ export const boardField = webMethod(Permissions.SiteMember, async (eventId) => {
             }
         } catch (e) {}
         // Team handicap (Kevin, Dec 7 2026): each team entry carries its team's number and working (backend/teamHandicap.js).
-        if (isTeamEvent(ev)) for (const e of entries) if (e.teamId && !th.has(e.teamId)) th.set(e.teamId, teamHandicap(teamHcps(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD'))), ev));
+        if (showsTeamHandicap(ev)) for (const e of entries) if (e.teamId && !th.has(e.teamId)) th.set(e.teamId, teamHandicap(teamHcps(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD'))), ev));
         return entries.map(e => ({ ...e, index: (h.get(e.memberId) || {}).index ?? null, competition: (h.get(e.memberId) || {}).competitionHandicap ?? null, teamHcp: e.teamId && th.has(e.teamId) ? { value: th.get(e.teamId).value, text: th.get(e.teamId).text } : null }));
     })();
 });
@@ -355,7 +356,8 @@ export const boardScores = webMethod(Permissions.SiteMember, async (eventId) => 
             units.get(key).players.push({ entryId: e._id, name: e.playerName || e.guestName || '', status: e.status, hcp: e.tournamentHandicap, teamHcpSet: e.teamHcpSet }); // P1 item 4 (Dec 5 2026): WD / No Show per player
         }
         // Team handicap box (Kevin, Dec 7 2026): worked out by the site, shown beside the team's Gross box (net = gross − team handicap).
-        if (isTeamEvent(ev)) for (const u of units.values()) { if (!entries.some(x => x.teamId && x.teamId === u.key)) continue;
+        if (ownHandicaps(ev)) for (const u of units.values()) { if (u.players.length) { u.ownNet = true; u.hcps = u.players.map(p => (p.hcp == null || p.hcp === '' ? null : p.hcp)); } }
+        if (showsTeamHandicap(ev)) for (const u of units.values()) { if (!entries.some(x => x.teamId && x.teamId === u.key)) continue;
             const th = teamHandicap(teamHcps(u.players.filter(p => p.status === 'entered' || p.status === 'WD'), p => p.hcp), ev); u.teamHcp = { value: th.value, text: th.text, total: th.total, method: th.method }; }
         return [...units.values()].sort((a, b) => (a.flight || 0) - (b.flight || 0) || String(a.names[0]).localeCompare(String(b.names[0])));
     })();
@@ -379,6 +381,13 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
             // Two-day events (Kevin, Dec 16 2026: "Fix it"): each day is its own row (-d1-, -d2-); results add them up.
             const day = Math.max(1, Math.min(scoringDays(ev), Math.round(Number(r.day) || 1)));
             const id = `${eventId}-d${day}-${e.teamId || e._id}`;
+            // Own-ball pairs (Modified Pinehurst, best ball, shamble): the net is each hole's lowest net, so it is typed or comes from
+            // the hole-by-hole cards, never gross minus both handicaps. A total saved again unchanged keeps the cards behind it.
+            const own = !!(th && th.own), typedNet = own && r.net !== null && r.net !== undefined && r.net !== '' && isFinite(Number(r.net)) ? Number(r.net) : null;
+            if (own) {
+                const was = await wixData.get('Scores', id, SA).catch(() => null);
+                if (was && Number(was.gross) === gross && (typedNet === null || Number(was.net) === typedNet)) { saved++; continue; }
+            }
             await wixData.save('Scores', {
                 _id: id,
                 organizationId: ORG,
@@ -389,7 +398,7 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
                 memberId: e.teamId ? null : e.memberId,
                 flightNumber: e.flightNumber,
                 gross,
-                net: hcp == null ? (th ? null : gross) : round2(gross - hcp),
+                net: own ? typedNet : hcp == null ? (th ? null : gross) : round2(gross - hcp),
                 handicapUsed: hcp,
                 teamHandicap: teamHcpSaved(th),
                 holes: r.holes || null,
@@ -669,7 +678,7 @@ export const boardFieldCsv = webMethod(Permissions.SiteMember, async (eventId) =
         for (const h of hcps)
             if (!latest.has(h.memberId)) latest.set(h.memberId, h);
         const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-        const thm = new Map(), teamCol = e => { if (!e.teamId || !isTeamEvent(ev)) return ''; if (!thm.has(e.teamId)) thm.set(e.teamId, teamHandicap(teamHcps(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD'))), ev)); const t = thm.get(e.teamId); return t.value == null ? 'needs a handicap' : t.value; }; // Kevin, Dec 7 2026
+        const thm = new Map(), teamCol = e => { if (!e.teamId || !showsTeamHandicap(ev)) return ''; if (!thm.has(e.teamId)) thm.set(e.teamId, teamHandicap(teamHcps(entries.filter(x => x.teamId === e.teamId && (x.status === 'entered' || x.status === 'WD'))), ev)); const t = thm.get(e.teamId); return t.value == null ? 'needs a handicap' : t.value; }; // Kevin, Dec 7 2026
         const head = ['Player', 'Guest', 'Status', 'Signed up', 'Tee', 'Tee locked', 'GHIN Index', 'Course Hcp', 'MGA Tournament Hcp', 'MGA Competition Hcp', 'Handicap from', 'Fee charged', 'Team', 'Team hcp', 'Flight', 'Tee time / hole'];
         const lines = [head.map(q).join(',')].concat(entries.filter(e => e.status !== 'cancelled').map(e => {
             const h = latest.get(e.memberId) || {};
@@ -738,7 +747,7 @@ export const boardSendMessageNow = webMethod(Permissions.SiteMember, async (id) 
 
 /** Team handicap on each printed card (Kevin, Dec 7 2026, 2b): every team with a player on the card, its number and working. */
 function withTeamHcps(built, ev, entries) {
-    if (!isTeamEvent(ev) || !built || !built.cards) return built;
+    if (!showsTeamHandicap(ev) || !built || !built.cards) return built;
     const tOf = new Map(entries.map(e => [e._id, e.teamId || null]));
     for (const c of built.cards) {
         const ids = [...new Set(c.players.map(p => tOf.get(p.entryId)).filter(Boolean))];
@@ -884,6 +893,7 @@ async function skinsData(eventId) {
             status: e.status,
             flight: e.flightNumber || null,
             handicap: e.tournamentHandicap ?? null,
+            teamId: e.teamId || null,
             inSkins: e.status === 'entered' && (all ? e.skins !== false : !!e.skins),
             holes: Array.isArray(e.holeScores) && e.holeScores.length === 18 ? e.holeScores : Array(18).fill(null),
             // Kevin, Dec 17 2026: a 2-day event runs its skins each day ($20 a day, in for both days or neither); day 2 holes
@@ -891,7 +901,9 @@ async function skinsData(eventId) {
             days: _skinDayHoles(e, nDays)
         }))
         .sort((a, b) => (a.flight || 99) - (b.flight || 99) || a.name.localeCompare(b.name));
-    const players = rows.filter(r => r.inSkins).map(r => ({ id: r.entryId, memberId: r.memberId, name: r.name, handicap: r.handicap, holes: r.holes, days: r.days, flight: r.flight }));
+    const one = r => ({ id: r.entryId, memberId: r.memberId, name: r.name, handicap: r.handicap, holes: r.holes, days: r.days, flight: r.flight });
+    // Team events play team skins: the team's ball against the other teams, never partner against partner (net skins stay per player).
+    const players = isTeamEvent(ev) && st.skins === 'gross' ? skinTeams(rows.filter(r => r.status === 'entered').map(r => ({ ...one(r), teamId: r.teamId, inSkins: r.inSkins })), teamBallKind(ev.format)) : rows.filter(r => r.inSkins).map(one);
     // Skins run inside each flight: each flight has its own pot (buy-in x players in that flight's game) and its own winners.
     const kinds = skinGames(st.skins);
     const flightsOf = [...new Set(players.map(p => p.flight || 0))].sort((x, y) => (x || 99) - (y || 99));
@@ -906,7 +918,7 @@ async function skinsData(eventId) {
                 carryover: !!st.skinsCarryover,
                 buyIn: skinsPotBuyIn(st, kind),
                 allowance: kind === 'net' ? Number(st.skinsAllowance) || 100 : 100,
-                entrants: list.length
+                entrants: list.reduce((t, p) => t + (p.count || 1), 0)
             });
             g.flight = f || null;
             g.day = day;
@@ -955,7 +967,7 @@ export const boardSaveHoleScores = webMethod(Permissions.SiteMember, async (even
         const ev = await wixData.get('Events', eventId, SA);
         for (const d of new Set((rows || []).map(r => Math.max(1, Math.min(scoringDays(ev), Math.round(Number(r.day) || 1)))))) _scAssert(ev, d); // SA-18
         let saved = 0;
-        const gross = [];
+        const gross = [], own = new Map();
         for (const r of rows || []) {
             const e = await wixData.get('Entries', r.entryId, SA);
             if (!e || e.eventId !== eventId) continue;
@@ -967,10 +979,12 @@ export const boardSaveHoleScores = webMethod(Permissions.SiteMember, async (even
             else e.holeRounds = Object.assign({}, e.holeRounds || {}, { ['d' + day]: Object.assign({}, (e.holeRounds || {})['d' + day] || {}, { holes, by: 'board (skins card)', at: new Date() }) });
             await wixData.update('Entries', e, SA);
             saved++;
+            if (e.teamId && ownHandicaps(ev)) own.set(e.teamId + '|' + day, { e, day });
             if ((ev.teamSize || 1) === 1 && holes.every(v => v !== null)) gross.push({ entryId: e._id, gross: holes.reduce((a, b) => a + b, 0), holes, day });
         }
         let grossSaved = 0;
         if (gross.length) grossSaved = (await boardSaveScores(eventId, gross)).saved;
+        for (const { e, day } of own.values()) if (await saveOwnBallTeam(ev, e, day, 'board (hole by hole)')) grossSaved++;
         return { saved, grossSaved };
     })();
 });
@@ -983,7 +997,7 @@ export const boardPublishSkins = webMethod(Permissions.SiteMember, async (eventI
         if (bad) throw new Error(bad.error);
         const old = await ALL(wixData.query('SidePrizes').eq('eventId', eventId));
         for (const o of old.filter(x => /^skins/i.test(x.type || ''))) await wixData.remove('SidePrizes', o._id, SA);
-        const memberOf = new Map(d.players.map(p => [p.id, p.memberId]));
+        const memberOf = new Map(d.players.map(p => [p.id, p.memberIds || (p.memberId ? [p.memberId] : [])]));
         const rows = [];
         for (const g of d.games)
             for (const h of g.holes)
@@ -994,7 +1008,7 @@ export const boardPublishSkins = webMethod(Permissions.SiteMember, async (eventI
                     hole: h.hole,
                     day: g.day || 1,
                     flight: g.flight || null,
-                    winnerMemberIds: memberOf.get(h.winner.id) ? [memberOf.get(h.winner.id)] : [],
+                    winnerMemberIds: memberOf.get(h.winner.id) || [],
                     winnerNames: h.winner.name,
                     pot: g.pot,
                     amount: Math.round(h.skins * g.value * 100) / 100
@@ -2212,7 +2226,7 @@ export const organizerSaveGroupAdmins = webMethod(Permissions.SiteMember, async 
 
 /* Printable flight sheet / pairings for the morning handout (pro shop): flights in columns, names only, like the club's pairing printout. */
 function _bbsPrintTeams(ev, entries, firstLast, nm) {
-    if (!isTeamEvent(ev)) return null;
+    if (!showsTeamHandicap(ev)) return null;
     const by = new Map(); for (const e of entries) if (e.teamId) { if (!by.has(e.teamId)) by.set(e.teamId, []); by.get(e.teamId).push(e); }
     return [...by.values()].map(list => { const th = teamHandicap(teamHcps(list), ev); return { names: list.map(e => firstLast(nm(e))), value: th.value, text: th.text }; })
         .sort((a, b) => String(a.names[0] || '').localeCompare(String(b.names[0] || '')));
@@ -2929,7 +2943,7 @@ export const boardSendSkinResults = webMethod(Permissions.SiteMember, async (eve
         // 1. post on the site (side prizes under the event)
         const old = await ALL(wixData.query('SidePrizes').eq('eventId', eventId));
         for (const o of old.filter(x => / skins/i.test(x.type || ''))) await wixData.remove('SidePrizes', o._id, SA);
-        const memberOf = new Map(d.players.map(p => [p.id, p.memberId]));
+        const memberOf = new Map(d.players.map(p => [p.id, p.memberIds || (p.memberId ? [p.memberId] : [])]));
         const rows = [];
         for (const g of d.games)
             for (const h of g.holes)
@@ -2940,7 +2954,7 @@ export const boardSendSkinResults = webMethod(Permissions.SiteMember, async (eve
                     hole: h.hole,
                     day: g.day || 1,
                     flight: g.flight || null,
-                    winnerMemberIds: memberOf.get(h.winner.id) ? [memberOf.get(h.winner.id)] : [],
+                    winnerMemberIds: memberOf.get(h.winner.id) || [],
                     winnerNames: h.winner.name,
                     pot: g.pot,
                     amount: Math.round(h.skins * g.value * 100) / 100

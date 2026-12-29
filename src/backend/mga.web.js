@@ -44,7 +44,7 @@ import { seasonList as _seasonList } from 'backend/mySeason';
 import { memberDues, duesSentence, skinsDue } from 'backend/checkIn';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { flightPlan as _flPlan, savedPlan as _flSaved, flightOut as _flOut, isShotgun as _flShotgun, clockMinutes as _flMin, clockText as _flClock } from 'backend/flightPlan'; // Kevin, Dec 15 2026: Flights screen plan
-import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, teamNet as _teamNet, teamHcps as _teamHcps, round2 as _round2 } from 'backend/teamHandicap';
+import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, ownHandicaps as _ownHcps, showsTeamHandicap as _showsTeamHcp, teamNet as _teamNet, teamHcps as _teamHcps, round2 as _round2 } from 'backend/teamHandicap';
 import { teamScoreFormat, teamUnits, teamLabel, collapseToTeams, toCaptains, teamFanOut } from 'backend/teamScore';
 import { teamScore as _teamScore } from 'backend/teamBall';
 import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
@@ -71,6 +71,20 @@ export async function teamHcpRow(ev, e) {
 /** What a Scores row keeps of it. */
 export function teamHcpSaved(th) { return th ? { value: th.value, total: th.total, method: th.method, pct: th.pct, hcps: th.hcps, text: th.text } : null; }
 export { _teamNet as teamNetOf };
+/** Own-ball pairs and teams (teamHandicap.js ownHandicaps): the team's Scores row for a day from every player's own holes, the
+ *  lowest gross and the lowest net on each hole. Nothing is saved until every player still playing has all 18. */
+export async function saveOwnBallTeam(ev, e, day, by) {
+  if (!ev || !e || !e.teamId || !_ownHcps(ev)) return null;
+  const mates = await ALL(wixData.query('Entries').eq('eventId', ev._id).eq('teamId', e.teamId).hasSome('status', ['entered', 'WD', 'NS']));
+  const course = await _capCourse(ev).catch(() => null);
+  const ts = _teamScore(mates.map(m => ({ entryId: m._id, memberId: m.memberId || null, name: m.playerName || m.guestName || '', status: m.status, holes: _capHoles(m, day), hcp: _hcpPlay(m.tournamentHandicap, ev) })),
+    { format: ev.format, si: course && course.mensHoleHandicaps });
+  if (!ts.complete) return null;
+  const row = { _id: ev._id + '-d' + day + '-' + e.teamId, organizationId: ev.organizationId, eventId: ev._id, day, entryId: e._id, teamId: e.teamId, memberId: null, flightNumber: e.flightNumber,
+    gross: ts.gross, net: ts.net, handicapUsed: null, teamHandicap: null, holes: ts.holes, netHoles: ts.netHoles, players: ts.players, ballKind: ts.kind, format: ev.format, enteredBy: by, postedToGhin: false };
+  await wixData.save('Scores', row, SA);
+  return row;
+}
 
 /* ---------- horse race (no sign-up; the board releases the field) ---------- */
 const hrOn = e => !!(e && ((e.details && e.details.horseRace) || /horse\s*race/i.test(String(e.format || '')) || /horse\s*race/i.test(String(e.title || ''))));
@@ -308,7 +322,8 @@ function _homeRules(e, cmS) {
   } catch (x) { /* an odd row: no rules shown */ }
   const d = e.details || {};
   if (out.length) {
-    const sk = d.skins && d.skins !== 'none' ? `${String(d.skins).replace(/^./, c => c.toUpperCase())} skins${Number(d.skinsBuyIn) > 0 ? ', $' + Number(d.skinsBuyIn) : ''}${d.skinsEntry === 'all' ? ' (every player)' : ` (optional: ${_joinWhere()})`}` : 'No skins at this event.';
+    const ts = _isTeamEv(e) ? Number(e.teamSize) || 1 : 1, buy = Number(d.skinsBuyIn) || 0;
+    const sk = ts > 1 && d.skins === 'gross' && buy > 0 ? `Gross team skins inside your flight, $${buy * ts} a team ($${buy} each)${d.skinsEntry === 'all' ? '.' : ` (optional: ${_joinWhere()})`}` : d.skins && d.skins !== 'none' ? `${String(d.skins).replace(/^./, c => c.toUpperCase())} skins${Number(d.skinsBuyIn) > 0 ? ', $' + Number(d.skinsBuyIn) : ''}${d.skinsEntry === 'all' ? ' (every player)' : ` (optional: ${_joinWhere()})`}` : 'No skins at this event.';
     out.push({ label: 'Skins', lines: [sk] });
     if (cmS && cmS.h1On !== false) out.push({ label: 'Hole-in-One Club', lines: [_cmH1Eligible(e, cmS) && _cmFee(e, cmS) > 0 ? `Counts for the Hole-in-One Club: ${_cmMoney(_cmFee(e, cmS))} (${_joinWhere()}).` : 'Does not count for the Hole-in-One Club.'] });
   }
@@ -1296,7 +1311,7 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
           s = combineDayScores(mine, nDays);
           if (s && s.missing.length && (statusMap[e.status] || 'played') === 'played') missingDays.push({ flight: fnum, name: e.playerName || e.guestName || '', days: s.missing });
         }
-        units.set(key, { id: key, name: '', members: [], status: statusMap[e.status] || 'played', gross: s ? s.gross : null, net: s ? s.net : null, handicap: s && s.handicapUsed != null ? s.handicapUsed : e.tournamentHandicap, holes: s ? s.holes : null, perDay: s && s.perDay ? s.perDay.map(x => ({ day: x.day, gross: x.gross, net: x.net })) : null });
+        units.set(key, { id: key, name: '', members: [], status: statusMap[e.status] || 'played', gross: s ? s.gross : null, net: s ? s.net : null, handicap: s && s.handicapUsed != null ? s.handicapUsed : e.tournamentHandicap, holes: s ? s.holes : null, netHoles: s && s.netHoles ? s.netHoles : null, perDay: s && s.perDay ? s.perDay.map(x => ({ day: x.day, gross: x.gross, net: x.net })) : null });
       }
       const u = units.get(key);
       u.members.push({ memberId: e.memberId, name: e.playerName || e.guestName, isGuest: !!e.isGuest });
@@ -1734,7 +1749,7 @@ export const myTeeTimes = webMethod(Permissions.SiteMember, async (orgId = DEFAU
     groups.forEach(g => g.players.forEach(p => { if (p.flight) (flights[p.flight] = flights[p.flight] || []).push({ name: p.name, handicap: p.handicap, me: p.me }); }));
     // Team handicap (Kevin, Dec 7 2026, 2b): on a team event, his team's number and working, and every team's for the pairings page.
     let teams = null, myTeam = null;
-    if (_isTeamEv(ev)) {
+    if (_showsTeamHcp(ev)) {
       const ents = await ALL(wixData.query('Entries').eq('eventId', ev._id).hasSome('status', ['entered', 'WD']));
       const by = new Map(); for (const en of ents) if (en.teamId) { if (!by.has(en.teamId)) by.set(en.teamId, []); by.get(en.teamId).push(en); }
       teams = [...by.entries()].map(([tid, list]) => { const th = _teamHcp(_teamHcps(list), ev); return { teamId: tid, names: list.map(x => x.playerName || x.guestName || ''), value: th.value, text: th.text, mine: tid === mine.teamId }; })
@@ -1877,6 +1892,9 @@ export const setEntryHandicap = webMethod(Permissions.SiteMember, async (eventId
   if (!e.teamId) {
     for (const s of await _dayScoreRows(ev, e._id))
       if (s.gross != null) { s.handicapUsed = _hcpPlay(hv, ev); s.net = _round2(s.gross - s.handicapUsed); net = net == null ? s.net : _round2(net + s.net); await wixData.update('Scores', s, SA); }
+  }
+  else if (_ownHcps(ev)) { // own-ball pairs: his new handicap changes his net on each hole, so the team's net is worked out again from the cards
+    for (let d = 1; d <= scoringDays(ev); d++) { const s = await saveOwnBallTeam(ev, e, d, fullName(meRow) + ' (handicap change)'); if (s && s.net != null) net = net == null ? s.net : _round2(net + s.net); }
   }
   else if (_isTeamEv(ev)) { // team event: the team's handicap moves with his (Kevin, Dec 7 2026)
     for (const s of await _dayScoreRows(ev, e.teamId))
@@ -2038,7 +2056,14 @@ export const captureSave = webMethod(Permissions.SiteMember, async (eventId, gro
       const mates = await ALL(wixData.query('Entries').eq('eventId', ev._id).eq('teamId', e.teamId));
       for (const m of teamFanOut(e, mates, (rows || []).map(x => x && x.entryId))) { putHoles(m); await wixData.update('Entries', m, SA); }
     }
-    if (e.status === 'entered' && holes.every(h => h != null)) {
+    if (e.teamId && _ownHcps(ev)) {
+      // Own-ball pairs (the Modified Pinehurst): the team's row waits for every partner's card, then takes the best gross and best net on each
+      // hole. Before Dec 29 2026 the last partner's card was saved as the team's score, less both handicaps.
+      if (!(await saveOwnBallTeam(ev, e, cday, fullName(meRow) + ' (capture)'))) {
+        const sid = ev._id + '-d' + cday + '-' + e.teamId, old = await wixData.get('Scores', sid, SA).catch(() => null);
+        if (old && (old.players || e.status !== 'entered')) await wixData.remove('Scores', sid, SA).catch(() => {}); // a total the board typed stays until both cards are in
+      }
+    } else if (e.status === 'entered' && holes.every(h => h != null)) {
       const gross = holes.reduce((a, b) => a + b, 0);
       const th = await teamHcpRow(ev, e);
       const hcp = th ? th.value : _hcpPlay(e.tournamentHandicap, ev); // audit Dec 8 2026: the event's allowance, as boardSaveScores
@@ -3164,7 +3189,8 @@ export const mySeasonList = webMethod(Permissions.SiteMember, async (orgId = DEF
   try { he = hioSeasonEvents(evs, season, s.rule); if (he.length) year = hioMemberYear(charges, he, s.rule, s.h1Fee, now); } catch (x) { year = null; }
   // S-015 (Kevin, Dec 9 2026, 2:47 PM): the My Season banner and My Results' red rows come from the check-in dues of the next
   // qualifying tournament (backend/checkIn.js memberDues: hioMemberYear for the Hole-in-One back pay; skins have none).
-  const skinsWon = side.filter(p => /^skins/i.test(String(p.type || '')) && Array.isArray(p.winnerMemberIds) && p.winnerMemberIds.includes(member._id));
+  const skinsWon = side.filter(p => /^skins/i.test(String(p.type || '')) && Array.isArray(p.winnerMemberIds) && p.winnerMemberIds.includes(member._id))
+    .map(p => (p.winnerMemberIds.length > 1 ? { ...p, amount: Math.round((Number(p.amount) || 0) / p.winnerMemberIds.length * 100) / 100 } : p)); // a team's skin is shared by its players
   const first = _seasonList({ events: evs, entries, results, charges, h1Eligible: ev => s.h1On !== false && _cmH1Eligible(ev, s), skinsOffered: ev => _cmSkinsOffered(ev), hioYear: year, now });
   const playedIds = first.rows.filter(r => ['yes', 'WD', 'DQ'].includes(r.played)).map(r => r.eventId);
   const today = now.toISOString().slice(0, 10);

@@ -10,6 +10,9 @@
 //                                                the repo switches a value an admin already saved (Kevin, Dec 15 2026: "all
 //                                                changes do go through the repo"). After `until` the file does nothing, so
 //                                                an admin's later change on /board is never undone by a publish.
+//   data/<client>/*.json with { eventId, rules: { field: { was, is } }, until } -> Events row eventId: an event's rules (RULE_FIELDS only,
+//                                                details.<key> for the rules sheet), each one only while the site still has `was`, so a change
+//                                                the board made since is kept (Kevin, Dec 29 2026: the 2027 rules match the 2026 set-ups).
 //   data/<client>/*.json with { eventId, until, field } -> an event's field and team scores as played (scripts/field-sync.mjs;
 //                                                Kevin, Dec 15 2026), only until `until`. Logs collection and field names only.
 //   data/<client>/*.json with { recalc: 'mga-tournament-handicaps', asOf, until } -> the /board MGA Tournament Handicap recalculation
@@ -45,6 +48,28 @@ const STATUS = new Set(['draft', 'open', 'closed', 'complete']);
 /** Organization settings a dated data file may switch with `orgSet` (settings.<name>, true/false only). */
 export const ORG_SETTABLE = new Set(['testMode']);
 
+/** Event rules a data file may correct with `rules`: the ones on the rules sheet, and nothing else on the event. */
+export const RULE_FIELDS = new Set(['fieldLimit', 'deadline', 'teeRule', 'format', 'minDrives', 'entryFee', 'handicapAllowance',
+  ...['localRules', 'customRules', 'rulesCommittee', 'formatNotes', 'sideGames', 'teeSelection', 'teeBase', 'teeOptions', 'teesOffered', 'skins', 'skinsBuyIn', 'skinsEntry', 'payoutSplit',
+    'teamHcpMethod', 'flighted', 'grossPrizes', 'netPrizes', 'moneyPlaces', 'poyPlaces', 'tieRule'].map(k => 'details.' + k)]);
+const canon = v => { if (v === undefined || v === '') return 'null'; if (v && v.$date) v = v.$date; if (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v)) return JSON.stringify(new Date(v).toISOString());
+  if (Array.isArray(v)) return '[' + v.map(canon).join() + ']'; return v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => k + ':' + canon(v[k])).join() + '}' : JSON.stringify(v); };
+/** The rules to write: { field: value } where the live row still has `was`. A rule the board changed since is named in notes and left alone. */
+export function ruleFields(live, rules, until, now) {
+  const out = {}, notes = [];
+  if (!until || isNaN(new Date(until))) return { out, notes: ['no until date: nothing changed'] };
+  if (new Date(now || Date.now()) >= new Date(until)) return { out, notes: ['past its until date'] };
+  for (const k of Object.keys(rules || {})) {
+    const x = rules[k];
+    if (!RULE_FIELDS.has(k) || !x || typeof x !== 'object' || !('is' in x) || !('was' in x)) { notes.push(k + ' cannot be set from the repo'); continue; }
+    const cur = k.split('.').reduce((a, b) => (a == null ? undefined : a[b]), live);
+    if (canon(cur) === canon(x.is)) continue;
+    if (canon(cur) !== canon(x.was)) { notes.push(k + ' was changed on the site: left alone'); continue; }
+    out[k] = x.is;
+  }
+  return { out, notes };
+}
+
 /** Fields of `set` to write: settable, a valid value, different on the site, and only before `until`. */
 export function switchFields(live, set, until, now, from) {
   const out = {}, notes = [];
@@ -79,6 +104,12 @@ export function fillEmpty(live, row) {
 /** The plan for one data file: [{ collection, id, set: { field: value }, notes: [] }] given the live rows. */
 export async function planFile(file, json, getLive, now, switchesOnly) {
   const base = path.basename(file);
+  if (!switchesOnly && json && json.eventId && json.rules && typeof json.rules === 'object') {
+    const live = await getLive('Events', json.eventId);
+    if (!live) return [{ collection: 'Events', id: json.eventId, missing: true, set: {}, notes: ['not on the site: left alone'] }];
+    const f = ruleFields(live, json.rules, json.until, now);
+    return [{ collection: 'Events', id: json.eventId, set: f.out, notes: f.notes }];
+  }
   const hasRow = !switchesOnly && json && json.row && typeof json.row === 'object', hasSet = json && json.set && typeof json.set === 'object';
   if (json && json.eventId && (hasRow || hasSet)) {
     const live = await getLive('Events', json.eventId);
