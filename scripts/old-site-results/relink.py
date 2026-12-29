@@ -86,8 +86,8 @@ def main(mode, with_scores=False):
     bad = 0
     for c, rows in patch.items():
         items = [{'dataItemId': i, 'fieldModifications': [{'fieldPath': k, 'action': 'SET_FIELD', 'setFieldOptions': {'value': v}} for k, v in d.items()]} for i, d in rows.items()]
-        for i in range(0, len(items), 200):
-            r = load.api('POST', '/wix-data/v2/bulk/items/patch', {'dataCollectionId': c, 'patches': items[i:i + 200]})
+        for i in range(0, len(items), 100):  # the patch call takes 100 rows at most
+            r = load.api('POST', '/wix-data/v2/bulk/items/patch', {'dataCollectionId': c, 'patches': items[i:i + 100]})
             bad += r.get('bulkActionMetadata', {}).get('totalFailures', 0)
             print('  changed %s %s, failed %s' % (c, r.get('bulkActionMetadata', {}).get('totalSuccesses'), r.get('bulkActionMetadata', {}).get('totalFailures')))
     for i in range(0, len(insert['Results']), 500):
