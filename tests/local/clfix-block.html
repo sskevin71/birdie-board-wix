@@ -2,7 +2,7 @@
 /* Dec 29 2026 (Kevin: the other client pages brought up to the Sterling MGA build): no text under 16 px on a client's page (the
    sizes given in rem were missed by the Dec 16 pass), and no tile word broken in two on a phone ("Championshi-p"). */
 @media screen{
-html body .modebar,html body .top .who,html body .tile .bl,html body .pill,html body .muted,html body .btn.sm,html body .stat .l,html body .kv,html body table,html body th,html body .team,html body .team small{font-size:16px}
+html body .modebar,html body .top .who,html body .tile .bl,html body .pill,html body .muted,html body .btn.sm,html body .stat .l,html body .kv,html body table,html body th,html body .team,html body .team small,html body .bbsrm-sub,html body .bbsrm-rn,html body .bbsrm-rb,html body .bbsrm-gs,html body .bbsrm-am span,html body [class*="bbsrm-"]{font-size:16px}
 html body th{letter-spacing:0}
 html body .btn.sm{min-height:44px}
 body.cc1-home .tiles .tile .tl{overflow-wrap:normal}
@@ -11,6 +11,7 @@ body.cc1-home .tiles .tile.clf-t .tl{letter-spacing:-.035em}
 body.cc1-home .tiles.clf-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .clf-in{margin:0 auto 14px;max-width:560px;text-align:center}
+.clf-in~#bbsQa2{display:none}
 .clf-in button{min-height:48px;padding:8px 24px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:800 18px/1.2 var(--body-font);cursor:pointer}
 .clf-in button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
@@ -26,7 +27,6 @@ function sign(){
  if(can!==true)return;
  var m=document.getElementById('main'),c=m&&m.querySelector('.card.empty');if(!c)return;
  var t=(window.bbsLang?bbsLang.en(c):c.textContent)||'';if(!/sign in/i.test(t)||m.querySelector('.clf-in'))return;
- var old=document.getElementById('bbsQa2');if(old){old.textContent='';old.hidden=true;old.style.display='none'}
  var d=document.createElement('div');d.className='clf-in';var b=document.createElement('button');b.type='button';b.className='bb-noic';b.textContent='Sign in';b.onclick=function(){post('bbs-signgo')};d.appendChild(b);c.parentNode.insertBefore(d,c.nextSibling);
 }
 function words(){

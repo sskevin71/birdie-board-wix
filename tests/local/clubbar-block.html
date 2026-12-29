@@ -22,7 +22,7 @@ html.clb .top .in .who b:has(+br)::after{content:' · ';font-weight:400}
 html.clb body>.top.clb-g{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"b g n v l o" "b g e v l o";align-items:center;gap:0 12px;text-align:left;padding:10px max(12px,calc((100% - 1180px)/2))}
 .clb-g .hback{grid-area:b;position:static!important;min-height:44px}
 .clb-g .clb-logo{grid-area:g}.clb-g .brand{grid-area:n;align-self:end;color:#fff!important;font-size:24px!important;line-height:1.15}.clb-g .ev{grid-area:e;align-self:start;margin-top:3px}
-.clb-g #bbsLangBtn{grid-area:l;position:static!important}.clb-g .clb-b{grid-area:o}
+.clb-g #bbsLangBtn{grid-area:l;position:relative!important;right:auto!important;top:auto!important}.clb-g .clb-b{grid-area:o}
 .clb-g .bbsEvLogo{grid-area:v;height:60px!important;max-width:120px!important;margin:0!important}
 .clb-g .bbsEvLogo.clb-same{display:none!important}
 @media (max-width:640px){

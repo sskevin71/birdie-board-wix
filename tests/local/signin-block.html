@@ -23,8 +23,8 @@ function fix(){
   // each event app names its main part its own way: .rc-main (Ryder Cup), .gt-main (golf trips), .wl-main (Willett), .rk-main (Weekend Rack), .ig-main (group games)
   var main = document.querySelector('.rc[role=dialog] .rc-main,.gt[role=dialog] .gt-main,.wl[role=dialog] .wl-main,.rk[role=dialog] .rk-main,.ig[role=dialog] .ig-main'); if (!main) return;
   var k = [].filter.call(main.children, function(x){ return !x.classList.contains('sin-in'); });
-  var al = main.classList.contains('ig-main') && main.querySelector(':scope > [role=alert]'); // group games draw a sample under the red line: only the line gives way
-  if (al) k = [al];
+  var ig = main.classList.contains('ig-main'); // group games draw a sample under the red line: the note takes the line's place and stays above the sample
+  if (ig) k = [].filter.call(main.querySelectorAll(':scope > [role=alert]'), function(){ return true; });
   else if (!k.length || k.some(function(x){ return x.tagName !== 'P'; }) || !k[k.length - 1].classList.contains('mut')) return;
   k.forEach(function(x){ if (x.style.display !== 'none') x.style.display = 'none'; });
   if (main.querySelector('.sin-in')) return;
