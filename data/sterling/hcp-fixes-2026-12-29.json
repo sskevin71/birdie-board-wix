@@ -1,5 +1,5 @@
 {
- "note": "Kevin, Dec 29 2026 (\"Check everyone, all their scores that we have. Make sure it's correct\"): handicap scores on file that could not be right, found by checking every round against its gross and the posted results sheets. Masters 2026: the two days' handicap scores were stored on the wrong days (each is above that day's gross and fits the other day's), so 'the last 5' could keep the wrong round. Dorsey and Hauck: one stroke above the gross. Kennedy: one Masters round counted twice. Demko and Vineyard: their Turkey Trot round sits on a second, switched-off roster row. Roseberry: his tee is blank, he plays Gold. Run by scripts/score-fix.mjs during the data sync, only until 'until'; hcp-recalc-2026-12-29.json then reworks the handicaps (files run in name order).",
+ "note": "Kevin, Dec 29 2026 (\"Check everyone, all their scores that we have. Make sure it's correct\"): handicap scores on file that could not be right, found by checking every round against its gross and the posted results sheets. Masters 2026: the two days' handicap scores were stored on the wrong days (each is above that day's gross and fits the other day's), so 'the last 5' could keep the wrong round. Dorsey and Hauck: one stroke above the gross. Kennedy: one Masters round counted twice. Demko and Vineyard: their Turkey Trot round sits on a second, switched-off roster row (so do Demko's 2026 Birdie Mania and Vineyard's 2025 Fall Classic, which do not count toward a handicap today). Roseberry: his tee is blank, he plays Gold. Run by scripts/score-fix.mjs during the data sync, only until 'until'; hcp-recalc-2026-12-29.json then reworks the handicaps (files run in name order).",
  "until": "2027-01-08T06:00:00Z",
  "scoreFixes": {
   "organizationId": "sterling-mga",
@@ -49,7 +49,9 @@
   ],
   "moves": [
    { "name": "Demko, II, Rick", "eventId": "2026-turkey-trot", "day": 1 },
-   { "name": "Vineyard, Mike", "eventId": "2026-turkey-trot", "day": 1 }
+   { "name": "Vineyard, Mike", "eventId": "2026-turkey-trot", "day": 1 },
+   { "name": "Demko, II, Rick", "eventId": "2026-birdie-mania", "day": 1 },
+   { "name": "Vineyard, Mike", "eventId": "2025-fall-classic", "day": 1 }
   ],
   "tees": [
    {
