@@ -27,6 +27,8 @@ DATA = os.path.join(ROOT, 'data', 'sterling', 'old-site-results')
 SITE = 'd4c74191-75fd-4a99-9b0f-b807d3e5c836'
 ORG = 'sterling-mga'
 NOTE = 'old sterlingmga.org results, loaded Dec 2026'
+SIGNUPS = os.path.join(ROOT, 'data', 'sterling', 'old-site-signup-stats', 'members-by-season.json')
+PAST = os.path.join(ROOT, 'data', 'sterling', 'past-names.json')
 
 # ---------------------------------------------------------------- names
 NICK = [('jim', 'james'), ('jimmy', 'james'), ('bob', 'robert'), ('rob', 'robert'), ('bobby', 'robert'), ('mike', 'michael'),
@@ -47,6 +49,12 @@ for a, b in NICK:
 
 def n(s):
     return re.sub(r'[^a-z]', '', (s or '').lower())
+
+
+def base_last(s):
+    """'Welch, JR' | 'Demko, II' | 'Kennedy, Lord' | 'Smith Jr.' -> the last name alone, letters only."""
+    t = str(s or '').split(',')[0].strip()
+    return n(re.sub(r'\s+(jr|sr|ii|iii|iv)\.?$', '', t, flags=re.I))
 
 
 def first_ok(given, full):
@@ -98,8 +106,25 @@ def split_unit(name):
         parts = s.split(',')
     else:
         parts = [s]
-    out = [p.strip() for p in parts if re.search(r'[A-Za-z]{2,}', p)]
+    out = []
+    for p in (x.strip() for x in parts):
+        if re.search(r'[A-Za-z]{2,}', p):
+            out.append(p)
+        elif re.match(r'^[A-Z]\.?$', p) and out and ',' not in out[-1]:     # 'Hauck, Kessler, Maltz & Paterson, B.': the B. is Paterson's
+            out[-1] += ', ' + p
     # 'Brown, E./Sutter' splits into 'Brown, E.' and 'Sutter' already; 'Johnson, S / Roberson' fine
+    return out
+
+
+def split_people(name, season, m):
+    """split_unit, then split the pieces the old sheets ran together: 'Lilley-Abbey', 'McKinney.Roseberry', 'Folkers, Lashbrook',
+    'Terry, M. Squyres', 'Johnson.K. Welch', 'GurrieresWillett', 'L. Guidon - J. Howell - G. Carista'. A piece is split only when
+    every part of it is a last name on that season's list, and it is not simply one player's own name."""
+    if name.strip() in m.split_by_hand:
+        return list(m.split_by_hand[name.strip()])
+    out = []
+    for piece in split_unit(re.sub(r'\bTeams\b', '', name)):
+        out.extend(m.split_by_hand.get(piece.strip()) or m.segment(season, piece) or [piece])
     return out
 
 
@@ -112,7 +137,7 @@ def money(v):
         return None
     if isinstance(v, (int, float)):
         return v
-    m = re.search(r'([\d,]+(?:\.\d+)?)', str(v))
+    m = re.search(r'\$\s*([\d,]+(?:\.\d+)?)', str(v)) or re.search(r'([\d,]+(?:\.\d+)?)', str(v))   # '7th(T) - $65/Player' is $65
     return float(m.group(1).replace(',', '')) if m else None
 
 
@@ -276,22 +301,139 @@ def query_all(coll, flt):
 
 
 class Matcher:
-    def __init__(self, ml, members, aliases):
-        self.by_season = defaultdict(list)
+    """Who a printed name is. The pool for a season is everyone on its money list, plus everyone who signed up that season.
+    A second, switched-off roster row for a current member counts as that member, and data/sterling/past-names.json
+    says which older spellings ('Boggs Boggs') are a current member."""
+    def __init__(self, ml, members, aliases, signups=(), past=None):
+        self.by_season = defaultdict(list)            # season -> money list players
+        self.signed_up = defaultdict(list)            # season -> players who signed up but are not on the money list
         self.members = []
+        self.surnames = set()
+        on = [m for m in members if m.get('active') is not False]
+        self.canon = {}
         for m in members:
-            self.members.append((n(m.get('lastName')), m.get('firstName') or '', m['_id'], '%s, %s' % (m.get('lastName', ''), m.get('firstName', ''))))
+            if m.get('active') is False:
+                c = [x for x in on if base_last(x.get('lastName')) == base_last(m.get('lastName')) and first_ok(m.get('firstName'), x.get('firstName'))]
+                if len(c) == 1:
+                    self.canon[m['_id']] = c[0]['_id']
+        self.on_ids = {m['_id'] for m in on}
+        self.show = {m['_id']: '%s, %s' % (m.get('lastName', ''), m.get('firstName', '')) for m in on}
+        self.past = {}
+        self.by_hand = defaultdict(list)
+        for h in (past or {}).get('lines', []):
+            self.by_hand[h['event']].append(h)
+        self.split_by_hand = (past or {}).get('split', {})
+        self.one_name = {n(x) for x in (past or {}).get('one_name', [])}
+        for x in (past or {}).get('same', []):
+            last, first = x['now']
+            c = [m for m in on if base_last(m.get('lastName')) == n(last) and n(m.get('firstName')) == n(first)]
+            if len(c) != 1:
+                raise SystemExit('past-names.json: %s %s is not one current member' % (first, last))
+            self.past[self.key(*x['was'])] = (c[0]['_id'], set(x.get('seasons') or []))
+        for m in members:
+            self.members.append((base_last(m.get('lastName')), m.get('firstName') or '', self.canon.get(m['_id'], m['_id']), '%s, %s' % (m.get('lastName', ''), m.get('firstName', ''))))
         for a in aliases:
             p = person(a.get('title') or '')
             if p and a.get('memberId'):
-                self.members.append((n(p[0]), p[1] or '', a['memberId'], a.get('title')))
+                self.members.append((n(p[0]), p[1] or '', self.canon.get(a['memberId'], a['memberId']), a.get('title')))
+        self.ml_link = {}
+        seen = defaultdict(set)
+        own = defaultdict(set)                        # season -> current members on the list under their own name
+        for r in ml:
+            if self.canon.get(r.get('memberId'), r.get('memberId')):
+                own[int(r['season'])].add(self.canon.get(r.get('memberId'), r.get('memberId')))
         for r in ml:
             key = (r.get('nameKey') or '').split('|')
             last, first = (key + [''])[:2]
-            mid = r.get('memberId') or self.member_for(last, first)
             parts = (r.get('playerName') or '').split(' ')
+            mid = self.was(r['season'], ' '.join(parts[1:]), parts[0]) or self.canon.get(r.get('memberId'), r.get('memberId'))
+            if not mid:
+                mid = self.member_for(last, first)
+                if mid in own[int(r['season'])]:      # Steve Johnson and Stephen Johnson are both on the 2009-2014 lists: two people
+                    mid = None
             disp = '%s, %s' % (' '.join(parts[1:]) if len(parts) > 1 else parts[0], parts[0]) if len(parts) > 1 else r.get('playerName')
-            self.by_season[int(r['season'])].append((n(last), first, mid, disp, r.get('nameKey')))
+            self.by_season[int(r['season'])].append((n(last), first, mid, disp, r.get('nameKey'), r.get('prize') or 0))
+            if mid in self.on_ids and base_last(self.show[mid]) != n(last):
+                self.by_season[int(r['season'])].append((base_last(self.show[mid]), first, mid, disp, r.get('nameKey'), r.get('prize') or 0))
+            seen[int(r['season'])].add(n(r.get('playerName')))
+            self.surnames.add(n(last))
+        for r in signups:
+            last, first = (r.get('last') or ''), re.sub('%2D', '-', r.get('first') or '')
+            if not n(last) or n(first + last) in seen[int(r['season'])]:
+                continue
+            mid = self.was(r['season'], last, first) or self.member_for(last, first)
+            if mid and any(x[2] == mid for x in self.by_season[int(r['season'])]):
+                continue
+            self.signed_up[int(r['season'])].append((n(last), first, mid, '%s, %s' % (last, first), n(last) + '|' + n(first), None))
+            self.surnames.add(n(last))
+
+    def was(self, season, last, first):
+        mid, seasons = self.past.get(self.key(last, first), (None, None))
+        return mid if mid and (not seasons or int(season) in seasons) else None
+
+    @staticmethod
+    def key(last, first):
+        return n(last) + '|' + n(first)
+
+    def segment(self, season, piece):
+        """-> ['Last, First' ...] when a printed piece is really two or more players, else None."""
+        t = re.sub(r'\([^)]*\)', '', piece)
+        t = re.sub(r'\b(Teams?|Jr|Sr|II|III)\b\.?', ' ', t)
+        t = re.sub(r'([a-z])([A-Z][a-z]{3,})', lambda m: m.group(1) + ' ' + m.group(2) if n(t) not in self.surnames else m.group(0), t) if ' ' not in t.strip() and not re.match(r'^(Mc|Mac|De|La|Le|Di)[A-Z]', t.strip()) else t
+        words = [w for w in re.split(r'[\s,.\-]+', t) if n(w)]
+        if len(words) < 2 or len(words) > 8:
+            return None
+        pool = self.by_season.get(season, [])
+        pool = pool + self.signed_up.get(season, [])
+        exact = {r[0] for r in pool}
+        if len([w for w in words if len(n(w)) > 3 and n(w) not in exact and any(self._close(r[0], n(w)) for r in pool)]) > 1:
+            return None                               # two misspelled last names in one piece is one player's name ('Aluoto, Allyn')
+        if n(piece) in self.one_name:
+            return None
+        firsts = lambda L: [r[1] for r in pool if r[0] == L] or [r[1] for r in pool if self._close(r[0], L)]
+        whole = self.resolve(season, piece)
+        shown = lambda L: [r[3].split(',')[-1].strip() for r in pool if r[0] == L]
+        fits = lambda f, L: any(first_ok(f, x) for x in firsts(L) + shown(L))
+        best = {len(words): []}                       # word position -> players from there to the end (fewest wins)
+        for i in range(len(words) - 1, -1, -1):
+            opts = []
+            L = n(words[i])
+            if len(L) > 1 and firsts(L):
+                if i + 1 in best:
+                    opts.append([(words[i], None)] + best[i + 1])
+                if i + 2 in best and fits(words[i + 1], L) and (len(n(words[i + 1])) <= 3 or not firsts(n(words[i + 1]))):
+                    opts.append([(words[i], words[i + 1])] + best[i + 2])
+            if i + 2 in best and len(words) > i + 1 and firsts(n(words[i + 1])) and fits(words[i], n(words[i + 1])) and len(n(words[i + 1])) > 1:
+                opts.append([(words[i + 1], words[i])] + best[i + 2])
+            if opts:
+                best[i] = min(opts, key=len)
+        got = best.get(0)
+        if not got or len(got) < 2:
+            return None
+        if len(words) == 2 and whole and whole[2] != 'unmatched':   # 'Scott Johnson' is one player when there is a Scott Johnson
+            return None
+        return ['%s, %s' % (l, f) if f else l for l, f in got]
+
+    def both(self, season, people, resolved, event, line):
+        """'Roseberry/Roseberry': when a team line prints one last name as often as there are players with it that season, it is all
+        of them. Then the lines past-names.json settles by hand, each with its reason."""
+        out = list(resolved)
+        for name in {p for p in people if people.count(p) > 1}:
+            at = [i for i, p in enumerate(people) if p == name and out[i][2] == 'unmatched']
+            c = {}
+            for r in self.by_season.get(season, []):
+                if r[0] == n(name):
+                    c[r[2] or 'x-' + (r[4] or '').replace('|', '-')] = r[3]
+            if at and len(at) == len(c):
+                for i, (mid, disp) in zip(at, sorted(c.items(), key=lambda x: x[1])):
+                    out[i] = (mid, disp, 'money list (both)')
+        for h in self.by_hand.get(event, []):
+            if h['line'] == line:
+                for i, p in enumerate(people):
+                    if tuple(map(n, person(p) or ())) == tuple(map(n, person(h['printed']) or ())) and out[i][2] == 'unmatched':
+                        out[i] = (self.resolve(season, h['is']) or out[i])[:2] + ('by hand',)
+                        break
+        return out
 
     def member_for(self, last, first):
         c = [m for m in self.members if m[0] == n(last) and first and first_ok(first, m[1]) and n(first)[:1] == n(m[1])[:1]]
@@ -312,29 +454,49 @@ class Matcher:
         s, l = (a, b) if len(a) < len(b) else (b, a)
         return any(l[:i] + l[i + 1:] == s for i in range(len(l)))
 
-    def resolve(self, season, tok):
+    def resolve(self, season, tok, prize=0):
         """-> (memberId or x-id, display 'Last, First', how)"""
         p = person(tok)
         if not p:
             return None
         last, first = p
         L = n(last)
-        pool = self.by_season.get(season, [])
-        for exact in (True, False):
-            c = [r for r in pool if (r[0] == L if exact else self._close(r[0], L))]
-            if first:
-                c = [r for r in c if first_ok(first, r[1])]
-            ids = {(r[2] or 'x-' + (r[4] or '').replace('|', '-')) for r in c}
-            if len(ids) == 1:
-                r = c[0]
-                return (r[2] or 'x-' + (r[4] or '').replace('|', '-'), r[3], 'money list' + ('' if exact else ' (spelling)'))
-            if len(ids) > 1:
+        if self.was(season, last, first):
+            mid = self.was(season, last, first)
+            return (mid, next((r[3] for r in self.by_season.get(season, []) if r[2] == mid), self.show[mid]), 'past names')
+        for pool, how in ((self.by_season.get(season, []), 'money list'), (self.signed_up.get(season, []), 'sign-up list')):
+            many = False
+            for exact in (True, False):
+                c = [r for r in pool if (r[0] == L if exact else self._close(r[0], L))]
+                if first:
+                    same = [r for r in c if n(first) == n(r[1])]
+                    c = same or [r for r in c if first_ok(first, r[1])] or [r for r in c if len(n(first)) == 1 and any(x[0] == n(first) for x in NICKS[n(r[1])])]
+                ids = {(r[2] or 'x-' + (r[4] or '').replace('|', '-')) for r in c}
+                if len(ids) > 1 and prize and how == 'money list':
+                    # two players share the last name, but the money list says only one of them won money that season
+                    won = [r for r in c if r[5]]
+                    if len({r[2] or r[4] for r in won}) == 1:
+                        r = won[0]
+                        return (r[2] or 'x-' + (r[4] or '').replace('|', '-'), r[3], 'money list (only one who won money)')
+                if len(ids) == 1:
+                    r = c[0]
+                    return (r[2] or 'x-' + (r[4] or '').replace('|', '-'), r[3], how + ('' if exact else ' (spelling)'))
+                if len(ids) > 1:
+                    many = True
+                    break
+            if many:
                 break
         if first:
             c = [m for m in self.members if m[0] == L and first_ok(first, m[1])]
             ids = {m[2] for m in c}
             if len(ids) == 1:
                 return (c[0][2], c[0][3], 'member list')
+        else:
+            c = [m for m in self.members if m[0] == L]
+            ever = {r[2] or r[4] for ss in list(self.by_season.values()) + list(self.signed_up.values()) for r in ss if r[0] == L}
+            ids = {m[2] for m in c}
+            if len(ids) == 1 and not ever - ids and not any(r[0] == L or self._close(r[0], L) for r in self.by_season.get(season, []) + self.signed_up.get(season, [])):
+                return (c[0][2], c[0][3], 'only player with that last name')
         x = 'x-' + n(last) + ('-' + n(first) if first else '')
         disp = '%s, %s' % (last, first) if first else last
         return (x, disp, 'unmatched')
@@ -366,7 +528,7 @@ def main(mode):
     side_all = query_all('SidePrizes', {'organizationId': {'$eq': ORG}})
     old_side_ids = {s['_id'] for s in side_all if s.get('oldSite')}
     m = Matcher(query_all('MoneyList', {'organizationId': {'$eq': ORG}}), query_all('Members', {'organizationId': {'$eq': ORG}}),
-                query_all('NameAliases', {'organizationId': {'$eq': ORG}}))
+                query_all('NameAliases', {'organizationId': {'$eq': ORG}}), json.load(open(SIGNUPS)), json.load(open(PAST)))
 
     rows, sides, skipped, how = [], [], [], Counter()
     unmatched = Counter()
@@ -386,9 +548,10 @@ def main(mode):
         season = int(site_ev.get('season') or e['season'])
         date = {'$date': e['date'] + 'T17:00:00.000Z'}
         for i, r in enumerate(res):
-            people = split_unit(r['player']) or [r['player']]
+            people = split_people(r['player'], season, m) or [r['player']]
             unit = '%s-u%03d' % (target, i)
-            resolved = [m.resolve(season, p) or ('x-unknown', p, 'unmatched') for p in people]
+            resolved = [m.resolve(season, p, r['prize']) or ('x-unknown', p, 'unmatched') for p in people]
+            resolved = m.both(season, people, resolved, e['id'][4:], r['player'])
             team = len(resolved) > 1
             for j, (mid, disp, h) in enumerate(resolved):
                 how[h] += 1
@@ -408,7 +571,7 @@ def main(mode):
                              'finishPoints': num(r.get('points')) or 0, 'participationPoints': 0, 'team': team,
                              'override': True, 'overrideNote': NOTE, 'oldSite': True})
         for k, s in enumerate(side):
-            people = [] if s.get('note') else split_unit(s['who'])
+            people = [] if s.get('note') else split_people(s['who'], season, m)
             res_p = [m.resolve(season, p) for p in people]
             sides.append({'_id': 'old-%s-s%02d' % (target, k), 'organizationId': ORG, 'eventId': target, 'type': s['type'],
                           'hole': s['hole'], 'winnerNames': s['who'] if (s.get('note') or len(res_p) != 1 or not res_p[0]) else res_p[0][1],
@@ -442,7 +605,7 @@ def main(mode):
         print('  ', r['eventDate']['$date'][:10], r['eventName'], '|', r['placeText'], '|', r['unitName'], '|', r['prizeText'], '|', r['gross'] or r['net'])
     json.dump({'rows': rows, 'sides': sides}, open('/tmp/old-load.json', 'w'))
     if mode != 'apply':
-        return
+        return rows, sides, m, results, side_all
 
     def save(coll, items):
         for i in range(0, len(items), 500):

@@ -1,0 +1,670 @@
+{
+ "about": "Older names on the Sterling MGA money lists and sign-up lists that are a current member under another spelling. Checked Dec 29 2026: the old name and the current name are never on the same season's list, and no one else with that last name fits. [last, first]. No contact details here.",
+ "same": [
+  {
+   "was": [
+    "Tran",
+    "luan"
+   ],
+   "now": [
+    "Tran",
+    "Lou"
+   ]
+  },
+  {
+   "was": [
+    "Tran",
+    "Louie"
+   ],
+   "now": [
+    "Tran",
+    "Lou"
+   ]
+  },
+  {
+   "was": [
+    "Erickson",
+    "Pete"
+   ],
+   "now": [
+    "Erickson",
+    "Peter"
+   ]
+  },
+  {
+   "was": [
+    "Curry",
+    "Steven"
+   ],
+   "now": [
+    "Curry",
+    "Steve"
+   ]
+  },
+  {
+   "was": [
+    "Manalili",
+    "Ramone"
+   ],
+   "now": [
+    "Manalili",
+    "Ramon"
+   ]
+  },
+  {
+   "was": [
+    "Moore",
+    "Gene"
+   ],
+   "now": [
+    "Moore",
+    "Geno"
+   ]
+  },
+  {
+   "was": [
+    "Rodgers",
+    "Duane"
+   ],
+   "now": [
+    "Rodgers",
+    "Zip"
+   ]
+  },
+  {
+   "was": [
+    "Boggs",
+    "Boggs"
+   ],
+   "now": [
+    "Boggs",
+    "Jon"
+   ]
+  },
+  {
+   "was": [
+    "Rodriguez",
+    "Jamie"
+   ],
+   "now": [
+    "Rodriguez",
+    "Jaime"
+   ]
+  },
+  {
+   "was": [
+    "Cannon",
+    "Rich"
+   ],
+   "now": [
+    "Cannon",
+    "Dick"
+   ]
+  },
+  {
+   "was": [
+    "Green",
+    "Jeff"
+   ],
+   "now": [
+    "Greene",
+    "Jeff"
+   ]
+  },
+  {
+   "was": [
+    "Gupta",
+    "Mac"
+   ],
+   "now": [
+    "Gupta",
+    "Mak"
+   ]
+  },
+  {
+   "was": [
+    "Southern",
+    "John"
+   ],
+   "now": [
+    "Southern",
+    "Jon"
+   ]
+  },
+  {
+   "was": [
+    "Alvarez",
+    "Nester"
+   ],
+   "now": [
+    "Alvarez",
+    "Nestor"
+   ]
+  },
+  {
+   "was": [
+    "Gwinn",
+    "Doug"
+   ],
+   "now": [
+    "Gwin",
+    "Doug"
+   ]
+  },
+  {
+   "was": [
+    "Gilberto",
+    "Emilo"
+   ],
+   "now": [
+    "Giliberto",
+    "Emilio"
+   ]
+  },
+  {
+   "was": [
+    "Gilberto",
+    ""
+   ],
+   "now": [
+    "Giliberto",
+    "Emilio"
+   ],
+   "seasons": [
+    2025
+   ]
+  }
+ ],
+ "one_name": [
+  "Craig Winfree"
+ ],
+ "split": {
+  "D. Rodgers, J. Foster": [
+   "Rodgers, D.",
+   "Foster, J."
+  ],
+  "Brewer Neff": [
+   "Brewer",
+   "Neff"
+  ],
+  "Langland Williams, Ddub.": [
+   "Langland",
+   "Williams, Ddub"
+  ],
+  "Allen/Gaecke/Brown/Ed": [
+   "Allen",
+   "Gaecke",
+   "Brown, Ed"
+  ],
+  "Vineyard/Brown, /G.": [
+   "Vineyard",
+   "Brown, G."
+  ]
+ },
+ "lines": [
+  {
+   "event": "2016-03-12-two-man-6-6-6-pick-your-partner",
+   "line": "Brame/Martin",
+   "printed": "Brame",
+   "is": "Brame, Jeff",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-01-13-2-man-modified-pinehurst",
+   "line": "Brame/Bonneau",
+   "printed": "Brame",
+   "is": "Brame, Jeff",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-07-14-red-white-blue-2-man-shamble",
+   "line": "Brame/Bonneau",
+   "printed": "Brame",
+   "is": "Brame, Jeff",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-11-10-harvest-moon-a-b-c-d-draft",
+   "line": "Wallach/Tackett/Young/Brame",
+   "printed": "Brame",
+   "is": "Brame, Jim",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2021-06-12-summer-solstice-a-b-c-d-draft",
+   "line": "Clarke/Skinner, R./Wood/Brame",
+   "printed": "Brame",
+   "is": "Brame, Jeff",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2021-12-11-christmas-3-man-scramble",
+   "line": "Vandagriff/Brame/Schneider",
+   "printed": "Brame",
+   "is": "Brame, Jeff",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2021-01-09-2-man-modified-pinehurst",
+   "line": "Vineyard/Brown",
+   "printed": "Brown",
+   "is": "Brown, Glynn",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2025-02-08-rust-buster",
+   "line": "Brown",
+   "printed": "Brown",
+   "is": "Brown, Ed",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2016-02-13-two-man-shamble-pick-your-partner",
+   "line": "Carlson/D.Davis",
+   "printed": "Davis, D.",
+   "is": "Davis, Bones",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2016-08-13-mga-member-member-championship",
+   "line": "Davis/Ayuso - Gross",
+   "printed": "Davis",
+   "is": "Davis, Warren",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2016-12-10-christmas-classic",
+   "line": "Davis",
+   "printed": "Davis",
+   "is": "Davis, Warren",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-05-12-two-man-6-6-6",
+   "line": "Davis/Ayuso",
+   "printed": "Davis",
+   "is": "Davis, Warren",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2018-07-14-red-white-blue-2-man-shamble",
+   "line": "Davis/Ayuso",
+   "printed": "Davis",
+   "is": "Davis, Warren",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2019-01-12-2-man-modified-pinehurst",
+   "line": "Davis/Speights",
+   "printed": "Davis",
+   "is": "Davis, Tom",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2023-07-08-red-white-blue-2-man-shamble",
+   "line": "Erickson.Prather",
+   "printed": "Erickson",
+   "is": "Erickson, Peter",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2021-12-11-christmas-3-man-scramble",
+   "line": "Ramsey/Duff/Finken",
+   "printed": "Finken",
+   "is": "Finken, Brandon",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2018-01-13-2-man-modified-pinehurst",
+   "line": "Horton/Miksch",
+   "printed": "Horton",
+   "is": "Horton, George",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-02-10-a-b-c-d-one-day-draft-tournament",
+   "line": "Rau/Bidinger/Wood/Horton",
+   "printed": "Horton",
+   "is": "Horton, George",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-11-10-harvest-moon-a-b-c-d-draft",
+   "line": "Kjol/Horton/Sanchez/Squyres",
+   "printed": "Horton",
+   "is": "Horton, Jonathan",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2013-04-13-spring-a-b-c-d-draft",
+   "line": "Bidinger, Johnson, Wood & Lyon",
+   "printed": "Johnson",
+   "is": "Johnson, Stephen",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2013-08-10-mga-member-member-championship",
+   "line": "Johnson/Frable",
+   "printed": "Johnson",
+   "is": "Johnson, Stephen",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2014-08-09-mga-member-member-championship",
+   "line": "Groszkowski / Johnson",
+   "printed": "Johnson",
+   "is": "Johnson, Scott",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2016-01-09-kickoff-classic-individual-stroke-play",
+   "line": "Johnson",
+   "printed": "Johnson",
+   "is": "Johnson, Steve",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2016-02-13-two-man-shamble-pick-your-partner",
+   "line": "Campbell/Johnson",
+   "printed": "Johnson",
+   "is": "Johnson, Doug",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2016-03-12-two-man-6-6-6-pick-your-partner",
+   "line": "Kuder/Johnson",
+   "printed": "Johnson",
+   "is": "Johnson, Steve",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2016-08-13-mga-member-member-championship",
+   "line": "Johnson/Kuder - Net",
+   "printed": "Johnson",
+   "is": "Johnson, Steve",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-02-10-a-b-c-d-one-day-draft-tournament",
+   "line": "Williams, D/Squyres, B/Johnson/Miksch",
+   "printed": "Johnson",
+   "is": "Johnson, Steve",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-05-12-two-man-6-6-6",
+   "line": "Johnson/Kuder",
+   "printed": "Johnson",
+   "is": "Johnson, Steve",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-07-14-red-white-blue-2-man-shamble",
+   "line": "Johnson/Large-Duff/Malloch",
+   "printed": "Johnson",
+   "is": "Johnson, Doug",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2019-04-13-mga-masters",
+   "line": "Larsen/Johnson",
+   "printed": "Johnson",
+   "is": "Johnson, Doug",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2019-07-13-red-white-blue-2-man-shamble",
+   "line": "Johnson-Kuder",
+   "printed": "Johnson",
+   "is": "Johnson, Steve",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2019-12-14-christmas-screw-yourself-classic",
+   "line": "Brame, Johnson",
+   "printed": "Johnson",
+   "is": "Johnson, Steve",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2021-01-09-2-man-modified-pinehurst",
+   "line": "Johnson/Roseberry",
+   "printed": "Johnson",
+   "is": "Johnson, Doug",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2021-03-13-st-patrick-classic",
+   "line": "Johnson",
+   "printed": "Johnson",
+   "is": "Johnson, Doug",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2022-06-11-father-s-day-classic",
+   "line": "Johnson",
+   "printed": "Johnson",
+   "is": "Johnson, Steve",
+   "why": "his money-list total that year is exactly this prize"
+  },
+  {
+   "event": "2025-12-13-christmas-classic",
+   "line": "Fryar/Johnson/Millard",
+   "printed": "Johnson",
+   "is": "Johnson, Kyle",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2013-04-13-spring-a-b-c-d-draft",
+   "line": "Muller, Curry, Neff & Kim",
+   "printed": "Kim",
+   "is": "Kim, John",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2022-02-12-a-b-c-2-best-ball",
+   "line": "Finken/McIlwain/Catchings",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2022-03-12-st-patrick-classic",
+   "line": "McIlwain/Brown, G./Terry, M.",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2022-04-09-mga-masters",
+   "line": "McIlwain",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2022-06-11-father-s-day-classic",
+   "line": "McIlwain",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2023-01-14-2-man-modified-pinehurst",
+   "line": "McIlwain/Quandahl, Kim/Howell",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2025-06-14-mga-member-member-championship",
+   "line": "McIlwain, Z./Reed",
+   "printed": "Reed",
+   "is": "Reed, Bob",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2016-02-13-two-man-shamble-pick-your-partner",
+   "line": "Roseberry/Dewitt",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2018-03-10-st-patrick-classic",
+   "line": "Roseberry",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-04-14-mga-masters",
+   "line": "Roseberry",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-07-14-red-white-blue-2-man-shamble",
+   "line": "Roseberry/Turnbow",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2019-04-13-mga-masters",
+   "line": "Roseberry",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2019-07-13-red-white-blue-2-man-shamble",
+   "line": "Rau-Wood / Reed-Sangalang / Parker- Roseberry",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2019-09-14-scc-club-championship",
+   "line": "Roseberry",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2022-04-09-mga-masters",
+   "line": "Roseberry",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2022-05-14-heaven-hell",
+   "line": "McKinney.Roseberry",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2022-07-09-red-white-blue",
+   "line": "Roseberry/Kessler",
+   "printed": "Roseberry",
+   "is": "Roseberry, Don",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2021-12-11-christmas-3-man-scramble",
+   "line": "Skinner/Deschamps/Erickson, Pa.",
+   "printed": "Skinner",
+   "is": "Skinner, Bob",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2022-08-13-mga-member-member-championship",
+   "line": "Pack/Slatter - Skinner/Burch",
+   "printed": "Skinner",
+   "is": "Skinner, Ron",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2013-04-13-spring-a-b-c-d-draft",
+   "line": "Vandagriff, Winfree, Squyres & claudet",
+   "printed": "Squyres",
+   "is": "Squyres, Byron",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2018-11-10-harvest-moon-a-b-c-d-draft",
+   "line": "Kjol/Horton/Sanchez/Squyres",
+   "printed": "Squyres",
+   "is": "Squyres, Kevin",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2022-08-13-mga-member-member-championship",
+   "line": "Soderburg/Austin - Gupta/Terry - Kirkes/Kjol - Fryar/Gray",
+   "printed": "Terry",
+   "is": "Terry, Richard",
+   "why": "adds up to each player's money-list total for the year only this way"
+  },
+  {
+   "event": "2018-02-10-a-b-c-d-one-day-draft-tournament",
+   "line": "Williams, D/Squyres, B/Johnson/Miksch",
+   "printed": "Williams, D",
+   "is": "Williams, Doug",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2018-06-02-mga-match-play-championship",
+   "line": "Hinrichs/Hayward/Groszkowski/Williams,D",
+   "printed": "Williams, D",
+   "is": "Williams, Doug",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2018-08-11-mga-member-member-championship",
+   "line": "Barker/Williams, D",
+   "printed": "Williams, D",
+   "is": "Williams, Doug",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2025-01-11-2-man-modified-pinehurst",
+   "line": "Giliberto/Williams",
+   "printed": "Williams",
+   "is": "Williams, Doug",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2025-02-08-rust-buster",
+   "line": "Southern/Williams/Malloch",
+   "printed": "Williams",
+   "is": "Williams, Doug",
+   "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2025-06-14-mga-member-member-championship",
+   "line": "Sparkman/Williams",
+   "printed": "Williams",
+   "is": "Williams, Doug",
+   "why": "the others with this last name already have all their money or all their events that year"
+  }
+ ],
+ "about_lines": "Winner lines printed with a last name only, where two players had it that season.",
+ "ask": [
+  [
+   "Laird",
+   "William"
+  ],
+  [
+   "Gonzalez",
+   "Cesar"
+  ],
+  [
+   "Williams",
+   "Scott"
+  ]
+ ],
+ "about_ask": "Older names that look like a current member but are not certain; left alone until Kevin says."
+}
