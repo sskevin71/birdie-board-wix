@@ -37,7 +37,7 @@ header .ar{width:48px;padding:0;font-size:30px;line-height:1}
 #panel p{margin:4px 0 0;color:var(--soft)}
 #panel #tip{min-height:2.7em}
 #acts{display:flex;gap:10px;margin-top:10px}
-#acts button{flex:1 1 auto;min-height:58px;line-height:1.2}
+#acts button{flex:1 1 auto;min-height:64px;line-height:1.2}
 #acts #undo{flex:0 0 auto}
 #panel .credit{margin-top:8px}
 /* start and round screens */
@@ -233,7 +233,8 @@ st.addEventListener('pointermove',e=>{if(!F.has(e.pointerId)||!g)return;const p=
 function up(e,cancel){if(!F.has(e.pointerId))return;F.delete(e.pointerId);const k=g;if(!k)return;
   if(k.pinch){if(!F.size)g=null;return} g=null;
   if(k.was){const r=rec(S.cur);if(cancel)[r.m,r.done,r.start]=JSON.parse(k.was);else{r.u.push(k.was);if(r.u.length>30)r.u.shift()}show();return}
-  if(!cancel&&!k.moved&&!(k.o&&k.o.i>=0))mark(pho(k.x,k.y));}
+  if(cancel||k.moved)return;
+  if(k.o&&k.o.i>=0&&Math.hypot(k.o.dx,k.o.dy)<17){if(!rec(S.cur).done)$('tip').textContent='There’s a ball on that spot. Tap + to zoom in, then tap again.';return} mark(pho(k.x,k.y));}
 st.addEventListener('pointerup',e=>up(e)); st.addEventListener('pointercancel',e=>up(e,true));
 st.addEventListener('wheel',e=>{e.preventDefault();const p=at(e);zoomAt(e.deltaY<0?1.2:1/1.2,p[0],p[1])},{passive:false});
 st.addEventListener('keydown',e=>{if(e.target!==st)return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
