@@ -46,6 +46,8 @@ for (const w of [390, 1280]) {
   ok(r.note && r.pdf, `${w} old-site note and results sheet link shown`);
   ok(r.ctp, `${w} closest to the pin is on the page`);
   ok(!r.wide, `${w} no sideways scroll${r.wide ? ' (' + r.over.join(' | ') + ')' : ''}`);
+  await page.addStyleTag({ content: "#app,#app *{font-family:'DejaVu Sans',Verdana,sans-serif!important}" }); await page.waitForTimeout(200); // a phone with wide lettering (Dec 29 2026)
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w} no sideways scroll with wide lettering either`);
   ok(!errs.length, `${w} no script errors ${errs.join(' ')}`);
   await browser.close();
 }
