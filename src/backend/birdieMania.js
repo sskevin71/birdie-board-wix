@@ -62,8 +62,18 @@ export function whiteTeeOf(ev, tees) {
  * Returns { skip: true } (does not count), or { value, gross, countsAs?, delta? }.
  * A 2027+ Birdie Mania score that cannot be moved (no index or tee on file) is skipped rather than counted unmoved.
  */
+/**
+ * Events that never count whatever format they are labelled: a match-play team event (the MGA Ryder Cup is stored with an
+ * "Individual stroke play (2 days)" format) and a practice event. Bylaws: only stroke play tournament rounds with his own ball,
+ * no match play (Kevin, Dec 29 2026: "based on their individual stroke play events").
+ */
+export function neverCounts(ev) {
+  return !!ev && /\bryder\s*cup\b|\bmatch\s*play\b|^\s*practice\b/i.test(ev.title || '');
+}
+
 export function scoreForHandicap(ev, score, gross, ctx = {}) {
   if (ev && (ev.countsForHandicap === false || ev.testEvent === true)) return { skip: true }; // a board test event never counts (Kevin, Dec 17 2026)
+  if (neverCounts(ev)) return { skip: true };
   if (!isBirdieMania(ev)) return { value: gross, gross };
   if (!birdieManiaCounts(ev)) return { skip: true };
   const m = moveToWhite(gross, indexOn(ctx.handicapRows, ev.startDate), playedTeeOf(ev, score, ctx.entry, ctx.tees), whiteTeeOf(ev, ctx.tees));
