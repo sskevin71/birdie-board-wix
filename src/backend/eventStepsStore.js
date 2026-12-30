@@ -58,7 +58,7 @@ async function loadFacts(eventId, orgId, me, owner, as) {
 
 /** The words Pete and James can change: the event's own messages, or the ones it would be given. */
 async function wordsFor(f, orgId) {
-  const list = f.messages.length ? f.messages : suggestedMessages(f.event, await orgInfo(orgId)), out = {};
+  const list = f.messages.length ? f.messages : suggestedMessages(f.event, { ...(await orgInfo(orgId)), cutoff: f.lockDate }), out = {};
   for (const m of list) if (['announce', 'reminder', 'lastCall', 'handicap'].includes(m.kind)) out[m.kind] = { kind: m.kind, subject: m.subject || '', text: m.text || '', sendAt: m.sendAt || null, status: m.status || 'suggested', perPlayer: !!m.perPlayer };
   for (const r of f.rows) (r.words || []).forEach(w => { if (out[w.kind]) Object.assign(out[w.kind], { subject: w.subject, text: w.text }); });
   return out;

@@ -31,6 +31,7 @@ ok(E.officer(board, 'treasurer')._id === 'jon', 'the incoming treasurer has the 
 const pv = E.buildSteps({ event: ev('e1', day(40)), board, rows: [], me: board[0], now: new Date() });
 ok(!JSON.stringify(pv).includes('Scott'), 'the outgoing treasurer is on no step');
 ok(st(pv, 'approved').who === 'Pete, Jason or Kurt', 'results are approved by one of three: ' + st(pv, 'approved').who);
+ok(!pv.mine.includes('scores') && E.buildSteps({ event: ev('e1', day(0)), board, rows: [], me: board[7], now: new Date() }).mine.includes('scores'), 'tournament-day jobs are offered only on the day');
 ok(E.stepMode(null) === 'trial' && E.holdOn(orgRow({})) === false, 'trial, with no hold on sign-up, until somebody turns it on');
 ok(!E.signupMayOpen([]) && !E.signupMayOpen([{ step: 'rules', status: 'done' }]) && E.signupMayOpen([{ step: 'rules', status: 'done' }, { step: 'release', status: 'done' }]), 'sign-up may open only after both approval and release');
 

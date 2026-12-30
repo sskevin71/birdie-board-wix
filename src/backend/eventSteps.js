@@ -29,6 +29,7 @@ export const OFFICES = {
 export const PARTS = ['Rules', 'Sign-up', 'Handicaps', 'Reminders', 'Board meeting', 'Pairings', 'Food, holes, cards', 'Tournament day', 'Results', 'Entry fees, no-shows', 'Money, scores to GHIN'];
 
 // kind: approve | done | message (words an email, then approves it) | lock (sets when handicaps lock) | auto (the site does it)
+// dayOf: a tournament-day job. It is not offered as ready before that day (it can still be pressed).
 // due: [what to count from, days before (-) or after (+)]
 export const STEPS = [
   { id: 'rules', part: 1, label: 'Approve the rules', who: ['president'], kind: 'approve', due: ['signupOpens', -1], said: '{who} approved the rules' },
@@ -48,16 +49,16 @@ export const STEPS = [
   { id: 'food', part: 7, label: 'Order the food', who: ['food'], kind: 'done', button: 'Food is ordered', due: ['start', -1], go: 'fb', said: '{who} has ordered the food' },
   { id: 'holes', part: 7, label: 'Set the hole locations', who: ['president'], kind: 'done', button: 'Holes are set', due: ['start', -1], said: '{who} set the holes' },
   { id: 'cards', part: 7, label: 'Print the scorecards', who: ['proshop'], kind: 'done', button: 'Cards are printed', needs: ['pairingsOk'], due: ['start', -1], said: 'The scorecards are printed' },
-  { id: 'table', part: 8, label: 'Skins and Hole-in-One money', who: ['tournament'], kind: 'done', button: 'Money table is done', due: ['start', 0], said: 'The money table is done' },
-  { id: 'scores', part: 8, label: 'Type in every card', who: ['tournament'], kind: 'done', button: 'All cards are in', due: ['start', 0], go: 'scores', said: 'All the cards are in' },
-  { id: 'skins', part: 9, label: 'Check the skins', who: ['treasurer'], kind: 'done', button: 'Skins are right', needs: ['scores'], due: ['start', 0], go: 'skins', said: '{who} checked the skins' },
-  { id: 'checked', part: 9, label: 'Check results, points and money', who: ['tournament'], kind: 'done', button: 'Results are checked', needs: ['skins'], due: ['start', 0], go: 'scores', said: 'The results are ready to approve' },
-  { id: 'approved', part: 9, label: 'Approve the results', who: ['website', 'vice', 'president'], any: true, kind: 'approve', needs: ['checked'], due: ['start', 0], said: '{who} approved the results' },
-  { id: 'posted', part: 9, label: 'Post the results', who: ['tournament'], kind: 'done', button: 'Results are posted', needs: ['approved'], due: ['start', 0], go: 'scores', said: 'The results are posted' },
+  { id: 'table', dayOf: true, part: 8, label: 'Skins and Hole-in-One money', who: ['tournament'], kind: 'done', button: 'Money table is done', due: ['start', 0], said: 'The money table is done' },
+  { id: 'scores', dayOf: true, part: 8, label: 'Type in every card', who: ['tournament'], kind: 'done', button: 'All cards are in', due: ['start', 0], go: 'scores', said: 'All the cards are in' },
+  { id: 'skins', dayOf: true, part: 9, label: 'Check the skins', who: ['treasurer'], kind: 'done', button: 'Skins are right', needs: ['scores'], due: ['start', 0], go: 'skins', said: '{who} checked the skins' },
+  { id: 'checked', dayOf: true, part: 9, label: 'Check results, points and money', who: ['tournament'], kind: 'done', button: 'Results are checked', needs: ['skins'], due: ['start', 0], go: 'scores', said: 'The results are ready to approve' },
+  { id: 'approved', dayOf: true, part: 9, label: 'Approve the results', who: ['website', 'vice', 'president'], any: true, kind: 'approve', needs: ['checked'], due: ['start', 0], said: '{who} approved the results' },
+  { id: 'posted', dayOf: true, part: 9, label: 'Post the results', who: ['tournament'], kind: 'done', button: 'Results are posted', needs: ['approved'], due: ['start', 0], go: 'scores', said: 'The results are posted' },
   { id: 'list', part: 10, label: 'Send Glenda the final list', who: [], undecided: true, kind: 'done', button: 'List is sent', needs: ['signupClosed'], said: 'Glenda has the final list' },
-  { id: 'noshows', part: 10, label: 'Mark the no-shows', who: ['tournament'], kind: 'done', button: 'No-shows are marked', due: ['start', 0], go: 'field', said: 'No-shows are marked' },
-  { id: 'hio', part: 11, label: 'Bank the Hole-in-One cash', who: ['treasurer', 'president'], any: true, kind: 'done', button: 'Cash is in', needs: ['table'], said: 'The Hole-in-One cash is in the account' },
-  { id: 'ghin', part: 11, label: 'Post the scores to GHIN', who: ['proshop'], kind: 'done', button: 'Scores are posted', needs: ['posted'], said: 'The scores are posted to GHIN' }
+  { id: 'noshows', dayOf: true, part: 10, label: 'Mark the no-shows', who: ['tournament'], kind: 'done', button: 'No-shows are marked', due: ['start', 0], go: 'field', said: 'No-shows are marked' },
+  { id: 'hio', dayOf: true, part: 11, label: 'Bank the Hole-in-One cash', who: ['treasurer', 'president'], any: true, kind: 'done', button: 'Cash is in', needs: ['table'], said: 'The Hole-in-One cash is in the account' },
+  { id: 'ghin', dayOf: true, part: 11, label: 'Post the scores to GHIN', who: ['proshop'], kind: 'done', button: 'Scores are posted', needs: ['posted'], said: 'The scores are posted to GHIN' }
 ];
 export const STEP = Object.fromEntries(STEPS.map(s => [s.id, s]));
 export const rowId = (eventId, stepId) => `${eventId}__${stepId}`;
@@ -103,6 +104,8 @@ export function buildSteps(facts) {
       who: s.kind === 'auto' ? 'The site' : s.undecided ? 'Not decided' : people.map(p => p.name).join(s.any ? ' or ' : ' and ').replace(/^(.*) or (.*) or (.*)$/, '$1, $2 or $3'),
       mine: !!me && people.some(p => p.id && p.id === me._id), due: '', state: 'todo', by: '', at: null, note: '', forOther: false, dueText: '', late: false };
     if (s.due && base[s.due[0]] !== null) x.due = addDays(dayKey(base[s.due[0]]), s.due[1]);
+    // An event the current site runs (Jan 2027) had its sign-up open before these steps existed: the rules are due the day before sign-up closes.
+    if (emailsOff && ['rules', 'release'].includes(s.id) && base.deadline !== null) x.due = addDays(dayKey(base.deadline), -1);
     const site = on => { x.state = 'done'; x.by = x.by || 'The site'; x.at = on || x.at; };
     if (row && row.status === 'done') { x.state = 'done'; x.by = row.by || ''; x.at = row.at || null; x.note = row.note || ''; x.forOther = !!row.forOther; x.answers = row.answers || []; }
     else if (row && row.status === 'skip') { x.state = 'skip'; x.by = row.by || ''; x.at = row.at || null; x.note = row.note || ''; }
@@ -126,7 +129,8 @@ export function buildSteps(facts) {
   for (const x of list) {
     const s = STEP[x.id];
     x.waits = x.needs.filter(n => !by[n].over).map(n => ({ id: n, label: by[n].label, who: by[n].who }));
-    x.open = !x.over && !x.waits.length;
+    x.early = !!s.dayOf && base.start !== null && today < dayKey(base.start);
+    x.open = !x.over && !x.waits.length && !x.early;
     x.late = !x.over && !!x.due && x.due < today && s.kind !== 'auto';
     x.dueText = !x.due ? '' : x.due === today ? 'Today' : dayWords(x.due);
     x.canPretend = !!facts.trial && !x.over && s.kind === 'auto';
@@ -139,7 +143,7 @@ export function buildSteps(facts) {
   const count = list.filter(x => STEP[x.id].kind !== 'auto' && x.state !== 'other' && x.state !== 'skip');
   return { event: { id: ev._id, title: ev.title || '', start: dayKey(base.start || now), startText: dayWords(dayKey(base.start || now)) }, today, mark, helper, emailsOff,
     steps: list, parts: PARTS.map((t, i) => ({ n: i + 1, title: t })), done: count.filter(x => x.over).length, total: count.length,
-    mine: list.filter(x => x.canPress && x.mine).map(x => x.id) };
+    mine: list.filter(x => x.canPress && x.mine && !x.early).map(x => x.id) };
 }
 
 const fill = (t, v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (v[k] === undefined ? '' : v[k]));
