@@ -1,0 +1,31 @@
+# Starts "Preview branch" on a branch after each push (the private test copy and its site check).
+# Why in two steps (Kevin, Dec 29 2026: too many "Run failed" emails): GitHub emails whoever started a run when it fails.
+# Our pushes go in under Kevin's name, so every failed try on a test branch emailed him. Started from here, the run belongs
+# to GitHub's own robot: it still runs in full and still shows red when it fails, but no email goes to Kevin.
+# main is not touched by this: a failed publish, live site check or hourly sign-up switch still emails him.
+name: Start preview branch
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["src/**", "package.json", "wix.config.json", ".github/workflows/preview.yml", ".github/workflows/branch-preview.yml"]
+
+permissions:
+  actions: write
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start it on this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          for try in 1 2 3; do
+            gh workflow run preview.yml -R "$GITHUB_REPOSITORY" --ref "$BRANCH" && exit 0
+            sleep 10
+          done
+          echo "::error::Could not start preview.yml on $BRANCH, so it has not run."
+          exit 1
