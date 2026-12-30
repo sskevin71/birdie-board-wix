@@ -54,6 +54,10 @@ for (const r of found.filter(x => !x.ok)) ok(false, r.name + ':' + r.line + ' bu
 ok(found.length > 0 && found.every(r => r.ok), found.length + ' bulk calls in src/ and scripts/ (' + files.length + ' files), each within its limit');
 ok(found.some(r => /^scripts\//.test(r.name)) && found.some(r => /^src\//.test(r.name)), 'both src/ and scripts/ were read');
 
+// A new backend file must save entries, events, scores and trip players through safeData too: a whole-row save elsewhere could undo a hole, a W/D or a publish.
+const SAFE = /\bwixData\.(?:update|save|bulkUpdate|bulkSave)\(\s*'(?:Entries|Events|Scores|TripMembers|Results|Flights)'/, rawFiles = files.filter(f => /src\/backend\//.test(f) && !/safeData\.js$/.test(f)).filter(f => { const t = fs.readFileSync(f, 'utf8'); return /from 'wix-data'/.test(t) && SAFE.test(t); }).map(f => path.relative(root, f));
+ok(!rawFiles.length, 'every backend file that changes entries, events, scores or trip players does it through safeData ' + rawFiles.join(', '));
+
 // safeData cuts long lists itself, tried on 2,500 rows against the stand-in that refuses more than 1,000
 if (globalThis.__WIX && fs.existsSync(path.join(root, 'src/backend/safeData.js'))) {
   const { db, log } = await import('./wixsim/store.mjs'); const D = (await import('../../src/backend/safeData.js')).default; const rows = Array.from({ length: 2500 }, (_, i) => ({ _id: 'r' + i, n: i }));

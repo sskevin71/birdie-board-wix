@@ -1,0 +1,174 @@
+<style id="bbs-steps-css">
+/* The board's step list for an event (Kevin, Dec 29 2026: Kurt's Approve button, everyone's Done button, one list of every step).
+   Rules: backend/eventSteps.js. No text under 16 px, no button under 44 px. */
+.st{color:#0B1F33;font-size:18px;line-height:1.35}
+.st *{box-sizing:border-box}
+.st h2,.st h3,.st p{margin:0}
+.st .st-top{background:#0B1F33;color:#fff;border:2px solid #C9A86A;border-radius:16px;padding:14px 16px}
+.st .st-h1{color:#fff;font-size:24px;font-weight:800;line-height:1.2}
+.st .st-top p{color:#F1E3C4;font-size:18px;margin-top:2px}
+.st .st-bar{height:14px;border-radius:9px;background:#2B4058;margin:12px 0 6px;overflow:hidden}
+.st .st-bar i{display:block;height:100%;background:#C9A86A;border-radius:9px}
+.st .st-try{background:#FFF6DC;border:2px dashed #A87B1E;border-radius:14px;padding:12px 14px;margin:12px 0}
+.st .st-try b{display:block;font-size:18px}
+.st .st-try label{display:block;font-size:17px;font-weight:700;margin:8px 0 4px;color:#0B1F33}
+.st select,.st input,.st textarea{width:100%;font:inherit;font-size:18px;min-height:48px;padding:10px 12px;border:2px solid #0B1F33;border-radius:10px;background:#fff;color:#0B1F33;margin:0}
+.st textarea{min-height:120px;line-height:1.4}
+.st .st-h{font-size:20px;font-weight:800;margin:20px 0 8px;color:#0B1F33;border:0;background:none;padding:0}
+.st .st-b{display:block;width:100%;min-height:54px;font:inherit;font-size:19px;font-weight:800;border-radius:12px;padding:12px 14px;cursor:pointer;text-align:center;margin:10px 0 0;border:2px solid #0B1F33;background:#0B1F33;color:#fff;touch-action:manipulation}
+.st .st-b.go{background:#1E6B3A;border-color:#1E6B3A}
+.st .st-b.alt{background:#F8F6EF;color:#0B1F33}
+.st .st-b.red{background:#F8F6EF;color:#A3281B;border-color:#A3281B}
+.st .st-b.link{background:none;border-color:transparent;text-decoration:underline;color:#0B1F33;font-weight:700;min-height:48px}
+.st .st-b[disabled]{opacity:.55;cursor:default}
+.st .st-b:focus-visible,.st .st-r:focus-visible,.st summary:focus-visible{outline:3px solid #C9A86A;outline-offset:2px}
+.st .st-you{background:#FBEFCB;border:3px solid #C9A86A;border-radius:16px;padding:12px 14px;margin:12px 0}
+.st .st-you .st-h{margin:0}
+.st .st-none{background:#E9F3EC;border:2px solid #1E6B3A;border-radius:14px;padding:12px 14px;margin:12px 0}
+.st details.st-p{border:0;margin:0;padding:0;background:none}
+.st details.st-p>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;font-size:20px;font-weight:800;padding:12px 2px 4px;margin:0;border:0;background:none;color:#0B1F33}
+.st details.st-p>summary::-webkit-details-marker{display:none}
+.st details.st-p>summary::after{content:'▾';margin-left:auto;font-size:22px;position:static;transform:none;color:#0B1F33}
+.st details.st-p[open]>summary::after{content:'▴'}
+.st details.st-p>summary em{font-style:normal;font-weight:600;font-size:17px;color:#44546A}
+.st .st-r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid #D9D2C0;border-radius:14px;padding:10px 12px;margin:0 0 8px;cursor:pointer;color:#0B1F33;min-height:64px}
+.st .st-r.mine{border-color:#C9A86A;background:#FFFBEF}
+.st .st-r.done{background:#F1F7F3;border-color:#BFD9C8}
+.st .st-r.late{border-color:#A3281B}
+.st .st-i{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;line-height:1;border:3px solid #8A94A3;color:#8A94A3;background:#fff}
+.st .st-i.done{background:#1E6B3A;border-color:#1E6B3A;color:#fff}
+.st .st-i.back,.st .st-i.changed{background:#A3281B;border-color:#A3281B;color:#fff}
+.st .st-i.mine{border-color:#A87B1E;color:#A87B1E}
+.st .st-t{flex:1;min-width:0}
+.st .st-t b{display:block;font-size:18px;line-height:1.25}
+.st .st-t span{display:block;font-size:17px;color:#33445A;line-height:1.3;overflow-wrap:anywhere}
+.st .st-t span.bad,.st .bad{color:#A3281B;font-weight:700}
+.st .st-ch{flex:none;font-size:24px;color:#0B1F33}
+.st .st-c{background:#fff;border:2px solid #D9D2C0;border-radius:16px;padding:14px 16px;margin:12px 0}
+.st .st-c p+p{margin-top:8px}
+.st .st-l{font-size:17px;font-weight:800;color:#6B4E0F;margin:12px 0 2px}
+.st .st-c .st-l:first-child{margin-top:0}
+.st .st-q{background:#FBE3E0;border:3px solid #A3281B;border-radius:16px;padding:12px 14px;margin:12px 0}
+.st .st-q>b{display:block;font-size:19px;color:#7E1C12}
+.st .st-q label.st-o{display:flex;align-items:center;gap:12px;min-height:52px;border:2px solid #0B1F33;border-radius:12px;background:#fff;padding:8px 12px;margin:8px 0 0;font-size:18px;font-weight:700;cursor:pointer}
+.st .st-q label.st-o input{width:26px;height:26px;min-height:0;flex:none;margin:0}
+.st label.st-f{display:block;font-size:18px;font-weight:800;margin:12px 0 4px;color:#0B1F33}
+.st .st-two{display:grid;grid-template-columns:1fr;gap:0 12px}
+.st .st-e{background:#FBE3E0;border:2px solid #A3281B;color:#7E1C12;border-radius:12px;padding:10px 12px;margin:12px 0;font-weight:700}
+.st .st-mail{border:2px solid #0B1F33;border-radius:16px;overflow:hidden;margin:12px 0;background:#fff}
+.st .st-mail header{background:#0B1F33!important;color:#fff;padding:10px 14px!important;font-weight:800;font-size:18px;display:block!important;border:0;position:static}
+.st .st-mail div{padding:12px 14px}
+.st .st-mail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:8px 0 0;background:none;border:0;padding:0;color:#0B1F33}
+@media (min-width:760px){.st{max-width:760px;margin:0 auto}.st .st-two{grid-template-columns:1fr 1fr}.st .st-b{max-width:420px}.st .st-acts{display:flex;flex-wrap:wrap;gap:0 12px}.st .st-acts .st-b{width:auto;min-width:230px}}
+#app .st-tile{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;background:#FBEFCB;border:3px solid #C9A86A;border-radius:14px;padding:10px 14px;margin:8px 0;font-family:inherit;font-size:18px;color:#0B1F33;cursor:pointer}
+#app .st-tile b{display:block;font-size:18px}#app .st-tile span{display:block;font-size:17px}#app .st-tile i{margin-left:auto;font-style:normal;font-size:26px}
+</style>
+<script id="bbs-steps">
+(function(){
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var TZ='America/Chicago';
+function low(t){t=String(t);return t.charAt(0).toLowerCase()+t.slice(1)}
+function when(d){if(!d)return '';var t=new Date(d);return isNaN(t)?'':t.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:TZ}).replace(' at ',', ')}
+/* A date and time typed in the box is Central time, whatever the phone is set to. */
+function toBox(d){if(!d)return ['',''];var p={};new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(d)).forEach(function(x){p[x.type]=x.value});return [p.year+'-'+p.month+'-'+p.day,p.hour+':'+p.minute]}
+function fromBox(d,t){if(!d||!t)return '';var want=d+' '+t,g=new Date(d+'T'+t+':00Z');for(var i=0;i<3;i++){var b=toBox(g).join(' ');var diff=new Date(want.replace(' ','T')+':00Z')-new Date(b.replace(' ','T')+':00Z');if(!diff)break;g=new Date(+g+diff)}return isNaN(g)?'':g.toISOString()}
+/** api: {load(as), press(p, as), go(screen), reset(), title} -> {show(stepId)} */
+window.BBSSteps=function(root,api){
+ var D=null,as=api.as||'',cur='',mail=null,err='',back=false,busy=false,openP={};
+ var OFF=[['','Yourself'],['president','Kurt'],['handicap','James'],['website','Pete'],['food','Zip'],['treasurer','Jon'],['vice','Jason']];
+ function step(id){return D.steps.filter(function(x){return x.id===id})[0]}
+ function icon(x){return x.state==='done'?['done','✓']:x.state==='skip'?['done','–']:x.state==='other'?['','–']:x.state==='back'||x.state==='changed'?['back','!']:x.open&&x.canPress?['mine','›']:['','']}
+ function line(x){
+  if(x.state==='done')return E((x.by||'Done')+(x.at?', '+when(x.at):''))+(x.note&&x.id==='crew'?'<br>'+E(x.note):'')+(x.when?'<br>Locks '+E(when(x.when)):'');
+  if(x.state==='skip')return 'Not needed ('+E(x.by)+')';
+  if(x.state==='other')return 'The current site does this one';
+  if(x.state==='back')return '<span class="bad">'+E(x.by)+' sent it back</span>';
+  if(x.state==='changed')return '<span class="bad">The rules changed. '+E(x.who)+' has to approve again</span>';
+  var w=x.kind==='auto'?'By itself':x.undecided?'Not decided who':E(x.who);
+  if(x.waits.length)return w+'. Waits on: '+E(low(x.waits[0].label));
+  return w+(x.dueText?(x.late?'. <b class="bad" style="display:inline">Was due '+E(x.dueText)+'</b>':(x.kind==='auto'?', ':', by ')+E(x.dueText)):'')}
+ function row(x){var i=icon(x),m=x.canPress&&x.mine&&!x.early;return '<button type="button" class="st-r b1-ok bb-noic'+(x.over?' done':m?' mine':'')+(x.late?' late':'')+'" data-st="'+x.id+'"><span class="st-i '+i[0]+'" aria-hidden="true">'+i[1]+'</span><span class="st-t"><b>'+E(x.label)+'</b><span>'+line(x)+'</span></span><span class="st-ch" aria-hidden="true">›</span></button>'}
+ function tryBox(){if(D.mode!=='trial')return '';
+  return '<div class="st-try"><b>Test copy. Nobody on the board is emailed.</b><label for="stAs">Press the buttons as</label><select id="stAs">'+OFF.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===as?' selected':'')+'>'+E(o[0]?o[1]:(D.owner||'Kevin'))+'</option>'}).join('')+'</select></div>'}
+ function list(){
+  var pc=D.total?Math.round(100*D.done/D.total):0,mine=D.steps.filter(function(x){return x.mine&&x.canPress&&!x.early});
+  var h='<div class="st-top"><div class="st-h1" role="heading" aria-level="2">'+E(D.event.title)+'</div><p>'+E(D.event.startText)+'</p><div class="st-bar" role="img" aria-label="'+D.done+' of '+D.total+' jobs done"><i style="width:'+pc+'%"></i></div><p><b>'+D.done+' of '+D.total+' jobs done</b></p></div>'+tryBox();
+  h+=mine.length?'<div class="st-you"><p class="st-h">'+E(D.me.name)+', '+(mine.length===1?'1 job is':mine.length+' jobs are')+' ready for you</p>'+mine.map(function(x){return '<button type="button" class="st-b b1-ok bb-noic" data-st="'+x.id+'">'+E(x.label)+' ›</button>'}).join('')+'</div>'
+   :'<div class="st-none"><b>'+E(D.me.name)+', nothing is waiting on you.</b></div>';
+  h+='<p class="st-h">Every step</p>'+D.parts.map(function(p){var s=D.steps.filter(function(x){return x.part===p.n}),d=s.filter(function(x){return x.over}).length,all=d===s.length,o=openP[p.n]===undefined?!all:openP[p.n];
+   return '<details class="st-p em-sec" data-p="'+p.n+'"'+(o?' open':'')+'><summary>'+(all?'✓ ':'')+p.n+'. '+E(p.title)+' <em>'+(all?'done':d?d+' of '+s.length:'')+'</em></summary>'+s.map(row).join('')+'</details>'}).join('');
+  if(D.mode==='trial')h+='<button type="button" class="st-b alt b1-ok bb-noic" id="stReset">Start the test over</button>';
+  return h}
+ /* The rules sheet: "Label:" lines with the indented lines under them. */
+ function sheet(t){var L=String(t||'').split('\n'),h='',o=false;L.slice(1).forEach(function(l){if(!l.trim())return;if(/^\S.*:$/.test(l)){h+='<p class="st-l">'+E(l.replace(/:$/,''))+'</p>'}else h+='<p style="margin:0 0 4px">'+E(l.trim())+'</p>'});return '<div class="st-c">'+h+'</div>'}
+ function mailBox(m){if(!m)return '';return '<div class="st-mail"><header>'+(m.trial?'This would go to '+E(m.to.join(', ')||'the board'):'Emailed to '+m.sent+' of '+m.to.length+' on the board')+'</header><div><b>'+E(m.subject)+'</b><pre>'+E(m.text)+'</pre></div></div>'}
+ function words(x,kinds){return kinds.map(function(k){var w=D.words[k];if(!w)return '';var t={announce:'Sign-up is open',reminder:'Reminder',lastCall:'Last call',handicap:'Each player’s handicap'}[k];
+   return '<div class="st-c" data-w="'+k+'"><p class="st-h" style="margin:0">'+t+'</p>'+(w.sendAt?'<p>Goes out by itself '+E(when(w.sendAt))+'</p>':'')+'<label class="st-f" for="stS_'+k+'">Subject</label><input id="stS_'+k+'" data-s value="'+E(w.subject)+'"><label class="st-f" for="stT_'+k+'">Message</label><textarea id="stT_'+k+'" data-t rows="10">'+E(w.text)+'</textarea>'+(w.perPlayer?'<p style="margin-top:8px">The site fills in the words in { } for each player.</p>':'')+'</div>'}).join('')}
+ function body(x){
+  var h='',f=x.canPress&&!x.mine&&!x.undecided?'<p class="st-none"><b>This is '+E(x.who==='Pro shop'?'the pro shop':x.who)+'’s job.</b> You can mark it done for them, and the email says you did.</p>':'';
+  if(x.kind==='auto')return '<div class="st-c"><p>The site does this one by itself. Nobody has to press anything, and the board is told when it happens.</p></div>'+(x.canPretend?'<button type="button" class="st-b alt b1-ok bb-noic" data-do="pretend">Test: pretend it happened</button>':'');
+  if(x.id==='rules'){
+   if(x.state==='back')h+='<div class="st-e">'+E(x.by)+' sent the rules back: '+E(x.note)+'</div>'+(x.canResend?'<p>Fix the rules on Events first, then send them to Kurt again.</p><button type="button" class="st-b go b1-ok bb-noic" data-do="resend">Fixed. Send to '+E(x.who)+' again</button>':'<p>Waiting on the fix. You get an email when it is ready to look at again.</p>');
+   if(x.state==='changed')h+='<div class="st-e">The rules changed after they were approved. Please look again.</div>';
+   if(x.canPress&&!x.over)h+=D.questions.map(function(q,i){q=q.q?q:{q:q};return '<fieldset class="st-q" data-q="'+i+'" style="min-width:0"><b>'+(D.questions.length>1?(i+1)+'. ':'')+E(q.q)+'</b>'+(q.why?'<p>'+E(q.why)+'</p>':'')+(q.options?q.options.map(function(o){return '<label class="st-o"><input type="radio" name="stQ'+i+'" value="'+E(o)+'"> '+E(o)+'</label>'}).join('')+'<label class="st-o"><input type="radio" name="stQ'+i+'" value="_"> Something else</label><input data-oth hidden aria-label="Your answer" style="margin-top:8px">':'<input data-oth aria-label="Your answer" style="margin-top:8px">')+'</fieldset>'}).join('');
+   if(x.state==='done'&&x.answers&&x.answers.length)h+='<div class="st-c">'+x.answers.map(function(a){return '<p><b>'+E(a.q)+'</b><br>'+E(a.a)+'</p>'}).join('')+'</div>';
+   h+='<p class="st-h">The rules players will see</p>'+sheet(D.rulesText);
+   if(x.canPress&&!x.over)h+=back?'<div class="st-c"><label class="st-f" for="stN" style="margin-top:0">What should change?</label><textarea id="stN" rows="4"></textarea><button type="button" class="st-b red b1-ok bb-noic" data-do="back">Send it back to Kevin</button><button type="button" class="st-b link b1-ok bb-noic" data-do="noback">Never mind</button></div>'
+    :'<div class="st-acts"><button type="button" class="st-b go b1-ok bb-noic" data-do="done">Approve the rules</button><button type="button" class="st-b red b1-ok bb-noic" data-do="askback">Send back</button></div>';
+   return h}
+  if(x.over)return x.note&&x.state!=='other'?'<div class="st-c"><p>'+E(x.note)+'</p></div>':x.state==='other'?'<div class="st-c"><p>'+E(x.note)+'</p></div>':'';
+  if(x.kind==='message')h+=words(x,x.id==='reminders'?['reminder','lastCall']:['announce']);
+  if(x.kind==='lock'){var b=toBox(D.lockDate);h+='<div class="st-c"><p>After this time, every player’s handicap for the event stays as it is.</p><div class="st-two"><div><label class="st-f" for="stD">Day</label><input type="date" id="stD" value="'+b[0]+'"></div><div><label class="st-f" for="stH">Time (Central)</label><input type="time" id="stH" value="'+b[1]+'"></div></div></div>'+(D.emailsOff?'':'<details class="st-p em-sec"><summary>The email players get</summary>'+words(x,['handicap'])+'</details>')}
+  if(x.id==='crew')h+='<div class="st-c"><div class="st-two"><div><label class="st-f" for="stA">First person</label><input id="stA" autocomplete="off"></div><div><label class="st-f" for="stB">Second person</label><input id="stB" autocomplete="off"></div></div></div>';
+  if(x.waits.length)return '<div class="st-c"><p><b>Waiting on:</b></p>'+x.waits.map(function(w){return '<p>'+E(w.who)+': '+E(low(w.label))+'</p>'}).join('')+'</div>'+(x.canSkip?'<button type="button" class="st-b link b1-ok bb-noic" data-do="skip">Not needed for this event</button>':'');
+  if(!x.canPress)return '<div class="st-c"><p>'+(x.kind==='approve'?'Only '+E(x.who)+' can press Approve.':'This one is '+E(x.who==='Pro shop'?'the pro shop':x.who)+'’s job.')+'</p></div>';
+  if(x.go&&api.go)h+='<button type="button" class="st-b alt b1-ok bb-noic" data-go="'+x.go+'">'+({fb:'Open the food order',flights:'Open flights and pairings',scores:'Open scores',skins:'Open skins',field:'Open the player list'}[x.go]||'Open it')+'</button>';
+  h=f+h+'<div class="st-acts"><button type="button" class="st-b go b1-ok bb-noic" data-do="done">'+E(x.button)+'</button>'+(x.canSkip?'<button type="button" class="st-b link b1-ok bb-noic" data-do="skip">Not needed for this event</button>':'')+'</div>';
+  return h}
+ function one(){var x=step(cur);if(!x){cur='';return list()}
+  var st=x.state==='done'?'Done by '+E(x.by||'the site')+(x.at?', '+E(when(x.at)):''):x.state==='skip'?'Not needed':x.kind==='auto'||x.undecided||x.state==='other'?E(x.who):E(x.who)+(x.dueText?(x.late?', was due ':', by ')+E(x.dueText):'');
+  return '<button type="button" class="st-b alt b1-ok bb-noic" data-do="list" style="margin:0 0 12px">‹ Every step</button><div class="st-top"><p>'+E(D.event.title)+'</p><div class="st-h1" role="heading" aria-level="2">'+(x.state==='done'?'✓ ':'')+E(x.label)+'</div><p>'+st+'</p></div>'+(D.mode==='trial'?'<div class="st-try"><b>Test copy. Pressing as '+E(D.me.name)+'.</b></div>':'')
+   +(err?'<div class="st-e" role="alert">'+E(err)+'</div>':'')+(mail?mailBox(mail):'')+body(x)+(x.canUndo?'<button type="button" class="st-b link b1-ok bb-noic" data-do="undo">Take it back</button>':'')}
+ function draw(top){if(D&&D.hidden){root.innerHTML='<div class="st"><div class="st-c"><b>The step list is not open to the board yet.</b></div></div>';return}
+  root.innerHTML='<div class="st">'+(cur?one():(err?'<div class="st-e" role="alert">'+E(err)+'</div>':'')+list())+'</div>';if(top)try{(api.top||function(){root.scrollIntoView({block:'start'})})()}catch(e){}}
+ async function load(){try{D=await api.load(as);err=''}catch(e){root.innerHTML='<div class="st"><div class="st-e">'+E(e.message||e)+'</div><button type="button" class="st-b b1-ok bb-noic" id="stAgain">Try again</button></div>';return false}return true}
+ async function press(what){
+  var x=step(cur),p={step:cur,what:what},q=function(s){return root.querySelector(s)};
+  if(what==='back'||what==='resend')p.note=(q('#stN')||{}).value||'';
+  if(cur==='rules'&&what==='done')p.answers=[].map.call(root.querySelectorAll('.st-q'),function(f){var r=f.querySelector('input[type=radio]:checked'),o=f.querySelector('[data-oth]');return r?(r.value==='_'?o.value:r.value):(f.querySelector('input[type=radio]')?'':o.value)});
+  if(what==='done'&&cur==='crew'){var a=q('#stA').value.trim(),b=q('#stB').value.trim();if(!a||!b){fail('Type both names.');return}p.note=a+' and '+b}
+  if(what==='done'&&x.kind==='lock'){p.when=fromBox(q('#stD').value,q('#stH').value)}
+  if(what==='done'&&root.querySelector('[data-w]'))p.words=[].map.call(root.querySelectorAll('[data-w]'),function(c){return {kind:c.getAttribute('data-w'),subject:c.querySelector('[data-s]').value,text:c.querySelector('[data-t]').value}});
+  busy=true;[].forEach.call(root.querySelectorAll('.st-b'),function(b){b.disabled=true});
+  try{var r=await api.press(p,as);D=r.view;mail=r.mail;delete openP[x.part];err='';back=false;busy=false;draw(true)}catch(e){busy=false;fail(String(e.message||e))}}
+ /* Keep what was typed when the server says no. */
+ function fail(m){[].forEach.call(root.querySelectorAll('.st-b'),function(b){b.disabled=false});var e=root.querySelector('.st-e.now');if(!e){e=document.createElement('div');e.className='st-e now';e.setAttribute('role','alert');var a=root.querySelector('[data-do=back]')||root.querySelector('[data-do=done]')||root.querySelector('[data-do]');a.closest('.st-acts')?a.closest('.st-acts').before(e):a.before(e)}e.textContent=m;try{e.scrollIntoView({block:'center'})}catch(x){}}
+ root.addEventListener('click',async function(ev){var t=ev.target.closest?ev.target:null;if(!t||busy)return;
+  var s=t.closest('[data-st]'),d=t.closest('[data-do]'),g=t.closest('[data-go]');
+  if(s){cur=s.getAttribute('data-st');mail=null;err='';back=false;draw(true);return}
+  if(g){api.go(g.getAttribute('data-go'));return}
+  if(t.closest('#stAgain')){if(await load())draw();return}
+  if(t.closest('#stReset')){busy=true;try{await api.reset();mail=null;as='';openP={};await load()}catch(e){err=String(e.message||e)}busy=false;draw(true);return}
+  var u=t.closest('summary'),dt=u&&u.parentNode,pn=dt&&dt.getAttribute('data-p');if(pn)openP[pn]=!dt.open;
+  if(!d)return;var w=d.getAttribute('data-do');
+  if(w==='list'){cur='';mail=null;err='';draw(true)}
+  else if(w==='askback'||w==='noback'){back=w==='askback';var keep=[].map.call(root.querySelectorAll('.st-q input'),function(i){return i.type==='radio'?i.checked:i.value});draw();[].forEach.call(root.querySelectorAll('.st-q input'),function(i,n){if(i.type==='radio')i.checked=keep[n];else{i.value=keep[n]}});oth();var n=root.querySelector('#stN');if(n)n.focus()}
+  else press(w)});
+ function oth(){[].forEach.call(root.querySelectorAll('.st-q'),function(f){var r=f.querySelector('input[value="_"]'),o=f.querySelector('[data-oth]');if(r)o.hidden=!r.checked})}
+ root.addEventListener('change',async function(ev){if(ev.target.id==='stAs'){as=ev.target.value;busy=true;await load();busy=false;draw()}else if(ev.target.type==='radio')oth()});
+ return {start:async function(id){cur=id||'';root.innerHTML='<div class="st"><p>Loading the steps…</p></div>';if(await load())draw()},data:function(){return D}}
+};
+/* ---- on the MGA Admin board ---- */
+if(typeof R==='undefined'||typeof call!=='function')return;
+var A='';
+R.steps=async function(id){var ev=S.ev;app.innerHTML='<h2>Board Steps</h2>'+evPicker("go('steps')")+'<div id="stRoot"></div>';
+ await window.BBSSteps(document.getElementById('stRoot'),{as:A,load:function(as){A=as;return call('boardSteps',ev,as)},press:function(p,as){return call('boardStepDo',ev,p,as)},reset:function(){A='';return call('boardStepsReset',ev)},go:function(k){go(k)}}).start(id)};
+var home=R.home;
+R.home=async function(){var r=await home.apply(this,arguments),ev=S.ev;
+ call('boardSteps',ev,'').then(function(d){if(!d||d.hidden||S.cur!=='home'||S.ev!==ev)return;var q=document.querySelector('#app .qa');if(!q||document.getElementById('stTile'))return;
+  var b=document.createElement('button');b.type='button';b.id='stTile';b.className='st-tile b1-ok bb-noic';b.innerHTML='<div><b>Board steps: '+d.done+' of '+d.total+' done</b><span>'+(d.mine.length?d.mine.length+(d.mine.length===1?' is':' are')+' ready for you':'Nothing is waiting on you')+'</span></div><i aria-hidden="true">›</i>';
+  b.onclick=function(){go('steps')};q.parentNode.insertBefore(b,q)}).catch(function(){});
+ return r};
+for(var k in home)try{R.home[k]=home[k]}catch(e){} /* already counted by the stale-screen guard: counted twice, Today would redraw forever */
+})();
+</script>
