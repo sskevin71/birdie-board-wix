@@ -106,7 +106,7 @@ window.BBSSteps=function(root,api){
    return '<div class="st-c" data-w="'+k+'"><p class="st-h" style="margin:0">'+t+'</p>'+(w.sendAt?'<p>Goes out by itself '+E(when(w.sendAt))+'</p>':'')+'<label class="st-f" for="stS_'+k+'">Subject</label><input id="stS_'+k+'" data-s value="'+E(w.subject)+'"><label class="st-f" for="stT_'+k+'">Message</label><textarea id="stT_'+k+'" data-t rows="10">'+E(w.text)+'</textarea>'+(w.perPlayer?'<p style="margin-top:8px">The site fills in the words in { } for each player.</p>':'')+'</div>'}).join('')}
  function body(x){
   var h='',f=x.canPress&&!x.mine&&!x.undecided?'<p class="st-none"><b>This is '+E(x.who==='Pro shop'?'the pro shop':x.who)+'’s job.</b> You can mark it done for them, and the email says you did.</p>':'';
-  if(x.kind==='auto')return '<div class="st-c"><p>The site does this one by itself. Nobody has to press anything, and the board is told when it happens.</p></div>'+(x.canPretend?'<button type="button" class="st-b alt b1-ok bb-noic" data-do="pretend">Test: pretend it happened</button>':'');
+  if(x.kind==='auto')return (x.waits.length&&!x.over?'<div class="st-c"><p><b>Waiting on:</b></p>'+x.waits.map(function(w){return '<p>'+E(w.who)+': '+E(low(w.label))+'</p>'}).join('')+'</div>':'')+'<div class="st-c"><p>The site does this one by itself. Nobody has to press anything, and the board is told when it happens.</p></div>'+(x.canPretend?'<button type="button" class="st-b alt b1-ok bb-noic" data-do="pretend">Test: pretend it happened</button>':'');
   if(x.id==='rules'){
    if(x.state==='back')h+='<div class="st-e">'+E(x.by)+' sent the rules back: '+E(x.note)+'</div>'+(x.canResend?'<p>Fix the rules on Events first, then send them to Kurt again.</p><button type="button" class="st-b go b1-ok bb-noic" data-do="resend">Fixed. Send to '+E(x.who)+' again</button>':'<p>Waiting on the fix. You get an email when it is ready to look at again.</p>');
    if(x.state==='changed')h+='<div class="st-e">The rules changed after they were approved. Please look again.</div>';
@@ -123,6 +123,7 @@ window.BBSSteps=function(root,api){
   if(x.waits.length)return '<div class="st-c"><p><b>Waiting on:</b></p>'+x.waits.map(function(w){return '<p>'+E(w.who)+': '+E(low(w.label))+'</p>'}).join('')+'</div>'+(x.canSkip?'<button type="button" class="st-b link b1-ok bb-noic" data-do="skip">Not needed for this event</button>':'');
   if(!x.canPress)return '<div class="st-c"><p>'+(x.kind==='approve'?'Only '+E(x.who)+' can press Approve.':'This one is '+E(x.who==='Pro shop'?'the pro shop':x.who)+'’s job.')+'</p></div>';
   if(x.go&&api.go)h+='<button type="button" class="st-b alt b1-ok bb-noic" data-go="'+x.go+'">'+({fb:'Open the food order',flights:'Open flights and pairings',scores:'Open scores',skins:'Open skins',field:'Open the player list'}[x.go]||'Open it')+'</button>';
+  if(x.opens)h+='<div class="st-c"><p>'+E(x.opens)+'</p></div>';
   h=f+h+'<div class="st-acts"><button type="button" class="st-b go b1-ok bb-noic" data-do="done">'+E(x.button)+'</button>'+(x.canSkip?'<button type="button" class="st-b link b1-ok bb-noic" data-do="skip">Not needed for this event</button>':'')+'</div>';
   return h}
  function one(){var x=step(cur);if(!x){cur='';return list()}

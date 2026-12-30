@@ -16,7 +16,8 @@ export const SAMPLE = {
 };
 /** window.StepsDemo: { events, load(eventId, as), press(eventId, p, as), reset(eventId), outbox } */
 export function demoScript(data) {
-  const src = fs.readFileSync(path.join(here, '../../src/backend/eventSteps.js'), 'utf8').replace(/^export (const|function)/gm, '$1');
+  const read = f => fs.readFileSync(path.join(here, '../../src/backend', f), 'utf8').replace(/^import .*$/gm, '').replace(/^export (const|function)/gm, '$1');
+  const src = `const { waitsForRelease, signupHeld } = (() => {${read('signupHold.js')}; return { waitsForRelease, signupHeld }; })();\n` + read('eventSteps.js');
   return `window.StepsDemo=(function(){${src}
 var DATA=${JSON.stringify(data).replace(/</g, '\\u003c')},ROWS={},OUT=[],owner=officer(DATA.board,'tournament');
 function item(id){return DATA.events.filter(function(e){return e.event._id===id})[0]||DATA.events[0]}

@@ -48,6 +48,7 @@ import { loginEmail as _leText, loginEmailPlan as _lePlan, BATCH as _LE_BATCH } 
 import { sendBoardMessageLive as _bmSend, boardMessagesSent as _bmSent, markLoginEmailSent as _bmMarkLogin } from 'backend/messageCenter';
 import { boardRecipients as _bmTo, loginInfoMessage as _bmLoginMsg, cleanMessage as _bmClean } from 'backend/boardMessage'; // Message the board (Kevin, Dec 15 2026)
 import { stepsFor as _stFor, stepPress as _stPress, stepsReset as _stReset } from 'backend/eventStepsStore'; // the board's step list (Kevin, Dec 29 2026)
+import { signupHeld as _signupHeld, SIGNUP_MAIL as _SIGNUP_MAIL } from 'backend/signupHold';
 import { fillPlayer, resultsMessage, pairingsMessage, suggestedMessages, fieldMessage, courseAlertMessage, chargeListMessage } from 'backend/messages';
 import { detectFlags, extractActions, eventForMonth, minutesEmail } from 'backend/minutes';
 import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
@@ -754,7 +755,11 @@ export const boardMessagePreview = webMethod(Permissions.SiteMember, async (id) 
         };
     })();
 });
-export const boardSendMessageNow = webMethod(Permissions.SiteMember, async (id) => { await admin('boardSendMessageNow'); return (async () => sendMessage(await wixData.get('EventMessages', id, SA)))(); });
+export const boardSendMessageNow = webMethod(Permissions.SiteMember, async (id) => { await admin('boardSendMessageNow'); return (async () => {
+    const m = await wixData.get('EventMessages', id, SA), ev = m && m.eventId ? await wixData.get('Events', m.eventId, SA).catch(() => null) : null;
+    if (ev && _signupHeld(ev) && _SIGNUP_MAIL.includes(m.kind)) throw new Error('Sign-up is not open yet. This email goes out when the event is released.');
+    return sendMessage(m);
+})(); });
 
 /** Team handicap on each printed card (Kevin, Dec 7 2026, 2b): every team with a player on the card, its number and working. */
 function withTeamHcps(built, ev, entries) {

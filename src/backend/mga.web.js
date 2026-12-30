@@ -10,6 +10,7 @@ import { mediaManager as _bbsMedia } from 'wix-media-backend';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
 import { MEMBER_VIDEOS as _HOWTO_MEMBER, JOIN_VIDEOS as _HOWTO_JOIN } from 'backend/howToVideos';
 import { Permissions, webMethod } from 'wix-web-module';
+import { heldPastDate as _heldPast } from 'backend/signupHold';
 import wixData, { Say as _Say, Beaten as _Beaten, Unsure as _Unsure, swapStart as _swapStart, swapRows as _swapRows, swapFlights as _swapFlights, plain as _plain } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { saveCard as _saveCard, postFromCards as _postFromCards, holesOf as _cardHoles } from 'backend/cardSave'; // two phones, one player: both kept (Kevin, Dec 29 2026)
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
@@ -159,6 +160,7 @@ async function _bmContext(orgId, evList) {
 }
 
 function signupState(ev, entry, now = new Date()) {
+  if (_heldPast(ev, now)) return { state: 'notOpen', label: 'Sign Up opens soon' }; // waits for the board's release (backend/signupHold.js)
   if (!ev.onlineSignup) return { state: 'none', label: '' };
   // P1 item 8 (Dec 5 2026): "Sign Up opens Sun, Jan 10" (Central time) until the event's own sign-up open date
   if (ev.signupOpens && now < new Date(ev.signupOpens) && !_isBoardTest(ev)) return { state: 'notOpen', label: `Sign Up opens ${new Date(ev.signupOpens).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' })}` };
@@ -356,7 +358,7 @@ export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEF
   const fieldBy = await _homeFields(upList.filter(e => e.status !== 'draft'), member._id);
   const cmS = await _cmSettings(orgId).catch(() => null); // S-014: Hole-in-One option on each card
   const nextEvents = upList.map(e => ({ ...(fieldBy.get(e._id) || {}), fieldLimit: e.fieldLimit || null, teamSize: e.teamSize || 1, draft: e.status === 'draft',
-    opensLabel: e.signupOpens && now < new Date(e.signupOpens) ? 'Sign-up opens ' + _ctDay(e.signupOpens) : '',
+    opensLabel: e.signupOpens && now < new Date(e.signupOpens) ? 'Sign-up opens ' + _ctDay(e.signupOpens) : _heldPast(e, now) ? 'Sign-up opens soon' : '',
     closesLabel: e.deadline && now < new Date(e.deadline) ? 'Sign-up closes ' + _ctDay(e.deadline, true) : '',
     _id: e._id, title: e.title, startDate: e.startDate, endDate: e.endDate || null, courseName: e.courseName, startType: e.startType, startTime: e.startTime,
     description: e.description ? String(e.description).slice(0, 1500) : null, // S-003 (Dec 5 2026); S-014 (Dec 9): the whole description

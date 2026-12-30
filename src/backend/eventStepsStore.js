@@ -9,6 +9,7 @@ import wixData from 'backend/safeData'; // wix-data with writes that send only w
 import { collections as _collections } from 'wix-data.v2';
 import { elevate as _elevate } from 'wix-auth';
 import { STEP_COLLECTION, STEP, OFFICES, buildSteps, press, stepEmail, stepMode, officer, listeners, rowId, saidLine, whenWords } from 'backend/eventSteps';
+import { waitsForRelease, readyToOpen } from 'backend/signupHold';
 import { questionsFor } from 'backend/approveQuestions';
 import { sheetText } from 'backend/tournamentSheet';
 import { lockDateFor } from 'backend/syncRules';
@@ -95,11 +96,12 @@ export async function stepPress(eventId, orgId, me, owner, as, p) {
     if (s.kind === 'lock') { const ev = await wixData.get('Events', f.event._id, SA); ev.handicapLockRule = 'custom'; ev.handicapLockDate = new Date(res.row.when); await wixData.update('Events', ev, SA); }
     if (s.msgs && !f.emailsOff) {
       const list = await ensureEventMessages(f.event._id, {});
-      for (const m of list.filter(x => s.msgs.includes(x.kind) && x.status !== 'sent')) { const w = words.find(x => x.kind === m.kind); await wixData.update('EventMessages', { ...m, ...(w ? { subject: w.subject, text: w.text, edited: true } : {}), status: 'approved' }, SA); }
+      for (const m of list.filter(x => s.msgs.includes(x.kind) && x.status !== 'sent')) { const w = words.find(x => x.kind === m.kind); await wixData.update('EventMessages', { ...m, ...(w ? { subject: w.subject, text: w.text, edited: true } : {}), approvedAt: new Date(), status: 'approved' }, SA); }
     }
   }
   if (cur) await wixData.update(STEP_COLLECTION, row, SA); else await wixData.insert(STEP_COLLECTION, row, SA);
   const after = { ...f, rows: f.rows.filter(r => r.step !== s.id).concat([row]), ...(s.kind === 'lock' && row.when ? { lockDate: row.when } : {}) };
+  const opened = await openIfReady(after); // released on or after its sign-up date: open now, not at the next hourly check
   let mail = null;
   if (res.tell !== 'none') {
     const link = `https://www.birdieboardsolutions.com/board?view=steps&ev=${encodeURIComponent(f.event._id)}`;
@@ -110,7 +112,20 @@ export async function stepPress(eventId, orgId, me, owner, as, p) {
     if (!trial) for (const t of to) { const r = await sendEmail({ email: t.email, firstName: t.firstName, organizationId: orgId }, m.subject, m.text).catch(() => ({ ok: false })); if (r && r.ok) sent++; }
     mail = { subject: m.subject, text: m.text, to: to.map(t => t.firstName), sent, trial };
   }
-  return { mail, view: await stepsFor(eventId, orgId, me, owner, as) };
+  return { mail, opened, view: await stepsFor(eventId, orgId, me, owner, as) };
+}
+
+/**
+ * Opens an event whose sign-up waits for the board (backend/signupHold.js): the board's own approval and release, never a trial
+ * press, and never before its sign-up open date. Reads the event again first, so a board member's own change is never undone.
+ */
+async function openIfReady(f) {
+  if (!waitsForRelease(f.event) || !readyToOpen(f.event, buildSteps(f), f.mode, new Date())) return false;
+  const ev = await wixData.get('Events', f.event._id, SA);
+  if (!readyToOpen(ev, buildSteps({ ...f, event: ev }), f.mode, new Date())) return false;
+  ev.status = 'open'; ev.onlineSignup = true; ev.signupOpenedAt = new Date();
+  await wixData.update('Events', ev, SA);
+  return true;
 }
 
 /**
@@ -120,11 +135,12 @@ export async function stepPress(eventId, orgId, me, owner, as, p) {
  */
 export async function stepsSweep(orgId) {
   const org = await wixData.get('Organizations', orgId, SA).catch(() => null);
-  if (stepMode(org) !== 'on') return { mode: stepMode(org), told: 0 };
+  if (stepMode(org) !== 'on') return { mode: stepMode(org), told: 0, opened: 0 };
   await ensureCollection();
   const now = Date.now(), evs = await ALL(wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(now - 14 * 864e5)).le('startDate', new Date(now + 75 * 864e5)));
-  let told = 0;
+  let told = 0, opened = 0;
   for (const ev of evs) {
+    if (ev.status === 'draft' && waitsForRelease(ev)) { if (await openIfReady(await loadFacts(ev._id, orgId, null, false, '')).catch(e => { console.error('Open sign-up', ev._id, e); return false; })) { opened++; ev.status = 'open'; } }
     if (ev.status === 'draft' || ev.testEvent === true) continue;
     const f = await loadFacts(ev._id, orgId, null, false, ''), v = buildSteps(f);
     for (const x of v.steps.filter(s => s.state === 'done' && !f.rows.some(r => r.step === s.id && r.status === 'done'))) {
@@ -138,7 +154,7 @@ export async function stepsSweep(orgId) {
       told++;
     }
   }
-  return { mode: 'on', told };
+  return { mode: 'on', told, opened };
 }
 
 /** The trial starts over: only trial rows go, never the board's own. */

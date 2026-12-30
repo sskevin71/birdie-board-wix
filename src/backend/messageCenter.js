@@ -11,6 +11,7 @@ import { emailTransmissions } from '@wix/email-transmissions';
 import { auth } from '@wix/essentials';
 import { suggestedMessages, fillPlayer, weatherWords } from 'backend/messages';
 import { lockDateFor } from 'backend/syncRules';
+import { signupHeld, SIGNUP_MAIL, mailDueFrom } from 'backend/signupHold';
 import { courseHandicap, tournamentHandicap, baseTee } from 'backend/handicaps';
 import { buildSheet as _bbsBuildSheet, ruleLines as _bbsRuleLines, DEFAULT_DETAILS as _bbsDefaults } from 'backend/tournamentSheet';
 import { buildCards as _bbsBuildCards } from 'backend/scorecards';
@@ -187,7 +188,9 @@ export async function jobSendMessages() {
   const out = [];
   for (const m of due) {
     const ev = m.promoId ? { _id: m.promoId, organizationId: m.organizationId } : await wixData.get('Events', m.eventId, SA).catch(() => null);
-    const tooLate = !ev || Date.now() - new Date(m.sendAt).getTime() > 12 * 3600e3 || (m.perPlayer && ev.deadline && new Date() > new Date(ev.deadline)) || (ev.deadline && m.kind !== 'handicap' && m.kind !== 'custom' && new Date() > new Date(ev.deadline));
+    // Sign-up waits for the board's release (backend/signupHold.js): so do its emails. Not sent, not marked missed.
+    if (!m.promoId && ev && signupHeld(ev) && SIGNUP_MAIL.includes(m.kind) && !(ev.deadline && new Date() > new Date(ev.deadline))) continue;
+    const tooLate = !ev || Date.now() - mailDueFrom(m, ev) > 12 * 3600e3 || (m.perPlayer && ev.deadline && new Date() > new Date(ev.deadline)) || (ev.deadline && m.kind !== 'handicap' && m.kind !== 'custom' && new Date() > new Date(ev.deadline));
     if (tooLate) { await wixData.update('EventMessages', { ...m, status: 'missed', lastError: m.lastError || 'Not sent in time' }, SA); continue; }
     if (!m.promoId) { const org = await wixData.get('Organizations', ev.organizationId, SA).catch(() => null);
       const why = autoEmailsOff(ev, org);

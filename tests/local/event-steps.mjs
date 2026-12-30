@@ -111,4 +111,42 @@ ok(/Only a trial/.test(await err(() => as(KEV, () => B.boardStepsReset('e1')))),
 db.put('Organizations', [orgRow({ boardSteps: { mode: 'off' } })]); ok((await as(KEV, () => B.boardSteps('e1'))).hidden, 'off: hidden from everyone');
 db.put('Organizations', [orgRow({})]); const keep = db.all('EventSteps').filter(x => !x.trial).length; await as(KEV, () => B.boardStepsReset('e1'));
 ok(db.all('EventSteps').every(x => !x.trial) && db.all('EventSteps').length === keep, 'start over clears only the trial');
+// ---- sign-up that waits for the approval and the release (Kevin, Dec 29 2026, 8:15 PM: "Make it wait")
+{ const H = await import('../../src/backend/signupHold.js'), M = await import('../../src/backend/messageCenter.js'), G = await import('../../src/backend/mga.web.js');
+  const RB = 'bed4c7d5-1e1c-4ee0-b2be-9b65f30f0cf4', fs = await import('fs'), WD = (await import('wix-data')).default, real = Date, rb = () => db.get('Events', RB), msg = () => db.get('EventMessages', RB + '-announce');
+  let shift = 0; class Clock extends real { constructor(...a) { a.length ? super(...a) : super(real.now() + shift); } static now() { return real.now() + shift; } }
+  const at = iso => { shift = new real(iso).getTime() - real.now(); globalThis.Date = Clock; };
+  const OPEN = '2027-01-10T06:00:00Z', fresh = async (mode, x) => { db.put('Organizations', [orgRow({ boardSteps: { mode } })]);
+    for (const r of db.all('EventSteps').filter(r => r.eventId === RB)) await WD.remove('EventSteps', r._id);
+    db.put('Events', [{ _id: RB, organizationId: 'sterling-mga', title: 'Rust Buster', startDate: new real('2027-02-13T15:00:00Z'), signupOpens: new real(OPEN), deadline: new real('2027-02-11T00:00:00Z'), status: 'draft', onlineSignup: true, teamSize: 1, courseId: 'sterling', entryFee: 50, details: {}, signupOpenedAt: null, ...x }]);
+    db.put('EventMessages', [{ _id: RB + '-announce', organizationId: 'sterling-mga', eventId: RB, kind: 'announce', status: 'approved', edited: true, subject: 'Sign Up Now Open', text: 'Sign up', audience: 'all members', sendAt: new real(OPEN) }]); mails.length = 0; };
+  const hour = async () => { await S.jobSteps(); await M.jobSendMessages(); }, signMails = () => mails.filter(m => /Sign Up Now Open/.test(m.raw)).length;
+  const kurt = () => as('w-kurt', () => B.boardStepDo(RB, { step: 'rules', what: 'done', answers: ['116'] })), rel = () => as(KEV, () => B.boardStepDo(RB, { step: 'release', what: 'done' }));
+  ok(!fs.readdirSync('data/sterling').some(f => { const j = f.endsWith('.json') ? JSON.parse(fs.readFileSync('data/sterling/' + f, 'utf8')) : {}; return H.WAITS_FOR_RELEASE.includes(j.eventId) && j.set; }), 'wait: no dated switch in the repo can open Rust Buster');
+  at('2027-01-05T15:00:00Z'); await fresh('on');
+  v = await as('w-kurt', () => B.boardSteps(RB)); ok(st(v, 'signupOpen').waits.map(w => w.id).join() === 'rules,release', 'wait: the list says sign-up waits for the approval and the release');
+  at('2027-01-10T06:05:00Z'); await hour(); ok(rb().status === 'draft' && signMails() === 0 && msg().status === 'approved', 'wait: January 10 with no approval: closed, no sign-up email, and the email is not lost');
+  at('2027-01-12T18:00:00Z'); await hour(); ok(rb().status === 'draft' && signMails() === 0 && msg().status === 'approved', 'wait: two days later: still closed, still no email');
+  ok(/not open yet/.test(await err(() => as(KEV, () => B.boardSendMessageNow(RB + '-announce')))) && signMails() === 0, 'wait: nobody can send the sign-up email by hand while it is closed');
+  ok(H.heldPastDate(rb()), 'wait: members see "opens soon", not a button');
+  ok(/Waiting on Kurt/.test(await err(rel)), 'wait: no release before the approval');
+  await kurt(); await hour(); ok(rb().status === 'draft' && signMails() === 0, 'wait: approved but not released: closed');
+  ok(/Only Kevin can release/.test(await err(() => as('w-kurt', () => B.boardStepDo(RB, { step: 'release', what: 'done' })))) && /not needed|Only the President/i.test(await err(() => as(KEV, () => B.boardStepDo(RB, { step: 'release', what: 'skip' })))), 'wait: only Kevin releases it, and the release cannot be skipped');
+  r = await rel(); ok(r.opened === true && rb().status === 'open' && rb().onlineSignup === true && !!rb().signupOpenedAt, 'wait: released after January 10: open at once');
+  ok(signMails() === 0, 'wait: the sign-up email never goes before it is open'); await hour(); const n1 = signMails(); await hour(); ok(n1 > 0 && signMails() === n1 && msg().status === 'sent', 'wait: then it goes out once, though its own time was two days ago (' + n1 + ')');
+  // approved and released early
+  at('2027-01-04T15:00:00Z'); await fresh('on'); await kurt(); r = await rel(); await hour(); ok(!r.opened && rb().status === 'draft' && signMails() === 0, 'wait: approved and released on January 4: still closed');
+  at('2027-01-10T05:58:00Z'); await hour(); ok(rb().status === 'draft', 'wait: two minutes before January 10: closed');
+  at('2027-01-10T06:02:00Z'); await S.jobSteps(); ok(rb().status === 'open', 'wait: just after midnight January 10: open'); await M.jobSendMessages(); ok(signMails() > 0, 'wait: and the email goes minutes later');
+  // taken back, or the rules changed, before the day
+  at('2027-01-04T15:00:00Z'); await fresh('on'); await kurt(); await rel(); await as(KEV, () => B.boardStepDo(RB, { step: 'release', what: 'undo' })); at('2027-01-10T06:02:00Z'); await hour(); ok(rb().status === 'draft', 'wait: a release taken back does not open it');
+  at('2027-01-04T15:00:00Z'); await fresh('on'); await kurt(); await rel(); db.put('Events', [{ ...rb(), entryFee: 75 }]); at('2027-01-10T06:02:00Z'); await hour(); ok(rb().status === 'draft', 'wait: rules changed after the approval: closed until Kurt approves again');
+  await kurt(); ok(rb().status === 'open', 'wait: he approves the new rules and it opens, the release still stands');
+  // trial presses, off, by hand, after the deadline, another event
+  at('2027-01-12T18:00:00Z'); await fresh('trial'); await as(KEV, () => B.boardStepDo(RB, { step: 'rules', what: 'done', answers: ['116'] }, 'president')); await as(KEV, () => B.boardStepDo(RB, { step: 'release', what: 'done' })); await hour();
+  ok(rb().status === 'draft' && signMails() === 0, 'wait: trial presses open nothing'); db.put('Organizations', [orgRow({ boardSteps: { mode: 'on' } })]); await hour(); ok(rb().status === 'draft', 'wait: nor do they count once the board has it');
+  await fresh('trial', { status: 'open' }); at('2027-01-10T06:05:00Z'); await hour(); ok(signMails() > 0, 'wait: opened by hand on Events: the wait is over and the email goes');
+  at('2027-02-11T12:00:00Z'); await fresh('on'); await kurt(); await rel(); await hour(); ok(rb().status === 'draft' && signMails() === 0, 'wait: released after sign-up would have closed: nothing opens');
+  ok(!H.waitsForRelease({ _id: 'e1', status: 'draft' }) && !H.signupHeld({ _id: 'e2', status: 'draft' }), 'wait: every other event is as before');
+  globalThis.Date = real; }
 console.log(bad ? 'FAILED ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);

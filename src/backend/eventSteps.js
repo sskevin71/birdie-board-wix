@@ -1,12 +1,14 @@
 // The board's step list for each MGA event (Kevin, Dec 29 2026: "who needs to do what before anything can move forward ...
 // a confirmation that, hey, Zip has ordered the food. Hey, Kurt has modified the rules"; "give him an approve button";
 // "just show all the steps and say that it's done"; 6:23 PM "Build it", a test copy first).
-// Pure rules only (no Wix imports), so the test copy and tests/local/event-steps.mjs run the same code as the site.
+// Pure rules only (no Wix imports; signupHold.js is pure too), so the test copy and tests/local/event-steps.mjs run the same code as the site.
 // Data: eventStepsStore.js. Web methods: boardSteps, boardStepDo in board.web.js. Screen: tests/local/steps-block.html.
 //
 // Whose job it is follows the board title on the Members row, so it moves with the office, not with a name.
 // Who may press: the person whose job it is; the President and the Tournament Chairman may also mark a job for someone
 // else (it says so). An approval is only ever pressed by the person who has to approve.
+
+import { waitsForRelease, signupHeld } from 'backend/signupHold';
 
 export const STEP_COLLECTION = 'EventSteps';
 /** settings.boardSteps.mode: 'trial' (only the platform owner sees it, nothing is emailed), 'on' (the board), 'off'. */
@@ -95,10 +97,11 @@ export function buildSteps(facts) {
   (facts.messages || []).forEach(m => { msgs[m.kind] = m; });
   const base = { signupOpens: T(ev.signupOpens), deadline: T(ev.deadline), start: T(ev.startDate), lock: T(lockDate) };
   const mark = rulesMark(facts.rulesText);
+  const waitsRel = waitsForRelease(ev), held = signupHeld(ev); // this event's sign-up waits for the approval and the release
   const helper = !!me && (!!facts.owner || isOffice(me, 'president', board) || isOffice(me, 'tournament', board));
   const list = STEPS.map(s => {
     const row = rows[s.id], people = s.who.map(o => (o === 'proshop' ? { office: o, name: 'Pro shop', id: '' } : { office: o, name: first(officer(board, o)) || OFFICES[o].name, id: (officer(board, o) || {})._id || '' }));
-    const x = { id: s.id, part: s.part, label: s.label, kind: s.kind, any: !!s.any, undecided: !!s.undecided, button: s.button || (s.kind === 'approve' ? 'Approve' : s.kind === 'message' ? 'Approve the email' : 'Done'), ask: s.ask || '', when: null, go: s.go || '', needs: s.needs || [],
+    const x = { id: s.id, part: s.part, label: s.label, kind: s.kind, any: !!s.any, undecided: !!s.undecided, button: s.button || (s.kind === 'approve' ? 'Approve' : s.kind === 'message' ? 'Approve the email' : 'Done'), ask: s.ask || '', when: null, go: s.go || '', needs: held && s.id === 'signupOpen' ? ['rules', 'release'] : held && s.id === 'signupSent' ? ['release', 'signupOpen'] : s.needs || [],
       who: s.kind === 'auto' ? 'The site' : s.undecided ? 'Not decided' : people.map(p => p.name).join(s.any ? ' or ' : ' and ').replace(/^(.*) or (.*) or (.*)$/, '$1, $2 or $3'),
       mine: !!me && people.some(p => p.id && p.id === me._id), due: '', state: 'todo', by: '', at: null, note: '', forOther: false, dueText: '', late: false };
     if (s.due && base[s.due[0]] !== null) x.due = addDays(dayKey(base[s.due[0]]), s.due[1]);
@@ -110,7 +113,7 @@ export function buildSteps(facts) {
     else if (row && row.status === 'back') { x.state = 'back'; x.by = row.by || ''; x.at = row.at || null; x.note = row.note || ''; x.answers = row.answers || []; }
     if (s.id === 'rules' && x.state === 'done' && row.mark && row.mark !== mark) { x.state = 'changed'; }
     if (x.state === 'todo') {
-      if (s.id === 'signupOpen' && ev.status !== 'draft' && base.signupOpens !== null && now >= base.signupOpens) site(new Date(base.signupOpens));
+      if (s.id === 'signupOpen' && ev.status !== 'draft' && base.signupOpens !== null && now >= base.signupOpens) site(new Date(T(ev.signupOpenedAt) || base.signupOpens));
       if (s.id === 'signupClosed' && base.deadline !== null && now >= base.deadline) site(new Date(base.deadline));
       if (s.id === 'signupSent') { const m = msgs.announce; if (m && m.status === 'sent') site(m.sentAt); }
       if (s.id === 'remSent') { const m = msgs.lastCall; if (m && m.status === 'sent') site(m.sentAt); }
@@ -134,6 +137,7 @@ export function buildSteps(facts) {
     x.canPretend = !!facts.trial && !x.over && s.kind === 'auto';
     x.canPress = !x.over && s.kind !== 'auto' && !x.waits.length && (x.mine || (helper && s.kind !== 'approve'));
     x.canSkip = !x.over && s.kind !== 'approve' && s.kind !== 'auto' && helper;
+    if (waitsRel && x.id === 'release') { x.opens = !held ? '' : base.signupOpens !== null && now < base.signupOpens ? `Sign-up opens on ${dayWords(dayKey(base.signupOpens))}, not before. Its email goes out then, once the words are approved.` : 'Sign-up opens right away. Its email goes out within the hour, once the words are approved.'; x.canSkip = false; x.canPress = x.canPress && (x.mine || !!facts.owner); } // the Release is Kevin's own press
     x.canUndo = (x.state === 'done' || x.state === 'skip') && !!rows[x.id] && !!me && (rows[x.id].byId === me._id || (helper && s.kind !== 'approve'));
     x.canResend = x.id === 'rules' && x.state === 'back' && helper;
     if (x.id === 'rules' && x.state === 'back') x.canPress = false;
@@ -181,7 +185,7 @@ export function press(facts, p) {
   }
   if (p.what !== 'done') return no('That is not something this button does.');
   if (x.state === 'back') return no('The rules were sent back. They need fixing first.');
-  if (!x.canPress) return no(s.kind === 'approve' ? `Only ${x.who} can approve this.` : `This one is ${x.who === 'Pro shop' ? 'the pro shop' : x.who}'s job.`);
+  if (!x.canPress) return no(s.id === 'release' && x.opens ? `Only ${x.who} can release this event.` : s.kind === 'approve' ? `Only ${x.who} can approve this.` : `This one is ${x.who === 'Pro shop' ? 'the pro shop' : x.who}'s job.`);
   if (s.ask && !note) return no(s.ask);
   const qs = p.questions || [], ans = (p.answers || []).map(a => String(a || '').trim().slice(0, 300));
   if (s.id === 'rules' && qs.some((q, i) => !ans[i])) return no(qs.length === 1 ? 'Answer the question first.' : 'Answer every question first.');
