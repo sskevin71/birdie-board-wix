@@ -113,6 +113,7 @@ function holeSeq(unit, kind, strokeIndex) {
     const g = unit.holes ? unit.holes[i] : null;
     if (g === null || g === undefined) return Infinity;
     if (kind === 'gross') return g;
+    if (Array.isArray(unit.netHoles) && unit.netHoles.length === strokeIndex.length && unit.netHoles[i] != null) return unit.netHoles[i]; // own-ball pairs: the team's net on the hole is already worked out
     return g - strokesOnHole(unit.handicap ?? 0, strokeIndex[i], strokeIndex.length);
   });
 }
@@ -253,7 +254,7 @@ export function combineDayScores(rows, days) {
   const missing = perDay.filter(x => x.gross == null).map(x => x.day);
   const sum = k => perDay.every(x => x[k] != null) ? round2(perDay.reduce((a, x) => a + x[k], 0)) : null;
   const last = perDay[perDay.length - 1];
-  return { gross: missing.length ? null : sum('gross'), net: missing.length ? null : sum('net'), handicapUsed: missing.length ? null : sum('handicapUsed'), holes: last.holes, perDay, missing, days: n };
+  return { gross: missing.length ? null : sum('gross'), net: missing.length ? null : sum('net'), handicapUsed: missing.length ? null : sum('handicapUsed'), holes: last.holes, netHoles: last.netHoles || null, perDay, missing, days: n };
 }
 
 /**

@@ -1,0 +1,81 @@
+{
+ "note": "Kevin, Dec 29 2026: \"double check the rules of every tournament for 2027 and make sure that they match the rules ... from the 2026 setups.\" Each rule changes only while the site still has the value compared that day (was), so a later change by the board is never undone. After until this file does nothing.",
+ "eventId": "2027-birdie-mania",
+ "rules": {
+  "deadline": {
+   "was": {
+    "$date": "2027-05-07T00:00:00.000Z"
+   },
+   "is": {
+    "$date": "2027-05-05T23:00:00.000Z"
+   }
+  },
+  "teeRule": {
+   "was": "by age",
+   "is": "fixed"
+  },
+  "details.localRules": {
+   "was": {
+    "holeOut": true,
+    "clubLimit": true,
+    "liftCleanPlace": "in closely mown areas through the green",
+    "oneBall": "NOT in effect",
+    "lateralHazards": true,
+    "twoBalls": true,
+    "paceOfPlay": "MGA Pace of Play Guidelines",
+    "outOfBounds": "White Stakes, Homeowner's Fence Lines or inside edge of road curbs"
+   },
+   "is": {
+    "clubLimit": true,
+    "embeddedBall": "through the green",
+    "oneBall": "NOT in effect",
+    "lateralHazards": true,
+    "outOfBounds": "White Stakes, Homeowner's Fence Lines or inside edge of road curbs",
+    "twoBalls": true,
+    "paceOfPlay": "MGA Pace of Play Guidelines"
+   }
+  },
+  "details.rulesCommittee": {
+   "was": "",
+   "is": "The Sterling CC Golf Professional Staff"
+  },
+  "details.teeBase": {
+   "was": "White",
+   "is": "Red"
+  },
+  "details.teeOptions": {
+   "was": [
+    {
+     "age": 65,
+     "tee": "Gold"
+    },
+    {
+     "age": 80,
+     "tee": "Red"
+    }
+   ],
+   "is": []
+  },
+  "details.teesOffered": {
+   "was": [
+    "White",
+    "Gold",
+    "Red"
+   ],
+   "is": [
+    "Red"
+   ]
+  },
+  "details.formatNotes": {
+   "was": [],
+   "is": [
+    "Each player will play his own ball for all 18 holes."
+   ]
+  },
+  "details.sideGames": {
+   "was": "",
+   "is": "Closest to the hole on two par 3s, $60 each."
+  }
+ },
+ "until": "2027-03-01T06:00:00Z"
+}

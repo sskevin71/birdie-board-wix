@@ -25,7 +25,7 @@ for (const w of [390, 1280]) {
   await tab(page, '^Cuadro$'); r = await look(page);
   ok(/Ronda 1 · 10\/14 resultados/.test(r.main) && /R1 · Partido 1/.test(r.main) && /Partido 11/.test(r.main), w + ' Cuadro: rounds and matches in Spanish ' + r.main.slice(0, 200));
   for (const t of PLAYER) { await tab(page, '^(' + t + ')$'); r = await look(page);
-    ok(!r.side && r.h <= Math.max(1.6, enH[t] + 0.08) && !r.err, w + ' Español ' + t.split('|').pop() + ': ' + r.h + ' screens (English ' + enH[t] + ')'); }
+    ok(!r.side && r.h <= Math.max(1.6, enH[t] + 0.1) && !r.err, w + ' Español ' + t.split('|').pop() + ': ' + r.h + ' screens (English ' + enH[t] + ')'); } // 0.08 until Dec 29 2026: tab words are no longer broken in two, so the longer Spanish words can take a third row
   await page.selectOption('#bbsLangBtn select', 'fr'); await page.waitForTimeout(700); await tab(page, '^Tableau$'); r = await look(page);
   ok(r.code === 'FR' && /Tour 1 · 10\/14 résultats/.test(r.main) && /T1 · Match 1/.test(r.main), w + ' Français: Tableau');
   await page.selectOption('#bbsLangBtn select', 'en'); await page.waitForTimeout(700); r = await look(page);
