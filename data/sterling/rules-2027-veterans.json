@@ -1,0 +1,19 @@
+{
+ "note": "Kevin, Dec 29 2026: \"double check the rules of every tournament for 2027 and make sure that they match the rules ... from the 2026 setups.\" Each rule changes only while the site still has the value compared that day (was), so a later change by the board is never undone. After until this file does nothing.",
+ "eventId": "00cb10f1-fa36-43f2-a75d-b6c5b47e2fb9",
+ "rules": {
+  "details.skins": {
+   "was": "none",
+   "is": "gross"
+  },
+  "details.skinsBuyIn": {
+   "was": 0,
+   "is": 20
+  },
+  "details.sideGames": {
+   "was": "",
+   "is": "Closest to the hole on two par 3s, $60 each."
+  }
+ },
+ "until": "2027-03-01T06:00:00Z"
+}

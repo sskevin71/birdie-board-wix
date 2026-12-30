@@ -1,0 +1,70 @@
+{
+ "note": "Kevin, Dec 29 2026: \"double check the rules of every tournament for 2027 and make sure that they match the rules ... from the 2026 setups.\" Each rule changes only while the site still has the value compared that day (was), so a later change by the board is never undone. After until this file does nothing.",
+ "eventId": "49d34d71-5982-4153-af2a-c121f6dd7099",
+ "rules": {
+  "fieldLimit": {
+   "was": 124,
+   "is": 72
+  },
+  "deadline": {
+   "was": {
+    "$date": "2027-01-08T00:00:00.000Z"
+   },
+   "is": {
+    "$date": "2027-01-07T00:00:00.000Z"
+   }
+  },
+  "teeRule": {
+   "was": "by age",
+   "is": "composite"
+  },
+  "details.localRules": {
+   "was": {
+    "holeOut": true,
+    "clubLimit": true,
+    "liftCleanPlace": "in closely mown areas through the green",
+    "oneBall": "NOT in effect",
+    "lateralHazards": true,
+    "twoBalls": true,
+    "paceOfPlay": "MGA Pace of Play Guidelines",
+    "outOfBounds": "White Stakes, Homeowner's Fence Lines or inside edge of road curbs"
+   },
+   "is": {
+    "clubLimit": true,
+    "embeddedBall": "through the green",
+    "oneBall": "NOT in effect",
+    "lateralHazards": true,
+    "outOfBounds": "White Stakes, Homeowner's Fence Lines or inside edge of road curbs",
+    "twoBalls": true,
+    "paceOfPlay": "MGA Pace of Play Guidelines"
+   }
+  },
+  "details.rulesCommittee": {
+   "was": "",
+   "is": "The Sterling CC Golf Professional Staff"
+  },
+  "details.teeSelection": {
+   "was": "player",
+   "is": "admin"
+  },
+  "details.skinsBuyIn": {
+   "was": 40,
+   "is": 20
+  },
+  "details.formatNotes": {
+   "was": [],
+   "is": [
+    "Partners can be no more than 8 strokes apart."
+   ]
+  },
+  "details.customRules": {
+   "was": [],
+   "is": [
+    "Play the ball up in the fairway and in the rough.",
+    "The MGA bunker rule is in effect.",
+    "Play the ball down in penalty areas."
+   ]
+  }
+ },
+ "until": "2027-03-01T06:00:00Z"
+}
