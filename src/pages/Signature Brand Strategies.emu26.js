@@ -6,18 +6,20 @@ import wixLocation from 'wix-location';
 import { session } from 'wix-storage-frontend';
 import { clubBrand } from 'backend/mga.web';
 import { clientBrandPage } from 'public/clientBrandPage';
+import { signInNote } from 'public/signInNote';
 
 const ORG = 'signature-brand-strategies';
 
 $w.onReady(function () {
   const frame = $w('#html1');
   // SBS-001 (Kevin, Dec 6 2026): Sheldra's logo out front (tab title, link picture, header logo hidden, logo in the app).
-  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG));
+  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG), { client: true, top: true });
   let data = null;
   let loading = null;
+  const signIn = signInNote({ postMessage: (m) => { if (m.type === 'bbs-signed') data = null; frame.postMessage(m); } }); // Sign in button when signed out
   frame.onMessage(async (event) => {
     const m = event.data || {};
-    if (brandMsg(m)) return;
+    if (brandMsg(m) || signIn(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
     if (m.type === 'bbs-loader') {

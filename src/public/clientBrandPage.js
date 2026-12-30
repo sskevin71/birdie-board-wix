@@ -6,32 +6,51 @@
 // (public/mgaHeader.js), and the app is told when there is no brand too, so its header words wait for the answer instead of
 // showing "Birdie Board Solutions · A Higher Game" first.
 import wixSeoFrontend from 'wix-seo-frontend';
+import { authentication } from 'wix-members-frontend';
 import { hideBbsLogo, hideBbsHeader, isMgaClub, MGA_META } from 'public/mgaHeader';
+import { brandMessage, markPage, startAtTop } from 'public/clubLook';
 
-export function clientBrandPage($w, frame, brandP) {
+// Kevin, Dec 29 2026: a golf club or an MGA (brand club:true, e.g. Le Triomphe) also gets the whole site header strip dropped and one
+// club bar at the top of its app with Log In / Log Off (public/clubLook.js, block bbs-clubbar). opts.reset() lets the page forget
+// what it loaded while signed out.
+export function clientBrandPage($w, frame, brandP, opts) {
   const p = Promise.resolve(brandP).then((b) => (b && b.title && (b.logoUrl || isMgaClub(b.id)) ? b : null)).catch(() => null);
+  const signedIn = () => { try { return !!authentication.loggedIn(); } catch (e) { return true; } };
+  const again = () => { try { if (opts && opts.reset) opts.reset(); frame.postMessage({ type: 'bbs-signed' }); } catch (e) { } }; // the app loads again
   const send = () => p.then((b) => {
     try {
-      if (b) frame.postMessage({ type: 'bbs-brand', brand: { id: String(b.id || ''), title: b.title, logoUrl: b.logoUrl || '', primaryColor: b.primaryColor, accentColor: b.accentColor } });
+      if (b) frame.postMessage(Object.assign({ type: 'bbs-brand', brand: brandMessage(b) }, b.club ? { loggedIn: signedIn() } : {}));
       else frame.postMessage({ type: 'bbs-brand', brand: null });
     } catch (e) { }
   });
+  if (opts && opts.top) startAtTop();
+  if (opts && opts.client) markPage($w, 'bbs-clientpage', true); // a page that is one client's own: no gap, before the brand arrives
   const ready = p.then(async (b) => {
     if (!b) return null;
     // The header's Birdie Board Solutions logo picture (the same file the Members page hides for Sterling). A client keeps the
     // rest of the header strip; on an MGA page nothing of Birdie Board Solutions stays at the top.
-    if (isMgaClub(b.id)) hideBbsHeader($w); else hideBbsLogo($w);
+    if (isMgaClub(b.id) || b.club) hideBbsHeader($w); else hideBbsLogo($w);
+    if (!isMgaClub(b.id)) markPage($w, b.club ? 'bbs-clubtop' : 'bbs-clientpage', true);
+    if (b.club) { try { authentication.onLogin(again); } catch (e) { } }
     try { await wixSeoFrontend.setTitle(b.title); } catch (e) { }
     try {
       const tags = [{ property: 'og:title', content: b.title }, { property: 'og:description', content: b.title }];
       if (b.logoUrl) tags.push({ property: 'og:image', content: b.logoUrl });
-      if (isMgaClub(b.id)) tags.push(MGA_META(b.id));
+      if (isMgaClub(b.id)) { tags.push(MGA_META(b.id)); await wixSeoFrontend.setMetaTags(tags); return b; }
+      tags.push({ name: 'robots', content: 'noindex, nofollow' }); // client event pages stay out of search engines
       await wixSeoFrontend.setMetaTags(tags);
     } catch (e) { }
     return b;
   });
   // The app asks with {type:'bbs-brandq'} once it is drawn; the page answers. Call the returned function from onMessage.
-  const handle = (m) => { if (m && m.type === 'bbs-brandq') { send(); return true; } return false; };
+  const handle = (m) => { if (m && m.type === 'bbs-brandq') { send(); return true; }
+    if (m && m.type === 'bbs-clublog') {
+      if (m.act === 'out') Promise.resolve().then(() => authentication.logout()).then(again).catch(() => { });
+      else authentication.promptLogin({ mode: 'login' }).then(again).catch(() => { }); // log-in form first, not sign-up (Kevin, Nov 24 2026)
+      return true;
+    }
+    return false;
+  };
   handle.ready = ready; // resolves with the brand once the page is dressed (null: no brand, the page keeps its look)
   return handle;
 }

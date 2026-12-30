@@ -19,12 +19,12 @@ for (const admin of [true, false]) for (const w of [390, 1280]) {
   ok(s.sp && s.ph && s.shut && s.after, tag + ': Sponsors and Photos bars shown, shut, after the Live board bar');
   ok(/TABASCO® \(2013\)/.test(s.t) && /first Cajun Four Ball in 2013/.test(s.t) && /to be confirmed by the club/.test(s.t), tag + ': presenting sponsor 2013 fact, current sponsors to confirm');
   ok(!/\$\d/.test(s.t) && !/Available/i.test(s.t) && /Photos · coming/.test(s.t) && /No photos yet/.test(s.t), tag + ': no prices, no "available" claim, photos placeholder');
-  const n0 = await page.evaluate(() => (window.__msgs || []).length + (window.__saves || []).length);
+  const n0 = await page.evaluate(() => (window.__msgs || []).filter(t => t !== 'bbs-signq').length + (window.__saves || []).length);
   await page.click('#ltCfbSp summary'); await page.click('#ltCfbPh summary'); await page.waitForTimeout(150);
   const o = await page.evaluate(() => ({ cards: document.querySelectorAll('#ltCfbSp .lts-c').length, img: document.querySelectorAll('#ltCfbPh img, #ltCfbPh input').length,
     open: document.getElementById('ltCfbSp').open && document.getElementById('ltCfbPh').open }));
   ok(o.open && o.cards === 3 && o.img === 0, tag + ': open: 3 sponsor spots, no pictures or upload box');
-  ok(await page.evaluate(() => (window.__msgs || []).length + (window.__saves || []).length) === n0, tag + ': nothing saved or sent');
+  ok(await page.evaluate(() => (window.__msgs || []).filter(t => t !== 'bbs-signq').length + (window.__saves || []).length) === n0, tag + ': nothing saved or sent');
   ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), tag + ': no sideways scroll');
   const small = await page.evaluate(() => [...document.querySelectorAll('#ltCfbSp *, #ltCfbPh *')].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 15).map(e => e.tagName + ':' + getComputedStyle(e).fontSize));
   ok(!small.length, tag + ': no text under 15 px ' + small.slice(0, 3).join(' '));

@@ -12,7 +12,7 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if
 const D = BRAND_DEFAULTS['le-triomphe'];
 let b = await brandFor('le-triomphe', () => ({ _id: 'le-triomphe', title: 'Le Triomphe Golf & Country Club', settings: { secret: 1 } }));
 ok(b && b.logoUrl === D.logoUrl && b.primaryColor === '#002B1D' && b.accentColor === '#A9A277' && b.title === 'Le Triomphe Golf & Country Club', 'row with no logo or colours: repo default ' + JSON.stringify(b));
-ok(b && JSON.stringify(Object.keys(b).sort()) === '["accentColor","id","logoUrl","primaryColor","title"]', 'only id, title, logo and two colours');
+ok(b && JSON.stringify(Object.keys(b).sort()) === '["accentColor","club","id","logoUrl","primaryColor","title"]' && b.club === true, 'only id, title, logo, two colours and the golf club mark (Dec 29 2026)');
 b = await brandFor('le-triomphe', () => ({ title: 'LT Club', logoUrl: 'wix:image://v1/9c35bb_lt.png/x.png#a', primaryColor: '#112233', accentColor: 'bad' }));
 ok(b && b.title === 'LT Club' && b.logoUrl === 'https://static.wixstatic.com/media/9c35bb_lt.png' && b.primaryColor === '#112233' && b.accentColor === '#A9A277', 'the row wins field by field ' + JSON.stringify(b));
 b = await brandFor('le-triomphe', () => null);
@@ -40,7 +40,9 @@ for (const w of [390, 1280]) {
     if (which === 'letriomphe') {
       await page.evaluate(b => postMessage({ type: 'bbs-brand', brand: b }, '*'), D); await page.waitForTimeout(1600);
       s = await st(page);
-      ok(s.cb && s.imgH >= 70 && s.imgW > 0 && s.bg === 'rgb(0, 43, 29)', w + ' LT: arch mark large at the top on Le Triomphe green ' + JSON.stringify(s));
+      // Kevin, Dec 29 2026: one club bar (block bbs-clubbar), logo at the left, in place of the separate logo banner. Details: club-top.mjs
+      const g = await page.evaluate(() => { const i = document.querySelector('.top .clb-logo img'), t = document.querySelector('.top'); return i && { h: i.parentNode.offsetHeight, w: i.naturalWidth, bg: getComputedStyle(t).backgroundColor }; });
+      ok(!s.cb && g && g.h >= 60 && g.w > 0 && g.bg === 'rgb(0, 43, 29)', w + ' LT: the club mark leads in one bar on Le Triomphe green ' + JSON.stringify(g));
       ok(!s.badge && !s.t1 && /Country Club/.test(s.t2 || ''), w + ' LT: the LT badge and the "· Birdie Board Solutions" line step aside; the title stays ' + JSON.stringify([s.badge, s.t1, s.t2]));
       ok(s.foot === 'Powered by Birdie Board Solutions' && s.title === 'Le Triomphe Golf & Country Club' && !s.side, w + ' LT: Powered by line, tab title, no sideways scroll');
       if (w === 390) await page.screenshot({ path: path.join(os.tmpdir(), 'lt-brand-390.png') });
