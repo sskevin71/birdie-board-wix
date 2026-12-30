@@ -24,6 +24,8 @@ const pic = (p, n) => (shots ? p.screenshot({ path: path.join(shots, n + '.png')
 for (const w of [390, 1280]) {
   // hole by hole
   let { browser, page, errs } = await open(capFile, TWO('Individual stroke play'), w); page.setDefaultTimeout(8000); await page.waitForTimeout(1500);
+  await page.evaluate(() => postMessage({ type: 'bbs-brand', brand: { id: 'sterling-mga', title: 'Sterling MGA' } }, '*')); await page.waitForTimeout(500); // as a Sterling MGA event shows it: no site name on top (Kevin, Dec 21 2026)
+  ok(await page.evaluate(() => ![...document.querySelectorAll('.top .brand,.top .tag')].some(x => x.offsetParent && /Birdie Board|Higher Game/i.test(x.textContent))), w + ' no Birdie Board Solutions name at the top on an MGA event');
   await page.click('#tHoles'); await page.waitForTimeout(700); await page.click('#bbsHH [data-g="5"]'); await page.waitForTimeout(700);
   const n = await page.evaluate(() => document.querySelectorAll('#bbsHH [data-sc="1"]').length);
   await page.click('#bbsHH [data-sc="1"][data-r="0"]'); await page.waitForTimeout(200); await page.click('#hhSave'); await page.waitForTimeout(400);

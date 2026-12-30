@@ -237,3 +237,19 @@ async function settleNumbers(eventId, live) {
   for (const e of rows) { const on = e.flightNext.id === live, k = on ? String(e.flightNext.n) : ''; if (!by.has(k)) by.set(k, { n: on ? e.flightNext.n : undefined, on, ids: [] }); by.get(k).ids.push(e._id); }
   await Promise.all([...by.values()].map(g => patchAll('Entries', g.ids, [...(g.on ? [setField('flightNumber', g.n)] : []), setField('flightNext', undefined)])));
 }
+
+/* ---------- a short list that is posted again (skins): written over the old rows, never beside them ---------- */
+/** Puts `fresh` in place of `old` rows: the new ones take the old rows' ids, so nothing is ever listed twice, then any old row left over
+ *  goes. idOf(i) names a row there was no old one for, the same name every time, so two people posting at once write the same rows. */
+export async function replaceRows(coll, old, fresh, idOf) {
+  const ids = [...new Set([...old.map(r => r._id).sort(), ...fresh.map((x, i) => idOf(i))])].slice(0, fresh.length), used = new Set(ids);
+  try {
+    const r = fresh.length ? await bulkSave(coll, fresh.map((x, i) => ({ ...x, _id: ids[i] })), SA) : {};
+    if ((Number(r.inserted) || 0) + (Number(r.updated) || 0) !== fresh.length || (r.errors && r.errors.length)) throw new Error('Not every ' + coll + ' row was saved');
+  } catch (e) {
+    const was = new Set(old.map(r => r._id)); // back to what was posted before
+    await (old.length ? bulkSave(coll, old, SA) : Promise.resolve()).then(() => removeAll(coll, ids.filter(id => !was.has(id)))).catch(() => {});
+    throw e;
+  }
+  await removeAll(coll, old.filter(r => !used.has(r._id)).map(r => r._id));
+}

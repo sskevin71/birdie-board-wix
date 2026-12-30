@@ -8,7 +8,7 @@ import { askBoardCheck as _askCheck } from 'backend/askBoard'; // Ask the Board 
 import { sendBoardAsk as _sendBoardAsk } from 'backend/askBoardSend';
 // Birdie Board Solutions — MGA board admin web methods. Every call checks the signed-in member is a board admin.
 import { Permissions, webMethod } from 'wix-web-module';
-import wixData, { plain as _plain } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
+import wixData, { plain as _plain, Say as _Say, replaceRows as _replaceRows } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { saveCard as _saveCard, saveScore as _saveScore, netFromCards as _netFromCards } from 'backend/cardSave'; // two people scoring one player: both kept
 import { currentMember, authentication as _psAuth } from 'wix-members-backend';
 import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, codeHash as _psHash, canSend as _psCanSend, checkCode as _psCheck, CODE_MINUTES as _PS_MIN } from 'backend/loginCode';
@@ -997,15 +997,20 @@ export const boardSaveHoleScores = webMethod(Permissions.SiteMember, async (even
         return { saved, grossSaved, conflicts };
     })());
 });
+/** Skins rows in place of the ones posted before, whatever they were called ("skins", "Flight 1 skins", "Day 2 net skins"). Kevin's practice
+ *  event, Dec 29 2026: posting skins twice listed every skin twice, because only names that START with "skins" were cleared. */
+async function _postSkins(eventId, old, rows) {
+    try { await _replaceRows('SidePrizes', old.filter(x => /skins/i.test(x.type || '')), rows, i => eventId + '-skins-' + (i + 1)); }
+    catch (e) { console.error('post skins', eventId, String(e && e.message)); throw new _Say('The skins did not post, so nothing changed. Tap it again.'); }
+}
 /** Post skins to the event's results page (replaces skins posted before for this event). */
 export const boardPublishSkins = webMethod(Permissions.SiteMember, async (eventId) => {
     await admin('boardPublishSkins');
-    return (async () => {
+    return _plain((async () => {
         const d = await skinsData(eventId);
         const bad = d.games.find(g => g.error);
         if (bad) throw new Error(bad.error);
         const old = await ALL(wixData.query('SidePrizes').eq('eventId', eventId));
-        for (const o of old.filter(x => /^skins/i.test(x.type || ''))) await wixData.remove('SidePrizes', o._id, SA);
         const memberOf = new Map(d.players.map(p => [p.id, p.memberIds || (p.memberId ? [p.memberId] : [])]));
         const rows = [];
         for (const g of d.games)
@@ -1022,11 +1027,11 @@ export const boardPublishSkins = webMethod(Permissions.SiteMember, async (eventI
                     pot: g.pot,
                     amount: Math.round(h.skins * g.value * 100) / 100
                 });
-        if (rows.length) await wixData.bulkInsert('SidePrizes', rows, SA);
+        await _postSkins(eventId, old, rows);
         d.ev.skinsPublishedAt = new Date();
         await wixData.update('Events', d.ev, SA);
         return { posted: rows.length, games: d.games.map(g => ({ label: g.label, pot: g.pot, value: g.value, totalSkins: g.totalSkins })) };
-    })();
+    })());
 });
 
 /* ---------------- Push-button sends (made for the phone): reminder, pairings, results ---------------- */
@@ -2944,14 +2949,13 @@ export const boardSkinsSheet = webMethod(Permissions.SiteMember, async (eventId)
 /** Scott has checked the cards: post skins under the event, email + text everyone who played, send the payout list to the pro shop. */
 export const boardSendSkinResults = webMethod(Permissions.SiteMember, async (eventId) => {
     const me = await _skinsAdmin();
-    return (async () => {
+    return _plain((async () => {
         const d = await skinsData(eventId);
         const bad = d.games.find(g => g.error);
         if (bad) throw new Error(bad.error);
         const flights = _skinsFlights(d);
         // 1. post on the site (side prizes under the event)
         const old = await ALL(wixData.query('SidePrizes').eq('eventId', eventId));
-        for (const o of old.filter(x => / skins/i.test(x.type || ''))) await wixData.remove('SidePrizes', o._id, SA);
         const memberOf = new Map(d.players.map(p => [p.id, p.memberIds || (p.memberId ? [p.memberId] : [])]));
         const rows = [];
         for (const g of d.games)
@@ -2968,7 +2972,7 @@ export const boardSendSkinResults = webMethod(Permissions.SiteMember, async (eve
                     pot: g.pot,
                     amount: Math.round(h.skins * g.value * 100) / 100
                 });
-        if (rows.length) await wixData.bulkInsert('SidePrizes', rows, SA);
+        await _postSkins(eventId, old, rows);
         const info = await orgInfo(d.ev.organizationId || ORG);
         const text = _skinsText(d.ev, flights);
         const site = (info && (info.siteUrl || '')) || '';
@@ -2994,7 +2998,7 @@ export const boardSendSkinResults = webMethod(Permissions.SiteMember, async (eve
         d.ev.skinsSentBy = ((me.firstName || '') + ' ' + (me.lastName || '')).trim();
         await wixData.update('Events', d.ev, SA);
         return { posted: rows.length, payouts: list.length, total: Math.round(total * 100) / 100, players, pro: proSent, noPro: !pro };
-    })();
+    })());
 });
 
 /* ---------------- Breakfast skins list: photo of the paper list -> who paid for skins ---------------- */
