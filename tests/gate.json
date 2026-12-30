@@ -1,0 +1,12 @@
+{
+  "about": "The tests a publish waits for (.github/workflows/publish.yml, job test). Any FAIL here and nothing goes live. Kevin, Dec 29 2026.",
+  "groups": {
+    "scoring": ["playoffs", "two-day-scoring", "scoring-time", "scoring-time-screens", "hcp-plus", "hcp-plus-giveback", "hcp-plus-two-day", "plus-round-same", "sc-hcp-plus", "hcp-ontee", "hcp-math", "skins-two-day"],
+    "team scores": ["team-score", "team-ball", "team-hcp", "team-hcp-set", "pot-team", "ryder-bestball-full", "mg-starts-full"],
+    "results": ["publish-safe", "board-playoffs", "board-scores-more", "board-wdns", "board-wdns-keep", "flight-purse", "mem-oldsite", "mem-scores-math"],
+    "flights": ["flights-safe", "flight-plan", "board-flplan"],
+    "sign-ups": ["join-team", "waitlist", "waitlist-screens", "tee-fill", "mem-join1", "mem-open", "mem-signup-boxes", "mem-signup-err"],
+    "event setup": ["board-event-form", "board-golive", "board-sutest", "ec-golive", "test-event", "drives-forms"],
+    "Wix limits and publishing": ["bulk-limits", "publish-waits"]
+  }
+}

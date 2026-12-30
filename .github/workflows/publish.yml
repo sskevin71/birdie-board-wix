@@ -2,6 +2,7 @@
 # code lands on main. Pushing to main already updates the editor's code; this
 # job makes it live. Needs the repo secret WIX_API_KEY (a Wix API key with
 # access to My Site 3). Without it the job stops with a note and publishes nothing.
+# Kevin, Dec 29 2026: the tests run first. If any of them fails, the publish job never starts and the live site stays as it is.
 name: Publish site
 
 on:
@@ -20,7 +21,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+
   publish:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

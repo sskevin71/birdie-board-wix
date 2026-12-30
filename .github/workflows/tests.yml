@@ -1,0 +1,45 @@
+# The tests a publish waits for (Kevin, Dec 29 2026). publish.yml calls this first; if any test fails, nothing goes live.
+# Which tests: tests/gate.json. How each one is run: tests/run.mjs. No Wix key and no member data here: made-up rows only.
+name: Tests
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ["src/**", "tests/**", "scripts/**", ".github/workflows/publish.yml", ".github/workflows/tests.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install a browser for the screen tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Run the tests
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
+
+      - name: Keep the full output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            ${{ runner.temp }}/results/*.txt
+            ${{ runner.temp }}/results/summary.json
+          retention-days: 14

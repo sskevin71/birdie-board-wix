@@ -82,8 +82,11 @@ const opts = { suppressAuth: true };
 export async function seedSterling() {
   const out = {};
   const save = async (coll, rows) => {
-    const r = await wixData.bulkSave(coll, rows, opts);
-    out[coll] = { inserted: r.inserted, updated: r.updated, errors: (r.errors || []).length };
+    out[coll] = { inserted: 0, updated: 0, errors: 0 };
+    for (let i = 0; i < rows.length; i += 500) { // Wix takes 1,000 rows at most in one call
+      const r = await wixData.bulkSave(coll, rows.slice(i, i + 500), opts);
+      out[coll].inserted += r.inserted || 0; out[coll].updated += r.updated || 0; out[coll].errors += (r.errors || []).length;
+    }
   };
 
   await save('Organizations', [{

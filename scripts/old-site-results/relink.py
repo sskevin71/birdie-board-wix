@@ -94,9 +94,13 @@ def main(mode, with_scores=False):
         r = load.api('POST', '/wix-data/v2/bulk/items/save', {'dataCollectionId': 'Results', 'dataItems': [{'id': x['_id'], 'data': x} for x in insert['Results'][i:i + 500]]})
         bad += r.get('bulkActionMetadata', {}).get('totalFailures', 0)
         print('  added %s' % r.get('bulkActionMetadata', {}).get('totalSuccesses'))
+    gone = 0
+    for i in range(0, len(remove['Results']), 500):  # the remove call takes 1,000 rows at most
+        r = load.api('POST', '/wix-data/v2/bulk/items/remove', {'dataCollectionId': 'Results', 'dataItemIds': remove['Results'][i:i + 500]})
+        bad += r.get('bulkActionMetadata', {}).get('totalFailures', 0)
+        gone += r.get('bulkActionMetadata', {}).get('totalSuccesses') or 0
     if remove['Results']:
-        load.api('POST', '/wix-data/v2/bulk/items/remove', {'dataCollectionId': 'Results', 'dataItemIds': remove['Results']})
-        print('  removed %d' % len(remove['Results']))
+        print('  removed %d of %d' % (gone, len(remove['Results'])))
     if bad:
         raise SystemExit('%d rows failed' % bad)
     left = plan(with_scores)[:3]

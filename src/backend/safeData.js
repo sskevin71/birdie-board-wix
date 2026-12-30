@@ -54,8 +54,15 @@ async function update(coll, row, opts) {
   if (mods.length) await patchRow(coll, row._id, mods);
   return remember(coll, row);
 }
+/** Wix takes 1,000 rows in one bulk call; a longer list goes in several calls and the answers are added up. */
+const inParts = op => async (coll, rows, opts) => {
+  const out = {};
+  for (const part of rows.length ? chunk(rows, BULK_MAX) : [rows]) { const r = await raw[op](coll, part, opts) || {}; for (const k of Object.keys(r)) out[k] = Array.isArray(r[k]) ? (out[k] || []).concat(r[k]) : typeof r[k] === 'number' ? (out[k] || 0) + r[k] : r[k]; }
+  return out;
+};
+const bulkInsert = inParts('bulkInsert'), bulkSave = inParts('bulkSave'), bulkRemove = inParts('bulkRemove'), wholeRows = inParts('bulkUpdate');
 async function bulkUpdate(coll, rows, opts) {
-  if (!ROWS.includes(coll)) return raw.bulkUpdate(coll, rows, opts);
+  if (!ROWS.includes(coll)) return wholeRows(coll, rows, opts);
   const out = { updated: 0, inserted: 0, skipped: 0, errors: [], updatedItemIds: [] };
   for (const part of chunk(rows, 20)) await Promise.all(part.map(async r => { try { await update(coll, r, opts); out.updated++; out.updatedItemIds.push(r._id); } catch (e) { out.skipped++; out.errors.push({ message: String(e && e.message), item: r }); } }));
   return out;
@@ -112,7 +119,8 @@ const kept = coll => async p => { const r = await p; return ROWS.includes(coll) 
 export default { query, get, update, bulkUpdate,
   insert: (c, x, o) => kept(c)(raw.insert(c, x, o)),
   save: (c, x, o) => (ROWS.includes(c) && x && x[SNAP] ? update(c, x, o) : kept(c)(raw.save(c, x, o))),
-  remove: (c, id, o) => raw.remove(c, id, o), bulkInsert: (c, x, o) => raw.bulkInsert(c, x, o), bulkSave: (c, x, o) => raw.bulkSave(c, x, o), bulkRemove: (c, x, o) => raw.bulkRemove(c, x, o),
+  remove: (c, id, o) => raw.remove(c, id, o),
+  bulkInsert, bulkSave, bulkRemove,
   aggregate: c => raw.aggregate(c), filter: () => raw.filter(), sort: () => raw.sort(), truncate: (c, o) => raw.truncate(c, o) };
 
 /* ---------- one row, only if nobody else changed it ---------- */
@@ -162,10 +170,10 @@ export async function patchAll(coll, ids, mods) {
     const rows = (await raw.query(coll).hasSome('_id', part).limit(BULK_MAX).find(FRESH)).items, off = rows.filter(r => mods.some(m => JSON.stringify(r[m.fieldPath]) !== JSON.stringify(m.action === 'REMOVE_FIELD' ? undefined : m.value)));
     if (rows.length !== part.length) throw new Error('Some ' + coll + ' rows are gone');
     if (ROWS.includes(coll)) { await Promise.all(off.map(r => patchRow(coll, r._id, mods))); return; }
-    if (off.length) { const r = await raw.bulkUpdate(coll, off.map(x => apply(x, mods)), SA); if (Number(r && r.updated) !== off.length) throw new Error('Some ' + coll + ' rows did not save'); }
+    if (off.length) { const r = await wholeRows(coll, off.map(x => apply(x, mods)), SA); if (Number(r && r.updated) !== off.length) throw new Error('Some ' + coll + ' rows did not save'); }
   }));
 }
-async function removeAll(coll, ids) { for (const part of chunk(ids, BULK_MAX)) await raw.bulkRemove(coll, part, SA); }
+const removeAll = async (coll, ids) => { if (ids.length) await bulkRemove(coll, ids, SA); };
 const rowsOf = async (coll, eventId) => { for (let i = 0; ; i++) { const r = await pages(raw.query(coll).eq('eventId', eventId).limit(BULK_MAX), FRESH); if (r.whole || i > 4) return r.rows; await nap(60); } };
 /** Someone else published in between; the caller works it out again from what is saved now. */
 export class Beaten extends Error {}
@@ -179,10 +187,8 @@ export async function swapRows(coll, eventId, fresh, start, more = {}, before = 
   let flipped = false, unsure = false, showing = [], left = [];
   try {
     // 1. the new rows go in unseen, and every one of them is checked
-    for (const part of chunk(fresh.map((r, i) => ({ ...r, _id: ids[i], batch: token, swapIn: token })), BULK_MAX)) {
-      const r = await raw.bulkInsert(coll, part, SA);
-      if (!r || Number(r.inserted) !== part.length || (r.errors && r.errors.length)) throw new Error('Wix saved ' + ((r && r.inserted) || 0) + ' of ' + part.length + ' ' + coll + ' rows');
-    }
+    const r = fresh.length ? await bulkInsert(coll, fresh.map((x, i) => ({ ...x, _id: ids[i], batch: token, swapIn: token })), SA) : { inserted: 0 };
+    if (Number(r.inserted) !== fresh.length || (r.errors && r.errors.length)) throw new Error('Wix saved ' + (r.inserted || 0) + ' of ' + fresh.length + ' ' + coll + ' rows');
     const there = await rowsOf(coll, eventId);
     if (there.filter(r => r.batch === token).length !== fresh.length) throw new Error('Not every ' + coll + ' row is there');
     // 2. which rows members see now, read while the event still names the same set
