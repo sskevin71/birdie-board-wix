@@ -30,6 +30,7 @@ import { courseHandicap, tournamentHandicap, baseTee, competitionHandicap, partn
 const _hcpPlay = (h, ev) => (h === null || h === undefined || h === '' ? null : (ev && ev.handicapAllowance && Number(ev.handicapAllowance) !== 100 ? _applyAllow(Number(h), Number(ev.handicapAllowance)) : h));
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
 import { buildSheet } from 'backend/tournamentSheet';
+import { teeRuleOn as _teeRuleOn, heldTee as _heldTee, teesForMember as _teesFor, teeRefusal as _teeNo } from 'backend/teeRule'; // Kevin, Dec 30 2026: tees by age as the bylaws have them
 import { isJoinAsk as _jfAsk, joinView as _jfView, decideJoin as _jfDecide } from 'backend/joinFlow'; // Kevin, Dec 28 2026: Joaquina confirms, then the board approves
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign, sendLoginCodeLive as _lcSendLive } from 'backend/messageCenter';
 import { STERLING_BOARD_EMAIL as _sterlingBoardEmail } from 'backend/emailIdentity';
@@ -404,10 +405,12 @@ export const listSignups = webMethod(Permissions.SiteMember, async (orgId = DEFA
   const byEvent = new Map(entries.map(e => [e.eventId, e]));
   const [allTees, hmap, linkFor] = await Promise.all([tees(), latestHandicaps(orgId), getOrg(orgId).then(courseLinks)]);
   const h = hmap.get(member._id);
+  const year = await _teeYear(orgId, events, [member._id]);
   const teeInfo = (e) => {
-    const offered = eventTees(e, allTees), mine = byEvent.get(e._id), def = defaultTee(e, offered, member);
+    const all = eventTees(e, allTees), rule = teeRuleFor(e, member, all, year), mine = byEvent.get(e._id), def = defaultTee(e, all, member, year);
+    const offered = rule ? all.filter(t => rule.titles.includes(t.title)) : all;
     return { playersChooseTee: playersChooseTee(e), myTee: mine && ['entered', 'waitlist'].includes(mine.status) ? mine.teeChoice || null : null, teeLocked: !!(mine && mine.teeLocked),
-      defaultTee: def ? def.title : null, teeRule: (e.details && e.details.teeOptions) || null,
+      defaultTee: def ? def.title : null, teeNote: rule ? rule.note : '', teeRule: (e.details && e.details.teeOptions) || null,
       tees: offered.map(t => { const ch = h ? courseHandicap(h.index, t) : null; return { title: t.title, color: t.color, rating: t.rating, slope: t.slope, par: t.par, courseHandicap: ch, playsTo: tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? h.adjustment || 0 : 0, t, baseTee(allTees, member.chosenTee)) }; }),
       competition: h ? h.competitionHandicap : null, index: h ? h.index : null, ...skinsInfo(e, byEvent.get(e._id)) };
   };
@@ -443,9 +446,9 @@ export const partnerOptions = webMethod(Permissions.SiteMember, async (eventId, 
 async function _playsToMap(ev, members, hmap) {
   const all = await tees(), offered = eventTees(ev, all);
   const org = ev.organizationId ? await wixData.get('Organizations', ev.organizationId, SA).catch(() => null) : null;
-  const out = new Map();
+  const out = new Map(), year = await _teeYear(ev.organizationId, [ev], null);
   for (const m of members) {
-    const h = hmap.get(m._id), tee = defaultTee(ev, offered, m);
+    const h = hmap.get(m._id), tee = defaultTee(ev, offered, m, year);
     const ch = h && tee ? courseHandicap(h.index, tee) : null;
     out.set(m._id, tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? h.adjustment : 0, tee, baseTee(all, m.chosenTee, org && org.homeCourse)));
   }
@@ -518,7 +521,22 @@ function eventTees(ev, allTees) {
   const offered = ev.details && Array.isArray(ev.details.teesOffered) && ev.details.teesOffered.length ? course.filter(t => ev.details.teesOffered.includes(t.title)) : course;
   return offered.length ? offered : course;
 }
-function defaultTee(ev, offered, member) {
+/** Sterling MGA tees by age (backend/teeRule.js): this year's MGA events and the members' entries in them, for the tee a player
+ *  already moved up to. null when no event on the list goes by age. memberIds null = everybody. */
+async function _teeYear(orgId, evs, memberIds) {
+  const seasons = [...new Set((evs || []).filter(_teeRuleOn).map(e => e.season).filter(Boolean))];
+  if (!seasons.length) return null;
+  const events = await ALL(wixData.query('Events').eq('organizationId', orgId).hasSome('season', seasons));
+  const ids = events.filter(_teeRuleOn).map(e => e._id);
+  if (!ids.length) return null;
+  let q = wixData.query('Entries').hasSome('eventId', ids).eq('status', 'entered');
+  if (memberIds) q = q.hasSome('memberId', memberIds);
+  return { events, entries: await ALL(q) };
+}
+const teeRuleFor = (ev, member, offered, year) => _teesFor(ev, member, offered.map(t => t.title), member ? _heldTee(ev, member._id, year) : null);
+function defaultTee(ev, offered, member, year) {
+  const rule = teeRuleFor(ev, member, offered, year);
+  if (rule) { const t = offered.find(x => x.title === rule.def); if (t) return t; }
   const want = [member && member.chosenTee, ev.details && ev.details.teeBase, 'White'].filter(Boolean);
   for (const w of want) { const t = offered.find(x => String(x.title).toLowerCase() === String(w).toLowerCase()); if (t) return t; }
   return offered[0] || null;
@@ -577,7 +595,10 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   partnerIds = (partnerIds || []).filter(Boolean).slice(0, teamSize - 1);
   const hmap = await latestHandicaps(orgId);
   const offered = eventTees(ev, await tees());
-  const memberTee = (m) => (m._id === member._id && teeTitle && playersChooseTee(ev) && offered.find(t => t.title === teeTitle)) || defaultTee(ev, offered, m);
+  const teeYear = await _teeYear(orgId, [ev], [member._id, ...partnerIds]);
+  const myRule = teeRuleFor(ev, member, offered, teeYear);
+  if (myRule && teeTitle && playersChooseTee(ev) && offered.some(t => t.title === teeTitle) && !myRule.titles.includes(teeTitle)) return { ok: false, message: _teeNo(ev, teeTitle, myRule) };
+  const memberTee = (m) => (m._id === member._id && teeTitle && playersChooseTee(ev) && offered.find(t => t.title === teeTitle)) || defaultTee(ev, offered, m, teeYear);
   const partnerMembers = new Map();
   for (const id of partnerIds) partnerMembers.set(id, await wixData.get('Members', id, SA));
   const teeOf = id => memberTee(id === member._id ? member : partnerMembers.get(id));
@@ -666,8 +687,10 @@ export const changeMyTee = webMethod(Permissions.SiteMember, async (eventId, tee
   if (!mine) return { ok: false, message: 'You are not signed up for this event.' };
   if (mine.teeLocked) return { ok: false, message: 'Your tee is locked by the board. Contact a board member to change it.' };
   if (ev.deadline && new Date() > new Date(ev.deadline)) return { ok: false, message: 'Sign up has closed. Contact a board member to change your tee.' };
-  const tee = eventTees(ev, await tees()).find(t => t.title === teeTitle);
+  const offered = eventTees(ev, await tees()), tee = offered.find(t => t.title === teeTitle);
   if (!tee) return { ok: false, message: 'That tee is not offered for this event.' };
+  const rule = teeRuleFor(ev, member, offered, await _teeYear(orgId, [ev], [member._id]));
+  if (rule && !rule.titles.includes(tee.title)) return { ok: false, message: _teeNo(ev, tee.title, rule) };
   const h = (await latestHandicaps(orgId)).get(member._id);
   const ch = h ? courseHandicap(h.index, tee) : null;
   mine.teeChoice = tee.title; mine.courseHandicapUsed = ch;

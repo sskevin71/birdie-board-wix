@@ -1,0 +1,6 @@
+{
+ "note": "Kevin, Dec 30 2026: tees stay with the MGA bylaws (page 9: White, Gold from 65, Red from 80), so Black and Blue come off this event. Applied only while the site still has the value compared that day (was).",
+ "eventId": "2027-horse-race",
+ "rules": { "details.teesOffered": { "was": ["Black", "Blue", "White", "Gold", "Red"], "is": ["White", "Gold", "Red"] } },
+ "until": "2027-03-01T06:00:00Z"
+}

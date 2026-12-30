@@ -60,7 +60,9 @@ export function teeLines(ev, d) {
   const opts = (d.teeOptions || []).filter(o => o.tee && o.age).sort((a, b) => a.age - b.age);
   if (!opts.length) return [`All players will play from the ${d.teeBase || 'White'} Tees.`];
   return [`Players age ${opts[0].age - 1} and under will play from the ${d.teeBase || 'White'} Tees.`,
-    ...opts.map(o => `Players age ${o.age} and older may elect to play from the ${o.tee} Tees.`)];
+    ...opts.map(o => `Players age ${o.age} and older may elect to play from the ${o.tee} Tees.`),
+    // Sterling MGA bylaws, page 9 (Kevin, Dec 30 2026: tees stay with the bylaws). Same events as teeHoldEvent in backend/teeRule.js; this file has no imports.
+    ...(ev.organizationId === 'sterling-mga' && ev.countsForPOY !== false && !/red.*white.*blue/i.test(ev.title || '') ? ['A player who moves up to a forward tee stays on it for the rest of the year.'] : [])];
 }
 
 export function ruleLines(d) {
