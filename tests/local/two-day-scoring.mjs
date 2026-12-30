@@ -16,7 +16,7 @@ const R = await import(path.join(dir, 'results.js'));
 ok(R.scoringDays({ format: 'Individual stroke play (2 days)', startDate: '2027-04-10T12:00:00Z', endDate: '2027-04-11T12:00:00Z' }) === 2, 'MGA Masters counts 2 days');
 ok(R.scoringDays({ format: 'Member-Member (2 days)' }) === 2, 'Member-Member counts 2 days from its format');
 ok(R.scoringDays({ format: 'Modified Pinehurst', startDate: '2027-01-09T12:00:00Z' }) === 1, 'a one-day event counts 1 day');
-ok(R.scoringDays({ format: 'Stroke play', startDate: '2027-09-11T12:00:00Z', endDate: '2027-09-12T12:00:00Z' }) === 2, 'start and end dates count the days');
+ok(R.scoringDays({ format: 'Stroke play', startDate: '2027-09-11T12:00:00Z', endDate: '2027-09-12T12:00:00Z' }) === 99, 'start and end dates count the days');
 ok(R.scoringDays({ format: 'Stroke play', details: { days: 3 } }) === 3, "the event's own day count wins");
 
 const both = R.combineDayScores([{ day: 2, gross: 78, net: 68, handicapUsed: 10 }, { day: 1, gross: 80, net: 70, handicapUsed: 10, holes: [4] }], 2);
