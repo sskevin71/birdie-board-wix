@@ -45,6 +45,7 @@ import { sendLoginEmailLive as _leSend, loginEmailSentTo as _leSentTo } from 'ba
 import { loginEmail as _leText, loginEmailPlan as _lePlan, BATCH as _LE_BATCH } from 'backend/loginEmail'; // one-tap log-in email (Kevin, Dec 15 2026)
 import { sendBoardMessageLive as _bmSend, boardMessagesSent as _bmSent, markLoginEmailSent as _bmMarkLogin } from 'backend/messageCenter';
 import { boardRecipients as _bmTo, loginInfoMessage as _bmLoginMsg, cleanMessage as _bmClean } from 'backend/boardMessage'; // Message the board (Kevin, Dec 15 2026)
+import { stepsFor as _stFor, stepPress as _stPress, stepsReset as _stReset } from 'backend/eventStepsStore'; // the board's step list (Kevin, Dec 29 2026)
 import { fillPlayer, resultsMessage, pairingsMessage, suggestedMessages, fieldMessage, courseAlertMessage, chargeListMessage } from 'backend/messages';
 import { detectFlags, extractActions, eventForMonth, minutesEmail } from 'backend/minutes';
 import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
@@ -99,13 +100,14 @@ const AREA_OF = {
     roles: 'boardSaveRoles boardProShopSave'
 };
 AREA_OF.view += ' boardProShopList boardProShopHome';
+AREA_OF.view += ' boardSteps boardStepDo boardStepsReset'; // each press checks whose job it is (backend/eventSteps.js)
 const AREA_BY_FN = {};
 for (const [area, list] of Object.entries(AREA_OF))
     for (const fn of list.split(' ')) AREA_BY_FN[fn] = area;
 const _OWN_ROWS = new WeakSet(); // the platform owner's board row for this call (never saved)
 const _PRO_ROWS = new WeakSet(); // a pro shop staff row for this call (Kevin, Dec 15 2026)
 const _VA_ROWS = new WeakSet(); // the row the owner is viewing as, for this call: view only
-const _VA_WRITES = ['boardTellKevin']; // listed under 'view' but they save or send something
+const _VA_WRITES = ['boardTellKevin', 'boardStepDo', 'boardStepsReset']; // listed under 'view' but they save or send something
 function _vaNoWrite(m) { if (m && _VA_ROWS.has(m)) throw new Error(VIEW_AS_MSG); }
 function areasOf(m) {
     if (_OWN_ROWS.has(m)) return ['all'];
@@ -5445,6 +5447,13 @@ export const boardGoldAnswer = webMethod(Permissions.SiteMember, async (id, answ
     const saved = await wixData.update('Members', m, SA);
     return _gtRow(saved, centralToday());
 });
+
+/* ---------- The board's step list for an event (Kevin, Dec 29 2026: "Build it", as a test copy) ----------
+   Who may press what, the trial that emails no one, and the emails to the board: backend/eventSteps.js and eventStepsStore.js.
+   as: only for the platform owner during the trial, to press a job as the person whose job it is. */
+export const boardSteps = webMethod(Permissions.SiteMember, async (eventId, as) => { const me = await admin('boardSteps'); return _stFor(eventId, ORG, me, _OWN_ROWS.has(me), as); });
+export const boardStepDo = webMethod(Permissions.SiteMember, async (eventId, p, as) => { const me = await admin('boardStepDo'); return _stPress(eventId, ORG, me, _OWN_ROWS.has(me), as, p); });
+export const boardStepsReset = webMethod(Permissions.SiteMember, async (eventId) => { const me = await admin('boardStepsReset'); return _stReset(eventId, ORG, _OWN_ROWS.has(me)); });
 
 // ---- P1 item 9 (Sterling MGA board plan, Dec 5 2026): test sign-up messages with sample members ----
 // Two made-up sample members (never real ones): what Sign Up shows them (signupTestPreview in mga.web.js) and every message
