@@ -6,6 +6,7 @@
 // The Sterling MGA is not part of this: its pages use public/mgaHeader.js and their own marker.
 import wixSeoFrontend from 'wix-seo-frontend';
 import wixLocation from 'wix-location';
+import wixWindow from 'wix-window';
 
 export const CLUB_META = (id) => ({ name: 'bbs-clubtop', content: String(id || '').trim().toLowerCase() || 'off' });
 // A client page that keeps the Birdie Board Solutions header: only the empty gap between the header and the app is closed.
@@ -19,6 +20,9 @@ export async function setTags(tags) {
   [1500, 4000].forEach((ms) => setTimeout(() => { if (where() === here) put(); }, ms)); // never on a page opened meanwhile
 }
 
+/** A client page opened from a tile low on another page starts at its top, not halfway down. Call it once, first thing. */
+export function startAtTop() { try { Promise.resolve(wixWindow.scrollTo(0, 0, { scrollAnimation: false })).catch(() => { }); } catch (e) { } }
+
 /** What an app gets about its brand. */
 export const brandMessage = (b) => (b ? Object.assign({ id: String(b.id || ''), title: b.title, logoUrl: b.logoUrl || '', primaryColor: b.primaryColor, accentColor: b.accentColor }, b.club ? { club: true } : {}) : null);
 
@@ -28,12 +32,21 @@ const orgOf = (view) => { let v = String(view || ''); try { v = decodeURICompone
  * My Event Center: while a club's group screen is open (view g~<club>~<event>), the page wears the club's look; back on the My
  * Event Center home, or on any other client's screen, everything is as before. getBrand(id) -> brand or null; send(msg) -> the app.
  */
-export function clubView(getBrand, send) {
+// TEMPORARY PROBE (branch only): which site element takes a class from page code.
+function probeMark($w, on) {
+  for (const sel of ['Header', 'Section', 'Page', 'Document', 'Image', 'AccountNavBar', 'LoginButton', 'Box', 'Container', 'Column', 'HtmlComponent', '#header1', '#board']) {
+    try { const e = $w(sel); const k = 'bbs-m-' + sel.replace(/[^a-z0-9]/gi, '').toLowerCase();
+      let how = 'none'; try { if (e && e.customClassList) { on ? e.customClassList.add(k) : e.customClassList.remove(k); how = 'list'; } } catch (x) { how = 'err ' + x; }
+      let n = 0; try { e.forEach((i) => { n++; try { if (i.customClassList) { on ? i.customClassList.add(k + '-e') : i.customClassList.remove(k + '-e'); } } catch (x) { } }); } catch (x) { }
+      console.log('PROBE ' + sel + ' ' + how + ' n=' + n + ' type=' + (e && e.type) + ' id=' + (e && e.id)); } catch (x) { console.log('PROBE ' + sel + ' fail ' + x); }
+  }
+}
+export function clubView(getBrand, send, $w) {
   const known = {};
   let cur = null, now = null, title = '';
   const tell = () => send({ type: 'clubview', brand: brandMessage(now) });
   const dress = async (b) => {
-    const was = now; now = b; tell();
+    const was = now; now = b; tell(); probeMark($w, !!b);
     if (!b && !was) return;
     try { if (!title) title = String(wixSeoFrontend.title || '') || 'My Event Center | Birdie Board Solutions'; } catch (e) { }
     try { await wixSeoFrontend.setMetaTags([CLUB_META(b && b.id)]); } catch (e) { }

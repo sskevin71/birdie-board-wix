@@ -14,7 +14,7 @@ const clean = (v) => String(v || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60);
 $w.onReady(function () {
   const frame = $w('#html1');
   // SBS-001 (Kevin, Dec 6 2026): the HFD page carries Signature Brand Strategies' logo (HFD is run by SBS and has no logo of its own).
-  const brandMsg = clientBrandPage($w, frame, clubBrand('hfd-golf-classic'), { client: true });
+  const brandMsg = clientBrandPage($w, frame, clubBrand('hfd-golf-classic'), { client: true, top: true });
   frame.onMessage(async (event) => {
     const m = event.data || {};
     if (brandMsg(m)) return;

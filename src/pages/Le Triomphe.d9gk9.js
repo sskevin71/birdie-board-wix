@@ -15,7 +15,7 @@ $w.onReady(function () {
   let data = null;
   let loading = null;
   // LT-001 (Kevin, Dec 6 2026): Le Triomphe's logo out front, as SBS-001 (tab title, link preview, header logo picture hidden, bbs-cbrand).
-  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG), { reset: () => { data = null; } }); // Dec 29 2026: the club's own bar leads (public/clubLook.js)
+  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG), { top: true, reset: () => { data = null; } }); // Dec 29 2026: the club's own bar leads (public/clubLook.js)
   const signIn = signInNote({ postMessage: (m) => { if (m.type === 'bbs-signed') data = null; frame.postMessage(m); } }); // Sign in button when signed out
   frame.onMessage(async (event) => {
     const m = event.data || {};

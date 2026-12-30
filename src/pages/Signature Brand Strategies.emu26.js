@@ -13,7 +13,7 @@ const ORG = 'signature-brand-strategies';
 $w.onReady(function () {
   const frame = $w('#html1');
   // SBS-001 (Kevin, Dec 6 2026): Sheldra's logo out front (tab title, link picture, header logo hidden, logo in the app).
-  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG), { client: true });
+  const brandMsg = clientBrandPage($w, frame, clubBrand(ORG), { client: true, top: true });
   let data = null;
   let loading = null;
   const signIn = signInNote({ postMessage: (m) => { if (m.type === 'bbs-signed') data = null; frame.postMessage(m); } }); // Sign in button when signed out

@@ -197,6 +197,20 @@ let origin, query = '';
 
 // A page path may carry its own query (the club link): a preview's query is added after it with '&'.
 const pageUrl = (p) => origin + (query && p.includes('?') ? p + '&' + query.slice(1) : p + query);
+if (/#probe/.test(input)) { // TEMPORARY (branch only)
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
+  p.on('console', (m) => { if (/PROBE/.test(m.text())) console.log('con ' + m.text().slice(0, 300)); });
+  const dump = async (t) => console.log('DUMP ' + t + ' ' + await p.evaluate(() => { const h = document.querySelector('.header, header'); const cl = {}; document.querySelectorAll('[class*="bbs-m"]').forEach((e) => { cl[e.tagName + '.' + String(e.className).slice(-160)] = 1; });
+    const f = [...document.querySelectorAll('iframe')].filter(i => i.getBoundingClientRect().height > 250)[0];
+    return JSON.stringify({ title: document.title, top: [...document.querySelectorAll('meta[name^="bbs"],meta[name=robots]')].map(m => m.name + '=' + m.content), head: h ? Math.round(h.getBoundingClientRect().height) : -1, app: f ? Math.round(f.getBoundingClientRect().top) : -1, marks: Object.keys(cl), html: h ? h.outerHTML.replace(/<svg[\s\S]*?<\/svg>/g, '').slice(0, 3000) : '' }); }));
+  const tell = async (view) => { for (const f of p.frames()) if (f !== p.mainFrame()) { try { await f.evaluate((v) => { let w = window; while (w.parent !== w.top && w.parent !== w) w = w.parent; w.parent.postMessage({ bb: 1, type: 'view', view: v }, '*'); }, view); } catch (e) { } } };
+  await p.goto(pageUrl('/dashboard')); await p.waitForTimeout(9000); await dump('home');
+  await tell('g~le-triomphe~cfb-2027'); await p.waitForTimeout(5000); await dump('club');
+  await tell(''); await p.waitForTimeout(4000); await dump('home again');
+  await p.goto(pageUrl('/dashboard?view=g~le-triomphe~cfb-2027')); await p.waitForTimeout(9000); await dump('club by link');
+  await tell(''); await p.waitForTimeout(4000); await dump('home after link');
+  await browser.close(); process.exit(0);
+}
 // Kevin, Dec 6 2026 (texting): is the MGA_SMS secret in place? /_functions/bbsDelivery says only yes or no (never the secret).
 try {
   const ctx = await browser.newContext(); const p = await ctx.newPage();

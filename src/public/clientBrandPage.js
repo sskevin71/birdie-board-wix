@@ -8,7 +8,7 @@
 import wixSeoFrontend from 'wix-seo-frontend';
 import { authentication } from 'wix-members-frontend';
 import { hideBbsLogo, hideBbsHeader, isMgaClub, MGA_META } from 'public/mgaHeader';
-import { CLUB_META, CLIENT_META, brandMessage, setTags } from 'public/clubLook';
+import { CLUB_META, CLIENT_META, brandMessage, setTags, startAtTop } from 'public/clubLook';
 
 // Kevin, Dec 29 2026: a golf club or an MGA (brand club:true, e.g. Le Triomphe) also gets the whole site header strip dropped and one
 // club bar at the top of its app with Log In / Log Off (public/clubLook.js, block bbs-clubbar). opts.reset() lets the page forget
@@ -23,6 +23,7 @@ export function clientBrandPage($w, frame, brandP, opts) {
       else frame.postMessage({ type: 'bbs-brand', brand: null });
     } catch (e) { }
   });
+  if (opts && opts.top) startAtTop();
   // A page that is one client's own (opts.client): the gap mark is set at once, before the brand arrives, so the server's copy of the
   // page already has it (these pages are kept out of search engines in the editor, and there a tag added later is not taken).
   if (opts && opts.client) setTags([CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }]);

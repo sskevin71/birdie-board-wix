@@ -6,10 +6,11 @@
 //    page opens by itself after the sign-in. reset() lets the page forget what it loaded while signed out.
 import wixSeoFrontend from 'wix-seo-frontend';
 import { signInNote } from 'public/signInNote';
-import { CLIENT_META, setTags } from 'public/clubLook';
+import { CLIENT_META, setTags, startAtTop } from 'public/clubLook';
 
 export function clientPage(frame, title, reset) {
   const t = String(title || '').trim();
+  startAtTop();
   const ready = (async () => {
     await setTags([CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }].concat(t ? [{ property: 'og:title', content: t }, { property: 'og:description', content: t }] : []));
     try { if (t) await wixSeoFrontend.setTitle(t + ' | Birdie Board Solutions'); } catch (e) { }
