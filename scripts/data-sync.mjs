@@ -46,7 +46,7 @@ const API = 'https://www.wixapis.com/wix-data/v2/items/';
 const SYSTEM = new Set(['_id', '_owner', '_createdDate', '_updatedDate', 'id']);
 /** Event fields a data file may switch with `set` (Kevin, Dec 15 2026: Jan 9 Pinehurst sign-up on through the repo). */
 // countsForPOY: Kevin, Dec 18 2026: "practice events do not count toward money list and player of the year" (true/false only).
-export const SETTABLE = new Set(['onlineSignup', 'status', 'guestsAllowed', 'countsForPOY']);
+export const SETTABLE = new Set(['onlineSignup', 'status', 'guestsAllowed', 'countsForPOY', 'scorersOnly']);
 const STATUS = new Set(['draft', 'open', 'closed', 'complete']);
 /** Organization settings a dated data file may switch with `orgSet` (settings.<name>, true/false only). */
 export const ORG_SETTABLE = new Set(['testMode']);

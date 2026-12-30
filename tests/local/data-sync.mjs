@@ -64,7 +64,7 @@ ok(p3.length === 1 && JSON.stringify(p3[0][1].patch.fieldModifications.map(x => 
 calls3.length = 0; out = await run({ dir: dir3, req: r3, dry: false, now: new Date('2027-01-01T00:00:00Z') });
 ok(!calls3.some(c => c[0] === 'PATCH') && /ended/.test(out.lines[0]), 'set file after until: no write');
 out = await run({ dir: real, req: empty, dry: true, now: T0 });
-ok(out.lines.some(l => /sterling\/jan9-pinehurst-signup\.json -> Events 49d34d71-5982-4153-af2a-c121f6dd7099: onlineSignup$/.test(l)), 'the Jan 9 Pinehurst file plans onlineSignup only (off from Dec 30 2026: the board runs it, members sign up on the old site)');
+ok(out.lines.some(l => /sterling\/jan9-pinehurst-signup\.json -> Events 49d34d71-5982-4153-af2a-c121f6dd7099: onlineSignup, scorersOnly$/.test(l)), 'the Jan 9 Pinehurst file plans member sign-up off and scoring by the board and its picked scorers only (Dec 30 2026)');
 
 // Open on their date (Kevin, Dec 15 2026): from "signupOpens" + untilDays, and the hourly --switches run
 sw = switchFields({ status: 'draft', onlineSignup: true }, { status: 'open', onlineSignup: true }, '2027-01-13T06:00:00Z', new Date('2027-01-10T05:59:00Z'), '2027-01-10T06:00:00Z');

@@ -1,6 +1,6 @@
 {
   "note": "Kevin, Dec 30 2026, 3:08 PM Central: the Jan 9 2-Man Modified Pinehurst runs on this site for the board and the scorers it picks (\"more of a board process than anything\"), results accurate and live. Members sign up on the old MGA site, so member sign-up is off here; the board loads the field. (Dec 15 to 22 this file had it on for practice.) After 'until' this file does nothing.",
   "eventId": "49d34d71-5982-4153-af2a-c121f6dd7099",
-  "set": { "onlineSignup": false },
+  "set": { "onlineSignup": false, "scorersOnly": true },
   "until": "2027-01-10T06:00:00Z"
 }
