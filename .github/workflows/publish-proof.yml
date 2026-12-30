@@ -1,0 +1,13 @@
+# THROWAWAY (never merge): the same order as publish.yml, with the publish step replaced by a line of text. It holds no Wix key and cannot publish.
+name: Publish proof (cannot publish)
+on:
+  push:
+    branches: [proof-publish-blocked]
+jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "This is where the site would be published."
