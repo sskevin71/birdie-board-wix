@@ -521,7 +521,10 @@ for (const [path, markers, noApp] of PAGES) {
           if (f === page.mainFrame()) continue;
           let w = false;
           try { w = await f.evaluate(() => !!document.body && document.documentElement.clientWidth > 0 && document.documentElement.scrollWidth > document.documentElement.clientWidth + 2); } catch {}
-          if (w) { status = 'WARN'; note += (note ? '; ' : '') + 'app content scrolls sideways at phone width'; break; }
+          if (w) {
+            // Say what sticks out, so it can be fixed without guessing (Dec 29 2026).
+            try { console.log(`note ${path} ${width} sticks out: ` + (await f.evaluate(() => { const W = document.documentElement.clientWidth, o = []; for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > W + 2) o.push(`${e.tagName}#${e.id}.${String(e.getAttribute('class') || '').slice(0, 40)} ${Math.round(r.left)}-${Math.round(r.right)} "${(e.textContent || '').trim().slice(0, 24)}"`); } return `width ${W}, content ${document.documentElement.scrollWidth}: ` + o.slice(0, 12).join(' | '); })).slice(0, 1500)); } catch (e) { }
+            status = 'WARN'; note += (note ? '; ' : '') + 'app content scrolls sideways at phone width'; break; }
         }
       }
     } catch (e) { status = 'FAIL'; note = String(e.message || e).slice(0, 200); }
