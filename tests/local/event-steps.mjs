@@ -86,6 +86,7 @@ ok(mails.length === 0, 'trial: not one email went out');
 ok(db.all('EventMessages').length === 0 && !db.get('Events', 'e1').handicapLockDate, 'trial: the event, its messages and its lock are untouched');
 ok(db.all('EventSteps').every(x => x.trial === true && x._id.endsWith('__trial')), 'every trial press is marked as trial');
 v = await as(KEV, () => B.boardSteps('jan')); ok(st(v, 'signupEmail').state === 'other' && st(v, 'remSent').state === 'other', 'January: the current site sends the member emails, so Pete has nothing to do');
+const AQ = await import('../../src/backend/approveQuestions.js'); ok(Object.values(AQ.APPROVE_QUESTIONS).flat().every(q => q.q && q.why && q.options.length > 1) && AQ.questionsFor({ _id: 'bed4c7d5-1e1c-4ee0-b2be-9b65f30f0cf4', details: {} }).length === 1 && (await as(KEV, () => B.boardSteps('e1'))).questions.length === 1 && !(await as(KEV, () => B.boardSteps('e2'))).questions.length, 'each event asks its own open questions');
 ok((await as(KEV, () => B.boardSteps('e2'))).done === 0, 'another event starts empty');
 
 // ---- on: the board's own

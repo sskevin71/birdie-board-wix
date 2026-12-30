@@ -9,6 +9,7 @@ import wixData from 'wix-data';
 import { collections as _collections } from 'wix-data.v2';
 import { elevate as _elevate } from 'wix-auth';
 import { STEP_COLLECTION, STEP, OFFICES, buildSteps, press, stepEmail, stepMode, officer, listeners, rowId, saidLine, whenWords } from 'backend/eventSteps';
+import { questionsFor } from 'backend/approveQuestions';
 import { sheetText } from 'backend/tournamentSheet';
 import { lockDateFor } from 'backend/syncRules';
 import { autoEmailsOff } from 'backend/emailIdentity';
@@ -25,6 +26,8 @@ async function ensureCollection() {
   const there = await wixData.query(STEP_COLLECTION).limit(1).find(SA).then(() => true).catch(() => false);
   if (!there) await _elevate(_collections.createDataCollection)({ _id: STEP_COLLECTION, displayName: 'Event steps',
     permissions: { read: 'ADMIN', insert: 'ADMIN', update: 'ADMIN', remove: 'ADMIN' } });
+  // A new collection takes a moment before it can be read: wait for it, so the very first press is not lost.
+  for (let i = 0, up = there; !up && i < 12; i++) { await new Promise(r => setTimeout(r, 500)); up = await wixData.query(STEP_COLLECTION).limit(1).find(SA).then(() => true).catch(() => false); }
   _ready = true;
 }
 const day = d => (d ? new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) : '');
@@ -68,7 +71,7 @@ export async function stepsFor(eventId, orgId, me, owner, as) {
   const f = await loadFacts(eventId, orgId, me, owner, as);
   if (f.hidden) return { hidden: true, mode: f.mode };
   const v = buildSteps(f);
-  return { ...v, mode: f.mode, as: as || '', me: { id: f.me._id, name: String(f.me.nickname || f.me.firstName || '') }, rulesText: f.rulesText, questions: (f.event.details && f.event.details.approveQuestions) || [],
+  return { ...v, mode: f.mode, as: as || '', me: { id: f.me._id, name: String(f.me.nickname || f.me.firstName || '') }, rulesText: f.rulesText, questions: questionsFor(f.event),
     lockDate: f.lockDate, lockText: whenWords(f.lockDate), words: await wordsFor(f, orgId) };
 }
 
@@ -77,7 +80,7 @@ export async function stepPress(eventId, orgId, me, owner, as, p) {
   await ensureCollection();
   const f = await loadFacts(eventId, orgId, me, owner, as);
   if (f.hidden) throw new Error('This is not open to the board yet.');
-  const res = press(f, { step: String(p.step || ''), what: String(p.what || ''), note: p.note, answers: Array.isArray(p.answers) ? p.answers : [], when: p.when, questions: (f.event.details && f.event.details.approveQuestions) || [] });
+  const res = press(f, { step: String(p.step || ''), what: String(p.what || ''), note: p.note, answers: Array.isArray(p.answers) ? p.answers : [], when: p.when, questions: questionsFor(f.event) });
   if (res.error) throw new Error(res.error);
   const trial = f.mode === 'trial', s = STEP[res.row.step];
   const words = (s.msgs && res.row.status === 'done' && Array.isArray(p.words) ? p.words : []).filter(w => w && s.msgs.includes(w.kind)).map(w => ({ kind: w.kind, subject: String(w.subject || '').trim().slice(0, 200), text: String(w.text || '').trim().slice(0, 6000) }));
