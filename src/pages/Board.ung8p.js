@@ -59,7 +59,8 @@ $w.onReady(function () {
     }
     // ownerStatus (Dec 1 2026): tells the owner's Clients tile whether to show; it only answers owner yes/no for the signed-in member
     if (m.type !== 'call' || !(/^board[A-Z]/.test(m.fn) || m.fn === 'ownerStatus') || /^boardProCode/.test(m.fn) || typeof board[m.fn] !== 'function') return;
-    try { reply({ type: 'result', id: m.id, ok: true, data: await board[m.fn](...(m.args || [])) }); }
+    // The live site hides the words of a thrown error, so a refusal comes back as { say: 'plain words' } (backend/say.js) and is shown as the message.
+    try { const data = await board[m.fn](...(m.args || [])); reply(data && data.say ? { type: 'result', id: m.id, ok: false, error: String(data.say) } : { type: 'result', id: m.id, ok: true, data }); }
     catch (e) { reply({ type: 'result', id: m.id, ok: false, error: String((e && e.message) || e) }); }
   });
   return within(Promise.all([titled, marked]), 2500);

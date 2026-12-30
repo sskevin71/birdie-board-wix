@@ -1,6 +1,6 @@
 // A golfer's own games page (Kevin, Dec 25 2026): the reads and writes behind backend/games.web.js. Pure rules: backend/gamesCore.js.
 // Only groups whose Organizations row has settings.games = true have the page. Sends nothing to anybody.
-import wixData from 'wix-data';
+import wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { currentMember } from 'wix-members-backend';
 import { randomBytes } from 'crypto';
 import { PLATFORM_OWNER_ID, ownerRow, viewAsOf, auditIfOwner } from 'backend/owner';

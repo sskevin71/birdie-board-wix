@@ -3,7 +3,7 @@
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 const SRC = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../src');
-const NAMES = ['auth', 'collections', 'emailTransmissions', 'Permissions', 'webMethod', 'authentication', 'currentMember', 'contacts', 'triggeredEmails', 'elevate', 'fetch', 'getSecret', 'mediaManager', 'notifications', 'ok', 'badRequest', 'forbidden', 'notFound', 'serverError', 'local', 'session'];
+const NAMES = ['auth', 'collections', 'items', 'emailTransmissions', 'Permissions', 'webMethod', 'authentication', 'currentMember', 'contacts', 'triggeredEmails', 'elevate', 'fetch', 'getSecret', 'mediaManager', 'notifications', 'ok', 'badRequest', 'forbidden', 'notFound', 'serverError', 'local', 'session'];
 export async function resolve(spec, ctx, next) {
   if (spec.startsWith('backend/')) return { url: pathToFileURL(path.join(SRC, spec + '.js')).href, shortCircuit: true };
   if (spec.startsWith('public/')) return { url: pathToFileURL(path.join(SRC, spec + '.js')).href, shortCircuit: true };

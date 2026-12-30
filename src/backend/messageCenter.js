@@ -4,7 +4,7 @@ import _bbsCrypto from 'crypto';
 // Birdie Board Solutions — event messages: suggested drafts per event, admin edits/approves, hourly sender.
 // Collection EventMessages: {_id: `${eventId}-${kind}` (or custom id), organizationId, eventId, kind, sendAt, audience, subject, text, sms,
 //   perPlayer, status: 'suggested'|'approved'|'sent'|'skipped', edited, warning, sentAt, sentCount, lastError}
-import wixData from 'wix-data';
+import wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { getSecret } from 'wix-secrets-backend';
 import { contacts, triggeredEmails } from 'wix-crm-backend';
 import { emailTransmissions } from '@wix/email-transmissions';

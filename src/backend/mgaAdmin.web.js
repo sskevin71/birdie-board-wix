@@ -3,7 +3,7 @@
 // importWorkbook: reads the season workbook (.xlsx uploaded to the Media Manager), parses it with
 // backend/workbookImport.js and upserts every collection. Re-importing replaces rows by _id.
 import { Permissions, webMethod } from 'wix-web-module';
-import wixData from 'wix-data';
+import wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import * as XLSX from 'xlsx';
 import { parseWorkbook } from 'backend/workbookImport';
 import { poyStandings } from 'backend/results';

@@ -9,7 +9,7 @@ import { baseTee } from 'backend/handicaps';
 // upcoming event gets its tournament handicap recalculated (lower of Course Handicap and MGA Competition Handicap);
 // once an event's lock passes (Tuesday noon Central of tournament week) its entries are frozen.
 // A player plays to the lower of his GHIN Course Handicap and his MGA Competition Handicap.
-import wixData from 'wix-data';
+import wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { fetchGolfer, ghinStatus } from 'backend/ghin';
 import { playersToSync, refreshEntryHandicap, newScores, lockDateFor, isRequiredPullDay, ghinKey, DAY } from 'backend/syncRules';
 

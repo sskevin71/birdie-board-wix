@@ -3,7 +3,7 @@ import { scoreForHandicap as __bmScore, birdieManiaCounts as __bmCounts, isBirdi
 import { fetch as __fetch } from 'wix-fetch';
 import { getSecret as __getSecret } from 'wix-secrets-backend';
 import { mediaManager as __media } from 'wix-media-backend';
-import __wixData from 'wix-data';
+import __wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 // Birdie Board Solutions — printed scorecards (pure functions, no Wix imports, so Node can test them).
 // Once flights, teams and pairings are set, each group gets a card: player names, flight, tee marker,
 // playing handicap, and a dot on every hole where he gets a stroke (from the hole stroke index).

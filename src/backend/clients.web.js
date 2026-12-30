@@ -1,7 +1,7 @@
 // Birdie Board Solutions — client pages (Cox Classic, Willett 2-Man, Le Triomphe).
 // Read everything a client page needs in one call; admin-only saves go through clientSave.
 import { Permissions, webMethod } from 'wix-web-module';
-import wixData from 'wix-data';
+import wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit, requireConsultantFor } from 'backend/owner';
 import { consultantClients } from 'backend/consultant';

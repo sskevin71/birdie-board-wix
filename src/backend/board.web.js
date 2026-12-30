@@ -8,7 +8,7 @@ import { askBoardCheck as _askCheck } from 'backend/askBoard'; // Ask the Board 
 import { sendBoardAsk as _sendBoardAsk } from 'backend/askBoardSend';
 // Birdie Board Solutions — MGA board admin web methods. Every call checks the signed-in member is a board admin.
 import { Permissions, webMethod } from 'wix-web-module';
-import wixData from 'wix-data';
+import wixData, { plain as _plain } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { currentMember, authentication as _psAuth } from 'wix-members-backend';
 import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, codeHash as _psHash, canSend as _psCanSend, checkCode as _psCheck, CODE_MINUTES as _PS_MIN } from 'backend/loginCode';
 import { sendLoginCodeLive as _psSendCode } from 'backend/messageCenter';
@@ -411,7 +411,7 @@ export const boardSuggestFlights = webMethod(Permissions.SiteMember, async (even
 /** Flights take the event's prize settings (money places, POY places, gross/net, tie rule) unless the board set them per flight. */
 export const boardSaveFlights = webMethod(Permissions.SiteMember, async (eventId, flights) => {
     await admin('boardSaveFlights');
-    return (async () => {
+    return _plain((async () => {
         const ev = await wixData.get('Events', eventId, SA);
         const d = ev.details || {};
         const money = d.moneyPlaces != null ? Number(d.moneyPlaces) : 2;
@@ -423,11 +423,11 @@ export const boardSaveFlights = webMethod(Permissions.SiteMember, async (eventId
             netPointsPlaces: f.netPointsPlaces || (d.poyPlaces ? Number(d.poyPlaces) : null),
             tieRule: f.tieRule || d.tieRule
         }));
-        return saveFlights(eventId, flights);
-    })();
+        return await saveFlights(eventId, flights);
+    })());
 });
 export const boardPreviewResults = webMethod(Permissions.SiteMember, async (eventId) => { await admin('boardPreviewResults'); return (async () => publishResults(eventId, true))(); });
-export const boardPublishResults = webMethod(Permissions.SiteMember, async (eventId) => { await admin('boardPublishResults'); return (async () => publishResults(eventId, false))(); });
+export const boardPublishResults = webMethod(Permissions.SiteMember, async (eventId) => { await admin('boardPublishResults'); return _plain(publishResults(eventId, false)); });
 export const boardRecalcHandicaps = webMethod(Permissions.SiteMember, async (asOf) => { await admin('boardRecalcHandicaps'); return (async () => recalcHandicapsBylaws(asOf))(); });
 
 // Kevin, Dec 13 2026: Post news did nothing on the board. A new item is saved without an empty _id, a missing headline

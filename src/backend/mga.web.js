@@ -10,7 +10,7 @@ import { mediaManager as _bbsMedia } from 'wix-media-backend';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
 import { MEMBER_VIDEOS as _HOWTO_MEMBER, JOIN_VIDEOS as _HOWTO_JOIN } from 'backend/howToVideos';
 import { Permissions, webMethod } from 'wix-web-module';
-import wixData from 'wix-data';
+import wixData, { Say as _Say, Beaten as _Beaten, Unsure as _Unsure, swapStart as _swapStart, swapRows as _swapRows, swapFlights as _swapFlights } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
 import { BIZ_KIND, shownBizDocs, membersBizView, finalMinutesText } from 'backend/bizDocs';
 import { signupConfirmText } from 'backend/messages';
@@ -53,13 +53,13 @@ import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as
 const hcpTxt = x => { if (x === null || x === undefined || x === '') return x; const n = Number(x); return isFinite(n) && n < 0 ? '+' + Math.abs(n) : x; };
 
 
-const SA = { suppressAuth: true };
+const SA = { suppressAuth: true }, _FRESH = { suppressAuth: true, consistentRead: true }; // _FRESH: what is saved this second (other reads can be a few seconds behind)
 const DEFAULT_ORG = 'sterling-mga';
 // SA-18 (APPROVED BY KEVIN Dec 21 2026): scoring stays locked until sign-up is closed and 5 minutes before the tee time; the
 // event's admins can change the time or open it now. Sterling MGA events only; board test events stay open (backend/scoringTime.js).
 import { scoringState as _scState, assertScoringOpen as _scAssert, applyChange as _scChange } from 'backend/scoringTime';
 function _scView(st) { return { applies: !!st.applies, open: !!st.open, why: st.why, label: st.label || '', opensAt: st.opensAt || null, autoAt: st.autoAt || null, override: st.override ? { open: !!st.override.open, at: st.override.at || null, by: st.override.by || '', changedAt: st.override.changedAt || null } : null }; }
-const ALL = async (q) => { let r = await q.limit(1000).find(SA); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
+const ALL = async (q, o = SA) => { let r = await q.limit(1000).find(o); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
 // Team handicap (Kevin, Dec 7 2026, HANDICAP ALLOWANCES 2b): a team entry's Scores row uses the TEAM's handicap (backend/teamHandicap.js),
 // worked out from every player on the team who started (entered or WD) and the event's method. null = not a team row (individual rules as before).
 export async function teamHcpRow(ev, e) {
@@ -1202,8 +1202,8 @@ export const eventFlightPlan = webMethod(Permissions.SiteMember, async (eventId,
   const org = await getOrg(orgId);
   const ev = await wixData.get('Events', eventId, SA);
   const [entries, rows] = await Promise.all([
-    ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist'])),
-    ALL(wixData.query('Flights').eq('eventId', eventId).ascending('number')),
+    ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'waitlist']), _FRESH),
+    ALL(wixData.query('Flights').eq('eventId', eventId).ascending('number'), _FRESH),
   ]);
   const teamHcp = hs => { const t = _teamHcp(hs, ev); return t ? t.value : null; };
   const maxSpread = (org.settings && org.settings.flightMaxSpread) || 4;
@@ -1239,14 +1239,20 @@ export const saveEventStarts = webMethod(Permissions.SiteMember, async (eventId,
 /** Save flights (admin may have moved players), then assign entries to flights. */
 export const saveFlights = webMethod(Permissions.SiteMember, async (eventId, flights, orgId = DEFAULT_ORG) => { await _vaBlock();
   await requireAdmin(orgId);
-  const old = await ALL(wixData.query('Flights').eq('eventId', eventId));
-  if (old.length) await wixData.bulkRemove('Flights', old.map(o => o._id), SA);
-  const org = await getOrg(orgId);
+  const [old, field, org] = await Promise.all([ALL(wixData.query('Flights').eq('eventId', eventId), _FRESH), ALL(wixData.query('Entries').eq('eventId', eventId), _FRESH), getOrg(orgId)]);
+  const known = new Set(field.map(e => e._id)), places = new Map(), rows = [];
   for (const f of flights) {
-    await wixData.insert('Flights', { organizationId: orgId, eventId, number: f.number, low: f.low, high: f.high, tieRule: f.tieRule || (org.settings && org.settings.tieRule) || 'playoff',
-      grossPointsPlaces: f.grossPointsPlaces || null, netPointsPlaces: f.netPointsPlaces || null, grossMoneyPlaces: f.grossMoneyPlaces || 2, netMoneyPlaces: f.netMoneyPlaces || 2, published: !!f.published }, SA);
-    for (const p of f.players) { const e = await wixData.get('Entries', p.entryId, SA); e.flightNumber = f.number; await wixData.update('Entries', e, SA); }
+    const was = old.find(o => o.number === f.number) || {};
+    rows.push({ organizationId: orgId, eventId, number: f.number, low: f.low, high: f.high, tieRule: f.tieRule || (org.settings && org.settings.tieRule) || 'playoff',
+      grossPointsPlaces: f.grossPointsPlaces || null, netPointsPlaces: f.netPointsPlaces || null, grossMoneyPlaces: f.grossMoneyPlaces || 2, netMoneyPlaces: f.netMoneyPlaces || 2, published: !!f.published,
+      ...(was.prizeGross ? { prizeGross: was.prizeGross } : {}), ...(was.prizeNet ? { prizeNet: was.prizeNet } : {}) }); // a flight's own prize money stays with it
+    const ids = (f.players || []).map(p => p.entryId);
+    if (ids.some(id => !known.has(id))) throw new _Say('A player in flight ' + f.number + ' is no longer in this event, so nothing changed. Open Flights again, then save.');
+    if (ids.length) places.set(f.number, ids);
   }
+  // Kevin, Dec 29 2026: the new flights go in first and are checked; flights and every player's flight number change over together.
+  try { await _swapFlights(eventId, rows, places); }
+  catch (e) { if (e instanceof _Say) throw e; console.error('saveFlights', eventId, String(e && e.message)); throw new _Say(e instanceof _Unsure ? 'The connection dropped while saving. Open Flights again to see which flights are in, then save.' : 'The flights did not save, so nothing changed. The old flights are still there. Tap Save again.'); }
   return { ok: true };
 });
 
@@ -1256,12 +1262,22 @@ export const saveFlights = webMethod(Permissions.SiteMember, async (eventId, fli
  */
 export const publishResults = webMethod(Permissions.SiteMember, async (eventId, preview = false, orgId = DEFAULT_ORG) => { if (!preview) await _vaBlock();
   await requireAdmin(orgId);
+  if (preview) return _publishResults(eventId, true, orgId);
+  // Kevin, Dec 29 2026: members see the old results until every new row is saved, then the new ones, never both and never none.
+  // Two people publishing at once: the later one works it out again from what is saved now, so there is one set of results.
+  for (let i = 0; i < 4; i++) {
+    try { return await _publishResults(eventId, false, orgId); }
+    catch (e) { if (e instanceof _Say) throw e; if (e instanceof _Beaten && i < 3) continue; console.error('publishResults', eventId, String(e && e.message)); throw new _Say(e instanceof _Unsure ? 'The connection dropped while saving. Members see one full set of results, but check which one, then tap Publish again.' : 'The results did not save, so nothing changed. Members still see what was posted before. Tap Publish again.'); }
+  }
+});
+async function _publishResults(eventId, preview, orgId) {
+  const _now = preview ? SA : _FRESH, start = preview ? null : await _swapStart('Results', eventId);
   const ev = await wixData.get('Events', eventId, SA);
   const org = await getOrg(orgId);
   const [entries, scores, flights, ptables, prizeRows, course] = await Promise.all([
-    ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'WD', 'DQ', 'NS', 'late cancel'])),
-    ALL(wixData.query('Scores').eq('eventId', eventId)),
-    ALL(wixData.query('Flights').eq('eventId', eventId).ascending('number')),
+    ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'WD', 'DQ', 'NS', 'late cancel']), _now),
+    ALL(wixData.query('Scores').eq('eventId', eventId), _now),
+    ALL(wixData.query('Flights').eq('eventId', eventId).ascending('number'), _now),
     ALL(wixData.query('PointsTables').eq('organizationId', orgId)),
     ALL(wixData.query('PrizeTables').eq('organizationId', orgId)),
     ev.courseId ? wixData.get('Courses', ev.courseId, SA) : null,
@@ -1327,12 +1343,10 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
     if (nDays > 1) { const pd = new Map(unitList.map(u => [u.id, u.perDay])); for (const r of res.rows) { const d = pd.get(r.unitId); if (d) r.days = d; } }
     out.push({ flight: fnum, size: res.flightSize, places: res.places, balance: res.balance, rows: res.rows, notes, days: nDays });
   }
-  if (!preview && missingDays.length) throw new Error(`Day ${[...new Set(missingDays.flatMap(x => x.days))].sort().join(' and ')} scores are not in yet for ${missingDays.length === 1 ? '1 player or team' : missingDays.length + ' players or teams'}: ${missingDays.slice(0, 8).map(x => String(x.name).split(',')[0]).join(', ')}${missingDays.length > 8 ? ' and more' : ''}. Enter them, or mark W/D on the Field tab, then publish.`);
+  if (!preview && missingDays.length) throw new _Say(`Day ${[...new Set(missingDays.flatMap(x => x.days))].sort().join(' and ')} scores are not in yet for ${missingDays.length === 1 ? '1 player or team' : missingDays.length + ' players or teams'}: ${missingDays.slice(0, 8).map(x => String(x.name).split(',')[0]).join(', ')}${missingDays.length > 8 ? ' and more' : ''}. Enter them, or mark W/D on the Field tab, then publish.`);
 
   if (!preview) {
-    const old = await ALL(wixData.query('Results').eq('eventId', eventId));
-    if (!preview && !out.some(f => (f.rows || []).some(r => r.gross != null && r.gross !== '' && !isNaN(Number(r.gross))))) throw new Error('No scores are entered for this event yet. Enter the gross scores and Save, then publish.');
-    if (old.length) await wixData.bulkRemove('Results', old.map(o => o._id), SA);
+    if (!out.some(f => (f.rows || []).some(r => r.gross != null && r.gross !== '' && !isNaN(Number(r.gross))))) throw new _Say('No scores are entered for this event yet. Enter the gross scores and Save, then publish.');
     const season = ev.season || new Date(ev.startDate).getFullYear();
     const rows = [];
     for (const f of out) for (const r of f.rows) rows.push({
@@ -1341,16 +1355,18 @@ export const publishResults = webMethod(Permissions.SiteMember, async (eventId, 
       gross: r.gross, net: r.net, placeKind: r.placeKind, place: r.place, tied: r.tied, placeText: r.placeText, playoff: r.decidedByPlayoff, pointsPlayoff: r.pointsByPlayoff,
       finishPoints: r.finishPoints, participationPoints: r.participationPoints, points: r.points, prize: r.money,
     });
-    for (let i = 0; i < rows.length; i += 900) await wixData.bulkInsert('Results', rows.slice(i, i + 900), SA);
-    ev.resultsPublishedAt = new Date(); ev.status = 'complete';
-    await wixData.update('Events', ev, SA);
-    // no-show log
-    for (const e of entries.filter(x => x.status === 'NS')) {
-      await wixData.insert('NoShowLog', { organizationId: orgId, memberId: e.memberId, eventId, date: ev.startDate, kind: 'no-show' }, SA);
-    }
+    // New rows first, unseen and counted; then the event names them as the live set in one write; only then the old rows go.
+    await _swapRows('Results', eventId, rows, start, { resultsPublishedAt: new Date(), status: 'complete' });
+    for (const e of entries.filter(x => x.status === 'NS')) await _logNoShow(ev, e, ev.startDate).catch(() => {});
   }
   return { preview, playoff: po, flights: out.map(f => ({ flight: f.flight, size: f.size, places: f.places, balance: f.balance, notes: f.notes, rows: preview ? f.rows : undefined })) };
-});
+}
+/** One no-show line per player and event, however often the results are published or the status is saved. */
+async function _logNoShow(ev, e, date) {
+  const who = e.memberId || e._id;
+  if (e.memberId && (await wixData.query('NoShowLog').eq('eventId', ev._id).eq('memberId', who).eq('kind', 'no-show').limit(1).find(_FRESH)).items.length) return;
+  await wixData.insert('NoShowLog', { _id: 'ns-' + ev._id + '-' + who, organizationId: ev.organizationId, memberId: e.memberId, eventId: ev._id, date, kind: 'no-show' }, SA);
+}
 
 /** Index values import (CSV rows from the Pro Shop): [{ghin, index}] as of the Tuesday before an event. */
 export const importIndexes = webMethod(Permissions.SiteMember, async (rows, eventDate, orgId = DEFAULT_ORG) => { await _vaBlock();
