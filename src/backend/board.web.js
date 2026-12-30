@@ -9,6 +9,7 @@ import { sendBoardAsk as _sendBoardAsk } from 'backend/askBoardSend';
 // Birdie Board Solutions — MGA board admin web methods. Every call checks the signed-in member is a board admin.
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData, { plain as _plain } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
+import { saveCard as _saveCard, saveScore as _saveScore, netFromCards as _netFromCards } from 'backend/cardSave'; // two people scoring one player: both kept
 import { currentMember, authentication as _psAuth } from 'wix-members-backend';
 import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, codeHash as _psHash, canSend as _psCanSend, checkCode as _psCheck, CODE_MINUTES as _PS_MIN } from 'backend/loginCode';
 import { sendLoginCodeLive as _psSendCode } from 'backend/messageCenter';
@@ -364,11 +365,11 @@ export const boardScores = webMethod(Permissions.SiteMember, async (eventId) => 
 /** Save gross scores; net = gross − tournament handicap (with the event's allowance for team formats). */
 export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId, rows) => {
     await admin('boardSaveScores');
-    return (async () => {
+    return _plain((async () => {
         const ev = await wixData.get('Events', eventId, SA);
         const me = await admin();
         for (const d of new Set((rows || []).filter(r => !(r.gross === null || r.gross === '' || r.gross === undefined)).map(r => Math.max(1, Math.round(Number(r.day) || 1))))) _scAssert(ev, d); // SA-18
-        let saved = 0;
+        let saved = 0; const conflicts = [];
         for (const r of rows) {
             if (r.gross === null || r.gross === '' || r.gross === undefined) continue;
             const e = await wixData.get('Entries', r.entryId, SA);
@@ -379,8 +380,15 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
             // Two-day events (Kevin, Dec 16 2026: "Fix it"): each day is its own row (-d1-, -d2-); results add them up.
             const day = Math.max(1, Math.min(scoringDays(ev), Math.round(Number(r.day) || 1)));
             const id = `${eventId}-d${day}-${e.teamId || e._id}`;
-            await wixData.save('Scores', {
-                _id: id,
+            // Kevin, Dec 29 2026: every box on the screen is sent, so a box nobody touched (was) never puts an older score back, and two
+            // different corrections of one score are both shown. Cards already in for the team or player stay with the row.
+            const told = 'was' in r, was = told && r.was !== '' && r.was != null ? Number(r.was) : null; let ask = null;
+            await _saveScore(id, cur => {
+                const now = cur && cur.gross != null ? Number(cur.gross) : null; let g = gross; ask = null;
+                if (told && gross !== now) { if (gross === was) { if (now === null) return null; g = now; } else if (now !== was) { ask = { entryId: e._id, day, name: e.teamId && th && th.names && th.names.length ? th.names.map(n => String(n).split(',')[0]).join(' / ') : e.playerName || e.guestName || '', theirs: now, mine: gross, by: cur ? cur.enteredBy || '' : '' }; return null; } }
+                const same = cur && now === g && !r.holes;
+                if (same && _netFromCards(cur)) return null; // a best-ball net comes from the partners' cards, not from the gross
+                return {
                 organizationId: ORG,
                 eventId,
                 day,
@@ -388,19 +396,20 @@ export const boardSaveScores = webMethod(Permissions.SiteMember, async (eventId,
                 teamId: e.teamId || null,
                 memberId: e.teamId ? null : e.memberId,
                 flightNumber: e.flightNumber,
-                gross,
-                net: hcp == null ? (th ? null : gross) : round2(gross - hcp),
+                gross: g,
+                net: hcp == null ? (th ? null : g) : round2(g - hcp),
                 handicapUsed: hcp,
                 teamHandicap: teamHcpSaved(th),
-                holes: r.holes || null,
+                holes: r.holes || (same ? cur.holes || null : null),
                 format: ev.format,
-                enteredBy: `${me.firstName} ${me.lastName}`,
+                enteredBy: same ? cur.enteredBy : `${me.firstName} ${me.lastName}`,
+                ...(cur && cur.players ? { players: cur.players } : {}),
                 postedToGhin: false
-            }, SA);
-            saved++;
+            }; });
+            if (ask) conflicts.push(ask); else saved++;
         }
-        return { saved };
-    })();
+        return { saved, conflicts };
+    })());
 });
 
 /** Flights screen (Kevin, Dec 15 2026): sign-up count, suggested flight size, flights, tees and holes (nothing written). */
@@ -951,11 +960,11 @@ export const boardScoringTime = webMethod(Permissions.SiteMember, async (eventId
 /** Hole-by-hole scores. For an individual event a complete card also fills in the gross score for results. */
 export const boardSaveHoleScores = webMethod(Permissions.SiteMember, async (eventId, rows) => {
     await admin('boardSaveHoleScores');
-    return (async () => {
+    return _plain((async () => {
         const ev = await wixData.get('Events', eventId, SA);
         for (const d of new Set((rows || []).map(r => Math.max(1, Math.min(scoringDays(ev), Math.round(Number(r.day) || 1)))))) _scAssert(ev, d); // SA-18
         let saved = 0;
-        const gross = [];
+        const gross = [], conflicts = [], me = await admin();
         for (const r of rows || []) {
             const e = await wixData.get('Entries', r.entryId, SA);
             if (!e || e.eventId !== eventId) continue;
@@ -963,16 +972,16 @@ export const boardSaveHoleScores = webMethod(Permissions.SiteMember, async (even
             // Two-day events (Kevin, Dec 18 2026, Test Masters sweep): the board's Skins card writes the day it is on. Day 1 stays on
             // holeScores; day 2+ go to holeRounds.dN like the scorecard capture, so a day 2 card no longer writes over day 1.
             const day = Math.max(1, Math.min(scoringDays(ev), Math.round(Number(r.day) || 1)));
-            if (day === 1) e.holeScores = holes;
-            else e.holeRounds = Object.assign({}, e.holeRounds || {}, { ['d' + day]: Object.assign({}, (e.holeRounds || {})['d' + day] || {}, { holes, by: 'board (skins card)', at: new Date() }) });
-            await wixData.update('Entries', e, SA);
+            const x = await _saveCard('Entries', e._id, { day, typed: { ...holes }, was: Array.isArray(r.was) ? { ...r.was } : null, by: `${me.firstName} ${me.lastName}`, note: ' (skins card)' });
+            if (!x) continue;
+            for (const c of x.conflicts) conflicts.push({ key: e._id, name: e.playerName || e.guestName || '', hole: c.i + 1, theirs: c.theirs, mine: c.mine, by: c.by });
             saved++;
-            if ((ev.teamSize || 1) === 1 && holes.every(v => v !== null)) gross.push({ entryId: e._id, gross: holes.reduce((a, b) => a + b, 0), holes, day });
+            if ((ev.teamSize || 1) === 1 && x.holes.every(v => v !== null)) gross.push({ entryId: e._id, gross: x.holes.reduce((a, b) => a + b, 0), holes: x.holes, day });
         }
         let grossSaved = 0;
         if (gross.length) grossSaved = (await boardSaveScores(eventId, gross)).saved;
-        return { saved, grossSaved };
-    })();
+        return { saved, grossSaved, conflicts };
+    })());
 });
 /** Post skins to the event's results page (replaces skins posted before for this event). */
 export const boardPublishSkins = webMethod(Permissions.SiteMember, async (eventId) => {

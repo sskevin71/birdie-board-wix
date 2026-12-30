@@ -154,10 +154,11 @@ export async function changeRow(coll, id, field, change) {
     if (await change(row) === false) return row;
     const mods = changedFields(row).filter(m => m.fieldPath !== field); if (!mods.length) return row;
     const token = newToken();
-    if (await swapField(coll, id, field, seen, token, mods)) { row[field] = token; return remember(coll, row); }
+    let won; try { won = await swapField(coll, id, field, seen, token, mods); } catch (e) { console.error('changeRow ' + coll + ' ' + id + ': ' + String(e && e.message)); throw new Say('That did not save. Check your signal, then tap Save again.'); }
+    if (won) { row[field] = token; return remember(coll, row); }
     await nap(Math.random() * 40 * Math.min(i + 1, 6));
   }
-  throw new Say('Someone else is saving the same player right now. Nothing was lost. Tap Save again.');
+  throw new Say('Someone else is saving the same player right now. Tap Save again.');
 }
 
 /* ---------- a whole set of rows, swapped in one step ---------- */
