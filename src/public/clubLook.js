@@ -2,22 +2,21 @@
 // brand from backend/clientBrand.js carries club:true) drop the site header strip, as the Sterling MGA's do, and the club's own
 // logo, name and colours lead at the top (blocks bbs-clubbar in the apps, bbs-ecclub in My Event Center). The site header's Log In
 // goes with the strip, so the club's own bar has Log In / Log Off. Tell Kevin stays (the club has no board inbox of its own).
-// src/styles/global.css keys on the meta tag; content "off" puts the normal header back (My Event Center home).
+// src/styles/global.css keys on a class that markPage puts on the page; taking it off puts the normal header back (My Event Center home).
 // The Sterling MGA is not part of this: its pages use public/mgaHeader.js and their own marker.
 import wixSeoFrontend from 'wix-seo-frontend';
-import wixLocation from 'wix-location';
 import wixWindow from 'wix-window';
 
-export const CLUB_META = (id) => ({ name: 'bbs-clubtop', content: String(id || '').trim().toLowerCase() || 'off' });
-// A client page that keeps the Birdie Board Solutions header: only the empty gap between the header and the app is closed.
-export const CLIENT_META = { name: 'bbs-clientpage', content: 'on' };
-/** Meta tags for a client page. A page kept out of search engines in the editor sometimes drops tags set while it is still loading: they are set again. */
-export async function setTags(tags) {
-  const put = async () => { try { await wixSeoFrontend.setMetaTags(tags); } catch (e) { } };
-  const where = () => { try { return (wixLocation.path || []).join('/'); } catch (e) { return ''; } };
-  const here = where();
-  await put();
-  [1500, 4000].forEach((ms) => setTimeout(() => { if (where() === here) put(); }, ms)); // never on a page opened meanwhile
+/**
+ * Marks the page for src/styles/global.css: 'bbs-clubtop' = a club's page (the site header strip is gone), 'bbs-clientpage' = a client's
+ * page that keeps the strip (only the empty gap under it is closed). A class on the page itself, not a meta tag: on the pages kept out
+ * of search engines in the editor (My Event Center, Signature Brand Strategies, HFD, Willett) Wix does not change meta tags once the
+ * page is open, so the strip neither went away nor came back. The mark leaves with the page.
+ */
+export function markPage($w, name, on) {
+  for (const sel of ['Page', 'Section']) {
+    try { $w(sel).forEach((el) => { try { if (on) el.customClassList.add(name); else el.customClassList.remove(name); } catch (e) { } }); } catch (e) { }
+  }
 }
 
 /** A client page opened from a tile low on another page starts at its top, not halfway down. Call it once, first thing. */
@@ -32,24 +31,14 @@ const orgOf = (view) => { let v = String(view || ''); try { v = decodeURICompone
  * My Event Center: while a club's group screen is open (view g~<club>~<event>), the page wears the club's look; back on the My
  * Event Center home, or on any other client's screen, everything is as before. getBrand(id) -> brand or null; send(msg) -> the app.
  */
-// TEMPORARY PROBE (branch only): which site element takes a class from page code.
-function probeMark($w, on) {
-  for (const sel of ['Header', 'Section', 'Page', 'Document', 'Image', 'AccountNavBar', 'LoginButton', 'Box', 'Container', 'Column', 'HtmlComponent', '#header1', '#board']) {
-    try { const e = $w(sel); const k = 'bbs-m-' + sel.replace(/[^a-z0-9]/gi, '').toLowerCase();
-      let how = 'none'; try { if (e && e.customClassList) { on ? e.customClassList.add(k) : e.customClassList.remove(k); how = 'list'; } } catch (x) { how = 'err ' + x; }
-      let n = 0; try { e.forEach((i) => { n++; try { if (i.customClassList) { on ? i.customClassList.add(k + '-e') : i.customClassList.remove(k + '-e'); } } catch (x) { } }); } catch (x) { }
-      console.log('PROBE ' + sel + ' ' + how + ' n=' + n + ' type=' + (e && e.type) + ' id=' + (e && e.id)); } catch (x) { console.log('PROBE ' + sel + ' fail ' + x); }
-  }
-}
-export function clubView(getBrand, send, $w) {
+export function clubView($w, getBrand, send) {
   const known = {};
   let cur = null, now = null, title = '';
   const tell = () => send({ type: 'clubview', brand: brandMessage(now) });
   const dress = async (b) => {
-    const was = now; now = b; tell(); probeMark($w, !!b);
+    const was = now; now = b; markPage($w, 'bbs-clubtop', !!b); tell();
     if (!b && !was) return;
     try { if (!title) title = String(wixSeoFrontend.title || '') || 'My Event Center | Birdie Board Solutions'; } catch (e) { }
-    try { await wixSeoFrontend.setMetaTags([CLUB_META(b && b.id)]); } catch (e) { }
     try { await wixSeoFrontend.setTitle(b ? b.title : title); } catch (e) { }
   };
   return {

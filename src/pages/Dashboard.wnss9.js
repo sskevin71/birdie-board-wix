@@ -51,7 +51,7 @@ $w.onReady(function () {
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
   try { if (!String(ui.src || '').includes(BBS_LOADER_ID)) ui.src = BBS_LOADER_URL; } catch (e) { }
   const send = (msg) => ui.postMessage(Object.assign({ bb: 1 }, msg));
-  const club = clubView(clubBrand, send, $w);
+  const club = clubView($w, clubBrand, send);
   const dressed = club.show((wixLocation.query || {}).view);
   const load = async () => {
     if (!authentication.loggedIn()) return send({ type: 'data', ok: false, needLogin: true });

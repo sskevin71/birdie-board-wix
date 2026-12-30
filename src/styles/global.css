@@ -58,18 +58,18 @@
 
 /* bbs-clubtop (Kevin, Dec 29 2026: for MGAs and golf clubs the Birdie Board Solutions logo is not the main logo on top). A golf
    club's pages (public/clubLook.js) drop the site header strip: the club's own bar, with Log In and Log Off, leads. Tell Kevin
-   stays. content="off" is My Event Center after leaving a club's screen. */
-:root:has(meta[name="bbs-clubtop"]:not([content="off"])) .header {
+   stays. The class is on the page while a club's screen shows (My Event Center takes it off again). */
+:root:has(.bbs-clubtop) .header {
     display: none !important;
 }
 /* bbs-clientpage: a client's event page starts right under the header (or at the top on a club's page), no empty gap. */
-:root:has(meta[name="bbs-clubtop"]:not([content="off"])) main section [data-testid="responsive-container-content"] > div,
-:root:has(meta[name="bbs-clientpage"]) main section [data-testid="responsive-container-content"] > div {
+:root:has(.bbs-clubtop) main section [data-testid="responsive-container-content"] > div,
+:root:has(.bbs-clientpage) main section [data-testid="responsive-container-content"] > div {
     margin-top: 0 !important;
 }
-:root:has(meta[name="bbs-clubtop"]:not([content="off"])) main section,
-:root:has(meta[name="bbs-clubtop"]:not([content="off"])) main [data-testid="columns"],
-:root:has(meta[name="bbs-clientpage"]) main section,
-:root:has(meta[name="bbs-clientpage"]) main [data-testid="columns"] {
+:root:has(.bbs-clubtop) main section,
+:root:has(.bbs-clubtop) main [data-testid="columns"],
+:root:has(.bbs-clientpage) main section,
+:root:has(.bbs-clientpage) main [data-testid="columns"] {
     padding-top: 0 !important;
 }

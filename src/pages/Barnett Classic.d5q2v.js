@@ -11,7 +11,7 @@ $w.onReady(function () {
   const frame = $w('#html1');
   let data = null;
   let loading = null;
-  const page = clientPage(frame, 'Barnett Classic', () => { data = null; }); // tab name, no gap under the header, plain sign-in note
+  const page = clientPage($w, frame, 'Barnett Classic', () => { data = null; }); // tab name, no gap under the header, plain sign-in note
   frame.onMessage(async (event) => {
     const m = event.data || {};
     if (page(m)) return;

@@ -9,7 +9,7 @@ const PAGES = ['/ryder-cup', '/bill-henrys-rack'];
 
 $w.onReady(function () {
   const frame = $w('#html1');
-  const page = clientPage(frame, "Bill Henry's events"); // tab name, no gap under the header
+  const page = clientPage($w, frame, "Bill Henry's events"); // tab name, no gap under the header
   frame.onMessage((event) => {
     const m = event.data || {};
     if (m.type === 'bbs-loader') { frame.postMessage({ type: 'bbs-app', html: HUB_HTML }); return; }

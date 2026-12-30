@@ -8,7 +8,7 @@
 import wixSeoFrontend from 'wix-seo-frontend';
 import { authentication } from 'wix-members-frontend';
 import { hideBbsLogo, hideBbsHeader, isMgaClub, MGA_META } from 'public/mgaHeader';
-import { CLUB_META, CLIENT_META, brandMessage, setTags, startAtTop } from 'public/clubLook';
+import { brandMessage, markPage, startAtTop } from 'public/clubLook';
 
 // Kevin, Dec 29 2026: a golf club or an MGA (brand club:true, e.g. Le Triomphe) also gets the whole site header strip dropped and one
 // club bar at the top of its app with Log In / Log Off (public/clubLook.js, block bbs-clubbar). opts.reset() lets the page forget
@@ -24,22 +24,21 @@ export function clientBrandPage($w, frame, brandP, opts) {
     } catch (e) { }
   });
   if (opts && opts.top) startAtTop();
-  // A page that is one client's own (opts.client): the gap mark is set at once, before the brand arrives, so the server's copy of the
-  // page already has it (these pages are kept out of search engines in the editor, and there a tag added later is not taken).
-  if (opts && opts.client) setTags([CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }]);
+  if (opts && opts.client) markPage($w, 'bbs-clientpage', true); // a page that is one client's own: no gap, before the brand arrives
   const ready = p.then(async (b) => {
     if (!b) return null;
     // The header's Birdie Board Solutions logo picture (the same file the Members page hides for Sterling). A client keeps the
     // rest of the header strip; on an MGA page nothing of Birdie Board Solutions stays at the top.
     if (isMgaClub(b.id) || b.club) hideBbsHeader($w); else hideBbsLogo($w);
+    if (!isMgaClub(b.id)) markPage($w, b.club ? 'bbs-clubtop' : 'bbs-clientpage', true);
     if (b.club) { try { authentication.onLogin(again); } catch (e) { } }
     try { await wixSeoFrontend.setTitle(b.title); } catch (e) { }
     try {
       const tags = [{ property: 'og:title', content: b.title }, { property: 'og:description', content: b.title }];
       if (b.logoUrl) tags.push({ property: 'og:image', content: b.logoUrl });
       if (isMgaClub(b.id)) { tags.push(MGA_META(b.id)); await wixSeoFrontend.setMetaTags(tags); return b; }
-      tags.push(b.club ? CLUB_META(b.id) : CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }); // client event pages stay out of search engines
-      await setTags(tags);
+      tags.push({ name: 'robots', content: 'noindex, nofollow' }); // client event pages stay out of search engines
+      await wixSeoFrontend.setMetaTags(tags);
     } catch (e) { }
     return b;
   });

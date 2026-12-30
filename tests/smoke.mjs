@@ -197,19 +197,28 @@ let origin, query = '';
 
 // A page path may carry its own query (the club link): a preview's query is added after it with '&'.
 const pageUrl = (p) => origin + (query && p.includes('?') ? p + '&' + query.slice(1) : p + query);
-if (/#probe/.test(input)) { // TEMPORARY (branch only)
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
-  p.on('console', (m) => { if (/PROBE/.test(m.text())) console.log('con ' + m.text().slice(0, 300)); });
-  const dump = async (t) => console.log('DUMP ' + t + ' ' + await p.evaluate(() => { const h = document.querySelector('.header, header'); const cl = {}; document.querySelectorAll('[class*="bbs-m"]').forEach((e) => { cl[e.tagName + '.' + String(e.className).slice(-160)] = 1; });
-    const f = [...document.querySelectorAll('iframe')].filter(i => i.getBoundingClientRect().height > 250)[0];
-    return JSON.stringify({ title: document.title, top: [...document.querySelectorAll('meta[name^="bbs"],meta[name=robots]')].map(m => m.name + '=' + m.content), head: h ? Math.round(h.getBoundingClientRect().height) : -1, app: f ? Math.round(f.getBoundingClientRect().top) : -1, marks: Object.keys(cl), html: h ? h.outerHTML.replace(/<svg[\s\S]*?<\/svg>/g, '').slice(0, 3000) : '' }); }));
-  const tell = async (view) => { for (const f of p.frames()) if (f !== p.mainFrame()) { try { await f.evaluate((v) => { let w = window; while (w.parent !== w.top && w.parent !== w) w = w.parent; w.parent.postMessage({ bb: 1, type: 'view', view: v }, '*'); }, view); } catch (e) { } } };
-  await p.goto(pageUrl('/dashboard')); await p.waitForTimeout(9000); await dump('home');
-  await tell('g~le-triomphe~cfb-2027'); await p.waitForTimeout(5000); await dump('club');
-  await tell(''); await p.waitForTimeout(4000); await dump('home again');
-  await p.goto(pageUrl('/dashboard?view=g~le-triomphe~cfb-2027')); await p.waitForTimeout(9000); await dump('club by link');
-  await tell(''); await p.waitForTimeout(4000); await dump('home after link');
-  await browser.close(); process.exit(0);
+// Kevin, Dec 29 2026 (club logo on top for MGAs and golf clubs): My Event Center drops the Birdie Board Solutions header on a club's
+// screen and puts it back when the club's screen is left, and a club page's look never sticks to the next page. Signed out, nothing is
+// saved: the app's own "view" message is sent to the page. Only this check: add "#clublook" to the URL.
+if (!only) {
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
+    const top = () => p.evaluate(() => { const h = document.querySelector('.header, header'), f = [...document.querySelectorAll('iframe')].filter(i => i.getBoundingClientRect().height > 250)[0]; return { head: h ? Math.round(h.getBoundingClientRect().height) : 0, app: f ? Math.round(f.getBoundingClientRect().top + scrollY) : -1, y: Math.round(scrollY), title: document.title }; });
+    const view = async (v) => { for (const f of p.frames()) if (f.parentFrame() === p.mainFrame()) { try { await f.evaluate((x) => parent.postMessage({ bb: 1, type: 'view', view: x }, '*'), v); } catch (e) { } } await p.waitForTimeout(4000); };
+    const say = (ok, what, t) => { console.log(`note club look ${ok ? 'ok' : 'PROBLEM'}: ${what} ${JSON.stringify(t)}`); if (!ok) failed0++; };
+    let failed0 = 0, t; const CLUB = 'g~le-triomphe~cfb-2027', isClub = (x) => x.head === 0 && x.app <= 12 && /Le Triomphe/.test(x.title), isBbs = (x) => x.head > 50 && !/Le Triomphe/.test(x.title);
+    await p.goto(pageUrl('/dashboard'), { timeout: 60000 }); await p.waitForTimeout(7000); t = await top(); say(isBbs(t), 'My Event Center home has the header', t);
+    await view(CLUB); t = await top(); say(isClub(t), 'the club screen opened from the home drops it', t);
+    await view(''); t = await top(); say(isBbs(t), 'back on the home the header is back', t);
+    await p.goto(pageUrl('/dashboard?view=' + CLUB), { timeout: 60000 }); await p.waitForTimeout(7000); t = await top(); say(isClub(t), 'the club screen opened by a link drops it', t);
+    await view(''); t = await top(); say(isBbs(t), 'leaving it brings the header back', t);
+    const raw = await (await ctx.request.get(pageUrl('/le-triomphe-club'))).text(); say(/bbs-clubtop/.test(raw.replace(/<style[\s\S]*?<\/style>/g, '')), 'the club page is sent with the club top already set', { len: raw.length });
+    await p.goto(pageUrl('/le-triomphe-club'), { timeout: 60000 }); await p.waitForTimeout(7000); t = await top(); say(isClub(t), 'the club page has no Birdie Board Solutions header', t);
+    await p.evaluate(() => scrollTo(0, 700)); await p.evaluate(() => { const a = [...document.querySelectorAll('a')].find(x => /\/dashboard/.test(x.href)); if (a) a.click(); else location.href = '/dashboard'; }); await p.waitForTimeout(7000); t = await top(); say(isBbs(t), 'going on to My Event Center the header is there', t);
+    if (failed0) console.log('WARN club look ' + failed0 + ' of 8 not right');
+    await ctx.close();
+  } catch (e) { console.log('note club look not checked', String(e).slice(0, 160)); }
+  if (/#clublook/.test(input)) { await browser.close(); process.exit(0); }
 }
 // Kevin, Dec 6 2026 (texting): is the MGA_SMS secret in place? /_functions/bbsDelivery says only yes or no (never the secret).
 try {
@@ -486,7 +495,7 @@ for (const [path, markers, noApp] of PAGES) {
         try {
           await page.evaluate(() => scrollTo(0, 0));
           const c = await page.evaluate(() => { const h = document.querySelector('.header, header, #SITE_HEADER'), r = h && h.getBoundingClientRect(), f = [...document.querySelectorAll('iframe')].map(i => i.getBoundingClientRect()).filter(q => q.width > 250 && q.height > 250)[0]; const m = n => (document.querySelector('meta[name="' + n + '"]') || {}).content || '';
-            return { head: r ? Math.round(r.height) : 0, bottom: r ? Math.round(r.bottom) : 0, app: f ? Math.round(f.top) : -1, robots: m('robots'), top: m('bbs-clubtop'), page: m('bbs-clientpage'), tell: !![...document.querySelectorAll('button')].find(b => /^Tell Kevin/.test(b.getAttribute('aria-label') || '') && b.getBoundingClientRect().height > 0) }; });
+            return { head: r ? Math.round(r.height) : 0, bottom: r ? Math.round(r.bottom) : 0, app: f ? Math.round(f.top) : -1, robots: m('robots'), top: !!document.querySelector('[class*="bbs-clubtop"]'), page: !!document.querySelector('[class*="bbs-clientpage"]'), tell: !![...document.querySelectorAll('button')].find(b => /^Tell Kevin/.test(b.getAttribute('aria-label') || '') && b.getBoundingClientRect().height > 0) }; });
           const t = await page.title(), club = CLIENT_TOPS[path] === 'club', bad = [];
           if (club && (c.head > 0 || c.app > 12)) bad.push('the Birdie Board Solutions strip still takes room at the top');
           if (!club && c.app - c.bottom > 12) bad.push('empty gap under the header');

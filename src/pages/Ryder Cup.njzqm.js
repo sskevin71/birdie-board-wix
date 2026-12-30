@@ -17,7 +17,7 @@ $w.onReady(function () {
   const mga = String((wixLocation.query || {}).cup || '') === 'mga' ? mgaEventPage(frame, "Sterling MGA Ryder Cup") : null;
   // Bill Henry's Ryder Cup (Kevin, Dec 25 2026): signed out, a plain sign-in note instead of the red load error (block bbs-signin).
   // Dec 29 2026: with its own tab name and no gap under the header, as every client event page (public/clientPage.js).
-  const signIn = mga ? null : clientPage(frame, 'Bill Henry Ryder Cup');
+  const signIn = mga ? null : clientPage($w, frame, 'Bill Henry Ryder Cup');
   frame.onMessage(async (event) => {
     const m = event.data || {};
     if (mga && await mga(m)) return;

@@ -10,7 +10,7 @@ const clean = (v) => String(v || '').replace(/[^a-z0-9-]/gi, '').slice(0, 20);
 
 $w.onReady(function () {
   const frame = $w('#html1');
-  const page = clientPage(frame, clean((wixLocation.query || {}).kind) === 'fga' ? 'Fun Golf Association' : 'Group Game Day'); // tab name, no gap under the header, plain sign-in note
+  const page = clientPage($w, frame, clean((wixLocation.query || {}).kind) === 'fga' ? 'Fun Golf Association' : 'Group Game Day'); // tab name, no gap under the header, plain sign-in note
   frame.onMessage(async (event) => {
     const m = event.data || {};
     if (page(m)) return;
