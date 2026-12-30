@@ -11,6 +11,7 @@ import { baseTee } from 'backend/handicaps';
 // A player plays to the lower of his GHIN Course Handicap and his MGA Competition Handicap.
 import wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { fetchGolfer, ghinStatus } from 'backend/ghin';
+import { dailyRecalc } from 'backend/hcpRecalc';
 import { playersToSync, refreshEntryHandicap, newScores, lockDateFor, isRequiredPullDay, ghinKey, DAY } from 'backend/syncRules';
 
 const SA = { suppressAuth: true };
@@ -92,6 +93,10 @@ async function pullOne(d, target, now, tally) {
  */
 export async function runSync(kind, ghins = null, reason = '', budgetMs = BUDGET_MS) {
   const started = Date.now(), now = new Date();
+  // Kevin, Dec 29 2026: the MGA Tournament Handicaps on file follow the scores every morning (backend/hcpRecalc.js), before the
+  // unlocked sign-ups are refreshed below. A failure here never stops the index pull.
+  let mgaRecalc = null;
+  if (kind === 'daily' && !ghins) { try { mgaRecalc = await dailyRecalc('sterling-mga', now); } catch (e) { mgaRecalc = { error: String((e && e.message) || e).slice(0, 200) }; } }
   const d = await load(now);
   const conn = await ghinStatus();
   let targets = ghins
@@ -107,7 +112,7 @@ export async function runSync(kind, ghins = null, reason = '', budgetMs = BUDGET
   const touched = ghins ? targets.flatMap(t => t.memberIds) : null;
   const ent = await refreshEntries(d, touched, now);
   const run = { _id: `sync-${now.toISOString().replace(/[:.]/g, '-')}`, kind, reason, startedAt: now, finishedAt: new Date(), ghinConnected: conn.configured,
-    ...tally, entriesUpdated: ent.updated, entriesLocked: ent.locked, requiredDay: isRequiredPullDay(now) };
+    ...tally, ...(mgaRecalc ? { mgaRecalc } : {}), entriesUpdated: ent.updated, entriesLocked: ent.locked, requiredDay: isRequiredPullDay(now) };
   // quiet hours: don't log an hourly run that had nothing to do
   if (!(kind === 'eventWeek' && !ghins && !tally.pulled && !ent.updated && !conn.configured)) await wixData.insert('SyncRuns', run, SA);
   return run;
