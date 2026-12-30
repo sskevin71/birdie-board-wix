@@ -6,7 +6,7 @@
     "results": ["publish-safe", "skins-safe", "practice-event", "practice-screens", "board-playoffs", "board-scores-more", "board-wdns", "board-wdns-keep", "flight-purse", "mem-oldsite", "mem-scores-math"],
     "flights": ["flights-safe", "flight-plan", "board-flplan"],
     "sign-ups": ["join-team", "waitlist", "waitlist-screens", "tee-fill", "mem-join1", "mem-open", "mem-signup-boxes", "mem-signup-err"],
-    "event setup": ["board-event-form", "board-golive", "board-sutest", "ec-golive", "test-event", "drives-forms"],
+    "event setup": ["event-steps", "board-event-form", "board-golive", "board-sutest", "ec-golive", "test-event", "drives-forms"],
     "Wix limits and publishing": ["bulk-limits", "publish-waits"]
   }
 }
