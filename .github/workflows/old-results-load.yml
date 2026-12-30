@@ -2,12 +2,13 @@
 # SidePrizes rows (oldSite: true), matched to players by each season's money list. Run by hand:
 #   gh workflow run old-results-load.yml -R sskevin71/birdie-board-wix -f mode=dryrun   (reads, matches, writes nothing)
 #   gh workflow run old-results-load.yml -R sskevin71/birdie-board-wix -f mode=apply    (writes; a rerun replaces only its own rows)
+#   ... -f mode=relink-dryrun / relink   ties results and money lists to the right current member; changes only what differs
 name: Old site results load
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: dryrun or apply
+        description: dryrun, apply, relink-dryrun or relink
         required: true
         default: dryrun
 concurrency:
@@ -24,5 +25,9 @@ jobs:
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
         run: |
-          case "${{ github.event.inputs.mode }}" in dryrun|apply) ;; *) echo "mode must be dryrun or apply"; exit 1;; esac
-          python3 scripts/old-site-results/load.py "${{ github.event.inputs.mode }}"
+          case "${{ github.event.inputs.mode }}" in
+            dryrun|apply) python3 scripts/old-site-results/load.py "${{ github.event.inputs.mode }}" ;;
+            relink-dryrun) python3 scripts/old-site-results/relink.py dryrun ;;
+            relink) python3 scripts/old-site-results/relink.py apply ;;
+            *) echo "mode must be dryrun, apply, relink-dryrun or relink"; exit 1 ;;
+          esac
