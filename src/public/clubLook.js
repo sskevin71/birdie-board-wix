@@ -9,6 +9,8 @@ import wixSeoFrontend from 'wix-seo-frontend';
 export const CLUB_META = (id) => ({ name: 'bbs-clubtop', content: String(id || '').trim().toLowerCase() || 'off' });
 // A client page that keeps the Birdie Board Solutions header: only the empty gap between the header and the app is closed.
 export const CLIENT_META = { name: 'bbs-clientpage', content: 'on' };
+/** The same mark on the page's app element. A page kept out of search engines in the editor does not take new meta tags. */
+export function markClient(frame) { try { frame.customClassList.add('bbs-clientpage'); } catch (e) { } }
 
 /** What an app gets about its brand. */
 export const brandMessage = (b) => (b ? Object.assign({ id: String(b.id || ''), title: b.title, logoUrl: b.logoUrl || '', primaryColor: b.primaryColor, accentColor: b.accentColor }, b.club ? { club: true } : {}) : null);

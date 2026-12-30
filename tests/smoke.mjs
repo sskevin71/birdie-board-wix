@@ -472,7 +472,7 @@ for (const [path, markers, noApp] of PAGES) {
         try {
           await page.evaluate(() => scrollTo(0, 0));
           const c = await page.evaluate(() => { const h = document.querySelector('.header, header, #SITE_HEADER'), r = h && h.getBoundingClientRect(), f = [...document.querySelectorAll('iframe')].map(i => i.getBoundingClientRect()).filter(q => q.width > 250 && q.height > 250)[0]; const m = n => (document.querySelector('meta[name="' + n + '"]') || {}).content || '';
-            return { head: r ? Math.round(r.height) : 0, bottom: r ? Math.round(r.bottom) : 0, app: f ? Math.round(f.top) : -1, robots: m('robots'), top: m('bbs-clubtop'), page: m('bbs-clientpage'), tell: !![...document.querySelectorAll('button')].find(b => /^Tell Kevin/.test(b.getAttribute('aria-label') || '') && b.getBoundingClientRect().height > 0) }; });
+            return { head: r ? Math.round(r.height) : 0, bottom: r ? Math.round(r.bottom) : 0, app: f ? Math.round(f.top) : -1, robots: m('robots'), top: m('bbs-clubtop'), page: m('bbs-clientpage'), mark: document.querySelectorAll('.bbs-clientpage').length, tell: !![...document.querySelectorAll('button')].find(b => /^Tell Kevin/.test(b.getAttribute('aria-label') || '') && b.getBoundingClientRect().height > 0) }; });
           const t = await page.title(), club = CLIENT_TOPS[path] === 'club', bad = [];
           if (club && (c.head > 0 || c.app > 12)) bad.push('the Birdie Board Solutions strip still takes room at the top');
           if (!club && c.app - c.bottom > 12) bad.push('empty gap under the header');
