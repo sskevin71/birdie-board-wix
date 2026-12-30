@@ -79,7 +79,7 @@ window.BBSSteps=function(root,api){
  function step(id){return D.steps.filter(function(x){return x.id===id})[0]}
  function icon(x){return x.state==='done'?['done','✓']:x.state==='skip'?['done','–']:x.state==='other'?['','–']:x.state==='back'||x.state==='changed'?['back','!']:x.open&&x.canPress?['mine','›']:['','']}
  function line(x){
-  if(x.state==='done')return E((x.by||'Done')+(x.at?', '+when(x.at):''))+(x.note&&x.id==='crew'?'<br>'+E(x.note):'');
+  if(x.state==='done')return E((x.by||'Done')+(x.at?', '+when(x.at):''))+(x.note&&x.id==='crew'?'<br>'+E(x.note):'')+(x.when?'<br>Locks '+E(when(x.when)):'');
   if(x.state==='skip')return 'Not needed ('+E(x.by)+')';
   if(x.state==='other')return 'The current site does this one';
   if(x.state==='back')return '<span class="bad">'+E(x.by)+' sent it back</span>';

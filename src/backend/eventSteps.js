@@ -12,8 +12,6 @@ export const STEP_COLLECTION = 'EventSteps';
 /** settings.boardSteps.mode: 'trial' (only the platform owner sees it, nothing is emailed), 'on' (the board), 'off'. */
 export const MODES = ['trial', 'on', 'off'];
 export function stepMode(org) { const m = org && org.settings && org.settings.boardSteps && org.settings.boardSteps.mode; return MODES.includes(m) ? m : 'trial'; }
-/** Sign-up waits for the rules approval and the release only when the board has the steps on and asked for the hold. */
-export function holdOn(org) { return stepMode(org) === 'on' && org.settings.boardSteps.holdSignup === true; }
 
 export const OFFICES = {
   president: { re: /^president/i, name: 'the President' },
@@ -33,11 +31,11 @@ export const PARTS = ['Rules', 'Sign-up', 'Handicaps', 'Reminders', 'Board meeti
 // due: [what to count from, days before (-) or after (+)]
 export const STEPS = [
   { id: 'rules', part: 1, label: 'Approve the rules', who: ['president'], kind: 'approve', due: ['signupOpens', -1], said: '{who} approved the rules' },
-  { id: 'release', part: 1, label: 'Release the event', who: ['tournament'], kind: 'done', button: 'Release it', needs: ['rules'], due: ['signupOpens', -1], said: 'The {event} is released' },
+  { id: 'release', part: 1, label: 'Release the event', who: ['tournament'], kind: 'done', button: 'Release it', needs: ['rules'], due: ['signupOpens', -1], said: '{who} released the event' },
   { id: 'signupEmail', part: 2, label: 'Word the sign-up email', who: ['website'], kind: 'message', msgs: ['announce'], due: ['signupOpens', -1], said: '{who} approved the sign-up email' },
   { id: 'signupOpen', part: 2, label: 'Sign-up opens', who: [], kind: 'auto', due: ['signupOpens', 0], said: 'Sign-up is open' },
   { id: 'signupSent', part: 2, label: 'Sign-up email goes out', who: [], kind: 'auto', due: ['signupOpens', 0], said: 'The sign-up email went out' },
-  { id: 'lock', part: 3, label: 'Set when handicaps lock', who: ['handicap'], kind: 'lock', msgs: ['handicap'], due: ['lock', -1], said: '{who} set the handicap lock: {when}' },
+  { id: 'lock', part: 3, label: 'Set when handicaps lock', who: ['handicap'], kind: 'lock', button: 'Set the lock time', msgs: ['handicap'], due: ['lock', -1], said: '{who} set the handicap lock: {when}' },
   { id: 'hcpFinal', part: 3, label: 'Pull handicaps from GHIN', who: ['handicap'], kind: 'done', button: 'Handicaps are final', needs: ['lock'], due: ['lock', 0], said: 'Handicaps are final' },
   { id: 'reminders', part: 4, label: 'Word the reminder and last call', who: ['website'], kind: 'message', msgs: ['reminder', 'lastCall'], due: ['deadline', -2], said: '{who} approved the reminders' },
   { id: 'remSent', part: 4, label: 'Reminder and last call go out', who: [], kind: 'auto', due: ['deadline', 0], said: 'The last call went out' },
@@ -100,14 +98,14 @@ export function buildSteps(facts) {
   const helper = !!me && (!!facts.owner || isOffice(me, 'president', board) || isOffice(me, 'tournament', board));
   const list = STEPS.map(s => {
     const row = rows[s.id], people = s.who.map(o => (o === 'proshop' ? { office: o, name: 'Pro shop', id: '' } : { office: o, name: first(officer(board, o)) || OFFICES[o].name, id: (officer(board, o) || {})._id || '' }));
-    const x = { id: s.id, part: s.part, label: s.label, kind: s.kind, any: !!s.any, undecided: !!s.undecided, button: s.button || (s.kind === 'approve' ? 'Approve' : s.kind === 'message' ? 'Approve the email' : 'Done'), ask: s.ask || '', go: s.go || '', needs: s.needs || [],
+    const x = { id: s.id, part: s.part, label: s.label, kind: s.kind, any: !!s.any, undecided: !!s.undecided, button: s.button || (s.kind === 'approve' ? 'Approve' : s.kind === 'message' ? 'Approve the email' : 'Done'), ask: s.ask || '', when: null, go: s.go || '', needs: s.needs || [],
       who: s.kind === 'auto' ? 'The site' : s.undecided ? 'Not decided' : people.map(p => p.name).join(s.any ? ' or ' : ' and ').replace(/^(.*) or (.*) or (.*)$/, '$1, $2 or $3'),
       mine: !!me && people.some(p => p.id && p.id === me._id), due: '', state: 'todo', by: '', at: null, note: '', forOther: false, dueText: '', late: false };
     if (s.due && base[s.due[0]] !== null) x.due = addDays(dayKey(base[s.due[0]]), s.due[1]);
     // An event the current site runs (Jan 2027) had its sign-up open before these steps existed: the rules are due the day before sign-up closes.
     if (emailsOff && ['rules', 'release'].includes(s.id) && base.deadline !== null) x.due = addDays(dayKey(base.deadline), -1);
     const site = on => { x.state = 'done'; x.by = x.by || 'The site'; x.at = on || x.at; };
-    if (row && row.status === 'done') { x.state = 'done'; x.by = row.by || ''; x.at = row.at || null; x.note = row.note || ''; x.forOther = !!row.forOther; x.answers = row.answers || []; }
+    if (row && row.status === 'done') { x.state = 'done'; x.by = row.by || ''; x.at = row.at || null; x.note = row.note || ''; x.forOther = !!row.forOther; x.answers = row.answers || []; x.when = row.when || null; }
     else if (row && row.status === 'skip') { x.state = 'skip'; x.by = row.by || ''; x.at = row.at || null; x.note = row.note || ''; }
     else if (row && row.status === 'back') { x.state = 'back'; x.by = row.by || ''; x.at = row.at || null; x.note = row.note || ''; x.answers = row.answers || []; }
     if (s.id === 'rules' && x.state === 'done' && row.mark && row.mark !== mark) { x.state = 'changed'; }
@@ -212,8 +210,3 @@ export function stepEmail(result, view, link) {
   return { subject: `${e.title}: ${result.line}`, text: L.join('\n') };
 }
 
-/** Sign-up may open: the rules are approved (and unchanged) and the event is released. */
-export function signupMayOpen(rows) {
-  const has = id => (rows || []).some(r => r && r.step === id && (r.status === 'done' || (id === 'release' && r.status === 'skip')));
-  return has('rules') && has('release');
-}
