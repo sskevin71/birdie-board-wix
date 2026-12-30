@@ -22,15 +22,12 @@ jobs:
         run: |
           set +e; bad=0; mkdir -p shots
           node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/board.html; node tests/local/codec.mjs dec src/public/membersApp.js /tmp/members.html
-          git fetch -q --depth 1 origin main; mkdir -p /tmp/base; git archive FETCH_HEAD | tar x -C /tmp/base
-          (cd /tmp/base; node tests/local/codec.mjs dec src/public/mgaBoardApp.js /tmp/bboard.html; node tests/local/codec.mjs dec src/public/membersApp.js /tmp/bmembers.html)
           SHOT=shots/own.png timeout 200 node tests/local/board-own-net.mjs /tmp/board.html > o1 2>&1 & 
-          (cd /tmp/base; timeout 200 node tests/local/board-thm.mjs /tmp/bboard.html > /tmp/o2 2>&1) &
-          (cd /tmp/base; timeout 200 node tests/local/mem-more.mjs /tmp/bmembers.html > /tmp/o3 2>&1) &
           timeout 200 node tests/local/flight-purse.mjs /tmp/board.html > o4 2>&1 &
           wait
-          echo "== own"; cat o1; echo "== live site's version, board-thm"; grep FAIL /tmp/o2; echo "== live site's version, mem-more"; grep FAIL /tmp/o3; echo "== purse"; grep -v "^ok" o4
-          exit 0
+          for t in pairs-own-ball rules-2027 data-sync team-hcp team-ball team-score skins-two-day; do echo "== $t"; node tests/local/$t.mjs | grep -v '^ok'; [ ${PIPESTATUS[0]} -eq 0 ] || bad=1; done
+          echo "== own"; cat o1; grep -q "all ok" o1 || bad=1; echo "== purse"; grep -v "^ok" o4
+          exit $bad
       - uses: actions/upload-artifact@v4
         if: always()
         with:
