@@ -30,15 +30,7 @@ jobs:
       - name: Run the tests
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
-          AERIAL_SHOTS: ${{ runner.temp }}/shots
-        run: node tests/run.mjs aerial-marks --out "$RUNNER_TEMP/results"
-
-      # On this branch only, taken out before any merge: made-up marks on public photos, printed so they can be looked at.
-      - name: Show the hole map screens
-        if: always()
-        run: |
-          cat "$RUNNER_TEMP/results/aerial-marks.txt" || true
-          for f in "$RUNNER_TEMP"/shots/*.jpg; do echo "SHOT $(basename "$f")"; base64 -w 4000 "$f"; echo "SHOTEND"; done || true
+        run: node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
 
       - name: Keep the full output
         if: always()
