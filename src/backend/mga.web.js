@@ -37,7 +37,8 @@ import { horseRaceStandings } from 'backend/horserace';
 import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPot, perPlayerPrize, scoringDays, combineDayScores } from 'backend/results';
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
-import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
+import { memberTees as _memberTees, teeNote as _teeNote } from 'backend/goldTees';
+import { scoreForHandicap, needsEntryTee } from 'backend/birdieMania';
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioPotRun, seasonOf as hioSeason } from 'backend/hioClub';
 import { isTestEvent as _isTestEv, isBoardTest as _isBoardTest, visibleEvents as _visEvents, realEvents as _realEvents, isTestSeason as _isTestSeason, isBoardRow as _isBoardRow } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
@@ -150,13 +151,14 @@ async function tees() {
 /* Birdie Mania (Kevin, Dec 6 2026; backend/birdieMania.js): what a score needs to be moved to the White tee — the tees,
    the member's Handicaps rows (index on the day) and his entry (tee played). Loaded only when a counting Birdie Mania exists. */
 async function _bmContext(orgId, evList) {
-  const bm = (evList || []).filter(birdieManiaCounts);
+  const bm = (evList || []).filter(needsEntryTee);
   if (!bm.length) return { forScore: () => ({}) };
-  const [allTees, hrows, entries] = await Promise.all([tees(), ALL(wixData.query('Handicaps').eq('organizationId', orgId)),
-    ALL(wixData.query('Entries').hasSome('eventId', bm.map(e => e._id)))]);
+  const [allTees, hrows, entries, mems] = await Promise.all([tees(), ALL(wixData.query('Handicaps').eq('organizationId', orgId)),
+    ALL(wixData.query('Entries').hasSome('eventId', bm.map(e => e._id))), ALL(wixData.query('Members').eq('organizationId', orgId))]);
+  const teeOf = new Map(mems.map(m => [m._id, m.chosenTee]));
   const hBy = new Map(); for (const h of hrows) { if (!hBy.has(h.memberId)) hBy.set(h.memberId, []); hBy.get(h.memberId).push(h); }
   const eBy = new Map(entries.map(e => [e._id, e])), eByMem = new Map(entries.filter(e => e.memberId).map(e => [e.eventId + '|' + e.memberId, e]));
-  return { forScore: (s) => ({ tees: allTees, handicapRows: hBy.get(s.memberId) || [], entry: eBy.get(s.entryId) || eByMem.get(s.eventId + '|' + s.memberId) || null }) };
+  return { forScore: (s) => ({ tees: allTees, handicapRows: hBy.get(s.memberId) || [], entry: eBy.get(s.entryId) || eByMem.get(s.eventId + '|' + s.memberId) || null, chosenTee: teeOf.get(s.memberId) }) };
 }
 
 function signupState(ev, entry, now = new Date()) {
@@ -405,9 +407,10 @@ export const listSignups = webMethod(Permissions.SiteMember, async (orgId = DEFA
   const [allTees, hmap, linkFor] = await Promise.all([tees(), latestHandicaps(orgId), getOrg(orgId).then(courseLinks)]);
   const h = hmap.get(member._id);
   const teeInfo = (e) => {
-    const offered = eventTees(e, allTees), mine = byEvent.get(e._id), def = defaultTee(e, offered, member);
+    const all = eventTees(e, allTees), mine = byEvent.get(e._id), def = defaultTee(e, all, member);
+    const offered = _memberTees(e, all, member, def); // Kevin, Dec 30 2026: his age group's tee; a Gold player may also pick White
     return { playersChooseTee: playersChooseTee(e), myTee: mine && ['entered', 'waitlist'].includes(mine.status) ? mine.teeChoice || null : null, teeLocked: !!(mine && mine.teeLocked),
-      defaultTee: def ? def.title : null, teeRule: (e.details && e.details.teeOptions) || null,
+      defaultTee: def ? def.title : null, teeRule: (e.details && e.details.teeOptions) || null, teeNote: _teeNote(e, member),
       tees: offered.map(t => { const ch = h ? courseHandicap(h.index, t) : null; return { title: t.title, color: t.color, rating: t.rating, slope: t.slope, par: t.par, courseHandicap: ch, playsTo: tournamentHandicap(ch, h ? h.competitionHandicap : null, h ? h.adjustment || 0 : 0, t, baseTee(allTees, member.chosenTee)) }; }),
       competition: h ? h.competitionHandicap : null, index: h ? h.index : null, ...skinsInfo(e, byEvent.get(e._id)) };
   };
@@ -577,6 +580,7 @@ if (ev.status === 'draft') return { ok: false, message: 'This event is tentative
   partnerIds = (partnerIds || []).filter(Boolean).slice(0, teamSize - 1);
   const hmap = await latestHandicaps(orgId);
   const offered = eventTees(ev, await tees());
+  if (teeTitle && !byBoard && playersChooseTee(ev) && offered.some(t => t.title === teeTitle) && !_memberTees(ev, offered, member, defaultTee(ev, offered, member)).some(t => t.title === teeTitle)) return { ok: false, message: _teeNote(ev, member) };
   const memberTee = (m) => (m._id === member._id && teeTitle && playersChooseTee(ev) && offered.find(t => t.title === teeTitle)) || defaultTee(ev, offered, m);
   const partnerMembers = new Map();
   for (const id of partnerIds) partnerMembers.set(id, await wixData.get('Members', id, SA));
@@ -668,6 +672,8 @@ export const changeMyTee = webMethod(Permissions.SiteMember, async (eventId, tee
   if (ev.deadline && new Date() > new Date(ev.deadline)) return { ok: false, message: 'Sign up has closed. Contact a board member to change your tee.' };
   const tee = eventTees(ev, await tees()).find(t => t.title === teeTitle);
   if (!tee) return { ok: false, message: 'That tee is not offered for this event.' };
+  const _all = eventTees(ev, await tees());
+  if (!_memberTees(ev, _all, member, defaultTee(ev, _all, member)).some(t => t.title === tee.title)) return { ok: false, message: _teeNote(ev, member) };
   const h = (await latestHandicaps(orgId)).get(member._id);
   const ch = h ? courseHandicap(h.index, tee) : null;
   mine.teeChoice = tee.title; mine.courseHandicapUsed = ch;
@@ -966,15 +972,17 @@ export const tournamentScores = webMethod(Permissions.SiteMember, async (season,
   }
   // Kevin, Dec 6 2026: a 2027+ Birdie Mania score shows its gross and what it "counts as" toward the MGA Tournament
   // Handicap (moved to the White tee, backend/birdieMania.js).
-  const bmIds = [...new Set(out.filter(x => x.gross != null && isBirdieMania({ title: x.event })).map(x => x.eventId))];
+  // Kevin, Dec 30 2026: the same for a Gold player's White round (moved to the Gold tee). One-day events here: the days of a
+  // 2-day event are listed one by one below.
+  const bmIds = [...new Set(out.filter(x => x.gross != null && x.memberId).map(x => x.eventId))];
   if (bmIds.length) {
-    const bmEvs = (await ALL(wixData.query('Events').hasSome('_id', bmIds))).filter(birdieManiaCounts);
+    const bmEvs = (await ALL(wixData.query('Events').hasSome('_id', bmIds))).filter(e => needsEntryTee(e) && !/2 days|two days|2-day/i.test(e.format || ''));
     if (bmEvs.length) {
       const ctx = await _bmContext(orgId, bmEvs), byId = new Map(bmEvs.map(e => [e._id, e]));
       for (const x of out) {
         const ev = byId.get(x.eventId); if (!ev || x.gross == null || !x.memberId) continue;
         const v = scoreForHandicap(ev, { memberId: x.memberId, eventId: x.eventId }, Number(x.gross), ctx.forScore({ memberId: x.memberId, eventId: x.eventId }));
-        if (!v.skip && v.countsAs != null) { x.countsAs = v.countsAs; x.countsNote = 'moved to the White tee'; }
+        if (!v.skip && v.countsAs != null) { x.countsAs = v.countsAs; x.countsNote = 'moved to the ' + (v.movedTo || 'White') + ' tee'; }
       }
     }
   }

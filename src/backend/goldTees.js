@@ -96,3 +96,25 @@ export function goldEmailDue(member, today) {
   if (days < 0 || days > GOLD_EMAIL_DAYS) return null;
   return { turns65: at65, days };
 }
+
+/* Kevin, Dec 30 2026: "We will lock in those that are in their age group. But if a gold player at sign up chooses to play the
+   white tees, then they may elect to do so." The age group is the tee the board keeps on the member's row (Handicaps > Member
+   tees & birthdays); most rows have no birthday, so an age is never guessed here. Sterling MGA events with tees by age only. */
+export const TEE_LOCK_ORG = 'sterling-mga';
+export function teesLocked(ev) { return !!ev && ev.organizationId === TEE_LOCK_ORG && ev.teeRule === 'by age'; }
+/** The tees this member may pick at sign-up, from the tees the event offers. fallback: the tee he gets when his own is not offered. */
+export function memberTees(ev, offered, member, fallback) {
+  if (!teesLocked(ev)) return offered || [];
+  const own = String((member && member.chosenTee) || 'White').trim().toLowerCase();
+  const may = own === 'gold' ? ['gold', 'white'] : [own];
+  const out = (offered || []).filter(t => may.includes(String(t && t.title).trim().toLowerCase()));
+  return out.length ? out : [fallback].filter(Boolean);
+}
+/** The line over the tee choice on the sign-up screen. '' when the event's tees are not locked. */
+export function teeNote(ev, member) {
+  if (!teesLocked(ev)) return '';
+  const own = String((member && member.chosenTee) || 'White').trim().toLowerCase();
+  if (own === 'gold') return 'Your age group plays the Gold tees. You may play White in this event instead. Your handicap changes to match.';
+  if (own === 'red') return 'Your age group plays the Red tees.';
+  return 'Your age group plays the White tees. If you are 65 or older, ask the board to move you to Gold.';
+}

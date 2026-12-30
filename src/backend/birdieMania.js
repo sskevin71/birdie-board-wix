@@ -5,7 +5,7 @@
 // both Course Handicaps from the player's Handicap Index (Index x Slope / 113 + (Rating − Par), rounded to whole strokes).
 // Kevin's example: a 10 index who shoots 70 from the reds plays like a 4 from the reds; delta 6, so it counts as 76.
 // Birdie Mania events before 2027 keep the old rule: they do not count.
-import { courseHandicap } from 'backend/handicaps';
+import { courseHandicap, isEligibleFormat } from 'backend/handicaps';
 
 export const BIRDIE_MANIA_COUNTS_FROM = '2027-01-01';
 
@@ -71,10 +71,32 @@ export function neverCounts(ev) {
   return !!ev && /\bryder\s*cup\b|\bmatch\s*play\b|^\s*practice\b/i.test(ev.title || '');
 }
 
+/**
+ * Kevin, Dec 30 2026: a Gold player may play White in an event; "our system needs to recognize that for their handicap and
+ * adjust accordingly". His MGA Tournament Handicap is kept on the Gold tee, so from 2027 a round he played from White is moved
+ * to Gold the same way (gross + Course Handicap on Gold - Course Handicap on White). Sterling MGA events only.
+ */
+export const OWN_TEE_FROM = '2027-01-01';
+export function ownTeeMoves(ev) {
+  if (!ev || ev.organizationId !== 'sterling-mga' || isBirdieMania(ev) || neverCounts(ev) || !isEligibleFormat(ev.format)) return false;
+  const d = new Date(ev.startDate || 0);
+  return !isNaN(d) && d >= new Date(OWN_TEE_FROM + 'T00:00:00Z');
+}
+/** Events whose sign-ups (the tee each player chose) are needed before their scores can count. */
+export function needsEntryTee(ev) { return birdieManiaCounts(ev) || ownTeeMoves(ev); }
+
 export function scoreForHandicap(ev, score, gross, ctx = {}) {
   if (ev && (ev.countsForHandicap === false || ev.testEvent === true)) return { skip: true }; // a board test event never counts (Kevin, Dec 17 2026)
   if (neverCounts(ev)) return { skip: true };
-  if (!isBirdieMania(ev)) return { value: gross, gross };
+  if (!isBirdieMania(ev)) {
+    const lc = x => String(x || '').trim().toLowerCase();
+    if (!ownTeeMoves(ev) || lc(ctx.chosenTee) !== 'gold' || !(ctx.entry || (score && score.teeId))) return { value: gross, gross };
+    const course = ev.courseId || 'sterling', played = playedTeeOf(ev, score, ctx.entry, ctx.tees);
+    if (!played || lc(played.title) !== 'white') return { value: gross, gross };
+    const gold = (ctx.tees || []).find(t => t.courseId === course && lc(t.title) === 'gold') || null;
+    const g = moveToWhite(gross, indexOn(ctx.handicapRows, ev.startDate), played, gold); // same arithmetic, Gold as the tee moved to
+    return g && g.delta ? { value: g.countsAs, gross, countsAs: g.countsAs, delta: g.delta, movedTo: 'Gold' } : { value: gross, gross };
+  }
   if (!birdieManiaCounts(ev)) return { skip: true };
   const m = moveToWhite(gross, indexOn(ctx.handicapRows, ev.startDate), playedTeeOf(ev, score, ctx.entry, ctx.tees), whiteTeeOf(ev, ctx.tees));
   if (!m) return { skip: true, reason: 'no index or tee on file' };

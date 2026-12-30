@@ -27,7 +27,7 @@ import { suggestEventFlights, eventFlightPlan, saveEventStarts, saveFlights, pub
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
 import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
-import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/tournamentSheet';
+import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail, normDayRules } from 'backend/tournamentSheet';
 import { parseFieldText, matchRows } from 'backend/fieldImport';
 import { eventPeople as _riPeople, importPreview as _riPreview, importActions as _riActions, parseRoster as _riParse, APPLY_MAX as _riMax } from 'backend/rosterImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
@@ -93,7 +93,7 @@ const AREA_OF = {
     view: 'boardHioPot boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
-    flights: 'boardSuggestFlights boardFlightPlan boardSaveStarts boardSaveFlights boardSendToPro',
+    flights: 'boardSuggestFlights boardFlightPlan boardSaveStarts boardSaveFlights boardSendToPro boardSetDayRules',
     handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
     scores: 'boardScoringTime boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
@@ -188,9 +188,11 @@ export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
     await admin('boardSaveEvent');
     return (async () => {
         const row = ev._id ? await wixData.get('Events', ev._id, SA) : { organizationId: ORG, feeHandling: 'club account' };
+        const dayWas = row.details && typeof row.details === 'object' ? row.details.dayRules : undefined; // the pro shop's weather change stays when the event form is saved
         const thmWas = row.details && typeof row.details === 'object' ? row.details.teamHcpMethod : undefined; // kept when a form sends details without it
         for (const k of EVENT_FIELDS)
             if (k in ev) row[k] = ev[k];
+        if (dayWas && row.details && typeof row.details === 'object' && !('dayRules' in row.details)) row.details = Object.assign({}, row.details, { dayRules: dayWas });
         if ('minDrives' in ev) row.minDrives = normDrives(ev.minDrives); // Kevin, Dec 5 2026: minimum drives per player
         if (thmWas && !('teamHcpMethod' in ev) && row.details && typeof row.details === 'object' && !('teamHcpMethod' in row.details)) row.details = Object.assign({}, row.details, { teamHcpMethod: thmWas });
         if ('teamHcpMethod' in ev) row.details = Object.assign({}, (row.details && typeof row.details === 'object') ? row.details : {}, { teamHcpMethod: normTeamHcpMethod(ev.teamHcpMethod) }); // Kevin, Dec 7 2026: team handicap method
@@ -216,6 +218,22 @@ export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
         try { messages = (await ensureEventMessages(saved._id)).length; } catch (e) { /* drafts are a convenience; never block the save */ }
         let waitlist = null; try { waitlist = await fillWaitlist(saved._id); } catch (err) { waitlist = null; } // Kevin, Dec 15 2026: a bigger field lets the wait list in
         return { ...saved, cutoff, cutoffFrom: lockRuleFor(saved, org).from, unlocked, messages, waitlist };
+    })();
+});
+
+/** Weather change to an event's rule sheet (Kevin, Dec 30 2026): ball up or down, cart path only, a short note. The pro shop's
+ *  'flights' area may do it, so Kelly and Casey can, up to the minute the sheet is printed. Changes nothing else on the event. */
+export const boardSetDayRules = webMethod(Permissions.SiteMember, async (eventId, change) => {
+    const me = await admin('boardSetDayRules'); _vaNoWrite(me);
+    return (async () => {
+        const row = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
+        if (!row || row.organizationId !== ORG) throw new Error('That event was not found.');
+        const r = normDayRules(change);
+        const details = Object.assign({}, row.details && typeof row.details === 'object' ? row.details : {});
+        details.dayRules = r ? Object.assign(r, { by: `${me.firstName || ''} ${me.lastName || ''}`.trim(), at: new Date().toISOString() }) : null;
+        row.details = details;
+        await wixData.update('Events', row, SA);
+        return { ok: true, dayRules: details.dayRules, sheet: buildSheet(row) };
     })();
 });
 

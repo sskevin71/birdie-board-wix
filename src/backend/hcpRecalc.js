@@ -6,13 +6,13 @@
 // (mga.web _myHcpMath).
 import wixData from 'wix-data';
 import { competitionHandicap, roundAdjustedGross, roundDate } from 'backend/handicaps';
-import { scoreForHandicap, birdieManiaCounts } from 'backend/birdieMania';
+import { scoreForHandicap, needsEntryTee } from 'backend/birdieMania';
 
 const SA = { suppressAuth: true };
 const all = async (q) => { let r = await q.limit(1000).find(SA), items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
 export const RULE = 'bylaws: last 5 in 12 months, best 2; fewer than 5 = lowest';
 
-/** Pure plan. live = { scores, events, hcps, courses, tees, bmEntries }. One line per Handicaps row: { h, was, handicap, used, same }. */
+/** Pure plan. live = { scores, events, hcps, courses, tees, bmEntries, teeOf (member id -> his own tee) }. One line per Handicaps row: { h, was, handicap, used, same }. */
 export function planHandicaps(live, asOf) {
   const evById = new Map(live.events.map(e => [e._id, e]));
   const hBy = new Map(); for (const h of live.hcps) { if (!hBy.has(h.memberId)) hBy.set(h.memberId, []); hBy.get(h.memberId).push(h); }
@@ -24,7 +24,7 @@ export function planHandicaps(live, asOf) {
     const ev = evById.get(s.eventId); if (!ev || !s.memberId) continue;
     // Kevin, Dec 7 2026: a round scored on this site has no adjustedGross; it counts too (handicaps roundAdjustedGross).
     const a = roundAdjustedGross(s, courses.get(ev.courseId || 'sterling')); if (!a) continue;
-    const v = scoreForHandicap(ev, s, a.value, { tees: live.tees || [], handicapRows: hBy.get(s.memberId) || [], entry: enById.get(s.entryId) || enByMem.get(s.eventId + '|' + s.memberId) || null });
+    const v = scoreForHandicap(ev, s, a.value, { tees: live.tees || [], handicapRows: hBy.get(s.memberId) || [], entry: enById.get(s.entryId) || enByMem.get(s.eventId + '|' + s.memberId) || null, chosenTee: live.teeOf ? live.teeOf.get(s.memberId) : null });
     if (v.skip) continue;
     if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
     byMember.get(s.memberId).push({ date: roundDate(ev.startDate, s.day), adjustedGross: v.value, format: s.format || ev.format });
@@ -40,11 +40,12 @@ export function planHandicaps(live, asOf) {
 export async function loadPlan(asOf, orgId = null) {
   const [scores, events, hcps, courses] = await Promise.all([all(wixData.query('Scores')), all(wixData.query('Events')), all(wixData.query('Handicaps')), all(wixData.query('Courses'))]);
   // Kevin, Dec 6 2026 (backend/birdieMania.js): a 2027+ Birdie Mania score counts, moved to the White tee; older ones do not.
-  const bmIds = events.filter(birdieManiaCounts).map(e => e._id);
+  const bmIds = events.filter(needsEntryTee).map(e => e._id);
   const [tees, bmEntries] = bmIds.length ? await Promise.all([all(wixData.query('Tees')), all(wixData.query('Entries').hasSome('eventId', bmIds))]) : [[], []];
   let mine = hcps;
-  if (orgId) { const ids = new Set((await all(wixData.query('Members').eq('organizationId', orgId))).map(m => m._id)); mine = hcps.filter(h => ids.has(h.memberId)); }
-  return planHandicaps({ scores, events, hcps: mine, courses, tees, bmEntries }, asOf);
+  const mems = await all(orgId ? wixData.query('Members').eq('organizationId', orgId) : wixData.query('Members'));
+  if (orgId) { const ids = new Set(mems.map(m => m._id)); mine = hcps.filter(h => ids.has(h.memberId)); }
+  return planHandicaps({ scores, events, hcps: mine, courses, tees, bmEntries, teeOf: new Map(mems.map(m => [m._id, m.chosenTee])) }, asOf);
 }
 
 /** Puts one plan line on its Handicaps row (kept: the number it had before the first change). */

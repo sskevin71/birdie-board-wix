@@ -18,7 +18,7 @@ export async function backend() {
   load('handicaps'); load('birdieMania');
   const H = await import(pathToFileURL(path.join(dir, 'handicaps.mjs')).href);
   const B = await import(pathToFileURL(path.join(dir, 'birdieMania.mjs')).href);
-  return { ...H, scoreForHandicap: B.scoreForHandicap, birdieManiaCounts: B.birdieManiaCounts };
+  return { ...H, scoreForHandicap: B.scoreForHandicap, needsEntryTee: B.needsEntryTee };
 }
 
 const D = (x) => (x && x.$date ? new Date(x.$date) : x == null ? null : new Date(x));
@@ -34,7 +34,7 @@ export function planRecalc(live, asOf, F) {
   for (const s of live.scores) {
     const ev = evById.get(s.eventId); if (!ev || !s.memberId) continue;
     const a = F.roundAdjustedGross(s, courses.get(ev.courseId || 'sterling')); if (!a) continue;
-    const v = F.scoreForHandicap(ev, s, a.value, { tees: live.tees, handicapRows: hBy.get(s.memberId) || [], entry: enById.get(s.entryId) || enByMem.get(s.eventId + '|' + s.memberId) || null });
+    const v = F.scoreForHandicap(ev, s, a.value, { tees: live.tees, handicapRows: hBy.get(s.memberId) || [], entry: enById.get(s.entryId) || enByMem.get(s.eventId + '|' + s.memberId) || null, chosenTee: live.teeOf ? live.teeOf.get(s.memberId) : null });
     if (v.skip) continue;
     if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
     byMember.get(s.memberId).push({ date: F.roundDate(ev.startDate, s.day), adjustedGross: v.value, format: s.format || ev.format });
@@ -71,9 +71,9 @@ export async function runRecalc({ json, req, dry, now, tag }) {
     const F = await backend();
     const [scores, events, hcps, courses, tees, members] = await Promise.all([query('Scores'), query('Events'), query('Handicaps'), query('Courses'), query('Tees'), query('Members', { organizationId: { $eq: org } })]);
     const mine = new Set(members.map(m => m._id));
-    const bmIds = events.filter(e => F.birdieManiaCounts({ ...e, startDate: D(e.startDate) })).map(e => e._id);
+    const bmIds = events.filter(e => F.needsEntryTee({ ...e, startDate: D(e.startDate) })).map(e => e._id);
     const bmEntries = bmIds.length ? await query('Entries', { eventId: { $in: bmIds } }) : [];
-    live = { scores, events, hcps: hcps.filter(h => mine.has(h.memberId)), courses, tees, bmEntries };
+    live = { scores, events, hcps: hcps.filter(h => mine.has(h.memberId)), courses, tees, bmEntries, teeOf: new Map(members.map(m => [m._id, m.chosenTee])) };
     const plan = planRecalc(live, asOf, F);
     lines.push('note ' + tag + ': ' + live.hcps.length + ' Handicaps rows read, ' + plan.length + ' to change (' + new Set(plan.map(p => p.memberId)).size + ' members)');
     if (dry) { lines.push('would update ' + tag + ': Handicaps ' + plan.length + ' rows (competitionHandicap, competitionScoresUsed, competitionAsOf, competitionRule)'); return { lines, done, failed }; }

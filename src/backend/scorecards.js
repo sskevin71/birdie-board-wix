@@ -1,5 +1,5 @@
 import { courseHandicap as __ch, competitionHandicap as __comp, tournamentHandicap as __th, baseTee as __baseTee, isEligibleFormat as __elig, roundDate as __roundDate } from 'backend/handicaps';
-import { scoreForHandicap as __bmScore, birdieManiaCounts as __bmCounts, isBirdieMania as __isBM } from 'backend/birdieMania';
+import { scoreForHandicap as __bmScore, needsEntryTee as __bmCounts, isBirdieMania as __isBM, ownTeeMoves as __ownTee } from 'backend/birdieMania';
 import { fetch as __fetch } from 'wix-fetch';
 import { getSecret as __getSecret } from 'wix-secrets-backend';
 import { mediaManager as __media } from 'wix-media-backend';
@@ -264,8 +264,8 @@ export async function auditEventHandicaps(eventId, apply) {
     if (suspicious && eligible) flagged.push({ memberId: s.memberId, eventId: s.eventId, gross: s.gross });
     if (!byMember.has(s.memberId)) byMember.set(s.memberId, []);
     let __g = Number(s.gross);
-    if (__isBM(e.ev)) {
-      const v = __bmScore(e.ev, s, __g, { tees, handicapRows: __hBy.get(s.memberId) || [], entry: __bmEntries.find(x => x._id === s.entryId) || __bmEntries.find(x => x.eventId === s.eventId && x.memberId === s.memberId) || null });
+    if (__isBM(e.ev) || __ownTee(e.ev)) {
+      const v = __bmScore(e.ev, s, __g, { tees, handicapRows: __hBy.get(s.memberId) || [], entry: __bmEntries.find(x => x._id === s.entryId) || __bmEntries.find(x => x.eventId === s.eventId && x.memberId === s.memberId) || null, chosenTee: memTee.get(s.memberId) });
       if (v.skip) { byMember.get(s.memberId).push({ date: __roundDate(e.date, s.day), adjustedGross: __g, format: e.format, eligible: false, eventId: s.eventId, day: s.day }); continue; }
       __g = v.value;
     }

@@ -59,19 +59,44 @@ export function teeLines(ev, d) {
   if (ev.teeRule === 'composite') return ['All play will be from the MGA Tee Markers (composite tees).'];
   const opts = (d.teeOptions || []).filter(o => o.tee && o.age).sort((a, b) => a.age - b.age);
   if (!opts.length) return [`All players will play from the ${d.teeBase || 'White'} Tees.`];
+  // Sterling MGA (Kevin, Dec 30 2026): the age group's tee is set; only a Gold player may choose White, at sign-up.
+  if (ev.organizationId === 'sterling-mga') return [`Players age ${opts[0].age - 1} and under will play from the ${d.teeBase || 'White'} Tees.`,
+    ...opts.map((o, i) => `Players age ${o.age} ${opts[i + 1] ? 'to ' + (opts[i + 1].age - 1) : 'and older'} will play from the ${o.tee} Tees.${lc(o.tee) === 'gold' ? ' They may choose the White Tees at sign-up.' : ''}`)];
   return [`Players age ${opts[0].age - 1} and under will play from the ${d.teeBase || 'White'} Tees.`,
     ...opts.map(o => `Players age ${o.age} and older may elect to play from the ${o.tee} Tees.`)];
 }
 
+/**
+ * Weather changes (Kevin, Dec 30 2026: "the morning of the tournament, before Kelly prints the rule sheet, he may need to change
+ * to play the ball up versus playing it down ... based on weather conditions"). Saved as details.dayRules
+ * { ball: 'up' | 'down' | null, cartPath: true | false, note, by, at }; null = the rule sheet as the board wrote it.
+ */
+export function normDayRules(p) {
+  const x = p && typeof p === 'object' ? p : {};
+  const ball = ['up', 'down'].includes(x.ball) ? x.ball : null;
+  const note = String(x.note == null ? '' : x.note).replace(/\s+/g, ' ').trim().slice(0, 200);
+  const cartPath = x.cartPath === true;
+  return ball || cartPath || note ? { ball, cartPath, note } : null;
+}
+const BALL_LINE = { up: 'Play the ball up in the fairway and in the rough. Play it down in penalty areas.', down: 'Play the ball down.' };
+export function dayRuleLines(d) {
+  const r = normDayRules(d && d.dayRules);
+  if (!r) return [];
+  return [r.ball && BALL_LINE[r.ball], r.cartPath && 'Carts are cart path only on all holes.', r.note].filter(Boolean);
+}
+
 export function ruleLines(d) {
-  const lr = d.localRules || {};
-  const out = [];
+  const day = normDayRules(d.dayRules);
+  // A weather change takes the place of the same rule on the sheet, so the sheet never says up and down at once.
+  const lr = { ...(d.localRules || {}), ...(day && day.ball ? { liftCleanPlace: false } : {}), ...(day && day.cartPath ? { cartPathOnly: false } : {}) };
+  const own = (d.customRules || []).filter(Boolean).filter(l => !(day && day.ball && /^\s*play the ball (up|down)\b/i.test(String(l))));
+  const out = dayRuleLines(d);
   for (const r of LOCAL_RULES) {
     const v = lr[r.key];
     if (v === undefined || v === false || v === null || v === '') continue;
     out.push(r.text(v === true ? (r.def || '') : v));
   }
-  return out.concat((d.customRules || []).filter(Boolean));
+  return out.concat(own);
 }
 
 /**

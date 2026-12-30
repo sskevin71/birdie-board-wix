@@ -5,6 +5,9 @@
 .ps-tbl input[type=text],.ps-tbl input[type=email],.ps-tbl input[type=tel]{min-width:130px;font-size:16px}
 .ps-who{margin:6px 0 0;padding-left:20px}.ps-who li{margin:3px 0}
 .ps-note{font-size:16px}
+.ps-day{border:2px solid var(--gold,#C9A227)}.ps-day h3{margin:0 0 6px}.ps-day .ps-q{font-weight:700;font-size:18px;margin:14px 0 6px}
+.ps-opt{display:flex;gap:8px;flex-wrap:wrap}.ps-opt button{flex:1 1 100px;min-height:58px;font-family:inherit;font-size:18px!important;font-weight:700!important;border:2px solid #c9d3cc;border-radius:12px;background:#fff;color:#1F3A2B;cursor:pointer;padding:8px}
+.ps-opt button[aria-pressed=true]{background:#1F3A2B;color:#fff;border-color:#1F3A2B}
 </style>
 <script id="bbs-proshop">
 (function(){
@@ -23,7 +26,7 @@ function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c)
 function el(id){ return document.getElementById(id); }
 function pro(){ try { return !!(S && S.me && S.me.proShop); } catch(x){ return false; } }
 function post(type, p){ try { window.parent.postMessage(Object.assign({ bb: 1, type: type }, p || {}), '*'); } catch(x){} }
-var AREA_WORDS = { flights: 'Flights, pairings and tee times', field: 'The field (add, swap, withdraw)', handicaps: 'Handicaps', scores: 'Scores' };
+var AREA_WORDS = { flights: 'Flights, pairings, tee times and weather rules', field: 'The field (add, swap, withdraw)', handicaps: 'Handicaps', scores: 'Scores' };
 
 /* ---------- 1. Pro shop log-in on the signed-out "Board only" card ---------- */
 var L = { ln: '', em: '', step: 0, busy: false };
@@ -88,7 +91,7 @@ go = function(k, a){
 };
 // Calls the pro shop may make (backend/proShop.js PRO_VIEW plus the flights, field, scores and handicaps areas; the server
 // still allows only the areas ticked on the person's row).
-var PRO_FNS = ['boardTellKevin', 'boardAddEntry', 'boardAssignHandicap', 'boardCourseHoles', 'boardCourseTees', 'boardCtpSave', 'boardEventTees', 'boardField', 'boardFieldCsv', 'boardFieldImport', 'boardFieldImportPreview', 'boardFlightPlan', 'boardGoldAnswer', 'boardHcpAdjustSave', 'boardHorseRaceRelease', 'boardHorseRaceReset', 'boardHorseRaceSave', 'boardHowTo', 'boardHowToLink', 'boardInit', 'boardLockAllTees', 'boardMemberSearch', 'boardMemberTeeSave', 'boardProShopHome', 'boardPublishResults', 'boardPublishSkins', 'boardReadSkinsList', 'boardRecalcHandicaps', 'boardRemoveEntry', 'boardSaveCardPrefs', 'boardSaveCutoffDefault', 'boardSaveFlights', 'boardSaveHoleScores', 'boardSaveScores', 'boardSaveStarts', 'boardScorecards', 'boardSendHandicaps', 'boardSendToPro', 'boardSetResultsPdf', 'boardSetSkins', 'boardSetTee', 'boardSheetOptions', 'boardSheetPreview', 'boardSignUpMember', 'boardSuggestFlights', 'boardSyncNow', 'boardUpdateEntry'];
+var PRO_FNS = ['boardTellKevin', 'boardAddEntry', 'boardAssignHandicap', 'boardCourseHoles', 'boardCourseTees', 'boardCtpSave', 'boardEventTees', 'boardField', 'boardFieldCsv', 'boardFieldImport', 'boardFieldImportPreview', 'boardFlightPlan', 'boardGoldAnswer', 'boardHcpAdjustSave', 'boardHorseRaceRelease', 'boardHorseRaceReset', 'boardHorseRaceSave', 'boardHowTo', 'boardHowToLink', 'boardInit', 'boardLockAllTees', 'boardMemberSearch', 'boardMemberTeeSave', 'boardProShopHome', 'boardPublishResults', 'boardPublishSkins', 'boardReadSkinsList', 'boardRecalcHandicaps', 'boardRemoveEntry', 'boardSaveCardPrefs', 'boardSaveCutoffDefault', 'boardSaveFlights', 'boardSaveHoleScores', 'boardSaveScores', 'boardSaveStarts', 'boardSetDayRules', 'boardScorecards', 'boardSendHandicaps', 'boardSendToPro', 'boardSetResultsPdf', 'boardSetSkins', 'boardSetTee', 'boardSheetOptions', 'boardSheetPreview', 'boardSignUpMember', 'boardSuggestFlights', 'boardSyncNow', 'boardUpdateEntry'];
 var _call = call;
 call = async function(fn){
   // The board's chat and other board-only screens are not for the pro shop: answer the unread poll here.
@@ -106,7 +109,7 @@ R.prohome = async function(){
     + '<div class="card"><b>Hi ' + E((d.me.name || '').split(' ')[0]) + '.</b> ' + E(d.me.title || 'Pro shop') + '. You can change: ' + E((d.me.areas || []).map(function(a){ return AREA_WORDS[a] || a; }).join(', ') || 'nothing yet') + '. You can read the rules and print scorecards and pairings for any event.</div>'
     + evPicker("go('prohome')")
     + (d.event ? '<div class="card ps-card"><b>' + E(d.event.title) + '</b> · ' + E(day(d.event.startDate)) + ls
-      + '<button type="button" class="btn big ps-big" onclick="go(\'prorules\')">📜 Rules for this event</button>'
+      + '<button type="button" class="btn big ps-big" onclick="go(\'prorules\')">📜 Rules: ball up or down, print the sheet</button>'
       + (can('flights') ? '<button type="button" class="btn big ps-big" onclick="go(\'flights\')">👥 Flights, pairings and tee times</button>' : '')
       + (can('field') ? '<button type="button" class="btn big ps-big" onclick="go(\'field\')">📋 The field: add, swap or withdraw players</button>' : '')
       + '<button type="button" class="btn big ps-big" onclick="go(\'cards\')">🖨️ Print scorecards and pairings</button></div>' : '<div class="card">No events yet.</div>')
@@ -115,10 +118,46 @@ R.prohome = async function(){
 R.prorules = async function(){
   var ev = (S.events || []).find(function(e){ return e._id === S.ev; }) || (S.events || [])[0] || {};
   var sh = await call('boardSheetPreview', ev);
+  D = dayFrom(ev);
   app.innerHTML = '<h2>Rules</h2>' + evPicker("go('prorules')")
     + '<div class="row" style="margin:8px 0"><button type="button" class="btn bb-noic" onclick="bbProRulesPrint()">🖨️ Print the rules</button></div>'
     + '<div id="psSheet">' + renderSheet(sh) + '</div>';
+  var box = document.createElement('div'); box.id = 'psDay'; box.className = 'card ps-f ps-day';
+  var first = app.querySelector('.row'); app.insertBefore(box, first); dayDraw();
 };
+/* Weather changes (Kevin, Dec 30 2026: "the morning of the tournament, before Kelly prints the rule sheet, he may need to change to
+   play the ball up versus playing it down"). Saved on the event (boardSetDayRules, the 'flights' area); the sheet under it,
+   the print and the members' rules all read the same event. "As written" puts the board's own rule back. */
+var D = null;
+function dayFrom(ev){ var r = (ev.details && ev.details.dayRules) || {}; return { ev: ev, ball: r.ball || '', cart: !!r.cartPath, note: r.note || '', by: r.by || '', at: r.at || '', msg: '', err: false, busy: false }; }
+function dayCan(){ return typeof bbCan === 'function' && !pro() ? bbCan('flights') : ((S.me && S.me.areas) || []).some(function(a){ return a === 'flights' || a === 'all'; }); }
+function opt(k, v, cur, words){ return '<button type="button" class="bb-noic" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '">' + words + '</button>'; }
+function dayDraw(){
+  var b = el('psDay'); if (!b || !D) return;
+  if (!dayCan()) { b.remove(); return; }
+  b.innerHTML = '<h3>Weather changes</h3><p>Change these before you print. The rule sheet below and the members\' rules change with them.</p>'
+    + '<div class="ps-q">The ball</div><div class="ps-opt">' + opt('ball', 'up', D.ball, 'Play it UP') + opt('ball', 'down', D.ball, 'Play it DOWN') + opt('ball', '', D.ball, 'As written') + '</div>'
+    + '<div class="ps-q">Carts</div><div class="ps-opt">' + opt('cart', 'true', D.cart, 'Cart path only') + opt('cart', 'false', D.cart, 'As written') + '</div>'
+    + '<label for="psDayN">Anything else for the sheet (optional)</label><input id="psDayN" maxlength="200" placeholder="e.g. Free relief from standing water" value="' + E(D.note) + '">'
+    + '<button type="button" class="btn big gold bb-noic" id="psDaySave" style="margin-top:12px"' + (D.busy ? ' disabled' : '') + '>' + (D.busy ? 'Saving…' : 'Save to the rule sheet') + '</button>'
+    + (D.msg ? '<div class="msg ' + (D.err ? 'err' : 'ok') + '" role="status">' + E(D.msg) + '</div>' : '')
+    + (D.by && D.at ? '<p>Last changed by ' + E(D.by) + ', ' + E(whenTxtSafe(D.at)) + '.</p>' : '');
+}
+document.addEventListener('click', async function(e){
+  var t = e.target; if (!t || !t.closest || !D || !el('psDay')) return;
+  var o = t.closest('#psDay .ps-opt button');
+  if (o) { D.note = (el('psDayN') || {}).value || ''; if (o.getAttribute('data-k') === 'ball') D.ball = o.getAttribute('data-v'); else D.cart = o.getAttribute('data-v') === 'true'; D.msg = 'Not saved yet. Tap Save to the rule sheet.'; D.err = false; dayDraw(); return; }
+  if (!t.closest('#psDaySave') || D.busy) return;
+  var me = D; me.note = (el('psDayN') || {}).value || ''; me.busy = true; me.msg = ''; dayDraw();
+  try {
+    var r = await call('boardSetDayRules', me.ev._id, { ball: me.ball || null, cartPath: me.cart, note: me.note });
+    me.ev.details = Object.assign({}, me.ev.details || {}, { dayRules: r.dayRules });
+    var x = r.dayRules || {}; me.by = x.by || ''; me.at = x.at || ''; me.note = x.note || '';
+    me.msg = 'Saved. You can print the rules now.'; me.err = false;
+    if (D === me && el('psSheet')) el('psSheet').innerHTML = renderSheet(r.sheet);
+  } catch(err){ me.msg = err.message || 'That did not save. Please try again.'; me.err = true; }
+  me.busy = false; if (D === me) dayDraw();
+});
 window.bbProRulesPrint = function(){
   var sh = el('psSheet'); if (!sh) return;
   var old = el('bb_print'); if (old) old.remove();
@@ -137,7 +176,8 @@ function sendCardHtml(list, id){
   return '<div class="card ps-f" id="' + id + '"><b>Send pairings to the pro shop</b><p>They get the pairings by email' + (ppl.some(function(p){ return p.cell; }) ? ' (and a text)' : '') + ', with a link to Flights here to change flights, pairings or tee times and print scorecards.</p>'
     + '<ul class="ps-who">' + ppl.map(function(p){ return '<li>' + E(p.name) + (p.title ? ' · ' + E(p.title) : '') + '</li>'; }).join('') + '</ul>'
     + '<label for="' + id + 'N">Note to the pro shop (optional)</label><input id="' + id + 'N" placeholder="e.g. Two late adds in Flight 3">'
-    + '<div id="' + id + 'M"></div><button type="button" class="btn big gold bb-noic" style="margin-top:10px" onclick="bbProShopSend(\'' + id + '\')">📣 Send pairings to the pro shop</button></div>';
+    + '<div id="' + id + 'M"></div><button type="button" class="btn big gold bb-noic" style="margin-top:10px" onclick="bbProShopSend(\'' + id + '\')">📣 Send pairings to the pro shop</button>'
+    + (id === 'psFl' ? '<button type="button" class="btn big alt bb-noic" style="margin-top:10px" onclick="go(\'prorules\')">Weather changes: ball up or down</button>' : '') + '</div>';
 }
 window.bbProShopSend = async function(id){
   var out = el(id + 'M'), note = (el(id + 'N') || {}).value || '';
