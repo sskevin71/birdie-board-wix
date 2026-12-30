@@ -478,6 +478,7 @@ for (const [path, markers, noApp] of PAGES) {
           if (!club && c.app - c.bottom > 12) bad.push('empty gap under the header');
           if (/^(Golf Trip|Group Game Day|Ryder Cup|Bill Henry's Rack|Willett 2-Man|Cox Classic \| Birdie|Le Triomphe) \| Birdie/.test(t) && !/^Cox Classic|^Group Game Day/.test(t)) bad.push('tab title "' + t + '"');
           console.log(`note ${path} ${width} client top: ${JSON.stringify(c)} tab "${t}"` + (bad.length ? ' PROBLEM ' + bad.join('; ') : ' ok'));
+          if (bad.length) console.log('note ' + path + ' ' + width + ' dom ' + await page.evaluate(() => { const tag = (e) => '<' + e.tagName.toLowerCase() + [...e.attributes].filter(a => a.name !== 'srcdoc').map(a => ' ' + a.name + '="' + String(a.value).slice(0, 90) + '"').join('') + '>'; const f = [...document.querySelectorAll('iframe')].filter(i => i.getBoundingClientRect().height > 250)[0]; const up = []; for (let e = f; e && e !== document.documentElement; e = e.parentElement) up.push(tag(e) + '@' + Math.round(e.getBoundingClientRect().top)); const h = document.querySelector('.header, header'); return up.join(' < ') + ' HEADER ' + (h ? h.outerHTML.replace(/<svg[\s\S]*?<\/svg>/g, '').slice(0, 2500) : 'none'); }).catch(() => ''));
           if (bad.length && status === 'ok') { status = 'WARN'; note += (note ? '; ' : '') + bad.join('; '); }
         } catch (e) { console.log('note client top check failed', String(e).slice(0, 120)); }
       }

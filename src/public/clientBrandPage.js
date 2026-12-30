@@ -23,6 +23,9 @@ export function clientBrandPage($w, frame, brandP, opts) {
       else frame.postMessage({ type: 'bbs-brand', brand: null });
     } catch (e) { }
   });
+  // A page that is one client's own (opts.client): the gap mark is set at once, before the brand arrives, so the server's copy of the
+  // page already has it (these pages are kept out of search engines in the editor, and there a tag added later is not taken).
+  if (opts && opts.client) setTags([CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }]);
   const ready = p.then(async (b) => {
     if (!b) return null;
     // The header's Birdie Board Solutions logo picture (the same file the Members page hides for Sterling). A client keeps the

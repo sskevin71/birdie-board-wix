@@ -11,8 +11,8 @@ import { CLIENT_META, setTags } from 'public/clubLook';
 export function clientPage(frame, title, reset) {
   const t = String(title || '').trim();
   const ready = (async () => {
-    try { if (t) await wixSeoFrontend.setTitle(t + ' | Birdie Board Solutions'); } catch (e) { }
     await setTags([CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }].concat(t ? [{ property: 'og:title', content: t }, { property: 'og:description', content: t }] : []));
+    try { if (t) await wixSeoFrontend.setTitle(t + ' | Birdie Board Solutions'); } catch (e) { }
   })();
   const sign = signInNote({ postMessage: (m) => { if (m && m.type === 'bbs-signed' && reset) { try { reset(); } catch (e) { } } frame.postMessage(m); } });
   const handle = (m) => sign(m); // true when it took the message
