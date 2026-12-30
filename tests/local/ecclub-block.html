@@ -1,0 +1,49 @@
+<style id="bbs-ecclub-css">
+/* Kevin, Dec 29 2026: "for MGA's and Golf Clubs the BBS logo is not the main logo on top." In My Event Center, a golf club's own
+   screens (view g~<club>~...) carry the club's logo, name and colours in the header; the Birdie Board Solutions pattern and foot
+   mark give way to one plain line. The home and every other client's screens are unchanged. The page says when (public/clubLook.js). */
+body.ecl{--green:var(--ecl-p);--gold:var(--ecl-a)}
+body.ecl header{background:var(--ecl-p)!important;border-bottom:3px solid var(--ecl-a)!important;justify-content:flex-start;flex-wrap:nowrap;padding-top:10px;padding-bottom:10px}
+body.ecl header>div:not(.ecl-logo){min-width:0}
+.ecl-logo{display:none}
+body.ecl .ecl-logo{display:flex;flex:none;align-items:center;justify-content:center;width:76px;height:76px;background:#fff;border-radius:12px;padding:4px;box-sizing:border-box}
+.ecl-logo img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+body.ecl .bbs-foot img,body.ecl .bbs-foot b,body.ecl .bbs-foot span{display:none!important}
+body.ecl .bbs-foot::after{content:'Powered by Birdie Board Solutions';font-size:16px;letter-spacing:0;text-transform:none;color:#4d5862}
+@media (max-width:640px){body.ecl .ecl-logo{width:64px;height:64px}body.ecl header{padding-left:12px;padding-right:12px;gap:10px}body.ecl header h1{font-size:20px}}
+/* a group's tabs on a tablet: under the event picker, not one row that runs off the right edge (every client but the Sterling MGA, whose tile opens /board) */
+@media screen and (min-width:760px) and (max-width:980px){#bbsGV.gv1 #gvEv{float:none;clear:both;width:100%;margin:0 0 8px}#bbsGV.gv1 #bbsTabs{clear:both;flex-wrap:wrap}#bbsGV.gv1 #bbsTabs button{flex:1 1 auto;padding:0 6px}}
+</style>
+<script id="bbs-ecclub">
+(function(){
+if(window.__bbsEcClub)return;window.__bbsEcClub=1;
+var B=null,H1='';
+function hex(c){c=String(c||'').trim();return /^#[0-9a-fA-F]{6}$/.test(c)?c:''}
+function url(u){u=String(u||'').trim();return /^https:\/\/[^\s"'<>()]+$/i.test(u)?u:''}
+function mix(c,to,part){var o='#';for(var i=1;i<7;i+=2){var v=parseInt(c.substr(i,2),16),t=parseInt(to.substr(i,2),16);o+=('0'+Math.round(v+(t-v)*part).toString(16)).slice(-2)}return o}
+/* The screens' navy and gold are written into many style rules. Every such rule gets a twin right after it, with the club's colours,
+   that only counts while body.ecl is on (:where adds no weight, so which rule wins never changes). Printed sheets are left alone. */
+var NAVY=/rgb\(11, 31, 51\)|#0b1f33/gi,NAVY2=/rgb\((?:22, 50, 79|19, 44, 71|19, 48, 77)\)/g,GOLD=/rgb\(201, 168, 106\)|#c9a86a/gi;
+function split(s){var o=[],d=0,b='';for(var i=0;i<s.length;i++){var c=s[i];if(c==='('||c==='[')d++;else if(c===')'||c===']')d--;if(c===','&&!d){o.push(b.trim());b=''}else b+=c}if(b.trim())o.push(b.trim());return o}
+function pre(s){return split(s).map(function(x){var m=/^(html\s+body|body)(?![\w-])/.exec(x);return m?m[1]+':where(.ecl)'+x.slice(m[1].length):/^(html|:root)/.test(x)?'':':where(body.ecl) '+x}).filter(Boolean).join(',')}
+function twins(host){for(var i=host.cssRules.length-1;i>=0;i--){var r=host.cssRules[i];
+  if(r.type===4){if(!/print/i.test(r.conditionText||r.media.mediaText))twins(r);continue}
+  if(r.type!==1||/print|\.prt|#prt|ecl|bbs-foot|^header/i.test(r.selectorText))continue;
+  var d='',st=r.style;for(var j=0;j<st.length;j++){var k=st[j],v=st.getPropertyValue(k),w=v.replace(NAVY,'var(--ecl-p)').replace(NAVY2,'var(--ecl-p2)').replace(GOLD,'var(--ecl-a)');if(w!==v)d+=k+':'+w+(st.getPropertyPriority(k)?'!important':'')+';'}
+  if(d){var s=pre(r.selectorText);if(s)try{host.insertRule(s+'{'+d+'}',i+1)}catch(e){}}}}
+function colors(){var s=document.body.style;s.setProperty('--ecl-p',B.p);s.setProperty('--ecl-p2',mix(B.p,'#ffffff',.12));s.setProperty('--ecl-a',B.a);
+ for(var i=0;i<document.styleSheets.length;i++){var sh=document.styleSheets[i];if(sh.__ecl)continue;try{twins(sh);sh.__ecl=1}catch(e){}}}
+function paint(){
+ var h=document.querySelector('header'),h1=h&&h.querySelector('h1');if(!h1)return;
+ if(!B){if(document.body.classList.contains('ecl')){document.body.classList.remove('ecl');if(H1)h1.textContent=H1;H1=''}return}
+ var g=h.querySelector('.ecl-logo');if(!g){g=document.createElement('div');g.className='ecl-logo';h.insertBefore(g,h.firstChild)}
+ var im=g.querySelector('img');if(!im||im.getAttribute('src')!==B.logo){g.innerHTML='';im=document.createElement('img');im.alt=B.title+' logo';im.onerror=function(){g.style.display='none'};im.src=B.logo;g.appendChild(im)}
+ if(!H1)H1=h1.textContent;if(h1.textContent!==B.title)h1.textContent=B.title;
+ colors();document.body.classList.add('ecl');
+}
+addEventListener('message',function(e){var m=e.data||{};if(!m.bb||m.type!=='clubview')return;var b=m.brand;
+ B=b&&b.club&&url(b.logoUrl)?{title:String(b.title||'').slice(0,120),logo:url(b.logoUrl),p:hex(b.primaryColor)||'#0B1F33',a:hex(b.accentColor)||'#C9A86A'}:null;paint()});
+function ask(){try{window.parent.postMessage({bb:1,type:'clubviewq'},'*')}catch(e){}}
+ask();setInterval(function(){if(B)paint()},1000);
+})();
+</script>

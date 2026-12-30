@@ -50,7 +50,7 @@ for (const [way, f] of Object.entries(WAYS)) {
     const again = await tryIt(publish(who.board1, ev._id)), after = await member(ev), rows = db.all('Results').filter(x => x.eventId === ev._id), where = 'write ' + at + ' (' + hit.op + ' ' + hit.coll + ')';
     if (mid !== before && mid !== after) bad.push(where + ': members were left with something else, points ' + points(mid) + ' (old ' + points(before) + ', new ' + points(after) + ')');
     if (seen.some(s => s !== before && s !== after)) bad.push(where + ': a member saw a mix on the way');
-    if (mid === before && evNow.status === 'complete') bad.push(where + ': marked complete although the old results stand');
+    if (mid === before && (evNow.status === 'complete' || evNow.resultsPublishedAt)) bad.push(where + ': marked complete or published although the old results stand');
     if (mid === before && !dead && !/nothing (has )?changed/i.test(said)) bad.push(where + ': the old results stand and the board was told "' + (said || 'published') + '"');
     if (mid === after && !dead && said) bad.push(where + ': the new results are up but the board was told "' + said + '"');
     if (refused(again) || rows.length !== 24) bad.push(where + ': publishing again gives ' + rows.length + ' rows' + (refused(again) ? ', refused: ' + refused(again) : ''));

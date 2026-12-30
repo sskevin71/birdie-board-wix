@@ -9,6 +9,9 @@ import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, orga
   ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner,
   ownerClient, ownerBoardCheck, consultantViewAs, consultantAsMyGroups, consultantAsGroupPage, consultantAsTripRooms } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
 import { gamesPage, gamesAnswer, gamesVote, gamesHost } from 'backend/games.web'; // Kevin, Dec 25 2026: a golfer's own games page; every call is checked on the server
+import { clubBrand } from 'backend/mga.web';
+import { within } from 'public/mgaHeader';
+import { clubView } from 'public/clubLook'; // Kevin, Dec 29 2026: a golf club's screens here wear the club's look, not the Birdie Board Solutions header
 import { authentication } from 'wix-members-frontend';
 import wixSeoFrontend from 'wix-seo-frontend';
 import wixLocation from 'wix-location';
@@ -29,6 +32,7 @@ function bbsGroupHome(view) {
   const p = v.split('~');
   return (p[0] === 'g' && p[1] && !p[2] && GROUP_HOMES[p[1]]) || '';
 }
+const decodeSafe = (v) => { try { return decodeURIComponent(String(v || '')); } catch (e) { return String(v || ''); } };
 const VA_KEY = 'bbsViewAs';
 // While viewing as an admin, saves still go through as Kevin; this is where each save takes the "viewing as" note for the owner log
 const VA_ARG = { groupSaveEvent: 3, groupAddEvent: 2, groupPickRoommate: 4, groupUnpairRoom: 3, groupSaveContests: 3, groupSavePairings: 3, groupAddGuest: 4, groupSetGuestHcp: 4, groupRemoveGuest: 3, groupSetGuestContact: 4, groupImportApply: 5, groupCopyEvent: 3 };
@@ -47,6 +51,8 @@ $w.onReady(function () {
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
   try { if (!String(ui.src || '').includes(BBS_LOADER_ID)) ui.src = BBS_LOADER_URL; } catch (e) { }
   const send = (msg) => ui.postMessage(Object.assign({ bb: 1 }, msg));
+  const club = clubView($w, clubBrand, send);
+  const dressed = club.show((wixLocation.query || {}).view);
   const load = async () => {
     if (!authentication.loggedIn()) return send({ type: 'data', ok: false, needLogin: true });
     let va = viewAs();
@@ -100,12 +106,13 @@ $w.onReady(function () {
     // Embed loader: the app's HTML lives in public/ (GitHub) and is sent here on request.
     if (m.type === 'bbs-loader') { ui.postMessage({ type: 'bbs-app', html: EVENT_CENTER_HTML }); return; }
     if (!m.bb) return;
+    if (m.type === 'clubviewq') { club.tell(); return; }
     // Navigation rule (same as /members): land at the top of the screen; keep the open screen in the address so a refresh reopens it.
     if (m.type === 'top') { try { ui.scrollTo(); } catch (e) { } return; }
     // bbs-grouphome: tile tap (view message) or arrival by link / QR / refresh (navq) for such a group goes to its client page.
     if (m.type === 'view' && bbsGroupHome(m.view)) { wixLocation.to(bbsGroupHome(m.view)); return; }
     if (m.type === 'navq' && bbsGroupHome(wixLocation.query && wixLocation.query.view)) { const to = bbsGroupHome(wixLocation.query.view); try { wixLocation.queryParams.remove(['view']); } catch (e) { } wixLocation.to(to); return; }
-    if (m.type === 'view') { try { if (m.view) wixLocation.queryParams.add({ view: String(m.view) }); else wixLocation.queryParams.remove(['view']); } catch (e) { } return; }
+    if (m.type === 'view') { club.show(m.view); try { if (m.view) wixLocation.queryParams.add({ view: String(m.view) }); else wixLocation.queryParams.remove(['view']); } catch (e) { } return; }
     // bbs-games: the private link of a golfer's games page (/dashboard?games=<key>&p=<golfer>). No log-in needed.
     if (m.type === 'gamesq') { const q = wixLocation.query || {}; send({ type: 'gamesKey', key: String(q.games || '').slice(0, 90), p: String(q.p || '').slice(0, 60), signed: authentication.loggedIn() }); return; }
     if (m.type === 'gamesHome') { try { wixLocation.queryParams.remove(['games', 'p']); } catch (e) { } return; }
@@ -135,4 +142,6 @@ else if (m.type === 'openCapture') { const id = String(m.event || ''); const liv
       .catch((e) => send({ type: 'adminsResult', ok: false, error: String((e && e.message) || e) })); }
   });
   load();
+  // A link straight to a club's screen waits (at most 2 s) for the club, so the Birdie Board Solutions header never shows first.
+  return /^g~/.test(decodeSafe((wixLocation.query || {}).view)) ? within(dressed, 2000) : undefined;
 });

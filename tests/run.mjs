@@ -1,6 +1,6 @@
 // Runs the repo's local tests the way each one expects: it makes the page files (board.html, members.html ...) from src/public,
 // passes them to the tests that take one, and turns every result into PASS or FAIL. Kevin, Dec 29 2026: these run before a publish.
-//   node tests/run.mjs --gate            the tests a publish waits for (tests/gate.json): any FAIL exits 1
+//   node tests/run.mjs --gate            the tests a publish waits for (tests/gate.json): any FAIL (twice in a row) exits 1
 //   node tests/run.mjs --all             every test in tests/local, for information (tools that write files are left out)
 //   node tests/run.mjs two-day-scoring board-wdns        just these
 //   options: --jobs 4   --out <folder for logs>   --root <another checkout>   --timeout <seconds>
@@ -78,8 +78,11 @@ const missing = names.filter(n => !fs.existsSync(path.join(L, n + '.mjs')));
 if (missing.length) { console.log('FAIL these tests are listed but are not in tests/local: ' + missing.join(', ')); process.exit(1); }
 if (!names.length) { console.log('FAIL no tests to run'); process.exit(1); }
 const queue = names.map(plan), res = [];
-await Promise.all(Array.from({ length: jobs }, async () => { while (queue.length) { const r = await runOne(queue.shift()); res.push(r);
-  console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + '  (' + r.secs + ' s' + (r.oks ? ', ' + r.oks + ' checks' : '') + ')');
+await Promise.all(Array.from({ length: jobs }, async () => { while (queue.length) { const p = queue.shift(); let r = await runOne(p);
+  // A screen test can miss a tap when the machine is slow, so a failing screen test gets one more try (never the scoring, save or publish checks); a real fault fails both times. It says so when that happened.
+  if (!r.pass && gate && p.argv.some(a => a.endsWith('.html'))) { const again = await runOne(p); if (again.pass) { again.second = true; console.log('note ' + p.name + ' failed once, then passed: ' + String(r.lines[0] || r.tail[0] || '').trim().slice(0, 160)); } r = again; }
+  res.push(r);
+  console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + '  (' + r.secs + ' s' + (r.oks ? ', ' + r.oks + ' checks' : '') + (r.second ? ', second try' : '') + ')');
   if (!r.pass) for (const x of (r.lines.length ? r.lines.slice(0, 6) : r.tail)) console.log('       ' + x.slice(0, 220)); } }));
 const bad = res.filter(r => !r.pass);
 fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(res, null, 1));

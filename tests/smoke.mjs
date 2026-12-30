@@ -18,6 +18,7 @@ const PAGES = [
   ['/board', ['MGA Board', 'Board only', 'Log in on the Sterling MGA site']],
   ['/scorecards', []],
   ['/scorecards?event=2027-hfd-golf-classic', ['Powered by Birdie Board Solutions']], // SBS-001: the HFD live board carries Sheldra's logo and the small credit at the foot
+  ['/scorecards?event=cfb-2027', ['Le Triomphe']], // Kevin, Dec 29 2026: a golf club's scores page carries the club's logo and name, not Birdie Board Solutions
   ['/scorecards?event=2026-christmas-scramble', ['Sterling Country Club MGA']], // Kevin, Dec 21 2026: a Sterling MGA event's scores page carries the club's name at the top, never "Birdie Board Solutions · A Higher Game"
   // client pages (HTML from src/public/*App.js through the embed loader)
   ['/cox-classic', ['Please sign in']], // signed out: the app's data answer (proves the page-code handshake finished)
@@ -61,16 +62,17 @@ PAGES.forEach(p => { if (p[2] === NOAPP) NOAPP_PATHS.push(p[0]); });
 const BLOCKS = {
   '/members': ['bbs-a11y-m', 'bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland', 'bbs-sterhome', 'bbs-s014', 'bbs-s015', 'bbs-wide-css', 'bbs-biz', 'bbs-lhelp', 'bbs-hcdate', 'bbs-thmm', 'bbs-join1', 'bbs-howto'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/members?club=sterling-mga': ['bbs-clubland', 'bbs-lhelp', 'bbs-joinask'], // Sterling queue S-002 club link; P3 item 13 Log-in help
-  '/dashboard': ['bbs-games', 'bbs-ecc', 'bbs-cardfmt', 'bbs-plyr1', 'bbs-nofine', 'bbs-ppl1', 'bbs-a11y-ec', 'bbs-pkt', 'bbs-rimp', 'bbs-pub', 'bbs-clients', 'bbs-golive2', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1', 'bbs-drives', 'bbs-thmec', 'bbs-consdesk', 'bbs-thf'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
-  '/cox-classic': ['bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/barnett-classic': ['bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/le-triomphe-club': ['bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-cbrand', 'bbs-cbrand-app', 'bbs-ltclub-css', 'bbs-lang', 'bbs-lang-cl', 'bbs-ltcfb3', 'bbs-ltcfb4', 'bbs-ltcfb5', 'bbs-ltmev3'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
-  '/signature-brand-strategies': ['bbs-ho1', 'bbs-nofine', 'bbs-cbrand', 'bbs-a11y-cl', 'bbs-cons1', 'bbs-lang', 'bbs-lang-ho'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
-  '/golf-trip': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/group-game-day': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/willett-2man': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/ryder-cup': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe', 'bbs-signin'], '/santas-revenge': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/member-guest': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe', 'bbs-mgsc1'], // the six big event apps: one short top with a Tools button (pe1) and compact screens (pe2) (B128, Dec 3 2026)
-  '/bill-henrys-rack': ['bbs-rk1', 'bbs-nofine', 'bbs-a11y-rk', 'bbs-lang', 'bbs-lang-rk'], // Bill Henry's Weekend Rack: compact screens (B128, Dec 3 2026)
-  '/scorecards': ['bbs-clash', 'bbs-sc1', 'bbs-nofine', 'bbs-wide-css', 'bbs-cbrand', 'bbs-a11y-sc', 'bbs-lang', 'bbs-lang-sc', 'bbs-tvraise', 'bbs-sclock'], '/scorecards?event=2027-hfd-golf-classic': ['bbs-cbrand', 'bbs-lang-sc', 'bbs-tvraise'], // bbs-tvraise: B115 raised so far on a charity event's Clubhouse TV (Dec 10 2026)
+  '/dashboard': ['bbs-ecclub', 'bbs-games', 'bbs-ecc', 'bbs-cardfmt', 'bbs-plyr1', 'bbs-nofine', 'bbs-ppl1', 'bbs-a11y-ec', 'bbs-pkt', 'bbs-rimp', 'bbs-pub', 'bbs-clients', 'bbs-golive2', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1', 'bbs-drives', 'bbs-thmec', 'bbs-consdesk', 'bbs-thf'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
+  '/cox-classic': ['bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/barnett-classic': ['bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/le-triomphe-club': ['bbs-clubbar', 'bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-cbrand', 'bbs-cbrand-app', 'bbs-ltclub-css', 'bbs-lang', 'bbs-lang-cl', 'bbs-ltcfb3', 'bbs-ltcfb4', 'bbs-ltcfb5', 'bbs-ltmev3'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
+  '/signature-brand-strategies': ['bbs-clfix', 'bbs-ho1', 'bbs-nofine', 'bbs-cbrand', 'bbs-a11y-cl', 'bbs-cons1', 'bbs-lang', 'bbs-lang-ho'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
+  '/golf-trip': ['bbs-evtabs', 'bbs-signin', 'bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/group-game-day': ['bbs-evtabs', 'bbs-signin', 'bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/willett-2man': ['bbs-evtabs', 'bbs-signin', 'bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/ryder-cup': ['bbs-evtabs', 'bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe', 'bbs-signin'], '/santas-revenge': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/member-guest': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe', 'bbs-mgsc1'], // the six big event apps: one short top with a Tools button (pe1) and compact screens (pe2) (B128, Dec 3 2026)
+  '/bill-henrys-rack': ['bbs-evtabs', 'bbs-signin', 'bbs-rk1', 'bbs-nofine', 'bbs-a11y-rk', 'bbs-lang', 'bbs-lang-rk'], // Bill Henry's Weekend Rack: compact screens (B128, Dec 3 2026)
+  '/scorecards': ['bbs-clash', 'bbs-clubbar', 'bbs-sc1', 'bbs-nofine', 'bbs-wide-css', 'bbs-cbrand', 'bbs-a11y-sc', 'bbs-lang', 'bbs-lang-sc', 'bbs-tvraise', 'bbs-sclock'], '/scorecards?event=2027-hfd-golf-classic': ['bbs-cbrand', 'bbs-lang-sc', 'bbs-tvraise'], // bbs-tvraise: B115 raised so far on a charity event's Clubhouse TV (Dec 10 2026)
   // the scorecards app's compact screens: a bar per tee group, short live board, one player open on Check the scores (B128, Dec 3 2026)
-  '/hfd-golf-classic': ['bbs-ch1', 'bbs-nofine', 'bbs-cbrand', 'bbs-a11y-ch', 'bbs-spv', 'bbs-pkg', 'bbs-raise', 'bbs-prt', 'bbs-past', 'bbs-lang', 'bbs-lang-ch'], // the charity event app's compact screens (B128, Dec 3 2026)
+  '/hfd-golf-classic': ['bbs-chlogo', 'bbs-ch1', 'bbs-nofine', 'bbs-cbrand', 'bbs-a11y-ch', 'bbs-spv', 'bbs-pkg', 'bbs-raise', 'bbs-prt', 'bbs-past', 'bbs-lang', 'bbs-lang-ch'], // the charity event app's compact screens (B128, Dec 3 2026)
   '/board': ['bbs-clash', 'bbs-joinaskb', 'bbs-flplan-css', 'bbs-wl1', 'bbs-nofine', 'bbs-nofine-b', 'bbs-fb', 'bbs-sustats', 'bbs-hadj', 'bbs-golive', 'bbs-clubhead', 'bbs-treasurer', 'bbs-owner-clients', 'bbs-sterling-directory', 'bbs-archive-check', 'bbs-compact', 'bbs-evmin', 'bbs-budget', 'bbs-btn1', 'bbs-ly1', 'bbs-va', 'bbs-club1', 'bbs-ev2', 'bbs-ef1', 'bbs-td1', 'bbs-bd1', 'bbs-wdns', 'bbs-adsu', 'bbs-wide-css', 'bbs-gold', 'bbs-sutest', 'bbs-drives', 'bbs-fb2', 'bbs-instr', 'bbs-hcdate', 'bbs-ctp', 'bbs-rchk', 'bbs-h1ci', 'bbs-bizdoc', 'bbs-scp1', 'bbs-fd1', 'bbs-tr2', 'bbs-el1', 'bbs-qa1', 'bbs-nw1', 'bbs-nw2', 'bbs-evact', 'bbs-lv1', 'bbs-evnav', 'bbs-fld1', 'bbs-mn1', 'bbs-sk2', 'bbs-sf1', 'bbs-ske', 'bbs-op1', 'bbs-ce1', 'bbs-hc1', 'bbs-rl1', 'bbs-fd2', 'bbs-rc1', 'bbs-bc1', 'bbs-tr3', 'bbs-pv1', 'bbs-qf1', 'bbs-el2', 'bbs-fl2', 'bbs-bc2', 'bbs-nt1', 'bbs-sr1', 'bbs-rc2', 'bbs-rl2', 'bbs-cd2', 'bbs-fd3', 'bbs-skp-css', 'bbs-ef2', 'bbs-sk3', 'bbs-mn2-css', 'bbs-or1-css', 'bbs-fl3-css', 'bbs-scp2-css', 'bbs-sk4', 'bbs-op2', 'bbs-pr2', 'bbs-rl3-css', 'bbs-evb1-css', 'bbs-mt1-css', 'bbs-cut1', 'bbs-ef3-css', 'bbs-h2t', 'bbs-fd4', 'bbs-rc3', 'bbs-cd3', 'bbs-ce2', 'bbs-fl4-css', 'bbs-qa3-css', 'bbs-sk5', 'bbs-sk6', 'bbs-mn3', 'bbs-ef4', 'bbs-a11y-b', 'bbs-door', 'bbs-thm', 'bbs-bres1', 'bbs-sk7', 'bbs-sk8', 'bbs-sk9', 'bbs-ef5', 'bbs-ef6-css', 'bbs-sk11-css', 'bbs-sk12-css', 'bbs-qa4-css', 'bbs-scp3-css', 'bbs-ci1', 'bbs-sk10', 'bbs-howtob', 'bbs-sctime'], // Food & Beverage order menu and Treasurer page (Dec 1 2026)
 };
+const CLIENT_TOPS = { '/le-triomphe-club': 'club', '/scorecards?event=cfb-2027': 'club', '/cox-classic': 'bbs', '/barnett-classic': 'bbs', '/willett-2man': 'bbs', '/golf-trip': 'bbs', '/group-game-day': 'bbs', '/ryder-cup': 'bbs', '/bill-henrys-rack': 'bbs', '/bill-henry': 'bbs', '/hfd-golf-classic': 'bbs', '/signature-brand-strategies': 'bbs' };
 const WIDTHS = [390, 1280];
 // Kevin's compact-screen rule (Dec 2 2026, B128): a screen should fit one phone screen (390 x 844) and one desktop
 // screen (1280 x 800). Every screen's full height is measured (the Wix page plus whatever an app embed scrolls
@@ -195,6 +197,29 @@ let origin, query = '';
 
 // A page path may carry its own query (the club link): a preview's query is added after it with '&'.
 const pageUrl = (p) => origin + (query && p.includes('?') ? p + '&' + query.slice(1) : p + query);
+// Kevin, Dec 29 2026 (club logo on top for MGAs and golf clubs): My Event Center drops the Birdie Board Solutions header on a club's
+// screen and puts it back when the club's screen is left, and a club page's look never sticks to the next page. Signed out, nothing is
+// saved: the app's own "view" message is sent to the page. Only this check: add "#clublook" to the URL.
+if (!only) {
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
+    const top = () => p.evaluate(() => { const h = document.querySelector('.header, header'), f = [...document.querySelectorAll('iframe')].filter(i => i.getBoundingClientRect().height > 250)[0]; return { head: h ? Math.round(h.getBoundingClientRect().height) : 0, app: f ? Math.round(f.getBoundingClientRect().top + scrollY) : -1, y: Math.round(scrollY), title: document.title }; });
+    const view = async (v) => { for (const f of p.frames()) if (f.parentFrame() === p.mainFrame()) { try { await f.evaluate((x) => parent.postMessage({ bb: 1, type: 'view', view: x }, '*'), v); } catch (e) { } } await p.waitForTimeout(4000); };
+    const say = (ok, what, t) => { console.log(`note club look ${ok ? 'ok' : 'PROBLEM'}: ${what} ${JSON.stringify(t)}`); if (!ok) failed0++; };
+    let failed0 = 0, t; const CLUB = 'g~le-triomphe~cfb-2027', isClub = (x) => x.head === 0 && x.app <= 12 && /Le Triomphe/.test(x.title), isBbs = (x) => x.head > 50 && !/Le Triomphe/.test(x.title);
+    await p.goto(pageUrl('/dashboard'), { timeout: 60000 }); await p.waitForTimeout(7000); t = await top(); say(isBbs(t), 'My Event Center home has the header', t);
+    await view(CLUB); t = await top(); say(isClub(t), 'the club screen opened from the home drops it', t);
+    await view(''); t = await top(); say(isBbs(t), 'back on the home the header is back', t);
+    await p.goto(pageUrl('/dashboard?view=' + CLUB), { timeout: 60000 }); await p.waitForTimeout(7000); t = await top(); say(isClub(t), 'the club screen opened by a link drops it', t);
+    await view(''); t = await top(); say(isBbs(t), 'leaving it brings the header back', t);
+    const raw = await (await ctx.request.get(pageUrl('/le-triomphe-club'))).text(); say(/bbs-clubtop/.test(raw.replace(/<style[\s\S]*?<\/style>/g, '')), 'the club page is sent with the club top already set', { len: raw.length });
+    await p.goto(pageUrl('/le-triomphe-club'), { timeout: 60000 }); await p.waitForTimeout(7000); t = await top(); say(isClub(t), 'the club page has no Birdie Board Solutions header', t);
+    await p.evaluate(() => scrollTo(0, 700)); await p.evaluate(() => { const a = [...document.querySelectorAll('a')].find(x => /\/dashboard/.test(x.href)); if (a) a.click(); else location.href = '/dashboard'; }); await p.waitForTimeout(7000); t = await top(); say(isBbs(t), 'going on to My Event Center the header is there', t);
+    if (failed0) console.log('WARN club look ' + failed0 + ' of 8 not right');
+    await ctx.close();
+  } catch (e) { console.log('note club look not checked', String(e).slice(0, 160)); }
+  if (/#clublook/.test(input)) { await browser.close(); process.exit(0); }
+}
 // Kevin, Dec 6 2026 (texting): is the MGA_SMS secret in place? /_functions/bbsDelivery says only yes or no (never the secret).
 try {
   const ctx = await browser.newContext(); const p = await ctx.newPage();
@@ -464,6 +489,22 @@ for (const [path, markers, noApp] of PAGES) {
           console.log(`note ${path} ${width} B108b claims (${uniq.length}): ` + (uniq.length ? uniq.slice(0, 25).join(' | ') : 'none'));
         } catch (e) { console.log(`note ${path} B108b check failed`, String(e).slice(0, 120)); }
       }
+      // Kevin, Dec 29 2026: on a golf club's page the club leads (no Birdie Board Solutions strip); the other client pages keep it, with no
+      // empty gap under it; each has its own tab title and stays out of search engines.
+      if (CLIENT_TOPS[path]) {
+        try {
+          await page.evaluate(() => scrollTo(0, 0));
+          const c = await page.evaluate(() => { const h = document.querySelector('.header, header, #SITE_HEADER'), r = h && h.getBoundingClientRect(), f = [...document.querySelectorAll('iframe')].map(i => i.getBoundingClientRect()).filter(q => q.width > 250 && q.height > 250)[0]; const m = n => (document.querySelector('meta[name="' + n + '"]') || {}).content || '';
+            return { head: r ? Math.round(r.height) : 0, bottom: r ? Math.round(r.bottom) : 0, app: f ? Math.round(f.top) : -1, robots: m('robots'), top: !!document.querySelector('[class*="bbs-clubtop"]'), page: !!document.querySelector('[class*="bbs-clientpage"]'), tell: !![...document.querySelectorAll('button')].find(b => /^Tell Kevin/.test(b.getAttribute('aria-label') || '') && b.getBoundingClientRect().height > 0) }; });
+          const t = await page.title(), club = CLIENT_TOPS[path] === 'club', bad = [];
+          if (club && (c.head > 0 || c.app > 12)) bad.push('the Birdie Board Solutions strip still takes room at the top');
+          if (!club && c.app - c.bottom > 12) bad.push('empty gap under the header');
+          if (/^(Golf Trip|Group Game Day|Ryder Cup|Bill Henry's Rack|Willett 2-Man|Cox Classic \| Birdie|Le Triomphe) \| Birdie/.test(t) && !/^Cox Classic|^Group Game Day/.test(t)) bad.push('tab title "' + t + '"');
+          console.log(`note ${path} ${width} client top: ${JSON.stringify(c)} tab "${t}"` + (bad.length ? ' PROBLEM ' + bad.join('; ') : ' ok'));
+          if (bad.length) console.log('note ' + path + ' ' + width + ' dom ' + await page.evaluate(() => { const tag = (e) => '<' + e.tagName.toLowerCase() + [...e.attributes].filter(a => a.name !== 'srcdoc').map(a => ' ' + a.name + '="' + String(a.value).slice(0, 90) + '"').join('') + '>'; const f = [...document.querySelectorAll('iframe')].filter(i => i.getBoundingClientRect().height > 250)[0]; const up = []; for (let e = f; e && e !== document.documentElement; e = e.parentElement) up.push(tag(e) + '@' + Math.round(e.getBoundingClientRect().top)); const h = document.querySelector('.header, header'); return up.join(' < ') + ' HEADER ' + (h ? h.outerHTML.replace(/<svg[\s\S]*?<\/svg>/g, '').slice(0, 2500) : 'none'); }).catch(() => ''));
+          if (bad.length && status === 'ok') { status = 'WARN'; note += (note ? '; ' : '') + bad.join('; '); }
+        } catch (e) { console.log('note client top check failed', String(e).slice(0, 120)); }
+      }
       if (/[?&]club=/.test(path)) {
         // Club link: report the tab title and what the site's own header shows (the Birdie Board Solutions strip should be hidden).
         try {
@@ -480,7 +521,10 @@ for (const [path, markers, noApp] of PAGES) {
           if (f === page.mainFrame()) continue;
           let w = false;
           try { w = await f.evaluate(() => !!document.body && document.documentElement.clientWidth > 0 && document.documentElement.scrollWidth > document.documentElement.clientWidth + 2); } catch {}
-          if (w) { status = 'WARN'; note += (note ? '; ' : '') + 'app content scrolls sideways at phone width'; break; }
+          if (w) {
+            // Say what sticks out, so it can be fixed without guessing (Dec 29 2026).
+            try { console.log(`note ${path} ${width} sticks out: ` + (await f.evaluate(() => { const W = document.documentElement.clientWidth, o = []; for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > W + 2) o.push(`${e.tagName}#${e.id}.${String(e.getAttribute('class') || '').slice(0, 40)} ${Math.round(r.left)}-${Math.round(r.right)} "${(e.textContent || '').trim().slice(0, 24)}"`); } return `width ${W}, content ${document.documentElement.scrollWidth}: ` + o.slice(0, 12).join(' | '); })).slice(0, 1500)); } catch (e) { }
+            status = 'WARN'; note += (note ? '; ' : '') + 'app content scrolls sideways at phone width'; break; }
         }
       }
     } catch (e) { status = 'FAIL'; note = String(e.message || e).slice(0, 200); }

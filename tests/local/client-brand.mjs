@@ -78,7 +78,8 @@ for (const w of [390, 1280]) {
     } else if (name === 'HOME_HTML') {
       ok(s.cb && s.first && s.imgH >= 70 && !s.t1 && s.t2 === 'Signature Brand Strategies' && s.badge, w + ' ' + label + ': logo at the top, Birdie Board Solutions line gone, name and badge set ' + JSON.stringify(s));
     } else {
-      ok(s.cb && s.first && s.imgH >= 70 && s.bg === 'rgb(11, 46, 28)', w + ' ' + label + ': SBS logo large at the top ' + JSON.stringify(s));
+      // block bbs-chlogo (Dec 29 2026): the app fills the screen, so the logo sits in the event's own top bar (tests/local/ch-logo.mjs)
+      ok(await page.evaluate(() => !!document.getElementById('bbs-chlogo')), w + ' ' + label + ': the event bar logo block is there');
     }
     ok(s.foot === 'Powered by Birdie Board Solutions' && s.footLast, w + ' ' + label + ': "Powered by Birdie Board Solutions" at the foot');
     ok(s.title === 'Signature Brand Strategies' && !s.side, w + ' ' + label + ': tab title, no sideways scroll');

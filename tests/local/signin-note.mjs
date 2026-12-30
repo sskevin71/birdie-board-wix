@@ -12,12 +12,13 @@ const page0 = (name, q) => { const f = path.join(tmp, name + '.html'); fs.writeF
 const BILL = page0('bill', { cup: '', tab: '' }), MGA = page0('mga', { cup: 'mga', tab: '' });
 const mocks = fs.readFileSync(path.join(here, 'pe-mocks.js'), 'utf8');
 const FAIL = 'Error: Unable to handle the request. Contact the site administrator or view site monitoring logs for more information.';
+// The pretend sign-in is kept in window.name: a page opened from a file sometimes loses sessionStorage on reload (Dec 29 2026).
 // mode: out | in | broken (signed in, loading fails) | silent (loading fails, the page never says who is signed in)
 const host = mode => { const f = path.join(tmp, mode + '.js'); fs.writeFileSync(f, `${mocks}
-var MODE=${JSON.stringify(mode)};try{if(sessionStorage.getItem('signedIn'))MODE='in'}catch(e){}
+var MODE=${JSON.stringify(mode)};if(window.name==='signedIn')MODE='in';
 window.__go=0;if(MODE!=='in')['storeGet','storeList','storeCanEdit','storeIsOwner','storeMe'].forEach(function(k){MOCK[k]=function(){throw new Error(${JSON.stringify(FAIL)})}});
 var HOST=function(m,post){if(m.type==='bbs-signq'&&MODE!=='silent')post({type:'bbs-signa',loggedIn:MODE!=='out'});
-  if(m.type==='bbs-signgo'){window.__go++;if(!window.__cancel){sessionStorage.setItem('signedIn','1');post({type:'bbs-signed'});}}};`); return f; };
+  if(m.type==='bbs-signgo'){window.__go++;if(!window.__cancel){window.name='signedIn';post({type:'bbs-signed'});}}};`); return f; };
 const look = p => p.evaluate(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.offsetParent !== null; const r = document.querySelector('body > [role=dialog]'); const c = [...document.querySelectorAll('.sin-in')].filter(vis);
   return { title: r ? r.getAttribute('aria-label') : '', red: [...document.querySelectorAll('[role=alert]')].filter(vis).map(e => e.textContent.trim()).join(' | '), notes: c.length, text: c.map(e => e.innerText.replace(/\s+/g, ' ')).join(' | '),
     loading: [...document.querySelectorAll('p.mut')].some(e => vis(e) && /^Loading/.test(e.textContent)), btn: c[0] ? c[0].querySelector('button').getBoundingClientRect().height : 0, wide: document.documentElement.scrollWidth > innerWidth + 1, body: document.body.innerText.length }; });

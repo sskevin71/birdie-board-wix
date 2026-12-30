@@ -1,0 +1,72 @@
+<style id="bbs-clubbar-css">
+/* Kevin, Dec 29 2026: "for MGA's and Golf Clubs the BBS logo is not the main logo on top." One bar at the top of a golf club's
+   pages, as the Sterling MGA's: the club's logo at the left, its name, who is signed in, Log In or Log Off at the right, in the
+   club's colours. Only when the page's brand carries club:true (public/clubLook.js); every other page is unchanged. */
+html.clb #bbsCB,html.clb .top .badge,html.clb .top .t1,html.clb .top .tag{display:none!important}
+html.clb #bbsLangBtn{background:var(--clb-p)!important;border-color:var(--clb-a)!important}
+html.clb .top{background:var(--clb-p);border-bottom:3px solid var(--clb-a)}
+.clb-logo{flex:none;display:flex;align-items:center;justify-content:center;width:76px;height:76px;background:#fff;border-radius:12px;padding:4px;box-sizing:border-box}
+.clb-logo img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.clb-logo[hidden]{display:none}
+.clb-b{flex:none;min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--clb-a);background:transparent;color:#fff;font:700 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.clb-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html.clb #bbsCBfoot{color:#4d5862;opacity:1}
+/* the client event app: logo, name with who is signed in under it, button */
+html.clb .top .in{padding-top:10px;padding-bottom:10px}
+html.clb .top .in>div:not([class]){flex:1 1 auto;min-width:0}
+html.clb .top .in .t2{font-size:26px;line-height:1.15}
+html.clb .top .in .who{display:block!important;margin:3px 0 0;text-align:left;font-size:16px;line-height:1.3;color:#e9ede9}
+html.clb .top .in .who br{display:none}
+html.clb .top .in .who b:has(+br)::after{content:' · ';font-weight:400}
+/* the scorecards app: ‹ Back, logo, club name over the event name, language, button */
+html.clb body>.top.clb-g{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"b g n v l o" "b g e v l o";align-items:center;gap:0 12px;text-align:left;padding:10px max(12px,calc((100% - 1180px)/2))}
+.clb-g .hback{grid-area:b;position:static!important;min-height:44px}
+.clb-g .clb-logo{grid-area:g}.clb-g .brand{grid-area:n;align-self:end;color:#fff!important;font-size:24px!important;line-height:1.15}.clb-g .ev{grid-area:e;align-self:start;margin-top:3px}
+.clb-g #bbsLangBtn{grid-area:l;position:relative!important;right:auto!important;top:auto!important}.clb-g .clb-b{grid-area:o}
+.clb-g .bbsEvLogo{grid-area:v;height:60px!important;max-width:120px!important;margin:0!important}
+.clb-g .bbsEvLogo.clb-same{display:none!important}
+@media (max-width:640px){
+.clb-logo{width:64px;height:64px}
+html.clb .top .in{gap:10px;padding-left:12px;padding-right:12px}
+html.clb .top .in .t2{font-size:20px}
+.clb-b{padding:6px 12px}
+html.clb body>.top.clb-g{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"b b . l o" "g n n n v" "g e e e v";gap:0 10px}
+.clb-g .hback{justify-self:start}.clb-g .clb-logo{margin-top:8px}.clb-g .brand{font-size:20px!important}.clb-g .bbsEvLogo{height:48px!important;max-width:80px!important}
+}
+@media print{.clb-b{display:none!important}}
+</style>
+<script id="bbs-clubbar">
+(function(){
+if(window.__bbsClubBar)return;window.__bbsClubBar=1;
+var B=null,re=false;
+try{var W={es:{'Log In':'Iniciar sesión','Log Off':'Cerrar sesión'},fr:{'Log In':'Se connecter','Log Off':'Se déconnecter'}};['es','fr'].forEach(function(l){var d=window.BBS_LANG&&window.BBS_LANG[l];if(d&&d.exact)for(var k in W[l])if(!d.exact[k])d.exact[k]=W[l][k]})}catch(x){}
+function hex(c){c=String(c||'').trim();return /^#[0-9a-fA-F]{6}$/.test(c)?c:''}
+function url(u){u=String(u||'').trim();return /^https:\/\/[^\s"'<>()]+$/i.test(u)?u:''}
+function mix(c,to,part){var o='#';for(var i=1;i<7;i+=2){var v=parseInt(c.substr(i,2),16),t=parseInt(to.substr(i,2),16);o+=('0'+Math.round(v+(t-v)*part).toString(16)).slice(-2)}return o}
+function el(tag,cls){var e=document.createElement(tag);e.className=cls;return e}
+function paint(){
+ if(!B||!document.body)return;
+ var top=document.querySelector('body>.top');if(!top)return;
+ var row=top.querySelector('.in'),box=row||top;
+ if(!row&&!top.classList.contains('clb-g'))top.classList.add('clb-g');
+ if(!box.querySelector('.clb-logo')){
+  var g=el('div','clb-logo'),im=document.createElement('img');im.alt=B.title+' logo';im.onerror=function(){g.hidden=true};im.src=B.logo;g.appendChild(im);
+  var bk=row?null:top.querySelector('.hback');box.insertBefore(g,bk?bk.nextSibling:box.firstChild);
+ }
+ if(row){var who=document.getElementById('who'),t2=document.getElementById('t2');if(who&&t2&&who.parentNode!==t2.parentNode)t2.parentNode.appendChild(who)}
+ var ev=top.querySelector('.bbsEvLogo');if(ev)ev.classList.toggle('clb-same',ev.getAttribute('src')===B.logo);
+ if(!box.querySelector('.clb-b')){
+  var b=el('button','clb-b bb-noic');b.type='button';b.textContent=B.inn?'Log Off':'Log In';
+  b.onclick=function(){try{window.parent.postMessage({type:'bbs-clublog',act:B.inn?'out':'in'},'*')}catch(e){}};box.appendChild(b);
+ }
+}
+addEventListener('message',function(e){var m=e.data||{};
+ if(m.type==='bbs-signed'&&B&&!re){re=true;location.reload();return}
+ if(m.type!=='bbs-brand')return;var b=m.brand;if(!b||!b.club||!url(b.logoUrl)||B)return;
+ B={title:String(b.title||'').slice(0,120),logo:url(b.logoUrl),inn:m.loggedIn!==false};
+ var R=document.documentElement,p=hex(b.primaryColor)||'#0B1F33',a=hex(b.accentColor)||'#C9A86A';
+ var set=function(){var s=document.body.style;s.setProperty('--clb-p',p);s.setProperty('--clb-a',a);s.setProperty('--navy',p);s.setProperty('--navy2',mix(p,'#ffffff',.1));s.setProperty('--gold',a);paint()};
+ R.classList.add('clb');if(document.body)set();else document.addEventListener('DOMContentLoaded',set);
+ setInterval(paint,600)});
+})();
+</script>
