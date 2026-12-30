@@ -1,0 +1,28 @@
+<style id="bbs-chlogo">
+/* Client pages, Dec 29 2026: charity event page (/hfd-golf-classic). The client's logo was drawn behind the full-screen app, so
+   nobody saw it: it now sits in the event's own top bar in place of the initials. On a phone the long title pushed the close
+   button off the screen: the title wraps and the button stays. The money totals were cut off ("$32,..."): two boxes a row on a phone. */
+html body .ch-top h1{min-width:0;overflow-wrap:anywhere}
+html body .ch-top .ch-x,html body .ch-top .ch-mark{flex:none}
+html body .ch-top .ch-mark.ch-logo{width:auto;height:72px;max-width:132px;background:#fff;padding:4px;border-radius:12px;box-sizing:border-box}
+html body .ch-top .ch-logo img{display:block;height:100%;width:auto;max-width:124px;object-fit:contain}
+html body.ch-haslogo #bbsCB{display:none}
+@media (min-width:601px) and (max-width:1000px){html body .ch-tabs{flex-wrap:wrap}}
+@media (max-width:600px){html body .ch-top .ch-mark.ch-logo{height:58px;max-width:92px}html body .ch-top .ch-logo img{max-width:84px}html body .ch-top h1{font-size:18px}html body .ch-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<script id="bbs-chlogo-js">
+(function(){
+if(window.__bbsChLogo)return;window.__bbsChLogo=1;
+var B=null;
+function put(){
+ if(!B)return;
+ var m=document.querySelector('.ch-top .ch-mark');if(!m||m.querySelector('img'))return;
+ var was=m.textContent;m.textContent='';m.classList.add('ch-logo');m.removeAttribute('aria-hidden');
+ var i=document.createElement('img');i.alt=B.title+' logo';i.src=B.logo;
+ i.onerror=function(){B=null;m.classList.remove('ch-logo');m.setAttribute('aria-hidden','true');m.textContent=was;document.body.classList.remove('ch-haslogo')};
+ m.appendChild(i);document.body.classList.add('ch-haslogo');
+}
+addEventListener('message',function(e){var m=e.data||{},b=m.brand||{};if(m.type!=='bbs-brand'||B||!/^https:\/\/[^\s"'<>()]+$/i.test(b.logoUrl||''))return;B={title:String(b.title||'').slice(0,120),logo:b.logoUrl};put()});
+new MutationObserver(put).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>

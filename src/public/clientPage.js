@@ -6,14 +6,13 @@
 //    page opens by itself after the sign-in. reset() lets the page forget what it loaded while signed out.
 import wixSeoFrontend from 'wix-seo-frontend';
 import { signInNote } from 'public/signInNote';
-import { CLIENT_META, markClient } from 'public/clubLook';
+import { CLIENT_META, setTags } from 'public/clubLook';
 
 export function clientPage(frame, title, reset) {
   const t = String(title || '').trim();
-  markClient(frame);
   const ready = (async () => {
     try { if (t) await wixSeoFrontend.setTitle(t + ' | Birdie Board Solutions'); } catch (e) { }
-    try { await wixSeoFrontend.setMetaTags([CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }].concat(t ? [{ property: 'og:title', content: t }, { property: 'og:description', content: t }] : [])); } catch (e) { }
+    await setTags([CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }].concat(t ? [{ property: 'og:title', content: t }, { property: 'og:description', content: t }] : []));
   })();
   const sign = signInNote({ postMessage: (m) => { if (m && m.type === 'bbs-signed' && reset) { try { reset(); } catch (e) { } } frame.postMessage(m); } });
   const handle = (m) => sign(m); // true when it took the message

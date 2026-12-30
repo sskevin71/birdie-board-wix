@@ -64,15 +64,12 @@
 }
 /* bbs-clientpage: a client's event page starts right under the header (or at the top on a club's page), no empty gap. */
 :root:has(meta[name="bbs-clubtop"]:not([content="off"])) main section [data-testid="responsive-container-content"] > div,
-:root:has(meta[name="bbs-clientpage"]) main section [data-testid="responsive-container-content"] > div,
-main:has(.bbs-clientpage) section [data-testid="responsive-container-content"] > div {
+:root:has(meta[name="bbs-clientpage"]) main section [data-testid="responsive-container-content"] > div {
     margin-top: 0 !important;
 }
 :root:has(meta[name="bbs-clubtop"]:not([content="off"])) main section,
 :root:has(meta[name="bbs-clubtop"]:not([content="off"])) main [data-testid="columns"],
 :root:has(meta[name="bbs-clientpage"]) main section,
-:root:has(meta[name="bbs-clientpage"]) main [data-testid="columns"],
-main:has(.bbs-clientpage) section,
-main:has(.bbs-clientpage) [data-testid="columns"] {
+:root:has(meta[name="bbs-clientpage"]) main [data-testid="columns"] {
     padding-top: 0 !important;
 }

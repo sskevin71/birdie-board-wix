@@ -8,7 +8,7 @@
 import wixSeoFrontend from 'wix-seo-frontend';
 import { authentication } from 'wix-members-frontend';
 import { hideBbsLogo, hideBbsHeader, isMgaClub, MGA_META } from 'public/mgaHeader';
-import { CLUB_META, CLIENT_META, brandMessage, markClient } from 'public/clubLook';
+import { CLUB_META, CLIENT_META, brandMessage, setTags } from 'public/clubLook';
 
 // Kevin, Dec 29 2026: a golf club or an MGA (brand club:true, e.g. Le Triomphe) also gets the whole site header strip dropped and one
 // club bar at the top of its app with Log In / Log Off (public/clubLook.js, block bbs-clubbar). opts.reset() lets the page forget
@@ -33,9 +33,9 @@ export function clientBrandPage($w, frame, brandP, opts) {
     try {
       const tags = [{ property: 'og:title', content: b.title }, { property: 'og:description', content: b.title }];
       if (b.logoUrl) tags.push({ property: 'og:image', content: b.logoUrl });
-      if (isMgaClub(b.id)) tags.push(MGA_META(b.id)); else if (b.club) tags.push(CLUB_META(b.id), { name: 'robots', content: 'noindex, nofollow' }); // client event pages stay out of search engines
-      else { tags.push(CLIENT_META); markClient(frame); }
-      await wixSeoFrontend.setMetaTags(tags);
+      if (isMgaClub(b.id)) { tags.push(MGA_META(b.id)); await wixSeoFrontend.setMetaTags(tags); return b; }
+      tags.push(b.club ? CLUB_META(b.id) : CLIENT_META, { name: 'robots', content: 'noindex, nofollow' }); // client event pages stay out of search engines
+      await setTags(tags);
     } catch (e) { }
     return b;
   });

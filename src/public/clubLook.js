@@ -5,12 +5,19 @@
 // src/styles/global.css keys on the meta tag; content "off" puts the normal header back (My Event Center home).
 // The Sterling MGA is not part of this: its pages use public/mgaHeader.js and their own marker.
 import wixSeoFrontend from 'wix-seo-frontend';
+import wixLocation from 'wix-location';
 
 export const CLUB_META = (id) => ({ name: 'bbs-clubtop', content: String(id || '').trim().toLowerCase() || 'off' });
 // A client page that keeps the Birdie Board Solutions header: only the empty gap between the header and the app is closed.
 export const CLIENT_META = { name: 'bbs-clientpage', content: 'on' };
-/** The same mark on the page's app element. A page kept out of search engines in the editor does not take new meta tags. */
-export function markClient(frame) { try { frame.customClassList.add('bbs-clientpage'); } catch (e) { } }
+/** Meta tags for a client page. A page kept out of search engines in the editor sometimes drops tags set while it is still loading: they are set again. */
+export async function setTags(tags) {
+  const put = async () => { try { await wixSeoFrontend.setMetaTags(tags); } catch (e) { } };
+  const where = () => { try { return (wixLocation.path || []).join('/'); } catch (e) { return ''; } };
+  const here = where();
+  await put();
+  [1500, 4000].forEach((ms) => setTimeout(() => { if (where() === here) put(); }, ms)); // never on a page opened meanwhile
+}
 
 /** What an app gets about its brand. */
 export const brandMessage = (b) => (b ? Object.assign({ id: String(b.id || ''), title: b.title, logoUrl: b.logoUrl || '', primaryColor: b.primaryColor, accentColor: b.accentColor }, b.club ? { club: true } : {}) : null);
