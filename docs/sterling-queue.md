@@ -25,6 +25,8 @@ How it works
 (none)
 
 ## Waiting on Kevin – approval needed
+
+- **SA-24 · 2027 event rules match the 2026 set-ups, and pairs events score net with each player's own handicap** (Kevin, Dec 29 2026). Urgency HIGH (Jan 9 event). Status: WAITING ON KEVIN, built on branch rules-2027, not live. What: 16 data files (data/sterling/rules-2027-*.json) correct each 2027 event's rules, each only while the site still has the value compared; Modified Pinehurst, best ball, shamble and Member-Member no longer take both partners' handicaps off the team score, and team skins are $40 a team, not $40 a player. Screens: tournament sheet, /board Scores & results, card photos, skins, My Season. Files: scripts/data-sync.mjs; src/backend mga.web.js, board.web.js, results.js, skins.js, teamHandicap.js, tournamentSheet.js; src/public/mgaBoardApp.js. Tests: pairs-own-ball, rules-2027, board-own-net. What could break: scores already typed for a pairs event keep their old net until saved again (none for 2027 yet).
 Moved here by run 2235, Dec 17 2026 (first run after the rule). "Open items" was empty; these are the Sterling items still planned in BUILD-AGENT.md or this file. None is approved, none is being built.
 
 - **SA-1 · Fix what broke at the Santa's Revenge trial** (BUILD-AGENT P3 item 11). What: correct any fault the board met on Dec 12. Why: Kevin's Dec 5 order. Screens: whichever failed (scores, /scorecards, results). Could break: scoring and results. No fault list has been given yet, so there is nothing to approve until Kevin names one.

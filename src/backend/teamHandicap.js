@@ -25,6 +25,22 @@ export function isTeamEvent(ev) {
   return Number(ev.teamSize) >= 2 || String(ev.unit || '').toLowerCase() === 'team';
 }
 
+/**
+ * Pairs and teams where every player plays his own ball to his own handicap (Modified Pinehurst, best ball, four-ball, shamble,
+ * Member-Member): the team's gross is the lowest gross on each hole and its net is the lowest net on each hole, so there is no
+ * one team number. The 2026 results show it: a pair's net was worked out hole by hole, about half of the two handicaps added up.
+ * Before Dec 29 2026 a team score typed as a total, or read from a card photo, took 100% of BOTH handicaps off. An event that
+ * sets a team percentage or the USGA split keeps its one team handicap.
+ */
+export function ownHandicaps(ev) {
+  if (!isTeamEvent(ev) || teamHcpMethod(ev) === 'usga') return false;
+  if (num(ev.handicapAllowance) != null && Number(ev.handicapAllowance) > 0) return false;
+  return /modified\s*(pinehurst|chapman)|best\s*-?\s*ball|better\s*ball|four\s*-?\s*ball|low\s*ball|shamble|member\s*-?\s*member/i.test(String(ev.format || ''));
+}
+/** Does the site show one team handicap for this event? */
+export function showsTeamHandicap(ev) { return isTeamEvent(ev) && !ownHandicaps(ev); }
+export const OWN_HCP_WORDS = 'Each player uses his own MGA Competition Handicap. On each hole the lowest gross score and the lowest net score count for the team; both can be the same player\'s.';
+
 /** 'pct' or 'usga' (only when the event asked for it). */
 export function teamHcpMethod(ev) {
   const d = (ev && ev.details && typeof ev.details === 'object') ? ev.details : {};
@@ -51,6 +67,7 @@ export function teamHandicap(hcps, ev) {
   const missing = !list.length || list.some(h => h === null);
   const pct = ev && num(ev.handicapAllowance) != null && Number(ev.handicapAllowance) > 0 ? Number(ev.handicapAllowance) : 100;
   if (method === 'usga' && !USGA_SPLIT[list.length]) method = 'pct'; // a team of 1 or 5+ has no USGA split
+  if (!missing && ownHandicaps(ev)) return { value: null, total: Math.round(list.reduce((a, b) => a + b, 0) * 10) / 10, method: 'own', pct: null, hcps: list, text: 'Each player uses his own handicap', missing: false, own: true };
   if (missing) return { value: null, total: null, method, pct: method === 'pct' ? pct : null, hcps: list, text: 'needs a handicap', missing: true };
   const total = Math.round(list.reduce((a, b) => a + b, 0) * 10) / 10;
   if (method === 'usga') {
@@ -68,6 +85,7 @@ export function teamHandicap(hcps, ev) {
 /** Rules-sheet / form words for the event's choice. */
 export function teamHcpWords(ev) {
   if (!isTeamEvent(ev)) return '';
+  if (ownHandicaps(ev)) return OWN_HCP_WORDS;
   if (teamHcpMethod(ev) === 'usga') return 'Team handicap: USGA scramble split by player (4 players 25/20/15/10%, 3 players 30/20/10%, 2 players 35/15%, lowest handicap first).';
   const pct = ev && num(ev.handicapAllowance) != null && Number(ev.handicapAllowance) > 0 ? Number(ev.handicapAllowance) : 100;
   return `Team handicap: ${fmt(pct)}% of the team's total handicap.`;

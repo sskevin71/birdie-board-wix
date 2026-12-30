@@ -1,0 +1,68 @@
+{
+ "note": "Kevin, Dec 29 2026: \"double check the rules of every tournament for 2027 and make sure that they match the rules ... from the 2026 setups.\" Each rule changes only while the site still has the value compared that day (was), so a later change by the board is never undone. After until this file does nothing.",
+ "eventId": "2027-christmas-classic",
+ "rules": {
+  "fieldLimit": {
+   "was": 124,
+   "is": 48
+  },
+  "minDrives": {
+   "was": null,
+   "is": {
+    "count": 4,
+    "per": 18
+   }
+  },
+  "details.localRules": {
+   "was": {
+    "holeOut": true,
+    "clubLimit": true,
+    "liftCleanPlace": "in closely mown areas through the green",
+    "oneBall": "NOT in effect",
+    "lateralHazards": true,
+    "twoBalls": true,
+    "paceOfPlay": "MGA Pace of Play Guidelines",
+    "outOfBounds": "White Stakes, Homeowner's Fence Lines or inside edge of road curbs"
+   },
+   "is": {
+    "clubLimit": true,
+    "embeddedBall": "through the green",
+    "oneBall": "NOT in effect",
+    "lateralHazards": true,
+    "outOfBounds": "White Stakes, Homeowner's Fence Lines or inside edge of road curbs",
+    "twoBalls": true,
+    "paceOfPlay": "MGA Pace of Play Guidelines"
+   }
+  },
+  "details.rulesCommittee": {
+   "was": "",
+   "is": "The Sterling CC Golf Professional Staff"
+  },
+  "details.payoutSplit": {
+   "was": null,
+   "is": [
+    65,
+    35
+   ]
+  },
+  "details.teamHcpMethod": {
+   "was": null,
+   "is": "pct"
+  },
+  "details.skins": {
+   "was": "gross",
+   "is": "none"
+  },
+  "details.formatNotes": {
+   "was": [],
+   "is": [
+    "Partners can be no more than 8 strokes apart."
+   ]
+  },
+  "details.sideGames": {
+   "was": "",
+   "is": "Closest to the hole: two $150 team prizes, on the par 3 holes 8 and 13. Every team competes on both."
+  }
+ },
+ "until": "2027-03-01T06:00:00Z"
+}

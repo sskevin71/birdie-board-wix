@@ -13,6 +13,33 @@ export function skinGames(setting) {
   return [];
 }
 
+/**
+ * Team skins (2026 skins sheets: a pair wins a hole outright, $40 a team in the pot): on a team event the rows of one team become one
+ * row in the game. Own-ball formats take the team's lowest gross on the hole; one-ball formats (scramble) the score the partners keyed.
+ * @param rows every player in the field: {id, memberId, name, teamId, flight, inSkins, holes, days}
+ * @param kind 'own' | 'one'
+ * @returns one row per team with a player in the skins (a player with no team stays on his own); count = players who paid in.
+ */
+export function skinTeams(rows, kind) {
+  const by = new Map();
+  for (const r of rows || []) { const k = r.teamId || 'p:' + r.id; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  const best = lists => Array.from({ length: 18 }, (_, i) => {
+    const v = lists.map(h => (Array.isArray(h) ? h[i] : null)).filter(x => x !== null && x !== undefined && x !== '' && Number(x) > 0).map(Number);
+    if (!v.length) return null;
+    return kind === 'one' && v.some(x => x !== v[0]) ? null : Math.min(...v);
+  });
+  const out = [];
+  for (const list of by.values()) {
+    const paid = list.filter(r => r.inSkins);
+    if (!paid.length) continue;
+    const first = paid[0], days = {};
+    for (const d of new Set(list.flatMap(r => Object.keys(r.days || {})))) days[d] = best(list.map(r => (r.days || {})[d]));
+    out.push({ id: first.id, memberId: first.memberId, memberIds: list.map(r => r.memberId).filter(Boolean), name: list.map(r => r.name).filter(Boolean).join(' / '), handicap: null,
+      holes: best(list.map(r => r.holes)), days, flight: first.flight, count: paid.length });
+  }
+  return out;
+}
+
 const cents = x => Math.floor(Math.round(x * 1000) / 10) / 100; // round down to the cent (the club keeps the odd penny)
 
 /**

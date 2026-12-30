@@ -31,6 +31,7 @@ export const DEFAULT_DETAILS = {
   governingBody: 'U.S.G.A.', localRules: {}, customRules: [], rulesCommittee: '', closing: 'Good Luck, Play Well & Have Fun',
 };
 
+const OWN_BALL = /modified\s*(pinehurst|chapman)|best\s*-?\s*ball|better\s*ball|four\s*-?\s*ball|low\s*ball|shamble|member\s*-?\s*member/i;
 /** Format + prize lines generated from the competition settings. */
 export function competitionLines(ev, d) {
   const lines = [];
@@ -46,6 +47,7 @@ export function competitionLines(ev, d) {
   const team = Number(ev.teamSize) >= 2 || String(ev.unit || '').toLowerCase() === 'team';
   const thm = d.teamHcpMethod != null ? d.teamHcpMethod : ev.teamHcpMethod; // My Event Center events keep it on the row
   if (team && thm === 'usga') lines.push('Team handicap: USGA scramble split by player (4 players 25/20/15/10%, 3 players 30/20/10%, 2 players 35/15%, lowest handicap first).');
+  else if (team && !(Number(ev.handicapAllowance) > 0) && OWN_BALL.test(String(ev.format || ''))) lines.push('Each player uses his own MGA Competition Handicap. On each hole the lowest gross score and the lowest net score count for the team; both can be the same player\'s.'); // own copy of ownHandicaps / OWN_HCP_WORDS in backend/teamHandicap.js
   else if (team) lines.push(`Team handicap: ${ev.handicapAllowance && Number(ev.handicapAllowance) > 0 ? Number(ev.handicapAllowance) : 100}% of the team's total handicap.`);
   else if (ev.handicapAllowance && Number(ev.handicapAllowance) !== 100) lines.push(`Handicap allowance: ${ev.handicapAllowance}%.`);
   return lines;
@@ -54,7 +56,7 @@ export function competitionLines(ev, d) {
 /** Tee lines: by age (base tee, then older players may elect forward tees), one tee for everyone, or composite. */
 export function teeLines(ev, d) {
   if (ev.teeRule === 'fixed') return [`All players will play from the ${d.teeBase || 'White'} Tees.`];
-  if (ev.teeRule === 'composite') return ['All players will play from the composite tees.'];
+  if (ev.teeRule === 'composite') return ['All play will be from the MGA Tee Markers (composite tees).'];
   const opts = (d.teeOptions || []).filter(o => o.tee && o.age).sort((a, b) => a.age - b.age);
   if (!opts.length) return [`All players will play from the ${d.teeBase || 'White'} Tees.`];
   return [`Players age ${opts[0].age - 1} and under will play from the ${d.teeBase || 'White'} Tees.`,

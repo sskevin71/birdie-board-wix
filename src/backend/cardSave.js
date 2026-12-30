@@ -90,6 +90,10 @@ export async function postFromCards(x) {
     }
     if (made) await saveScore(id, () => made);
     else if (!live.length) await wixData.remove('Scores', id, SA).catch(() => {}); // W/D or no-show: an earlier full score must not place
+    else { // a card that was complete and is not any more (a hole cleared, a partner back from W/D): its old total must not place. A total the board typed stays.
+      const old = await wixData.get('Scores', id, FRESH).catch(() => null), h = old && Array.isArray(old.players) && old.players.length && Array.isArray(old.holes) ? old.holes : null;
+      if (h && h.length === 18 && h.every(v => v != null) && h.reduce((a, b) => a + Number(b), 0) === Number(old.gross)) await wixData.remove('Scores', id, SA).catch(() => {});
+    }
     const now = await Promise.all(rows.map(r => wixData.get('Entries', r._id, FRESH)));
     if (sig(now.map((r, k) => r || rows[k])) === was) return !!made;
   }
