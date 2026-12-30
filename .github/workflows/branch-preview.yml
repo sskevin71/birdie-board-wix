@@ -8,7 +8,7 @@ name: Start preview branch
 on:
   push:
     branches-ignore: [main]
-    paths: ["src/**", "package.json", "wix.config.json"]
+    paths: ["src/**", "package.json", "wix.config.json", ".github/workflows/preview.yml", ".github/workflows/branch-preview.yml"]
 
 permissions:
   actions: write
