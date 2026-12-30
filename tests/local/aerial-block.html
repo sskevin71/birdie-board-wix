@@ -18,13 +18,14 @@ button:disabled{opacity:.45;cursor:default}
 #app{height:100%;display:flex;flex-direction:column}
 header{background:var(--green);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;flex:none}
 header h1{font-size:28px;line-height:1.05;margin:0}
+header h1 small{font-size:18px;font-weight:600;margin-left:6px}
 header p{margin:2px 0 0;font-size:18px;line-height:1.2}
 header .t{flex:1}
 header button{background:#fff;color:var(--green);flex:none;padding:8px 12px}
 header .ar{width:48px;padding:0;font-size:30px;line-height:1}
 /* hole screen */
 #hole{flex:1;display:flex;flex-direction:column;min-height:0}
-#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#5d7a55;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--deep);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
 #stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #stage svg text{font-weight:800;font-size:18px;text-anchor:middle;dominant-baseline:central}
@@ -34,9 +35,10 @@ header .ar{width:48px;padding:0;font-size:30px;line-height:1}
 #panel{flex:none;padding:12px 14px 10px;background:#fff}
 #panel h2{margin:0;font-size:25px;line-height:1.12}
 #panel p{margin:4px 0 0;color:var(--soft)}
+#panel #tip{min-height:2.7em}
 #acts{display:flex;gap:10px;margin-top:10px}
-#acts button{flex:1 1 auto}
-#acts #undo{flex:0 1 auto}
+#acts button{flex:1 1 auto;min-height:58px;line-height:1.2}
+#acts #undo{flex:0 0 auto}
 #panel .credit{margin-top:8px}
 /* start and round screens */
 .page{flex:1;overflow:auto;padding:18px 16px 28px}
@@ -61,12 +63,20 @@ select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:
 .end{display:flex;gap:10px;flex-wrap:wrap}.end button{flex:1 1 200px}
 #sure{background:var(--pale);border-radius:14px;padding:14px;margin-top:12px}
 #sure p{margin:0 0 10px;color:var(--deep);font-size:20px;font-weight:700}
-@media (max-width:359px){header .ar{width:42px}header h1{font-size:24px}header p{font-size:17px}#acts{gap:6px}#acts button{padding:6px 8px}}
-@media (min-width:900px),(orientation:landscape) and (max-height:560px){
+@media (max-width:359px){header .ar{width:42px}header h1{font-size:24px}header h1 small{display:none}header p{font-size:17px}#acts{gap:6px}#acts button{padding:4px 7px}#panel{padding:8px 10px 6px}#panel h2{font-size:22px}#panel p,#acts button{font-size:17px;line-height:1.2}#panel #tip{min-height:2.4em}#acts{margin-top:6px}#acts button{min-height:50px}#panel .credit{margin-top:4px}}
+@media (min-width:900px) and (min-height:561px){
 #hole{flex-direction:row;justify-content:center;background:var(--deep)}
 #stage{flex:0 1 auto;height:100%;aspect-ratio:1;max-width:62vw}
 #panel{flex:1 1 300px;max-width:440px;padding:22px;overflow:auto}
 #acts{flex-direction:column}
+}
+/* a phone turned sideways: the photo takes the whole height, everything else sits beside it */
+@media (orientation:landscape) and (max-height:560px){
+.on-hole #app{display:grid;grid-template:auto 1fr/minmax(0,56vw) minmax(0,1fr)}
+.on-hole #hole{display:contents}
+.on-hole #stage{grid-area:1/1/3/2}
+.on-hole header{grid-area:1/2}
+.on-hole #panel{grid-area:2/2;overflow:auto}
 }
 </style>
 </head>
@@ -128,8 +138,8 @@ function play(n){
 // ---- looking at the photo: s = screen dots per photo dot
 const V={s:1,x:0,y:0,w:0,hh:0,min:1}; let shown=0,cross=null;
 const scr=p=>[p[0]*V.s+V.x,p[1]*V.s+V.y], pho=(x,y)=>[(x-V.x)/V.s,(y-V.y)/V.s];
-function clampV(){V.s=Math.min(Math.max(V.s,V.min),V.min*8);V.x=Math.min(0,Math.max(V.w-N*V.s,V.x));V.y=Math.min(0,Math.max(V.hh-N*V.s,V.y))}
-function fit(){const b=$('stage').getBoundingClientRect();V.w=b.width;V.hh=b.height;V.min=Math.max(V.w,V.hh)/N;V.s=V.min;V.x=(V.w-N*V.s)/2;V.y=(V.hh-N*V.s)/2;clampV()}
+function clampV(){V.s=Math.min(Math.max(V.s,V.min),V.min*8);const z=N*V.s;V.x=z<V.w?(V.w-z)/2:Math.min(0,Math.max(V.w-z,V.x));V.y=z<V.hh?(V.hh-z)/2:Math.min(0,Math.max(V.hh-z,V.y))}
+function fit(){const b=$('stage').getBoundingClientRect();V.w=b.width;V.hh=b.height;V.min=V.hh/N;V.s=V.min;V.x=(V.w-N*V.s)/2;V.y=(V.hh-N*V.s)/2;clampV()}
 function zoomAt(f,x,y){const p=pho(x,y);V.s=Math.min(Math.max(V.s*f,V.min),V.min*8);V.x=x-p[0]*V.s;V.y=y-p[1]*V.s;clampV();draw()}
 function draw(){
   if(S.view!=='hole')return; const P=play(S.cur),h=P.h,o=[];
@@ -159,7 +169,7 @@ function words(){
   if(P.r.done){const sh=P.L.filter(x=>!x.drop).map(x=>x.yd);a='On the green in '+P.strokes;b=(sh.length===1?'Tee shot '+y1(sh[0]):(par3?'Tee shot ':'Drive ')+sh[0]+', then '+sh.slice(1).join(', ').replace(/, (\d+)$/,' and $1')+' yards')+'. Drag a ball if it’s in the wrong spot.'}
   else if(!l){a=par3?'Where did your tee shot go?':'Where did your drive go?';b='Tap the spot on the photo. Drag the white dot if you teed off somewhere else.'}
   else if(l.lost){a='One penalty stroke';b='Tap where you dropped, or where you hit again from.'}
-  else if(close){a=P.left<3?'Right by the middle of the green':y1(P.left)+' from the middle of the green';b='Off the green? Tap where your next shot went.'}
+  else if(close){a=P.left<3?'Right by the middle':y1(P.left)+' to the middle';b='Off the green? Tap where your next shot went.'}
   else{a=y1(P.left)+' to the green';b='Tap where your next shot went.'}
   $('say').textContent=a;$('tip').textContent=b;
   $('undo').hidden=!P.r.u.length; $('lost').hidden=!l||l.drop||l.lost||P.r.done; $('on').hidden=!close||P.r.done;
@@ -167,8 +177,8 @@ function words(){
 }
 function show(){
   save(); const v=S.view; for(const k of['start','hole','round'])$(k).hidden=k!==v;
-  $('prev').hidden=$('next').hidden=v!=='hole'; $('holes').hidden=v==='start'&&!S.on; $('holes').textContent=v==='hole'?'Holes':v==='round'?'Back to hole '+S.cur:'My round';
-  if(v==='hole'){const h=H(S.cur); $('ttl').textContent='Hole '+h.n; $('stl').textContent=`Par ${h.par}, ${h.yards[S.tee]} yards, ${S.tee}`; words();
+  document.body.classList.toggle('on-hole',v==='hole'); $('prev').hidden=$('next').hidden=v!=='hole'; $('holes').hidden=v==='start'&&!S.on; $('holes').textContent=v==='hole'?'Holes':v==='round'?'Back to hole '+S.cur:'My round';
+  if(v==='hole'){const h=H(S.cur); $('ttl').innerHTML=`Hole ${h.n} <small>${S.tee}</small>`; $('stl').textContent=`Par ${h.par}, ${h.yards[S.tee]} yards`; words();
     if(shown!==h.n){shown=h.n;cross=null;const i=$('pic'),src=PHOTOS+'hole-'+String(h.n).padStart(2,'0')+'.jpg';$('wait').textContent='Getting the photo of hole '+h.n;i.style.visibility='hidden';
       i.onload=()=>{if(shown===h.n){i.style.visibility='';$('wait').textContent='';const x=new Image();x.src=PHOTOS+'hole-'+String(h.n%18+1).padStart(2,'0')+'.jpg'}};i.onerror=()=>{if(shown===h.n)$('wait').textContent='The photo didn’t load. Check your signal, then tap Holes and open this hole again.'};i.src=src;i.alt='Aerial photo of hole '+h.n;fit()}
     draw()}
