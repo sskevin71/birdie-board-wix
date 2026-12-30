@@ -20,13 +20,14 @@ MOCK.captureSave = function (ev, key, rows) { var S = window.__cards = window.__
 ${extra || ''}`); return mocks; };
 const fits = p => p.evaluate(() => { const b = document.querySelector('#bbsClash .cl-box').getBoundingClientRect(); return document.documentElement.scrollWidth <= innerWidth + 1 && b.left >= 0 && b.right <= innerWidth + 1; });
 const small = p => p.evaluate(() => [...document.querySelectorAll('#bbsClash *')].filter(x => x.children.length === 0 && x.textContent.trim() && parseFloat(getComputedStyle(x).fontSize) < 16).length);
+const holes = async p => { for (let i = 0; i < 12; i++) { await p.click('#tHoles'); try { await p.waitForSelector('#bbsHH [data-g]', { timeout: 1500 }); break; } catch (e) { /* the page was still loading: tap again */ } } await p.waitForTimeout(300); };
 const pic = (p, n) => (shots ? p.screenshot({ path: path.join(shots, n + '.png') }) : null);
 for (const w of [390, 1280]) {
   // hole by hole
   let { browser, page, errs } = await open(capFile, TWO('Individual stroke play'), w); page.setDefaultTimeout(8000); await page.waitForTimeout(1500);
   await page.evaluate(() => postMessage({ type: 'bbs-brand', brand: { id: 'sterling-mga', title: 'Sterling MGA' } }, '*')); await page.waitForTimeout(500); // as a Sterling MGA event shows it: no site name on top (Kevin, Dec 21 2026)
   ok(await page.evaluate(() => ![...document.querySelectorAll('.top .brand,.top .tag')].some(x => x.offsetParent && /Birdie Board|Higher Game/i.test(x.textContent))), w + ' no Birdie Board Solutions name at the top on an MGA event');
-  await page.click('#tHoles'); await page.waitForTimeout(700); await page.click('#bbsHH [data-g="5"]'); await page.waitForTimeout(700);
+  await holes(page); await page.click('#bbsHH [data-g="5"]'); await page.waitForTimeout(700);
   const n = await page.evaluate(() => document.querySelectorAll('#bbsHH [data-sc="1"]').length);
   await page.click('#bbsHH [data-sc="1"][data-r="0"]'); await page.waitForTimeout(200); await page.click('#hhSave'); await page.waitForTimeout(400);
   if (await page.$('#hhWY')) { await page.click('#hhWY'); await page.waitForTimeout(500); }
@@ -47,12 +48,12 @@ for (const w of [390, 1280]) {
   ok(!errs.length, w + ' hole by hole: no page errors ' + errs.join(';')); await browser.close();
   // picking the other person's score
   ({ browser, page, errs } = await open(capFile, TWO('2-Man Modified Pinehurst'), w)); page.setDefaultTimeout(8000); await page.waitForTimeout(1500);
-  await page.click('#tHoles'); await page.waitForTimeout(700); ok(await page.evaluate(() => !document.getElementById('hhTeam').checked), w + ' Modified Pinehurst starts on a score for each partner, not one team score');
+  await holes(page); ok(await page.evaluate(() => !document.getElementById('hhTeam').checked), w + ' Modified Pinehurst starts on a score for each partner, not one team score');
   await page.click('#bbsHH [data-g="5"]'); await page.waitForTimeout(700); await page.click('#bbsHH [data-sc="1"][data-r="0"]'); await page.click('#hhSave'); await page.waitForTimeout(300); if (await page.$('#hhWY')) await page.click('#hhWY'); await page.waitForTimeout(500);
   await page.click('#bbsClash [data-w="theirs"]'); await page.click('#bbsClash .cl-go'); await page.waitForTimeout(400); await page.click('#hhPrev'); await page.waitForTimeout(400);
   s = await page.evaluate(() => ({ n: window.__holes.length, v: document.querySelector('#bbsHH .hhval').textContent })); ok(s.n === 1 && s.v === '5', w + ' picking the other score keeps it and shows it here too'); await browser.close();
   // a scramble still starts on one team score
-  ({ browser, page, errs } = await open(capFile, TWO('2-man scramble'), w)); await page.waitForTimeout(1500); await page.click('#tHoles'); await page.waitForTimeout(700); ok(await page.evaluate(() => document.getElementById('hhTeam').checked), w + ' a scramble still starts on one team score'); await browser.close();
+  ({ browser, page, errs } = await open(capFile, TWO('2-man scramble'), w)); await page.waitForTimeout(1500); await holes(page); ok(await page.evaluate(() => document.getElementById('hhTeam').checked), w + ' a scramble still starts on one team score'); await browser.close();
   // the card check screen
   ({ browser, page, errs } = await open(capFile, TWO('Individual stroke play'), w)); page.setDefaultTimeout(8000); await page.waitForTimeout(1500);
   await page.evaluate(() => document.querySelector('[data-type="0"]').click()); await page.waitForTimeout(700); await page.evaluate(() => document.getElementById('post').click()); await page.waitForTimeout(600);
