@@ -43,10 +43,10 @@ export function plan(name) {
   const head = fs.readFileSync(file, 'utf8').split('\n').slice(0, 14).join('\n');
   const use = (head.match(new RegExp('tests/local/' + name.replace(/[-]/g, '[-]') + '\\.mjs([^\\n]*)', 'g')) || []).join(' ') || '';
   const args = [];
-  for (const m of use.matchAll(/(board|members|mem|ec|client|home|capture)\.html|<mocks\.js>|(src\/public\/tripApp\.js)/g)) {
+  for (const m of use.matchAll(/(board|members|mem|ec|client|home|capture|cap)\.html|<mocks\.js>|(src\/public\/tripApp\.js)/g)) {
     if (m[2]) args.push(m[2]);
     else if (m[0] === '<mocks.js>') args.push(path.join(L, 'board-mocks.js'));
-    else { const p = page(m[1] === 'mem' ? 'members' : m[1]); if (!args.includes(p)) args.push(p); }
+    else { const p = page({ mem: 'members', cap: 'capture' }[m[1]] || m[1]); if (!args.includes(p)) args.push(p); }
   }
   if (!args.length && /process\.argv\[2\]/.test(fs.readFileSync(file, 'utf8')) && /^(board|mem|ec)-/.test(name)) args.push(page({ board: 'board', mem: 'members', ec: 'ec' }[name.split('-')[0]]));
   if (name === 'ks-tours-sync') args.push('--check');

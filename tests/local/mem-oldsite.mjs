@@ -35,7 +35,8 @@ for (const w of [390, 1280]) {
       brTables: br ? br.querySelectorAll('table').length : -1, brText: br ? br.innerText : '', brHeads: br ? [...br.querySelectorAll('h3')].map(h => h.textContent) : [],
       f1Switch: !!(f1 && f1.querySelector('.r2-seg')), teamLink: [...app.querySelectorAll('a')].some(a => a.textContent === 'Bartels/Messmer'),
       playerLink: [...app.querySelectorAll('a')].some(a => a.textContent === 'Herber, Ryon'), ctp: /Vincent, John/.test(app.innerHTML),
-      wide: document.documentElement.scrollWidth > innerWidth + 1 };
+      wide: document.documentElement.scrollWidth > innerWidth + 1,
+      over: [...document.querySelectorAll('body *')].filter(x => x.getBoundingClientRect().right > innerWidth + 1).slice(-3).map(x => x.tagName + '.' + x.className + ' ' + Math.round(x.getBoundingClientRect().right) + 'px ' + String(x.textContent).trim().slice(0, 40)) };
   });
   ok(r.h3s.some(t => /^Championship Bracket/.test(t)), `${w} bracket card is titled 'Championship Bracket' (cards: ${r.h3s.join(' | ')})`);
   ok(r.brTables === 1 && r.brHeads.includes('Results') && !r.brHeads.includes('Gross') && !r.brHeads.includes('Net'), `${w} bracket card has one Results table, no Gross / Net`);
@@ -44,7 +45,7 @@ for (const w of [390, 1280]) {
   ok(r.playerLink && !r.teamLink, `${w} a player links to his page, a team line does not`);
   ok(r.note && r.pdf, `${w} old-site note and results sheet link shown`);
   ok(r.ctp, `${w} closest to the pin is on the page`);
-  ok(!r.wide, `${w} no sideways scroll`);
+  ok(!r.wide, `${w} no sideways scroll${r.wide ? ' (' + r.over.join(' | ') + ')' : ''}`);
   ok(!errs.length, `${w} no script errors ${errs.join(' ')}`);
   await browser.close();
 }

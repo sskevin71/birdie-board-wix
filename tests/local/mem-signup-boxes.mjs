@@ -35,7 +35,8 @@ MOCK.signUp = function () { window.__n++; window.__su = [].slice.call(arguments)
     ok(r.n === 1 && r.x && r.x.skins === false && r.x.h1 === false, tag + ': Confirm signs up once, nothing charged for skins or Hole-in-One ' + JSON.stringify(r));
     await page.evaluate(() => go('player', 'm1')); await page.waitForTimeout(1200);
     const t = await page.evaluate(() => document.getElementById('app').innerText);
-    ok(on ? /tick it at Sign Up/.test(t) : (/sign up in the main dining room/.test(t) && !/tick it at Sign Up|Tick/.test(t)), tag + ': Hole-in-One Club line on My Results ' + (on ? 'says tick it at Sign Up' : 'says the main dining room'));
+    // Brought up to date Dec 29 2026: this looked for the Hole-in-One Club line on My Results, which Kurt Lilley had taken off (via Kevin, Dec 16 and 17 2026).
+    ok(!/tick it at Sign Up|Tick the box/.test(t), tag + ': My Results no longer carries the Hole-in-One Club sign-up line');
     ok(!errs.length, tag + ': no page errors ' + JSON.stringify(errs).slice(0, 200));
     await browser.close();
   }
