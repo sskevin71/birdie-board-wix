@@ -55,7 +55,8 @@ if (m.bb && m.type === 'top') { try { frame.scrollTo(); } catch (e) {} return; }
       if (!ALLOWED.includes(m.fn)) { frame.postMessage({ type: 'result', id: m.id, ok: false, error: 'Unknown action' }); return; }
       try {
         const data = await mga[m.fn](...(Array.isArray(m.args) ? m.args : []));
-        frame.postMessage({ type: 'result', id: m.id, ok: true, data });
+        // The live site hides the words of a thrown error, so a refusal comes back as { say: 'plain words' } (backend/say.js) and is shown as the message.
+        frame.postMessage(data && data.say ? { type: 'result', id: m.id, ok: false, error: String(data.say) } : { type: 'result', id: m.id, ok: true, data });
       } catch (e) {
         const msg = String((e && e.message) || e);
         frame.postMessage({ type: 'result', id: m.id, ok: false, error: /permission|forbidden|not logged/i.test(msg) ? (mgaClub ? 'Please sign in.' : 'Please sign in to Birdie Board Solutions.') : msg });

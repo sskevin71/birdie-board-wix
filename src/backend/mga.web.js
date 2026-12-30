@@ -10,7 +10,7 @@ import { mediaManager as _bbsMedia } from 'wix-media-backend';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
 import { MEMBER_VIDEOS as _HOWTO_MEMBER, JOIN_VIDEOS as _HOWTO_JOIN } from 'backend/howToVideos';
 import { Permissions, webMethod } from 'wix-web-module';
-import wixData, { Say as _Say, Beaten as _Beaten, Unsure as _Unsure, swapStart as _swapStart, swapRows as _swapRows, swapFlights as _swapFlights } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
+import wixData, { Say as _Say, Beaten as _Beaten, Unsure as _Unsure, swapStart as _swapStart, swapRows as _swapRows, swapFlights as _swapFlights, plain as _plain } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { saveCard as _saveCard, postFromCards as _postFromCards, holesOf as _cardHoles } from 'backend/cardSave'; // two phones, one player: both kept (Kevin, Dec 29 2026)
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
 import { BIZ_KIND, shownBizDocs, membersBizView, finalMinutesText } from 'backend/bizDocs';
@@ -2031,7 +2031,8 @@ async function _skinsReadyCheck(ev) {
   if (who.email) await mjSendEmail({ email: who.email, firstName: who.firstName || '' }, fresh.title + ': all scores are posted - check skins', msg).catch(() => null);
 }
 
-export const captureSave = webMethod(Permissions.SiteMember, async (eventId, group, rows, photoId, day) => { await _vaBlock();
+export const captureSave = webMethod(Permissions.SiteMember, async (...a) => _plain(_captureSave(...a)));
+async function _captureSave(eventId, group, rows, photoId, day) { await _vaBlock();
   const { ev, meRow } = await _captureGate(eventId);
   const cday = _capDay(ev, day); // two-day events (Kevin, Dec 16 2026): day 2 cards no longer write over day 1
   _scAssert(ev, cday); // SA-18: "Scoring opens at 8:55 AM on Sat, Jan 9." until it opens (checked here, on the server)
@@ -2058,7 +2059,7 @@ export const captureSave = webMethod(Permissions.SiteMember, async (eventId, gro
   if (photoId) { const p = await wixData.get('ScorecardPhotos', String(photoId), SA).catch(() => null); if (p) { p.status = 'posted'; p.group = p.group || group; p.postedBy = fullName(meRow); await wixData.update('ScorecardPhotos', p, SA); } }
   if (cday === 1) { try { await _skinsReadyCheck(ev); } catch (e) {} }
   return { ok: true, saved, day: cday, conflicts, off };
-});
+}
 /** The course's stroke index for an event (18 numbers), or null. */
 async function _evSi(ev) { const c = await _capCourse(ev).catch(() => null); return c && Array.isArray(c.mensHoleHandicaps) && c.mensHoleHandicaps.length === 18 ? c.mensHoleHandicaps : null; }
 /** Works out the posted score of a player's (or his team's) day from the saved cards. */
@@ -2532,8 +2533,8 @@ async function _hhCtx(eventId, day) {
   const admins = ((org && org.settings) || {}).adminList || [];
   const admin = who.owner || (!!who.email && admins.some(a => String(a.email || '').toLowerCase() === who.email)) || who.rows.some(r => r.organizationId === ev.organizationId && isAdmin(r));
   const scorer = Array.isArray(ev.captureMembers) && ev.captureMembers.some(id => who.ids.has(id));
-  if (_liveOff(ev) && !admin) throw new Error('Live scoring is turned off for this event. Turn in your scorecard as usual; the board posts the results.');
-  if (!admin && !scorer && !people.some(p => p.mine)) throw new Error('Hole-by-hole scoring is for the players and organizers of this event. If you are playing, ask your organizer to add you to the event.');
+  if (_liveOff(ev) && !admin) throw new _Say('Live scoring is turned off for this event. Turn in your scorecard as usual; the board posts the results.');
+  if (!admin && !scorer && !people.some(p => p.mine)) throw new _Say('Hole-by-hole scoring is for the players and organizers of this event. If you are playing, ask your organizer to add you to the event.');
   // Tee boxes inside events (Kevin, Nov 28 2026: "any round ... we must select tee box"). The event's course and its rated tees are
   // looked up here; each player's tee is his own pick (hhTee), else his sign-up tee, else the tee the event was set up on. A player
   // with no handicap on the event gets what he plays to from that tee and his Handicap Index on file. Sterling MGA events keep the
@@ -2594,7 +2595,8 @@ export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) 
   return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga };
 });
 /** Save one hole of one round: rows = [{key, score (1-20 or blank), stats}]. Only that hole is changed, for those players only. */
-export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, hole, rows) => { await _vaBlock();
+export const holesSave = webMethod(Permissions.SiteMember, async (...a) => _plain(_holesSave(...a)));
+async function _holesSave(eventId, day, hole, rows) { await _vaBlock();
   const c = await _hhCtx(eventId, day);
   _scAssert(c.ev, c.day); // SA-18: hole by hole waits for scoring to open too
   const i = Math.round(Number(hole)) - 1;
@@ -2628,7 +2630,7 @@ export const holesSave = webMethod(Permissions.SiteMember, async (eventId, day, 
   for (const id of posts.values()) if (await _postCard(c.ev, c.day, id, by + ' (hole by hole)', si) && c.day === 1) full = true; // skins stay a day-1 check, as before
   if (full) { try { await _skinsReadyCheck(c.ev); } catch (e) {} }
   return { ok: true, saved: list.length, conflicts, off, now };
-});
+}
 
 
 // ===== Play a round now: a round of your own, outside any event (Kevin, Nov 27 2026) =====
@@ -2725,7 +2727,8 @@ export const roundInfo = webMethod(Permissions.SiteMember, async (roundId) => {
   };
 });
 /** Save one hole of a round: rows = [{key, score (1-20 or blank), stats}]. */
-export const roundSave = webMethod(Permissions.SiteMember, async (roundId, hole, rows) => { await _vaBlock();
+export const roundSave = webMethod(Permissions.SiteMember, async (...a) => _plain(_roundSave(...a)));
+async function _roundSave(roundId, hole, rows) { await _vaBlock();
   const me = await _prMe();
   const all = await _prRows(roundId);
   const i = Math.round(Number(hole)) - 1;
@@ -2749,7 +2752,7 @@ export const roundSave = webMethod(Permissions.SiteMember, async (roundId, hole,
     for (const y of x.conflicts) conflicts.push({ key: row._id, name: row.name || '', hole: y.i + 1, theirs: y.theirs, mine: y.mine, by: y.by });
   }
   return { ok: true, saved: list.length, conflicts, now };
-});
+}
 /** Add one more player to a round. */
 export const roundAddPlayer = webMethod(Permissions.SiteMember, async (roundId, name, hcp, tee, index) => { await _vaBlock();
   await _prMe();

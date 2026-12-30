@@ -128,7 +128,7 @@ export function scoringState(ev, day = 1, now = new Date()) {
 /** Throws the screen's line when scoring for day N is not open yet. */
 export function assertScoringOpen(ev, day = 1, now = new Date()) {
   const s = scoringState(ev, day, now);
-  if (!s.open) throw new Error(s.label || 'Scoring is not open yet.');
+  if (!s.open) throw Object.assign(new Error(s.label || 'Scoring is not open yet.'), { say: true }); // say: the page may show these words (backend/say.js)
   return s;
 }
 

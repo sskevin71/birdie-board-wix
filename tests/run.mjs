@@ -37,7 +37,8 @@ function page(k) {
 }
 // ---- how to start one test: read from its own usage line
 const TOOL = /(^|-)(apply|patch|texts|shot|probe|explore|html|h2list|build|codec2?|harness|look)$|^(codec2?|harness|client-harness|test-masters-sweep|ks-college-sync|board-heights)$/;
-const NEEDS_FILE = new Set(['board-evmin', 'board-evmin-pdf', 'lt-data']); // take a document that is not in the repo
+const NEEDS_FILE = new Set(['board-evmin', 'board-evmin-pdf', 'lt-data', 'no-fine-print']); // take a document that is not in the repo (no-fine-print is a tool that changes a file you name)
+const NEEDS_WIX = new Set(['board-message', 'login-email']); // import backend/... files, which only the stand-in's loader finds
 export function plan(name) {
   const file = path.join(L, name + '.mjs');
   const head = fs.readFileSync(file, 'utf8').split('\n').slice(0, 14).join('\n');
@@ -49,8 +50,9 @@ export function plan(name) {
     else { const p = page({ mem: 'members', cap: 'capture' }[m[1]] || m[1]); if (!args.includes(p)) args.push(p); }
   }
   if (!args.length && /process\.argv\[2\]/.test(fs.readFileSync(file, 'utf8')) && /^(board|mem|ec)-/.test(name)) args.push(page({ board: 'board', mem: 'members', ec: 'ec' }[name.split('-')[0]]));
+  if (name === 'sc-multi') for (let i = 0; i < 3; i++) { const f = path.join(out, 'picture' + i + '.png'); fs.writeFileSync(f, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')); args.push(f); }
   if (name === 'ks-tours-sync') args.push('--check');
-  const wix = /wixsim\//.test(fs.readFileSync(file, 'utf8')) ? ['--import', './tests/local/wixsim/register.mjs'] : [];
+  const wix = NEEDS_WIX.has(name) || /wixsim\//.test(fs.readFileSync(file, 'utf8')) ? ['--import', './tests/local/wixsim/register.mjs'] : [];
   return { name, argv: [...wix, 'tests/local/' + name + '.mjs', ...args] };
 }
 function runOne(p) {

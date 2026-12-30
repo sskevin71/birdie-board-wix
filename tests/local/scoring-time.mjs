@@ -64,12 +64,12 @@ const mga = fs.readFileSync(new URL('../../src/backend/mga.web.js', import.meta.
 const board = fs.readFileSync(new URL('../../src/backend/board.web.js', import.meta.url), 'utf8');
 const body = (src, a) => { const i = src.indexOf(a); assert.ok(i >= 0, a); const j = src.indexOf('\nexport const ', i + 10); return src.slice(i, j < 0 ? undefined : j); };
 const before = (b, x, y) => b.indexOf(x) >= 0 && b.indexOf(x) < b.indexOf(y);
-ok(before(body(mga, 'export const captureSave'), '_scAssert(ev, cday)', "wixData.update('Entries'"), 'captureSave refuses before it writes');
+ok(before(body(mga, 'async function _captureSave'), '_scAssert(ev, cday)', '_saveCard('), 'captureSave refuses before it writes');
 ok(before(body(mga, 'export const captureUpload'), '_scAssert(ev, _capDay(ev))', '_bbsMedia.upload'), 'captureUpload refuses before the photo is stored');
 ok(/_scAssert\(ev, _capDay\(ev\)\)/.test(body(mga, 'export const captureRead')), 'captureRead refuses');
-ok(before(body(mga, 'export const holesSave'), '_scAssert(c.ev, c.day)', "wixData.update"), 'holesSave refuses before it writes');
+ok(before(body(mga, 'async function _holesSave'), '_scAssert(c.ev, c.day)', '_saveCard('), 'holesSave refuses before it writes');
 ok(before(body(board, 'export const boardSaveScores'), '_scAssert(ev, d)', "wixData.get('Entries'"), 'boardSaveScores refuses before it writes');
-ok(before(body(board, 'export const boardSaveHoleScores'), '_scAssert(ev, d)', "wixData.update('Entries'"), 'boardSaveHoleScores refuses before it writes');
+ok(before(body(board, 'export const boardSaveHoleScores'), '_scAssert(ev, d)', '_saveCard('), 'boardSaveHoleScores refuses before it writes');
 ok(/scoring: _scView\(_scState\(ev, cday\)\)/.test(body(mga, 'export const captureInfo')) && /scoring: _scView\(_scState\(c\.ev, c\.day\)\)/.test(body(mga, 'export const holesInfo')), 'captureInfo and holesInfo tell the screen');
 ok(/_isEventAdmin\(ev, meRow\)/.test(body(mga, 'export const captureScoringTime')), 'captureScoringTime: changes only for the event admins');
 ok(/scores: 'boardScoringTime /.test(board), 'boardScoringTime is in the board scores area');

@@ -1,0 +1,51 @@
+<style id="bbs-clash-css">
+#bbsClash{position:fixed;inset:0;z-index:2147483000;background:rgba(10,24,40,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 12px 12px;font-family:inherit}
+#bbsClash .cl-box{background:#fff;color:#14233a;border-radius:16px;max-width:520px;width:100%;margin:0 auto;padding:18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center;box-sizing:border-box}
+#bbsClash h2{margin:0 0 6px;font-size:1.4rem;line-height:1.2;color:#14233a}
+#bbsClash p{margin:0 0 12px;font-size:1.05rem;line-height:1.4;color:#33445c}
+#bbsClash .cl-q{border:2px solid #C9A86A;border-radius:14px;padding:12px 10px;margin:0 0 12px}
+#bbsClash .cl-n{font-size:1.2rem;font-weight:800;margin-bottom:8px}
+#bbsClash .cl-n span{display:block;font-weight:700;font-size:1.05rem;color:#33445c}
+#bbsClash .cl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#bbsClash .cl-two button{min-height:104px;border:3px solid #14233a;border-radius:14px;background:#fff;color:#14233a;font:inherit;cursor:pointer;padding:8px 6px}
+#bbsClash .cl-two b{display:block;font-size:2.5rem;line-height:1.05}
+#bbsClash .cl-two small{display:block;font-size:1rem;line-height:1.25;margin-top:4px;overflow-wrap:anywhere}
+#bbsClash .cl-two button[aria-pressed="true"]{background:#1f5d3a;border-color:#1f5d3a;color:#fff}
+#bbsClash .cl-go{width:100%;min-height:56px;border:0;border-radius:14px;background:#14233a;color:#fff;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer}
+#bbsClash .cl-go[disabled]{background:#d5dae2;color:#4b5a70;cursor:default}
+</style>
+<script id="bbs-clash">
+/* Two phones, one player (Kevin, Dec 29 2026: "Same hole with different scores: show both scores and ask which is right").
+   bbsClash(list) shows each score two people disagree on, both numbers side by side, and answers which was picked for each:
+   'mine' or 'theirs'. list: [{ name, hole (or label), theirs, mine, by }]. bbsTell(title, lines) is a plain note with one OK button.
+   Used by /scorecards (hole by hole, and the card check screen) and /board (typed scores, the skins card). */
+(function () {
+  if (window.bbsClash) return;
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shut() { var o = document.getElementById('bbsClash'); if (o) o.remove(); }
+  function open(html, label) { shut(); var o = document.createElement('div'); o.id = 'bbsClash'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', label); o.innerHTML = '<div class="cl-box">' + html + '</div>'; document.body.appendChild(o); try { if (window.parent !== window) window.parent.postMessage({ bb: 1, type: 'top' }, '*'); window.scrollTo(0, 0); } catch (e) {} return o; }
+  var who = function (by) { by = String(by || '').replace(/\s*\((capture|hole by hole|skins card)\)\s*$/, ''); return by ? 'From ' + by : 'The other one'; };
+  window.bbsClash = function (list) {
+    return new Promise(function (done) {
+      if (!list || !list.length) { done([]); return; }
+      var pick = list.map(function () { return ''; });
+      var o = open('<h2>' + (list.length > 1 ? 'Two scores for ' + list.length + ' holes' : 'Two different scores') + '</h2><p>Someone else saved a different score. Tap the one that is right.</p>' + list.map(function (c, i) {
+        var n = function (v) { return v == null || v === '' ? '–' : E(v); };
+        return '<div class="cl-q"><div class="cl-n">' + E(c.name) + '<span>' + E(c.label || 'Hole ' + c.hole) + '</span></div><div class="cl-two"><button type="button" aria-pressed="false" data-i="' + i + '" data-w="theirs"><b>' + n(c.theirs) + '</b><small>' + E(who(c.by)) + '</small></button><button type="button" aria-pressed="false" data-i="' + i + '" data-w="mine"><b>' + n(c.mine) + '</b><small>Yours</small></button></div></div>';
+      }).join('') + '<button type="button" class="cl-go" disabled>Save the right score' + (list.length > 1 ? 's' : '') + '</button>', 'Which score is right?');
+      if (list.length > 1 && list.some(function (c) { return c.label; })) o.querySelector('h2').textContent = 'Two scores for ' + list.length + ' players or teams';
+      [].forEach.call(o.querySelectorAll('.cl-two button'), function (b) { b.onclick = function () { pick[+b.dataset.i] = b.dataset.w; [].forEach.call(o.querySelectorAll('.cl-two button[data-i="' + b.dataset.i + '"]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); o.querySelector('.cl-go').disabled = pick.some(function (p) { return !p; }); }; });
+      o.querySelector('.cl-go').onclick = function () { shut(); done(pick); };
+      var f = o.querySelector('.cl-two button'); if (f && f.focus) f.focus({ preventScroll: true });
+    });
+  };
+  window.bbsTell = function (title, lines) {
+    return new Promise(function (done) { var o = open('<h2>' + E(title) + '</h2>' + (lines || []).map(function (l) { return '<p>' + E(l) + '</p>'; }).join('') + '<button type="button" class="cl-go">OK</button>', title); o.querySelector('.cl-go').onclick = function () { shut(); done(); }; });
+  };
+  /** Players the board marked W/D or no-show while this phone had them open. */
+  window.bbsOff = function (off) {
+    if (!off || !off.length) return Promise.resolve();
+    return window.bbsTell(off.length > 1 ? 'Some players are out' : off[0].name + ' is out', off.map(function (x) { return x.name + ' is marked ' + (x.status === 'WD' ? 'W/D' : x.status === 'NS' ? 'no-show' : x.status) + '. The scores you typed are kept, but they do not count.'; }));
+  };
+})();
+</script>
