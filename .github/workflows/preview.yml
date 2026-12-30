@@ -1,12 +1,10 @@
 # Builds a private test copy of the site from any branch other than main, so
 # changes can be checked before they go live. The preview link is printed in
 # the job summary and log (line starting "PREVIEW_URL="). Nothing is published.
+# branch-preview.yml starts it by itself after each push to a branch (that file says why).
 name: Preview branch
 
 on:
-  push:
-    branches-ignore: [main]
-    paths: ["src/**", "package.json", "wix.config.json"]
   workflow_dispatch:
 
 jobs:

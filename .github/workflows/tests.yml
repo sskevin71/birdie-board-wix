@@ -1,13 +1,11 @@
 # The tests a publish waits for (Kevin, Dec 29 2026). publish.yml calls this first; if any test fails, nothing goes live.
+# On a branch: branch-tests.yml starts it by itself after each push (that file says why).
 # Which tests: tests/gate.json. How each one is run: tests/run.mjs. No Wix key and no member data here: made-up rows only.
 name: Tests
 
 on:
   workflow_call:
   workflow_dispatch:
-  push:
-    branches-ignore: [main]
-    paths: ["src/**", "tests/**", "scripts/**", ".github/workflows/publish.yml", ".github/workflows/tests.yml"]
 
 permissions:
   contents: read
