@@ -1,6 +1,6 @@
 {
-  "note": "Kevin, Dec 15 2026: turn on online sign-up for the Jan 9 2-Man Modified Pinehurst (practice run on the new site; official January sign-up stays on the old site). Sterling test mode stays on, so no member email goes out. After 'until' this file does nothing.",
+  "note": "Kevin, Dec 30 2026, 3:08 PM Central: the Jan 9 2-Man Modified Pinehurst runs on this site for the board and the scorers it picks (\"more of a board process than anything\"), results accurate and live. Members sign up on the old MGA site, so member sign-up is off here; the board loads the field. (Dec 15 to 22 this file had it on for practice.) After 'until' this file does nothing.",
   "eventId": "49d34d71-5982-4153-af2a-c121f6dd7099",
-  "set": { "onlineSignup": true, "status": "open" },
-  "until": "2026-12-22T06:00:00Z"
+  "set": { "onlineSignup": false },
+  "until": "2027-01-10T06:00:00Z"
 }

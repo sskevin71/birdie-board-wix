@@ -60,6 +60,7 @@ const DEFAULT_ORG = 'sterling-mga';
 // SA-18 (APPROVED BY KEVIN Dec 21 2026): scoring stays locked until sign-up is closed and 5 minutes before the tee time; the
 // event's admins can change the time or open it now. Sterling MGA events only; board test events stay open (backend/scoringTime.js).
 import { scoringState as _scState, assertScoringOpen as _scAssert, applyChange as _scChange } from 'backend/scoringTime';
+import { scorersOnly as _scorersOnly, scorerIds as _scorerIds, mayScore as _mayScore, SCORERS_LINE as _SCORERS_LINE } from 'backend/scorers'; // Kevin, Dec 30 2026: only the board and the scorers it picks
 function _scView(st) { return { applies: !!st.applies, open: !!st.open, why: st.why, label: st.label || '', opensAt: st.opensAt || null, autoAt: st.autoAt || null, override: st.override ? { open: !!st.override.open, at: st.override.at || null, by: st.override.by || '', changedAt: st.override.changedAt || null } : null }; }
 const ALL = async (q, o = SA) => { let r = await q.limit(1000).find(o); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
 // Team handicap (Kevin, Dec 7 2026, HANDICAP ALLOWANCES 2b): a team entry's Scores row uses the TEAM's handicap (backend/teamHandicap.js),
@@ -1839,8 +1840,8 @@ async function _captureGate(eventId) {
     return { ev, meRow: meG };
   }
   const meRow = await requireMe(ev.organizationId);
-  const list = Array.isArray(ev.captureMembers) ? ev.captureMembers : [];
-  if (!list.includes(meRow._id) && !isAdmin(meRow)) {
+  if (!_mayScore(ev, { admin: isAdmin(meRow), ids: [meRow._id] })) {
+    if (_scorersOnly(ev)) throw new _Say(_SCORERS_LINE);
     const mine = await wixData.query('Entries').eq('eventId', ev._id).eq('memberId', meRow._id).limit(1).find(SA).catch(() => null);
     if (!mine || !mine.items.length) throw new Error('Scorecard capture is for players in this event.');
   }
@@ -1943,7 +1944,8 @@ function _capDay(ev, day) {
 }
 /** A player's 18 holes on one day: day 1 is Entries.holeScores, later days Entries.holeRounds.dN (as hole by hole keeps them). */
 function _capHoles(e, day) { return day === 1 ? _holes(e.holeScores) : _holes(((e.holeRounds || {})['d' + day] || {}).holes); }
-export const captureInfo = webMethod(Permissions.SiteMember, async (eventId, day) => {
+export const captureInfo = webMethod(Permissions.SiteMember, async (...a) => _plain(_captureInfo(...a)));
+async function _captureInfo(eventId, day) {
   const { ev, meRow } = await _captureGate(eventId);
   const cday = _capDay(ev, day);
   const isEvAdmin = await _isEventAdmin(ev, meRow).catch(() => false);
@@ -1980,7 +1982,7 @@ export const captureInfo = webMethod(Permissions.SiteMember, async (eventId, day
   list.forEach(g => { g.players.sort((a, b) => String(a.name).localeCompare(String(b.name))); g.posted = g.players.every(p => p.status === 'WD' || p.status === 'NS' || p.holes.every(h => h != null)); });
   const ph = photos.map(p => ({ id: p._id, group: p.group || '', players: p.players || [], status: p.status || 'new', read: p.read || null, at: p._createdDate, by: p.uploadedBy || '' }));
   return { isAdmin: isEvAdmin, scoring: _scView(_scState(ev, cday)), event: { id: ev._id, title: ev.title, startDate: ev.startDate, day: cday, days: scoringDays(ev), format: ev.format, teamScore, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
-});
+}
 
 /** SA-18 (APPROVED BY KEVIN Dec 21 2026): "Change scoring time" / "Open scoring now" for the event's admins on /scorecards.
  *  change: undefined (just read), { open: true }, { time: '8:00 AM' } or { reset: true }; day: the event's day (two-day events).
@@ -2135,7 +2137,8 @@ export const liveLeaderboard = webMethod(Permissions.Anyone, async (eventId) => 
   const isEvAdmin = meRow ? await _isEventAdmin(ev, meRow).catch(() => false) : false;
   // Kevin, Dec 13 2026: live scoring can be turned off per event (Events.liveBoard === 'off', the switch on the board's Edit event form).
   // Off: players and visitors get no live board until the board publishes the results; the board still sees it.
-  if (_liveOff(ev) && !isEvAdmin && !ev.resultsPublishedAt) return { isAdmin: false, liveOff: true, event: { id: ev._id, title: ev.title, startDate: ev.startDate, logoUrl: await _evLogoUrl(ev) }, pars, si: null, cardsIn: 0, players: entries.length, flights: [], official: [], at: new Date() };
+  const isScorer = !!meRow && _scorerIds(ev).includes(String(meRow._id)); // a picked scorer sees it too (Dec 30 2026)
+  if (_liveOff(ev) && !isEvAdmin && !isScorer && !ev.resultsPublishedAt) return { isAdmin: false, liveOff: true, event: { id: ev._id, title: ev.title, startDate: ev.startDate, logoUrl: await _evLogoUrl(ev) }, pars, si: null, cardsIn: 0, players: entries.length, flights: [], official: [], at: new Date() };
   return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, logoUrl: await _evLogoUrl(ev) }, pars, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, cardsIn, players: entries.length, flights: out, official, at: new Date() };
 });
 
@@ -2150,7 +2153,7 @@ export const eventDayEvents = webMethod(Permissions.SiteMember, async () => {
   // Kevin, Dec 17 2026: the board runs a board test now, each at his own pace, not on its date: it stays on event day until it is complete.
   return evs.filter(e => { if (_isBoardTest(e)) return e.status !== 'complete' && e.status !== 'cancelled'; const t = new Date(e.startDate).getTime(); return t && t > now - 36 * 3600e3 && t < now + 4 * 864e5; })
     .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
-    .map(e => { const list = Array.isArray(e.captureMembers) ? e.captureMembers : []; return { id: e._id, title: e.title, startDate: e.startDate, canCapture: true, liveOff: _liveOff(e) }; });
+    .map(e => { const admin = isAdmin(meRow), picked = _scorerIds(e).includes(String(meRow._id)), can = _mayScore(e, { admin, ids: [meRow._id], inEvent: true }); return { id: e._id, title: e.title, startDate: e.startDate, canCapture: can, canScore: can, liveOff: _liveOff(e) && !picked && !(admin && _scorersOnly(e)) }; });
 });
 
 
@@ -2545,8 +2548,9 @@ async function _hhCtx(eventId, day) {
   }
   const admins = ((org && org.settings) || {}).adminList || [];
   const admin = who.owner || (!!who.email && admins.some(a => String(a.email || '').toLowerCase() === who.email)) || who.rows.some(r => r.organizationId === ev.organizationId && isAdmin(r));
-  const scorer = Array.isArray(ev.captureMembers) && ev.captureMembers.some(id => who.ids.has(id));
-  if (_liveOff(ev) && !admin) throw new _Say('Live scoring is turned off for this event. Turn in your scorecard as usual; the board posts the results.');
+  const scorer = _scorerIds(ev).some(id => who.ids.has(id));
+  if (_scorersOnly(ev) && !admin && !scorer) throw new _Say(_SCORERS_LINE);
+  if (_liveOff(ev) && !admin && !scorer) throw new _Say('Live scoring is turned off for this event. Turn in your scorecard as usual; the board posts the results.');
   if (!admin && !scorer && !people.some(p => p.mine)) throw new _Say('Hole-by-hole scoring is for the players and organizers of this event. If you are playing, ask your organizer to add you to the event.');
   // Tee boxes inside events (Kevin, Nov 28 2026: "any round ... we must select tee box"). The event's course and its rated tees are
   // looked up here; each player's tee is his own pick (hhTee), else his sign-up tee, else the tee the event was set up on. A player
@@ -2587,7 +2591,8 @@ function _hhRound(p, d) {
   return { holes: _holes(x.holes), stats: _hhStatList(x.stats) };
 }
 /** Everything the hole-by-hole screen needs for one round of an event: the players, the groups (when set), pars, and what is keyed so far. */
-export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) => {
+export const holesInfo = webMethod(Permissions.SiteMember, async (...a) => _plain(_holesInfo(...a)));
+async function _holesInfo(eventId, day) {
   const c = await _hhCtx(eventId, day);
   const course = c.course || await _capCourse(c.ev);
   const ok18 = a => (Array.isArray(a) && a.length === 18 ? a.map(Number) : null);
@@ -2606,7 +2611,7 @@ export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) 
   const dates = Array.from({ length: c.days }, (_, i) => (isNaN(st) ? null : new Date(st + i * 864e5)));
   const players = c.people.map(p => ({ key: p.key, name: p.name, hcp: p.hcp, gross: p.gross, teamId: p.teamId, mine: p.mine, tee: p.tee || '', index: p.index === undefined ? null : p.index, canIndex: !!(c.admin || p.mine), ..._hhRound(p, c.day) })).sort((a, b) => a.name.localeCompare(b.name));
   return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga };
-});
+}
 /** Save one hole of one round: rows = [{key, score (1-20 or blank), stats}]. Only that hole is changed, for those players only. */
 export const holesSave = webMethod(Permissions.SiteMember, async (...a) => _plain(_holesSave(...a)));
 async function _holesSave(eventId, day, hole, rows) { await _vaBlock();

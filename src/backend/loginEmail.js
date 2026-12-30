@@ -34,7 +34,7 @@ export function loginEmail() {
       "Once you're logged in, tap the How-to Videos tile next to MGA Home for five more short videos:",
       ...MEMBER_VIDEOS.filter(v => v.key !== 'm-log-in').map(v => `- ${v.title}: ${v.about}`),
       '',
-      'For January, you can practice signing up on the new site for the January 9 2-Man Modified Pinehurst. Official January sign-up stays on the old MGA site. Sign-up for the February Rust Buster opens on the new site on Sunday, January 10.',
+      'For the January 9 2-Man Modified Pinehurst, please sign up on the old MGA site. Sign-up for the February Rust Buster opens on the new site on Sunday, January 10.',
       '',
       'Having trouble? Tap "Having trouble logging in?" on the log-in page, or email the board at mgasccinfo@gmail.com.',
       '',

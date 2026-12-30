@@ -8,7 +8,7 @@ import { askBoardCheck as _askCheck } from 'backend/askBoard'; // Ask the Board 
 import { sendBoardAsk as _sendBoardAsk } from 'backend/askBoardSend';
 // Birdie Board Solutions — MGA board admin web methods. Every call checks the signed-in member is a board admin.
 import { Permissions, webMethod } from 'wix-web-module';
-import wixData, { plain as _plain, Say as _Say, replaceRows as _replaceRows } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
+import wixData, { plain as _plain, Say as _Say, replaceRows as _replaceRows, changeRow as _changeRow } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { saveCard as _saveCard, saveScore as _saveScore, netFromCards as _netFromCards } from 'backend/cardSave'; // two people scoring one player: both kept
 import { currentMember, authentication as _psAuth } from 'wix-members-backend';
 import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, codeHash as _psHash, canSend as _psCanSend, checkCode as _psCheck, CODE_MINUTES as _PS_MIN } from 'backend/loginCode';
@@ -62,6 +62,7 @@ import { BOARD_VIDEOS as _HOWTO_BOARD } from 'backend/howToVideos';
 import { horseRaceStandings } from 'backend/horserace';
 // SA-18 (APPROVED BY KEVIN Dec 21 2026): scoring locked until sign-up is closed and 5 minutes before the tee time (Sterling MGA
 // events only; board tests stay open). backend/scoringTime.js
+import { scorersOnly as _scorersOnly, scorerIds as _scorerIds } from 'backend/scorers'; // Kevin, Dec 30 2026
 import { scoringState as _scState, assertScoringOpen as _scAssert, applyChange as _scChange } from 'backend/scoringTime';
 import { isBoardTest as _isBoardTest, testRecipient as _testRecipient, fbOrderIsTest as _fbOrderIsTest } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
 /** A board test event's pro shop / club mail goes to the board member in Events.testRouteTo (James Lashbrook for the Test 2027 MGA
@@ -95,7 +96,7 @@ const AREA_OF = {
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardFlightPlan boardSaveStarts boardSaveFlights boardSendToPro',
     handicaps: 'boardHcpAdjustSave boardMemberTeeSave boardGoldAnswer boardAssignHandicap boardRecalcHandicaps boardSendHandicaps boardSyncNow boardSaveCutoffDefault',
-    scores: 'boardScoringTime boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
+    scores: 'boardScoringTime boardScorers boardCtpSave boardSaveScores boardPublishResults boardSetSkins boardReadSkinsList boardSaveHoleScores boardPublishSkins boardSaveCardPrefs boardSetResultsPdf boardHorseRaceReset boardHorseRaceSave boardHorseRaceRelease',
     messages: 'boardSaveMessage boardDeleteMessage boardSendMessageNow boardQuickDraft boardQuickSend boardPostNews boardSavePromo boardDeletePromo boardUploadFlyer boardPromoDraft boardSendPromo boardCancelPromoMessage boardEventEmail boardChatReply boardSaveContact',
     money: 'boardH1CheckInSave boardCheckInSave boardQuickTick boardSendChargeList boardSaveMoney boardImportPnl boardClubMoneySet boardClubMoneyAdjust boardClubMoneySettingsSave boardHioAceSave boardHioDrawSet',
     minutes: 'boardSaveMinutes boardApproveMinutes boardDeleteMinutes boardSendMinutes boardAgendaSave boardAgendaItem boardAgendaFile boardMeetingSave boardMeetingFinal',
@@ -974,6 +975,27 @@ export const boardScoringTime = webMethod(Permissions.SiteMember, async (eventId
     }
     const view = st => ({ applies: !!st.applies, open: !!st.open, why: st.why, label: st.label || '', opensAt: st.opensAt || null, autoAt: st.autoAt || null, override: st.override ? { open: !!st.override.open, at: st.override.at || null, by: st.override.by || '', changedAt: st.override.changedAt || null } : null });
     return { eventId: ev._id, title: ev.title || '', days: Array.from({ length: scoringDays(ev) }, (_, i) => Object.assign({ day: i + 1 }, view(_scState(ev, i + 1)))) };
+});
+
+/** Who can enter scores (Kevin, Dec 30 2026; backend/scorers.js). change: undefined (read), { only: true | false } (only the board and
+ *  the picked scorers, or every player in the event too), { add: memberId } or { remove: memberId }. Two board members picking at once
+ *  both count. Returns { eventId, only, people: [{ id, name }] }. */
+export const boardScorers = webMethod(Permissions.SiteMember, async (eventId, change) => {
+    await admin('boardScorers');
+    return _plain((async () => {
+        const c = change && typeof change === 'object' ? change : {}, id = String(eventId || '');
+        let ev = await wixData.get('Events', id, SA).catch(() => null);
+        if (!ev || ev.organizationId !== ORG) throw new _Say('That event was not found.');
+        if (c.add) { const m = await wixData.get('Members', String(c.add), SA).catch(() => null); if (!m || m.organizationId !== ORG || m.active === false) throw new _Say('That person is not on the active roster, so nobody was added.'); }
+        if (typeof c.only === 'boolean' || c.add || c.remove) ev = await _changeRow('Events', id, 'scorersRev', r => {
+            if (typeof c.only === 'boolean') r.scorersOnly = c.only;
+            const l = _scorerIds(r).filter(x => x !== String(c.remove || ''));
+            if (c.add && !l.includes(String(c.add))) l.push(String(c.add));
+            r.captureMembers = l;
+        });
+        const ids = _scorerIds(ev), ms = ids.length ? await ALL(wixData.query('Members').hasSome('_id', ids)) : [], by = new Map(ms.map(m => [m._id, lastFirst(m)]));
+        return { eventId: ev._id, only: _scorersOnly(ev), people: ids.map(x => ({ id: x, name: by.get(x) || 'Someone no longer on the roster' })) };
+    })());
 });
 
 /** Hole-by-hole scores. For an individual event a complete card also fills in the gross score for results. */

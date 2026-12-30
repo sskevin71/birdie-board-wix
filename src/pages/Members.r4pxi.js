@@ -109,7 +109,8 @@ else wixLocation.queryParams.remove(['view', 'event']);
       if (!ALLOWED.includes(m.fn) && !EXTRA[m.fn]) return reply({ type: 'result', id: m.id, ok: false, error: 'Unknown action' });
       try {
         const data = await (EXTRA[m.fn] || mga[m.fn])(...(m.args || []));
-        reply({ type: 'result', id: m.id, ok: true, data });
+        // The live site hides the words of a thrown error, so a refusal comes back as { say: 'plain words' } (backend/say.js) and is shown as the message (Dec 30 2026).
+        reply(data && data.say ? { type: 'result', id: m.id, ok: false, error: String(data.say) } : { type: 'result', id: m.id, ok: true, data });
       } catch (e) {
         const msg = String((e && e.message) || e);
         reply({ type: 'result', id: m.id, ok: false, error: /permission|forbidden|not logged/i.test(msg) ? 'Please log in again.' : msg });
