@@ -49,20 +49,8 @@ jobs:
           echo "### Preview for ${{ github.ref_name }}" >> "$GITHUB_STEP_SUMMARY"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
 
-  holemap:
+  check:
     needs: preview
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-      - name: Look at the hole map on the preview
-        env:
-          URL: ${{ needs.preview.outputs.url }}
-        run: |
-          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1
-          npx playwright install --with-deps chromium
-          cp "$GITHUB_WORKSPACE/tests/holemap-preview.mjs" . && node holemap-preview.mjs "$URL" || true
-          for f in shots/*.jpg; do echo "SHOT $(basename "$f")"; base64 -w 4000 "$f"; echo "SHOTEND"; done || true
+    uses: ./.github/workflows/site-check.yml
+    with:
+      url: ${{ needs.preview.outputs.url }}
