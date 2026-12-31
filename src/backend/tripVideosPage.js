@@ -13,7 +13,7 @@ export function tripVideosHtml({ list, keep = '' }) {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How-to videos for your golf trip | Birdie Board Solutions</title><meta name="robots" content="noindex,nofollow">' +
     '<link rel="stylesheet" href="/_functions/tripVideosCss' + q + '"></head><body><header><a href="https://www.birdieboardsolutions.com/">Birdie Board Solutions</a></header><main><h1>How-to videos</h1><p>Each one is under a minute. Tap one to play it.</p>' +
     list.parts.map(p => '<h2>' + esc(p.part) + '</h2><ul>' + p.videos.map(row).join('') + '</ul>').join('') +
-    '<p class="go"><a href="https://www.birdieboardsolutions.com/cox-classic">Go to the Cox Classic page</a></p></main></body></html>';
+    '<p class="go"><a href="https://www.birdieboardsolutions.com/members?club=sterling-mga">Go to the log-in page</a></p></main></body></html>';
 }
 export const tripVideosCss = () => `*{box-sizing:border-box}
 body{margin:0;background:#F8F6EF;color:#1B1F24;font:18px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}

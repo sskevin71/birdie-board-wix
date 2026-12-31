@@ -67,8 +67,8 @@ export const BOARD_PARTS = [
  *  the organizer opens them from his welcome email, before he has a log-in. The page is backend/tripVideosPage.js. */
 export const TRIP_PARTS = [
   { part: 'Start here', videos: [
-    { key: 't01-log-in', title: 'Log in for the first time', about: 'Sign up once, then log in the same way every time.', secs: 48 },
-    { key: 't02-find-your-way', title: 'Find your way around', about: 'The buttons that run your trip, and what your players see.', secs: 36 }
+    { key: 't01-log-in', title: 'Log in for the first time', about: 'Your MGA log-in, then My Events, then Cox Classic.', secs: 34 },
+    { key: 't02-find-your-way', title: 'Find your way around', about: 'The buttons that run your trip, and what your players see.', secs: 34 }
   ] },
   { part: 'Set up the trip', videos: [
     { key: 't03-new-trip', title: 'Set up a new trip', about: 'The name, the dates, and guys trip or couples trip.', secs: 24 },
@@ -84,12 +84,12 @@ export const TRIP_PARTS = [
     { key: 't09-golf-groups', title: 'Make the golf groups', about: 'The site makes them, you change what you want.', secs: 31 },
     { key: 't10-handicaps', title: 'Put in the handicaps', about: 'So everybody gets his strokes.', secs: 24 },
     { key: 't11-score-a-round', title: 'Score a round', about: 'Hole by hole on your phone.', secs: 36 },
-    { key: 't12-print-scorecards', title: 'Print the scorecards', about: 'With names, pars and strokes.', secs: 25 },
+    { key: 't12-print-scorecards', title: 'Print the scorecards', about: 'With names, pars and strokes.', secs: 26 },
     { key: 't13-hole-map', title: 'Use the hole map', about: 'Every hole from the air, with yards to the green.', secs: 28 },
     { key: 't14-contests', title: 'Set up contests', about: 'Closest to the pin, long drive and more.', secs: 29 }
   ] },
   { part: 'Stay in touch', videos: [
-    { key: 't15-message-your-guys', title: 'Message your guys', about: 'Trip details, rooms and balance reminders.', secs: 32 },
+    { key: 't15-message-your-guys', title: 'Message your guys', about: 'Trip details, rooms and balance reminders.', secs: 36 },
     { key: 't16-tell-kevin', title: 'Ask for a change', about: 'Say it or type it. It goes straight to Kevin.', secs: 26 },
     { key: 't17-next-year', title: 'Copy the trip for next year', about: 'So you don’t start over.', secs: 21 }
   ] }
