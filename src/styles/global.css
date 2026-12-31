@@ -73,3 +73,22 @@
 :root:has(.bbs-clientpage) main [data-testid="columns"] {
     padding-top: 0 !important;
 }
+
+/* bbs-holemap: while the hole map is open on a client's page (public/aerialApp.js), the app's box is the whole screen, whatever its
+   set height, and nothing of the site sits over it. The class goes when the map is closed. */
+:root:has(.bbs-holemap) .header,
+:root:has(.bbs-holemap) .footer,
+:root:has(.bbs-holemap) [id="bbsTk"],
+:root:has(.bbs-holemap) [id="bbsTkP"],
+:root:has(.bbs-holemap) button[aria-label^="Tell Kevin"] {
+    display: none !important;
+}
+:root:has(.bbs-holemap) main iframe {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    z-index: 2147483000 !important;
+}

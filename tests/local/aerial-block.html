@@ -30,6 +30,7 @@ header .ar{width:48px;padding:0;font-size:30px;line-height:1}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #stage svg text{font-weight:800;font-size:18px;text-anchor:middle;dominant-baseline:central}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:8px}
+#shut{position:absolute;left:10px;top:10px;width:50px;padding:0;background:#fff;color:var(--green);font-size:24px;line-height:1;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 .zoom button{width:50px;padding:0;background:#fff;color:var(--green);font-size:28px;line-height:1;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 #wait{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700;text-align:center;padding:20px;pointer-events:none}
 #panel{flex:none;padding:12px 14px 10px;background:#fff}
@@ -107,6 +108,7 @@ select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:
 <section id="hole" hidden>
 <div id="stage" tabindex="0" role="application" aria-label="Photo of the hole. Tap where the ball went. With a keyboard, move the cross with the arrow keys and press Enter.">
 <img id="pic" alt=""><div id="wait"></div><svg id="ov" aria-hidden="true"></svg>
+<button id="shut" aria-label="Close the hole map" hidden>&#10005;</button>
 <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&#8722;</button></div>
 </div>
 <div id="panel"><div aria-live="polite"><h2 id="say"></h2><p id="tip"></p></div>
@@ -117,15 +119,18 @@ select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:
 <p id="sum"></p>
 <h2>Front nine</h2><div class="nine" id="out"></div>
 <h2>Back nine</h2><div class="nine" id="in"></div>
-<div class="end"><button class="quiet" id="chg">Change tees</button><button class="quiet" id="crs">Change course</button><button class="quiet" id="fresh">Start a new round</button></div>
+<div class="end"><button class="quiet" id="chg">Change tees</button><button class="quiet" id="crs">Change course</button><button class="quiet" id="fresh">Start a new round</button><button class="go" id="exit" hidden>Close</button></div>
 <div id="sure" hidden><p>Clear every ball you marked and start over?</p><div class="end"><button class="go" id="yes">Yes, start over</button><button class="quiet" id="no">Keep my round</button></div></div>
 </section>
 </div>
 <script>
 {
-// Tap to mark your shot on an aerial photo of the hole (Kevin, Dec 30 2026). Test copy: nothing on the site opens this yet.
+// Tap to mark your shot on an aerial photo of the hole (Kevin, Dec 30 2026). Test copy: only the Cox Classic page opens this, and only on a test copy.
 // Marks are kept as longitude and latitude, so they stay right if a sharper photo replaces this one.
-const COURSES=/*COURSES*/[]/*END*/, PHOTOS=/*PHOTOS*/'photos/'/*END*/, LAST='aerial-course', key=c=>'aerial-'+c.id+'-v1', NEAR=40;
+// Opened from an event's page (the Cox Classic page, tests/local/holemap-block.html), that page names this frame 'aerial:' and
+// {course, tee, back}: only that course shows, there is a way back to the page, and the course picked last on its own page is left alone.
+let EMB=null; try{if(/^aerial:/.test(name))EMB=JSON.parse(name.slice(7))}catch(e){}
+const ALL=/*COURSES*/[]/*END*/, COURSES=EMB?ALL.filter(c=>c.id===EMB.course):ALL, PHOTOS=/*PHOTOS*/'photos/'/*END*/, LAST='aerial-course', key=c=>'aerial-'+c.id+'-v1', NEAR=40, photoOf=n=>(/\{course\}/.test(PHOTOS)?PHOTOS.replace('{course}',C.id):PHOTOS+C.id+'/')+'hole-'+String(n).padStart(2,'0')+'.jpg';
 let C=COURSES[0], N=C.size;
 const $=i=>document.getElementById(i), H=n=>C.holes[n-1];
 // ---- keeping the round (on this phone for now; the live version would save it to the player's own round)
@@ -133,8 +138,8 @@ const mem={}, get=k=>{try{const t=localStorage.getItem(k);if(t!==null)return t}c
 const blank=()=>({v:1,tee:'White',first:1,cur:1,view:'start',on:false,holes:{}});
 const saved=c=>{let s=null;try{s=JSON.parse(get(key(c)))}catch(e){}return s&&s.v===1&&s.holes?s:null};
 // opens on the course last used; with none yet, or while choosing, on the list of courses
-let picking=false; {const last=get(LAST), c=COURSES.find(c=>c.id===last)||(last===null&&COURSES.find(saved)); if(c)C=c; else picking=true}
-let S=saved(C)||blank(); N=C.size;
+let picking=false; if(!EMB){const last=get(LAST), c=COURSES.find(c=>c.id===last)||(last===null&&COURSES.find(saved)); if(c)C=c; else picking=true}
+let S=saved(C)||blank(); if(EMB&&!saved(C)&&C.tees.includes(EMB.tee))S.tee=EMB.tee; N=C.size;
 const save=()=>put(key(C),JSON.stringify(S));
 function openCourse(c){C=c;N=c.size;S=saved(c)||blank();shown=0;cross=null;picking=false;put(LAST,c.id);show()}
 function pickCourse(){save();picking=true;put(LAST,'');show()}
@@ -166,7 +171,7 @@ function draw(){
   P.L.forEach(l=>ln(scr(l.from),scr(l.p),l.drop?'stroke="#f2c14e" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"':W));
   o.push(`<circle cx="${T[0]}" cy="${T[1]}" r="11" fill="#fff" stroke="#1f5f3a" stroke-width="5"/>`);
   o.push(`<g><line x1="${G[0]}" y1="${G[1]}" x2="${G[0]}" y2="${G[1]-40}" stroke="#fff" stroke-width="4"/><path d="M${G[0]} ${G[1]-41}l27 10-27 10z" fill="#d81e1e" stroke="#fff" stroke-width="1.5"/><circle cx="${G[0]}" cy="${G[1]}" r="4.5" fill="#fff"/></g>`);
-  const boxes=[[V.w-68,0,68,126]]; const hit=(b)=>boxes.some(c=>b[0]<c[0]+c[2]&&b[0]+b[2]>c[0]&&b[1]<c[1]+c[3]&&b[1]+b[3]>c[1]);
+  const boxes=[[V.w-68,0,68,126]]; if(EMB)boxes.push([0,0,68,68]); const hit=(b)=>boxes.some(c=>b[0]<c[0]+c[2]&&b[0]+b[2]>c[0]&&b[1]<c[1]+c[3]&&b[1]+b[3]>c[1]);
   P.L.forEach(l=>{const p=scr(l.p);boxes.push([p[0]-19,p[1]-19,38,38])}); boxes.push([G[0]-8,G[1]-44,38,50],[T[0]-16,T[1]-16,32,32]);
   P.L.forEach(l=>{if(l.drop||l.yd<5)return;const a=scr(l.from),b=scr(l.p),t=l.yd+' yards',w=t.length*10.4+20,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
     const spots=[[-w/2-26,0],[w/2+26,0],[-w/2-26,-30],[w/2+26,-30],[-w/2-26,32],[w/2+26,32],[-w/2-34,-62],[w/2+34,62]].map(d=>[mx+d[0]-w/2,my+d[1]-17,w,34]);
@@ -191,10 +196,10 @@ function words(){
 }
 function show(){
   if(!picking)save(); const v=picking?'courses':S.view; for(const k of['courses','start','hole','round'])$(k).hidden=k!==v;
-  document.body.classList.toggle('on-hole',v==='hole'); $('prev').hidden=$('next').hidden=v!=='hole'; $('holes').hidden=v==='courses'; $('holes').textContent=v==='hole'?'Holes':v==='round'?'Back to hole '+S.cur:S.on?'My round':'Courses';
+  document.body.classList.toggle('on-hole',v==='hole'); $('prev').hidden=$('next').hidden=v!=='hole'; $('holes').hidden=v==='courses'; $('holes').textContent=v==='hole'?'Holes':v==='round'?'Back to hole '+S.cur:S.on?'My round':EMB?'Close':'Courses';
   if(v==='hole'){const h=H(S.cur); $('ttl').innerHTML=`Hole ${h.n} <small>${S.tee}</small>`; $('stl').textContent=`Par ${h.par}, ${h.yards[S.tee]} yards`; words();
-    if(shown!==h.n){shown=h.n;cross=null;const i=$('pic'),src=PHOTOS+C.id+'/hole-'+String(h.n).padStart(2,'0')+'.jpg';$('wait').textContent='Getting the photo of hole '+h.n;i.style.visibility='hidden';
-      i.onload=()=>{if(shown===h.n){i.style.visibility='';$('wait').textContent='';const x=new Image();x.src=PHOTOS+C.id+'/hole-'+String(h.n%18+1).padStart(2,'0')+'.jpg'}};i.onerror=()=>{if(shown===h.n)$('wait').textContent='The photo didn’t load. Check your signal, then tap Holes and open this hole again.'};i.src=src;i.alt='Aerial photo of hole '+h.n;$('credit').textContent=h.photo||C.photo;fit()}
+    if(shown!==h.n){shown=h.n;cross=null;const i=$('pic'),src=photoOf(h.n);$('wait').textContent='Getting the photo of hole '+h.n;i.style.visibility='hidden';
+      i.onload=()=>{if(shown===h.n){i.style.visibility='';$('wait').textContent='';const x=new Image();x.src=photoOf(h.n%18+1)}};i.onerror=()=>{if(shown===h.n)$('wait').textContent='The photo didn’t load. Check your signal, then tap Holes and open this hole again.'};i.src=src;i.alt='Aerial photo of hole '+h.n;$('credit').textContent=h.photo||C.photo;fit()}
     draw()}
   else{shown=0;$('ttl').textContent=v==='round'?'My round':v==='courses'?'Hole map':C.name;$('stl').textContent=v==='round'?C.name+', '+S.tee:'Tap to mark your shots'}
   if(v==='courses')coursePage();
@@ -227,8 +232,10 @@ on('undo',()=>{const r=rec(S.cur),t=r.u.pop();if(t)[r.m,r.done,r.start]=JSON.par
 on('lost',()=>change(r=>{r.m[r.m.length-1].lost=true})); on('on',()=>change(r=>{r.done=true}));
 on('fwd',()=>{if(S.cur===lastHole()){S.view='round';show()}else goHole(S.cur+1)}); on('skip',()=>{if(S.cur===lastHole()){S.view='round';show()}else goHole(S.cur+1)});
 on('next',()=>goHole(S.cur+1)); on('prev',()=>goHole(S.cur-1));
-on('holes',()=>{if(S.view==='start'&&!S.on){pickCourse();return}S.view=S.view==='round'?'hole':'round';show()});
+on('holes',()=>{if(S.view==='start'&&!S.on){EMB?leave():pickCourse();return}S.view=S.view==='round'?'hole':'round';show()});
 on('begin',()=>{if(S.on)S.view='round';else{S.on=true;S.cur=S.first;S.view='hole'}show()});
+const leave=()=>{save();parent.postMessage({type:'aerial-close'},'*')};
+if(EMB){$('crs').hidden=true;$('shut').hidden=$('exit').hidden=false;$('exit').textContent=EMB.back?'Back to '+EMB.back:'Close';on('shut',leave);on('exit',leave);addEventListener('keydown',e=>{if(e.key==='Escape')leave()})}
 on('crs',pickCourse); $('list').addEventListener('click',e=>{const b=e.target.closest('[data-course]');if(b)openCourse(COURSES.find(c=>c.id===b.dataset.course))});
 on('chg',()=>{S.view='start';show()}); on('fresh',()=>{$('sure').hidden=false;$('yes').focus();$('sure').scrollIntoView({block:'nearest'})}); on('no',()=>{$('sure').hidden=true});
 on('yes',()=>{const t=S.tee;S=blank();S.tee=t;show()});
