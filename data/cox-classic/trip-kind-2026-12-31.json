@@ -1,0 +1,6 @@
+{
+  "about": "The Cox Classic is a guys trip (Kevin, Dec 31 2026: \"It's all guys only\"), so its pages show no couples or ladies' tees choices. Only while nobody has picked one on the site.",
+  "eventId": "2027-cox-classic",
+  "until": "2027-01-15T06:00:00Z",
+  "rules": { "gameSettings.tripKind": { "was": null, "is": "guys" } }
+}
