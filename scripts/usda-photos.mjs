@@ -2,10 +2,11 @@
 // Public domain; the USDA asks for a credit. The 2025 set is served by the State of Mississippi (MARIS). Other states: change SERVERS.
 // usage: node scripts/usda-photos.mjs <folder> <name> <west,south,east,north in UTM 16N metres> [metres per dot]
 import fs from 'fs'; import path from 'path';
-const [,, out, name, b, res = '0.3'] = process.argv, [W, S, E, N] = b.split(',').map(Number), px = 2048, m = px * Number(res);
+const [,, out, name, b, res = '0.3', only = ''] = process.argv, [W, S, E, N] = b.split(',').map(Number), px = 2048, m = px * Number(res);
 const SERVERS = { naip2025: ['https://gis.mississippi.edu/server/rest/services/Raster/MS_NAIP_2025/MapServer', 'export', 'format=png24'], naipplus: ['https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer', 'exportImage', 'format=png&pixelType=U8&bandIds=0,1,2'] };
 fs.mkdirSync(out, { recursive: true });
 for (const [k, [url, op, more]] of Object.entries(SERVERS)) {
+  if (only && k !== only) continue;
   try { const i = await (await fetch(url + '?f=pjson')).text(); fs.writeFileSync(path.join(out, k + '.json'), i.slice(0, 20000)); console.log(k, i.length); } catch (e) { console.log(k, 'no answer', String(e.cause || e).slice(0, 120)); continue; }
   for (let r = 0; N - r * m > S; r++) for (let c = 0; W + c * m < E; c++) {
     const box = [W + c * m, N - (r + 1) * m, W + (c + 1) * m, N - r * m]; let ok = '';

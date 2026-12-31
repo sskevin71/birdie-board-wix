@@ -25,8 +25,8 @@ jobs:
           node-version: "24"
       - name: Get the USDA photos (this branch only)
         run: |
-          node scripts/usda-photos.mjs /tmp/aer grand-bear 301511,3375971,303150,3378292 || true
-          node scripts/usda-photos.mjs /tmp/aer the-preserve 333203,3371512,334539,3372655 || true
+          node scripts/usda-photos.mjs /tmp/aer grand-bear 301180,3375640,303500,3378630 0.3 naip2025 || true
+          node scripts/usda-photos.mjs /tmp/aer the-preserve 332870,3371180,334870,3372990 0.3 naip2025 || true
           ls -la /tmp/aer; du -sh /tmp/aer
           mkdir /tmp/src && cd /tmp/src && git init -q -b aerial-source && cp /tmp/aer/* . && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "USDA NAIP photos of two courses (public domain), for the hole map"
