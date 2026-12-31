@@ -8,6 +8,7 @@ import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 import wixWindowFrontend from 'wix-window-frontend';
 import { clientBrandPage } from 'public/clientBrandPage';
+import { holeMap } from 'public/holeMapPage'; // the Hole map button on an event or game at a course with a map (Kevin, Dec 31 2026)
 import { hideBbsLogo, showBbsLogo, isMgaClub, within } from 'public/mgaHeader';
 import { askTheBoard } from 'backend/askBoard.web'; // Ask the Board on a Sterling MGA event's scores page (block bbs-askb-cap, Dec 21 2026)
 
@@ -27,9 +28,11 @@ $w.onReady(function () {
   if (eventId || isMgaClub(club)) hideBbsLogo($w);
   const dressed = brandMsg.ready.then((b) => { mgaClub = b && isMgaClub(b.id) ? String(b.id).toLowerCase() : ''; if (!b) showBbsLogo($w); return b; });
   const init = () => frame.postMessage({ type: 'init', eventId, loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), group: String(wixLocation.query.group || '').slice(0, 60), round: String(wixLocation.query.round || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80), base: String(wixLocation.baseUrl || '') });
+  const map = holeMap($w, frame);
   frame.onMessage(async (event) => {
     const m = event.data || {};
     if (brandMsg(m)) return;
+    if (map(m)) return;
     // Navigation rule: land at the top of the embed and keep the open tab in the address (?view=live).
     // Play a round now (Nov 27 2026): the open round's id is kept in the address (?round=<id>), so a refresh stays on it and the link can be shared.
 if (m.bb && m.type === 'round') { try { const id = String(m.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); if (id) wixLocation.queryParams.add({ round: id }); else wixLocation.queryParams.remove(['round']); } catch (e) {} return; }

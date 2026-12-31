@@ -7,6 +7,7 @@ import { APP_HTML } from 'public/clientApp';
 import { WILLETT_HTML } from 'public/willettApp';
 import wixLocation from 'wix-location';
 import { clientPage } from 'public/clientPage';
+import { holeMap, withHoleMap } from 'public/holeMapPage'; // the Hole map button on an event or game at a course with a map (Kevin, Dec 31 2026)
 
 const ORG = 'willett-2man';
 
@@ -15,8 +16,10 @@ $w.onReady(function () {
   let data = null;
   let loading = null;
   const page = clientPage($w, frame, 'Willett 2-Man Challenge', () => { data = null; }); // tab name, no gap under the header, plain sign-in note
+  const map = holeMap($w, frame);
   frame.onMessage(async (event) => {
     const m = event.data || {};
+    if (map(m)) return;
     if (page(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
@@ -39,7 +42,7 @@ $w.onReady(function () {
         })().finally(() => { loading = null; });
         await loading;
       }
-      frame.postMessage({ type: 'bbs-data', data: data || { ok: false, error: 'Could not load right now. Please refresh the page.' } });
+      frame.postMessage({ type: 'bbs-data', data: withHoleMap(data) || { ok: false, error: 'Could not load right now. Please refresh the page.' } });
     } else if (m.type === 'bbs-save') {
       let r;
       try { r = await clientSave(ORG, m.collection, m.id, m.patch); } catch (e) { r = { ok: false, error: String(e && e.message ? e.message : e) }; }
