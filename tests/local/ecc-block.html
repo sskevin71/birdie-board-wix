@@ -125,8 +125,7 @@ function draw(){var x=el('eccBody');if(!x||!D)return;var pr=D.prefs||{paper:'let
   el('c_print').onclick=doPrint;sync()}
 window.bbsEccOpen=open;
 /* The button: the open event's Event day card (admins). */
-function tick(){hook();if(!X&&!reqId&&window.__bbsGP){X=window.__bbsGP.x;XA=window.__bbsGP.a} /* a page opened on its event asks for it before this block is ready, and the button never came (Dec 31 2026) */
-  var v=document.getElementById('bbsGV');
+function tick(){hook();var v=document.getElementById('bbsGV');
   var ok=!!(v&&v.style.display==='block'&&X&&X.role==='admin'&&X.event&&X.event.id&&!v.querySelector('#eCan'));
   var oid=ok?String((XA&&XA[0])||(X.org&&(X.org.id||X.org._id))||''):'';
   if(ok&&oid==='sterling-mga')ok=false;
@@ -140,6 +139,7 @@ function tick(){hook();if(!X&&!reqId&&window.__bbsGP){X=window.__bbsGP.x;XA=wind
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-ecc]'):null;if(!t)return;e.preventDefault();
   open(t.getAttribute('data-org'),t.getAttribute('data-ev'))});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&el('bbsEcc'))close()});
+try{hook()}catch(e){} /* at once: a page opened on its event asks for it before the first tick (Dec 31 2026) */
 setInterval(function(){try{tick()}catch(e){}},700);
 })();
 </script>
