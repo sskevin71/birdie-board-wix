@@ -5,12 +5,13 @@ import { EVENT_CENTER_HTML } from 'public/eventCenterApp';
 import { consultantDesk } from 'backend/clients.web'; // SBS-004 step 3: consultant desk tile
 import { playerStatsMine } from 'backend/playerStats.web'; // KS-003: My Stats on a player page (her own stats rounds only)
 import { playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead } from 'backend/playerCal.web'; // KS-004: My Events calendar on a player page (her own picks only)
-import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, groupScorecards, groupSaveCardPrefs, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent,
+import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, groupScorecards, groupSaveCardPrefs, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, groupFind, groupAsk, groupAsks, groupAskAnswer,
   ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner,
   ownerClient, ownerBoardCheck, consultantViewAs, consultantAsMyGroups, consultantAsGroupPage, consultantAsTripRooms } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
 import { gamesPage, gamesAnswer, gamesVote, gamesHost } from 'backend/games.web'; // Kevin, Dec 25 2026: a golfer's own games page; every call is checked on the server
 import { clubBrand } from 'backend/mga.web';
 import { within } from 'public/mgaHeader';
+import { mgaDoor, leftMga, directLink, MGA_HOME } from 'public/mgaDoor'; // Kevin, Dec 30 2026: the MGA log-in shows MGA things only
 import { clubView } from 'public/clubLook'; // Kevin, Dec 29 2026: a golf club's screens here wear the club's look, not the Birdie Board Solutions header
 import { authentication } from 'wix-members-frontend';
 import wixSeoFrontend from 'wix-seo-frontend';
@@ -53,8 +54,20 @@ $w.onReady(function () {
   const send = (msg) => ui.postMessage(Object.assign({ bb: 1 }, msg));
   const club = clubView($w, clubBrand, send);
   const dressed = club.show((wixLocation.query || {}).view);
+  // Kevin, Dec 30 2026: "MGA members that sign in with the MGA login should only see MGA stuff." Whoever came in by the MGA log-in
+  // goes to MGA Home from here, whatever button or link led here. Not the platform owner, and not a link to one group he was sent.
+  let ownP = null;
+  const toMga = async () => {
+    if (!mgaDoor() || directLink(wixLocation.query)) return false;
+    ownP = ownP || ownerStatus().catch(() => ({}));
+    const o = await ownP;
+    if (o && (o.owner || o.viewAs)) return false;
+    wixLocation.to(MGA_HOME);
+    return true;
+  };
   const load = async () => {
     if (!authentication.loggedIn()) return send({ type: 'data', ok: false, needLogin: true });
+    if (await toMga()) return;
     let va = viewAs();
     // View as follows the owner from page to page (Dec 3 2026): it is kept on the server, so coming back here from the MGA or
     // MGA admin page (or opening a new tab) is still "viewing as" until he taps Exit.
@@ -98,7 +111,7 @@ $w.onReady(function () {
       if (fn === 'tripRooms') return ownerAsTripRooms(va, ...args);
       if (VA_ARG[fn] !== undefined) { args = args.slice(0, VA_ARG[fn]); while (args.length < VA_ARG[fn]) args.push(undefined); args.push(va.name || va.email); }
     }
-    const F = { myGroups, groupPage, groupScorecards, groupSaveCardPrefs, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck, playerStatsMine, playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead, gamesPage: said(gamesPage), gamesAnswer: said(gamesAnswer), gamesVote: said(gamesVote), gamesHost: said(gamesHost) }[fn];
+    const F = { myGroups, groupPage, groupScorecards, groupSaveCardPrefs, groupSaveEvent, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, groupFind, groupAsk, groupAsks, groupAskAnswer, ownerSites, ownerAuditList, ownerSetShowOwner, ownerClient, ownerBoardCheck, playerStatsMine, playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead, gamesPage: said(gamesPage), gamesAnswer: said(gamesAnswer), gamesVote: said(gamesVote), gamesHost: said(gamesHost) }[fn];
     return F ? F(...args) : Promise.reject(new Error('Unknown action'));
   };
   ui.onMessage((event) => {
@@ -130,7 +143,7 @@ else if (m.type === 'openCapture') { const id = String(m.event || ''); const liv
     else if (m.type === 'gcall') gfn(m.fn, m.args || []).then((d) => send({ type: 'gresult', id: m.id, ok: true, data: d })).catch((e) => send({ type: 'gresult', id: m.id, ok: false, error: String((e && e.message) || e) }));
     else if (m.type === 'geo') wixWindowFrontend.getCurrentGeolocation().then((p) => send({ type: 'geo', ok: true, lat: p.coords.latitude, lng: p.coords.longitude })).catch(() => send({ type: 'geo', ok: false }))
     else if (m.type === 'publicEvents') publicEvents().then((d) => send({ type: 'publicEvents', ok: true, data: d })).catch((e) => send({ type: 'publicEvents', ok: false, error: String((e && e.message) || e) }))
-    else if (m.type === 'login') authentication.promptLogin({ mode: 'login' }) /* Kevin, Nov 24 2026: open the log-in form first, not sign-up */.then(load).catch(() => null);
+    else if (m.type === 'login') authentication.promptLogin({ mode: 'login' }) /* Kevin, Nov 24 2026: open the log-in form first, not sign-up */.then(() => { leftMga(); return load(); }).catch(() => null);
     else if (m.type === 'printSheet') organizerPrintSheet(m.eventId)
       .then((r) => send({ type: 'printData', ok: true, kind: m.kind, sheet: r }))
       .catch((e) => send({ type: 'printData', ok: false, error: String((e && e.message) || e) }));

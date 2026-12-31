@@ -647,13 +647,16 @@ function menu(){
   if (b.parentNode && b.nextElementSibling !== document.getElementById('shMenu')) b.parentNode.appendChild(document.getElementById('shMenu'));
   fill();
 }
+/* Kevin, Dec 30 2026: "MGA members that sign in with the MGA login should only see MGA stuff." The page code says which log-in it
+   was (window.__bbsMgaDoor, set by the app's own message handler, so it is never missed). By the MGA log-in the menu has no My Event Center; the platform owner (#bbsOcT) always keeps it. No line, no ☰. */
 function fill(){
   var m = document.getElementById('shMenu'); if (!m) return;
-  var items = [['ec', '⛳ My Event Center']];
+  var items = window.__bbsMgaDoor && !document.getElementById('bbsOcT') ? [] : [['ec', '⛳ My Event Center']];
   if (document.getElementById('bbsOcT')) items.push(['cl', '🗂️ Clients']);
   var lo = document.getElementById('logoffBtn'); if (!lo || lo.hidden || getComputedStyle(lo).display === 'none') items.push(['out', '🚪 Log out']);
   var h = items.map(function(i){ return '<button type="button" role="menuitem" class="bb-noic" data-sh-m="' + i[0] + '">' + i[1] + '</button>'; }).join('');
   if (m.getAttribute('data-h') !== h) { m.setAttribute('data-h', h); m.innerHTML = h; }
+  var mb = document.getElementById('shMenuBtn'), any = !!m.querySelector('button'); if (mb) mb.style.display = any ? '' : 'none'; /* other blocks add lines too */
 }
 function toggleMenu(open){ var m = document.getElementById('shMenu'), b = document.getElementById('shMenuBtn'); if (!m || !b) return; var o = open == null ? m.hidden : open; m.hidden = !o; b.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('sh-menu', !!o); }
 /* ---- My MGA Tournament Scores ---- */

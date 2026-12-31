@@ -10,6 +10,7 @@ import { authentication } from 'wix-members-frontend';
 import wixLocation from 'wix-location';
 import wixSeoFrontend from 'wix-seo-frontend';
 import { hideBbsHeader, within, isMgaClub, MGA_META } from 'public/mgaHeader';
+import { cameByMga, leftMga, mgaDoor } from 'public/mgaDoor'; // Kevin, Dec 30 2026: the MGA log-in shows MGA things only
 
 // Club landing link (Sterling queue S-002, Kevin Dec 5 2026): /members?club=sterling-mga shows the club's own name and logo
 // (block bbs-clubland in public/membersApp.js). Only ids starting "sterling-" count; anything else is ignored.
@@ -51,7 +52,7 @@ const prefill = () => ({ ln: String(wixLocation.query.ln || '').slice(0, 40), gh
   join: !!wixLocation.query.join, mr: String(wixLocation.query.mr || '').slice(0, 64), vote: /^(yes|no)$/.test(String(wixLocation.query.vote || '')) ? String(wixLocation.query.vote) : '',
   pr: String(wixLocation.query.pr || '').slice(0, 64), video: String(wixLocation.query.video || '').replace(/[^a-z-]/g, '').slice(0, 20) });
 
-const initMsg = () => ({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || ''), club: clubParam() });
+const initMsg = () => ({ type: 'init', loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), viewEvent: String(wixLocation.query.event || ''), prefill: prefill(), base: String(wixLocation.baseUrl || ''), club: clubParam(), door: mgaDoor() ? 'mga' : '' });
 
 let brandDone = false;
 let brandClub = '';
@@ -118,8 +119,9 @@ else wixLocation.queryParams.remove(['view', 'event']);
       try {
         const r = await mga.rosterLogin(m.lastName, m.ghin, undefined, m.email);
         if (!r.ok) return reply({ type: 'loginResult', ok: false, needEmail: !!r.needEmail, message: r.message });
+        cameByMga();
         await authentication.applySessionToken(r.sessionToken);
-        reply({ type: 'loginResult', ok: true });
+        reply({ type: 'loginResult', ok: true, door: 'mga' });
       } catch (e) {
         reply({ type: 'loginResult', ok: false, message: 'Log in failed. Please try again or use "Having trouble logging in?"' });
       }
@@ -131,12 +133,14 @@ else wixLocation.queryParams.remove(['view', 'event']);
       try {
         const r = await mga.loginCodeVerify(m.lastName, m.email, m.code, m.ghin);
         if (!r.ok) return reply({ type: 'loginResult', ok: false, message: r.message });
+        cameByMga();
         await authentication.applySessionToken(r.sessionToken);
-        reply({ type: 'loginResult', ok: true });
+        reply({ type: 'loginResult', ok: true, door: 'mga' });
       } catch (e) {
         reply({ type: 'loginResult', ok: false, message: 'Log in failed. Please try again or use "Having trouble logging in?"' });
       }
     } else if (m.type === 'logout') {
+      leftMga();
       authentication.logout();
       // Club link, or a signed-in Sterling MGA member on plain /members (Kevin, Dec 7 2026: never back to a Birdie Board
       // Solutions page): back to the club's own sign-in.

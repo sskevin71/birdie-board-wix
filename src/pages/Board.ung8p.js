@@ -6,6 +6,7 @@ import { authentication } from 'wix-members-frontend';
 import wixSeoFrontend from 'wix-seo-frontend';
 import { clubBrand } from 'backend/mga.web';
 import { hideBbsHeader, within, MGA_META } from 'public/mgaHeader';
+import { cameByMga, leftMga, mgaDoor } from 'public/mgaDoor'; // Kevin, Dec 30 2026: the MGA log-in shows MGA things only
 
 const BBS_LOADER_ID = '9c35bb_13238a34ab8b9aa707d904093d73274d';
 const BBS_LOADER_URL = 'https://www-birdieboardsolutions-com.filesusr.com/html/' + BBS_LOADER_ID + '.html';
@@ -28,7 +29,7 @@ $w.onReady(function () {
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
   try { if (!String(el.src || '').includes(BBS_LOADER_ID)) el.src = BBS_LOADER_URL; } catch (e) { }
   const reply = (m) => el.postMessage(Object.assign({ bb: 1 }, m));
-  reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') });
+  reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || ''), door: mgaDoor() ? 'mga' : '' });
   sendClub();
   el.onMessage(async (event) => {
     const m = event.data || {};
@@ -39,11 +40,11 @@ $w.onReady(function () {
     if (m.type === 'top') { try { el.scrollTo(); } catch (e) { } return; }
     if (m.type === 'view') { try { const add = {}, rem = []; [['view', m.view], ['arg', m.arg], ['ev', m.ev]].forEach(([k, v]) => { if (v === undefined || v === null || v === '') rem.push(k); else add[k] = String(v); }); if (Object.keys(add).length) wixLocation.queryParams.add(add); if (rem.length) wixLocation.queryParams.remove(rem); } catch (e) { } return; }
     if (m.type === 'navq') { const q = wixLocation.query || {}; reply({ type: 'navr', view: String(q.view || ''), arg: String(q.arg || ''), ev: String(q.ev || '') }); return; }
-    if (m.type === 'ready') { sendClub(); return reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || '') }); }
+    if (m.type === 'ready') { sendClub(); return reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || ''), door: mgaDoor() ? 'mga' : '' }); }
     if (m.type === 'nav' && ['/dashboard','/members','/dashboard?view=c~list','/members?club=sterling-mga'].includes(m.to)) { wixLocation.to(m.to); return; } // the last one: owner's Clients tile
     // Kevin, Dec 7 2026 (no Birdie Board Solutions front door for Sterling MGA members): the board is the Sterling MGA's only,
     // so 'Log off and log in again' (block bbs-door) logs off and opens the Sterling MGA site (club link), never the home page.
-    if (m.type === 'logout') { try { await authentication.logout(); } catch (e) { } wixLocation.to('/members?club=sterling-mga'); return; }
+    if (m.type === 'logout') { leftMga(); try { await authentication.logout(); } catch (e) { } wixLocation.to('/members?club=sterling-mga'); return; }
     // Pro shop log-in (Kevin, Dec 15 2026): pro shop staff type last name + email, get a 6-digit code by email, and are signed
     // in here (backend board.web.js boardProCodeSend / boardProCodeLogin; the list is on Board & roles). Then the page reloads.
     if (m.type === 'proCodeSend') { try { const r = await board.boardProCodeSend(m.lastName, m.email); reply({ type: 'proCodeResult', step: 'send', ok: !!r.ok, message: r.message }); } catch (e) { reply({ type: 'proCodeResult', step: 'send', ok: false, message: 'We could not send a code just now. Please try again.' }); } return; }
@@ -51,6 +52,7 @@ $w.onReady(function () {
       try {
         const r = await board.boardProCodeLogin(m.lastName, m.email, m.code);
         if (!r.ok) return reply({ type: 'proCodeResult', step: 'login', ok: false, message: r.message });
+        cameByMga();
         await authentication.applySessionToken(r.sessionToken);
         reply({ type: 'proCodeResult', step: 'login', ok: true, message: 'Logged in.' });
         wixLocation.to(String(wixLocation.url || '/board'));

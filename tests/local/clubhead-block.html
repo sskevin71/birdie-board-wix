@@ -64,11 +64,13 @@ function menu(){
     hd.appendChild(b); hd.appendChild(m);
     if (getComputedStyle(hd).position === 'static') hd.style.position = 'relative';
   }
-  var items = [['/dashboard', '⛳ My Event Center']];
+  /* Kevin, Dec 30 2026: signed in by the MGA log-in = MGA things only, so no My Event Center line (the platform owner keeps it) */
+  var items = window.__bbsMgaDoor && !document.getElementById('bbsOcT') ? [] : [['/dashboard', '⛳ My Event Center']];
   if (document.getElementById('bbsOcT')) items.push(['/dashboard?view=c~list', '🗂️ Clients']);
   if (document.getElementById('bbsRoster')) items.push(['#roster', '👥 Board Members']);
   var h = items.map(function(i){ return '<button type="button" role="menuitem" class="bb-noic" data-ch-to="' + E(i[0]) + '">' + i[1] + '</button>'; }).join('');
   var mm = document.getElementById('chMenu'); if (mm.getAttribute('data-h') !== h) { mm.setAttribute('data-h', h); mm.innerHTML = h; }
+  if (b) b.style.display = mm.querySelector('button') ? '' : 'none'; /* other blocks add lines too */
 }
 function toggle(open){ var m = document.getElementById('chMenu'), b = document.getElementById('chMenuBtn'); if (!m || !b) return; var o = open == null ? m.hidden : open; m.hidden = !o; b.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('ch-menu', !!o); }
 document.addEventListener('click', function(e){

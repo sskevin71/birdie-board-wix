@@ -55,7 +55,7 @@ function seeHtml(){
     + '<li><b>My MGA Tournament Scores</b>: every MGA score of yours for the last 12 months, newest first (an MGA event you missed shows "did not play"), with the rounds that count toward your handicap marked; Everyone lists every member by name, and a tap on a name opens that player\'s scores.</li>'
     + '<li><b>My Season</b>: Player of the Year points and place, Horse Race and Hole-in-One.</li>'
     + '<li><b>All 2027 events</b> at the top of every screen.</li>'
-    + '</ul><p>The tiles open Results, POY Leaderboard, Who\'s Playing, Handicaps, Directory, Message the board, My Account and more. The <b>☰</b> button at the top right opens My Event Center and Log out.</p>';
+    + '</ul><p>The tiles open Results, POY Leaderboard, Who\'s Playing, Handicaps, Directory, Message the board, My Account and more. The <b>☰</b> button at the top right ' + (window.__bbsMgaDoor ? 'has Log out.' : 'opens My Event Center and Log out.') + '</p>';
 }
 function signHtml(){
   return '<div class="lh-note"><b>Sign-up for MGA events opens on this site Sunday, January 10, 2027, at 12:00 AM Central</b>, starting with the Rust Buster on Saturday, February 13.</div>'
