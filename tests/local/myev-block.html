@@ -1,0 +1,31 @@
+<!--bbs-blk:myev-->
+<style id="bbs-myev-css">
+/* My Events beside MGA Home, for the one member whose roster row says so (Kevin, Dec 31 2026). */
+#shHome .sh-tiles.mv-row{flex-wrap:wrap}
+#shHome #shMyEv .hv-ic{font-size:50px}
+@media (max-width:400px){#shHome .sh-tiles.hv-row.mv-row{gap:8px}}
+@media (max-width:360px){#shHome .sh-tiles.hv-row.mv-row{gap:4px}}
+</style>
+<script id="bbs-myev">
+(function(){
+/* Kevin, Dec 31 2026: "give him a my event icon next to the MGA icon ... let's make his MGA login, and then he'll see his my events".
+   The server says who (getDashboard myEvents, from Members.myEvents; backend/oneLogin.js). Every other MGA log-in keeps MGA things
+   only (Kevin, Dec 30 2026), so this draws nothing for them. The tile looks like the How-to videos tile and opens My Event Center. */
+if (window.__bbsMyEv) return; window.__bbsMyEv = 1;
+function on(){ try { return !!(state && state.dash && state.dash.onRoster && state.dash.myEvents === true); } catch(x){ return false; } }
+function tile(){
+  try {
+    var row = document.querySelector('#shHome .sh-tiles.hv-row'), b = document.getElementById('shMyEv'); /* the videos tile makes the row */
+    if (!on()) { if (b) b.remove(); return; }
+    if (!row || (b && row.contains(b))) return;
+    b = document.createElement('button'); b.type = 'button'; b.id = 'shMyEv'; b.className = 'sh-t hv-t bb-noic'; b.setAttribute('aria-label', 'My Events');
+    b.innerHTML = '<span class="hv-ic" aria-hidden="true">⛳</span><span class="lb">MY EVENTS</span>';
+    row.classList.add('mv-row'); row.insertBefore(b, row.firstElementChild ? row.firstElementChild.nextSibling : null);
+  } catch(x){}
+}
+document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('#shMyEv') : null; if (!t) return; e.preventDefault(); try { window.parent.postMessage({ bb: 1, type: 'nav', to: '/dashboard' }, '*'); } catch(x){} }, true);
+try { new MutationObserver(tile).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch(x){}
+setInterval(tile, 1000); tile();
+})();
+</script>
+<!--/bbs-blk:myev-->

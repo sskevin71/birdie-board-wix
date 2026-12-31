@@ -24,6 +24,7 @@ const before = (s, a, b) => { let i = -1, n = 0; while ((i = s.indexOf(b, i + 1)
 ok(before(mem, 'cameByMga();', 'await authentication.applySessionToken(') === 2 && before(brd, 'cameByMga();', 'await authentication.applySessionToken(') >= 1, 'every MGA log-in (last name + GHIN, emailed code, board code) sets the mark first');
 ok(/leftMga\(\);\s*authentication\.logout\(\)/.test(mem) && /leftMga\(\);/.test(brd) && /onLogout\(\(\) => leftMga\(\)\)/.test(mas) && /onLogin\(\(\) => otherLogin\(\)\)/.test(mas), 'log out clears it on every page');
 ok(/if \(await toMga\(\)\) return;/.test(dash) && /o\.owner \|\| o\.viewAs/.test(dash) && /leftMga\(\); return load\(\);/.test(dash), 'My Event Center sends an MGA log-in to MGA Home; not the platform owner; its own log-in opens it');
+ok(/if \(await myEventsAllowed\(\)\.catch\(\(\) => false\)\) return false;/.test(dash) && /trips\.me\.myEvents/.test(mas), 'the one exception is the member’s own roster setting (one-login.mjs)');
 ok(/ec: owner \|\| !mgaDoor\(\)/.test(mas), 'the site-wide tiles leave My Event Center off');
 // ---- the menus
 const menu = async (file, mocks, w, door, owner, sel, btn, name) => {

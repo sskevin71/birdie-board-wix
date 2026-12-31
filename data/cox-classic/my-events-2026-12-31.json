@@ -1,0 +1,5 @@
+{
+  "about": "Kevin, Dec 31 2026: the Cox Classic organizer signs in with his MGA log-in and finds the Cox Classic under My Events. For him only; every other MGA log-in shows MGA things only. His MGA email is not changed.",
+  "until": "2027-01-15T06:00:00Z",
+  "myEvents": { "organizationId": "sterling-mga", "players": [{ "firstName": "Ralph", "lastName": "Cox", "on": true, "groups": ["cox-classic"] }] }
+}

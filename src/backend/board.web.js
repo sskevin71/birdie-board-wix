@@ -17,6 +17,7 @@ import { PRO_ORG, PRO_AREAS_DEFAULT, PRO_AREA_CHOICES, PRO_VIEW, PRO_MAX, proRow
 import { invitedByEmail } from 'backend/games';
 import { ownEntry, findGroups, askState, addAsk, answerAsk, waiting, joined } from 'backend/groupAccess'; // Kevin, Dec 30 2026: nobody sees a group he did not join
 import { readJoin, saveJoin, joinBooks, letIn } from 'backend/groupJoin';
+import { myEventsOn, runsByRecord } from 'backend/oneLogin'; // Kevin, Dec 31 2026: one MGA member runs his own trip from his MGA log-in
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { JOIN_ASK_SOURCE } from 'backend/joinAsk';
@@ -2239,23 +2240,29 @@ async function organizerGate() {
         // has his email. Only the platform owner sees every group. Before this every board officer saw every client's group.
         if (_OWN_ROWS.has(me)) return { me, full: true, orgIds: [] };
         const em = String(me.email || '').toLowerCase();
-        return { me, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(em), email: em }; } catch (err) {
+        return { me, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(em, false, [me]), email: em, rows: [me] }; } catch (err) {
         const wm = await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
         if (!wm) throw err;
         const email = err && err.viewAs ? String(err.viewAs.email || '') : String(wm.loginEmail || '').toLowerCase(); // view as: that person's groups, not the owner's
-        const orgs = email ? await ALL(wixData.query('Organizations')) : [];
-        const orgIds = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email)).map(o => o._id);
+        const orgs = email ? await ALL(wixData.query('Organizations')) : [], rows = await _loginRows(err && err.viewAs ? null : wm._id, email);
+        const orgIds = orgs.filter(o => o._id !== ORG && (((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email) || runsByRecord(o, rows))).map(o => o._id);
         // SBS-003: a consultant's clients too (not while the owner is viewing as someone: that person's own groups only)
         if (!(err && err.viewAs)) for (const id of (await consultantScope(wm)).orgIds) if (id !== ORG && !orgIds.includes(id)) orgIds.push(id);
         if (!orgIds.length) throw err;
         const c = wm.contactDetails || {};
-        return { me: { firstName: c.firstName || (wm.profile && wm.profile.nickname) || email.split('@')[0], lastName: c.lastName || '' }, full: false, orgIds, email };
+        const r0 = myEventsOn(rows) ? rows[0] : {}; // an MGA log-in made from the roster has no name of its own
+        return { me: { firstName: c.firstName || r0.nickname || r0.firstName || (wm.profile && wm.profile.nickname) || email.split('@')[0], lastName: c.lastName || r0.lastName || '' }, full: false, orgIds, email, rows };
     }
 }
-async function _adminOrgIds(email, noCons) {
+/** His roster rows: matched on his own log-in (member id or log-in email), nothing else. */
+async function _loginRows(wixMemberId, email) {
+    const q = async (f, v) => v ? ALL(wixData.query('Members').eq(f, v)).catch(() => []) : [];
+    return [...await q('wixMemberId', wixMemberId), ...await q('email', email)];
+}
+async function _adminOrgIds(email, noCons, rows) {
     if (!email) return [];
     const orgs = await ALL(wixData.query('Organizations'));
-    const ids = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email)).map(o => o._id);
+    const ids = orgs.filter(o => o._id !== ORG && (((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === email) || runsByRecord(o, rows))).map(o => o._id);
     // SBS-003: a board officer who is also a consultant gets her clients too (matched on the signed-in Wix member id)
     if (!noCons) for (const id of (await consultantScope()).orgIds) if (id !== ORG && !ids.includes(id)) ids.push(id);
     return ids;
@@ -2274,7 +2281,7 @@ export const organizerSaveGroupAdmins = webMethod(Permissions.SiteMember, async 
         const list = (Array.isArray(admins) ? admins : []).slice(0, 25).map(a => ({ name: String((a && a.name) || '').trim().slice(0, 80), email: String((a && a.email) || '').trim().toLowerCase().slice(0, 120) }))
             .filter(a => a.name && !seen.has((a.email || a.name).toLowerCase()) && seen.add((a.email || a.name).toLowerCase()));
         if (!list.length) throw new Error('A group needs at least one admin.');
-        if ((!g.full || g.sterlingOnly) && !list.some(a => a.email === g.email)) throw new Error('You can\'t remove yourself; ask another admin.');
+        if ((!g.full || g.sterlingOnly) && !list.some(a => a.email === g.email) && !runsByRecord({ _id: org._id, settings: { adminList: list } }, g.rows)) throw new Error('You can\'t remove yourself; ask another admin.');
         org.settings = { ...(org.settings || {}), adminList: list, admins: list.map(a => a.name) };
         await wixData.update('Organizations', org, SA);
         await auditIfOwner('Saved group admins', org._id, list.map(a => a.name).join(', '), viewingAs);
@@ -2375,7 +2382,8 @@ async function _myTrips(wm) {
     if (!email) return { me: null, trips: [] };
     const [allPeople, orgs, allEvents] = await Promise.all([ALL(wixData.query('TripMembers')), ALL(wixData.query('Organizations')), ALL(wixData.query('Events').ne('organizationId', ORG))]);
     const onList = (list) => (list || []).some(a => String(a.email || '').toLowerCase() === email);
-    const wholeOrgs = orgs.filter(o => o._id !== ORG && o.settings && (onList(o.settings.viewers) || onList(o.settings.adminList))).map(o => o._id);
+    const ros = await _loginRows(null, email);
+    const wholeOrgs = orgs.filter(o => o._id !== ORG && o.settings && (onList(o.settings.viewers) || onList(o.settings.adminList) || runsByRecord(o, ros))).map(o => o._id);
     // A player who signs in on the MGA page (last name + GHIN) uses his roster email, which is often not the
     // email the trip organizer typed in. So also match trip rows by his full name (Kevin, Nov 13 2026).
     const _nk = s => { s = String(s || ''); if (s.indexOf(',') > 0) { const p = s.split(',');
@@ -2384,7 +2392,6 @@ async function _myTrips(wm) {
     try {
         const cd = (wm && wm.contactDetails) || {};
         if (cd.firstName && cd.lastName) _names.add(_nk(cd.firstName + ' ' + cd.lastName));
-        const ros = (await ALL(wixData.query('Members'))).filter(m => String(m.email || '').toLowerCase() === email);
         ros.forEach(m => { if (m.firstName && m.lastName) _names.add(_nk(m.firstName + ' ' + m.lastName)); if (m.nickname && m.lastName) _names.add(_nk(m.nickname + ' ' + m.lastName)); });
     } catch (e) { /* name match is a bonus */ }
     const _first = allPeople.filter(r => String(r.email || '').toLowerCase() === email || (r.name && _names.has(_nk(r.name))));
@@ -2395,6 +2402,7 @@ async function _myTrips(wm) {
     const evs = allEvents.filter(e => tripIds.has(e._id) || wholeOrgs.includes(e.organizationId)).sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0));
     const c = (wm && wm.contactDetails) || {};
     const meOut = { firstName: c.firstName || email.split('@')[0], email };
+    if (myEventsOn(ros)) meOut.myEvents = true;
     // One login for everything: if he is on the MGA roster, his Event Center shows a button back to the MGA page,
     // and an Admin button when he is on the board (Kevin, Nov 13 2026).
     try {
@@ -2454,6 +2462,11 @@ async function _myTrips(wm) {
     });
     return { me: meOut, trips };
 }
+/** Does My Event Center open for this MGA log-in? Only for a member whose roster row says so (backend/oneLogin.js). */
+export const myEventsAllowed = webMethod(Permissions.SiteMember, async () => {
+    const wm = await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
+    return !!wm && myEventsOn(await _loginRows(wm._id, String(wm.loginEmail || '').toLowerCase()));
+});
 export const myTrips = webMethod(Permissions.SiteMember, async () => _myTrips(await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null)));
 
 // ---- Board election (board side): any board admin can run it ----
@@ -2567,7 +2580,7 @@ async function _who(as) {
     const emails = new Set([email, ...rows.map(x => String(x.email || '').toLowerCase())].filter(Boolean));
     const cd = wm.contactDetails || {};
     const name = rows[0] ? (String(rows[0].firstName || '') + ' ' + String(rows[0].lastName || '')).trim() : [cd.firstName, cd.lastName].filter(Boolean).join(' ');
-    return { wm, emails, memberIds: new Set(rows.map(x => x._id)), name, owner: !as && wm._id === PLATFORM_OWNER_ID };
+    return { wm, rows, emails, memberIds: new Set(rows.map(x => x._id)), name, owner: !as && wm._id === PLATFORM_OWNER_ID };
 }
 // Charity tournaments: no rooms / who's going; sponsors, logo, course, fees and contests instead.
 const CHARITY_TIERS = ['Title', 'Presenting', 'Eagle', 'Birdie', 'Par', 'Hole', 'Cart', 'Beverage', 'Lunch', 'In-kind'];
@@ -2623,6 +2636,7 @@ async function _gEventsFor(org) {
 async function _gRole(org, me) {
     if (me.owner) return 'admin';
     if (_gAdmins(org).some(a => me.emails.has(String(a.email || '').toLowerCase()))) return 'admin';
+    if (runsByRecord(org, me.rows)) return 'admin'; // Kevin, Dec 31 2026: backend/oneLogin.js
     // SBS-003 (Dec 7 2026): a consultant of this group (it is her consultancy or settings.runBy names it) is an admin.
     // Matched on the Wix member id Wix reports (view-as members have none, so they never get it). An extra yes only.
     if (me.wm && me.wm._id) { if (!me._cons) me._cons = await consultantScope(me.wm); if (me._cons.orgIds.includes(org._id)) return 'admin'; }
@@ -3191,9 +3205,9 @@ function _vaIdent(a) {
 async function _gateAs(as) {
     const rows = as.email ? await ALL(wixData.query('Members').eq('organizationId', ORG).eq('email', as.email)) : [];
     const m = rows.find(x => ['admin', 'board', 'owner'].includes(String(x.role || '').toLowerCase()));
-    if (m) return { me: m, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(as.email, true), email: as.email }; // same as organizerGate: the owner is never viewed as
+    if (m) return { me: m, full: true, sterlingOnly: true, orgIds: await _adminOrgIds(as.email, true, rows), email: as.email }; // same as organizerGate: the owner is never viewed as
     const orgs = as.email ? await ALL(wixData.query('Organizations')) : [];
-    const orgIds = orgs.filter(o => o._id !== ORG && ((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === as.email)).map(o => o._id);
+    const orgIds = orgs.filter(o => o._id !== ORG && (((o.settings && o.settings.adminList) || []).some(a => String(a.email || '').toLowerCase() === as.email) || runsByRecord(o, rows))).map(o => o._id);
     if (!orgIds.length) throw new Error('Board admins only.');
     const p = as.name.split(/\s+/);
     return { me: { firstName: p[0] || as.email.split('@')[0], lastName: p.slice(1).join(' ') }, full: false, orgIds, email: as.email };

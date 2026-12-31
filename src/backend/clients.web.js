@@ -5,6 +5,7 @@ import wixData from 'backend/safeData'; // wix-data with writes that cannot lose
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit, requireConsultantFor } from 'backend/owner';
 import { consultantClients } from 'backend/consultant';
+import { runsByRecord } from 'backend/oneLogin'; // Kevin, Dec 31 2026: one MGA member runs his own trip from his MGA log-in
 import { ryderPosted, RYDER_STORE } from 'backend/ryderPoints'; // a posted MGA Ryder Cup result goes to the season points (Kevin, Dec 30 2026)
 import { tripOrder, tripDates } from 'backend/tripCore'; // Kevin, Dec 31 2026: a client with more than one trip opens on the next one
 import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
@@ -33,7 +34,8 @@ async function viewer() {
     const owner = m._id === PLATFORM_OWNER_ID;
     // SBS-003 (Dec 7 2026): the groups this member covers as a consultant (matched on the Wix member id Wix reports)
     const cons = owner || siteAdmin ? { orgIds: [], consultancy: null } : await consultantScope(m);
-    return { loggedIn: true, email, name, siteAdmin, owner, memberId: m._id, consOrgIds: cons.orgIds, consultancy: cons.consultancy };
+    const rows = (await Promise.all([['wixMemberId', m._id], ['email', email]].map(([f, x]) => x ? wixData.query('Members').eq(f, x).limit(50).find(OPTS).then(r => r.items).catch(() => []) : []))).flat();
+    return { loggedIn: true, email, name, siteAdmin, owner, rows, memberId: m._id, consOrgIds: cons.orgIds, consultancy: cons.consultancy };
   } catch (e) {
     return { loggedIn: false, email: '', name: '', siteAdmin: false };
   }
@@ -43,14 +45,14 @@ function isOrgAdmin(org, v) {
   if (!v.loggedIn) return false;
   if (v.owner || v.siteAdmin) return true; // platform owner keyed on his Wix member ID (build OWN-1)
   const list = (org && org.settings && org.settings.adminList) || [];
-  if (list.some(a => String(a.email || '').toLowerCase() === v.email)) return true;
+  if (list.some(a => String(a.email || '').toLowerCase() === v.email) || runsByRecord(org, v.rows)) return true;
   return !!org && (v.consOrgIds || []).includes(org._id); // SBS-003: a consultant of this client (an extra yes only)
 }
 /** SBS-003: true when this viewer is an admin of org ONLY as its consultant (her writes then go to the owner's log). */
 function _consOnly(org, v) {
   if (!v || !v.loggedIn || v.owner || v.siteAdmin || !org) return false;
   const list = (org.settings && org.settings.adminList) || [];
-  if (list.some(a => String(a.email || '').toLowerCase() === v.email)) return false;
+  if (list.some(a => String(a.email || '').toLowerCase() === v.email) || runsByRecord(org, v.rows)) return false;
   return (v.consOrgIds || []).includes(org._id);
 }
 function _consAudit(action, org, detail, v) {
