@@ -18,7 +18,8 @@ html.hm-on,html.hm-on body{overflow:hidden}
    that has photos. Three ways in: the Hole map tile on Home, the same line in the Menu, and a button on that course's round under
    Golf Days. The map itself is public/aerialApp.js (made from tests/local/aerial-block.html); the page sends it when it is first
    asked for ('bbs-holemap'), so nobody else waits for it. It opens over the whole screen; closing it goes back to the same place.
-   A refresh with the map open opens it again on the same hole. Marks stay on the phone. To undo, remove this block and the
+   A refresh with the map open opens it again on the same hole. Each day has a round of its own.
+   Marks stay on the phone. To undo, remove this block and the
    two bbsHole lines in trip(). */
 (function(){
 var MAPS=[{id:'diamondhead-cardinal',is:/cardinal/i}],TEES=/\b(Black|Blue|White|Gold|Red)\b/i,KEY='bbsHoleMap',box=null,made=null,from=null,title='';
@@ -27,26 +28,25 @@ function teeOf(t){var m=String(t||'').match(TEES);return m?m[1].charAt(0).toUppe
 function keep(v){try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}}
 function kept(){try{return JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){return null}}
 function say(m){window.parent.postMessage(m,'*')}
-function btn(id,tee,words,esc){return '<button type="button" class="hm-b" data-holemap="'+esc(id)+'" data-tee="'+esc(tee)+'">'+words+'</button>'}
+function btn(r,words,esc){return '<button type="button" class="hm-b" data-holemap="'+esc(mapOf(r.course))+'" data-day="'+esc(r.day||'')+'" data-tee="'+esc(teeOf(r.tees))+'" aria-label="'+esc('Hole map, '+(r.day?r.day+', ':'')+r.course)+'">'+words+'</button>'}
 /* trip() hands over its screens; this adds the Hole map one when a round is on a course with photos */
 window.bbsHoleMap=function(PAGES,D,rounds,esc){
   rounds=Array.isArray(rounds)?rounds:[];if(!D||D.holeMap!==true||!rounds.some(function(r){return r&&mapOf(r.course)}))return;
-  title=String((D.org&&D.org.title)||'');var list=[];
-  rounds.forEach(function(r){if(!r||!r.course)return;var c=list.filter(function(x){return x.name===r.course})[0];if(!c)list.push(c={name:r.course,id:mapOf(r.course),tee:teeOf(r.tees),days:[]});if(r.day)c.days.push(r.day)});
-  window.bbsHoleBtn=function(r){var id=r&&mapOf(r.course);return id?btn(id,teeOf(r.tees),'🗺️ Hole map',esc):''};
+  title=String((D.org&&D.org.title)||'');rounds=rounds.filter(function(r){return r&&r.course});
+  window.bbsHoleBtn=function(r){return r&&mapOf(r.course)?btn(r,'🗺️ Hole map',esc):''};
   PAGES.holemap={title:'Hole map',icon:'🗺️',blurb:'Tap where your ball went',html:function(){
-    return '<div class="card"><p class="hm-p">Tap the photo where each shot went. It shows the yards of the shot and the yards left to the green.</p>'+list.map(function(c){
-      return '<div class="hm-r"><div><b>'+esc(c.name)+'</b><span>'+esc(c.days.join(' and '))+(c.id?'':(c.days.length?', ':'')+'no photos yet')+'</span></div>'+(c.id?btn(c.id,c.tee,'Open the hole map',esc):'')+'</div>'}).join('')+'</div>'}};
-  var k=kept();if(k&&list.some(function(c){return c.id===k.course}))setTimeout(function(){open(k.course,k.tee)},0)};
+    return '<div class="card"><p class="hm-p">Tap the photo where each shot went. It shows the yards of the shot and the yards left to the green.</p>'+rounds.map(function(r){var on=mapOf(r.course);
+      return '<div class="hm-r"><div><b>'+esc(r.course)+'</b><span>'+esc(r.day||'')+(on?'':(r.day?', ':'')+'no photos yet')+'</span></div>'+(on?btn(r,'Open the hole map',esc):'')+'</div>'}).join('')+'</div>'}};
+  var k=kept();if(k&&rounds.some(function(r){return mapOf(r.course)===k.course}))setTimeout(function(){open(k.course,k.day,k.tee)},0)};
 function size(h){if(!box)return;box.style.height=h&&innerHeight>h+60?h+'px':'100%'} /* a box on the page that is still taller than the screen: only as much of it as shows */
 function fill(){if(!box||!made||box.querySelector('iframe'))return;var f=document.createElement('iframe');f.title='Hole map';f.name='aerial:'+JSON.stringify(box.want);if(made.src)f.src=made.src;else f.srcdoc=made.html;box.innerHTML='';box.appendChild(f);f.onload=function(){try{f.contentWindow.focus()}catch(e){}}}
-function open(course,tee){if(box)return;from=document.activeElement;keep({course:course,tee:tee});
-  box=document.createElement('div');box.id='hmBox';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Hole map');box.want={course:course,tee:tee,back:title};
+function open(course,day,tee){if(box)return;from=document.activeElement;keep({course:course,day:day,tee:tee});
+  box=document.createElement('div');box.id='hmBox';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Hole map');box.want={course:course,day:day,tee:tee,back:title};
   box.innerHTML='<p>Opening the hole map</p><button type="button" class="hm-b">Close</button>';box.querySelector('button').onclick=close;
   document.body.appendChild(box);document.documentElement.classList.add('hm-on');fill();
   (function ask(n){if(!box||n>8)return;if(n&&box.querySelector('iframe'))return;say({type:'bbs-holemap',on:true});setTimeout(function(){ask(n+1)},2500);if(n===4)box.querySelector('p').textContent='The hole map didn’t open. Check your signal, then close this and try again.'})(0)}
 function close(){if(!box)return;box.parentNode.removeChild(box);box=null;keep(null);document.documentElement.classList.remove('hm-on');say({type:'bbs-holemap',on:false});try{if(from&&document.contains(from))from.focus()}catch(e){}}
-document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-holemap]');if(b){e.preventDefault();open(b.getAttribute('data-holemap'),b.getAttribute('data-tee'))}});
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-holemap]');if(b){e.preventDefault();open(b.getAttribute('data-holemap'),b.getAttribute('data-day'),b.getAttribute('data-tee'))}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 window.addEventListener('message',function(e){var m=(e&&e.data)||{};
   if(m.type==='bbs-holemap'&&(m.html||m.src)){made=m;fill()}

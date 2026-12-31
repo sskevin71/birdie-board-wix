@@ -128,9 +128,9 @@ select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:
 // Tap to mark your shot on an aerial photo of the hole (Kevin, Dec 30 2026). Test copy: only the Cox Classic page opens this, and only on a test copy.
 // Marks are kept as longitude and latitude, so they stay right if a sharper photo replaces this one.
 // Opened from an event's page (the Cox Classic page, tests/local/holemap-block.html), that page names this frame 'aerial:' and
-// {course, tee, back}: only that course shows, there is a way back to the page, and the course picked last on its own page is left alone.
+// {course, day, tee, back}: only that course shows, each day keeps a round of its own, there is a way back to the page, and the course picked last on its own page is left alone.
 let EMB=null; try{if(/^aerial:/.test(name))EMB=JSON.parse(name.slice(7))}catch(e){}
-const ALL=/*COURSES*/[]/*END*/, COURSES=EMB?ALL.filter(c=>c.id===EMB.course):ALL, PHOTOS=/*PHOTOS*/'photos/'/*END*/, LAST='aerial-course', key=c=>'aerial-'+c.id+'-v1', NEAR=40, photoOf=n=>(/\{course\}/.test(PHOTOS)?PHOTOS.replace('{course}',C.id):PHOTOS+C.id+'/')+'hole-'+String(n).padStart(2,'0')+'.jpg';
+const ALL=/*COURSES*/[]/*END*/, COURSES=EMB?ALL.filter(c=>c.id===EMB.course):ALL, PHOTOS=/*PHOTOS*/'photos/'/*END*/, LAST='aerial-course', DAY=EMB&&EMB.day?String(EMB.day):'', key=c=>'aerial-'+c.id+(DAY?'-'+DAY.toLowerCase().replace(/[^a-z0-9]+/g,'-'):'')+'-v1', NEAR=40, photoOf=n=>(/\{course\}/.test(PHOTOS)?PHOTOS.replace('{course}',C.id):PHOTOS+C.id+'/')+'hole-'+String(n).padStart(2,'0')+'.jpg';
 let C=COURSES[0], N=C.size;
 const $=i=>document.getElementById(i), H=n=>C.holes[n-1];
 // ---- keeping the round (on this phone for now; the live version would save it to the player's own round)
@@ -201,7 +201,7 @@ function show(){
     if(shown!==h.n){shown=h.n;cross=null;const i=$('pic'),src=photoOf(h.n);$('wait').textContent='Getting the photo of hole '+h.n;i.style.visibility='hidden';
       i.onload=()=>{if(shown===h.n){i.style.visibility='';$('wait').textContent='';const x=new Image();x.src=photoOf(h.n%18+1)}};i.onerror=()=>{if(shown===h.n)$('wait').textContent='The photo didn’t load. Check your signal, then tap Holes and open this hole again.'};i.src=src;i.alt='Aerial photo of hole '+h.n;$('credit').textContent=h.photo||C.photo;fit()}
     draw()}
-  else{shown=0;$('ttl').textContent=v==='round'?'My round':v==='courses'?'Hole map':C.name;$('stl').textContent=v==='round'?C.name+', '+S.tee:'Tap to mark your shots'}
+  else{shown=0;$('ttl').textContent=v==='round'?'My round':v==='courses'?'Hole map':C.name;$('stl').textContent=v==='round'?(DAY?DAY+', ':'')+C.name+', '+S.tee:DAY?DAY+' round':'Tap to mark your shots'}
   if(v==='courses')coursePage();
   if(v==='start')startPage(); if(v==='round')roundPage();
 }
