@@ -35,7 +35,7 @@ Edit this file to change what the agent builds; newest Kevin instruction wins.
 - Backend web methods: export from the `.web.js` file AND add the name to the page's `ALLOWED` list when the page uses one.
 - CMS data: use the Wix connector (CallWixSiteAPI / ExecuteWixAPI) for reads and for rows a feature needs. Never edit or delete members' rows, results, scores, money or login data. Remove your own test rows.
 
-## ONE LOG-IN FOR A MEMBER WHO RUNS HIS OWN TRIP (Kevin, Dec 31 2026: "let's make his MGA login, and then he'll see his my events, and inside that he'll see the Cox Classic")
+## ONE LOG-IN FOR A MEMBER WHO RUNS HIS OWN TRIP (Kevin, Dec 31 2026: "let's make his MGA login, and then he'll see his my events, and inside that he'll see the Cox Classic") LIVE Dec 31 2026 (Kevin: "Put it live")
 - An exception for one member at a time to the Dec 30 rule (an MGA log-in shows MGA things only). The setting is on his own roster row, `Members.myEvents = { on: true, groups: ['<group id>'] }`, written only by the data sync (scripts/my-events.mjs; data file with names and group ids only). To add another person, add a data file; `on: false` takes it away.
 - Rules: src/backend/oneLogin.js. `on` = the MY EVENTS tile beside MGA HOME (block bbs-myev, tests/local/myev-block.html, apply name myev) and My Event Center opens for his MGA log-in. `groups` = he runs those groups while their own admin list still has his name, although it has another email. No email is joined or changed, and the other email gives nothing in the MGA.
 - Tests: one-login.mjs (server), one-login-screens.mjs (screens), both in the gate.
