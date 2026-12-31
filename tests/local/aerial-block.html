@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sterling hole map</title>
-<meta name="claude:search" content="A phone tool for marking golf shots on an aerial photo of each of the 18 holes at Sterling Country Club. Pick your tees, tap where the ball went, drag a ball to move it, and see the yards of each shot and the yards left to the green. A round list shows every hole. Also called a hole map, shot tracker or tap to mark.">
+<title>Hole map</title>
+<meta name="claude:search" content="A phone tool for marking golf shots on an aerial photo of each hole, for Sterling Country Club and Diamondhead Cardinal, 18 holes each. Pick a course and tees, tap where the ball went, drag a ball to move it, and see the yards of each shot and the yards left to the green. A round list shows every hole. Also called a hole map, shot tracker or tap to mark.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -49,6 +49,10 @@ header .ar{width:48px;padding:0;font-size:30px;line-height:1}
 .tees button[aria-pressed=true]{border:4px solid var(--green);background:var(--pale)}
 .tees i{width:26px;height:26px;border-radius:50%;border:2px solid var(--deep);flex:none}
 .tees span{display:block;font-weight:400}
+.crs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.crs button{background:#fff;border:2px solid var(--green);text-align:left;font-weight:400;min-height:88px;padding:14px 16px}
+.crs b{display:block;font-size:23px;line-height:1.2}
+.crs span{display:block;color:var(--soft)}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
 select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:8px 12px;background:#fff;font-weight:700}
 .big{display:block;width:100%;min-height:60px;font-size:22px}
@@ -88,6 +92,11 @@ select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:
 <button class="ar" id="next" aria-label="Next hole">&#8250;</button>
 <button id="holes">Holes</button>
 </header>
+<section class="page" id="courses" hidden>
+<h2>Which course are you playing?</h2>
+<div class="crs" id="list"></div>
+<p>This is a test copy. Your marks stay on this phone.</p>
+</section>
 <section class="page" id="start" hidden>
 <h2>Which tees are you playing?</h2>
 <div class="tees" id="tees"></div>
@@ -108,7 +117,7 @@ select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:
 <p id="sum"></p>
 <h2>Front nine</h2><div class="nine" id="out"></div>
 <h2>Back nine</h2><div class="nine" id="in"></div>
-<div class="end"><button class="quiet" id="chg">Change tees</button><button class="quiet" id="fresh">Start a new round</button></div>
+<div class="end"><button class="quiet" id="chg">Change tees</button><button class="quiet" id="crs">Change course</button><button class="quiet" id="fresh">Start a new round</button></div>
 <div id="sure" hidden><p>Clear every ball you marked and start over?</p><div class="end"><button class="go" id="yes">Yes, start over</button><button class="quiet" id="no">Keep my round</button></div></div>
 </section>
 </div>
@@ -116,14 +125,19 @@ select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:
 {
 // Tap to mark your shot on an aerial photo of the hole (Kevin, Dec 30 2026). Test copy: nothing on the site opens this yet.
 // Marks are kept as longitude and latitude, so they stay right if a sharper photo replaces this one.
-const C=/*COURSE*/null/*END*/, PHOTOS=/*PHOTOS*/'photos/'/*END*/, KEY='aerial-'+C.id+'-v1', N=C.size, NEAR=40;
+const COURSES=/*COURSES*/[]/*END*/, PHOTOS=/*PHOTOS*/'photos/'/*END*/, LAST='aerial-course', key=c=>'aerial-'+c.id+'-v1', NEAR=40;
+let C=COURSES[0], N=C.size;
 const $=i=>document.getElementById(i), H=n=>C.holes[n-1];
 // ---- keeping the round (on this phone for now; the live version would save it to the player's own round)
-let mem=null;
-const store={load(){try{const t=localStorage.getItem(KEY);if(t)return JSON.parse(t)}catch(e){}return mem},save(s){mem=s;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}};
+const mem={}, get=k=>{try{const t=localStorage.getItem(k);if(t!==null)return t}catch(e){}return k in mem?mem[k]:null}, put=(k,t)=>{mem[k]=t;try{localStorage.setItem(k,t)}catch(e){}};
 const blank=()=>({v:1,tee:'White',first:1,cur:1,view:'start',on:false,holes:{}});
-let S=store.load(); if(!S||S.v!==1||!S.holes)S=blank();
-const save=()=>store.save(S);
+const saved=c=>{let s=null;try{s=JSON.parse(get(key(c)))}catch(e){}return s&&s.v===1&&s.holes?s:null};
+// opens on the course last used; with none yet, or while choosing, on the list of courses
+let picking=false; {const last=get(LAST), c=COURSES.find(c=>c.id===last)||(last===null&&COURSES.find(saved)); if(c)C=c; else picking=true}
+let S=saved(C)||blank(); N=C.size;
+const save=()=>put(key(C),JSON.stringify(S));
+function openCourse(c){C=c;N=c.size;S=saved(c)||blank();shown=0;cross=null;picking=false;put(LAST,c.id);show()}
+function pickCourse(){save();picking=true;put(LAST,'');show()}
 const rec=n=>S.holes[n]||(S.holes[n]={m:[],done:false,start:null,u:[]});
 // ---- photo dot <-> place on the earth
 const toLL=(h,p)=>{const g=h.geo;return[+(g[0]*p[0]+g[1]*p[1]+g[2]).toFixed(7),+(g[3]*p[0]+g[4]*p[1]+g[5]).toFixed(7)]};
@@ -142,7 +156,7 @@ function clampV(){V.s=Math.min(Math.max(V.s,V.min),V.min*8);const z=N*V.s;V.x=z<
 function fit(){const b=$('stage').getBoundingClientRect();V.w=b.width;V.hh=b.height;V.min=V.hh/N;V.s=V.min;V.x=(V.w-N*V.s)/2;V.y=(V.hh-N*V.s)/2;clampV()}
 function zoomAt(f,x,y){const p=pho(x,y);V.s=Math.min(Math.max(V.s*f,V.min),V.min*8);V.x=x-p[0]*V.s;V.y=y-p[1]*V.s;clampV();draw()}
 function draw(){
-  if(S.view!=='hole')return; const P=play(S.cur),h=P.h,o=[];
+  if(picking||S.view!=='hole')return; const P=play(S.cur),h=P.h,o=[];
   $('pic').style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`; $('pic').style.width=$('pic').style.height=N+'px';
   $('zout').disabled=V.s<=V.min*1.001; $('zin').disabled=V.s>=V.min*7.99;
   const ln=(a,b,c)=>o.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${c}/>`), W='stroke="#fff" stroke-width="4" stroke-linecap="round"';
@@ -176,17 +190,20 @@ function words(){
   $('skip').hidden=!!P.r.m.length||P.r.done; $('fwd').hidden=!P.r.done; $('fwd').textContent=S.cur===lastHole()?'See my round':'Next hole';
 }
 function show(){
-  save(); const v=S.view; for(const k of['start','hole','round'])$(k).hidden=k!==v;
-  document.body.classList.toggle('on-hole',v==='hole'); $('prev').hidden=$('next').hidden=v!=='hole'; $('holes').hidden=v==='start'&&!S.on; $('holes').textContent=v==='hole'?'Holes':v==='round'?'Back to hole '+S.cur:'My round';
+  if(!picking)save(); const v=picking?'courses':S.view; for(const k of['courses','start','hole','round'])$(k).hidden=k!==v;
+  document.body.classList.toggle('on-hole',v==='hole'); $('prev').hidden=$('next').hidden=v!=='hole'; $('holes').hidden=v==='courses'; $('holes').textContent=v==='hole'?'Holes':v==='round'?'Back to hole '+S.cur:S.on?'My round':'Courses';
   if(v==='hole'){const h=H(S.cur); $('ttl').innerHTML=`Hole ${h.n} <small>${S.tee}</small>`; $('stl').textContent=`Par ${h.par}, ${h.yards[S.tee]} yards`; words();
-    if(shown!==h.n){shown=h.n;cross=null;const i=$('pic'),src=PHOTOS+'hole-'+String(h.n).padStart(2,'0')+'.jpg';$('wait').textContent='Getting the photo of hole '+h.n;i.style.visibility='hidden';
-      i.onload=()=>{if(shown===h.n){i.style.visibility='';$('wait').textContent='';const x=new Image();x.src=PHOTOS+'hole-'+String(h.n%18+1).padStart(2,'0')+'.jpg'}};i.onerror=()=>{if(shown===h.n)$('wait').textContent='The photo didn’t load. Check your signal, then tap Holes and open this hole again.'};i.src=src;i.alt='Aerial photo of hole '+h.n;fit()}
+    if(shown!==h.n){shown=h.n;cross=null;const i=$('pic'),src=PHOTOS+C.id+'/hole-'+String(h.n).padStart(2,'0')+'.jpg';$('wait').textContent='Getting the photo of hole '+h.n;i.style.visibility='hidden';
+      i.onload=()=>{if(shown===h.n){i.style.visibility='';$('wait').textContent='';const x=new Image();x.src=PHOTOS+C.id+'/hole-'+String(h.n%18+1).padStart(2,'0')+'.jpg'}};i.onerror=()=>{if(shown===h.n)$('wait').textContent='The photo didn’t load. Check your signal, then tap Holes and open this hole again.'};i.src=src;i.alt='Aerial photo of hole '+h.n;$('credit').textContent=h.photo||C.photo;fit()}
     draw()}
-  else{shown=0;$('ttl').textContent=v==='round'?'My round':'Sterling Country Club';$('stl').textContent=v==='round'?S.tee+' tees':'Tap to mark your shots'}
+  else{shown=0;$('ttl').textContent=v==='round'?'My round':v==='courses'?'Hole map':C.name;$('stl').textContent=v==='round'?C.name+', '+S.tee:'Tap to mark your shots'}
+  if(v==='courses')coursePage();
   if(v==='start')startPage(); if(v==='round')roundPage();
 }
 const DOT={Black:'#111',Blue:'#1f55c9',White:'#fff',Gold:'#f2c14e',Red:'#d81e1e'};
+function coursePage(){$('list').innerHTML=COURSES.map(c=>{const s=saved(c),d=s?Object.values(s.holes).filter(r=>r.done).length:0;return `<button id="c-${c.id}" data-course="${c.id}"><b>${c.name}</b><span>${s&&s.on?d+' of 18 holes finished':'18 holes'}</span></button>`}).join('')}
 function startPage(){
+  $('first').innerHTML=C.holes.map(h=>`<option value="${h.n}">Hole ${h.n}</option>`).join('');
   $('tees').innerHTML=C.tees.map(t=>`<button id="tee-${t}" data-tee="${t}" aria-pressed="${t===S.tee}"><i style="background:${DOT[t]}"></i><div><b>${t}</b><span>${C.holes.reduce((a,h)=>a+h.yards[t],0).toLocaleString('en-US')} yards</span></div></button>`).join('');
   $('first').value=S.first; $('begin').textContent=S.on?'Save':'Start on hole '+S.first; $('first').closest('.row').hidden=S.on;
   $('keep').textContent='This is a test copy. Your marks stay on this phone.';
@@ -210,12 +227,13 @@ on('undo',()=>{const r=rec(S.cur),t=r.u.pop();if(t)[r.m,r.done,r.start]=JSON.par
 on('lost',()=>change(r=>{r.m[r.m.length-1].lost=true})); on('on',()=>change(r=>{r.done=true}));
 on('fwd',()=>{if(S.cur===lastHole()){S.view='round';show()}else goHole(S.cur+1)}); on('skip',()=>{if(S.cur===lastHole()){S.view='round';show()}else goHole(S.cur+1)});
 on('next',()=>goHole(S.cur+1)); on('prev',()=>goHole(S.cur-1));
-on('holes',()=>{S.view=S.view==='round'?'hole':'round';show()});
+on('holes',()=>{if(S.view==='start'&&!S.on){pickCourse();return}S.view=S.view==='round'?'hole':'round';show()});
 on('begin',()=>{if(S.on)S.view='round';else{S.on=true;S.cur=S.first;S.view='hole'}show()});
+on('crs',pickCourse); $('list').addEventListener('click',e=>{const b=e.target.closest('[data-course]');if(b)openCourse(COURSES.find(c=>c.id===b.dataset.course))});
 on('chg',()=>{S.view='start';show()}); on('fresh',()=>{$('sure').hidden=false;$('yes').focus();$('sure').scrollIntoView({block:'nearest'})}); on('no',()=>{$('sure').hidden=true});
 on('yes',()=>{const t=S.tee;S=blank();S.tee=t;show()});
 $('tees').addEventListener('click',e=>{const b=e.target.closest('[data-tee]');if(b){S.tee=b.dataset.tee;save();startPage();$(b.id).focus()}});
-$('first').innerHTML=C.holes.map(h=>`<option value="${h.n}">Hole ${h.n}</option>`).join(''); $('first').addEventListener('change',e=>{S.first=+e.target.value;save();startPage()});
+$('first').addEventListener('change',e=>{S.first=+e.target.value;save();startPage()});
 $('round').addEventListener('click',e=>{const b=e.target.closest('[data-hole]');if(b)goHole(+b.dataset.hole)});
 on('zin',()=>zoomAt(1.6,V.w/2,V.hh/2)); on('zout',()=>zoomAt(1/1.6,V.w/2,V.hh/2));
 // ---- fingers: one tap marks, a finger on a ball or the white dot drags it, one finger moves a zoomed photo, two fingers zoom
@@ -241,8 +259,7 @@ st.addEventListener('keydown',e=>{if(e.target!==st)return;const d={ArrowLeft:[-1
   if(d){e.preventDefault();cross=cross||play(S.cur).at.slice();const k=(e.shiftKey?2:10)/V.s;cross=[Math.min(N,Math.max(0,cross[0]+d[0]*k)),Math.min(N,Math.max(0,cross[1]+d[1]*k))];draw()}
   else if(e.key==='Enter'&&cross){e.preventDefault();mark(cross)}});
 st.addEventListener('blur',draw);
-new ResizeObserver(()=>{if(S.view==='hole'){const b=st.getBoundingClientRect();if(Math.abs(b.width-V.w)>1||Math.abs(b.height-V.hh)>1){fit();draw()}}}).observe(st);
-$('credit').textContent=C.photo;
+new ResizeObserver(()=>{if(!picking&&S.view==='hole'){const b=st.getBoundingClientRect();if(Math.abs(b.width-V.w)>1||Math.abs(b.height-V.hh)>1){fit();draw()}}}).observe(st);
 show();
 }
 </script>
