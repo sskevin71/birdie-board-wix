@@ -73,7 +73,7 @@ function home() {
     t('setup', '📲', 'Get paid', ways || (d.setup.saved ? 'Turned off' : 'Not set up yet'), ways || d.setup.saved ? '' : 'no') +
     t('kind', d.kind === 'couples' ? '👫' : '🏌️', d.kind === 'guys' ? 'Guys trip' : d.kind === 'couples' ? 'Couples trip' : 'Guys or couples?', d.kind ? 'Tap to change' : 'Pick one', d.kind ? '' : 'no') +
     t('tell', '🎤', 'Tell Kevin', 'Talk or type') + '</div>' +
-    (d.videos ? '<div class="row"><a class="b" href="https://www.birdieboardsolutions.com/_functions/tripVideos" target="_blank" rel="noopener">▶ How-to videos</a></div>' : '');
+    (d.videos ? '<div class="row"><a class="b" href="https://www.birdieboardsolutions.com/_functions/tripVideos" target="_blank" rel="noopener">▶ How-to videos</a>' + (root.closest && root.closest('#bbsGV') ? '<a class="b" href="https://www.birdieboardsolutions.com/cox-classic" target="_blank" rel="noopener">🌐 Your guys’ page</a>' : '') + '</div>' : ''); // My Event Center only: the players' page (with the Messages center) has no other way in from there
   return h;
 }
 function mine(me) {
