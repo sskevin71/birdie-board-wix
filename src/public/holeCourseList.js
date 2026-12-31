@@ -12,7 +12,6 @@ export const HOLE_COURSE_LIST = [
   {"id":"cypress-bend","is":"cypress bend"},
   {"id":"memorial-park","is":"memorial park"},
   {"id":"gus-wortham","is":"wortham"},
-  {"id":"hermann-park","is":"hermann park"},
   {"id":"wildcat-highlands","is":"wildcat.*highlands|highlands.*wildcat"},
   {"id":"blackhorse-north","is":"black ?horse.*north|north.*black ?horse"},
   {"id":"blackhorse-south","is":"black ?horse.*south|south.*black ?horse"},

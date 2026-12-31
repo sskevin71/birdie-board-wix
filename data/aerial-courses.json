@@ -12,7 +12,7 @@
   {"id": "cypress-bend", "name": "Cypress Bend", "town": "Many, Louisiana", "match": "cypress bend", "live": true, "photosInRepo": false},
   {"id": "memorial-park", "name": "Memorial Park Golf Course", "town": "Houston, Texas", "match": "memorial park", "live": true, "photosInRepo": false},
   {"id": "gus-wortham", "name": "Gus Wortham Golf Course", "town": "Houston, Texas", "match": "wortham", "live": true, "photosInRepo": false},
-  {"id": "hermann-park", "name": "Hermann Park Golf Course", "town": "Houston, Texas", "match": "hermann park", "live": true, "photosInRepo": false},
+  {"id": "hermann-park", "name": "Hermann Park Golf Course", "town": "Houston, Texas", "match": "hermann park", "live": false, "photosInRepo": false},
   {"id": "wildcat-highlands", "name": "Wildcat Golf Club, Highlands", "town": "Houston, Texas", "match": "wildcat.*highlands|highlands.*wildcat", "live": true, "photosInRepo": false},
   {"id": "blackhorse-north", "name": "BlackHorse Golf Club, North", "town": "Cypress, Texas", "match": "black ?horse.*north|north.*black ?horse", "live": true, "photosInRepo": false},
   {"id": "blackhorse-south", "name": "BlackHorse Golf Club, South", "town": "Cypress, Texas", "match": "black ?horse.*south|south.*black ?horse", "live": true, "photosInRepo": false},
