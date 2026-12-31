@@ -219,11 +219,11 @@ export function chargeListMessage(ev, entries, o = {}) {
   // Two-day events (Kevin, Dec 18 2026, Test Masters sweep): skins are $20 a day, both days or neither, so the charge is the
   // buy-in x games x days ("$40 skins (2 days)"); it used to bill one day.
   const days = Math.max(1, Math.round(Number(o.skinsDays) || 1));
-  const fee = Number(ev.entryFee) || 0, skins = (Number(o.skinsBuyIn) || 0) * (o.skinsGames || 0) * days;
+  const fee = Number(ev.entryFee) || 0, skins = e => (o.skinsFor ? Number(o.skinsFor(e)) || 0 : (Number(o.skinsBuyIn) || 0) * (o.skinsGames || 0) * days); // skinsFor: the event's own price, player by player (Dec 31 2026)
   const owes = entries.filter(e => !e.feeCharged && ['entered', 'late cancel', 'NS', 'WD', 'DQ'].includes(e.status)).sort((a, b) => String(a.playerName || a.guestName).localeCompare(String(b.playerName || b.guestName)));
   let total = 0;
   const rows = owes.map(e => {
-    const sk = e.status === 'entered' && (o.skinsAll ? e.skins !== false : e.skins) ? skins : 0, amt = fee + sk; total += amt;
+    const sk = e.status === 'entered' && (o.skinsAll ? e.skins !== false : e.skins) ? skins(e) : 0, amt = fee + sk; total += amt;
     const parts = [fee ? `$${fee} entry` : '', sk ? `$${sk} skins${days > 1 ? ` (${days} days)` : ''}` : ''].filter(Boolean);
     return `${(e.playerName || e.guestName || '').padEnd(24)} ${parts.join(' + ') || '$0'}${parts.length > 1 ? ` = $${amt}` : ''}${e.status !== 'entered' ? ` (${e.status === 'NS' ? 'no-show' : e.status})` : ''}${e.isGuest ? ' (guest)' : ''}`;
   });

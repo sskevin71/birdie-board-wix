@@ -1,13 +1,9 @@
 // S-015 (Kevin, Dec 9 2026): src/backend/checkIn.js memberDues — hole-in-one back pay (through hioMemberYear), this event's
 // hole-in-one and skins (no skins back pay: Kevin, 3:10 PM), waivers, the "why" line and the My Season banner. Made-up rows only.
 // usage: node tests/local/check-in.mjs
-import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath, pathToFileURL } from 'url';
-const here = path.dirname(fileURLToPath(import.meta.url));
-const hio = pathToFileURL(path.join(here, '../../src/backend/hioClub.js')).href;
-const src = fs.readFileSync(path.join(here, '../../src/backend/checkIn.js'), 'utf8').replace("'backend/hioClub'", JSON.stringify(hio));
-const tmp = path.join(os.tmpdir(), 'ci-test-' + process.pid + '.mjs'); fs.writeFileSync(tmp, src);
-const C = await import(pathToFileURL(tmp).href); fs.unlinkSync(tmp);
-const H = await import(hio);
+await import('./wixsim/register.mjs'); // 'backend/...' resolves to src/backend
+const C = await import('backend/checkIn');
+const H = await import('backend/hioClub');
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 
 const rule = H.hioRule('sterling-mga');

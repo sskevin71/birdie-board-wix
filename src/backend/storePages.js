@@ -1,0 +1,4 @@
+// Which group runs each event page that keeps its settings in BBSStore (Willett, Ryder Cups, trips, Member-Guest, Santa's, the Rack).
+export const ST_EVENT_ORG = { 'willett-2man-2027': 'willett-2man', 'bill-henry-ryder-cup-2027': 'bill-henry-ryder-cup', 'sterling-mga-ryder-cup-2027': 'sterling-mga', 'sterling-santas-revenge-2026': 'sterling-mga', 'sterling-member-guest-2027': 'sterling-mga', 'cox-classic-13-2027': 'cox-classic', 'barnett-classic-2027': 'barnett-classic', 'bbs-indiv-template': '', 'bbs-fga-template': '', 'bill-henry-rack': 'bill-henry-ryder-cup', 'bill-henry-rack-numbers': 'bill-henry-ryder-cup' };
+/** Change-record ids of one group's event pages (backend/setupLog.js). */
+export const storePagesOf = orgId => Object.keys(ST_EVENT_ORG).filter(k => orgId && ST_EVENT_ORG[k] === orgId).map(k => 'page-' + k);

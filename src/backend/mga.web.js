@@ -42,6 +42,7 @@ import { computeFlightResults, suggestFlights, poyStandings, standingGapText, ra
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
 import { scoreForHandicap, birdieManiaCounts, isBirdieMania } from 'backend/birdieMania';
+import { skinsPrice, skinsOn, skinsDays, usd, placePoints, flightRules, ryderNumbers } from 'backend/eventSetup'; // an event's numbers come from its set-up (Kevin, Dec 31 2026)
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioPotRun, seasonOf as hioSeason } from 'backend/hioClub';
 import { isTestEvent as _isTestEv, isBoardTest as _isBoardTest, visibleEvents as _visEvents, realEvents as _realEvents, isTestSeason as _isTestSeason, isBoardRow as _isBoardRow } from 'backend/testEvent'; // Kevin, Dec 17 2026: board test events
 import { brandFor, eventBrandFor } from 'backend/clientBrand';
@@ -319,12 +320,12 @@ function _homeRules(e, cmS) {
   const out = [];
   try {
     const want = ['Time', 'Format', "How It's Played", 'Tees', 'Side Games'];
-    for (const r of buildSheet(e).rows) if (want.includes(r.label) && r.lines && r.lines.length) out.push({ label: r.label, lines: r.lines.map(String) });
+    for (const r of buildSheet(e).rows) if (want.includes(r.label)) { const l = (r.lines || []).map(String).filter(x => !/^Hole-in-One Club:/.test(x)); if (l.length) out.push({ label: r.label, lines: l }); } // skins and the Hole-in-One Club have their own lines below
   } catch (x) { /* an odd row: no rules shown */ }
   const d = e.details || {};
   if (out.length) {
-    const ts = _isTeamEv(e) ? Number(e.teamSize) || 1 : 1, buy = Number(d.skinsBuyIn) || 0;
-    const sk = ts > 1 && d.skins === 'gross' && buy > 0 ? `Gross team skins inside your flight, $${buy * ts} a team ($${buy} each)${d.skinsEntry === 'all' ? '.' : ` (optional: ${_joinWhere()})`}` : d.skins && d.skins !== 'none' ? `${String(d.skins).replace(/^./, c => c.toUpperCase())} skins${Number(d.skinsBuyIn) > 0 ? ', $' + Number(d.skinsBuyIn) : ''}${d.skinsEntry === 'all' ? ' (every player)' : ` (optional: ${_joinWhere()})`}` : 'No skins at this event.';
+    const ts = _isTeamEv(e) ? Number(e.teamSize) || 1 : 1, sp = skinsPrice(e, cmS && cmS.skinsPerDay), buy = sp.perDay, perD = sp.days > 1 ? ' a day' : ''; // the price he is charged (backend/eventSetup.js)
+    const sk = ts > 1 && d.skins === 'gross' && buy > 0 ? `Gross team skins inside your flight, ${usd(buy * ts)} a team${perD} (${usd(buy)} each)${d.skinsEntry === 'all' ? '.' : ` (optional: ${_joinWhere()})`}` : sp.on ? `${d.skins === 'both' ? 'Gross and net' : String(d.skins).replace(/^./, c => c.toUpperCase())} skins${buy > 0 ? ', ' + usd(buy) + perD : ''}${d.skinsEntry === 'all' ? ' (every player)' : ` (optional: ${_joinWhere()})`}` : 'No skins at this event.';
     out.push({ label: 'Skins', lines: [sk] });
     if (cmS && cmS.h1On !== false) out.push({ label: 'Hole-in-One Club', lines: [_cmH1Eligible(e, cmS) && _cmFee(e, cmS) > 0 ? `Counts for the Hole-in-One Club: ${_cmMoney(_cmFee(e, cmS))} (${_joinWhere()}).` : 'Does not count for the Hole-in-One Club.'] });
   }
@@ -551,9 +552,9 @@ const playersChooseTee = ev => !(ev.details && ev.details.teeSelection === 'admi
 /** Skins for an event: the game, buy-in, whether players opt in at sign up, and whether this member is in. */
 function skinsInfo(ev, mine) {
   const d = ev.details || {};
-  if (!d.skins || d.skins === 'none') return { skins: null };
+  if (!skinsOn(ev)) return { skins: null };
   const optIn = d.skinsEntry !== 'all';
-  return { skins: { game: d.skins, buyIn: Number(d.skinsBuyIn) || 0, optIn, carryover: !!d.skinsCarryover }, mySkins: mine && ['entered', 'waitlist'].includes(mine.status) ? (optIn ? !!mine.skins : true) : null };
+  return { skins: { game: d.skins, buyIn: skinsPrice(ev).perDay, days: skinsDays(ev), optIn, carryover: !!d.skinsCarryover }, mySkins: mine && ['entered', 'waitlist'].includes(mine.status) ? (optIn ? !!mine.skins : true) : null };
 }
 
 async function playerTournamentHandicap(memberId, ev, hmap, homeTee) {
@@ -827,7 +828,7 @@ export const eventResults = webMethod(Permissions.SiteMember, async (eventId, or
   return {
     title: `${String(ev.title || '').includes(String(new Date(ev.startDate).getFullYear())) ? '' : new Date(ev.startDate).getFullYear() + ' '}${ev.title} — Posted Tournament Results`, // no "2027 Test 2027 ..." (Dec 18 2026)
     teamEvent: (ev.teamSize || 1) > 1, oldSite: !!ev.oldSite, resultsPdf: ev.resultsPdf || null, logoUrl: _evOwnLogo(ev),
-    horseRace: ev.horseRace && ev.horseRace.publishedAt ? (() => { const st = horseRaceStandings(ev.horseRace.field || [], ev.horseRace.log || []); return { finished: st.finished, winner: st.winner, order: st.order, log: (ev.horseRace.log || []).map(s => ({ hole: s.hole, names: s.out.map(o => (ev.horseRace.field.find(f => f.id === o.id) || {}).name || o.name), note: s.note })) }; })() : null,
+    horseRace: ev.horseRace && ev.horseRace.publishedAt ? (() => { const st = horseRaceStandings(ev.horseRace.field || [], ev.horseRace.log || [], (ev.details || {}).hrPrizes || []); return { finished: st.finished, winner: st.winner, order: st.order, log: (ev.horseRace.log || []).map(s => ({ hole: s.hole, names: s.out.map(o => (ev.horseRace.field.find(f => f.id === o.id) || {}).name || o.name), note: s.note })) }; })() : null,
     flights: [...flights.values()].map(f => ({ ...f, gross: f.gross.sort((a, b) => a.place - b.place), net: f.net.sort((a, b) => a.place - b.place), overall: f.overall.sort((a, b) => a.place - b.place) })),
     sidePrizes: side.sort((a, b) => String(a.type).localeCompare(String(b.type)) || (a.hole || 0) - (b.hole || 0)),
   };
@@ -1258,7 +1259,7 @@ export const eventFlightPlan = webMethod(Permissions.SiteMember, async (eventId,
   if (rows.length) {
     const sv = _flSaved(entries, ev, { teamHcp, maxSpread });
     out.saved = { published: rows.some(r => r.published), flights: sv.flights.map(f => { const r = rows.find(x => x.number === f.number) || {};
-      return Object.assign(_flOut(f), { tieRule: r.tieRule || 'playoff', pointsPlaces: r.grossPointsPlaces || null }); }), unplaced: sv.unplaced, size: sv.size };
+      return Object.assign(_flOut(f), { tieRule: r.tieRule || '', pointsPlaces: r.grossPointsPlaces || null }); }), unplaced: sv.unplaced, size: sv.size };
   }
   return out;
 });
@@ -1283,12 +1284,14 @@ export const saveEventStarts = webMethod(Permissions.SiteMember, async (eventId,
 /** Save flights (admin may have moved players), then assign entries to flights. */
 export const saveFlights = webMethod(Permissions.SiteMember, async (eventId, flights, orgId = DEFAULT_ORG) => { await _vaBlock();
   await requireAdmin(orgId);
-  const [old, field, org] = await Promise.all([ALL(wixData.query('Flights').eq('eventId', eventId), _FRESH), ALL(wixData.query('Entries').eq('eventId', eventId), _FRESH), getOrg(orgId)]);
+  const [old, field] = await Promise.all([ALL(wixData.query('Flights').eq('eventId', eventId), _FRESH), ALL(wixData.query('Entries').eq('eventId', eventId), _FRESH)]);
   const known = new Set(field.map(e => e._id)), places = new Map(), rows = [];
   for (const f of flights) {
     const was = old.find(o => o.number === f.number) || {};
-    rows.push({ organizationId: orgId, eventId, number: f.number, low: f.low, high: f.high, tieRule: f.tieRule || (org.settings && org.settings.tieRule) || 'playoff',
-      grossPointsPlaces: f.grossPointsPlaces || null, netPointsPlaces: f.netPointsPlaces || null, grossMoneyPlaces: f.grossMoneyPlaces || 2, netMoneyPlaces: f.netMoneyPlaces || 2, published: !!f.published,
+    rows.push({ organizationId: orgId, eventId, number: f.number, low: f.low, high: f.high,
+      // Kevin, Dec 31 2026: a flight holds a tie rule or places only when the board gave this flight its own. Blank = the event's set-up, read when
+      // the results are worked out, so a later change to the event reaches the results.
+      tieRule: f.tieRule || null, grossPointsPlaces: f.grossPointsPlaces || null, netPointsPlaces: f.netPointsPlaces || null, grossMoneyPlaces: f.grossMoneyPlaces || null, netMoneyPlaces: f.netMoneyPlaces || null, published: !!f.published,
       ...(was.prizeGross ? { prizeGross: was.prizeGross } : {}), ...(was.prizeNet ? { prizeNet: was.prizeNet } : {}) }); // a flight's own prize money stays with it
     const ids = (f.players || []).map(p => p.entryId);
     if (ids.some(id => !known.has(id))) throw new _Say('A player in flight ' + f.number + ' is no longer in this event, so nothing changed. Open Flights again, then save.');
@@ -1326,8 +1329,10 @@ async function _publishResults(eventId, preview, orgId) {
     ALL(wixData.query('PrizeTables').eq('organizationId', orgId)),
     ev.courseId ? wixData.get('Courses', ev.courseId, SA) : null,
   ]);
-  const table = (ptables.find(p => p._id === ev.pointsTable || p.title === ev.pointsTable) || { places: [10, 7, 5, 3] }).places;
-  const prizeTable = prizeRows.filter(p => !p.eventId || p.eventId === eventId);
+  // Kevin, Dec 31 2026: "per tournament setup and rules should govern". Points, places, ties and prize money are read from the event's own
+  // set-up (backend/eventSetup.js); nothing is filled in from a number kept in the code. What is blank is said in the notes.
+  const pts = placePoints(ev, ptables), table = pts.places, own = Number(new Date(ev.startDate).getFullYear()) >= 2027;
+  const prizeTable = prizeRows.filter(p => p.eventId === eventId || (!own && !p.eventId)); // from 2027 no entry fee = no prize money, never the old club table
   const si = course && course.mensHoleHandicaps && course.mensHoleHandicaps.length === 18 ? course.mensHoleHandicaps : null;
   const statusMap = { entered: 'played', WD: 'WD', DQ: 'DQ', NS: 'NS', 'late cancel': 'LC' };
   const scoreBy = new Map(scores.map(s => [s.teamId || s.entryId || s.memberId, s]));
@@ -1373,15 +1378,20 @@ async function _publishResults(eventId, preview, orgId) {
     // per team or player, 1st then 2nd) is what was really paid and wins over the worked-out pot.
     const fixedPrize = (Array.isArray(fl.prizeGross) && fl.prizeGross.length) || (Array.isArray(fl.prizeNet) && fl.prizeNet.length) ? { gross: (fl.prizeGross || []).map(Number), net: (fl.prizeNet || []).map(Number) } : null;
     const prize = perPlayerPrize(fixedPrize || prizeFromPot(ev, potPlayers), ev.teamSize) || prizeForFlightSize(prizeTable, entrants); // team prize shared by its players (Dec 6)
+    const fr = flightRules(ev, fl, org.settings);
     const res = computeFlightResults(unitList, {
-      pointsTable: table, prize, tieRule: fl.tieRule || (org.settings && org.settings.tieRule) || 'playoff', strokeIndex: si,
+      pointsTable: table, prize, tieRule: fr.tieRule, strokeIndex: si,
       moneyPlayoffPlaces: po.money, pointsPlayoffPlaces: po.points, // P4 item 14: board policy Dec 3 2026 (backend/results playoffPlacesFor)
       participation: ev.participationPoints != null ? ev.participationPoints : 2, countsForPOY: ev.countsForPOY !== false,
-      grossPointsPlaces: fl.grossPointsPlaces || undefined, netPointsPlaces: fl.netPointsPlaces || undefined,
-      grossMoneyPlaces: fl.grossMoneyPlaces || 2, netMoneyPlaces: fl.netMoneyPlaces || 2,
+      grossPointsPlaces: fr.grossPointsPlaces ?? undefined, netPointsPlaces: fr.netPointsPlaces ?? undefined,
+      grossMoneyPlaces: fr.grossMoneyPlaces, netMoneyPlaces: fr.netMoneyPlaces,
       finishPoints: table.some(x => x > 0),
     });
     const notes = (res.notes || []).slice();
+    if (ev.countsForPOY !== false && !table.some(x => x > 0)) notes.push('No points are typed for finishing places in this event\u2019s set-up, so players get only the points for playing.');
+    if (own && !fixedPrize && !(Number(ev.entryFee) > 0) && (fr.grossMoneyPlaces || fr.netMoneyPlaces)) notes.push('The entry fee is blank in this event\u2019s set-up, so prize money is $0.');
+    const paysN = Math.max(prize.gross.length, prize.net.length), wantN = Math.max(fr.grossMoneyPlaces, fr.netMoneyPlaces);
+    if (own && paysN && wantN && paysN !== wantN) notes.push(`This event\u2019s set-up pays ${wantN} place${wantN === 1 ? '' : 's'} but its prize split has ${paysN}. Fix the split on the event, then publish.`);
     const miss = missingDays.filter(x => x.flight === fnum);
     if (miss.length) notes.unshift(`Day ${[...new Set(miss.flatMap(x => x.days))].sort().join(' and ')} not in yet for ${miss.map(x => String(x.name).split(',')[0]).join(', ')}. Their total stays blank until every day is entered.`);
     if (nDays > 1) { const pd = new Map(unitList.map(u => [u.id, u.perDay])); for (const r of res.rows) { const d = pd.get(r.unitId); if (d) r.days = d; } }
@@ -2939,7 +2949,7 @@ export const holesSetTee = webMethod(Permissions.SiteMember, async (eventId, key
    Skins + MGA Hole-in-One Club charges at sign-up (Kevin, Nov 28 2026).
    - Two tick boxes on the sign-up: "Skins" and "MGA Hole-in-One Club".
    - Prices are board settings (ClubMoneySettings): skins $ per player per tournament day (default 20),
-     Hole-in-One Club $ per eligible tournament (default 3). An event can carry details.skinsPerDay to override.
+     Hole-in-One Club $ per eligible tournament (default 3). The price typed on the event (its skins price) is the one charged and the one in the pot (backend/eventSetup.js); the club price only fills a blank.
    - Hole-in-One Club back pay: every eligible tournament since season start that the member was not in the club
      for is charged at the club fee, plus this tournament. Skins never has back pay.
    - One ClubCharges line per charge, rate kept on the line; a fee change never rewrites old lines.
@@ -2961,17 +2971,8 @@ async function _cmSettings(orgId) {
 }
 function _cmFee(ev, s) { return hioFee(ev, s && s.rule, s ? s.h1Fee : 0); }
 function _cmMoney(n) { n = Math.round(Number(n || 0) * 100) / 100; return '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2)); }
-function _cmDays(ev) {
-  const d = ev.details || {};
-  if (Number(d.days) > 0) return Math.min(7, Math.round(Number(d.days)));
-  if (ev.startDate && ev.endDate) {
-    const a = new Date(ev.startDate), b = new Date(ev.endDate);
-    const n = Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000) + 1;
-    if (n >= 1 && n <= 7) return n;
-  }
-  return 1;
-}
-function _cmSkinsOffered(ev) { const d = (ev && ev.details) || {}; return !!ev && d.skins !== 'none' && !hrOn(ev); }
+function _cmDays(ev) { return skinsDays(ev); }
+function _cmSkinsOffered(ev) { return skinsOn(ev) && !hrOn(ev); } // no charge unless the event's set-up picks a skins game
 function _cmH1Eligible(ev, s) {
   if (s && s.rule) return hioEligible(ev, s.rule); // P4 item 15 (Sterling MGA board, Dec 3 2026)
   if (!ev || ev.status === 'cancelled') return false;
@@ -2979,7 +2980,7 @@ function _cmH1Eligible(ev, s) {
   if (ev.h1Eligible === true) return true;
   return !hrOn(ev); // default ON for every tournament; the board can switch an event off
 }
-function _cmSkinsRate(ev, s) { const d = (ev && ev.details) || {}; return Number(d.skinsPerDay) > 0 ? Number(d.skinsPerDay) : (Number(s.skinsPerDay) || 0); }
+function _cmSkinsRate(ev, s) { return skinsPrice(ev, s && s.skinsPerDay).perDay; } // the event's own price (backend/eventSetup.js)
 function _cmSeasonStart(ev, s) {
   if (s.seasonStart) { const d = new Date(s.seasonStart); if (!isNaN(d.getTime())) return d; }
   return new Date(new Date(ev.startDate || Date.now()).getFullYear(), 0, 1);
@@ -3013,7 +3014,7 @@ async function _cmQuote(ev, member, wantSkins, wantH1, orgId, s) {
     if (covered.has(ev._id)) h1Already = true;
     else { h1This = fee; lines.push({ type: 'h1_event_fee', qty: 1, rate: fee, amount: fee, forEventId: ev._id, forEventTitle: ev.title, label: 'This event: ' + ev.title }); }
     if (h1Already && !missed) parts.push('Hole-in-One Club: already paid for this event');
-    else if (missed) parts.push('Hole-in-One Club: ' + missed + ' missed event' + (missed === 1 ? '' : 's') + ' × ' + _cmMoney(fee) + ' = ' + _cmMoney(backPay) + ' back pay' + (h1This ? ' + ' + _cmMoney(h1This) + ' this event' : ''));
+    else if (missed) parts.push('Hole-in-One Club: ' + missed + ' missed event' + (missed === 1 ? '' : 's') + (backPay === missed * fee ? ' × ' + _cmMoney(fee) + ' = ' : ' = ') + _cmMoney(backPay) + ' back pay' + (h1This ? ' + ' + _cmMoney(h1This) + ' this event' : ''));
     else parts.push('Hole-in-One Club: ' + _cmMoney(h1This) + ' this event');
   }
   if (wantSkins && _cmSkinsOffered(ev)) {

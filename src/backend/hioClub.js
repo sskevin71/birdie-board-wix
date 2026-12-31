@@ -39,8 +39,10 @@ export function sameKindLines(lines, seasonEvents) {
   return (lines || []).filter(l => (Number(l && l.season) >= 9000) === test);
 }
 
-/** The fee for an event: the season's fee from the rule, else the club's general fee. */
+/** The fee for an event: the one typed in the event's set-up, else the season's fee from the rule, else the club's general fee. */
 export function hioFee(ev, rule, generalFee) {
+  const own = ev && ev.details ? ev.details.h1Fee : null; // Kevin, Dec 31 2026: the event's set-up governs
+  if (own != null && own !== '' && Number(own) >= 0) return Number(own);
   const key = seasonOf(ev), k = Number(key) >= 9000 ? String(Number(key) - 7000) : key; // test season 9027 -> 2027's fee
   const f = rule && rule.fees ? rule.fees[k] : undefined;
   return f != null && f !== '' && !isNaN(Number(f)) ? Number(f) : Number(generalFee) || 0;
