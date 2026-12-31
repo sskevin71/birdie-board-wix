@@ -4,7 +4,9 @@
 // not send until Kevin says"): nothing is sent from here. Plus one draft Events row "<client> golf tournament" with no date,
 // no prices and no money. Nothing else is touched.
 
-export const CLIENT_TYPES = { charity: 'charity tournament', corporate: 'corporate outing', other: 'other' };
+export const CLIENT_TYPES = { charity: 'charity tournament', corporate: 'corporate outing', guystrip: 'golf trip (away)', couplestrip: 'golf trip (couples, away)', other: 'other' };
+/** Guys trip or couples trip, picked when a trip client is added (Kevin, Dec 31 2026): it sets the words on their page. */
+export const CLIENT_TRIP_KIND = { guystrip: 'guys', couplestrip: 'couples' };
 export const HOLD = 'hold - do not send until Kevin says';
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 
@@ -38,7 +40,7 @@ export function cleanClientForm(form) {
     if (seen.has(em)) return;
     seen.add(em); admins.push({ name: nm, email: em });
   });
-  return { name, type, contactName, admins };
+  return { name, type, contactName, admins, tripKind: CLIENT_TRIP_KIND[String(f.type || '')] || '' };
 }
 
 /** The two rows to insert. actor: { name, email } of the consultant (the owner adds no entry of his own beyond owner). */
@@ -61,6 +63,7 @@ export function clientRows(form, consultancyId, takenIds, actor, ownerEmail, now
       setupLog: [{ action: 'SBS-006: client added from the consultant desk (invites held; nothing sent)', at, by }]
     }
   };
-  const event = { title: f.name + ' golf tournament', organizationId: id, status: 'draft', description: '', format: '' };
+  const event = { title: f.name + (f.tripKind ? ' golf trip' : ' golf tournament'), organizationId: id, status: 'draft', description: '', format: '' };
+  if (f.tripKind) event.gameSettings = { tripKind: f.tripKind };
   return { org, event };
 }

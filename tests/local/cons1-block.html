@@ -241,7 +241,7 @@ window.addEventListener('message', function(e){ var m = e.data || {}; if (m.type
 function addHtml(){
   var h = '<div class="cs-form" id="csAdd"><p class="cs-t">Add a client</p>'
     + '<label>Client name<input type="text" id="csCN" maxlength="120" autocomplete="off"></label>'
-    + '<label>Kind of client<select id="csCK"><option value="">Pick one</option><option value="charity">Charity tournament</option><option value="corporate">Corporate outing</option><option value="other">Other</option></select></label>'
+    + '<label>Kind of client<select id="csCK"><option value="">Pick one</option><option value="charity">Charity tournament</option><option value="corporate">Corporate outing</option><option value="guystrip">Golf trip, guys only</option><option value="couplestrip">Golf trip, couples</option><option value="other">Other</option></select></label>'
     + '<label>Contact name (name only)<input type="text" id="csCC" maxlength="80" autocomplete="off"></label>'
     + '<p class="cs-sh">Their admins (optional)</p>';
   for (var i = 0; i < nAd; i++) h += '<div class="cs-adr"><label>Admin ' + (i + 1) + ' name<input type="text" class="csAN" maxlength="80" autocomplete="off"></label><label>Admin ' + (i + 1) + ' email<input type="email" class="csAE" maxlength="120" autocomplete="off"></label></div>';

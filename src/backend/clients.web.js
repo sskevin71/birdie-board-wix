@@ -6,6 +6,7 @@ import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit, requireConsultantFor } from 'backend/owner';
 import { consultantClients } from 'backend/consultant';
 import { ryderPosted, RYDER_STORE } from 'backend/ryderPoints'; // a posted MGA Ryder Cup result goes to the season points (Kevin, Dec 30 2026)
+import { tripOrder, tripDates } from 'backend/tripCore'; // Kevin, Dec 31 2026: a client with more than one trip opens on the next one
 import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
 
 const OPTS = { suppressAuth: true };
@@ -99,6 +100,7 @@ export const clientData = webMethod(Permissions.Anyone, async (orgId) => {
     out.questions = admin ? questions.sort((a, b) => (a.order || 0) - (b.order || 0)) : [];
   } else if (org.type && /trip/i.test(org.type)) {
     out.kind = 'trip';
+    out.events = tripOrder(out.events).map(e => { const gs = e.gameSettings || {}; return { ...e, gameSettings: { ...gs, tripDates: gs.tripDates || tripDates(e.startDate, e.endDate), location: gs.location || e.location || '' } }; });
     const [members, houses, places] = await Promise.all([
       all('TripMembers', 'organizationId', orgId),
       all('TripHouses'),
