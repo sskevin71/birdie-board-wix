@@ -8,7 +8,7 @@
 // for its side, so a re-cut video gets a new name and the newest one wins. Member videos are public files; board videos
 // are private files, opened only through a short-lived link the backend makes for a board member.
 
-export const HOWTO_FOLDERS = { members: 'How-to videos - members', board: 'How-to videos - board' };
+export const HOWTO_FOLDERS = { members: 'How-to videos - members', board: 'How-to videos - board', trips: 'How-to videos - trips' };
 
 /** Member (player) videos: shown on the Sterling MGA home to every signed-in member. */
 export const MEMBER_VIDEOS = [
@@ -63,10 +63,43 @@ export const BOARD_PARTS = [
   ] }
 ];
 
+/** Running a golf trip (Kevin, Dec 31 2026: "create his videos, how to log in, how to create the event ... all the features"). Public files:
+ *  the organizer opens them from his welcome email, before he has a log-in. The page is backend/tripVideosPage.js. */
+export const TRIP_PARTS = [
+  { part: 'Start here', videos: [
+    { key: 't01-log-in', title: 'Log in for the first time', about: 'Sign up once, then log in the same way every time.', secs: 48 },
+    { key: 't02-find-your-way', title: 'Find your way around', about: 'The buttons that run your trip, and what your players see.', secs: 36 }
+  ] },
+  { part: 'Set up the trip', videos: [
+    { key: 't03-new-trip', title: 'Set up a new trip', about: 'The name, the dates, and guys trip or couples trip.', secs: 24 },
+    { key: 't04-hotel-golf-cost', title: 'Hotel, golf days and cost', about: 'Where you stay, where you play, and what it costs.', secs: 42 },
+    { key: 't05-add-your-guys', title: 'Add your guys', about: 'One at a time, a whole list, or last year’s guys.', secs: 37 },
+    { key: 't06-rooms', title: 'Rooms and roommates', about: 'Who is in which room.', secs: 27 }
+  ] },
+  { part: 'Money', videos: [
+    { key: 't07-take-zelle', title: 'Take Zelle payments', about: 'Your guys pay you, you get an email, and it shows paid.', secs: 49 },
+    { key: 't08-paid-in-full', title: 'Mark someone paid in full', about: 'For cash, a check, or part of the money.', secs: 28 }
+  ] },
+  { part: 'Golf', videos: [
+    { key: 't09-golf-groups', title: 'Make the golf groups', about: 'The site makes them, you change what you want.', secs: 31 },
+    { key: 't10-handicaps', title: 'Put in the handicaps', about: 'So everybody gets his strokes.', secs: 24 },
+    { key: 't11-score-a-round', title: 'Score a round', about: 'Hole by hole on your phone.', secs: 36 },
+    { key: 't12-print-scorecards', title: 'Print the scorecards', about: 'With names, pars and strokes.', secs: 25 },
+    { key: 't13-hole-map', title: 'Use the hole map', about: 'Every hole from the air, with yards to the green.', secs: 28 },
+    { key: 't14-contests', title: 'Set up contests', about: 'Closest to the pin, long drive and more.', secs: 29 }
+  ] },
+  { part: 'Stay in touch', videos: [
+    { key: 't15-message-your-guys', title: 'Message your guys', about: 'Trip details, rooms and balance reminders.', secs: 32 },
+    { key: 't16-tell-kevin', title: 'Ask for a change', about: 'Say it or type it. It goes straight to Kevin.', secs: 26 },
+    { key: 't17-next-year', title: 'Copy the trip for next year', about: 'So you don’t start over.', secs: 21 }
+  ] }
+];
+export const TRIP_VIDEOS = TRIP_PARTS.reduce((a, p) => a.concat(p.videos), []).map((v, i) => Object.assign({ n: i + 1 }, v));
+
 export const BOARD_VIDEOS = BOARD_PARTS.reduce((a, p) => a.concat(p.videos), []);
 
 /** The list for one side ('members' or 'board'), or [] for anything else. */
-export function videosFor(side) { return side === 'board' ? BOARD_VIDEOS : side === 'members' ? MEMBER_VIDEOS : []; }
+export function videosFor(side) { return side === 'board' ? BOARD_VIDEOS : side === 'members' ? MEMBER_VIDEOS : side === 'trips' ? TRIP_VIDEOS : []; }
 
 /** A file name the media sync gives a video: <key>-<8 hex>.mp4. */
 export function mediaName(key, sha) { return `${key}-${String(sha || '').slice(0, 8).toLowerCase()}.mp4`; }
@@ -93,6 +126,7 @@ export function screenList(side, have) {
   const has = k => !!(have && have[k]);
   const out = v => ({ key: v.key, n: v.n || 0, title: v.title, about: v.about, length: mins(v.secs), ready: has(v.key) });
   const parts = side === 'board' ? BOARD_PARTS.map(p => ({ part: p.part, videos: p.videos.map(out) }))
+    : side === 'trips' ? TRIP_PARTS.map(p => ({ part: p.part, videos: p.videos.map(v => out(TRIP_VIDEOS.find(x => x.key === v.key))) }))
     : side === 'members' ? [{ part: '', videos: MEMBER_VIDEOS.filter(v => !v.unlisted).map((v, i) => Object.assign(out(v), { n: i + 1 })) }] : [];
   const all = parts.reduce((a, p) => a.concat(p.videos), []);
   return { parts, total: all.length, ready: all.filter(v => v.ready).length };

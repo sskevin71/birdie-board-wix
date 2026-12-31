@@ -3,7 +3,7 @@ import { verifyStripeSignature, handleStripeEvent } from 'backend/stripeWebhook'
 // Birdie Board Solutions — incoming notifications.
 // POST https://<site>/_functions/ghinScore  with header  x-bb-key: <BB_WEBHOOK_KEY secret>  and body {"ghin":"1234567"}
 // pulls that golfer from GHIN right away (for a GHIN or club system that can notify when a score is posted).
-import { ok, badRequest, forbidden, notFound } from 'wix-http-functions';
+import { ok, badRequest, forbidden, notFound, response } from 'wix-http-functions';
 import wixData from 'wix-data';
 import { getSecret } from 'wix-secrets-backend';
 import { runSync } from 'backend/handicapSync';
@@ -329,6 +329,24 @@ export function get_learn(request) {
 }
 export function get_learnCss() {
   return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, body: learnCss() });
+}
+// How-to videos for someone who runs a golf trip (Kevin, Dec 31 2026): the page, its style, and the way to each video. No log-in: his
+// welcome email links here, and the first video is how to log in. Only the public trip videos are ever opened (backend/howToVideos.js).
+import { tripVideosHtml, tripVideosCss } from 'backend/tripVideosPage';
+import { howToList, howToLink } from 'backend/howToMedia';
+import { TRIP_VIDEOS, screenList } from 'backend/howToVideos';
+export async function get_tripVideos(request) {
+  let list; try { list = await howToList('trips'); } catch (e) { list = screenList('trips', {}); }
+  return ok({ headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }, body: tripVideosHtml({ list, keep: demoKeep((request && request.query) || {}) }) });
+}
+export async function get_tripVideo(request) {
+  const key = String(((request && request.path) || [])[0] || '');
+  if (!TRIP_VIDEOS.some(v => v.key === key)) return notFound({ body: 'Not found' });
+  try { return response({ status: 302, headers: { Location: (await howToLink('trips', key)).url, 'Cache-Control': 'no-store' } }); }
+  catch (e) { return notFound({ headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: 'That video is not ready yet. Please try again later.' }); }
+}
+export function get_tripVideosCss() {
+  return ok({ headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, body: tripVideosCss() });
 }
 // LT-001 (Kevin, Dec 6 2026): Le Triomphe's arch mark as a picture (the client brand's default logo until the club sends a file).
 export function get_ltLogo() {

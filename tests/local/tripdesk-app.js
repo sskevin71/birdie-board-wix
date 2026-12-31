@@ -72,7 +72,8 @@ function home() {
     t('cost', '🧾', 'Trip cost', d.trip.cost ? usd(d.trip.cost) + ' each' : 'Not set yet', d.trip.cost ? '' : 'no') +
     t('setup', '📲', 'Get paid', ways || (d.setup.saved ? 'Turned off' : 'Not set up yet'), ways || d.setup.saved ? '' : 'no') +
     t('kind', d.kind === 'couples' ? '👫' : '🏌️', d.kind === 'guys' ? 'Guys trip' : d.kind === 'couples' ? 'Couples trip' : 'Guys or couples?', d.kind ? 'Tap to change' : 'Pick one', d.kind ? '' : 'no') +
-    t('tell', '🎤', 'Tell Kevin', 'Talk or type') + '</div>';
+    t('tell', '🎤', 'Tell Kevin', 'Talk or type') + '</div>' +
+    (d.videos ? '<div class="row"><a class="b" href="https://www.birdieboardsolutions.com/_functions/tripVideos" target="_blank" rel="noopener">▶ How-to videos</a></div>' : '');
   return h;
 }
 function mine(me) {
