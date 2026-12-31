@@ -7,6 +7,7 @@ import { CHARITY_HTML } from 'public/charityApp';
 import wixLocation from 'wix-location';
 import { clubBrand } from 'backend/mga.web';
 import { clientBrandPage } from 'public/clientBrandPage';
+import { holeMap } from 'public/holeMapPage'; // the Hole map button on an event or game at a course with a map (Kevin, Dec 31 2026)
 
 const FNS = { charityGet, charitySave, storeSterlingLookup, charitySponsorStats, charitySponsorRequest, charitySponsorAnswer };
 const clean = (v) => String(v || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60);
@@ -15,8 +16,10 @@ $w.onReady(function () {
   const frame = $w('#html1');
   // SBS-001 (Kevin, Dec 6 2026): the HFD page carries Signature Brand Strategies' logo (HFD is run by SBS and has no logo of its own).
   const brandMsg = clientBrandPage($w, frame, clubBrand('hfd-golf-classic'), { client: true, top: true });
+  const map = holeMap($w, frame);
   frame.onMessage(async (event) => {
     const m = event.data || {};
+    if (map(m)) return;
     if (brandMsg(m)) return;
     if (m.bb && m.type === 'call') {
       const fn = FNS[m.fn];

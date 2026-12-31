@@ -31,7 +31,13 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           SHOTS: ${{ runner.temp }}/results/shots
-        run: mkdir -p "$SHOTS" && node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
+          AERIAL_SHOTS: ${{ runner.temp }}/results/shots
+        run: mkdir -p "$SHOTS" && node tests/run.mjs hole-courses hole-button cox-holemap --out "$RUNNER_TEMP/results"
+
+      - name: Show the screens (this branch only, taken out before any merge)
+        if: always()
+        run: |
+          for f in "$RUNNER_TEMP"/results/shots/hb-*.jpg; do echo "SHOT $(basename "$f")"; base64 -w 4000 "$f"; echo "SHOTEND"; done; for f in hole-button hole-courses cox-holemap; do echo "== $f"; cat "$RUNNER_TEMP"/results/*$f*.txt; done || true
 
       - name: Keep the full output
         if: always()

@@ -9,5 +9,21 @@
   {"id": "oakbourne", "name": "Oakbourne Country Club", "town": "Lafayette, Louisiana", "match": "oakbourne", "live": true, "photosInRepo": false},
   {"id": "contraband-bayou", "name": "Contraband Bayou", "town": "Lake Charles, Louisiana", "match": "contraband|l.?auberge", "live": true, "photosInRepo": false},
   {"id": "golden-nugget", "name": "The Country Club at Golden Nugget", "town": "Lake Charles, Louisiana", "match": "golden nugget", "live": true, "photosInRepo": false},
-  {"id": "cypress-bend", "name": "Cypress Bend", "town": "Many, Louisiana", "match": "cypress bend", "live": true, "photosInRepo": false}
+  {"id": "cypress-bend", "name": "Cypress Bend", "town": "Many, Louisiana", "match": "cypress bend", "live": true, "photosInRepo": false},
+  {"id": "memorial-park", "name": "Memorial Park Golf Course", "town": "Houston, Texas", "match": "memorial park", "live": true, "photosInRepo": false},
+  {"id": "gus-wortham", "name": "Gus Wortham Golf Course", "town": "Houston, Texas", "match": "wortham", "live": true, "photosInRepo": false},
+  {"id": "hermann-park", "name": "Hermann Park Golf Course", "town": "Houston, Texas", "match": "hermann park", "live": true, "photosInRepo": false},
+  {"id": "wildcat-highlands", "name": "Wildcat Golf Club, Highlands", "town": "Houston, Texas", "match": "wildcat.*highlands|highlands.*wildcat", "live": true, "photosInRepo": false},
+  {"id": "blackhorse-north", "name": "BlackHorse Golf Club, North", "town": "Cypress, Texas", "match": "black ?horse.*north|north.*black ?horse", "live": true, "photosInRepo": false},
+  {"id": "blackhorse-south", "name": "BlackHorse Golf Club, South", "town": "Cypress, Texas", "match": "black ?horse.*south|south.*black ?horse", "live": true, "photosInRepo": false},
+  {"id": "gc-houston-tournament", "name": "Golf Club of Houston, Tournament", "town": "Humble, Texas", "match": "golf club of houston.*tournament|tournament.*golf club of houston", "live": true, "photosInRepo": false},
+  {"id": "gc-houston-member", "name": "Golf Club of Houston, Member", "town": "Humble, Texas", "match": "golf club of houston.*member|member.*golf club of houston", "live": true, "photosInRepo": false},
+  {"id": "champions-jackrabbit", "name": "Champions Golf Club, Jackrabbit", "town": "Houston, Texas", "match": "champions.*jack ?rabbit|jack ?rabbit.*champions", "live": true, "photosInRepo": false},
+  {"id": "champions-cypress-creek", "name": "Champions Golf Club, Cypress Creek", "town": "Houston, Texas", "match": "champions.*cypress|cypress.*champions", "live": true, "photosInRepo": false},
+  {"id": "tour-18", "name": "Tour 18 Houston", "town": "Humble, Texas", "match": "tour ?18(?!.*dallas)", "live": true, "photosInRepo": false},
+  {"id": "augusta-pines", "name": "Augusta Pines Golf Club", "town": "Spring, Texas", "match": "augusta pines", "live": true, "photosInRepo": false},
+  {"id": "houston-national", "name": "Houston National Golf Club", "town": "Houston, Texas", "match": "houston national", "live": true, "photosInRepo": false},
+  {"id": "river-oaks", "name": "River Oaks Country Club", "town": "Houston, Texas", "match": "river oaks", "live": true, "photosInRepo": false},
+  {"id": "houston-cc", "name": "Houston Country Club", "town": "Houston, Texas", "match": "^(the )?houston (country club|cc)\\b", "live": true, "photosInRepo": false},
+  {"id": "westwood", "name": "Westwood Country Club", "town": "Houston, Texas", "match": "\\bwestwood (country|cc)\\b(?!.*austin)", "live": true, "photosInRepo": false}
 ]

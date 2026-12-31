@@ -4,15 +4,18 @@ import { storeGet, storeList, storeSet, storeMerge, storeDelete, storeCanEdit, s
 import { GROUPS_HTML } from 'public/groupsApp';
 import wixLocation from 'wix-location';
 import { clientPage } from 'public/clientPage';
+import { holeMap } from 'public/holeMapPage'; // the Hole map button on an event or game at a course with a map (Kevin, Dec 31 2026)
 
 const STORE_FNS = { storeGet, storeList, storeSet, storeMerge, storeDelete, storeCanEdit, storeMe, storeIsOwner };
 const clean = (v) => String(v || '').replace(/[^a-z0-9-]/gi, '').slice(0, 20);
 
 $w.onReady(function () {
   const frame = $w('#html1');
+  const map = holeMap($w, frame);
   const page = clientPage($w, frame, clean((wixLocation.query || {}).kind) === 'fga' ? 'Fun Golf Association' : 'Group Game Day'); // tab name, no gap under the header, plain sign-in note
   frame.onMessage(async (event) => {
     const m = event.data || {};
+    if (map(m)) return;
     if (page(m)) return;
     if (m.bb && m.type === 'call') {
       const fn = STORE_FNS[m.fn];

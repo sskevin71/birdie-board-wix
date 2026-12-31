@@ -9,5 +9,21 @@ export const HOLE_COURSE_LIST = [
   {"id":"oakbourne","is":"oakbourne"},
   {"id":"contraband-bayou","is":"contraband|l.?auberge"},
   {"id":"golden-nugget","is":"golden nugget"},
-  {"id":"cypress-bend","is":"cypress bend"}
+  {"id":"cypress-bend","is":"cypress bend"},
+  {"id":"memorial-park","is":"memorial park"},
+  {"id":"gus-wortham","is":"wortham"},
+  {"id":"hermann-park","is":"hermann park"},
+  {"id":"wildcat-highlands","is":"wildcat.*highlands|highlands.*wildcat"},
+  {"id":"blackhorse-north","is":"black ?horse.*north|north.*black ?horse"},
+  {"id":"blackhorse-south","is":"black ?horse.*south|south.*black ?horse"},
+  {"id":"gc-houston-tournament","is":"golf club of houston.*tournament|tournament.*golf club of houston"},
+  {"id":"gc-houston-member","is":"golf club of houston.*member|member.*golf club of houston"},
+  {"id":"champions-jackrabbit","is":"champions.*jack ?rabbit|jack ?rabbit.*champions"},
+  {"id":"champions-cypress-creek","is":"champions.*cypress|cypress.*champions"},
+  {"id":"tour-18","is":"tour ?18(?!.*dallas)"},
+  {"id":"augusta-pines","is":"augusta pines"},
+  {"id":"houston-national","is":"houston national"},
+  {"id":"river-oaks","is":"river oaks"},
+  {"id":"houston-cc","is":"^(the )?houston (country club|cc)\\b"},
+  {"id":"westwood","is":"\\bwestwood (country|cc)\\b(?!.*austin)"}
 ];

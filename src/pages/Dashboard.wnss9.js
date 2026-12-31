@@ -13,6 +13,7 @@ import { clubBrand } from 'backend/mga.web';
 import { within } from 'public/mgaHeader';
 import { mgaDoor, leftMga, directLink, MGA_HOME } from 'public/mgaDoor'; // Kevin, Dec 30 2026: the MGA log-in shows MGA things only
 import { clubView } from 'public/clubLook'; // Kevin, Dec 29 2026: a golf club's screens here wear the club's look, not the Birdie Board Solutions header
+import { holeMap } from 'public/holeMapPage'; // the Hole map button on an event or game at a course with a map (Kevin, Dec 31 2026)
 import { authentication } from 'wix-members-frontend';
 import wixSeoFrontend from 'wix-seo-frontend';
 import wixLocation from 'wix-location';
@@ -51,6 +52,7 @@ $w.onReady(function () {
   // pages' embeds use), which asks this page code for the app HTML kept in GitHub. A GitHub publish can put back an older
   // copy of the editor embed; this keeps the page on the GitHub app either way. Skipped when the embed is already the loader.
   try { if (!String(ui.src || '').includes(BBS_LOADER_ID)) ui.src = BBS_LOADER_URL; } catch (e) { }
+  const map = holeMap($w, ui);
   const send = (msg) => ui.postMessage(Object.assign({ bb: 1 }, msg));
   const club = clubView($w, clubBrand, send);
   const dressed = club.show((wixLocation.query || {}).view);
@@ -118,6 +120,7 @@ $w.onReady(function () {
     const m = event.data || {};
     // Embed loader: the app's HTML lives in public/ (GitHub) and is sent here on request.
     if (m.type === 'bbs-loader') { ui.postMessage({ type: 'bbs-app', html: EVENT_CENTER_HTML }); return; }
+    if (map(m)) return;
     if (!m.bb) return;
     if (m.type === 'clubviewq') { club.tell(); return; }
     // Navigation rule (same as /members): land at the top of the screen; keep the open screen in the address so a refresh reopens it.

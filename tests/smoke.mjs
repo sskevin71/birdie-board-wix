@@ -225,7 +225,8 @@ if (!only) {
 // its own page too. Nothing is saved. Only this check: add "#holemap" to the URL.
 if (!only) {
   const { readFileSync } = await import('node:fs'), all = JSON.parse(readFileSync((process.env.GITHUB_WORKSPACE || new URL('..', import.meta.url).pathname) + '/data/aerial-courses.json', 'utf8')).filter(c => c.live).map(c => c.id), CC = '/cox-classic', LTP = '/le-triomphe-club';
-  for (const [w, h, course, tee, at] of [[390, 844, 'diamondhead-cardinal', 'White', CC], [390, 844, 'grand-bear', 'Brown', CC], [844, 390, 'the-preserve', 'Blue', CC], [1280, 800, 'the-preserve', 'Blue', CC], [390, 844, 'le-triomphe', 'White', LTP], [1280, 800, 'le-triomphe', 'White', LTP], ...(/#holemap/.test(input) ? all : all.slice(-4)).filter(c => !['diamondhead-cardinal', 'grand-bear', 'le-triomphe'].includes(c)).map(c => [390, 844, c, '', CC])]) try {
+  const list = [[390, 844, 'diamondhead-cardinal', 'White', CC], [390, 844, 'grand-bear', 'Brown', CC], [844, 390, 'the-preserve', 'Blue', CC], [1280, 800, 'the-preserve', 'Blue', CC], [390, 844, 'le-triomphe', 'White', LTP], [1280, 800, 'le-triomphe', 'White', LTP], ...(/#holemap/.test(input) ? all : all.slice(-4)).filter(c => !['diamondhead-cardinal', 'grand-bear', 'le-triomphe'].includes(c)).map(c => [390, 844, c, '', CC])];
+  await Promise.all([0, 1, 2].map(async () => { for (let one; (one = list.shift());) { const [w, h, course, tee, at] = one; try {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(); let f = null;
     await p.goto(pageUrl(at), { waitUntil: 'load', timeout: 60000 }); await p.addStyleTag({ content: '#usercentrics-cmp-ui{display:none!important}' });
     for (let i = 0; i < 25 && !f; i++) { await p.waitForTimeout(1000); for (const q of p.frames()) if (await q.$('#bbs-holemap').catch(() => null)) f = q; } if (!f) throw new Error('the app did not open'); await p.waitForTimeout(2500);
@@ -236,7 +237,7 @@ if (!only) {
     await p.screenshot({ path: `screenshots/holemap-${w}-${course}.png` }); await g.click('#shut'); await p.waitForTimeout(1500); const after = await box();
     const good = open === [0, 0, w, h].join() && after === before && wide.split(',').length === 18 && new RegExp('^Hole 1 +' + (tee || '\\w')).test(text) && !/(^|,)0(,|$)/.test(wide);
     console.log(`${good ? 'ok' : 'WARN'} hole map ${at} ${course} ${w}x${h}: ${text}; box ${before} -> ${open} -> ${after}; photos ${wide.split(',').length}, ${[...new Set(wide.split(','))].join()} wide`); await ctx.close();
-  } catch (e) { console.log(`WARN hole map ${at} ${course} ${w}x${h}: ` + String(e).slice(0, 200)); }
+  } catch (e) { console.log(`WARN hole map ${at} ${course} ${w}x${h}: ` + String(e).slice(0, 200)); } } }));
   if (/#holemap/.test(input)) { await browser.close(); process.exit(0); }
 }
 // Kevin, Dec 6 2026 (texting): is the MGA_SMS secret in place? /_functions/bbsDelivery says only yes or no (never the secret).

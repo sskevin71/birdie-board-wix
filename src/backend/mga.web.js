@@ -2634,7 +2634,7 @@ export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) 
   const st = c.ev.startDate ? new Date(c.ev.startDate).getTime() : NaN;
   const dates = Array.from({ length: c.days }, (_, i) => (isNaN(st) ? null : new Date(st + i * 864e5)));
   const players = c.people.map(p => ({ key: p.key, name: p.name, hcp: p.hcp, gross: p.gross, teamId: p.teamId, mine: p.mine, tee: p.tee || '', index: p.index === undefined ? null : p.index, canIndex: !!(c.admin || p.mine), ..._hhRound(p, c.day) })).sort((a, b) => a.name.localeCompare(b.name));
-  return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga };
+  return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1), ...(c.mga ? {} : { course: String(c.ev.courseName || '') }) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga };
 });
 /** Save one hole of one round: rows = [{key, score (1-20 or blank), stats}]. Only that hole is changed, for those players only. */
 export const holesSave = webMethod(Permissions.SiteMember, async (...a) => _plain(_holesSave(...a)));
@@ -2763,7 +2763,7 @@ export const roundInfo = webMethod(Permissions.SiteMember, async (roundId) => {
   const ok18 = a => (Array.isArray(a) && a.length === 18 && a.every(x => Number(x) > 0) ? a.map(Number) : null);
   const mine = me.name.toLowerCase();
   return {
-    round: true, isOwner: h.ownerId === me.id, isAdmin: h.ownerId === me.id, event: { id: h.roundId, title: h.title || 'Round', format: '', teamSize: 1 }, days: 1, day: 1, dates: [h.date || null],
+    round: true, isOwner: h.ownerId === me.id, isAdmin: h.ownerId === me.id, event: { id: h.roundId, title: h.title || 'Round', format: '', teamSize: 1, course: h.courseName || '' }, days: 1, day: 1, dates: [h.date || null],
     pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups: [], max: _PR_MAX, tees: await _prTees(h.courseId, course),
     players: rows.map(r => ({ key: r._id, name: r.name || '', hcp: r.hcp === null || r.hcp === undefined || r.hcp === '' ? null : Number(r.hcp), tee: r.teeName || '', index: (r.index === null || r.index === undefined || r.index === '') ? null : Number(r.index), gross: false, teamId: '', mine: !!mine && String(r.name || '').toLowerCase() === mine, holes: _holes(r.holeScores), stats: _hhStatList(r.holeStats) })),
   };
