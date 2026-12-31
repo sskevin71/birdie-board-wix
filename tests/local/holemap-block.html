@@ -4,7 +4,7 @@
 .hm-r:first-of-type{border-top:0}
 .hm-r b{display:block;font-size:20px;color:var(--navy);line-height:1.25}.hm-r span{display:block;font-size:18px}
 .hm-b{background:var(--navy);color:var(--ivory);border:2px solid var(--gold);border-radius:10px;font:inherit;font-size:18px;font-weight:700;min-height:48px;padding:8px 16px;cursor:pointer}
-td .hm-b{display:block;margin-top:8px}
+td .hm-b{display:block;margin-top:8px;white-space:nowrap;padding:8px 10px}
 .hm-p{font-size:18px;margin:0 0 6px}
 #hmBox{position:fixed;left:0;top:0;right:0;height:100%;z-index:2147483000;background:#14231a;color:#fff;font-size:20px;font-weight:700}
 #hmBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
@@ -18,8 +18,8 @@ html.hm-on,html.hm-on body{overflow:hidden}
    that has photos. Three ways in: the Hole map tile on Home, the same line in the Menu, and a button on that course's round under
    Golf Days. The map itself is public/aerialApp.js (made from tests/local/aerial-block.html); the page sends it when it is first
    asked for ('bbs-holemap'), so nobody else waits for it. It opens over the whole screen; closing it goes back to the same place.
-   A refresh with the map open opens it again on the same hole. Marks stay on the phone. To undo, remove this block and the two
-   window.bbsHoleMap lines in trip(). */
+   A refresh with the map open opens it again on the same hole. Marks stay on the phone. To undo, remove this block and the
+   two bbsHole lines in trip(). */
 (function(){
 var MAPS=[{id:'diamondhead-cardinal',is:/cardinal/i}],TEES=/\b(Black|Blue|White|Gold|Red)\b/i,KEY='bbsHoleMap',box=null,made=null,from=null,title='';
 function mapOf(c){for(var i=0;i<MAPS.length;i++)if(MAPS[i].is.test(String(c||'')))return MAPS[i].id;return ''}
@@ -36,7 +36,7 @@ window.bbsHoleMap=function(PAGES,D,rounds,esc){
   window.bbsHoleBtn=function(r){var id=r&&mapOf(r.course);return id?btn(id,teeOf(r.tees),'🗺️ Hole map',esc):''};
   PAGES.holemap={title:'Hole map',icon:'🗺️',blurb:'Tap where your ball went',html:function(){
     return '<div class="card"><p class="hm-p">Tap the photo where each shot went. It shows the yards of the shot and the yards left to the green.</p>'+list.map(function(c){
-      return '<div class="hm-r"><div><b>'+esc(c.name)+'</b><span>'+esc(c.days.join(' and '))+'</span></div>'+(c.id?btn(c.id,c.tee,'Open the hole map',esc):'<span>No photos yet</span>')+'</div>'}).join('')+'</div>'}};
+      return '<div class="hm-r"><div><b>'+esc(c.name)+'</b><span>'+esc(c.days.join(' and '))+(c.id?'':(c.days.length?', ':'')+'no photos yet')+'</span></div>'+(c.id?btn(c.id,c.tee,'Open the hole map',esc):'')+'</div>'}).join('')+'</div>'}};
   var k=kept();if(k&&list.some(function(c){return c.id===k.course}))setTimeout(function(){open(k.course,k.tee)},0)};
 function size(h){if(!box)return;box.style.height=h&&innerHeight>h+60?h+'px':'100%'} /* a box on the page that is still taller than the screen: only as much of it as shows */
 function fill(){if(!box||!made||box.querySelector('iframe'))return;var f=document.createElement('iframe');f.title='Hole map';f.name='aerial:'+JSON.stringify(box.want);if(made.src)f.src=made.src;else f.srcdoc=made.html;box.innerHTML='';box.appendChild(f);f.onload=function(){try{f.contentWindow.focus()}catch(e){}}}
@@ -52,5 +52,7 @@ window.addEventListener('message',function(e){var m=(e&&e.data)||{};
   if(m.type==='bbs-holemap'&&(m.html||m.src)){made=m;fill()}
   if(m.type==='bbs-holemap'&&m.screen)size(m.screen);
   if(m.type==='aerial-close'&&box){var f=box.querySelector('iframe');if(f&&e.source===f.contentWindow)close()}});
+/* the data can come before this block has loaded: add the screen then, and draw again */
+if(window.bbsHoleTrip){window.bbsHoleMap.apply(null,window.bbsHoleTrip);window.bbsHoleTrip[4]()}
 })();
 </script>
