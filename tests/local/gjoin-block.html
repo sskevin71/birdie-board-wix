@@ -1,0 +1,73 @@
+<style id="bbs-gjoin-css">
+/* Kevin, Dec 30 2026: search for a group, ask to join, the organizer's yes or no. Nothing under 16 px, every tap 44 px or more. */
+#bbsGJ{display:none;margin:10px 0 12px;font-size:16px;line-height:1.35;color:#0B1F33}
+#bbsGJ.on{display:block}
+#bbsGJ *{box-sizing:border-box}
+#bbsGJ button,#bbsGJ input{font:inherit;font-size:16px;min-height:44px}
+#bbsGJ button{cursor:pointer;border:2px solid #0B1F33;border-radius:10px;background:#fff;color:#0B1F33;font-weight:800;padding:6px 14px;line-height:1.2}
+#bbsGJ button.g{background:#C9A86A}
+#bbsGJ button:disabled{opacity:.6;cursor:default}
+#bbsGJ .jt{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+#bbsGJ .jt span{flex:1}
+#bbsGJ .jc{background:#fff;border:2px solid #E6DFCC;border-radius:14px;padding:10px 12px;margin:0 0 10px}
+#bbsGJ .jc.ask{border-color:#C9A86A}
+#bbsGJ .jc h3{margin:0 0 6px;font-size:18px;line-height:1.2}
+#bbsGJ .jf{display:flex;gap:8px;margin-top:8px}
+#bbsGJ .jf input{flex:1;min-width:0;border:2px solid #cfc6ae;border-radius:10px;padding:6px 10px;color:#0B1F33;background:#fff}
+#bbsGJ .jr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid #E6DFCC}
+#bbsGJ .jr:first-of-type{border-top:0}
+#bbsGJ .jr .jn{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+#bbsGJ .jr .jn b{display:block;font-size:17px;line-height:1.2}
+#bbsGJ .js{font-weight:800;color:#1F5E3A}
+#bbsGJ .js.w{color:#6B4A00}
+#bbsGJ .jm{margin:8px 0 0}
+#bbsGJ .jm.bad{color:#8A1F17;font-weight:700}
+#bbsGJ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+@media print{#bbsGJ{display:none!important}}
+</style>
+<script id="bbs-gjoin">
+/* Kevin, Dec 30 2026: "Unless someone signs in and searches to join the group, they can't join it, they can't see it."
+   My Event Center home, under My groups: "Find a group to join" (search by name, Ask to join). The organizer sees who is asking
+   at the top of the same place and says yes or no; only then does the group show for that person. Only group names come back from
+   the search. The server decides everything (backend board.web.js groupFind, groupAsk, groupAsks, groupAskAnswer). Emails nobody. */
+(function(){
+if(window.__bbsGJ)return;window.__bbsGJ=1;
+var P={},seq=0,me=false,va=false,open=false,q='',hits=null,busy=false,note='',bad=false,asks=[],box=null;
+function gc(fn){var a=[].slice.call(arguments,1),id='gj'+(++seq);return new Promise(function(res,rej){P[id]={res:res,rej:rej};try{send({type:'gcall',id:id,fn:fn,args:a})}catch(e){rej(e)}})}
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function $(id){return document.getElementById(id)}
+function loadAsks(){return gc('groupAsks').then(function(l){asks=Array.isArray(l)?l:[];draw()}).catch(function(){})}
+window.addEventListener('message',function(ev){var m=ev.data||{};
+  if(m.type==='gresult'&&P[m.id]){var p=P[m.id];delete P[m.id];m.ok?p.res(m.data):p.rej(new Error(m.error||'That did not go through. Try again.'));return}
+  if(m.type==='data'){me=!!(m.ok&&!m.needLogin);va=!!(m.data&&m.data.viewAs);if(me&&!va)loadAsks();draw()}});
+function st(h){return h.state==='in'?'<span class="js">You are in this group</span>':h.state==='asked'?'<span class="js w">Asked. Waiting for the organizer</span>':h.state==='no'?'<span class="js w">Not approved. Please talk to the organizer</span>':'<button type="button" class="g" data-gj="ask" data-o="'+E(h.id)+'" aria-label="Ask to join '+E(h.title)+'">Ask to join</button>'}
+function draw(){
+  var app=$('app');if(!app||!app.parentNode)return;
+  if(!box){box=document.createElement('section');box.id='bbsGJ';box.setAttribute('aria-label','Groups to join')}
+  var g=$('bbsGroups'),at=g&&g.parentNode===app.parentNode?g.nextSibling:app;
+  if(box.parentNode!==app.parentNode||(at!==box&&box.nextSibling!==at))app.parentNode.insertBefore(box,at);
+  var w=asks.filter(function(a){return !a.in}),inn=asks.filter(function(a){return a.in}),h='';
+  if(w.length)h+='<div class="jc ask"><h3>'+(w.length===1?'1 person is asking to join':w.length+' people are asking to join')+'</h3>'+w.map(function(a){return '<div class="jr"><div class="jn"><b>'+E(a.name)+'</b>'+E(a.group)+(a.email?'<br>'+E(a.email):'')+'</div><button type="button" class="g" data-gj="yes" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Let '+E(a.name)+' in">Let in</button><button type="button" data-gj="no" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Say no to '+E(a.name)+'">No</button></div>'}).join('')+'</div>';
+  h+='<button type="button" class="jt" data-gj="open" aria-expanded="'+open+'" aria-controls="bbsGJf"><i aria-hidden="true" style="font-style:normal">🔎</i><span>Find a group to join</span><i aria-hidden="true" style="font-style:normal">'+(open?'▴':'▾')+'</i></button>';
+  if(open){h+='<div class="jc" id="bbsGJf" style="margin-top:8px"><label for="bbsGJq">Type the group\'s name. Its organizer says yes before you can see it.</label><form class="jf" id="bbsGJs"><input id="bbsGJq" type="search" autocomplete="off" maxlength="60" value="'+E(q)+'"><button type="submit" class="g"'+(busy?' disabled':'')+'>Search</button></form>'
+    +(note?'<p class="jm'+(bad?' bad':'')+'" role="status">'+E(note)+'</p>':'')
+    +(hits||[]).map(function(x){return '<div class="jr"><div class="jn"><b>'+E(x.title)+'</b>'+E(x.sub||'')+'</div>'+st(x)+'</div>'}).join('')
+    +(inn.length?'<details><summary>People you let in ('+inn.length+')</summary>'+inn.map(function(a){return '<div class="jr"><div class="jn"><b>'+E(a.name)+'</b>'+E(a.group)+'</div><button type="button" data-gj="no" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Take '+E(a.name)+' out">Take out</button></div>'}).join('')+'</details>':'')+'</div>'}
+  if(box.getAttribute('data-h')!==h){var f=document.activeElement&&document.activeElement.id==='bbsGJq';if(f)q=$('bbsGJq').value;box.setAttribute('data-h',h);box.innerHTML=h;if(f){var i=$('bbsGJq');if(i){i.value=q;i.focus()}}}
+  vis();
+}
+function vis(){if(!box)return;var j=$('bbsFindJump'),k=$('bbsKG'),on=me&&!va&&!window.__bbsGroupOpen&&!!j&&j.getClientRects().length>0&&!(k&&k.getClientRects().length);
+  if(box.classList.contains('on')!==on)box.classList.toggle('on',on)}
+function say(t,b){note=t||'';bad=!!b}
+document.addEventListener('submit',function(e){if(!e.target||e.target.id!=='bbsGJs')return;e.preventDefault();
+  q=$('bbsGJq').value.trim();if(q.replace(/[^a-z0-9]/gi,'').length<3){hits=null;say('Type at least 3 letters of the name.');draw();return}
+  busy=true;hits=null;say('Searching…');draw();
+  gc('groupFind',q).then(function(l){hits=l||[];say(hits.length?'':'No group by that name. Check the spelling with its organizer.')}).catch(function(x){say(x.message,1)}).then(function(){busy=false;draw()})});
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#bbsGJ [data-gj]'):null;if(!t)return;var k=t.getAttribute('data-gj'),o=t.getAttribute('data-o'),i=t.getAttribute('data-i');
+  if(k==='open'){open=!open;draw();if(open){var f=$('bbsGJq');if(f)f.focus()}return}
+  t.disabled=true;
+  if(k==='ask'){gc('groupAsk',o).then(function(r){(hits||[]).forEach(function(h){if(h.id===o)h.state=(r&&r.state)||'asked'});say('')}).catch(function(x){say(x.message,1);box.removeAttribute('data-h')}).then(draw);return}
+  gc('groupAskAnswer',o,i,k==='yes').then(function(){asks=k==='yes'?asks.map(function(a){return a.org===o&&a.id===i?Object.assign({},a,{in:true}):a}):asks.filter(function(a){return !(a.org===o&&a.id===i)});say('')}).catch(function(x){open=true;say(x.message,1);box.removeAttribute('data-h')}).then(draw)});
+setInterval(function(){if(me){if(!box||!box.parentNode||($('bbsGroups')&&box.previousElementSibling!==$('bbsGroups')))draw();else vis()}},400);
+})();
+</script>

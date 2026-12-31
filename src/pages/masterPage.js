@@ -5,6 +5,7 @@ import wixLocationFrontend from 'wix-location-frontend';
 import { authentication } from 'wix-members-frontend';
 import { tellToken } from 'backend/mga.web';
 import { organizerHome, myTrips } from 'backend/board.web';
+import { mgaDoor, otherLogin, leftMga } from 'public/mgaDoor'; // Kevin, Dec 30 2026: the MGA log-in shows MGA things only
 
 async function shareTellIdentity() {
   try {
@@ -32,12 +33,15 @@ async function shareNavTiles(force) {
     try { old = JSON.parse(local.getItem('bbsNav') || 'null'); } catch (e) { old = null; }
     if (!force && old && old.t && (Date.now() - old.t) < 6 * 3600 * 1000) return;
     const [trips, home] = await Promise.all([myTrips().catch(() => null), organizerHome().catch(() => null)]);
-    const nav = { t: Date.now(), ec: true, mga: !!(trips && trips.me && trips.me.mga), admin: !!(home && home.limited === false) };
+    const owner = !!(home && home.limited === false && !home.boardOnly);
+    const nav = { t: Date.now(), ec: owner || !mgaDoor(), mga: !!(trips && trips.me && trips.me.mga), admin: !!(home && home.limited === false) };
     local.setItem('bbsNav', JSON.stringify(nav));
   } catch (e) { }
 }
 
 $w.onReady(function () {
+  authentication.onLogin(() => otherLogin());
+  authentication.onLogout(() => leftMga());
   shareTellIdentity();
   authentication.onLogin(() => shareTellIdentity());
   authentication.onLogout(() => shareTellIdentity());

@@ -30,7 +30,8 @@ jobs:
       - name: Run the tests
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
+          SHOTS: ${{ runner.temp }}/results/shots
+        run: mkdir -p "$SHOTS" && node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
 
       - name: Keep the full output
         if: always()
@@ -40,4 +41,5 @@ jobs:
           path: |
             ${{ runner.temp }}/results/*.txt
             ${{ runner.temp }}/results/summary.json
+            ${{ runner.temp }}/results/shots/*.png
           retention-days: 14

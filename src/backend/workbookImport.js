@@ -83,7 +83,6 @@ export const EVENTS = [
   { _id: '2026-turkey-trot', season: 2026, title: 'Turkey Trot', start: d(2026, 11, 14), pointsTable: 'standard', countsForPOY: true, format: 'Individual stroke play', upcoming: true, open: true,
     signupOpens: new Date(Date.UTC(2026, 8, 28, 5)), deadline: new Date(Date.UTC(2026, 10, 11, 23)) },
   { _id: '2026-christmas-scramble', season: 2026, title: 'Christmas Scramble', start: d(2026, 12, 12), countsForPOY: false, format: '4-person scramble', teamSize: 4, upcoming: true, guests: true, dateToConfirm: true },
-  { _id: '2026-ryder-cup', season: 2026, title: 'Bill Henry Ryder Cup', start: null, pointsTable: 'ryder-cup', countsForPOY: true, format: 'Ryder Cup (Red vs Blue)', teamSize: 2, dateToConfirm: true, upcoming: true },
 ];
 
 /* ---------- main ---------- */
@@ -303,20 +302,19 @@ export function parseWorkbook(XLSX, wb, opts = {}) {
     seen(`Flight ${i}`).rows += players.length;
   }
 
-  // 6. Ryder Cup teams (upcoming event) from the roster sheet
+  // 6. The MGA's own August Ryder Cup team sheet (Lotton Red, Wade Blue): used only to match names to members. It once went into the
+  //    Bill Henry Ryder Cup by mistake, so 100 MGA members showed in a group they never joined (Kevin, Dec 30 2026).
   const rc = rowsOf(XLSX, wb, '080826_13_roster (11)') || [];
-  const ryder = [];
   for (const r of rc.slice(6)) {
     if (!r) continue;
     for (const [lc, team] of [[0, 'Red'], [3, 'Red'], [6, 'Blue'], [9, 'Blue']]) {
       if (!r[lc]) continue;
-      const m = R.find(`${clean(r[lc])}, ${clean(r[lc + 1])}`, null, 'Ryder Cup roster');
-      ryder.push({ _id: `2026-ryder-cup-${m._id}`, organizationId: ORG, eventId: '2026-ryder-cup', memberId: m._id, playerName: `${m.lastName}, ${m.firstName}`, teamId: `2026-ryder-cup-${team.toLowerCase()}`, status: 'entered' });
+      R.find(`${clean(r[lc])}, ${clean(r[lc + 1])}`, null, 'Ryder Cup roster');
       seen('080826_13_roster (11)').rows++;
     }
   }
   for (const h of directoryHC) if (h.competition === null && h.workbookCompetition === -72) report.differences.push({ kind: 'no MGA scores', member: h.name, note: 'workbook shows -72 (formula with no scores); app leaves the competition handicap blank, so the tournament handicap is the course handicap' });
-  report.notes.push('Ryder Cup Day 1, Day 2 and Results sheets are blank templates; team rosters loaded from "080826_13_roster (11)" (Team Lotton Red, Team Wade Blue).');
+  report.notes.push('Ryder Cup Day 1, Day 2 and Results sheets are blank templates; the team sheet "080826_13_roster (11)" (Team Lotton Red, Team Wade Blue) is the MGA August Ryder Cup and is used for names only.');
   for (const s of ['All Flights', 'Sheet1']) if (wb.Sheets[s]) report.notes.push(`"${s}" not imported (spec: broken helper / empty sheet).`);
 
   // 7. Events rows
@@ -332,7 +330,7 @@ export function parseWorkbook(XLSX, wb, opts = {}) {
 
   return {
     collections: {
-      Members: R.members, NameAliases: R.aliases, Handicaps: handicaps, Events: eventRows, Entries: entries.concat(ryder), Scores: scores,
+      Members: R.members, NameAliases: R.aliases, Handicaps: handicaps, Events: eventRows, Entries: entries, Scores: scores,
       Results: results, Flights: flights, PrizeTables: prizeTables,
     },
     check: { directoryHC, poyTotals, poy3: v3, poyPoints },

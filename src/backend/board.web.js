@@ -15,6 +15,8 @@ import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, c
 import { sendLoginCodeLive as _psSendCode } from 'backend/messageCenter';
 import { PRO_ORG, PRO_AREAS_DEFAULT, PRO_AREA_CHOICES, PRO_VIEW, PRO_MAX, proRowOk, proRowFrom, proFindRow, proCodeEmail, proShopMail, proShopText, proRecipients } from 'backend/proShop'; // pro shop staff log-in (Kevin, Dec 15 2026)
 import { invitedByEmail } from 'backend/games';
+import { ownEntry, findGroups, askState, addAsk, answerAsk, waiting, joined } from 'backend/groupAccess'; // Kevin, Dec 30 2026: nobody sees a group he did not join
+import { readJoin, saveJoin, joinBooks, letIn } from 'backend/groupJoin';
 import { PLATFORM_OWNER_ID, PLATFORM_OWNER, OWNER_BUILD, ownerAudit, auditIfOwner, VIEW_AS_MSG, viewAsOf, viewAsRow, ownerRow, ownerViewSet, consultantScope, consultantAudit } from 'backend/owner';
 import { usesClubList, rosterMatcher, typeEligible, sameName as _clSameName, lastKey as _clLastKey } from 'backend/clubList';
 import { JOIN_ASK_SOURCE } from 'backend/joinAsk';
@@ -2590,11 +2592,12 @@ async function _gRole(org, me) {
     // Matched on the Wix member id Wix reports (view-as members have none, so they never get it). An extra yes only.
     if (me.wm && me.wm._id) { if (!me._cons) me._cons = await consultantScope(me.wm); if (me._cons.orgIds.includes(org._id)) return 'admin'; }
     if ((org.settings || {}).games && await invitedByEmail(org, me.emails)) return 'player'; // Kevin, Dec 25 2026: invited to a golfer's own games page (backend/games.js)
+    if (await letIn(org._id, me)) return 'player'; // Kevin, Dec 30 2026: he asked to join and the organizer said yes
     const evs = await _gEventsFor(org);
     const ids = evs.map(e => e._id);
     if (!ids.length) return null;
     const ents = await ALL(wixData.query('Entries').hasSome('eventId', ids));
-    if (ents.some(e => me.memberIds.has(e.memberId) || me.memberIds.has(e.suggestedMemberId))) return 'player';
+    if (ents.some(e => ownEntry(e, me.memberIds))) return 'player'; // his own sign-up only, never the site's guess at a name (Kevin, Dec 30 2026)
     const tm = await ALL(wixData.query('TripMembers').hasSome('tripId', ids));
     const nm = String(me.name || '').toLowerCase();
     if (tm.some(t => me.emails.has(String(t.email || '').toLowerCase()) || (nm && String(t.name || '').toLowerCase() === nm))) return 'player';
@@ -2631,6 +2634,43 @@ async function _myGroups(as) {
 }
 export const myGroups = webMethod(Permissions.SiteMember, async () => _myGroups(null));
 
+/* Search for a group and ask to join (Kevin, Dec 30 2026). Rules: backend/groupAccess.js. Only names go back; nobody is emailed. */
+const _jMe = (me) => ({ id: me.wm._id, name: me.name || String(me.wm.loginEmail || '').split('@')[0], email: me.wm.loginEmail, emails: me.emails });
+async function _jNoViewAs() { const wm = await currentMember.getMember().catch(() => null); if (wm && wm._id === PLATFORM_OWNER_ID && viewAsOf(await ownerRow())) throw new Error(VIEW_AS_MSG); }
+export const groupFind = webMethod(Permissions.SiteMember, async (q) => {
+    const me = await _who(null), hits = findGroups(await ALL(wixData.query('Organizations')), q);
+    const out = [];
+    for (const o of hits) out.push({ id: o._id, title: GROUP_TILE_TITLES[o._id] || o.title, sub: GROUP_TILE_SUBS[o._id] || '', state: (await _gRole(o, me)) ? 'in' : askState(me._joins && me._joins.get(o._id), _jMe(me)) });
+    return out;
+});
+export const groupAsk = webMethod(Permissions.SiteMember, async (orgId) => {
+    await _jNoViewAs();
+    const me = await _who(null), org = await wixData.get('Organizations', String(orgId || ''), SA).catch(() => null);
+    if (!org || !findGroups([org], org.title).length) throw new Error('Group not found.');
+    if (await _gRole(org, me)) return { state: 'in' };
+    const book = addAsk(await readJoin(org._id), _jMe(me));
+    await saveJoin(org._id, book, me.name);
+    return { state: askState(book, _jMe(me)) };
+});
+/** The people waiting for this organizer's yes, and the ones let in (so a wrong tap can be undone), in the groups he runs. */
+export const groupAsks = webMethod(Permissions.SiteMember, async () => {
+    const me = await _who(null), books = [...(await joinBooks())], out = [];
+    for (const [id, b] of books) {
+        const org = await wixData.get('Organizations', id, SA).catch(() => null);
+        if (!org || (await _gRole(org, me)) !== 'admin') continue;
+        for (const a of [...waiting(b), ...joined(b)]) out.push({ org: id, group: GROUP_TILE_TITLES[id] || org.title, id: a.id, name: a.name, email: a.email, at: a.at, in: a.answer === 'yes' });
+    }
+    return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+});
+export const groupAskAnswer = webMethod(Permissions.SiteMember, async (orgId, id, yes) => {
+    await _jNoViewAs();
+    const me = await _who(null), org = await wixData.get('Organizations', String(orgId || ''), SA).catch(() => null);
+    if (!org || (await _gRole(org, me)) !== 'admin') throw new Error('Only this group\'s organizers can do that.');
+    await saveJoin(org._id, answerAsk(await readJoin(org._id), id, yes === true, me.name), me.name);
+    await auditIfOwner(yes === true ? 'Let someone join' : 'Kept someone out of a group', org._id, '', '');
+    return { ok: true };
+});
+
 async function _groupPage(orgId, eventId, as) {
     const me = await _who(as);
     const org = await wixData.get('Organizations', String(orgId || ''), SA).catch(() => null);
@@ -2661,7 +2701,7 @@ async function _groupPage(orgId, eventId, as) {
         const [teams, matches] = await Promise.all([ALL(wixData.query('WillettTeams').eq('eventId', ev._id)), ALL(wixData.query('WillettMatches').eq('eventId', ev._id))]);
         const byId = new Map(ents.map(e => [e._id, e]));
         const tName = t => { const a = byId.get(t.player1EntryId),
-                b = byId.get(t.player2EntryId); return { id: t._id, no: t.teamNo, title: t.title || [a, b].filter(Boolean).map(nm).join(' / '), players: [a, b].filter(Boolean).map(x => ({ name: nm(x), hcp: x.tournamentHandicap, me: me.memberIds.has(x.memberId) || me.memberIds.has(x.suggestedMemberId) })), status: t.status || '', reached: t.roundReached || '' }; };
+                b = byId.get(t.player2EntryId); return { id: t._id, no: t.teamNo, title: t.title || [a, b].filter(Boolean).map(nm).join(' / '), players: [a, b].filter(Boolean).map(x => ({ name: nm(x), hcp: x.tournamentHandicap, me: ownEntry(x, me.memberIds) })), status: t.status || '', reached: t.roundReached || '' }; };
         const tl = teams.sort((a, b) => (a.teamNo || 0) - (b.teamNo || 0)).map(tName);
         const tm = new Map(tl.map(t => [t.id, t]));
         const rounds = {};
