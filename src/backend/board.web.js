@@ -3550,7 +3550,7 @@ async function _ptPlayers(ev) {
         if (em && !p.email) p.email = em;
     };
     ents.filter(e => e.status !== 'cancelled').forEach(e => add(e.playerName || e.guestName || e.suggestedName, [e.memberId, e.suggestedMemberId], ''));
-    trav.filter(t => t.golfer !== false).forEach(t => add(t.name, [], t.email));
+    trav.filter(t => t.golfer !== false).forEach(t => { add(t.name, [], t.email); const p = people.find(x => _ptLc(x.name) === _ptLc(t.name)), own = _hcpNum(t.hhIndex), v = own !== null ? own : _hcpNum(t.hci); if (p && v !== null) p.typed = v; }); // the handicap typed for him on the trip, the one scoring and the printed cards use (Dec 31 2026)
     // Travelers are kept by name and email: find their member row the same way the trip pages do (email first, then the exact name).
     if (people.some(p => !p.ids.size)) {
         const members = await ALL(wixData.query('Members')).catch(() => []);
@@ -3567,6 +3567,7 @@ async function _ptPlayers(ev) {
     }
     return people.map(p => {
         const hs = [...p.ids].map(i => latest.get(i)).filter(Boolean).sort((a, b) => new Date(b.asOf || 0) - new Date(a.asOf || 0));
+        if (p.typed !== undefined) return { name: p.name, index: p.typed, asOf: null, typed: true };
         return { name: p.name, index: hs[0] ? Number(hs[0].index) : null, asOf: hs[0] ? (hs[0].asOf || null) : null };
     }).sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -3579,10 +3580,14 @@ export const groupPlayingTo = webMethod(Permissions.SiteMember, async (orgId, ev
     if (!ev) throw new Error('Event not found.');
     const own = !courseId || String(courseId) === String(ev.courseId || '');
     const useId = String(courseId || ev.courseId || '');
-    const course = useId ? await _ptCourse(useId) : null;
+    let course = useId ? await _ptCourse(useId) : null;
+    if (!useId && _gKind(org) === 'trip') { // a trip's course is the one of its golf day, and its scorecard is on file
+        const by = _roundsByDay(ev), rd = by ? by[_golfDay(by, ev) - 1] : null, c = rd ? _tripCourse(rd.course) : null;
+        if (c) course = { id: 'trip', name: rd.course, city: '', state: '', tees: c.tees.map(t => ({ tee: t.title, yards: t.yards, gender: t.gender, rating: t.rating, slope: t.slope, par: t.par })), day: _teesOf(rd.tees).tee || '' };
+    }
     if (courseId && !course) throw new Error('Course not found.');
     const tees = course ? course.tees : [];
-    const teeName = own ? (ev.teeName || '') : '';
+    const teeName = own ? ((course && course.day) || ev.teeName || '') : '';
     const players = (await _ptPlayers(ev)).map(p => ({ name: p.name, index: p.index, asOf: p.asOf, playingTo: tees.map(t => p.index === null ? null : courseHandicap(p.index, t)) }));
     return {
         course: course ? course.name : '',
@@ -3590,6 +3595,7 @@ export const groupPlayingTo = webMethod(Permissions.SiteMember, async (orgId, ev
         city: course ? course.city : '',
         state: course ? (course.state || '') : '',
         eventCourse: own,
+        trip: _gKind(org) === 'trip',
         tee: teeName,
         tees: tees.map(t => ({ tee: t.tee, yards: t.yards, gender: t.gender, rating: t.rating, slope: t.slope, par: t.par, selected: !!teeName && _ptLc(t.tee) === _ptLc(teeName) })),
         players
