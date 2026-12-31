@@ -9,6 +9,10 @@
 #bbsGJ button:disabled{opacity:.6;cursor:default}
 #bbsGJ .jt{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
 #bbsGJ .jt span{flex:1}
+/* with groups on the page the button sits on the "My groups" line, so the home screen gets no longer (Kevin's compact-screen rule) */
+#bbsGJ:empty{margin:0}
+#bbsGroups .gh.gjh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin:0 0 6px}
+#bbsGJb{font:inherit;font-size:16px;font-weight:800;line-height:1.2;min-height:44px;padding:6px 14px;border:2px solid #0B1F33;border-radius:10px;background:#fff;color:#0B1F33;cursor:pointer}
 #bbsGJ .jc{background:#fff;border:2px solid #E6DFCC;border-radius:14px;padding:10px 12px;margin:0 0 10px}
 #bbsGJ .jc.ask{border-color:#C9A86A}
 #bbsGJ .jc h3{margin:0 0 6px;font-size:18px;line-height:1.2}
@@ -44,6 +48,10 @@ window.addEventListener('message',function(ev){var m=ev.data||{};
   if(m.type==='gresult'&&P[m.id]){var p=P[m.id];delete P[m.id];m.ok?p.res(m.data):p.rej(new Error(m.error||'That did not go through. Try again.'));return}
   if(m.type==='data'){seen=true;me=!!(m.ok&&!m.needLogin);va=!!(m.data&&m.data.viewAs);if(me&&!va)loadAsks();draw()}});
 function st(h){return h.state==='in'?'<span class="js">You are in this group</span>':h.state==='asked'?'<span class="js w">Asked. Waiting for the organizer</span>':h.state==='no'?'<span class="js w">Not approved. Please talk to the organizer</span>':'<button type="button" class="g" data-gj="ask" data-o="'+E(h.id)+'" aria-label="Ask to join '+E(h.title)+'">Ask to join</button>'}
+function head(){var g=$('bbsGroups'),t=g&&g.querySelector('.gh'),b=$('bbsGJb');if(!t)return false;
+  if(!me||va){if(b)b.remove();return true}
+  if(!b||b.parentNode!==t){if(b)b.remove();b=document.createElement('button');b.type='button';b.id='bbsGJb';b.setAttribute('data-gj','open');b.setAttribute('aria-controls','bbsGJf');t.classList.add('gjh');t.appendChild(b)}
+  var x='🔎 Find a group '+(open?'▴':'▾');if(b.textContent!==x)b.textContent=x;if(b.getAttribute('aria-expanded')!==String(open))b.setAttribute('aria-expanded',String(open));return true}
 function draw(){
   var app=$('app');if(!app||!app.parentNode)return;
   if(!box){box=document.createElement('section');box.id='bbsGJ';box.setAttribute('aria-label','Groups to join')}
@@ -51,7 +59,7 @@ function draw(){
   if(box.parentNode!==app.parentNode||(at!==box&&box.nextSibling!==at))app.parentNode.insertBefore(box,at);
   var w=asks.filter(function(a){return !a.in}),inn=asks.filter(function(a){return a.in}),h='';
   if(w.length)h+='<div class="jc ask"><h3>'+(w.length===1?'1 person is asking to join':w.length+' people are asking to join')+'</h3>'+w.map(function(a){return '<div class="jr"><div class="jn"><b>'+E(a.name)+'</b>'+E(a.group)+(a.email?'<br>'+E(a.email):'')+'</div><div class="jb"><button type="button" class="g" data-gj="yes" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Let '+E(a.name)+' in">Let in</button><button type="button" data-gj="no" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Say no to '+E(a.name)+'">No</button></div></div>'}).join('')+'</div>';
-  h+='<button type="button" class="jt" data-gj="open" aria-expanded="'+open+'" aria-controls="bbsGJf"><i aria-hidden="true" style="font-style:normal">🔎</i><span>Find a group to join</span><i aria-hidden="true" style="font-style:normal">'+(open?'▴':'▾')+'</i></button>';
+  if(!head())h+='<button type="button" class="jt" data-gj="open" aria-expanded="'+open+'" aria-controls="bbsGJf"><i aria-hidden="true" style="font-style:normal">🔎</i><span>Find a group to join</span><i aria-hidden="true" style="font-style:normal">'+(open?'▴':'▾')+'</i></button>';
   if(open){h+='<div class="jc" id="bbsGJf" style="margin-top:8px"><label for="bbsGJq">Type the group\'s name. Its organizer says yes before you can see it.</label><form class="jf" id="bbsGJs"><input id="bbsGJq" type="search" autocomplete="off" maxlength="60" value="'+E(q)+'"><button type="submit" class="g"'+(busy?' disabled':'')+'>Search</button></form>'
     +(note?'<p class="jm'+(bad?' bad':'')+'" role="status">'+E(note)+'</p>':'')
     +(hits||[]).map(function(x){return '<div class="jr"><div class="jn"><b>'+E(x.title)+'</b>'+E(x.sub||'')+'</div>'+st(x)+'</div>'}).join('')
@@ -66,13 +74,13 @@ document.addEventListener('submit',function(e){if(!e.target||e.target.id!=='bbsG
   q=$('bbsGJq').value.trim();if(q.replace(/[^a-z0-9]/gi,'').length<3){hits=null;say('Type at least 3 letters of the name.');draw();return}
   busy=true;hits=null;say('Searching…');draw();
   gc('groupFind',q).then(function(l){hits=l||[];say(hits.length?'':'No group by that name. Check the spelling with its organizer.')}).catch(function(x){say(x.message,1)}).then(function(){busy=false;draw()})});
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#bbsGJ [data-gj]'):null;if(!t)return;var k=t.getAttribute('data-gj'),o=t.getAttribute('data-o'),i=t.getAttribute('data-i');
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#bbsGJ [data-gj],#bbsGJb'):null;if(!t)return;var k=t.getAttribute('data-gj'),o=t.getAttribute('data-o'),i=t.getAttribute('data-i');
   if(k==='open'){open=!open;draw();if(open){var f=$('bbsGJq');if(f)f.focus()}return}
   t.disabled=true;
   if(k==='ask'){gc('groupAsk',o).then(function(r){(hits||[]).forEach(function(h){if(h.id===o)h.state=(r&&r.state)||'asked'});say('')}).catch(function(x){say(x.message,1);box.removeAttribute('data-h')}).then(draw);return}
   gc('groupAskAnswer',o,i,k==='yes').then(function(){asks=k==='yes'?asks.map(function(a){return a.org===o&&a.id===i?Object.assign({},a,{in:true}):a}):asks.filter(function(a){return !(a.org===o&&a.id===i)});say('')}).catch(function(x){open=true;say(x.message,1);box.removeAttribute('data-h')}).then(draw)});
 /* the home data may have come before this script ran */
 try{if(typeof STATE!=='undefined'&&STATE.data&&!seen){var d0=STATE.data;me=!!(d0.data&&!d0.needLogin);va=!!(d0.data&&d0.data.viewAs);if(me&&!va)loadAsks();draw()}}catch(e){}
-setInterval(function(){if(me){if(!box||!box.parentNode||($('bbsGroups')&&box.previousElementSibling!==$('bbsGroups')))draw();else vis()}},400);
+setInterval(function(){if(me){if(!box||!box.parentNode||($('bbsGroups')&&(box.previousElementSibling!==$('bbsGroups')||!$('bbsGJb'))))draw();else vis()}},400);
 })();
 </script>

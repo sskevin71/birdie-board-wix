@@ -14,13 +14,13 @@ for (const w of [390, 768, 1280]) {
   const shot = async n => { if (SH) await page.screenshot({ path: path.join(SH, n + '-' + w + '.jpg'), type: 'jpeg', quality: 80 }); };
   const q = () => page.evaluate(() => { const b = document.getElementById('bbsGJ'), v = e => !!e && e.getClientRects().length > 0, bt = [...b.querySelectorAll('button,input,summary')].filter(v);
     const fonts = [...b.querySelectorAll('*')].filter(e => v(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize));
-    return { on: v(b), text: b.innerText, low: Math.min(...bt.map(x => x.offsetHeight)), font: Math.min(...fonts), side: document.documentElement.scrollWidth <= innerWidth + 1, after: b.previousElementSibling && b.previousElementSibling.id, n: document.querySelectorAll('#bbsGJ').length, exp: b.querySelector('.jt').getAttribute('aria-expanded') }; });
+    return { on: v(b), text: b.innerText, low: Math.min(...bt.map(x => x.offsetHeight)), font: Math.min(...fonts), side: document.documentElement.scrollWidth <= innerWidth + 1, after: b.previousElementSibling && b.previousElementSibling.id, n: document.querySelectorAll('#bbsGJ').length, exp: (document.getElementById('bbsGJb') || b.querySelector('.jt') || b).getAttribute('aria-expanded'), btn: v(document.getElementById('bbsGJb')), btnH: document.getElementById('bbsGJb') ? document.getElementById('bbsGJb').offsetHeight : 99 }; });
   let s = await q();
-  ok(s.on && s.n === 1 && s.after === 'bbsGroups', w + ' home: Find a group to join sits right under My groups');
+  ok(s.on && s.n === 1 && s.after === 'bbsGroups' && s.btn && s.btnH >= 44, w + ' home: Find a group is on the My groups line, 44 px or taller');
   ok(/1 person is asking to join/.test(s.text) && /Sample Asker/.test(s.text) && !/Sample Joined/.test(s.text), w + ' the organizer sees who is asking');
   ok(s.exp === 'false' && !/organizer says yes/.test(s.text), w + ' the search is shut until it is tapped');
   await shot('gj-home');
-  await page.click('#bbsGJ .jt'); await page.waitForTimeout(300); s = await q();
+  await page.click('#bbsGJb'); await page.waitForTimeout(300); s = await q();
   ok(s.exp === 'true' && /organizer says yes before you can see it/.test(s.text), w + ' a tap opens it');
   await page.fill('#bbsGJq', 'sa'); await page.press('#bbsGJq', 'Enter'); await page.waitForTimeout(200);
   ok(/at least 3 letters/.test((await q()).text) && !(await page.evaluate(() => window.__gjq)), w + ' two letters: asks for more, no search sent');
@@ -37,17 +37,17 @@ for (const w of [390, 768, 1280]) {
   await page.click('#bbsGJ summary'); await page.click('#bbsGJ details [data-gj="no"] >> nth=0'); await page.waitForTimeout(300);
   ok((await page.evaluate(() => window.__gjans))[2] === false && /People you let in \(1\)/.test((await q()).text), w + ' Take out undoes it');
   await page.click('#bbsGroups [data-o="willett-one"]'); await page.waitForTimeout(1200);
-  ok(!(await q()).on, w + ' inside a group it is hidden');
+  s = await q(); ok(!s.on && !s.btn, w + ' inside a group it is hidden');
   ok(!errs.length, w + ' no script errors' + (errs.length ? ': ' + errs[0] : ''));
   await browser.close();
   ({ browser, page, errs } = await go(w, 'MOCK.myGroups=[];window.__asks=[];HOME.limited=true;HOME.traveler=true;HOME.myTrips=[];HOME.sterling=null;HOME.ryder=null;HOME.willett=null;HOME.barnett=null;HOME.cox=null;HOME.barnettTrips=[];HOME.capture=[];HOME.groupAdmins={};HOME.myOrgs=[];'));
   s = await q();
-  ok(s.on && !/asking/.test(s.text) && !/2-Man|Sample Ryder/.test(await page.evaluate(() => document.body.innerText)), w + ' someone in no group: no group shows, only the search');
+  ok(s.on && !s.btn && /Find a group to join/.test(s.text) && !/asking/.test(s.text) && !/2-Man|Sample Ryder/.test(await page.evaluate(() => document.body.innerText)), w + ' someone in no group: no group shows, only the search');
   if (SH) await page.screenshot({ path: path.join(SH, 'gj-none-' + w + '.jpg'), type: 'jpeg', quality: 80 });
   ok(!errs.length, w + ' (no groups) no script errors' + (errs.length ? ': ' + errs[0] : ''));
   await browser.close();
   ({ browser, page, errs } = await go(w, "HOME.viewAs={name:'Sample Someone',email:'x@example.invalid'};"));
-  ok(!(await q()).on, w + ' while viewing as someone it is off (nothing can be sent for them)');
+  s = await q(); ok(!s.on && !s.btn, w + ' while viewing as someone it is off (nothing can be sent for them)');
   await browser.close();
 }
 console.log(bad ? 'FAIL: ' + bad + ' check(s)' : 'PASS: Find a group to join');
