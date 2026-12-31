@@ -1,0 +1,37 @@
+# The USDA's free aerial photos of golf courses, for making their hole maps (Kevin, Dec 31 2026). Only by hand. It puts the squares on
+# the branch aerial-source (replaced each time), which only the hole map's maker reads. Nothing on the site changes.
+name: USDA photos (hole map)
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "name:epsg:west,south,east,north, one or more with a space between (see scripts/usda-photos.mjs)"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: usda-photos
+  cancel-in-progress: false
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Get the photos
+        env:
+          JOBS: ${{ inputs.jobs }}
+        run: |
+          read -r -a list <<< "$JOBS"
+          node scripts/usda-photos.mjs "$RUNNER_TEMP/aer" "${list[@]}"
+          du -sh "$RUNNER_TEMP/aer"
+      - name: Put them on the aerial-source branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/src" && cd "$RUNNER_TEMP/src" && git init -q -b aerial-source && cp "$RUNNER_TEMP"/aer/* . && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "USDA NAIP photos (public domain), for the hole map"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" aerial-source

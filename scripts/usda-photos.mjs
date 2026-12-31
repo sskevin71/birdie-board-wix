@@ -1,16 +1,16 @@
-// The USDA's free aerial photos (NAIP) of a course, in squares, for making its hole map (Kevin, Dec 30 2026: "Get the photos").
-// Public domain; the USDA asks for a credit. The 2025 set is served by the State of Mississippi (MARIS). Other states: change SERVERS.
-// usage: node scripts/usda-photos.mjs <folder> <name> <west,south,east,north in UTM 16N metres> [metres per dot]
+// The USDA's free aerial photos (NAIP) of golf courses, in squares, for making their hole maps (Kevin, Dec 30 2026: "Get the photos";
+// Dec 31: "start from Houston, work outwards"). Public domain; the USDA asks for a credit. Run by .github/workflows/usda-photos.yml.
+// usage: node scripts/usda-photos.mjs <folder> "<name>:<UTM zone's EPSG>:<west,south,east,north in metres>[:<server>]" ...
+//   server: naipplus (whole country, 2022 and 2023, the default) or ms2025 (Mississippi, 2025)
 import fs from 'fs'; import path from 'path';
-const [,, out, name, b, res = '0.3', only = ''] = process.argv, [W, S, E, N] = b.split(',').map(Number), px = 2048, m = px * Number(res);
-const SERVERS = { naip2025: ['https://gis.mississippi.edu/server/rest/services/Raster/MS_NAIP_2025/MapServer', 'export', 'format=png24'], naipplus: ['https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer', 'exportImage', 'format=png&pixelType=U8&bandIds=0,1,2'] };
-fs.mkdirSync(out, { recursive: true });
-for (const [k, [url, op, more]] of Object.entries(SERVERS)) {
-  if (only && k !== only) continue;
-  try { const i = await (await fetch(url + '?f=pjson')).text(); fs.writeFileSync(path.join(out, k + '.json'), i.slice(0, 20000)); console.log(k, i.length); } catch (e) { console.log(k, 'no answer', String(e.cause || e).slice(0, 120)); continue; }
-  for (let r = 0; N - r * m > S; r++) for (let c = 0; W + c * m < E; c++) {
-    const box = [W + c * m, N - (r + 1) * m, W + (c + 1) * m, N - r * m]; let ok = '';
-    for (let t = 0; t < 3 && !ok; t++) try { const q = await fetch(`${url}/${op}?bbox=${box}&bboxSR=26916&imageSR=26916&size=${px},${px}&${more}&f=image`, { signal: AbortSignal.timeout(120000) }), a = Buffer.from(await q.arrayBuffer()); if (q.ok && a.length > 5000) { fs.writeFileSync(path.join(out, `${name}-${k}-${r}-${c}.png`), a); fs.writeFileSync(path.join(out, `${name}-${k}-${r}-${c}.txt`), box.join()); ok = a.length; } else console.log(q.status, a.slice(0, 160).toString()); } catch (e) { console.log(String(e.cause || e).slice(0, 120)); }
-    console.log(name, k, r, c, ok || 'NO');
-  }
+const [, , out, ...jobs] = process.argv, res = 0.3, px = 2048, m = px * res;
+const SERVERS = { ms2025: ['https://gis.mississippi.edu/server/rest/services/Raster/MS_NAIP_2025/MapServer', 'export', 'format=jpg'], naipplus: ['https://imagery.geoplatform.gov/iipp/rest/services/NAIP/NAIP_plus/ImageServer', 'exportImage', 'format=jpg&compressionQuality=93&pixelType=U8&bandIds=0,1,2&interpolation=RSP_CubicConvolution'] };
+fs.mkdirSync(out, { recursive: true }); let bad = 0;
+const get = async (url, min) => { for (let t = 0; t < 4; t++) { try { const q = await fetch(url, { signal: AbortSignal.timeout(90000) }), a = Buffer.from(await q.arrayBuffer()); if (q.ok && a.length > min) return a; console.log(q.status, a.slice(0, 160).toString()); } catch (e) { console.log(String(e.cause || e).slice(0, 120)); } await new Promise(r => setTimeout(r, 2000 * (t + 1))); } return null; };
+for (const j of jobs) { const [name, epsg, b, srv = 'naipplus'] = j.split(':'), [W, S, E, N] = b.split(',').map(Number), [url, op, more] = SERVERS[srv], list = [];
+  if (srv === 'naipplus') { const a = await get(`${url}/query?where=1%3D1&geometry=${[W, S, E, N]}&geometryType=esriGeometryEnvelope&inSR=${epsg}&outFields=name,year,state,minps,category&returnGeometry=false&f=json`, 20); if (a) fs.writeFileSync(path.join(out, name + '.when.json'), a); }
+  for (let r = 0; N - r * m > S; r++) for (let c = 0; W + c * m < E; c++) list.push([r, c]);
+  let n = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (list.length) { const [r, c] = list.shift(), box = [W + c * m, N - (r + 1) * m, W + (c + 1) * m, N - r * m]; const a = await get(`${url}/${op}?bbox=${box}&bboxSR=${epsg}&imageSR=${epsg}&size=${px},${px}&${more}&f=image`, 5000); if (a) { n++; fs.writeFileSync(path.join(out, `${name}-${r}-${c}.jpg`), a); } else { bad++; console.log('NO', name, r, c); } } }));
+  fs.writeFileSync(path.join(out, name + '.box.json'), JSON.stringify({ name, epsg: +epsg, west: W, north: N, res, px, server: srv })); console.log('GOT', name, n);
 }
+console.log('missing: ' + bad);
