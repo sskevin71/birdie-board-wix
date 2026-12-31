@@ -224,7 +224,7 @@ if (!only) {
 // screen, show every photo of the course and close again; every course on the site (data/aerial-courses.json) once, on a phone (after a publish only the newest four), and Le Triomphe's on
 // its own page too. Nothing is saved. Only this check: add "#holemap" to the URL.
 if (!only) {
-  const { readFileSync } = await import('node:fs'), all = JSON.parse(readFileSync(new URL('../data/aerial-courses.json', import.meta.url), 'utf8')).filter(c => c.live).map(c => c.id), CC = '/cox-classic', LTP = '/le-triomphe-club';
+  const { readFileSync } = await import('node:fs'), all = JSON.parse(readFileSync((process.env.GITHUB_WORKSPACE || new URL('..', import.meta.url).pathname) + '/data/aerial-courses.json', 'utf8')).filter(c => c.live).map(c => c.id), CC = '/cox-classic', LTP = '/le-triomphe-club';
   for (const [w, h, course, tee, at] of [[390, 844, 'diamondhead-cardinal', 'White', CC], [390, 844, 'grand-bear', 'Brown', CC], [844, 390, 'the-preserve', 'Blue', CC], [1280, 800, 'the-preserve', 'Blue', CC], [390, 844, 'le-triomphe', 'White', LTP], [1280, 800, 'le-triomphe', 'White', LTP], ...(/#holemap/.test(input) ? all : all.slice(-4)).filter(c => !['diamondhead-cardinal', 'grand-bear', 'le-triomphe'].includes(c)).map(c => [390, 844, c, '', CC])]) try {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(); let f = null;
     await p.goto(pageUrl(at), { waitUntil: 'load', timeout: 60000 }); await p.addStyleTag({ content: '#usercentrics-cmp-ui{display:none!important}' });
