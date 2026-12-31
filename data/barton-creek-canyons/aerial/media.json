@@ -1,0 +1,23 @@
+{
+ "about": "These photos in the site's own media (scripts/course-photos.mjs, Dec 31 2026). Hole number to media id.",
+ "photos": {
+  "01": "9c35bb_5973750efab543a5829c36fa2ed0a031~mv2.jpg",
+  "02": "9c35bb_dd2240aff4c646c7bbd0af651d749f90~mv2.jpg",
+  "03": "9c35bb_e4b89fff46a54ce08aa2a92dbc1c5a11~mv2.jpg",
+  "04": "9c35bb_79871d31d79d4d07acc81d223ffc35ee~mv2.jpg",
+  "05": "9c35bb_9e554bfcf122427790fde1eab98a182b~mv2.jpg",
+  "06": "9c35bb_64be26c93b0743c0a643452263e1cb90~mv2.jpg",
+  "07": "9c35bb_1d983b51b0b949688cb36ef7db9a9ec3~mv2.jpg",
+  "08": "9c35bb_7b8b7a13ed1a4c7497801f0546755f77~mv2.jpg",
+  "09": "9c35bb_d6668fc188224be89f3f8012c9cf2773~mv2.jpg",
+  "10": "9c35bb_89be64cc6d6c4a7d924985e0c6c9cb34~mv2.jpg",
+  "11": "9c35bb_8b9116a5b2784b5f97ed5a99733d358e~mv2.jpg",
+  "12": "9c35bb_4e2a019fba6e4a1c86d6b33d7108098f~mv2.jpg",
+  "13": "9c35bb_61b7b5cee73f4987b13a691cf5300b36~mv2.jpg",
+  "14": "9c35bb_3e48606a51ae4df0adc36949747f49e4~mv2.jpg",
+  "15": "9c35bb_30efca398b0b40b180cfe9efb72499d3~mv2.jpg",
+  "16": "9c35bb_6a915843f2fc4d6fbdede672a53a0b06~mv2.jpg",
+  "17": "9c35bb_399e191b67b540488d68fd126dda2349~mv2.jpg",
+  "18": "9c35bb_64dc4a11544c4712bc30470bc50e9ac0~mv2.jpg"
+ }
+}
