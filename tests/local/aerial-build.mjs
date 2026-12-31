@@ -1,21 +1,31 @@
-// Makes the tap-to-mark screen (tests/local/aerial-block.html + data/<course>/aerial/course.json for each course in COURSES):
-//   node tests/local/aerial-build.mjs                 writes src/public/aerialApp.js, which the Cox Classic page opens: only the courses in LIVE, photos from the site's media
+// Makes the tap-to-mark screen (tests/local/aerial-block.html) and the courses it can show (data/aerial-courses.json, data/<course>/aerial/course.json):
+//   node tests/local/aerial-build.mjs                 writes what the site uses:
+//       src/public/aerialApp.js        the map with no course in it, and courseHtml(), which puts one in
+//       src/public/holeCourseList.js   the courses that are on the site: their id and the words that find them in an event's round
+//       src/backend/holeCourses.js     each of those courses: its card, tees, greens and photos, read one at a time (backend/holeMap.web.js)
 //   node tests/local/aerial-build.mjs <folder>        writes a page to try on its own: index.html and photos/ in that folder
+// A NEW COURSE: data/<course>/aerial/course.json, its photos into the site's media (scripts/course-photos.mjs), their ids in data/<course>/aerial/media.json,
+// a line in data/aerial-courses.json with live true, then run this.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const COURSES = ['sterling', 'diamondhead-cardinal', 'grand-bear', 'the-preserve'], dirOf = c => path.join(root, 'data', c, 'aerial');
-// On the live site: Diamondhead Cardinal (Kevin, Dec 30 2026: "put it live on Cox Classic"), The Grand Bear and The Preserve (Dec 31 2026: "Put both live"). Sterling stays a test copy until he says so.
-// A course added here needs its photos in the site's media first (scripts/course-photos.mjs, data/<course>/aerial/media.json).
-export const LIVE = ['diamondhead-cardinal', 'grand-bear', 'the-preserve'];
-const media = c => { const m = JSON.parse(fs.readFileSync(path.join(dirOf(c), 'media.json'), 'utf8')).photos; return Array.from({ length: 18 }, (_, i) => 'https://static.wixstatic.com/media/' + m[String(i + 1).padStart(2, '0')]); };
-export const courses = (list = COURSES) => list.map(c => JSON.parse(fs.readFileSync(path.join(dirOf(c), 'course.json'), 'utf8')));
-export function aerialHtml(photos = 'photos/', only = COURSES) {
-  const list = JSON.stringify(courses(only)).replace(/</g, '\\u003c');
-  return fs.readFileSync(path.join(root, 'tests/local/aerial-block.html'), 'utf8').replace(/\/\*COURSES\*\/\[\]\/\*END\*\//, () => list).replace(/\/\*PHOTOS\*\/'photos\/'\/\*END\*\//, () => JSON.stringify(photos));
-}
-/** What the site serves: the live courses, the site's own photos, and no test copy words. */
-export const liveHtml = () => aerialHtml(Object.fromEntries(LIVE.map(c => [c, media(c)])), LIVE).replace(/This is a test copy\. /g, '').replace(/<meta name="claude:search"[^>]*>\n?/, '');
-export const liveFile = () => '// Hole map: tap where the ball went on an aerial photo (Kevin, Dec 30 2026: live on the Cox Classic page only).\n// Made by tests/local/aerial-build.mjs from tests/local/aerial-block.html and data/<course>/aerial: edit those, not this file.\nexport const AERIAL_HTML = ' + JSON.stringify(liveHtml()) + ';\n';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+export const LIST = JSON.parse(read('data/aerial-courses.json')), dirOf = c => path.join(root, 'data', c, 'aerial');
+/** Courses whose photos are in the repo: the test copies show these. */
+export const COURSES = LIST.filter(c => c.photosInRepo).map(c => c.id);
+// On the site: Diamondhead Cardinal (Kevin, Dec 30 2026), The Grand Bear and The Preserve (Dec 31: "Put both live"), and the courses he named on Dec 31 ("just start knocking them out, putting them live").
+// Sterling stays a test copy until he says so.
+export const LIVE = LIST.filter(c => c.live).map(c => c.id);
+export const media = c => { const m = JSON.parse(read(`data/${c}/aerial/media.json`)).photos; return Array.from({ length: 18 }, (_, i) => 'https://static.wixstatic.com/media/' + m[String(i + 1).padStart(2, '0')]); };
+export const courses = (list = COURSES) => list.map(c => JSON.parse(read(`data/${c}/aerial/course.json`)));
+const safe = v => JSON.stringify(v).replace(/</g, '\\u003c'), C = /\/\*COURSES\*\/\[\]\/\*END\*\//, P = /\/\*PHOTOS\*\/'photos\/'\/\*END\*\//;
+export function aerialHtml(photos = 'photos/', only = COURSES) { return read('tests/local/aerial-block.html').replace(C, () => safe(courses(only))).replace(P, () => JSON.stringify(photos)); }
+/** What the site serves: no course yet, and no test copy words. */
+export const liveHtml = () => read('tests/local/aerial-block.html').replace(P, () => '/*PHOTOS*/{}/*END*/').replace(/This is a test copy\. /g, '').replace(/<meta name="claude:search"[^>]*>\n?/, '');
+const made = 'Made by tests/local/aerial-build.mjs: run it again, do not edit this file.';
+export const liveFiles = () => ({
+  'src/public/aerialApp.js': '// Hole map: tap where the ball went on an aerial photo (Kevin, Dec 30 2026). From tests/local/aerial-block.html. ' + made + '\nexport const AERIAL_HTML = ' + JSON.stringify(liveHtml()) + ';\n/** The map with one course in it; row is what backend/holeMap.web.js gives. */\nexport const courseHtml = (row) => { const r = JSON.parse(row), s = (v) => JSON.stringify(v).replace(/</g, \'\\\\u003c\'); return AERIAL_HTML.replace(\'/*COURSES*/[]/*END*/\', () => s([r.course])).replace(\'/*PHOTOS*/{}/*END*/\', () => s({ [r.course.id]: r.photos })); };\n',
+  'src/public/holeCourseList.js': '// Courses with a hole map on the site: is = the words that find the course in an event\'s round. From data/aerial-courses.json. ' + made + '\nexport const HOLE_COURSE_LIST = [\n' + LIST.filter(c => c.live).map(c => '  ' + JSON.stringify({ id: c.id, is: c.match })).join(',\n') + '\n];\n',
+  'src/backend/holeCourses.js': '// Every course with a hole map on the site, each as text so only the one asked for is read. ' + made + '\nexport const HOLE_COURSES = {\n' + LIVE.map(c => '  ' + JSON.stringify(c) + ': ' + JSON.stringify(JSON.stringify({ course: courses([c])[0], photos: media(c) }))).join(',\n') + '\n};\n',
+});
 export function writePage(out) {
   fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'index.html'), aerialHtml());
   for (const c of COURSES) { fs.mkdirSync(path.join(out, 'photos', c), { recursive: true }); for (const f of fs.readdirSync(dirOf(c)).filter(f => /^hole-\d\d\.jpg$/.test(f))) fs.copyFileSync(path.join(dirOf(c), f), path.join(out, 'photos', c, f)); }
@@ -23,5 +33,5 @@ export function writePage(out) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2]) console.log(writePage(path.resolve(process.argv[2])));
-  else { fs.writeFileSync(path.join(root, 'src/public/aerialApp.js'), liveFile()); console.log('src/public/aerialApp.js'); }
+  else for (const [f, t] of Object.entries(liveFiles())) { fs.writeFileSync(path.join(root, f), t); console.log(f, Math.round(t.length / 1000) + ' KB'); }
 }

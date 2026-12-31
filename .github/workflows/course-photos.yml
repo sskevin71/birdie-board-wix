@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       course:
-        description: "Folder under data/, for example diamondhead-cardinal"
+        description: "One course or more with a space between, for example diamondhead-cardinal (photos in data/<course>/aerial or on the branch aerial-photos)"
         required: true
       dry_run:
         description: "Only say what it would upload (writes nothing)"
@@ -17,14 +17,20 @@ permissions:
 jobs:
   photos:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: The photos that wait on the branch aerial-photos, if there is one
+        run: |
+          git fetch -q --depth 1 origin aerial-photos && git worktree add -q "$RUNNER_TEMP/photos" FETCH_HEAD || mkdir -p "$RUNNER_TEMP/photos"
       - name: Upload the course's photos
         env:
+          AERIAL_PHOTOS: ${{ runner.temp }}/photos
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
           COURSE: ${{ inputs.course }}
-        run: node scripts/course-photos.mjs "$COURSE" ${{ inputs.dry_run && '--dry' || '' }}
+        run: |
+          read -r -a list <<< "$COURSE"
+          node scripts/course-photos.mjs "${list[@]}" ${{ inputs.dry_run && '--dry' || '' }}

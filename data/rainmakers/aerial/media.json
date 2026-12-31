@@ -1,0 +1,23 @@
+{
+ "note": "Photo ids in the site's media (scripts/course-photos.mjs, Dec 31 2026)",
+ "photos": {
+  "01": "9c35bb_f4461ed9cd1a4df6881b0239014552aa~mv2.jpg",
+  "02": "9c35bb_0a84ee112f9240308b14cbffa969fe35~mv2.jpg",
+  "03": "9c35bb_77981c384b9c48ee8a28eaa21882dc40~mv2.jpg",
+  "04": "9c35bb_fb5a04d1030041a499698d370a973b0b~mv2.jpg",
+  "05": "9c35bb_df2e7263bc064df1b37b160b1843952e~mv2.jpg",
+  "06": "9c35bb_25eb30aa20d74f35ae600510678548d2~mv2.jpg",
+  "07": "9c35bb_1471d8f0789c4b87ab2730ef189a48b6~mv2.jpg",
+  "08": "9c35bb_b586902399e34c50a33929bdbbc38ee9~mv2.jpg",
+  "09": "9c35bb_3dc6821b6bf948729979fbaa7bdb1c17~mv2.jpg",
+  "10": "9c35bb_ef029e7e18fa4f0498957a9c884f0b48~mv2.jpg",
+  "11": "9c35bb_eb2a16da02244e14a84efd7364327975~mv2.jpg",
+  "12": "9c35bb_c4e6c3b24aff4a1f8560043b16f97d4c~mv2.jpg",
+  "13": "9c35bb_d8221cdd3efe41e2b5e75678016da57a~mv2.jpg",
+  "14": "9c35bb_38c8b37667f049c1afd0ca17fc1908fe~mv2.jpg",
+  "15": "9c35bb_9cdba1cc7d854eb5b407f283fbd575c3~mv2.jpg",
+  "16": "9c35bb_1db152219b3b495eafc7c4e294b93b6d~mv2.jpg",
+  "17": "9c35bb_7f9dd88f2707432b8c6f25dbca151cdc~mv2.jpg",
+  "18": "9c35bb_21b722432ae544f2ae7a99805a4b1d2a~mv2.jpg"
+ }
+}
