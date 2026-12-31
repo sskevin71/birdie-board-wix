@@ -5,8 +5,8 @@ import fs from 'fs'; import os from 'os'; import path from 'path'; import { file
 const { open } = await import(process.env.HARNESS || './harness.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../..'), OUT = process.argv[2] || '', tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rypts-'));
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m); };
-fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}'); fs.writeFileSync(path.join(tmp, 'p.js'), fs.readFileSync(path.join(root, 'src/backend/ryderPoints.js'), 'utf8').replace(/^import .*safeData';$/m, ''));
-const { ryderRows, RYDER_STORE } = await import(pathToFileURL(path.join(tmp, 'p.js')).href);
+await import('./wixsim/register.mjs');
+const { ryderRows, RYDER_STORE } = await import('backend/ryderPoints');
 const page0 = (f, q) => { const p = path.join(tmp, f + '.html'); fs.writeFileSync(p, JSON.parse(fs.readFileSync(path.join(root, 'src/public', f + '.js'), 'utf8').match(/export const \w+ = ("[\s\S]*");\s*$/)[1]).replace('"__BBS_Q__"', q)); return p; };
 const N = [['Al', 'Ace'], ['Bo', 'Bogey'], ['Cy', 'Chip'], ['Di', 'Draw']], players = N.map(([first, last], i) => ({ id: 'p' + (i + 1), first, last, hcp: 10, addedAt: '2027-07-01T12:00:00Z' }));
 const card = { holes: { A: Array(18).fill(3), B: Array(18).fill(6) } }, pair = { n: 1, A: ['p1', 'p2'], B: ['p3', 'p4'] };

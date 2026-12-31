@@ -4,8 +4,9 @@ import fs from 'fs'; import os from 'os'; import path from 'path'; import { file
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../..'), src = path.join(root, 'src/backend');
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ryp-')); fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
-fs.writeFileSync(path.join(dir, 'ryderPoints.js'), fs.readFileSync(path.join(src, 'ryderPoints.js'), 'utf8').replace("'backend/safeData'", "'./db.js'"));
-for (const f of ['results.js', 'handicaps.js']) fs.writeFileSync(path.join(dir, f), fs.readFileSync(path.join(src, f), 'utf8').replace(/from 'backend\/(\w+)'/g, "from './$1.js'"));
+fs.writeFileSync(path.join(dir, 'ryderPoints.js'), fs.readFileSync(path.join(src, 'ryderPoints.js'), 'utf8').replace("'backend/safeData'", "'./db.js'").replace("'backend/eventSetup'", "'./eventSetup.js'").replace("'backend/setupLog'", "'./log.js'"));
+fs.writeFileSync(path.join(dir, 'log.js'), 'export const logSetup = async () => true;');
+for (const f of ['results.js', 'handicaps.js', 'eventSetup.js']) fs.writeFileSync(path.join(dir, f), fs.readFileSync(path.join(src, f), 'utf8').replace(/from 'backend\/(\w+)'/g, "from './$1.js'"));
 fs.writeFileSync(path.join(dir, 'db.js'), `export const DB = { Events: [], Members: [], Results: [], down: false };
 export default { get: async (c, id) => DB[c].find(x => x._id === id) || null, query: c => { const q = { eq: (k, v) => { q.f = r => r[k] === v; return q; }, limit: () => q, find: async () => ({ items: DB[c].filter(q.f), hasNext: () => false }) }; return q; } };
 export const swapStart = async () => ({ seen: '' });

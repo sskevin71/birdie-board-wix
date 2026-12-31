@@ -9,29 +9,17 @@
 // The board can waive a back-pay line with a reason (ClubCharges rows h1_waived, status 'waived', amount 0):
 // a waived tournament is not owed again. Pure (no Wix imports) so tests/local/check-in.mjs runs it.
 import { hioMemberYear, hioFee, sameKindLines } from 'backend/hioClub';
+import { skinsPrice } from 'backend/eventSetup';
 
 const PAID = s => s === 'collected' || s === 'paid_out';
 const dayKey = d => { const x = new Date(d); return isNaN(x.getTime()) ? '' : x.toISOString().slice(0, 10); };
 export const money = n => { n = Math.round(Number(n || 0) * 100) / 100; return '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2)); };
 const r2 = n => Math.round(Number(n || 0) * 100) / 100;
 
-/** This tournament's skins for one player: the event offers skins (not 'none', not the horse race), $ a day (the event's
- *  details.skinsPerDay, else the club's ClubMoneySettings skinsPerDay) x days. The same figures as mga.web _cmSkinsRate /
- *  _cmDays (sign-up quote). */
-const HORSE = e => !!(e && ((e.details && e.details.horseRace) || /horse\s*race/i.test(String(e.format || '')) || /horse\s*race/i.test(String(e.title || ''))));
-export function skinsDays(ev) {
-  const d = (ev && ev.details) || {};
-  if (Number(d.days) > 0) return Math.min(7, Math.round(Number(d.days)));
-  if (ev && ev.startDate && ev.endDate) { const a = new Date(ev.startDate), b = new Date(ev.endDate);
-    const n = Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000) + 1; if (n >= 1 && n <= 7) return n; }
-  return 1;
-}
-export function skinsDue(ev, clubPerDay) {
-  const d = (ev && ev.details) || {};
-  if (!ev || d.skins === 'none' || HORSE(ev)) return 0;
-  const rate = Number(d.skinsPerDay) > 0 ? Number(d.skinsPerDay) : (Number(clubPerDay) || 0);
-  return r2(rate * skinsDays(ev));
-}
+/** This tournament's skins for one player, all its days: the price in the event's own set-up (backend/eventSetup.js skinsPrice), the same
+ *  figure the sign-up, the check-in, the charge list and the pot use. The club's price fills in only when the event leaves it blank. */
+export { skinsDays } from 'backend/eventSetup';
+export function skinsDue(ev, clubPerDay) { return ev ? skinsPrice(ev, clubPerDay).total : 0; }
 
 const skinsFor = (l, id) => l.forEventId === id || (l.type === 'skins' && l.eventId === id);
 

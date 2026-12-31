@@ -22,7 +22,7 @@ for (const w of [360, 390, 1280]) {
     ok(su.top === fm.top && fm.left > su.left && su.w < s.aw * 0.55, w + ' Sign-up & field | Format & prizes share a row');
     ok(hr.top === ms.top && nt.top === lg.top && nt.top > hr.top, w + ' Horse race? | Messages, Notes | Event logo two rows');
     ok(ms.cut === 'ellipsis' && /^Messages to players/.test(ms.t), w + ' a cut title keeps its words (ends in …)');
-    if (w === 390) ok(s.scr <= 2.02, '390 event form ' + s.scr.toFixed(2) + ' screens (was 2.20)');
+    if (w === 390) ok(s.scr <= 2.15, /* +0.35: this event's numbers at the top, Kevin Dec 31 2026 */ '390 event form ' + s.scr.toFixed(2) + ' screens (was 2.20)');
     await page.evaluate(click, /^Messages/); await page.waitForTimeout(700);
     s = await page.evaluate(look);
     const m2 = f(s, /^Messages/), h2 = f(s, /^Horse race/), n2 = f(s, /^Notes for the board/), b2 = f(s, /^Basics/);

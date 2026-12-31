@@ -41,7 +41,7 @@ $w.onReady(function () {
     if (m.type === 'view') { try { const add = {}, rem = []; [['view', m.view], ['arg', m.arg], ['ev', m.ev]].forEach(([k, v]) => { if (v === undefined || v === null || v === '') rem.push(k); else add[k] = String(v); }); if (Object.keys(add).length) wixLocation.queryParams.add(add); if (rem.length) wixLocation.queryParams.remove(rem); } catch (e) { } return; }
     if (m.type === 'navq') { const q = wixLocation.query || {}; reply({ type: 'navr', view: String(q.view || ''), arg: String(q.arg || ''), ev: String(q.ev || '') }); return; }
     if (m.type === 'ready') { sendClub(); return reply({ type: 'init', loggedIn: authentication.loggedIn(), base: String(wixLocation.baseUrl || ''), door: mgaDoor() ? 'mga' : '' }); }
-    if (m.type === 'nav' && ['/dashboard','/members','/dashboard?view=c~list','/members?club=sterling-mga'].includes(m.to)) { wixLocation.to(m.to); return; } // the last one: owner's Clients tile
+    if (m.type === 'nav' && (/^\/ryder-cup\?cup=mga(&event=[A-Za-z0-9_-]{1,76})?$/.test(String(m.to)) || ['/dashboard','/members','/dashboard?view=c~list','/members?club=sterling-mga'].includes(m.to))) { wixLocation.to(m.to); return; } // the last one: owner's Clients tile
     // Kevin, Dec 7 2026 (no Birdie Board Solutions front door for Sterling MGA members): the board is the Sterling MGA's only,
     // so 'Log off and log in again' (block bbs-door) logs off and opens the Sterling MGA site (club link), never the home page.
     if (m.type === 'logout') { leftMga(); try { await authentication.logout(); } catch (e) { } wixLocation.to('/members?club=sterling-mga'); return; }

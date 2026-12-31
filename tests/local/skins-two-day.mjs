@@ -4,21 +4,17 @@
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath, pathToFileURL } from 'url';
 import assert from 'assert';
 const here = path.dirname(fileURLToPath(import.meta.url)), src = path.join(here, '../../src/backend');
+await import('./wixsim/register.mjs'); // 'backend/...' resolves to src/backend
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sk2-'));
-fs.copyFileSync(path.join(src, 'handicaps.js'), path.join(dir, 'handicaps.js'));
-fs.writeFileSync(path.join(dir, 'results.js'), fs.readFileSync(path.join(src, 'results.js'), 'utf8').replace("from 'backend/handicaps'", "from './handicaps.js'"));
-fs.writeFileSync(path.join(dir, 'skins.mjs'), fs.readFileSync(path.join(src, 'skins.js'), 'utf8').replace("from 'backend/handicaps'", "from './handicaps.js'"));
-fs.copyFileSync(path.join(src, 'results.js'), path.join(dir, 'x.js'));
-fs.copyFileSync(path.join(src, 'teamHandicap.js'), path.join(dir, 'teamHandicap.js'));
-fs.writeFileSync(path.join(dir, 'teamBall.js'), fs.readFileSync(path.join(src, 'teamBall.js'), 'utf8').replace("from 'backend/handicaps'", "from './handicaps.js'"));
 const board = fs.readFileSync(path.join(src, 'board.web.js'), 'utf8');
 const grab = name => { const i = board.indexOf(name); assert.ok(i >= 0, name); const eol = board.indexOf('\n', i); if (board.slice(i, eol).trim().endsWith('}')) return board.slice(i, eol + 1); let j = board.indexOf('\n}\n', i); return board.slice(i, j + 2); };
-const code = [grab('function splitPct'), grab('function skinsPotBuyIn'), grab('function _skinDayHoles'), grab('async function skinsData'), grab('function _skinsFlights')].join('\n');
-fs.writeFileSync(path.join(dir, 'harness.mjs'), `import { computeSkins, skinGames, skinTeams } from './skins.mjs'; import { isTeamEvent } from './teamHandicap.js'; import { teamBallKind } from './teamBall.js'; import { scoringDays } from './results.js';
+const code = [grab('function _skinDayHoles'), grab('async function skinsData'), grab('function _skinsFlights')].join('\n');
+fs.writeFileSync(path.join(dir, 'harness.mjs'), `import { computeSkins, skinGames, skinTeams } from 'backend/skins'; import { isTeamEvent } from 'backend/teamHandicap'; import { teamBallKind } from 'backend/teamBall'; import { skinsPrice, skinsSplit, skinsShare, skinsCharged, skinsDays } from 'backend/eventSetup';
+const _cmbSettings = async () => ({ s: { skinsPerDay: 20 } });
 const SA = {}; let DB; export function setDb(d) { DB = d; }
-const ALL = async q => q.run();
+const ALL = q => Promise.resolve(q.run());
 const wixData = { get: async (c, id) => (DB[c] || []).find(x => x._id === id) || null,
-  query: c => { const f = []; const q = { eq: (k, v) => (f.push(r => r[k] === v), q), hasSome: (k, v) => (f.push(r => v.includes(r[k])), q), run: () => (DB[c] || []).filter(r => f.every(g => g(r))) }; return q; } };
+  query: c => { const f = []; const q = { eq: (k, v) => (f.push(r => r[k] === v), q), ne: (k, v) => (f.push(r => r[k] !== v), q), hasSome: (k, v) => (f.push(r => v.includes(r[k])), q), run: () => (DB[c] || []).filter(r => f.every(g => g(r))) }; return q; } };
 ${code}
 export { skinsData, _skinsFlights };`);
 const H = await import(pathToFileURL(path.join(dir, 'harness.mjs')).href);

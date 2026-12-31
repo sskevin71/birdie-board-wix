@@ -24,7 +24,7 @@ fs.mkdirSync(out, { recursive: true });
 const L = path.join(root, 'tests/local');
 
 // ---- the page files the tests open
-const PAGES = { board: ['mgaBoardApp.js'], members: ['membersApp.js'], ec: ['eventCenterApp.js'], capture: ['captureApp.js'], client: ['clientApp.js', 'APP_HTML'], home: ['clientApp.js', 'HOME_HTML'] };
+const PAGES = { board: ['mgaBoardApp.js'], members: ['membersApp.js'], ec: ['eventCenterApp.js'], capture: ['captureApp.js'], client: ['clientApp.js', 'APP_HTML'], home: ['clientApp.js', 'HOME_HTML'], ryder: ['ryderApp.js'], rack: ['rackApp.js'], trip: ['tripApp.js'], willett: ['willettApp.js'] };
 const made = {};
 function page(k) {
   if (made[k]) return made[k];
@@ -44,7 +44,7 @@ export function plan(name) {
   const head = fs.readFileSync(file, 'utf8').split('\n').slice(0, 14).join('\n');
   const use = (head.match(new RegExp('tests/local/' + name.replace(/[-]/g, '[-]') + '\\.mjs([^\\n]*)', 'g')) || []).join(' ') || '';
   const args = [];
-  for (const m of use.matchAll(/(board|members|mem|ec|client|home|capture|cap)\.html|<mocks\.js>|(src\/public\/tripApp\.js)/g)) {
+  for (const m of use.matchAll(/(board|members|mem|ec|client|home|capture|cap|ryder|rack|trip|willett)\.html|<mocks\.js>|(src\/public\/tripApp\.js)/g)) {
     if (m[2]) args.push(m[2]);
     else if (m[0] === '<mocks.js>') args.push(path.join(L, 'board-mocks.js'));
     else { const p = page({ mem: 'members', cap: 'capture' }[m[1]] || m[1]); if (!args.includes(p)) args.push(p); }
