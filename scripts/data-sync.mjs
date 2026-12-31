@@ -34,10 +34,13 @@
 //   data/<client>/*.json with { scoreFixes: { organizationId, scores, moves, tees }, until } -> corrections to stored handicap scores
 //                                                (scripts/score-fix.mjs; Kevin, Dec 29 2026), each only while the row still holds the wrong
 //                                                value, only until `until`. Logs counts only.
+//   data/<client>/*.json with { eventId, orgId, rosterFix: { remove: ['Last, First'] }, until } -> takes a player off a client's event
+//                                                roster he was put on by mistake (scripts/roster-fix.mjs; Kevin, Dec 30 2026): that one unused
+//                                                Entries row, never a Sterling MGA event, only until `until`. Logs counts only.
 //   data/sbs/hfd-2027-packet.json                -> Events row (desk packet, backend/deskSync.js mergeHfd rules)
 //   data/sbs/brand.json                          -> Organizations row signature-brand-strategies (mergeBrand rules)
 // usage: WIX_API_KEY=... node scripts/data-sync.mjs [--dry] [--switches]   (--switches: only the dated set files, for the hourly run)
-import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { runRecalc } from './hcp-recalc.mjs'; import { runTestEvent } from './test-event.mjs'; import { runPast } from './past-scores.mjs'; import { runIndexes } from './index-import.mjs'; import { runRenames } from './name-sync.mjs'; import { runFixes } from './score-fix.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
+import fs from 'fs'; import path from 'path'; import { runField } from './field-sync.mjs'; import { runRecalc } from './hcp-recalc.mjs'; import { runTestEvent } from './test-event.mjs'; import { runPast } from './past-scores.mjs'; import { runIndexes } from './index-import.mjs'; import { runRenames } from './name-sync.mjs'; import { runFixes } from './score-fix.mjs'; import { runRosterFix } from './roster-fix.mjs'; import { fileURLToPath, pathToFileURL } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(here, '..');
@@ -200,6 +203,10 @@ export async function run({ dir, req, dry, now, switchesOnly }) {
     }
     if (!switchesOnly && json && json.scoreFixes && typeof json.scoreFixes === 'object') { // stored handicap score corrections (scripts/score-fix.mjs; Kevin, Dec 29 2026)
       const r = await runFixes({ json, req, dry, now, tag: path.relative(dir, file) });
+      lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
+    }
+    if (!switchesOnly && json && json.eventId && json.rosterFix && typeof json.rosterFix === 'object') { // a player on a client's roster by mistake (scripts/roster-fix.mjs; Kevin, Dec 30 2026)
+      const r = await runRosterFix({ json, req, dry, now, tag: path.relative(dir, file) });
       lines.push(...r.lines); filled += r.done; failed += r.failed; continue;
     }
     if (!switchesOnly && json && json.eventId && json.testEvent && typeof json.testEvent === 'object') { // a board test event (scripts/test-event.mjs; Kevin, Dec 17 2026)
