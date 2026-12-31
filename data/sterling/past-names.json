@@ -649,6 +649,55 @@
    "printed": "Williams",
    "is": "Williams, Doug",
    "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2024-02-10-a-b-c-draft-scramble-shamble",
+   "line": "Squyres/Longoria/Reed",
+   "printed": "Reed",
+   "is": "Reed, Ryan",
+   "why": "Kevin, Dec 31 2026"
+  },
+  {
+   "event": "2025-12-13-christmas-classic",
+   "line": "McIlwain/Quandahl/Rau",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "Kevin, Dec 31 2026: Quandahl always plays with Blake"
+  },
+  {
+   "event": "2025-01-11-2-man-modified-pinehurst",
+   "line": "Gatto/McIlwain",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "Zachary played with Reed the same day, and the money list adds up to the cent only this way"
+  },
+  {
+   "event": "2022-01-08-2-man-modified-pinehurst",
+   "line": "Brown/Vineyard",
+   "printed": "Brown",
+   "is": "Brown, Glynn",
+   "why": "Kevin, Dec 31 2026: Glynn plays with Vineyard"
+  },
+  {
+   "event": "2025-06-14-mga-member-member-championship",
+   "line": "Vineyard/Brown",
+   "printed": "Brown",
+   "is": "Brown, Glynn",
+   "why": "Kevin, Dec 31 2026: Glynn plays with Vineyard"
+  },
+  {
+   "event": "2025-12-13-christmas-classic",
+   "line": "Brown/Gilbert/Haroz",
+   "printed": "Brown",
+   "is": "Brown, Ed",
+   "why": "Kevin, Dec 31 2026"
+  },
+  {
+   "event": "2011-11-12-pick-your-partner-2-man-scramble-best-ball-alternate-shot",
+   "line": "Paterson / Sammons",
+   "printed": "Paterson",
+   "is": "Paterson, Bob",
+   "why": "the whole 2011 money total is this one prize"
   }
  ],
  "about_lines": "Winner lines printed with a last name only, where two players had it that season.",
