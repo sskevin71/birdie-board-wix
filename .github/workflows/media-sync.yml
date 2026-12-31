@@ -27,10 +27,14 @@ jobs:
         run: |
           if [ -z "$WIX_API_KEY" ]; then echo "::error::Repo secret WIX_API_KEY is not set, so nothing was synced."; exit 1; fi
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: howto-media
+          path: howto-media
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Course photos (this branch only)
+      - name: Upload new how-to videos
         env:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
-        run: node scripts/course-photos.mjs diamondhead-cardinal ${{ inputs.dry_run && '--dry' || '' }}
+        run: node scripts/media-sync.mjs howto-media/media ${{ inputs.dry_run && '--dry' || '' }}

@@ -63,7 +63,7 @@ const BLOCKS = {
   '/members': ['bbs-a11y-m', 'bbs-nav-fix', 'bbs-owner-clients', 'bbs-compact', 'bbs-home1', 'bbs-rows1', 'bbs-res1', 'bbs-more1', 'bbs-va', 'bbs-open', 'bbs-clubland', 'bbs-sterhome', 'bbs-s014', 'bbs-s015', 'bbs-wide-css', 'bbs-biz', 'bbs-lhelp', 'bbs-hcdate', 'bbs-thmm', 'bbs-join1', 'bbs-howto'], // the GitHub copy of the member portal (page code points the embed at the loader)
   '/members?club=sterling-mga': ['bbs-clubland', 'bbs-lhelp', 'bbs-joinask'], // Sterling queue S-002 club link; P3 item 13 Log-in help
   '/dashboard': ['bbs-ecclub', 'bbs-games', 'bbs-ecc', 'bbs-cardfmt', 'bbs-plyr1', 'bbs-nofine', 'bbs-ppl1', 'bbs-a11y-ec', 'bbs-pkt', 'bbs-rimp', 'bbs-pub', 'bbs-clients', 'bbs-golive2', 'bbs-compact', 'bbs-home1', 'bbs-findlist', 'bbs-aeform', 'bbs-rooms1', 'bbs-mg1', 'bbs-cl1', 'bbs-ched1', 'bbs-chview1', 'bbs-ct1', 'bbs-gv1', 'bbs-ee1', 'bbs-tp1', 'bbs-drives', 'bbs-thmec', 'bbs-consdesk', 'bbs-thf'], // owner's Clients tile (OWN-2, Dec 1 2026); compact home tiles and lists (B128, Dec 2 2026)
-  '/cox-classic': ['bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/barnett-classic': ['bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/le-triomphe-club': ['bbs-clubbar', 'bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-cbrand', 'bbs-cbrand-app', 'bbs-ltclub-css', 'bbs-lang', 'bbs-lang-cl', 'bbs-ltcfb3', 'bbs-ltcfb4', 'bbs-ltcfb5', 'bbs-ltmev3'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
+  '/cox-classic': ['bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl', 'bbs-holemap'], '/barnett-classic': ['bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-lang', 'bbs-lang-cl'], '/le-triomphe-club': ['bbs-clubbar', 'bbs-clfix', 'bbs-cc1', 'bbs-nofine', 'bbs-a11y-cl', 'bbs-cbrand', 'bbs-cbrand-app', 'bbs-ltclub-css', 'bbs-lang', 'bbs-lang-cl', 'bbs-ltcfb3', 'bbs-ltcfb4', 'bbs-ltcfb5', 'bbs-ltmev3'], // the shared client page app's compact screens (B128, Dec 3 2026); /willett-2man shows this app only with ?classic=1
   '/signature-brand-strategies': ['bbs-clfix', 'bbs-ho1', 'bbs-nofine', 'bbs-cbrand', 'bbs-a11y-cl', 'bbs-cons1', 'bbs-lang', 'bbs-lang-ho'], // the client home app's compact screens: About in three lines, one short row per event, short Edit my page (B128, Dec 3 2026)
   '/golf-trip': ['bbs-evtabs', 'bbs-signin', 'bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/group-game-day': ['bbs-evtabs', 'bbs-signin', 'bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/willett-2man': ['bbs-evtabs', 'bbs-signin', 'bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/ryder-cup': ['bbs-evtabs', 'bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe', 'bbs-signin'], '/santas-revenge': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe'], '/member-guest': ['bbs-pe1', 'bbs-pe2', 'bbs-nofine', 'bbs-pe3-css', 'bbs-lang', 'bbs-lang-pe', 'bbs-mgsc1'], // the six big event apps: one short top with a Tools button (pe1) and compact screens (pe2) (B128, Dec 3 2026)
   '/bill-henrys-rack': ['bbs-evtabs', 'bbs-signin', 'bbs-rk1', 'bbs-nofine', 'bbs-a11y-rk', 'bbs-lang', 'bbs-lang-rk'], // Bill Henry's Weekend Rack: compact screens (B128, Dec 3 2026)
@@ -219,6 +219,23 @@ if (!only) {
     await ctx.close();
   } catch (e) { console.log('note club look not checked', String(e).slice(0, 160)); }
   if (/#clublook/.test(input)) { await browser.close(); process.exit(0); }
+}
+// Kevin, Dec 30 2026 (the hole map on the Cox Classic page): signed out, the map is opened with the app's own button code. It must fill the
+// screen, show all 18 photos and close again. Nothing is saved. Only this check: add "#holemap" to the URL.
+if (!only) {
+  for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) try {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(); let f = null;
+    await p.goto(pageUrl('/cox-classic'), { waitUntil: 'load', timeout: 60000 }); await p.addStyleTag({ content: '#usercentrics-cmp-ui{display:none!important}' });
+    for (let i = 0; i < 25 && !f; i++) { await p.waitForTimeout(1000); for (const q of p.frames()) if (await q.$('#bbs-holemap').catch(() => null)) f = q; } if (!f) throw new Error('the app did not open'); await p.waitForTimeout(2500);
+    const box = () => p.evaluate(() => { const r = [...document.querySelectorAll('main iframe')].map(i => i.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return [r.left, r.top, r.width, r.height].map(Math.round).join(); }), before = await box();
+    await f.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-holemap', 'diamondhead-cardinal'); b.setAttribute('data-day', 'Check'); b.setAttribute('data-tee', 'White'); document.body.appendChild(b); b.click(); b.remove(); });
+    let g = null; for (let i = 0; i < 15 && !g; i++) { await p.waitForTimeout(800); g = p.frames().find(q => q.name().startsWith('aerial:')); } if (!g) throw new Error('the map did not open'); await g.click('#begin', { timeout: 10000 }); await g.waitForFunction(() => document.getElementById('pic').naturalWidth > 0, null, { timeout: 20000 });
+    const open = await box(), text = (await g.textContent('#ttl')) + ', ' + (await g.textContent('#stl')), wide = await g.evaluate(async () => { const u = [...new Set(document.documentElement.outerHTML.match(/https:\/\/static\.wixstatic\.com\/media\/[\w~.]+\.jpg/g))]; return (await Promise.all(u.map(s => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = s; })))).join(); });
+    await p.screenshot({ path: `screenshots/holemap-${w}.png` }); await g.click('#shut'); await p.waitForTimeout(1500); const after = await box();
+    const good = open === [0, 0, w, h].join() && after === before && wide.split(',').length === 18 && !/(^|,)0(,|$)/.test(wide);
+    console.log(`${good ? 'ok' : 'WARN'} hole map ${w}x${h}: ${text}; box ${before} -> ${open} -> ${after}; photos ${wide}`); await ctx.close();
+  } catch (e) { console.log(`WARN hole map ${w}x${h}: ` + String(e).slice(0, 200)); }
+  if (/#holemap/.test(input)) { await browser.close(); process.exit(0); }
 }
 // Kevin, Dec 6 2026 (texting): is the MGA_SMS secret in place? /_functions/bbsDelivery says only yes or no (never the secret).
 try {

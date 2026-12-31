@@ -5,7 +5,7 @@ import { APP_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { clientPage } from 'public/clientPage';
 import { markPage } from 'public/clubLook';
-import { AERIAL_HTML } from 'public/aerialApp'; // the hole map (TEST COPY, Kevin Dec 30 2026: not live until he says so)
+import { AERIAL_HTML } from 'public/aerialApp'; // the hole map (Kevin, Dec 30 2026: live on this page only)
 import wixWindow from 'wix-window';
 
 const ORG = 'cox-classic';

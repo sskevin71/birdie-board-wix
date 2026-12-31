@@ -1,16 +1,21 @@
 // Makes the tap-to-mark screen (tests/local/aerial-block.html + data/<course>/aerial/course.json for each course in COURSES):
-//   node tests/local/aerial-build.mjs                 writes src/public/aerialApp.js, which the Cox Classic page opens (photos from HOSTED)
+//   node tests/local/aerial-build.mjs                 writes src/public/aerialApp.js, which the Cox Classic page opens: only the courses in LIVE, photos from the site's media
 //   node tests/local/aerial-build.mjs <folder>        writes a page to try on its own: index.html and photos/ in that folder
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const COURSES = ['sterling', 'diamondhead-cardinal'], dirOf = c => path.join(root, 'data', c, 'aerial');
-// Where a page on the site gets the photos. TEST COPY: this branch's own files on GitHub. Before going live, put them in the site's media and change this.
-export const HOSTED = 'https://raw.githubusercontent.com/sskevin71/birdie-board-wix/aerial-tap-to-mark/data/{course}/aerial/';
-export const courses = () => COURSES.map(c => JSON.parse(fs.readFileSync(path.join(dirOf(c), 'course.json'), 'utf8')));
-export function aerialHtml(photos = 'photos/') {
-  const list = JSON.stringify(courses()).replace(/</g, '\\u003c');
+// On the live site: Diamondhead Cardinal only (Kevin, Dec 30 2026: "put it live on Cox Classic"). Sterling stays a test copy until he says so.
+// A course added here needs its photos in the site's media first (scripts/course-photos.mjs, data/<course>/aerial/media.json).
+export const LIVE = ['diamondhead-cardinal'];
+const media = c => { const m = JSON.parse(fs.readFileSync(path.join(dirOf(c), 'media.json'), 'utf8')).photos; return Array.from({ length: 18 }, (_, i) => 'https://static.wixstatic.com/media/' + m[String(i + 1).padStart(2, '0')]); };
+export const courses = (list = COURSES) => list.map(c => JSON.parse(fs.readFileSync(path.join(dirOf(c), 'course.json'), 'utf8')));
+export function aerialHtml(photos = 'photos/', only = COURSES) {
+  const list = JSON.stringify(courses(only)).replace(/</g, '\\u003c');
   return fs.readFileSync(path.join(root, 'tests/local/aerial-block.html'), 'utf8').replace(/\/\*COURSES\*\/\[\]\/\*END\*\//, () => list).replace(/\/\*PHOTOS\*\/'photos\/'\/\*END\*\//, () => JSON.stringify(photos));
 }
+/** What the site serves: the live courses, the site's own photos, and no test copy words. */
+export const liveHtml = () => aerialHtml(Object.fromEntries(LIVE.map(c => [c, media(c)])), LIVE).replace(/This is a test copy\. /g, '').replace(/<meta name="claude:search"[^>]*>\n?/, '');
+export const liveFile = () => '// Hole map: tap where the ball went on an aerial photo (Kevin, Dec 30 2026: live on the Cox Classic page only).\n// Made by tests/local/aerial-build.mjs from tests/local/aerial-block.html and data/<course>/aerial: edit those, not this file.\nexport const AERIAL_HTML = ' + JSON.stringify(liveHtml()) + ';\n';
 export function writePage(out) {
   fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'index.html'), aerialHtml());
   for (const c of COURSES) { fs.mkdirSync(path.join(out, 'photos', c), { recursive: true }); for (const f of fs.readdirSync(dirOf(c)).filter(f => /^hole-\d\d\.jpg$/.test(f))) fs.copyFileSync(path.join(dirOf(c), f), path.join(out, 'photos', c, f)); }
@@ -18,5 +23,5 @@ export function writePage(out) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2]) console.log(writePage(path.resolve(process.argv[2])));
-  else { fs.writeFileSync(path.join(root, 'src/public/aerialApp.js'), '// Hole map: tap where the ball went on an aerial photo (Kevin, Dec 30 2026). TEST COPY: only the Cox Classic page opens it.\n// Made by tests/local/aerial-build.mjs from tests/local/aerial-block.html and data/<course>/aerial/course.json: edit those, not this file.\nexport const AERIAL_HTML = ' + JSON.stringify(aerialHtml(HOSTED)) + ';\n'); console.log('src/public/aerialApp.js'); }
+  else { fs.writeFileSync(path.join(root, 'src/public/aerialApp.js'), liveFile()); console.log('src/public/aerialApp.js'); }
 }
