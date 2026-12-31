@@ -2382,7 +2382,7 @@ async function _myTrips(wm) {
     if (!email) return { me: null, trips: [] };
     const [allPeople, orgs, allEvents] = await Promise.all([ALL(wixData.query('TripMembers')), ALL(wixData.query('Organizations')), ALL(wixData.query('Events').ne('organizationId', ORG))]);
     const onList = (list) => (list || []).some(a => String(a.email || '').toLowerCase() === email);
-    const ros = await _loginRows(null, email);
+    const ros = (await ALL(wixData.query('Members')).catch(() => [])).filter(m => String(m.email || '').toLowerCase() === email);
     const wholeOrgs = orgs.filter(o => o._id !== ORG && o.settings && (onList(o.settings.viewers) || onList(o.settings.adminList) || runsByRecord(o, ros))).map(o => o._id);
     // A player who signs in on the MGA page (last name + GHIN) uses his roster email, which is often not the
     // email the trip organizer typed in. So also match trip rows by his full name (Kevin, Nov 13 2026).
