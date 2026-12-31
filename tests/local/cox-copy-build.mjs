@@ -10,7 +10,7 @@ export function coxData(admin = false) {
   Object.assign(d.org, { _id: 'cox-classic', title: 'Cox Classic', destination: 'Gulfport, MS' }); d.events = [ev]; ev.title = 'Cox Classic 13';
   Object.assign(ev.gameSettings, { location: 'Gulfport, MS', rounds: ROUNDS, tripCost: null, deposit: null, payTo: '', contests: [] });
   d.places = ROUNDS.slice(0, 3).map((r, i) => ({ _id: 'p' + i, tripId: ev._id, name: r.course, kind: 'Golf course', address: 'Address shows here', notes: '' }));
-  d.holeMap = true; return d;
+  d.holeMap = d.holeMapSoon = true; return d;
 }
 export const appHtml = () => JSON.parse(fs.readFileSync(path.join(root, 'src/public/clientApp.js'), 'utf8').match(/export const APP_HTML = ("(?:[^"\\]|\\.)*")/)[1]);
 // stands in for the site's page: answers the app the way src/pages/Cox Classic does
@@ -19,10 +19,10 @@ addEventListener('message',function(e){var m=e.data||{};if(e.source!==window||!/
 if(m.type==='bbs-ready')say({type:'bbs-data',data:D});else if(m.type==='bbs-navq')say({type:'bbs-nav',view:view,arg:''});else if(m.type==='bbs-view'){try{sessionStorage.setItem('coxView',m.view||'')}catch(x){}}
 else if(m.type==='bbs-holemap'&&'on' in m){window.__msgs.push(m.on);if(m.on)say({type:'bbs-holemap',src:'hole-map.html'})}else if(m.type==='bbs-save')say({type:'bbs-saved',reqId:m.reqId,ok:true})})})();</script>`;
 export function writeCopy(out, admin = false) {
-  fs.mkdirSync(path.join(out, 'photos/diamondhead-cardinal'), { recursive: true }); let h = appHtml().replaceAll('window.parent.postMessage(', 'window.postMessage('); // the copy answers itself, also when it is shown inside another page
+  fs.mkdirSync(out, { recursive: true }); let h = appHtml().replaceAll('window.parent.postMessage(', 'window.postMessage('); // the copy answers itself, also when it is shown inside another page
   h = h.replace(/<title>[^<]*<\/title>/, '').replace(/<head>/i, () => '<head><meta charset="utf-8"><title>Cox Classic with the hole map</title><meta name="claude:search" content="A test copy of a golf trip page with its hole map: the trip’s days, courses, players and rooms, and a button that opens an aerial photo of each hole to tap where the ball went. Players shown are made up.">' + HOST(coxData(admin)));
   fs.writeFileSync(path.join(out, 'index.html'), h); fs.writeFileSync(path.join(out, 'hole-map.html'), aerialHtml());
-  const c = 'diamondhead-cardinal'; for (const f of fs.readdirSync(dirOf(c)).filter(f => /^hole-\d\d\.jpg$/.test(f))) fs.copyFileSync(path.join(dirOf(c), f), path.join(out, 'photos', c, f));
+  for (const c of ['diamondhead-cardinal', 'grand-bear', 'the-preserve']) { fs.mkdirSync(path.join(out, 'photos', c), { recursive: true }); for (const f of fs.readdirSync(dirOf(c)).filter(f => /^hole-\d\d\.jpg$/.test(f))) fs.copyFileSync(path.join(dirOf(c), f), path.join(out, 'photos', c, f)); }
   return path.join(out, 'index.html');
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(writeCopy(path.resolve(process.argv[2])));

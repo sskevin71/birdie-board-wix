@@ -19,11 +19,13 @@ html.hm-on,html.hm-on body{overflow:hidden}
    Golf Days. The map itself is public/aerialApp.js (made from tests/local/aerial-block.html); the page sends it when it is first
    asked for ('bbs-holemap'), so nobody else waits for it. It opens over the whole screen; closing it goes back to the same place.
    A refresh with the map open opens it again on the same hole. Each day has a round of its own.
+   A course marked soon:1 shows only on the test copy (the page there sends holeMapSoon:true): its photos are not on the site yet.
+   To put it live: scripts/course-photos.mjs, data/<course>/aerial/media.json, LIVE in tests/local/aerial-build.mjs, then take off soon:1.
    Marks stay on the phone. To undo, remove this block and the
    two bbsHole lines in trip(). */
 (function(){
-var MAPS=[{id:'diamondhead-cardinal',is:/cardinal/i}],TEES=/\b(Black|Blue|White|Gold|Red)\b/i,KEY='bbsHoleMap',box=null,made=null,from=null,title='';
-function mapOf(c){for(var i=0;i<MAPS.length;i++)if(MAPS[i].is.test(String(c||'')))return MAPS[i].id;return ''}
+var MAPS=[{id:'diamondhead-cardinal',is:/cardinal/i},{id:'grand-bear',is:/grand bear/i,soon:1},{id:'the-preserve',is:/\bpreserve\b/i,soon:1}],SOON=false,TEES=/\b(Black|Blue|White|Gold|Red|Green|Grizzly|Golden|Brown|Teddy)\b/i,KEY='bbsHoleMap',box=null,made=null,from=null,title='';
+function mapOf(c){for(var i=0;i<MAPS.length;i++)if(MAPS[i].is.test(String(c||''))&&(!MAPS[i].soon||SOON))return MAPS[i].id;return ''}
 function teeOf(t){var m=String(t||'').match(TEES);return m?m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase():''}
 function keep(v){try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}}
 function kept(){try{return JSON.parse(sessionStorage.getItem(KEY)||'null')}catch(e){return null}}
@@ -31,7 +33,7 @@ function say(m){window.parent.postMessage(m,'*')}
 function btn(r,words,esc){return '<button type="button" class="hm-b" data-holemap="'+esc(mapOf(r.course))+'" data-day="'+esc(r.day||'')+'" data-tee="'+esc(teeOf(r.tees))+'" aria-label="'+esc('Hole map, '+(r.day?r.day+', ':'')+r.course)+'">'+words+'</button>'}
 /* trip() hands over its screens; this adds the Hole map one when a round is on a course with photos */
 window.bbsHoleMap=function(PAGES,D,rounds,esc){
-  rounds=Array.isArray(rounds)?rounds:[];if(!D||D.holeMap!==true||!rounds.some(function(r){return r&&mapOf(r.course)}))return;
+  rounds=Array.isArray(rounds)?rounds:[];SOON=!!D&&D.holeMapSoon===true;if(!D||D.holeMap!==true||!rounds.some(function(r){return r&&mapOf(r.course)}))return;
   title=String((D.org&&D.org.title)||'');rounds=rounds.filter(function(r){return r&&r.course});
   window.bbsHoleBtn=function(r){return r&&mapOf(r.course)?btn(r,'🗺️ Hole map',esc):''};
   PAGES.holemap={title:'Hole map',icon:'🗺️',blurb:'Tap where your ball went',html:function(){

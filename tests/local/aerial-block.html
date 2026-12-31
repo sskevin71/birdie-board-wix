@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hole map</title>
-<meta name="claude:search" content="A phone tool for marking golf shots on an aerial photo of each hole, for Sterling Country Club and Diamondhead Cardinal, 18 holes each. Pick a course and tees, tap where the ball went, drag a ball to move it, and see the yards of each shot and the yards left to the green. A round list shows every hole. Also called a hole map, shot tracker or tap to mark.">
+<meta name="claude:search" content="A phone tool for marking golf shots on an aerial photo of each hole, for Sterling Country Club, Diamondhead Cardinal, The Grand Bear and The Preserve, 18 holes each. Pick a course and tees, tap where the ball went, drag a ball to move it, and see the yards of each shot and the yards left to the green. A round list shows every hole. Also called a hole map, shot tracker or tap to mark.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -135,7 +135,8 @@ let C=COURSES[0], N=C.size;
 const $=i=>document.getElementById(i), H=n=>C.holes[n-1];
 // ---- keeping the round (on this phone for now; the live version would save it to the player's own round)
 const mem={}, get=k=>{try{const t=localStorage.getItem(k);if(t!==null)return t}catch(e){}return k in mem?mem[k]:null}, put=(k,t)=>{mem[k]=t;try{localStorage.setItem(k,t)}catch(e){}};
-const blank=()=>({v:1,tee:'White',first:1,cur:1,view:'start',on:false,holes:{}});
+// White tees to start with; a course with no White starts on its middle ones
+const blank=()=>({v:1,tee:C.tees.includes('White')?'White':C.tees[C.tees.length>>1],first:1,cur:1,view:'start',on:false,holes:{}});
 const saved=c=>{let s=null;try{s=JSON.parse(get(key(c)))}catch(e){}return s&&s.v===1&&s.holes?s:null};
 // opens on the course last used; with none yet, or while choosing, on the list of courses
 let picking=false; if(!EMB){const last=get(LAST), c=COURSES.find(c=>c.id===last)||(last===null&&COURSES.find(saved)); if(c)C=c; else picking=true}
@@ -205,7 +206,7 @@ function show(){
   if(v==='courses')coursePage();
   if(v==='start')startPage(); if(v==='round')roundPage();
 }
-const DOT={Black:'#111',Blue:'#1f55c9',White:'#fff',Gold:'#f2c14e',Red:'#d81e1e'};
+const DOT={Black:'#111',Blue:'#1f55c9',White:'#fff',Gold:'#f2c14e',Red:'#d81e1e',Green:'#2f9e57',Grizzly:'#6d6f73',Golden:'#f2c14e',Brown:'#7a4a21',Teddy:'#d8b48a'};
 function coursePage(){$('list').innerHTML=COURSES.map(c=>{const s=saved(c),d=s?Object.values(s.holes).filter(r=>r.done).length:0;return `<button id="c-${c.id}" data-course="${c.id}"><b>${c.name}</b><span>${s&&s.on?d+' of 18 holes finished':'18 holes'}</span></button>`}).join('')}
 function startPage(){
   $('first').innerHTML=C.holes.map(h=>`<option value="${h.n}">Hole ${h.n}</option>`).join('');
