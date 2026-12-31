@@ -130,7 +130,7 @@ MOCK.groupImportApply = function (org, ev, text, mode, expect, va) {
   return { ok: true, added: 144, members: 2, guests: 142, updated: 1, removed: mode === 'replace' ? 1 : 0, memberChanges: [], memberOff: mode === 'replace' ? [{ name: 'Sample Member 9' }] : [], noHcp: [{ name: 'Sample Golfer 3' }] };
 };
 // ---- Kevin, Dec 30 2026: search for a group, ask to join, the organizer's yes or no (block bbs-gjoin)
-window.__asks = [{ org: 'willett-one', group: 'Sample 2-Man', id: 'p1', name: 'Sample Asker', email: 'asker@example.invalid', at: iso(-1), in: false }, { org: 'willett-one', group: 'Sample 2-Man', id: 'p2', name: 'Sample Joined', email: 'joined@example.invalid', at: iso(-9), in: true }];
+window.__asks = []; // ec-gjoin.mjs puts sample requests in
 MOCK.groupAsks = function () { return window.__asks; };
 MOCK.groupFind = function (q) { window.__gjq = q; return /none/i.test(q) ? [] : [{ id: 'a', title: 'Sample 2-Man', sub: '', state: 'in' }, { id: 'b', title: 'Sample Trip Two', sub: '', state: 'asked' }, { id: 'c', title: 'Sample Friday Group', sub: '', state: '' }, { id: 'd', title: 'Sample Long Name Weekend Challenge', sub: 'Sample Cup', state: 'no' }]; };
 MOCK.groupAsk = function (o) { window.__gjask = o; return { state: 'asked' }; };

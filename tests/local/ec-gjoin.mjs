@@ -5,7 +5,9 @@ import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url
 const here = path.dirname(fileURLToPath(import.meta.url)), SH = process.env.SHOTS;
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 process.on('uncaughtException', e => { console.log('FAIL stopped: ' + String(e.message).split('\n').slice(0, 3).join(' ')); process.exit(1); });
-const base = fs.readFileSync(path.join(here, 'ec-mocks.js'), 'utf8');
+const base = fs.readFileSync(path.join(here, 'ec-mocks.js'), 'utf8') + `
+window.__asks = [{ org: 'willett-one', group: 'Sample 2-Man', id: 'p1', name: 'Sample Asker', email: 'asker@example.invalid', at: iso(-1), in: false }, { org: 'willett-one', group: 'Sample 2-Man', id: 'p2', name: 'Sample Joined', email: 'joined@example.invalid', at: iso(-9), in: true }];
+`;
 async function go(w, extra) { const f = '/tmp/ec-gjoin-mocks.js'; fs.writeFileSync(f, base + '\n' + (extra || '')); const r = await open(process.argv[2], f, w); await r.page.waitForTimeout(1500); return r; }
 for (const w of [390, 768, 1280]) {
   let { browser, page, errs } = await go(w);
@@ -38,7 +40,7 @@ for (const w of [390, 768, 1280]) {
   ok(!(await q()).on, w + ' inside a group it is hidden');
   ok(!errs.length, w + ' no script errors' + (errs.length ? ': ' + errs[0] : ''));
   await browser.close();
-  ({ browser, page, errs } = await go(w, 'MOCK.myGroups=[];MOCK.groupAsks=[];HOME.limited=true;HOME.traveler=true;HOME.myTrips=[];HOME.sterling=null;HOME.ryder=null;HOME.willett=null;HOME.barnett=null;HOME.cox=null;HOME.barnettTrips=[];HOME.capture=[];HOME.groupAdmins={};HOME.myOrgs=[];'));
+  ({ browser, page, errs } = await go(w, 'MOCK.myGroups=[];window.__asks=[];HOME.limited=true;HOME.traveler=true;HOME.myTrips=[];HOME.sterling=null;HOME.ryder=null;HOME.willett=null;HOME.barnett=null;HOME.cox=null;HOME.barnettTrips=[];HOME.capture=[];HOME.groupAdmins={};HOME.myOrgs=[];'));
   s = await q();
   ok(s.on && !/asking/.test(s.text) && !/2-Man|Sample Ryder/.test(await page.evaluate(() => document.body.innerText)), w + ' someone in no group: no group shows, only the search');
   if (SH) await page.screenshot({ path: path.join(SH, 'gj-none-' + w + '.jpg'), type: 'jpeg', quality: 80 });
