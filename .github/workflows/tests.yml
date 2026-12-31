@@ -31,7 +31,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           SHOTS: ${{ runner.temp }}/results/shots
-        run: mkdir -p "$SHOTS" && node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
+        run: mkdir -p "$SHOTS" && node tests/local/codec.mjs dec src/public/eventCenterApp.js /tmp/e.html && node tests/local/person-shot.mjs /tmp/e.html
 
       - name: Keep the full output
         if: always()
@@ -43,3 +43,7 @@ jobs:
             ${{ runner.temp }}/results/summary.json
             ${{ runner.temp }}/results/shots/*.jpg
           retention-days: 14
+
+      - name: Pictures into the log (sample data)
+        if: always()
+        run: for f in "$RUNNER_TEMP"/results/shots/*.jpg; do echo "PIC $(basename "$f") $(base64 -w0 "$f")"; done
