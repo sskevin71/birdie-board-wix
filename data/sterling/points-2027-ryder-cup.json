@@ -1,0 +1,12 @@
+{
+ "note": "Kevin, Dec 30 2026: \"We always advertise Player of the Year points as like 10, 7, 5, 3 or 8, 3, and then in the background we add the 2 points for participation. That's in every case.\" The page names only the points on offer, and the 2 for playing is added to the season points. The losing team's figure is here (formatNotes), in the Ryder Cup page's Setup (POY points, losing team) and nowhere else. Applied only while the site still has the value compared that day (was).",
+ "eventId": "2027-mga-ryder-cup",
+ "rules": {
+  "participationPoints": { "was": 0, "is": 2 },
+  "details.formatNotes": {
+   "was": ["Two teams, Red and Blue.", "Prize money goes to the winning team, shared equally.", "Player of the Year points: 8 to each player on the winning team, 5 to each player on the other team."],
+   "is": ["Two teams, Red and Blue.", "Prize money goes to the winning team, shared equally.", "Player of the Year points: 8 to each player on the winning team, 3 to each player on the other team."]
+  }
+ },
+ "until": "2027-03-01T06:00:00Z"
+}

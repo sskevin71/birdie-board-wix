@@ -5,6 +5,7 @@ import wixData from 'backend/safeData'; // wix-data with writes that cannot lose
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit, requireConsultantFor } from 'backend/owner';
 import { consultantClients } from 'backend/consultant';
+import { ryderPosted, RYDER_STORE } from 'backend/ryderPoints'; // a posted MGA Ryder Cup result goes to the season points (Kevin, Dec 30 2026)
 import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
 
 const OPTS = { suppressAuth: true };
@@ -370,6 +371,8 @@ export const storeSet = webMethod(Permissions.Anyone, async (path, data) => {
   if (s.length > 400000) throw new Error('That is too big to save.');
   const item = _stItem(p, JSON.parse(s), v);
   if (ST_SHEETS.includes(p.split('/')[0])) { const cur = await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null); item.ownerId = (cur && cur.ownerId) || (await _stMemberId()); }
+  const before = p === RYDER_STORE ? await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null) : null;
+  if (p === RYDER_STORE) await ryderPosted(p, before && before.data, item.data); // first, so a result that can't reach the season points isn't shown as posted
   await wixData.save(ST_COLL, item, OPTS);
   if (v.owner) { try { await ownerAudit('Saved event page data', ST_EVENT_ORG[_stEvent(p)] || '', p, ''); } catch (e) {} }
   return true;

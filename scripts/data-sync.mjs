@@ -52,7 +52,7 @@ const STATUS = new Set(['draft', 'open', 'closed', 'complete']);
 export const ORG_SETTABLE = new Set(['testMode']);
 
 /** Event rules a data file may correct with `rules`: the ones on the rules sheet, and nothing else on the event. */
-export const RULE_FIELDS = new Set(['fieldLimit', 'deadline', 'teeRule', 'format', 'minDrives', 'entryFee', 'handicapAllowance',
+export const RULE_FIELDS = new Set(['fieldLimit', 'deadline', 'teeRule', 'format', 'minDrives', 'entryFee', 'handicapAllowance', 'participationPoints',
   ...['localRules', 'customRules', 'rulesCommittee', 'formatNotes', 'sideGames', 'teeSelection', 'teeBase', 'teeOptions', 'teesOffered', 'skins', 'skinsBuyIn', 'skinsEntry', 'payoutSplit',
     'teamHcpMethod', 'flighted', 'grossPrizes', 'netPrizes', 'moneyPlaces', 'poyPlaces', 'tieRule'].map(k => 'details.' + k)]);
 const canon = v => { if (v === undefined || v === '') return 'null'; if (v && v.$date) v = v.$date; if (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v)) return JSON.stringify(new Date(v).toISOString());
