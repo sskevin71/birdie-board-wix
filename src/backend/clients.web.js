@@ -5,7 +5,11 @@ import wixData from 'backend/safeData'; // wix-data with writes that cannot lose
 import { currentMember } from 'wix-members-backend';
 import { PLATFORM_OWNER_ID, ownerAudit, consultantScope, consultantAudit, requireConsultantFor } from 'backend/owner';
 import { consultantClients } from 'backend/consultant';
-import { ryderPosted, RYDER_STORE } from 'backend/ryderPoints'; // a posted MGA Ryder Cup result goes to the season points (Kevin, Dec 30 2026)
+import { ryderPosted, cupEventId, cupOverlay, cupFromPage } from 'backend/ryderPoints';
+import { ST_EVENT_ORG } from 'backend/storePages';
+import { logSetup } from 'backend/setupLog';
+import { pageDiff } from 'backend/eventSetup';
+import { payOverlay, payFollow, PAY_PAGE } from 'backend/payAmounts'; // a posted MGA Ryder Cup result goes to the season points (Kevin, Dec 30 2026)
 import { tripOrder, tripDates } from 'backend/tripCore'; // Kevin, Dec 31 2026: a client with more than one trip opens on the next one
 import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
 
@@ -243,7 +247,7 @@ export const clientHomeSave = webMethod(Permissions.Anyone, async (orgId, patch)
 //   bbsContests/<member id>     a person's own contest claims: everyone signed in reads; he writes his own
 // Members' rows, results, scores and money in the other collections are never touched here.
 const ST_COLL = 'BBSStore';
-const ST_EVENT_ORG = { 'willett-2man-2027': 'willett-2man', 'bill-henry-ryder-cup-2027': 'bill-henry-ryder-cup', 'sterling-mga-ryder-cup-2027': 'sterling-mga', 'sterling-santas-revenge-2026': 'sterling-mga', 'sterling-member-guest-2027': 'sterling-mga', 'cox-classic-13-2027': 'cox-classic', 'barnett-classic-2027': 'barnett-classic', 'bbs-indiv-template': '', 'bbs-fga-template': '', 'bill-henry-rack': 'bill-henry-ryder-cup', 'bill-henry-rack-numbers': 'bill-henry-ryder-cup' };
+// ST_EVENT_ORG: backend/storePages.js
 // Organizers Kevin named who are not on the organization's admin list yet (Willett: Michael Willett, Nov 10 2026).
 const ST_EXTRA_ADMINS = { 'willett-2man': ['willett2man@outlook.com'] };
 const ST_BARS = ['bbs-sponsors', 'bbs-donate', 'bbs-contests', 'bbs-tv', 'bbs-recap', 'bbs-payments', 'bbs-chat', 'bbs-local-rules', 'bbs-extras', 'bbs-checkin'];
@@ -268,7 +272,9 @@ function _stId(p) { return p.replace(/\//g, '~'); }
 async function _stAdmin(ev, v) {
   if (!v.loggedIn) return false;
   if (v.owner || v.siteAdmin) return true;
-  const orgId = ST_EVENT_ORG[ev];
+  let orgId = ST_EVENT_ORG[ev];
+  // A Ryder Cup set up on the board (Dec 31 2026) keeps its page data under cup-<event id>: the event's own group runs it.
+  if (!orgId && /^cup-/.test(ev)) { const row = await wixData.get('Events', ev.slice(4), OPTS).catch(() => null); orgId = row && row.organizationId; }
   if (!orgId) return false;
   if ((ST_EXTRA_ADMINS[orgId] || []).includes(v.email)) return true;
   if (orgId === 'sterling-mga') {
@@ -335,7 +341,10 @@ export const storeMe = webMethod(Permissions.Anyone, async () => {
 export const storeGet = webMethod(Permissions.Anyone, async (path) => {
   const { p } = await _stCan(path, false);
   const it = await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null);
-  return it ? (it.data == null ? null : it.data) : null;
+  const data = it ? (it.data == null ? null : it.data) : null;
+  if (cupEventId(p)) return cupOverlay(p, data); // points and money come from the event's set-up, never a second copy on the page
+  if (p === 'bbsEvents/bbs-payments') return payOverlay(data); // "Pay" asks for the amount each event is set up with
+  return data;
 });
 export const storeList = webMethod(Permissions.Anyone, async (path, limit) => {
   if (path === 'bbsOrgs') return [];
@@ -367,15 +376,29 @@ function _stItem(p, data, v) {
   const seg = p.split('/');
   return { _id: _stId(p), title: p, path: p, parent: seg.slice(0, -1).join('/'), docId: seg[seg.length - 1], scope: _stEvent(p), data, updatedBy: v.name || v.email };
 }
+/** Event pages whose settings go in the change record: the page's own document, and the amounts on the Pay sheet. */
+const _stLogged = p => { const s = p.split('/'); return s[0] === 'bbsEvents' && s.length === 2 && (s[1] === 'bbs-payments' || !!ST_EVENT_ORG[s[1]]); };
+async function _stLog(p, before, after, v) {
+  if (!_stLogged(p)) return;
+  const doc = p.split('/')[1], by = v.name || v.email || '';
+  if (doc !== 'bbs-payments') { await logSetup({ eventId: 'page-' + doc, title: (after && after.name) || doc, organizationId: ST_EVENT_ORG[doc] || '', by, where: ((after && after.name) || 'Event page') + ' Setup', changes: pageDiff((before && before.settings) || {}, (after && after.settings) || {}) }); return; }
+  const a = (before && before.events) || {}, b = (after && after.events) || {};
+  for (const k of Object.keys(b)) { const page = PAY_PAGE[k]; if (page) await logSetup({ eventId: 'page-' + page, title: 'Pay amounts', organizationId: ST_EVENT_ORG[page] || '', by, where: 'Pay settings', changes: pageDiff({ amount: (a[k] || {}).amount, due: (a[k] || {}).due }, { amount: (b[k] || {}).amount, due: (b[k] || {}).due }) }); }
+}
 export const storeSet = webMethod(Permissions.Anyone, async (path, data) => {
   const { p, v } = await _stCan(path, true);
   const s = JSON.stringify(data == null ? null : data);
   if (s.length > 400000) throw new Error('That is too big to save.');
   const item = _stItem(p, JSON.parse(s), v);
   if (ST_SHEETS.includes(p.split('/')[0])) { const cur = await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null); item.ownerId = (cur && cur.ownerId) || (await _stMemberId()); }
-  const before = p === RYDER_STORE ? await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null) : null;
-  if (p === RYDER_STORE) await ryderPosted(p, before && before.data, item.data); // first, so a result that can't reach the season points isn't shown as posted
+  const before = _stLogged(p) || cupEventId(p) ? await wixData.get(ST_COLL, _stId(p), OPTS).catch(() => null) : null;
+  if (p === 'bbsEvents/bbs-payments') item.data = await payFollow(item.data);
+  if (cupEventId(p)) {
+    item.data = await cupFromPage(p, item.data, v.name || v.email); // a number changed on the page's Setup goes to the event, where everything reads it
+    await ryderPosted(p, before && before.data, item.data); // first, so a result that can't reach the season points isn't shown as posted
+  }
   await wixData.save(ST_COLL, item, OPTS);
+  await _stLog(p, before && before.data, item.data, v);
   if (v.owner) { try { await ownerAudit('Saved event page data', ST_EVENT_ORG[_stEvent(p)] || '', p, ''); } catch (e) {} }
   return true;
 });
@@ -386,7 +409,10 @@ export const storeMerge = webMethod(Permissions.Anyone, async (path, patch) => {
   if (JSON.stringify(data).length > 400000) throw new Error('That is too big to save.');
   const item = _stItem(p, data, v);
   if (ST_SHEETS.includes(p.split('/')[0])) item.ownerId = (cur && cur.ownerId) || (await _stMemberId());
+  if (p === 'bbsEvents/bbs-payments') item.data = await payFollow(item.data);
+  if (cupEventId(p)) { item.data = await cupFromPage(p, item.data, v.name || v.email); await ryderPosted(p, cur && cur.data, item.data); }
   await wixData.save(ST_COLL, item, OPTS);
+  await _stLog(p, cur && cur.data, item.data, v);
   return true;
 });
 export const storeDelete = webMethod(Permissions.Anyone, async (path) => {

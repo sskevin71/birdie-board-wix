@@ -32,14 +32,38 @@ export const DEFAULT_DETAILS = {
 };
 
 const OWN_BALL = /modified\s*(pinehurst|chapman)|best\s*-?\s*ball|better\s*ball|four\s*-?\s*ball|low\s*ball|shamble|member\s*-?\s*member/i;
+const numbers = v => (Array.isArray(v) ? v : []).map(Number).filter(x => x > 0), usd = n => money(n).replace(/\.00$/, '');
+/** The money and points typed on the event, in words for the sheet (Kevin, Dec 31 2026: the sheet, the charge and the pot are one number). */
+export function gameLines(ev, d) {
+  const skins = [], side = [], cup = [], own = Number(d.skinsBuyIn) > 0 ? Number(d.skinsBuyIn) : Number(d.skinsPerDay) > 0 ? Number(d.skinsPerDay) : 0;
+  const m = String(ev.format || '').match(/\((\d)\s*days?\)/i), dayN = x => { const t = x ? new Date(x) : null; return t && !isNaN(t.getTime()) ? Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()) / 864e5 : NaN; };
+  const span = dayN(ev.endDate) - dayN(ev.startDate), days = Math.max(1, Math.min(4, Number(d.days) > 0 ? Math.round(Number(d.days)) : m ? Number(m[1]) : span > 0 ? span + 1 : 1)); // same count as scoringDays in backend/results.js
+  if (['gross', 'net', 'both'].includes(d.skins)) {
+    const split = d.skins === 'both' && d.skinsGrossPct != null && d.skinsGrossPct !== '', perDay = own * (d.skins === 'both' && !split ? 2 : 1);
+    skins.push(`${{ gross: 'Gross skins', net: 'Net skins', both: 'Gross and net skins' }[d.skins]}${perDay ? `: ${usd(perDay)} a player${days > 1 ? ` a day, ${usd(perDay * days)} for ${days === 2 ? 'both' : 'all ' + days} days` : ''}` : ''}${d.skinsEntry === 'all' ? ', everyone in the field' : ', optional'}.`);
+    if (split) skins.push(`${Number(d.skinsGrossPct)}% of the skins money goes to gross and ${100 - Number(d.skinsGrossPct)}% to net.`);
+    if (d.skinsCarryover) skins.push('A tied hole carries over to the next.');
+  }
+  if (d.h1Fee != null && d.h1Fee !== '' && ev.h1Eligible !== false && Number(d.h1Fee) > 0) side.push(`Hole-in-One Club: ${usd(d.h1Fee)}.`);
+  const holes = numbers(d.ctpHoles); if (holes.length) side.push(`Closest to the pin on hole${holes.length > 1 ? 's' : ''} ${holes.length > 1 ? holes.slice(0, -1).join(', ') + ' and ' + holes[holes.length - 1] : holes[0]}${Number(d.ctpAmount) > 0 ? `: ${usd(d.ctpAmount)}${holes.length > 1 ? ' each' : ''}` : ''}.`);
+  const hr = numbers(d.hrPrizes); if (hr.length) side.push(`Horse race prizes: ${hr.map((x, i) => `${ordinal(i + 1)} ${usd(x)}`).join(', ')}.`);
+  const r = d.ryder; if (r && typeof r === 'object') {
+    const n = v => (v === null || v === undefined || v === '' ? null : Number(v));
+    if (ev.countsForPOY !== false && n(r.winPoints) != null && n(r.losePoints) != null) cup.push(`Player of the Year points: ${n(r.winPoints)} to each player on the winning team, ${n(r.losePoints)} to each player on the other team.`);
+    if (r.payout === 'split') cup.push('The winning team splits the entry money evenly.'); else if (r.payout !== 'none' && n(r.winPay) > 0) cup.push(`Each player on the winning team gets ${usd(r.winPay)}.`);
+    if (n(r.matchWin) > 0 && !(n(r.matchWin) === 1 && (n(r.matchHalf) == null || n(r.matchHalf) === 0.5))) cup.push(`A match won is worth ${n(r.matchWin)}${n(r.matchHalf) != null ? ` and a match halved ${n(r.matchHalf)}` : ''}.`);
+  }
+  return { skins, side, cup };
+}
 /** Format + prize lines generated from the competition settings. */
 export function competitionLines(ev, d) {
   const lines = [];
   const kinds = [d.grossPrizes && 'Gross', d.netPrizes && 'Net'].filter(Boolean).join(' and ');
-  if (kinds) lines.push(d.flighted ? `Players will compete within their assigned flight for ${kinds} prizes.` : `Players will compete for ${kinds} prizes.`);
-  if (kinds && d.moneyPlaces) lines.push(`Prize money for ${placesText(d.moneyPlaces)} ${kinds} will be awarded${d.flighted ? ' in each flight' : ''}.`);
+  if (kinds && !d.ryder) lines.push(d.flighted ? `Players will compete within their assigned flight for ${kinds} prizes.` : `Players will compete for ${kinds} prizes.`);
+  if (kinds && d.moneyPlaces && !d.ryder) lines.push(`Prize money for ${placesText(d.moneyPlaces)} ${kinds} will be awarded${d.flighted ? ' in each flight' : ''}.`);
   const pl = purseLine(d, ev); if (pl) lines.push(pl); // Kevin, Dec 5 2026: an amount per flight, 65/35
-  if (ev.countsForPOY && d.poyPlaces) lines.push(`Player of the Year Points will be awarded for ${placesText(d.poyPlaces)} place${d.flighted ? ' in each flight' : ''}.`);
+  const pts = numbers(d.points); // the points typed on the event; the points for playing are added in the background and never printed (Kevin, Dec 30 2026)
+  if (ev.countsForPOY && d.poyPlaces && !d.ryder) lines.push(`Player of the Year Points will be awarded for ${placesText(d.poyPlaces)} place${d.flighted ? ' in each flight' : ''}${pts.length ? ': ' + pts.slice(0, d.poyPlaces).join(', ') : ''}.`);
   if (d.tieRule === 'split') lines.push('Ties for a prize place will split the prize money and points.');
   else if (d.tieRule === 'playoff') lines.push('Ties will be broken by scorecard playoff.');
   if (d.maxHandicap != null && d.maxHandicap !== '') lines.push(`Maximum handicap: ${d.maxHandicap}.`);
@@ -118,7 +142,7 @@ export function timeLine(ev) {
  */
 export function buildSheet(ev, course) {
   const d = { ...DEFAULT_DETAILS, ...(ev.details || {}) };
-  const rows = [];
+  const rows = [], g = gameLines(ev, d), said = (d.formatNotes || []).join(' ');
   const add = (label, lines) => { lines = [].concat(lines).filter(Boolean); if (lines.length) rows.push({ label, lines }); };
   add('Course', ev.courseName || (course && course.title) || '');
   add('Entry Fee', ev.entryFee != null && ev.entryFee !== '' ? money(ev.entryFee) + (d.feeNote ? ` (${d.feeNote})` : '') : '');
@@ -126,11 +150,12 @@ export function buildSheet(ev, course) {
   add('Time', timeLine(ev));
   add('Check-In', d.checkIn);
   add('Range', d.rangeOpens ? `Range opens at ${d.rangeOpens}` : '');
-  add('Format', [ev.format ? `The format is ${ev.format}` : '', drivesText(ev.minDrives), ...(d.formatNotes || []), ...competitionLines(ev, d)]);
+  add('Format', [ev.format ? `The format is ${ev.format}` : '', drivesText(ev.minDrives), ...(d.formatNotes || []), ...g.cup.filter(l => !said.includes(l.replace(/\.$/, ''))), ...competitionLines(ev, d)]);
   add("How It's Played", formatHowTo(ev.format)); // B116 (Kevin, Dec 8 2026)
   add('Tees', teeLines(ev, d));
   add('Carts', d.carts);
-  add('Side Games', d.sideGames);
+  add('Skins', g.skins);
+  add('Side Games', [d.sideGames, ...g.side]);
   add('Food & Awards', d.foodAndAwards);
   add('Dress Code', d.dressCode);
   add('Rain Date', d.rainDate);
@@ -160,7 +185,7 @@ export function sheetText(ev, course) {
  */
 export function parseSheetText(text, courses = []) {
   const raw = String(text || '').replace(/\r/g, '').split('\n').map(l => l.replace(/[\t ]+/g, ' ').replace(/\s{2,}/g, ' ').trim());
-  const LABELS = ['course', 'entry fee', 'field size', 'time', 'format', 'tees', 'check-in', 'check in', 'range', 'carts', 'side games', 'food & awards', 'dress code', 'rain date', 'questions', 'contact'];
+  const LABELS = ['course', 'entry fee', 'field size', 'time', 'format', 'tees', 'check-in', 'check in', 'range', 'carts', 'side games', 'skins', 'food & awards', 'dress code', 'rain date', 'questions', 'contact'];
   const blocks = {}; let cur = null; const rulesLines = []; let inRules = false;
   const ev = {}; const d = { localRules: {}, customRules: [], formatNotes: [] };
   for (const line of raw) {
@@ -227,6 +252,10 @@ export function parseSheetText(text, courses = []) {
     if (hit) d.localRules[hit.key] = hit.value; else { d.customRules.push(l); unmatched.push(l); }
   }
   for (const [k, key] of [['check-in', 'checkIn'], ['check in', 'checkIn'], ['carts', 'carts'], ['side games', 'sideGames'], ['food & awards', 'foodAndAwards'], ['dress code', 'dressCode'], ['rain date', 'rainDate'], ['questions', 'contact'], ['contact', 'contact']]) if (blocks[k]) d[key] = blocks[k].join(' ');
+  if (blocks.skins) { // "Gross skins: $40 a player" typed on a sheet is the event's skins price
+    const t = blocks.skins.join(' '), p = t.match(/\$\s*(\d+(?:\.\d{1,2})?)/), g = /gross/i.test(t), n = /\bnet\b/i.test(t);
+    if (/no skins/i.test(t)) d.skins = 'none'; else { d.skins = g && n ? 'both' : n ? 'net' : 'gross'; if (p) d.skinsBuyIn = Number(p[1]); if (/every(one| player)|whole field/i.test(t)) d.skinsEntry = 'all'; }
+  }
   if (blocks.range) d.rangeOpens = (first('range').match(/\d{1,2}:\d{2}\s*[AP]M/i) || [first('range')])[0];
   return { event: ev, details: d, unmatched };
 }

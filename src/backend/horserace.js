@@ -7,7 +7,7 @@
  * @param log   [{hole:number, out:[{id, name?, score?, note?}], note?}]  in the order played
  * @returns {{remaining:[{id,name}], finished:boolean, winner:{id,name}|null, order:[{place, placeText, id, name, hole, score, note}], errors:string[]}}
  */
-export function horseRaceStandings(field, log = []) {
+export function horseRaceStandings(field, log = [], prizes = []) {
   const byId = new Map((field || []).map(p => [p.id, p]));
   let alive = (field || []).map(p => p.id);
   const errors = [];
@@ -37,6 +37,8 @@ export function horseRaceStandings(field, log = []) {
     }
     place += o.ids.length;
   }
+  // Prize money by finish, typed on the event (Kevin, Dec 31 2026). Players out on the same hole share their places' prizes.
+  if (prizes.length) for (const o of order) if (o.place) { const n = order.filter(x => x.place === o.place).length; let sum = 0; for (let i = 0; i < n; i++) sum += Number(prizes[o.place - 1 + i]) || 0; if (sum) o.prize = Math.round(sum / n * 100) / 100; }
   return { remaining: alive.map(id => byId.get(id)), finished, winner: finished ? byId.get(alive[0]) : null, order, errors };
 }
 

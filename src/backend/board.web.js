@@ -29,7 +29,7 @@ import { suggestEventFlights, eventFlightPlan, saveEventStarts, saveFlights, pub
 import { recalcHandicapsBylaws } from 'backend/mgaAdmin.web';
 import { runSync, syncOverview, upcomingLocks } from 'backend/handicapSync';
 import { lockDateFor, lockRuleFor } from 'backend/syncRules';
-import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/tournamentSheet';
+import { buildSheet, parseSheetText, LOCAL_RULES, DEFAULT_DETAILS, reminderEmail } from 'backend/tournamentSheet';
 import { parseFieldText, matchRows } from 'backend/fieldImport';
 import { eventPeople as _riPeople, importPreview as _riPreview, importActions as _riActions, parseRoster as _riParse, APPLY_MAX as _riMax } from 'backend/rosterImport';
 import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee, hcpNumber as _hcpNum } from 'backend/handicaps';
@@ -42,7 +42,7 @@ import { deskRead as _deskRead, deskDo as _deskDo, DESK_LOG as _DESK_LOG } from 
 import { teamBallKind } from 'backend/teamBall';
 import { teamHandicap, isTeamEvent, ownHandicaps, showsTeamHandicap, normTeamHcpMethod, teamHcpForm, applyTeamHcpForm, teamHcpMethod as _thMethod } from 'backend/teamHandicap';
 import { teamHcps, round2 } from 'backend/teamHandicap';
-import { ctpFromText, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
+import { ctpOf, ctpUnits, ctpRows, CTP_TYPE } from 'backend/ctp';
 import { goldOfferDue, goldOfferDraft, teeChoices, centralToday, ageOn } from 'backend/goldTees';
 import { memberTeeFill, importTee } from 'backend/teeFill';
 async function _bbsBaseTee(memberId) { try { const SAx = { suppressAuth: true }; const m = memberId ? await wixData.get('Members', memberId, SAx) : null; const org = m && m.organizationId ? await wixData.get('Organizations', m.organizationId, SAx) : null; const ts = (await wixData.query('Tees').limit(1000).find(SAx)).items; return baseTee(ts, m && m.chosenTee, org && org.homeCourse); } catch (err) { return null; } }
@@ -59,7 +59,11 @@ import { detectFlags, extractActions, eventForMonth, minutesEmail } from 'backen
 import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
 import { skinTeams, computeSkins, skinGames } from 'backend/skins';
 import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/find';
-import { poyStandings, scoringDays, combineDayScores } from 'backend/results';
+import { skinsPrice, skinsSplit, skinsShare, skinsCharged, skinsDays, skinsOn, numberList, setupDiff, pageDiff, setupEffects, setupProblems, placePoints, isTeamMatch, ryderNumbers, usd } from 'backend/eventSetup'; // every number of an event comes from its set-up (Kevin, Dec 31 2026)
+import { logSetup, setupLog } from 'backend/setupLog';
+import { ryderPageNumbers } from 'backend/ryderPoints';
+import { storePagesOf } from 'backend/storePages';
+import { poyStandings, scoringDays, combineDayScores, playoffPlacesFor } from 'backend/results';
 import { isFinalSeason, finalStandings } from 'backend/finalSeason'; // closed seasons: the MGA's final list is the record (Kevin, Dec 31 2026)
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, hioPotRun, seasonOf as hioSeason } from 'backend/hioClub';
 import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
@@ -96,7 +100,7 @@ const lastFirst = m => `${m.lastName || ''}, ${m.firstName || ''}`;
 const AREA_LABEL = { events: 'events', field: 'the field', flights: 'flights and pairings', handicaps: 'handicaps and GHIN', scores: 'scores and results', messages: 'member messages', money: 'money', minutes: 'minutes', members: 'membership requests', roles: 'board roles', all: 'this' };
 const AREAS = ['events', 'field', 'flights', 'handicaps', 'scores', 'messages', 'money', 'minutes', 'members'];
 const AREA_OF = {
-    view: 'boardHioPot boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats',
+    view: 'boardHioPot boardHowTo boardHowToLink boardBizDocs boardYtd boardCardPhotos boardEventCardPhotos boardMoneyNotice boardInit boardField boardMemberSearch boardScores boardPreviewResults boardContacts boardNewsList boardSyncOverview boardSheetOptions boardSheetPreview boardParseSheet boardFieldImportPreview boardEventTees boardCourseTees boardFieldCsv boardMessages boardMessagePreview boardScorecards boardCourseHoles boardSkins boardQuickActions boardTellKevin boardChatThreads boardChatUnread boardChatThread boardPromos boardChargeList boardMinutesList boardMinutesCheck boardPostedSheets boardFind boardHorseRace boardMatchResultFiles boardRoles boardMembershipRequests boardMoney boardClubMoney boardClubMoneyCsv boardH1CheckIn boardCheckInSheet boardQuickTickSheet boardQuickTickState boardLastYear boardClubList boardEventMinutes boardMinutesSearch boardGoldTees boardMemberTee boardHcpAdjust boardSignupTest boardHandicapsLoaded boardCtp boardRosterCheck boardSignupStats boardEventChanges boardSetupLog',
     events: 'boardClubListSave boardSaveEvent boardSetHandbook boardToggleAction boardSaveCourseHoles boardSaveTee boardSetH1Eligible',
     field: 'boardSignUpMember boardUpdateEntry boardAddEntry boardRemoveEntry boardFieldImport boardSetTee boardLockAllTees',
     flights: 'boardSuggestFlights boardFlightPlan boardSaveStarts boardSaveFlights boardSendToPro',
@@ -185,20 +189,32 @@ export const boardInit = webMethod(Permissions.SiteMember, async () => {
         const org = await orgOf(m.organizationId);
         events.forEach(e => { e.cutoff = lockDateFor(e, org);
             e.cutoffFrom = lockRuleFor(e, org).from; });
-        return { me: { name: `${m.firstName} ${m.lastName}`, title: m.boardTitle || '', areas: areasOf(m), allAreas: AREAS, proShop: _PRO_ROWS.has(m) }, org: { _id: org ? org._id : m.organizationId, title: org ? org.title : '', clubWebsite: org ? org.clubWebsite : null, logoUrl: org ? (org.logoUrl || null) : null, primaryColor: org ? (org.primaryColor || null) : null, accentColor: org ? (org.accentColor || null) : null, handicapLock: (org && org.settings && org.settings.handicapLock) || 'tuesday', handicapLockTime: (org && org.settings && org.settings.handicapLockTime) || '12:00' }, events, pointsTables: tables.map(t => ({ _id: t._id, title: t.title })), courses: courses.map(c => ({ _id: c._id, title: c.title, club: c.club, website: c.website || null, phone: c.phone || null })) };
+        const club = await _cmbSettings(), extra = await _setupExtras(events, club); events.forEach((e, i) => Object.assign(e, extra[i]));
+        return { me: { name: `${m.firstName} ${m.lastName}`, title: m.boardTitle || '', areas: areasOf(m), allAreas: AREAS, proShop: _PRO_ROWS.has(m) }, org: { _id: org ? org._id : m.organizationId, title: org ? org.title : '', clubWebsite: org ? org.clubWebsite : null, logoUrl: org ? (org.logoUrl || null) : null, primaryColor: org ? (org.primaryColor || null) : null, accentColor: org ? (org.accentColor || null) : null, handicapLock: (org && org.settings && org.settings.handicapLock) || 'tuesday', handicapLockTime: (org && org.settings && org.settings.handicapLockTime) || '12:00' }, events, clubPrices: { skinsPerDay: club.s.skinsPerDay, h1On: club.s.h1On !== false }, pointsTables: tables.map(t => ({ _id: t._id, title: t.title, places: t.places || [] })), courses: courses.map(c => ({ _id: c._id, title: c.title, club: c.club, website: c.website || null, phone: c.phone || null })) };
     })();
 });
 
-const EVENT_FIELDS = ['minDrives', 'title', 'season', 'startDate', 'endDate', 'courseId', 'courseName', 'startType', 'startTime', 'entryFee', 'fieldLimit', 'teamSize', 'format', 'partnerHandicapLimit', 'handicapAllowance', 'signupOpens', 'deadline', 'pointsTable', 'participationPoints', 'countsForPOY', 'guestsAllowed', 'onlineSignup', 'teeRule', 'visibility', 'liveBoard', 'description', 'status', 'handicapLockRule', 'handicapLockTime', 'handicapLockDate', 'details'];
-export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
-    await admin('boardSaveEvent');
-    return (async () => {
-        const row = ev._id ? await wixData.get('Events', ev._id, SA) : { organizationId: ORG, feeHandling: 'club account' };
-        const thmWas = row.details && typeof row.details === 'object' ? row.details.teamHcpMethod : undefined; // kept when a form sends details without it
+/** What the event form shows beside the saved row: whether it counts for the Hole-in-One Club and at what fee, and a Ryder Cup's numbers
+ *  that still live on its page (shown so the board can save them on the event). */
+async function _setupExtras(events, club) {
+    club = club || await _cmbSettings();
+    return Promise.all((events || []).map(async e => { const r = isTeamMatch(e) && !ryderNumbers(e) ? await ryderPageNumbers(e).catch(() => null) : null;
+        return { setup: { hio: _cmbEligible(e, club.s), hioFee: hioFee(e, club.s.rule, club.s.h1Fee), hioFrom: e.details && e.details.h1Fee != null && e.details.h1Fee !== '' ? 'event' : 'club', skins: skinsPrice(e, club.s.skinsPerDay), ...(r ? { ryderPage: r } : {}) } }; }));
+}
+const EVENT_FIELDS = ['minDrives', 'title', 'season', 'startDate', 'endDate', 'courseId', 'courseName', 'startType', 'startTime', 'entryFee', 'fieldLimit', 'teamSize', 'format', 'partnerHandicapLimit', 'handicapAllowance', 'signupOpens', 'deadline', 'pointsTable', 'participationPoints', 'countsForPOY', 'h1Eligible', 'guestsAllowed', 'onlineSignup', 'teeRule', 'visibility', 'liveBoard', 'description', 'status', 'handicapLockRule', 'handicapLockTime', 'handicapLockDate', 'details'];
+/** The event row as it would be saved: the form's fields over what is there. A setting the form did not send is kept, never dropped. */
+function _mergeEvent(was, ev) {
+        const row = was ? Object.assign({}, was) : { organizationId: ORG, feeHandling: 'club account' };
+        const old = was && was.details && typeof was.details === 'object' ? was.details : {};
         for (const k of EVENT_FIELDS)
             if (k in ev) row[k] = ev[k];
+        if (ev.details && typeof ev.details === 'object') {
+            row.details = Object.assign({}, old, ev.details);
+            if (row.details.skins !== 'both') delete row.details.skinsGrossPct;
+            if (ev.details.points !== undefined) row.details.points = numberList(ev.details.points);
+            if (ev.details.hrPrizes !== undefined) row.details.hrPrizes = numberList(ev.details.hrPrizes);
+        }
         if ('minDrives' in ev) row.minDrives = normDrives(ev.minDrives); // Kevin, Dec 5 2026: minimum drives per player
-        if (thmWas && !('teamHcpMethod' in ev) && row.details && typeof row.details === 'object' && !('teamHcpMethod' in row.details)) row.details = Object.assign({}, row.details, { teamHcpMethod: thmWas });
         if ('teamHcpMethod' in ev) row.details = Object.assign({}, (row.details && typeof row.details === 'object') ? row.details : {}, { teamHcpMethod: normTeamHcpMethod(ev.teamHcpMethod) }); // Kevin, Dec 7 2026: team handicap method
         // Event logo (Kevin's design rule: a logo per event; no logo = the club logo). Same check as groupSaveEvent.
         if (ev.logoUrl !== undefined) { const lu = String(ev.logoUrl || '').trim(); if (lu && !/^https:\/\/static\.wixstatic\.com\/media\//.test(lu)) throw new Error('Upload the logo picture first.'); row.logo = lu.slice(0, 500); row.logoUrl = row.logo; }
@@ -206,7 +222,59 @@ export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
             if (row[k]) row[k] = new Date(row[k]);
         if (!row.season && row.startDate) row.season = row.startDate.getFullYear();
         row.unit = (row.teamSize || 1) > 1 ? 'team' : 'player';
+        return row;
+}
+/** What is already charged, posted or picked for an event: the facts a change is checked against. */
+async function _setupFacts(ev) {
+    if (!ev || !ev._id) return {};
+    const [entries, lines, flights] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', ev._id)), ALL(wixData.query('ClubCharges').eq('forEventId', ev._id).ne('status', 'void')).catch(() => []), ALL(wixData.query('Flights').eq('eventId', ev._id)).catch(() => [])]);
+    const by = {}; for (const v of skinsCharged(ev, lines).values()) by[v] = (by[v] || 0) + 1;
+    return { players: entries.filter(e => e.status === 'entered').length, skinsPaid: Object.keys(by).map(k => ({ perDay: Number(k), n: by[k] })), hioPaid: new Set(lines.filter(l => /^h1_(event_fee|back_pay)$/.test(l.type)).map(l => l.memberId)).size,
+        feeCharged: entries.filter(e => e.feeCharged).length, resultsAt: ev.resultsPublishedAt || null, skinsAt: ev.skinsPublishedAt || null, ownFlights: flights.filter(f => f.tieRule || f.grossPointsPlaces || f.netPointsPlaces || f.grossMoneyPlaces || f.netMoneyPlaces).length };
+}
+/** An older event as it already behaves: blanks read as the rule in use, so opening and saving it is not listed as a change. */
+function _asForm(was, tables, club) {
+    if (!was) return null;
+    const d = Object.assign({}, DEFAULT_DETAILS, { payoutSplit: [65, 35], skins: 'none', skinsEntry: 'optin', skinsAllowance: 100, skinsCarryover: false, horseRace: false, teeSelection: 'player', payoutSplitNote: undefined }, was.details || {});
+    if (!(was.details || {}).poyPlaces && (was.details || {}).poyPlaces !== 0) delete d.poyPlaces;
+    delete d.payoutSplitNote;
+    if (d.points === undefined) d.points = placePoints(was, tables).places;
+    const po = playoffPlacesFor(was.organizationId, was.startDate, d, {}); if (d.moneyPlayoffPlaces == null) d.moneyPlayoffPlaces = po.money; if (d.pointsPlayoffPlaces == null) d.pointsPlayoffPlaces = po.points;
+    const o = { handicapLockRule: 'default', handicapLockTime: '12:00', partnerHandicapLimit: 8, startType: 'shotgun', teeRule: 'by age', teamSize: 1, onlineSignup: false, guestsAllowed: false }, out = Object.assign({}, was, { details: d });
+    for (const k of Object.keys(o)) if (out[k] === undefined || out[k] === null || out[k] === '') out[k] = o[k];
+    if (!out.endDate) out.endDate = out.startDate;
+    if (typeof out.h1Eligible !== 'boolean') out.h1Eligible = _cmbEligible(was, club);
+    return out;
+}
+const _setupBy = m => ((m.firstName || '') + ' ' + (m.lastName || '')).trim() || 'The board';
+/** Before a save (Kevin, Dec 31 2026): what would change, from what to what, and what it touches. Nothing is written. */
+export const boardEventChanges = webMethod(Permissions.SiteMember, async (ev) => {
+    await admin('boardEventChanges');
+    return _plain((async () => {
+        const was = ev && ev._id ? await wixData.get('Events', ev._id, SA) : null, row = _mergeEvent(was, ev || {});
+        const [tables, club, facts] = await Promise.all([ALL(wixData.query('PointsTables').eq('organizationId', ORG)), _cmbSettings(), _setupFacts(was)]);
+        const changes = setupDiff(_asForm(was, tables, club.s), was ? _asForm(row, tables, club.s) : row, { tables });
+        return { isNew: !was, changes, effects: was ? setupEffects(changes, row, facts, club.s) : [], problems: ev && ev.details ? setupProblems(row, club.s) : [] };
+    })());
+});
+/** The change record of an event's set-up, newest first; no event = the club's prices. */
+export const boardSetupLog = webMethod(Permissions.SiteMember, async (eventId) => {
+    await admin('boardSetupLog');
+    if (!eventId) return setupLog('club-' + ORG);
+    const ev = await wixData.get('Events', String(eventId), SA).catch(() => null);
+    if (!ev || ev.organizationId !== ORG) throw new Error('Event not found.');
+    return setupLog(ev._id);
+});
+export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
+    const me = await admin('boardSaveEvent');
+    return (async () => {
+        const was = ev._id ? await wixData.get('Events', ev._id, SA) : null, row = _mergeEvent(was, ev);
+        const club = await _cmbSettings();
+        if (ev.details) { const bad = setupProblems(row, club.s).filter(p => p.level === 'stop'); if (bad.length) throw new Error('Not saved. ' + bad.map(p => p.text).join(' ')); }
+        const tables = await ALL(wixData.query('PointsTables').eq('organizationId', ORG));
         const saved = row._id ? await wixData.update('Events', row, SA) : await wixData.insert('Events', row, SA);
+        // Every change is kept with who made it, when, and from what to what (Kevin, Dec 31 2026: "a way that we can track things and change things").
+        const logged = await logSetup({ eventId: saved._id, title: saved.title, organizationId: saved.organizationId, by: _setupBy(me), where: 'Event set-up', made: !was, changes: setupDiff(_asForm(was, tables, club.s), was ? _asForm(saved, tables, club.s) : saved, { tables }) });
         // Cutoff moved later than now: unlock the field so the next pull updates handicaps again.
         const org = await orgOf(saved.organizationId);
         const cutoff = lockDateFor(saved, org);
@@ -221,7 +289,7 @@ export const boardSaveEvent = webMethod(Permissions.SiteMember, async (ev) => {
         let messages = 0;
         try { messages = (await ensureEventMessages(saved._id)).length; } catch (e) { /* drafts are a convenience; never block the save */ }
         let waitlist = null; try { waitlist = await fillWaitlist(saved._id); } catch (err) { waitlist = null; } // Kevin, Dec 15 2026: a bigger field lets the wait list in
-        return { ...saved, cutoff, cutoffFrom: lockRuleFor(saved, org).from, unlocked, messages, waitlist };
+        return { ...saved, cutoff, cutoffFrom: lockRuleFor(saved, org).from, unlocked, messages, waitlist, logged, ...(await _setupExtras([saved]))[0] };
     })();
 });
 
@@ -435,23 +503,11 @@ export const boardFlightPlan = webMethod(Permissions.SiteMember, async (eventId,
 /** Saves the starting holes / tee times typed or suggested on Flights, all at once. */
 export const boardSaveStarts = webMethod(Permissions.SiteMember, async (eventId, rows) => { await admin('boardSaveStarts'); return (async () => saveEventStarts(eventId, rows))(); });
 export const boardSuggestFlights = webMethod(Permissions.SiteMember, async (eventId, targetSize) => { await admin('boardSuggestFlights'); return (async () => suggestEventFlights(eventId, targetSize))(); });
-/** Flights take the event's prize settings (money places, POY places, gross/net, tie rule) unless the board set them per flight. */
+/** Kevin, Dec 31 2026: money places, points places and ties are not copied onto the flights any more. A flight follows the event's set-up
+ *  unless the board picks its own on this screen, so changing the event reaches the results. */
 export const boardSaveFlights = webMethod(Permissions.SiteMember, async (eventId, flights) => {
     await admin('boardSaveFlights');
-    return _plain((async () => {
-        const ev = await wixData.get('Events', eventId, SA);
-        const d = ev.details || {};
-        const money = d.moneyPlaces != null ? Number(d.moneyPlaces) : 2;
-        flights = flights.map(f => ({
-            ...f,
-            grossMoneyPlaces: f.grossMoneyPlaces ?? (d.grossPrizes === false ? 0 : money),
-            netMoneyPlaces: f.netMoneyPlaces ?? (d.netPrizes === false ? 0 : money),
-            grossPointsPlaces: f.grossPointsPlaces || (d.poyPlaces ? Number(d.poyPlaces) : null),
-            netPointsPlaces: f.netPointsPlaces || (d.poyPlaces ? Number(d.poyPlaces) : null),
-            tieRule: f.tieRule || d.tieRule
-        }));
-        return await saveFlights(eventId, flights);
-    })());
+    return _plain(saveFlights(eventId, flights));
 });
 export const boardPreviewResults = webMethod(Permissions.SiteMember, async (eventId) => { await admin('boardPreviewResults'); return (async () => publishResults(eventId, true))(); });
 export const boardPublishResults = webMethod(Permissions.SiteMember, async (eventId) => { await admin('boardPublishResults'); return _plain(publishResults(eventId, false)); });
@@ -911,11 +967,7 @@ export const boardSaveCourseHoles = webMethod(Permissions.SiteMember, async (d) 
 
 /* ---------------- Skins: who's in, hole-by-hole scores, results, publish ---------------- */
 
-// Gross and net skins from one buy-in: details.skinsGrossPct is the share that goes to the gross pot (rest to net).
-// Events saved before the split keep the old behavior: the full buy-in for each game.
-function splitPct(d) { return d && d.skins === 'both' && d.skinsGrossPct !== undefined && d.skinsGrossPct !== null && d.skinsGrossPct !== '' ? Math.max(0, Math.min(100, Number(d.skinsGrossPct) || 0)) : null; }
-
-function skinsPotBuyIn(d, kind) { const b = Number(d.skinsBuyIn) || 0; const p = splitPct(d); if (p === null) return b; return Math.round(b * (kind === 'gross' ? p : 100 - p)) / 100; }
+// The skins price, split and days come from the event's set-up (backend/eventSetup.js): the same number the players are charged.
 /** One 18-hole list per day: day 1 Entries.holeScores, day N Entries.holeRounds.dN.holes. */
 function _skinDayHoles(e, nDays) {
     const ok = h => (Array.isArray(h) && h.length === 18 ? h : Array(18).fill(null));
@@ -927,11 +979,14 @@ async function skinsData(eventId) {
     const ev = await wixData.get('Events', eventId, SA);
     const st = ev.details || {};
     const courseId = ev.courseId || 'sterling';
-    const [course, entries] = await Promise.all([wixData.get('Courses', courseId, SA).catch(() => null), ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'WD', 'DQ']))]);
+    const [course, entries, club, lines] = await Promise.all([wixData.get('Courses', courseId, SA).catch(() => null), ALL(wixData.query('Entries').eq('eventId', eventId).hasSome('status', ['entered', 'WD', 'DQ'])), _cmbSettings(), ALL(wixData.query('ClubCharges').eq('forEventId', eventId).eq('type', 'skins').ne('status', 'void')).catch(() => [])]);
+    // Kevin, Dec 31 2026: the pot is what the players were really charged. The price is the event's; a player charged before the price changed
+    // counts at what he paid (his line in the money ledger is never rewritten).
+    const price = skinsPrice(ev, club.s.skinsPerDay), paid = skinsCharged(ev, lines), perDayOf = mid => (mid && paid.has(mid) ? paid.get(mid) : price.perDay);
     const si = course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18 ? course.mensHoleHandicaps : null;
     const par = course && Array.isArray(course.holePars) && course.holePars.length === 18 ? course.holePars : null;
     const all = st.skinsEntry === 'all';
-    const nDays = Math.max(1, Math.min(4, scoringDays(ev)));
+    const nDays = skinsDays(ev);
     const rows = entries.map(e => ({
             entryId: e._id,
             memberId: e.memberId || null,
@@ -941,17 +996,18 @@ async function skinsData(eventId) {
             handicap: e.tournamentHandicap ?? null,
             teamId: e.teamId || null,
             inSkins: e.status === 'entered' && (all ? e.skins !== false : !!e.skins),
+            pays: perDayOf(e.memberId),
             holes: Array.isArray(e.holeScores) && e.holeScores.length === 18 ? e.holeScores : Array(18).fill(null),
             // Kevin, Dec 17 2026: a 2-day event runs its skins each day ($20 a day, in for both days or neither); day 2 holes
             // are on Entries.holeRounds.d2 (the two-day scoring fix).
             days: _skinDayHoles(e, nDays)
         }))
         .sort((a, b) => (a.flight || 99) - (b.flight || 99) || a.name.localeCompare(b.name));
-    const one = r => ({ id: r.entryId, memberId: r.memberId, name: r.name, handicap: r.handicap, holes: r.holes, days: r.days, flight: r.flight });
+    const one = r => ({ id: r.entryId, memberId: r.memberId, name: r.name, handicap: r.handicap, holes: r.holes, days: r.days, flight: r.flight, pays: r.pays });
     // Team events play team skins: the team's ball against the other teams, never partner against partner (net skins stay per player).
     const players = isTeamEvent(ev) && st.skins === 'gross' ? skinTeams(rows.filter(r => r.status === 'entered').map(r => ({ ...one(r), teamId: r.teamId, inSkins: r.inSkins })), teamBallKind(ev.format)) : rows.filter(r => r.inSkins).map(one);
     // Skins run inside each flight: each flight has its own pot (buy-in x players in that flight's game) and its own winners.
-    const kinds = skinGames(st.skins);
+    const kinds = price.on ? skinGames(st.skins) : [];
     const flightsOf = [...new Set(players.map(p => p.flight || 0))].sort((x, y) => (x || 99) - (y || 99));
     const games = [];
     for (let day = 1; day <= nDays; day++)
@@ -962,7 +1018,8 @@ async function skinsData(eventId) {
                 kind,
                 strokeIndex: si,
                 carryover: !!st.skinsCarryover,
-                buyIn: skinsPotBuyIn(st, kind),
+                buyIn: skinsShare(ev, kind, price.perDay),
+                pot: Math.round(list.reduce((t, p) => t + skinsShare(ev, kind, p.pays), 0) * 100) / 100,
                 allowance: kind === 'net' ? Number(st.skinsAllowance) || 100 : 100,
                 entrants: list.reduce((t, p) => t + (p.count || 1), 0)
             });
@@ -973,13 +1030,14 @@ async function skinsData(eventId) {
             g.missing = list.filter(p => !(p.holes || []).some(x => x !== null && x !== '' && x !== undefined)).map(p => p.name);
             games.push(g);
         }
-    return { ev, rows, players, games, par, si, days: nDays, settings: { skins: st.skins || 'none', days: nDays, buyIn: Number(st.skinsBuyIn) || 0, grossPct: splitPct(st), entry: all ? 'all' : 'optin', carryover: !!st.skinsCarryover, allowance: Number(st.skinsAllowance) || 100 } };
+    const other = rows.filter(r => r.inSkins && r.pays !== price.perDay);
+    return { ev, rows, players, games, par, si, days: nDays, otherPrice: other.map(r => ({ name: r.name, pays: r.pays })), settings: { skins: price.on ? st.skins : 'none', days: nDays, buyIn: price.buyIn, perDay: price.perDay, priceFrom: price.from, grossPct: skinsSplit(st), entry: all ? 'all' : 'optin', carryover: !!st.skinsCarryover, allowance: Number(st.skinsAllowance) || 100 } };
 }
 export const boardSkins = webMethod(Permissions.SiteMember, async (eventId) => {
     await admin('boardSkins');
     return (async () => {
         const d = await skinsData(eventId);
-        return { event: { _id: d.ev._id, title: d.ev.title, teamSize: d.ev.teamSize || 1 }, settings: d.settings, rows: d.rows, games: d.games, par: d.par, si: d.si, publishedAt: d.ev.skinsPublishedAt || null };
+        return { event: { _id: d.ev._id, title: d.ev.title, teamSize: d.ev.teamSize || 1 }, settings: d.settings, otherPrice: d.otherPrice, rows: d.rows, games: d.games, par: d.par, si: d.si, publishedAt: d.ev.skinsPublishedAt || null };
     })();
 });
 export const boardSetSkins = webMethod(Permissions.SiteMember, async (entryId, on) => {
@@ -1395,9 +1453,10 @@ export const boardMoney = webMethod(Permissions.SiteMember, async (season) => {
         const history = book.filter(x => x.kind === 'balance').slice(0, 40).map(b => ({ _id: b._id, account: b.account, amount: b.amount, asOf: b.asOf, note: b.note, by: b.by }));
         const pnls = book.filter(x => x.kind === 'pnl').map(p => ({ _id: p._id, label: p.label, fileName: p.fileName, asOf: p.asOf, by: p.by, lines: p.lines || [] }));
         const events = (await ALL(wixData.query('Events').eq('organizationId', ORG).eq('season', yr))).filter(e => e.status !== 'draft');
-        const rows = [];
+        const rows = [], club = await _cmbSettings();
         for (const ev of events.sort((a, b) => new Date(a.startDate) - new Date(b.startDate))) {
-            const [entries, results] = await Promise.all([
+            const [skLines, entries, results] = await Promise.all([
+                ALL(wixData.query('ClubCharges').eq('forEventId', ev._id).eq('type', 'skins').ne('status', 'void')).catch(() => []),
                 ALL(wixData.query('Entries').eq('eventId', ev._id).eq('status', 'entered')),
                 ALL(wixData.query('Results').eq('eventId', ev._id))
             ]);
@@ -1405,8 +1464,9 @@ export const boardMoney = webMethod(Permissions.SiteMember, async (season) => {
             const charged = entries.filter(e => e.feeCharged).length;
             const prizes = results.reduce((s, r) => s + (Number(r.prize) || 0), 0);
             const d = ev.details || {};
-            const inSkins = d.skins && d.skins !== 'none' ? entries.filter(e => (d.skinsEntry === 'all' ? e.skins !== false : !!e.skins)).length : 0;
-            const skinsPot = inSkins ? inSkins * (splitPct(d) !== null ? Number(d.skinsBuyIn) || 0 : (Number(d.skinsBuyIn) || 0) * (d.skins === 'both' ? 2 : 1)) * Math.max(1, scoringDays(ev)) : 0; // per day on a 2-day event
+            const price = skinsPrice(ev, club.s.skinsPerDay), was = skinsCharged(ev, skLines); // same price and days as the pot on the Skins screen
+            const inSkins = price.on ? entries.filter(e => (d.skinsEntry === 'all' ? e.skins !== false : !!e.skins)) : [];
+            const skinsPot = Math.round(inSkins.reduce((t, e) => t + (e.memberId && was.has(e.memberId) ? was.get(e.memberId) : price.perDay), 0) * price.days * 100) / 100;
             rows.push({ _id: ev._id, title: ev.title, date: ev.startDate, players: entries.length, fees, charged, prizes, skinsPot, net: fees - prizes });
         }
         const tot = rows.reduce((t, r) => ({ players: t.players + r.players, fees: t.fees + r.fees, prizes: t.prizes + r.prizes, skinsPot: t.skinsPot + r.skinsPot, net: t.net + r.net }), { players: 0, fees: 0, prizes: 0, skinsPot: 0, net: 0 });
@@ -1679,7 +1739,9 @@ async function chargeDraft(eventId) {
     const [entries, org] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', eventId)), orgOf(ev.organizationId || ORG)]);
     const d = ev.details || {},
         pro = (org && org.settings && org.settings.pro) || {};
-    const m = chargeListMessage(ev, entries, { skinsBuyIn: Number(d.skinsBuyIn) || 0, skinsGames: splitPct(d) !== null ? 1 : skinGames(d.skins).length, skinsAll: d.skinsEntry === 'all', skinsDays: Math.max(1, Math.min(4, scoringDays(ev))), greeting: `${pro.name || 'Hi'},`, orgTitle: org && org.title });
+    const [club, lines] = await Promise.all([_cmbSettings(), ALL(wixData.query('ClubCharges').eq('forEventId', eventId).eq('type', 'skins').ne('status', 'void')).catch(() => [])]);
+    const price = skinsPrice(ev, club.s.skinsPerDay), was = skinsCharged(ev, lines); // the event's own price; a player already charged keeps what he was charged
+    const m = chargeListMessage(ev, entries, { skinsFor: e => Math.round((e.memberId && was.has(e.memberId) ? was.get(e.memberId) : price.perDay) * price.days * 100) / 100, skinsAll: d.skinsEntry === 'all', skinsDays: price.days, greeting: `${pro.name || 'Hi'},`, orgTitle: org && org.title });
     return { ...m, pro };
 }
 export const boardChargeList = webMethod(Permissions.SiteMember, async (eventId) => { await admin('boardChargeList'); return chargeDraft(eventId); });
@@ -1993,7 +2055,7 @@ async function horseRaceData(eventId) {
     const field = hr.field && hr.field.length ? hr.field : q.list;
     const log = hr.log || [];
     const inField = new Set(field.map(f => f.id));
-    return { ev, field, log, publishedAt: hr.publishedAt || null, standings: horseRaceStandings(field, log), qualifiers: q, notPlaying: q.list.filter(m => !inField.has(m.id)) };
+    return { ev, field, log, publishedAt: hr.publishedAt || null, standings: horseRaceStandings(field, log, (ev.details || {}).hrPrizes || []), qualifiers: q, notPlaying: q.list.filter(m => !inField.has(m.id)) };
 }
 export const boardHorseRace = webMethod(Permissions.SiteMember, async (eventId) => {
     await admin('boardHorseRace');
@@ -2034,7 +2096,7 @@ export const boardHorseRaceSave = webMethod(Permissions.SiteMember, async (event
         const started = cur.log && cur.log.length;
         const f = (started && cur.field && cur.field.length ? cur.field : field && field.length ? field : cur.field) || []; // the field can change until the first knockout
         const clean = (log || []).map(s => ({ hole: Number(s.hole) || null, note: String(s.note || '').slice(0, 200), out: (s.out || []).map(o => ({ id: o.id, name: o.name, score: o.score === '' || o.score == null ? null : Number(o.score), note: String(o.note || '').slice(0, 120) })) })).filter(s => s.hole && s.out.length);
-        const st = horseRaceStandings(f, clean);
+        const st = horseRaceStandings(f, clean, (ev.details || {}).hrPrizes || []);
         if (st.errors.length) throw new Error(st.errors[0]);
         ev.horseRace = { ...cur, field: f, log: clean, publishedAt: publish === true ? new Date() : publish === false ? null : cur.publishedAt || null, updatedAt: new Date() };
         await wixData.update('Events', ev, SA);
@@ -2766,7 +2828,7 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     if (!org || (await _gRole(org, me)) !== 'admin') throw new Error('Group admins only.');
     const ev = await wixData.get('Events', String(eventId || ''), SA);
     if (!ev || !(await _gEventsFor(org)).some(e => e._id === ev._id)) throw new Error('Event not found.');
-    const p = patch || {};
+    const p = patch || {}, was = JSON.parse(JSON.stringify(ev));
     if (p.title != null) ev.title = String(p.title).slice(0, 120);
     if (p.startDate !== undefined) ev.startDate = p.startDate ? new Date(p.startDate + 'T12:00:00') : null;
     if (p.endDate !== undefined) ev.endDate = p.endDate ? new Date(p.endDate + 'T12:00:00') : null;
@@ -2791,8 +2853,8 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
         const num = v => (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
         const s = (v, n) => String(v == null ? '' : v).slice(0, n || 200);
         const arr = (a, n) => Array.isArray(a) ? a.slice(0, n) : [];
-        const gs = ev.gameSettings || {};
-        gs.charity = {
+        const gs = Object.assign({}, ev.gameSettings || {});
+        gs.charity = Object.assign({}, gs.charity || {}, { // Dec 31 2026: teams, donations, packages and notes saved elsewhere on the event stay (this form does not send them)
             checkIn: s(c.checkIn, 20),
             fieldTeams: num(c.fieldTeams),
             playerFee: num(c.playerFee),
@@ -2804,7 +2866,7 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
             sponsors: arr(c.sponsors, 200).map(x => ({ level: s(x.level, 60), company: s(x.company, 160), contact: s(x.contact, 120), email: s(x.email, 160), phone: s(x.phone, 40), amount: num(x.amount), paid: !!x.paid, logoUrl: s(x.logoUrl, 500) })).filter(x => x.company),
             extras: arr(c.extras, 30).map(x => ({ name: s(x.name, 80), price: num(x.price) })).filter(x => x.name),
             contests: arr(c.contests, 30).map(x => ({ type: s(x.type, 60), hole: num(x.hole), sponsor: s(x.sponsor, 160) })).filter(x => x.type)
-        };
+        });
         const title = gs.charity.sponsors.find(x => x.level === 'Title');
         if (title) gs.titleSponsor = title.company;
         if (gs.charity.beneficiary) gs.beneficiary = gs.charity.beneficiary;
@@ -2820,8 +2882,17 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
             ev.logoUrl = ev.logo; }
     }
     await wixData.update('Events', ev, SA);
+    await logSetup({ eventId: ev._id, title: ev.title, organizationId: org._id, by: me.name || 'An organizer', where: 'My Event Center', changes: setupDiff(was, ev) });
     await auditIfOwner('Edited event', org._id, ev.title || ev._id, viewingAs);
     return { ok: true };
+});
+
+/** The change record for a client's organizers: this event's set-up and the settings kept on the group's own event pages. */
+export const groupSetupLog = webMethod(Permissions.SiteMember, async (orgId, eventId) => {
+    const c = await _contestCtx(orgId, eventId);
+    if (c.role !== 'admin') throw new Error('Group admins only.');
+    const lists = await Promise.all([c.ev._id, ...storePagesOf(c.org._id)].map(id => setupLog(id)));
+    return lists.flat().sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 200);
 });
 
 // ---------- Charity tournaments (scrambles): logo + sponsor uploads, course search ----------
@@ -3549,6 +3620,7 @@ export const groupAddEvent = webMethod(Permissions.SiteMember, async (orgId, pat
     if (p.minDrives !== undefined) row.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026
     if (p.teamHcp) applyTeamHcpForm(row, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026)
     const ev = await wixData.insert('Events', row, SA);
+    await logSetup({ eventId: ev._id, title: ev.title, organizationId: org._id, by: me.name || 'An organizer', where: 'My Event Center', made: true, changes: setupDiff(null, ev) });
     await auditIfOwner('Added event', org._id, ev.title || ev._id, viewingAs);
     return { ok: true, eventId: ev._id };
 });
@@ -3581,14 +3653,18 @@ export const groupCopyEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     row.startDate = startDate;
     row.season = startDate.getFullYear();
     if (src.startDate && src.endDate) { const span = Math.round((new Date(src.endDate).getTime() - new Date(src.startDate).getTime()) / 864e5); if (span > 0 && span < 60) row.endDate = new Date(startDate.getTime() + span * 864e5); }
+    // Dec 31 2026: the event's own numbers and rules come along too (they were dropped, so a copied event lost its set-up)
+    for (const k of ['minDrives', 'details']) if (src[k] && typeof src[k] === 'object') row[k] = JSON.parse(JSON.stringify(src[k]));
     const g = src.gameSettings || {},
         gs = {};
     Object.keys(g).forEach(k => { if (_gcKeep(k, g[k])) gs[k] = g[k]; });
+    for (const k of ['rounds', 'teamPayouts', 'payouts', 'games', 'skins', 'points']) if (g[k] && typeof g[k] === 'object') gs[k] = JSON.parse(JSON.stringify(g[k]));
     const contests = _contestClean(g.contests).map(x => Object.assign({}, x, { winner: '' }));
     if (contests.length) gs.contests = contests;
     if (g.pairings) { const p = g.pairings; gs.pairings = { rules: p.rules || {}, couples: p.couples || [], always: p.always || [], never: p.never || [], b2b: p.b2b || [], ladies: p.ladies || [], days: {} }; }
     if (Object.keys(gs).length) row.gameSettings = gs;
     const ev = await wixData.insert('Events', row, SA);
+    await logSetup({ eventId: ev._id, title: ev.title, organizationId: c.org._id, by: ((await _who()) || {}).name || 'An organizer', where: 'Copied from ' + (src.title || 'an event'), made: true, changes: setupDiff(null, ev) });
     await auditIfOwner('Copied event', c.org._id, (ev.title || ev._id) + ' to ' + newDate, viewingAs);
     return { ok: true, eventId: ev._id };
 });
@@ -3629,10 +3705,11 @@ export const groupSaveContests = webMethod(Permissions.SiteMember, async (orgId,
     if (c.charity) throw new Error('Charity events set their contests in Set up / edit event.');
     const ev = await wixData.get('Events', c.ev._id, SA);
     if (!ev) throw new Error('Event not found.');
-    const gs = ev.gameSettings || {};
+    const was = { gameSettings: { contests: _contestClean((ev.gameSettings || {}).contests) } }, gs = ev.gameSettings || {}, me = await _who();
     gs.contests = _contestClean(list);
     ev.gameSettings = gs;
     await wixData.update('Events', ev, SA);
+    await logSetup({ eventId: ev._id, title: ev.title, organizationId: c.org._id, by: me.name || 'An organizer', where: 'Contests', changes: setupDiff(was, { gameSettings: { contests: gs.contests } }) });
     await auditIfOwner('Edited contests', c.org._id, ev.title || ev._id, viewingAs);
     return { ok: true, contests: gs.contests };
 });
@@ -4027,6 +4104,8 @@ async function _cmbBoard(fn) {
   if (/pro\s*shop|director of golf|golf pro|head pro|assistant pro/i.test(String(m.boardTitle || ''))) throw new Error('The pro shop has no access to the skins and Hole-in-One Club money.');
   return m;
 }
+/** The season the prices box sets: this year's, and next year's from December. */
+function _h1PriceSeason() { const d = new Date(); return String(d.getFullYear() + (d.getMonth() === 11 ? 1 : 0)); }
 async function _cmbSettings() {
   const r = await wixData.query('ClubMoneySettings').eq('organizationId', ORG).limit(1).find(SA).catch(() => ({ items: [] }));
   const row = r.items[0] || null;
@@ -4072,7 +4151,7 @@ export const boardClubMoney = webMethod(Permissions.SiteMember, async (f = {}) =
   const events = await ALL(wixData.query('Events').eq('organizationId', ORG).descending('startDate'));
   return {
     settings: s, rows: rows.slice(0, 600), count: rows.length,
-    h1Year: (() => { const y = String(new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)); return { season: y, starts: s.rule.starts, fee: s.rule.fees[y] != null ? Number(s.rule.fees[y]) : Number(s.h1Fee) || 0 }; })(),
+    h1Year: (() => { const y = _h1PriceSeason(); return { season: y, starts: s.rule.starts, fee: s.rule.fees[y] != null ? Number(s.rule.fees[y]) : Number(s.h1Fee) || 0 }; })(),
     totals: Object.values(byEvent).map(t => Object.assign(t, { players: Object.keys(t.players).length })),
     pot: h1.reduce((t, r) => t + (Number(r.amount) || 0), 0), potCollected: h1.filter(r => r.status === 'collected').reduce((t, r) => t + (Number(r.amount) || 0), 0),
     potMembers: new Set(h1.map(r => r.memberId)).size,
@@ -4122,22 +4201,30 @@ export const boardClubMoneyAdjust = webMethod(Permissions.SiteMember, async (a =
 
 export const boardClubMoneySettingsSave = webMethod(Permissions.SiteMember, async (v = {}) => {
   const me = await _cmbBoard('boardClubMoneySettingsSave');
-  const { row } = await _cmbSettings();
-  const n = (x, d) => { const k = Number(x); return isFinite(k) && k >= 0 && k <= 1000 ? Math.round(k * 100) / 100 : d; };
+  const { row, s: was } = await _cmbSettings();
+  const n = (x, d) => { const k = Number(x); return x !== '' && x != null && isFinite(k) && k >= 0 && k <= 1000 ? Math.round(k * 100) / 100 : d; };
+  // Kevin, Dec 31 2026: the Hole-in-One price typed here is the season's price (it used to be saved where nothing read it).
+  const season = _h1PriceSeason(), feeWas = was.rule.fees[season] != null ? Number(was.rule.fees[season]) : was.h1Fee, fee = n(v.h1Fee, feeWas);
   const out = Object.assign({}, row || { organizationId: ORG }, {
-    skinsPerDay: n(v.skinsPerDay, 20), h1Fee: n(v.h1Fee, 3), h1On: v.h1On !== false,
+    skinsPerDay: n(v.skinsPerDay, was.skinsPerDay), h1Fee: fee, h1FeeBySeason: Object.assign({}, (row && row.h1FeeBySeason) || {}, { [season]: fee }), h1On: v.h1On !== false,
     seasonStart: v.seasonStart ? new Date(v.seasonStart) : null, paymentNote: 'Payment collection: not connected yet',
-    changedBy: ((me.firstName || '') + ' ' + (me.lastName || '')).trim() });
+    changedBy: _setupBy(me) });
+  const changes = pageDiff({ a: was.skinsPerDay, b: feeWas, c: was.h1On !== false, d: was.seasonStart ? new Date(was.seasonStart).toISOString().slice(0, 10) : '' }, { a: out.skinsPerDay, b: fee, c: out.h1On, d: out.seasonStart ? out.seasonStart.toISOString().slice(0, 10) : '' })
+    .map(c => Object.assign(c, { label: { a: 'Club skins price per player per day', b: season + ' Hole-in-One price per tournament', c: 'Hole-in-One Club on', d: 'Season starts' }[c.key], from: /[ab]/.test(c.key) ? usd(c.from) : c.from, to: /[ab]/.test(c.key) ? usd(c.to) : c.to }));
   if (out._id) await wixData.update('ClubMoneySettings', out, SA); else await wixData.insert('ClubMoneySettings', out, SA);
-  return { ok: true, message: 'Saved. New prices apply to new charges only; lines already charged keep their rate.' };
+  await logSetup({ eventId: 'club-' + ORG, title: 'Club prices', organizationId: ORG, by: _setupBy(me), where: 'Prices and season', changes });
+  const own = (await ALL(wixData.query('Events').eq('organizationId', ORG).ge('startDate', new Date()))).filter(e => skinsPrice(e, 0).from === 'event' && skinsPrice(e, 0).buyIn !== out.skinsPerDay);
+  return { ok: true, message: 'Saved. New prices apply to new charges only; lines already charged keep their rate.' + (own.length && changes.some(c => c.key === 'a') ? ` ${own.length} coming event${own.length === 1 ? ' has its' : 's have their'} own skins price and ${own.length === 1 ? 'keeps' : 'keep'} it.` : '') };
 });
 
 /** Hole-in-one eligible switch for one event (default ON). */
 export const boardSetH1Eligible = webMethod(Permissions.SiteMember, async (eventId, on) => {
-  await _cmbBoard('boardSetH1Eligible');
+  const me = await _cmbBoard('boardSetH1Eligible');
   const e = await wixData.get('Events', eventId, SA);
   if (!e || e.organizationId !== ORG) throw new Error('Event not found.');
+  const { s } = await _cmbSettings(), was = _cmbEligible(e, s);
   e.h1Eligible = !!on; await wixData.update('Events', e, SA);
+  if (was !== !!on) await logSetup({ eventId: e._id, title: e.title, organizationId: ORG, by: _setupBy(me), where: 'Skins and Hole-in-One money', changes: [{ key: 'h1Eligible', label: 'Counts for the Hole-in-One Club', from: was ? 'yes' : 'no', to: on ? 'yes' : 'no' }] });
   return { ok: true, message: e.title + (on ? ' counts for the Hole-in-One Club.' : ' does not count for the Hole-in-One Club.') };
 });
 
@@ -5281,7 +5368,7 @@ export const boardCtp = webMethod(Permissions.SiteMember, async (eventId) => {
     await admin('boardCtp');
     const ev = await _ctpEvent(eventId);
     const [entries, side] = await Promise.all([ALL(wixData.query('Entries').eq('eventId', ev._id)), ALL(wixData.query('SidePrizes').eq('eventId', ev._id))]);
-    const set = ctpFromText((ev.details || {}).sideGames);
+    const set = ctpOf(ev);
     const saved = side.filter(x => x.type === CTP_TYPE).sort((a, b) => (a.hole || 0) - (b.hole || 0))
         .map(x => ({ hole: x.hole, unit: x.unitKey || '', names: x.winnerNames || '', amount: x.amount ?? null, note: x.note || '' }));
     return { title: ev.title, teamEvent: (ev.teamSize || 1) > 1, sideGames: (ev.details || {}).sideGames || '', holes: set.holes, amount: set.amount, units: ctpUnits(entries).map(u => ({ key: u.key, label: u.label, flight: u.flight })), saved };

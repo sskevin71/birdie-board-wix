@@ -35,7 +35,7 @@ export function skinTeams(rows, kind) {
     const first = paid[0], days = {};
     for (const d of new Set(list.flatMap(r => Object.keys(r.days || {})))) days[d] = best(list.map(r => (r.days || {})[d]));
     out.push({ id: first.id, memberId: first.memberId, memberIds: list.map(r => r.memberId).filter(Boolean), name: list.map(r => r.name).filter(Boolean).join(' / '), handicap: null,
-      holes: best(list.map(r => r.holes)), days, flight: first.flight, count: paid.length });
+      holes: best(list.map(r => r.holes)), days, flight: first.flight, count: paid.length, pays: Math.round(paid.reduce((t, r) => t + (Number(r.pays) || 0), 0) * 100) / 100 });
   }
   return out;
 }
@@ -79,7 +79,7 @@ export function computeSkins(players, o = {}) {
   }
   const totalSkins = holes.reduce((t, h) => t + h.skins, 0);
   const buyIn = Number(o.buyIn) || 0;
-  const pot = Math.round(buyIn * (o.entrants != null ? o.entrants : inGame.length) * 100) / 100;
+  const pot = o.pot != null ? Number(o.pot) || 0 : Math.round(buyIn * (o.entrants != null ? o.entrants : inGame.length) * 100) / 100; // o.pot: what the players really paid
   const value = totalSkins ? cents(pot / totalSkins) : 0;
   const byWinner = new Map();
   for (const h of holes) if (h.winner) {

@@ -16,6 +16,13 @@ export function ctpFromText(text) {
   return { holes: holes.sort((a, b) => a - b), amount: a ? Number(a[1]) : null };
 }
 
+/** The event's closest-to-the-pin holes and prize: the two boxes on its set-up, else read from its side-games words (older events). */
+export function ctpOf(ev) {
+  const d = (ev && ev.details) || {}, words = ctpFromText(d.sideGames), holes = (Array.isArray(d.ctpHoles) ? d.ctpHoles : []).map(Number).filter(n => n >= 1 && n <= 18);
+  const amt = d.ctpAmount != null && d.ctpAmount !== '' && Number(d.ctpAmount) >= 0 ? Number(d.ctpAmount) : null;
+  return { holes: holes.length ? [...new Set(holes)].sort((a, b) => a - b) : words.holes, amount: amt != null ? amt : words.amount };
+}
+
 /** Units (teams or players) from the event's entries that played (status entered). */
 export function ctpUnits(entries) {
   const units = new Map();
