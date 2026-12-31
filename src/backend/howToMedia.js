@@ -3,6 +3,7 @@
 // board.web.js for the board) before anything here runs. The list itself is in backend/howToVideos.js.
 import { mediaManager } from 'wix-media-backend';
 import { HOWTO_FOLDERS, pickFiles, screenList } from 'backend/howToVideos';
+import { playUrl } from 'backend/tripVideosPage';
 
 const CACHE_MS = 5 * 60 * 1000;
 const _cache = {};
@@ -37,10 +38,11 @@ export async function howToList(side) {
 }
 
 /** A link to play one video of that side, good for two hours, or an error the screen shows. */
-export async function howToLink(side, key) {
+export async function howToLink(side, key, play) { // play: the open address that plays on tap (the trip videos, which need no log-in)
   let have = pickFiles(await filesIn(side), side);
   if (!have[key]) { delete _cache[side]; have = pickFiles(await filesIn(side), side); }
   const f = have[key];
+  if (f && play && playUrl(f.fileUrl)) return { key, url: playUrl(f.fileUrl) };
   if (!f || !f.fileUrl) throw new Error('That video is not on the site yet.');
   const url = await mediaManager.getDownloadUrl(f.fileUrl, 120, undefined, 'inline');
   return { key, url };

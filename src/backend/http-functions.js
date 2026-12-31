@@ -342,7 +342,7 @@ export async function get_tripVideos(request) {
 export async function get_tripVideo(request) {
   const key = String(((request && request.path) || [])[0] || '');
   if (!TRIP_VIDEOS.some(v => v.key === key)) return notFound({ body: 'Not found' });
-  try { return response({ status: 302, headers: { Location: (await howToLink('trips', key)).url, 'Cache-Control': 'no-store' } }); }
+  try { return response({ status: 302, headers: { Location: (await howToLink('trips', key, true)).url, 'Cache-Control': 'no-store' } }); }
   catch (e) { return notFound({ headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: 'That video is not ready yet. Please try again later.' }); }
 }
 export function get_tripVideosCss() {

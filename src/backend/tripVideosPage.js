@@ -5,6 +5,10 @@
 export const TRIP_VIDEOS_PATH = '/_functions/tripVideos';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+/** The address that plays a video on the phone. Wix's own download link says "save this file", so a tapped video asked to be downloaded
+    instead of playing (seen live Dec 31 2026). '' when the file is not a Wix video. */
+export const playUrl = fileUrl => { const m = /^wix:video:\/\/v1\/([A-Za-z0-9_~.-]+)\//.exec(String(fileUrl || '')); return m ? 'https://video.wixstatic.com/video/' + m[1].replace(/\.mp4$/i, '') + '/file' : ''; };
+
 /** The page. list = screenList('trips', files); keep = a preview link's own query, already escaped. */
 export function tripVideosHtml({ list, keep = '' }) {
   const q = keep ? '?' + keep : '';
