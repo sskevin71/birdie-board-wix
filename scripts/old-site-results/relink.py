@@ -30,13 +30,14 @@ def plan(with_scores=False):
         rows, sides, m, results, side_all = load.main('dryrun')
     patch, insert, remove = defaultdict(dict), defaultdict(list), defaultdict(list)
     live = {r['_id']: r for r in results if r.get('oldSite')}
+    shown = {(season, t[3]): t[2] or 'x-' + (t[4] or '').replace('|', '-') for season, pool in m.by_season.items() for t in pool}
     for r in rows:
         q = live.get(r['_id'])
         if not q:
             insert['Results'].append(r)
             continue
         d = {k: r[k] for k in ('memberId', 'playerName', 'unitName', 'prize') if r[k] != q.get(k)}
-        if 'memberId' not in d and set(d) <= {'playerName', 'unitName'}:
+        if 'memberId' not in d and set(d) <= {'playerName', 'unitName'} and shown.get((q.get('season'), q.get('playerName')), r['memberId']) == r['memberId']:
             continue                                      # same player, only the wording differs
         if d:
             patch['Results'][r['_id']] = d
@@ -57,6 +58,9 @@ def plan(with_scores=False):
         parts = (r.get('playerName') or '').split(' ')
         if m.key(' '.join(parts[1:]), parts[0]) in ask:
             continue
+        alone = m.apart.get(m.key(' '.join(parts[1:]), parts[0]))
+        if alone:                                         # someone else with the same last name: never a current member's season
+            to = alone if r.get('memberId') and alone != r.get('memberId') else None
         if to and to != r.get('memberId'):
             patch['MoneyList'][r['_id']] = {'memberId': to}
     scores = load.query_all('Scores', ORGF) if with_scores else []

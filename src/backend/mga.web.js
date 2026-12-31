@@ -889,7 +889,8 @@ export const playerSeason = webMethod(Permissions.SiteMember, async (memberId, s
   } else {
     m = await wixData.get('Members', key, SA).catch(() => null);
   }
-  const mid = m ? m._id : null;
+  // 'past-...' is someone from the old lists who shares a last and first name with a current member (Jeff Welch and Jeffrey Welch JR)
+  const mid = m ? m._id : (key.startsWith('past-') ? key : null);
   const keys = m ? mlKeysFor(m) : [nameKey];
   let rows;
   if (mid) rows = await ALL(wixData.query('Results').eq('memberId', mid).eq('season', s).ascending('eventDate'));
@@ -1709,7 +1710,7 @@ export const moneyListHistory = webMethod(Permissions.SiteMember, async (who = n
     const m = await wixData.get('Members', who, SA).catch(() => null);
     const keys = mlKeysFor(m);
     const [a, b] = await Promise.all([ALL(wixData.query('MoneyList').eq('organizationId', orgId).eq('memberId', who)), keys.length ? ALL(wixData.query('MoneyList').eq('organizationId', orgId).hasSome('nameKey', keys)) : []]);
-    const seen = new Set(); rows = a.concat(b).filter(r => mlMine(r, who, keys) && !seen.has(r._id) && seen.add(r._id)); name = fullName(m);
+    const seen = new Set(); rows = a.concat(b).filter(r => mlMine(r, who, keys) && !seen.has(r._id) && seen.add(r._id)); name = m ? fullName(m) : (rows.length ? rows[0].playerName : '');
   }
   rows.sort((x, y) => y.season - x.season);
   return { name, admin, mine: !who || who === member._id, totals: mlTotals(rows), seasons: rows.map(mlRowOut) };
@@ -1722,7 +1723,7 @@ export const moneyListPlayers = webMethod(Permissions.SiteMember, async (search 
   await ensureMoneyList().catch(() => 0);
   const all = await ALL(wixData.query('MoneyList').eq('organizationId', orgId));
   const by = new Map();
-  for (const r of all) { const g = by.get(r.nameKey) || { key: r.nameKey, name: r.playerName, memberId: r.memberId || null, rows: [], last: 0 }; g.rows.push(r); if (r.season > g.last) { g.last = r.season; g.name = r.playerName; } if (r.memberId) g.memberId = r.memberId; by.set(r.nameKey, g); }
+  for (const r of all) { const bk = String(r.memberId || '').startsWith('past-') ? r.memberId : r.nameKey; const g = by.get(bk) || { key: r.nameKey, name: r.playerName, memberId: r.memberId || null, rows: [], last: 0 }; g.rows.push(r); if (r.season > g.last) { g.last = r.season; g.name = r.playerName; } if (r.memberId) g.memberId = r.memberId; by.set(bk, g); }
   const q = String(search || '').toLowerCase().trim();
   return [...by.values()].filter(g => !q || g.name.toLowerCase().includes(q)).map(g => ({ who: g.memberId || ('key:' + g.key), name: g.name, lastSeason: g.last, ...mlTotals(g.rows) }))
     .sort((a, b) => b.money - a.money).slice(0, 400);
