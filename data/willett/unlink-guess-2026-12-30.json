@@ -1,0 +1,14 @@
+{
+ "about": "Kevin, Dec 30 2026 (\"I want the Ryder cup and any other icon off that person's screen, not just the name out of it\"): the site guessed from a last name that a line on the Willett 2-Man sheet was Jason Travis, so the Willett icon showed for him. Only the guess comes off (scripts/roster-fix.mjs unlink); the line on the sheet stays.",
+ "eventId": "2026-willett-2man-sept",
+ "orgId": "willett-2man",
+ "rosterFix": {
+  "unlink": [
+   {
+    "row": "Travis",
+    "member": "Jason Travis"
+   }
+  ]
+ },
+ "until": "2027-01-15T06:00:00Z"
+}

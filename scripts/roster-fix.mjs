@@ -2,7 +2,9 @@
 // Bill Henry's Ryder Cup: "He's not in that"). The Nov 10 workbook load read the MGA's own Ryder Cup team sheet into that event.
 // Run by scripts/data-sync.mjs for a data file
 // { eventId, orgId, rosterFix: { remove: ['Last, First'] }, until }, only until `until`.
-//   Deletes that one Entries row and nothing else. It never touches Members, Results, Scores or Handicaps, and:
+// { eventId, orgId, rosterFix: { unlink: [{ row: 'Last', member: 'First Last' }] }, until } takes off only the site's last-name GUESS
+//   (suggestedMemberId) that ties a line on a client's sign-up sheet to an MGA member; the line itself stays as it is.
+//   Remove: deletes that one Entries row and nothing else. It never touches Members, Results, Scores or Handicaps, and:
 //   - never works on a Sterling MGA event: the event must belong to orgId, and orgId may not be a sterling- group;
 //   - the name must be exactly one row of that event;
 //   - a row somebody used (a sign-up, a score, a tee time, money, a partner) or a player with a score in the event is refused.
@@ -36,6 +38,23 @@ export function planRosterFix(json, live) {
   return { ids, counts, error: '' };
 }
 
+/** Pure plan for unlink: the ids of the lines whose guess points at that one member. */
+export function planUnlink(json, live) {
+  const want = ((json.rosterFix || {}).unlink || []).map(u => ({ row: t(u && u.row), member: t(u && u.member).toLowerCase() })).filter(u => u.row && u.member), ids = [];
+  const counts = { asked: want.length, toUnlink: 0, notThere: 0, refused: 0 }, org = t(json && json.orgId), ev = live.event;
+  if (!org || /^sterling-/.test(org)) return { ids, counts, error: 'needs the client\'s own group; an MGA event is never changed here' };
+  if (!ev) return { ids, counts, error: 'the event is not on the site', missing: true };
+  if (ev._id !== json.eventId || ev.organizationId !== org) return { ids, counts, error: 'the event does not belong to that group' };
+  for (const u of want) {
+    const who = (live.members || []).filter(m => (t(m.firstName) + ' ' + t(m.lastName)).toLowerCase() === u.member).map(m => m._id);
+    const hit = (live.entries || []).filter(e => e.eventId === ev._id && t(e.playerName) === u.row && e.suggestedMemberId && who.includes(e.suggestedMemberId));
+    if (!hit.length) { counts.notThere++; continue; }
+    if (hit.length > 1 || hit[0].memberId) { counts.refused++; continue; } // a confirmed sign-up is his own: never here
+    ids.push(hit[0]._id); counts.toUnlink++;
+  }
+  return { ids, counts, error: '' };
+}
+
 export async function runRosterFix({ json, req, dry, now, tag }) {
   const lines = []; let done = 0, failed = 0;
   const end = json && json.until ? new Date(json.until) : null;
@@ -48,6 +67,24 @@ export async function runRosterFix({ json, req, dry, now, tag }) {
       out.push(...items); if (items.length < 1000) return out;
     }
   };
+  if (Array.isArray((json.rosterFix || {}).unlink)) {
+    let p;
+    try {
+      const [events, entries, members] = await Promise.all([query('Events', { _id: { $eq: json.eventId } }), query('Entries', { eventId: { $eq: json.eventId } }), query('Members', { organizationId: { $eq: 'sterling-mga' } })]);
+      p = planUnlink(json, { event: events[0], entries, members });
+    } catch (e) { return { lines: ['FAIL ' + tag + ': could not read the live rows (' + t(e.message || e).slice(0, 120) + ')'], done, failed: 1 }; }
+    if (p.missing) return { lines: ['skip ' + tag + ': the event is not on the site: left alone'], done, failed };
+    if (p.error || p.counts.refused) return { lines: ['FAIL ' + tag + ': ' + (p.error || 'a line was refused (a confirmed sign-up, or two lines): look at it first')], done, failed: 1 };
+    if (!p.ids.length) return { lines: ['same ' + tag + ': no guess to take off'], done, failed };
+    if (dry) return { lines: ['would unlink ' + tag + ': Entries ' + p.ids.length + ' rows'], done, failed };
+    for (const id of p.ids) {
+      const patch = { dataItemId: id, fieldModifications: [{ fieldPath: 'suggestedMemberId', action: 'SET_FIELD', setFieldOptions: { value: '' } }] };
+      try { await req('PATCH', API + '/' + encodeURIComponent(id), { dataCollectionId: 'Entries', patch }); done++; }
+      catch (e) { failed++; lines.push('FAIL ' + tag + ': an Entries row (' + t(e.message || e).slice(0, 60) + ')'); }
+    }
+    lines.push('unlinked ' + tag + ': Entries ' + done + ' rows');
+    return { lines, done, failed };
+  }
   let plan;
   try {
     const of = { eventId: { $eq: json.eventId } };
