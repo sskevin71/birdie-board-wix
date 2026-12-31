@@ -32,12 +32,12 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           SHOTS: ${{ runner.temp }}/results/shots
           AERIAL_SHOTS: ${{ runner.temp }}/results/shots
-        run: mkdir -p "$SHOTS" && node tests/run.mjs hole-button sc-compact ec-compact games-screens pe-compact ch-compact sc-multi gt-lang --out "$RUNNER_TEMP/results"
+        run: mkdir -p "$SHOTS" && node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
 
       - name: Show the screens (this branch only, taken out before any merge)
         if: always()
         run: |
-          for f in "$RUNNER_TEMP"/results/shots/hb-*.jpg; do echo "SHOT $(basename "$f")"; base64 -w 4000 "$f"; echo "SHOTEND"; done; for f in hole-button; do echo "== $f"; cat "$RUNNER_TEMP"/results/*$f*.txt; done || true
+          for f in "$RUNNER_TEMP"/results/shots/hb-*.jpg; do echo "SHOT $(basename "$f")"; base64 -w 4000 "$f"; echo "SHOTEND"; done || true
 
       - name: Keep the full output
         if: always()
