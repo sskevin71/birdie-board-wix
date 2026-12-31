@@ -18,6 +18,9 @@
 #bbsGJ .jr:first-of-type{border-top:0}
 #bbsGJ .jr .jn{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
 #bbsGJ .jr .jn b{display:block;font-size:17px;line-height:1.2}
+#bbsGJ .jb{display:flex;gap:8px}
+#bbsGJ .jb button{min-width:90px}
+@media(max-width:600px){#bbsGJ .jb{flex:1 1 100%}#bbsGJ .jb button{flex:1}}
 #bbsGJ .js{font-weight:800;color:#1F5E3A}
 #bbsGJ .js.w{color:#6B4A00}
 #bbsGJ .jm{margin:8px 0 0}
@@ -47,7 +50,7 @@ function draw(){
   var g=$('bbsGroups'),at=g&&g.parentNode===app.parentNode?g.nextSibling:app;
   if(box.parentNode!==app.parentNode||(at!==box&&box.nextSibling!==at))app.parentNode.insertBefore(box,at);
   var w=asks.filter(function(a){return !a.in}),inn=asks.filter(function(a){return a.in}),h='';
-  if(w.length)h+='<div class="jc ask"><h3>'+(w.length===1?'1 person is asking to join':w.length+' people are asking to join')+'</h3>'+w.map(function(a){return '<div class="jr"><div class="jn"><b>'+E(a.name)+'</b>'+E(a.group)+(a.email?'<br>'+E(a.email):'')+'</div><button type="button" class="g" data-gj="yes" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Let '+E(a.name)+' in">Let in</button><button type="button" data-gj="no" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Say no to '+E(a.name)+'">No</button></div>'}).join('')+'</div>';
+  if(w.length)h+='<div class="jc ask"><h3>'+(w.length===1?'1 person is asking to join':w.length+' people are asking to join')+'</h3>'+w.map(function(a){return '<div class="jr"><div class="jn"><b>'+E(a.name)+'</b>'+E(a.group)+(a.email?'<br>'+E(a.email):'')+'</div><div class="jb"><button type="button" class="g" data-gj="yes" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Let '+E(a.name)+' in">Let in</button><button type="button" data-gj="no" data-o="'+E(a.org)+'" data-i="'+E(a.id)+'" aria-label="Say no to '+E(a.name)+'">No</button></div></div>'}).join('')+'</div>';
   h+='<button type="button" class="jt" data-gj="open" aria-expanded="'+open+'" aria-controls="bbsGJf"><i aria-hidden="true" style="font-style:normal">🔎</i><span>Find a group to join</span><i aria-hidden="true" style="font-style:normal">'+(open?'▴':'▾')+'</i></button>';
   if(open){h+='<div class="jc" id="bbsGJf" style="margin-top:8px"><label for="bbsGJq">Type the group\'s name. Its organizer says yes before you can see it.</label><form class="jf" id="bbsGJs"><input id="bbsGJq" type="search" autocomplete="off" maxlength="60" value="'+E(q)+'"><button type="submit" class="g"'+(busy?' disabled':'')+'>Search</button></form>'
     +(note?'<p class="jm'+(bad?' bad':'')+'" role="status">'+E(note)+'</p>':'')
