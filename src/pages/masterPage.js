@@ -34,7 +34,7 @@ async function shareNavTiles(force) {
     if (!force && old && old.t && (Date.now() - old.t) < 6 * 3600 * 1000) return;
     const [trips, home] = await Promise.all([myTrips().catch(() => null), organizerHome().catch(() => null)]);
     const owner = !!(home && home.limited === false && !home.boardOnly);
-    const nav = { t: Date.now(), ec: owner || !mgaDoor(), mga: !!(trips && trips.me && trips.me.mga), admin: !!(home && home.limited === false) };
+    const nav = { t: Date.now(), ec: owner || !mgaDoor() || !!(trips && trips.me && trips.me.myEvents), mga: !!(trips && trips.me && trips.me.mga), admin: !!(home && home.limited === false) };
     local.setItem('bbsNav', JSON.stringify(nav));
   } catch (e) { }
 }

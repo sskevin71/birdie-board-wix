@@ -65,6 +65,7 @@ const DEFAULT_ORG = 'sterling-mga';
 // SA-18 (APPROVED BY KEVIN Dec 21 2026): scoring stays locked until sign-up is closed and 5 minutes before the tee time; the
 // event's admins can change the time or open it now. Sterling MGA events only; board test events stay open (backend/scoringTime.js).
 import { scoringState as _scState, assertScoringOpen as _scAssert, applyChange as _scChange } from 'backend/scoringTime';
+import { myEventsOn, runsByRecord } from 'backend/oneLogin'; // Kevin, Dec 31 2026: one MGA member runs his own trip from his MGA log-in
 function _scView(st) { return { applies: !!st.applies, open: !!st.open, why: st.why, label: st.label || '', opensAt: st.opensAt || null, autoAt: st.autoAt || null, override: st.override ? { open: !!st.override.open, at: st.override.at || null, by: st.override.by || '', changedAt: st.override.changedAt || null } : null }; }
 const ALL = async (q, o = SA) => { let r = await q.limit(1000).find(o); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
 // Team handicap (Kevin, Dec 7 2026, HANDICAP ALLOWANCES 2b): a team entry's Scores row uses the TEAM's handicap (backend/teamHandicap.js),
@@ -379,6 +380,7 @@ export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEF
     onRoster: true,
     org: { title: org.title, logoUrl: org.logoUrl || null, primaryColor: org.primaryColor, accentColor: org.accentColor, clubWebsite: linkFor({ courseId: org.homeCourse }).courseUrl || org.clubWebsite, clubName: linkFor({ courseId: org.homeCourse }).clubName, handbook: (org.settings && org.settings.handbook) || null },
     member: { _id: member._id, firstName: member.nickname || member.firstName, isAdmin: isAdmin(member) },
+    ...(myEventsOn([member]) ? { myEvents: true } : {}), // Kevin, Dec 31 2026: My Events beside MGA Home, for a member whose roster row says so
     handicapCard,
     nextEvents,
     horseRaceNotices: events.filter(e => e.status !== 'draft').map(e => ({ e, i: hrInfo(e, member._id) })).filter(x => x.i.inField).map(({ e, i }) => ({ eventId: e._id, title: e.title, startDate: e.startDate, startType: e.startType || null, startTime: e.startTime || null, rank: i.myFieldRank, fieldSize: i.fieldSize, qualifierName: i.qualifierName })),
@@ -1873,7 +1875,7 @@ async function _captureGate(eventId) {
     const org = await wixData.get('Organizations', ev.organizationId, SA).catch(() => null);
     const em = String((meG && meG.email) || '').toLowerCase();
     const admins = ((org && org.settings) || {}).adminList || [];
-    const okG = meG && (_OWN_ROWS.has(meG) || admins.some(a => String(a.email || '').toLowerCase() === em) || (Array.isArray(ev.captureMembers) && ev.captureMembers.includes(meG._id)));
+    const okG = meG && (_OWN_ROWS.has(meG) || admins.some(a => String(a.email || '').toLowerCase() === em) || runsByRecord(org, [meG]) || (Array.isArray(ev.captureMembers) && ev.captureMembers.includes(meG._id)));
     let okEntrant = false;
     if (!okG && meG) { const mine = await wixData.query('Entries').eq('eventId', ev._id).eq('memberId', meG._id).limit(1).find(SA).catch(() => null); okEntrant = !!(mine && mine.items.length); }
     if (!okG && !okEntrant) throw new Error('Scorecard capture is turned on only for the event scorers.');
@@ -1909,7 +1911,7 @@ async function _isEventAdmin(ev, meRow) {
   if (isAdmin(meRow)) return true;
   const org = await wixData.get('Organizations', ev.organizationId, SA).catch(() => null);
   const admins = ((org && org.settings) || {}).adminList || [];
-  return !!em && admins.some(a => String(a.email || '').toLowerCase() === em);
+  return (!!em && admins.some(a => String(a.email || '').toLowerCase() === em)) || runsByRecord(org, [meRow]);
 }
 
 /** Admins only: change one player's tournament handicap for an event (e.g. playing from a different tee). Re-figures his posted net. */
@@ -2586,7 +2588,7 @@ async function _hhCtx(eventId, day) {
     people.push({ key: 'tm:' + t._id, kind: 'trip', row: t, name, hcp: null, gross: false, teamId: '', mine: (!!who.email && String(t.email || '').toLowerCase() === who.email) || who.names.has(_capLc(name)) });
   }
   const admins = ((org && org.settings) || {}).adminList || [];
-  const admin = who.owner || (!!who.email && admins.some(a => String(a.email || '').toLowerCase() === who.email)) || who.rows.some(r => r.organizationId === ev.organizationId && isAdmin(r));
+  const admin = who.owner || (!!who.email && admins.some(a => String(a.email || '').toLowerCase() === who.email)) || runsByRecord(org, who.rows) || who.rows.some(r => r.organizationId === ev.organizationId && isAdmin(r));
   const scorer = Array.isArray(ev.captureMembers) && ev.captureMembers.some(id => who.ids.has(id));
   if (_liveOff(ev) && !admin) throw new _Say('Live scoring is turned off for this event. Turn in your scorecard as usual; the board posts the results.');
   if (!admin && !scorer && !people.some(p => p.mine)) throw new _Say('Hole-by-hole scoring is for the players and organizers of this event. If you are playing, ask your organizer to add you to the event.');

@@ -7,7 +7,7 @@
     "flights": ["flights-safe", "flight-plan", "board-flplan"],
     "sign-ups": ["join-team", "waitlist", "waitlist-screens", "tee-fill", "tee-rule", "mem-join1", "mem-open", "mem-signup-boxes", "mem-signup-err"],
     "event setup": ["event-setup", "event-setup-screens", "event-setup-clients", "event-steps", "board-event-form", "board-golive", "board-sutest", "ec-golive", "test-event", "drives-forms"],
-    "who sees what": ["group-access", "ec-gjoin", "mga-door", "ec-home", "mem-sterhome", "board-clubhead"],
+    "who sees what": ["group-access", "one-login", "one-login-screens", "ec-gjoin", "mga-door", "ec-home", "mem-sterhome", "board-clubhead"],
     "golf trips": ["trip-core", "trip-desk", "trip-cards", "trip-cards-screens", "trip-desk-screens"],
     "hole map": ["aerial-marks", "cox-holemap", "hole-courses", "hole-button"],
     "Wix limits and publishing": ["bulk-limits", "publish-waits"]

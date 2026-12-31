@@ -9,7 +9,7 @@ import { playerStatsMine } from 'backend/playerStats.web'; // KS-003: My Stats o
 import { playerCalGet, playerCalSave, playerPrepCourse, playerTrophyRead } from 'backend/playerCal.web'; // KS-004: My Events calendar on a player page (her own picks only)
 import { organizerHome, organizerSaveGroupAdmins, organizerUploadScorecard, organizerPrintSheet, groupScorecards, groupSaveCardPrefs, myTrips, publicEvents, myGroups, groupPage, groupSaveEvent, groupSetupLog, groupUploadImage, groupCourseSearch, groupCourseList, courseHandicapAt, groupPlayingTo, groupAddEvent, tripRooms, tripSetPublicBalances, groupPickRoommate, groupUnpairRoom, groupContests, groupSaveContests, groupPairings, groupSavePairings, groupGuests, groupAddGuest, groupSetGuestHcp, groupRemoveGuest, groupSetGuestContact, groupImportPreview, groupImportApply, groupCopyEvent, groupFind, groupAsk, groupAsks, groupAskAnswer,
   ownerStatus, ownerSites, ownerViewAs, ownerAsMyGroups, ownerAsGroupPage, ownerAsTripRooms, ownerAuditList, ownerSetShowOwner,
-  ownerClient, ownerBoardCheck, consultantViewAs, consultantAsMyGroups, consultantAsGroupPage, consultantAsTripRooms, tripDesk, tripDo, ownerAsTripDesk, consultantAsTripDesk } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
+  ownerClient, ownerBoardCheck, consultantViewAs, consultantAsMyGroups, consultantAsGroupPage, consultantAsTripRooms, tripDesk, tripDo, myEventsAllowed, ownerAsTripDesk, consultantAsTripDesk } from 'backend/board.web'; // OWN-2 (Dec 1 2026): the owner's Clients tile; both are checked on the server against Kevin's Wix member ID
 import { gamesPage, gamesAnswer, gamesVote, gamesHost } from 'backend/games.web'; // Kevin, Dec 25 2026: a golfer's own games page; every call is checked on the server
 import { clubBrand } from 'backend/mga.web';
 import { within } from 'public/mgaHeader';
@@ -66,6 +66,7 @@ $w.onReady(function () {
     ownP = ownP || ownerStatus().catch(() => ({}));
     const o = await ownP;
     if (o && (o.owner || o.viewAs)) return false;
+    if (await myEventsAllowed().catch(() => false)) return false; // Kevin, Dec 31 2026: a member whose roster row has My Events on (backend/oneLogin.js)
     wixLocation.to(MGA_HOME);
     return true;
   };
