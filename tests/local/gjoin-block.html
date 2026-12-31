@@ -32,14 +32,14 @@
    the search. The server decides everything (backend board.web.js groupFind, groupAsk, groupAsks, groupAskAnswer). Emails nobody. */
 (function(){
 if(window.__bbsGJ)return;window.__bbsGJ=1;
-var P={},seq=0,me=false,va=false,open=false,q='',hits=null,busy=false,note='',bad=false,asks=[],box=null;
+var P={},seq=0,me=false,va=false,open=false,q='',hits=null,busy=false,note='',bad=false,asks=[],box=null,seen=false;
 function gc(fn){var a=[].slice.call(arguments,1),id='gj'+(++seq);return new Promise(function(res,rej){P[id]={res:res,rej:rej};try{send({type:'gcall',id:id,fn:fn,args:a})}catch(e){rej(e)}})}
 var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function $(id){return document.getElementById(id)}
 function loadAsks(){return gc('groupAsks').then(function(l){asks=Array.isArray(l)?l:[];draw()}).catch(function(){})}
 window.addEventListener('message',function(ev){var m=ev.data||{};
   if(m.type==='gresult'&&P[m.id]){var p=P[m.id];delete P[m.id];m.ok?p.res(m.data):p.rej(new Error(m.error||'That did not go through. Try again.'));return}
-  if(m.type==='data'){me=!!(m.ok&&!m.needLogin);va=!!(m.data&&m.data.viewAs);if(me&&!va)loadAsks();draw()}});
+  if(m.type==='data'){seen=true;me=!!(m.ok&&!m.needLogin);va=!!(m.data&&m.data.viewAs);if(me&&!va)loadAsks();draw()}});
 function st(h){return h.state==='in'?'<span class="js">You are in this group</span>':h.state==='asked'?'<span class="js w">Asked. Waiting for the organizer</span>':h.state==='no'?'<span class="js w">Not approved. Please talk to the organizer</span>':'<button type="button" class="g" data-gj="ask" data-o="'+E(h.id)+'" aria-label="Ask to join '+E(h.title)+'">Ask to join</button>'}
 function draw(){
   var app=$('app');if(!app||!app.parentNode)return;
@@ -68,6 +68,8 @@ document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e
   t.disabled=true;
   if(k==='ask'){gc('groupAsk',o).then(function(r){(hits||[]).forEach(function(h){if(h.id===o)h.state=(r&&r.state)||'asked'});say('')}).catch(function(x){say(x.message,1);box.removeAttribute('data-h')}).then(draw);return}
   gc('groupAskAnswer',o,i,k==='yes').then(function(){asks=k==='yes'?asks.map(function(a){return a.org===o&&a.id===i?Object.assign({},a,{in:true}):a}):asks.filter(function(a){return !(a.org===o&&a.id===i)});say('')}).catch(function(x){open=true;say(x.message,1);box.removeAttribute('data-h')}).then(draw)});
+/* the home data may have come before this script ran */
+try{if(typeof STATE!=='undefined'&&STATE.data&&!seen){var d0=STATE.data;me=!!(d0.data&&!d0.needLogin);va=!!(d0.data&&d0.data.viewAs);if(me&&!va)loadAsks();draw()}}catch(e){}
 setInterval(function(){if(me){if(!box||!box.parentNode||($('bbsGroups')&&box.previousElementSibling!==$('bbsGroups')))draw();else vis()}},400);
 })();
 </script>

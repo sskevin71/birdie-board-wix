@@ -55,7 +55,6 @@ function paint(){
   }
   menu();
 }
-window.addEventListener('message', function(e){ var m = e.data || {}; if (m.bb && m.type === 'init' && 'door' in m) { window.__bbsMgaDoor = m.door === 'mga'; try { menu(); } catch(x){} } });
 function menu(){
   var hd = document.getElementById('bbsNav2'); if (!hd) return;
   var b = document.getElementById('chMenuBtn');
@@ -71,7 +70,7 @@ function menu(){
   if (document.getElementById('bbsRoster')) items.push(['#roster', '👥 Board Members']);
   var h = items.map(function(i){ return '<button type="button" role="menuitem" class="bb-noic" data-ch-to="' + E(i[0]) + '">' + i[1] + '</button>'; }).join('');
   var mm = document.getElementById('chMenu'); if (mm.getAttribute('data-h') !== h) { mm.setAttribute('data-h', h); mm.innerHTML = h; }
-  if (b && b.hidden !== !items.length) { b.hidden = !items.length; b.style.display = items.length ? '' : 'none'; }
+  if (b) b.style.display = mm.querySelector('button') ? '' : 'none'; /* other blocks add lines too */
 }
 function toggle(open){ var m = document.getElementById('chMenu'), b = document.getElementById('chMenuBtn'); if (!m || !b) return; var o = open == null ? m.hidden : open; m.hidden = !o; b.setAttribute('aria-expanded', String(o)); document.body.classList.toggle('ch-menu', !!o); }
 document.addEventListener('click', function(e){

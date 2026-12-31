@@ -4,11 +4,12 @@ import { open } from './harness.mjs';
 import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url)), SH = process.env.SHOTS;
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
+process.on('uncaughtException', e => { console.log('FAIL stopped: ' + String(e.message).split('\n').slice(0, 3).join(' ')); process.exit(1); });
 const base = fs.readFileSync(path.join(here, 'ec-mocks.js'), 'utf8');
 async function go(w, extra) { const f = '/tmp/ec-gjoin-mocks.js'; fs.writeFileSync(f, base + '\n' + (extra || '')); const r = await open(process.argv[2], f, w); await r.page.waitForTimeout(1500); return r; }
 for (const w of [390, 768, 1280]) {
   let { browser, page, errs } = await go(w);
-  const shot = async n => { if (SH) await page.screenshot({ path: path.join(SH, n + '-' + w + '.png') }); };
+  const shot = async n => { if (SH) await page.screenshot({ path: path.join(SH, n + '-' + w + '.jpg'), type: 'jpeg', quality: 80 }); };
   const q = () => page.evaluate(() => { const b = document.getElementById('bbsGJ'), v = e => !!e && e.getClientRects().length > 0, bt = [...b.querySelectorAll('button,input,summary')].filter(v);
     const fonts = [...b.querySelectorAll('*')].filter(e => v(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize));
     return { on: v(b), text: b.innerText, low: Math.min(...bt.map(x => x.offsetHeight)), font: Math.min(...fonts), side: document.documentElement.scrollWidth <= innerWidth + 1, after: b.previousElementSibling && b.previousElementSibling.id, n: document.querySelectorAll('#bbsGJ').length, exp: b.querySelector('.jt').getAttribute('aria-expanded') }; });
@@ -40,7 +41,7 @@ for (const w of [390, 768, 1280]) {
   ({ browser, page, errs } = await go(w, 'MOCK.myGroups=[];MOCK.groupAsks=[];HOME.limited=true;HOME.traveler=true;HOME.myTrips=[];HOME.sterling=null;HOME.ryder=null;HOME.willett=null;HOME.barnett=null;HOME.cox=null;HOME.barnettTrips=[];HOME.capture=[];HOME.groupAdmins={};HOME.myOrgs=[];'));
   s = await q();
   ok(s.on && !/asking/.test(s.text) && !/2-Man|Sample Ryder/.test(await page.evaluate(() => document.body.innerText)), w + ' someone in no group: no group shows, only the search');
-  if (SH) await page.screenshot({ path: path.join(SH, 'gj-none-' + w + '.png') });
+  if (SH) await page.screenshot({ path: path.join(SH, 'gj-none-' + w + '.jpg'), type: 'jpeg', quality: 80 });
   ok(!errs.length, w + ' (no groups) no script errors' + (errs.length ? ': ' + errs[0] : ''));
   await browser.close();
   ({ browser, page, errs } = await go(w, "HOME.viewAs={name:'Sample Someone',email:'x@example.invalid'};"));

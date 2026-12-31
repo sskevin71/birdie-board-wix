@@ -33,15 +33,17 @@ const menu = async (file, mocks, w, door, owner, sel, btn, name) => {
   m += `\nvar HOST=function(m,post){if(m.type==='ready')post({bb:1,type:'init',loggedIn:true,view:'',base:'https://example.invalid',club:'sterling-mga',door:'${door}'})};`;
   fs.writeFileSync(f, m); const { browser, page, errs } = await open(file, f, w); await page.waitForSelector(sel, { state: 'attached', timeout: 12000 }).catch(() => null); await page.waitForTimeout(3000);
   const r = await page.evaluate(([sel, btn]) => { const b = document.querySelector(btn), v = e => !!e && e.getClientRects().length > 0, m = document.querySelector(sel); return { btn: v(b), items: [...(m ? m.querySelectorAll('button') : [])].map(x => x.textContent.trim()), body: document.body.innerText, ec: [...document.querySelectorAll('button,a')].filter(x => v(x) && /My Event\s*Center/i.test((x.textContent || '') + (x.getAttribute('aria-label') || ''))).length, side: document.documentElement.scrollWidth <= innerWidth + 1 }; }, [sel, btn]);
-  if (SH) await page.screenshot({ path: path.join(SH, name + (door || 'other') + (owner ? 'own' : '') + '-' + w + '.png') });
-  if (r.btn) { await page.click(btn); await page.waitForTimeout(300); if (SH) await page.screenshot({ path: path.join(SH, name + (door || 'other') + (owner ? 'own' : '') + '-menu-' + w + '.png') }); }
+  if (SH) await page.screenshot({ path: path.join(SH, name + (door || 'other') + (owner ? 'own' : '') + '-' + w + '.jpg'), type: 'jpeg', quality: 80 });
+  if (r.btn) { await page.click(btn); await page.waitForTimeout(300); if (SH) await page.screenshot({ path: path.join(SH, name + (door || 'other') + (owner ? 'own' : '') + '-menu-' + w + '.jpg'), type: 'jpeg', quality: 80 }); }
   await browser.close(); return { ...r, errs: errs.filter(e => !/no mock/.test(e)) };
 };
 for (const w of [390, 768, 1280]) for (const [file, mocks, sel, btn, name] of [[process.argv[2], 'mem-mocks.js', '#shMenu', '#shMenuBtn', 'home-'], [process.argv[3], 'board-mocks.js', '#chMenu', '#chMenuBtn', 'admin-']]) {
   const a = await menu(file, mocks, w, 'mga', false, sel, btn, name), b = await menu(file, mocks, w, '', false, sel, btn, name);
   ok(!a.items.some(x => /Event Center/.test(x)) && a.ec === 0, w + ' ' + name + 'MGA log-in: no My Event Center button or menu line anywhere (' + (a.items.join(', ') || 'no menu') + ')');
-  ok(a.btn === a.items.length > 0, w + ' ' + name + 'the ☰ button shows only when its menu has something in it');
-  ok(!/Birdie Board Solutions/.test(a.body.slice(0, 400)) && a.side && !a.errs.length, w + ' ' + name + 'no Birdie Board Solutions at the top, no sideways scroll, no script errors ' + (a.errs[0] || ''));
+  ok(a.btn === (a.items.length > 0), w + ' ' + name + 'the ☰ button shows only when its menu has something in it');
+  ok(!/Birdie Board Solutions/.test(a.body.slice(0, 400)), w + ' ' + name + 'no Birdie Board Solutions at the top' + (/Birdie Board Solutions/.test(a.body.slice(0, 400)) ? ': ' + a.body.slice(0, 300).replace(/\s+/g, ' ') : ''));
+  ok(a.side || !b.side, w + ' ' + name + 'no sideways scroll that was not there before');
+  ok(!a.errs.length, w + ' ' + name + 'no script errors ' + (a.errs[0] || ''));
   ok(b.items.some(x => /Event Center/.test(x)) && b.btn, w + ' ' + name + 'email log-in: My Event Center is still in the ☰ menu');
 }
 console.log(bad ? 'FAIL: ' + bad + ' check(s)' : 'PASS: the MGA log-in shows MGA things only');

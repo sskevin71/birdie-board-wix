@@ -41,5 +41,5 @@ jobs:
           path: |
             ${{ runner.temp }}/results/*.txt
             ${{ runner.temp }}/results/summary.json
-            ${{ runner.temp }}/results/shots/*.png
+            ${{ runner.temp }}/results/shots/*.jpg
           retention-days: 14
