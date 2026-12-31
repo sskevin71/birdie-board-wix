@@ -6,7 +6,7 @@
 //   node tests/local/aerial-build.mjs <folder>        writes a page to try on its own: index.html and photos/ in that folder
 // A NEW COURSE: data/<course>/aerial/course.json, its photos into the site's media (scripts/course-photos.mjs), their ids in data/<course>/aerial/media.json,
 // a line in data/aerial-courses.json with live true, then run this.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import assert from 'node:assert'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 export const LIST = JSON.parse(read('data/aerial-courses.json')), dirOf = c => path.join(root, 'data', c, 'aerial');
 /** Courses whose photos are in the repo: the test copies show these. */
@@ -16,6 +16,13 @@ export const COURSES = LIST.filter(c => c.photosInRepo).map(c => c.id);
 export const LIVE = LIST.filter(c => c.live).map(c => c.id);
 export const media = c => { const m = JSON.parse(read(`data/${c}/aerial/media.json`)).photos; return Array.from({ length: 18 }, (_, i) => 'https://static.wixstatic.com/media/' + m[String(i + 1).padStart(2, '0')]); };
 export const courses = (list = COURSES) => list.map(c => JSON.parse(read(`data/${c}/aerial/course.json`)));
+// A course in the backend file: [name, photo credit, size, tees, holes, photo ids], a hole [par, index, yards, tee spots, bends, green, yards a dot, map numbers, anything else]. Both ways are checked for every course each time this runs.
+const FRONT = 'https://static.wixstatic.com/media/', END = '~mv2.jpg';
+const unpack = (id, a) => ({ course: { id, name: a[0], photo: a[1], size: a[2], tees: a[3], holes: a[4].map((h, i) => ({ n: i + 1, par: h[0], si: h[1], yards: Object.fromEntries(a[3].map((t, k) => [t, h[2][k]])), tees: Object.fromEntries(a[3].map((t, k) => [t, h[3][k]])), bends: h[4], green: h[5], ypp: h[6], geo: h[7], ...h[8] })) }, photos: a[5].map((p) => 'https://static.wixstatic.com/media/' + p + '~mv2.jpg') });
+const packed = c => {
+  const d = courses([c])[0], pics = media(c), row = [d.name, d.photo, d.size, d.tees, d.holes.map(({ n, par, si, yards, tees, bends, green, ypp, geo, ...more }) => [par, si, d.tees.map(t => yards[t]), d.tees.map(t => tees[t]), bends, green, ypp, geo, ...(Object.keys(more).length ? [more] : [])]), pics.map(p => p.slice(FRONT.length, -END.length))];
+  assert.deepStrictEqual(unpack(c, JSON.parse(JSON.stringify(row))), { course: d, photos: pics }, c + ' does not come back the same'); return "'" + JSON.stringify(row).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+};
 const safe = v => JSON.stringify(v).replace(/</g, '\\u003c'), C = /\/\*COURSES\*\/\[\]\/\*END\*\//, P = /\/\*PHOTOS\*\/'photos\/'\/\*END\*\//;
 export function aerialHtml(photos = 'photos/', only = COURSES) { return read('tests/local/aerial-block.html').replace(C, () => safe(courses(only))).replace(P, () => JSON.stringify(photos)); }
 /** What the site serves: no course yet, and no test copy words. */
@@ -24,7 +31,7 @@ const made = 'Made by tests/local/aerial-build.mjs: run it again, do not edit th
 export const liveFiles = () => ({
   'src/public/aerialApp.js': '// Hole map: tap where the ball went on an aerial photo (Kevin, Dec 30 2026). From tests/local/aerial-block.html. ' + made + '\nexport const AERIAL_HTML = ' + JSON.stringify(liveHtml()) + ';\n/** The map with one course in it; row is what backend/holeMap.web.js gives. */\nexport const courseHtml = (row) => { const r = JSON.parse(row), s = (v) => JSON.stringify(v).replace(/</g, \'\\\\u003c\'); return AERIAL_HTML.replace(\'/*COURSES*/[]/*END*/\', () => s([r.course])).replace(\'/*PHOTOS*/{}/*END*/\', () => s({ [r.course.id]: r.photos })); };\n',
   'src/public/holeCourseList.js': '// Courses with a hole map on the site: is = the words that find the course in an event\'s round. From data/aerial-courses.json. ' + made + '\nexport const HOLE_COURSE_LIST = [\n' + LIST.filter(c => c.live).map(c => '  ' + JSON.stringify({ id: c.id, is: c.match })).join(',\n') + '\n];\n',
-  'src/backend/holeCourses.js': '// Every course with a hole map on the site, each as text so only the one asked for is read. ' + made + '\nexport const HOLE_COURSES = {\n' + LIVE.map(c => '  ' + JSON.stringify(c) + ': ' + JSON.stringify(JSON.stringify({ course: courses([c])[0], photos: media(c) }))).join(',\n') + '\n};\n',
+  'src/backend/holeCourses.js': '// Every course with a hole map on the site, packed small (a hole is a list, not names), so hundreds fit; holeRow(id) gives one back as text. ' + made + '\nconst PACKED = {\n' + LIVE.map(c => '  ' + JSON.stringify(c) + ': ' + packed(c)).join(',\n') + '\n};\nconst unpack = ' + unpack + ';\nexport const HOLE_IDS = Object.keys(PACKED);\n/** One course: its card, tees, greens and photos as text; empty when we have no map of it. */\nexport const holeRow = (id) => (Object.prototype.hasOwnProperty.call(PACKED, id) ? JSON.stringify(unpack(id, JSON.parse(PACKED[id]))) : \'\');\n',
 });
 export function writePage(out) {
   fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'index.html'), aerialHtml());
