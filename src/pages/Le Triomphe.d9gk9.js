@@ -7,6 +7,7 @@ import { clubBrand } from 'backend/mga.web';
 import { clientBrandPage } from 'public/clientBrandPage';
 import { within } from 'public/mgaHeader';
 import { signInNote } from 'public/signInNote';
+import { holeMap, withHoleMap } from 'public/holeMapPage'; // the hole map of the club's own course (Kevin, Dec 31 2026)
 
 const ORG = 'le-triomphe';
 
@@ -17,9 +18,10 @@ $w.onReady(function () {
   // LT-001 (Kevin, Dec 6 2026): Le Triomphe's logo out front, as SBS-001 (tab title, link preview, header logo picture hidden, bbs-cbrand).
   const brandMsg = clientBrandPage($w, frame, clubBrand(ORG), { top: true, reset: () => { data = null; } }); // Dec 29 2026: the club's own bar leads (public/clubLook.js)
   const signIn = signInNote({ postMessage: (m) => { if (m.type === 'bbs-signed') data = null; frame.postMessage(m); } }); // Sign in button when signed out
+  const map = holeMap($w, frame);
   frame.onMessage(async (event) => {
     const m = event.data || {};
-    if (brandMsg(m) || signIn(m)) return;
+    if (brandMsg(m) || signIn(m) || map(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
     if (m.type === 'bbs-loader') {
@@ -35,7 +37,7 @@ $w.onReady(function () {
         })().finally(() => { loading = null; });
         await loading;
       }
-      frame.postMessage({ type: 'bbs-data', data: data || { ok: false, error: 'Could not load right now. Please refresh the page.' } });
+      frame.postMessage({ type: 'bbs-data', data: withHoleMap(data) || { ok: false, error: 'Could not load right now. Please refresh the page.' } });
     } else if (m.type === 'bbs-save') {
       let r;
       try { r = await clientSave(ORG, m.collection, m.id, m.patch); } catch (e) { r = { ok: false, error: String(e && e.message ? e.message : e) }; }

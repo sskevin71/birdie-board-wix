@@ -330,6 +330,7 @@ class Matcher:
             if len(c) != 1:
                 raise SystemExit('past-names.json: %s %s is not one current member' % (first, last))
             self.past[self.key(*x['was'])] = (c[0]['_id'], set(x.get('seasons') or []))
+        self.apart = {self.key(*x['name']): (x['id'], x.get('until') or 9999) for x in (past or {}).get('apart', [])}   # looks like a current member, is someone else
         for m in members:
             self.members.append((base_last(m.get('lastName')), m.get('firstName') or '', self.canon.get(m['_id'], m['_id']), '%s, %s' % (m.get('lastName', ''), m.get('firstName', ''))))
         for a in aliases:
@@ -337,6 +338,7 @@ class Matcher:
             if p and a.get('memberId'):
                 self.members.append((n(p[0]), p[1] or '', self.canon.get(a['memberId'], a['memberId']), a.get('title')))
         self.ml_link = {}
+        ask = {self.key(*x) for x in (past or {}).get('ask', [])}
         seen = defaultdict(set)
         own = defaultdict(set)                        # season -> current members on the list under their own name
         for r in ml:
@@ -347,6 +349,12 @@ class Matcher:
             last, first = (key + [''])[:2]
             parts = (r.get('playerName') or '').split(' ')
             mid = self.was(r['season'], ' '.join(parts[1:]), parts[0]) or self.canon.get(r.get('memberId'), r.get('memberId'))
+            twins = [q for q in ml if q.get('season') == r.get('season') and q.get('nameKey') == r.get('nameKey') and n(q.get('playerName')) != n(r.get('playerName'))]
+            alone = self.other(r['season'], ' '.join(parts[1:]), parts[0])
+            if alone or (twins and not any(self.key(*q.get('playerName').split(' ')[::-1][:2]) in ask for q in twins + [r])):
+                first = parts[0]                      # 'Jeff Welch' and 'Jeffrey Welch' share a key on the list
+            if alone:
+                mid = alone
             if not mid:
                 mid = self.member_for(last, first)
                 if mid in own[int(r['season'])]:      # Steve Johnson and Stephen Johnson are both on the 2009-2014 lists: two people
@@ -361,11 +369,15 @@ class Matcher:
             last, first = (r.get('last') or ''), re.sub('%2D', '-', r.get('first') or '')
             if not n(last) or n(first + last) in seen[int(r['season'])]:
                 continue
-            mid = self.was(r['season'], last, first) or self.member_for(last, first)
+            mid = self.other(r['season'], last, first) or self.was(r['season'], last, first) or self.member_for(last, first)
             if mid and any(x[2] == mid for x in self.by_season[int(r['season'])]):
                 continue
             self.signed_up[int(r['season'])].append((n(last), first, mid, '%s, %s' % (last, first), n(last) + '|' + n(first), None))
             self.surnames.add(n(last))
+
+    def other(self, season, last, first):
+        i, until = self.apart.get(self.key(last, first), (None, 0))
+        return i if int(season) <= until else None
 
     def was(self, season, last, first):
         mid, seasons = self.past.get(self.key(last, first), (None, None))
@@ -429,10 +441,10 @@ class Matcher:
                     out[i] = (mid, disp, 'money list (both)')
         for h in self.by_hand.get(event, []):
             if h['line'] == line:
-                for i, p in enumerate(people):
-                    if tuple(map(n, person(p) or ())) == tuple(map(n, person(h['printed']) or ())) and out[i][2] == 'unmatched':
-                        out[i] = (self.resolve(season, h['is']) or out[i])[:2] + ('by hand',)
-                        break
+                at = [i for i, p in enumerate(people) if tuple(map(n, person(p) or ())) == tuple(map(n, person(h['printed']) or ())) and out[i][2] != 'by hand']
+                at.sort(key=lambda i: out[i][2] != 'unmatched')
+                if at:
+                    out[at[0]] = (self.resolve(season, h['is']) or out[at[0]])[:2] + ('by hand',)
         return out
 
     def member_for(self, last, first):
@@ -461,6 +473,11 @@ class Matcher:
             return None
         last, first = p
         L = n(last)
+        alone = self.other(season, last, first)
+        if alone:                                         # shown the way that season's money list has the name
+            mine = [r for r in self.by_season.get(season, []) + self.signed_up.get(season, []) if r[2] == alone]
+            if mine:
+                return (alone, mine[0][3], 'someone else')
         if self.was(season, last, first):
             mid = self.was(season, last, first)
             return (mid, next((r[3] for r in self.by_season.get(season, []) if r[2] == mid), self.show[mid]), 'past names')

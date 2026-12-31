@@ -173,6 +173,59 @@
    "seasons": [
     2025
    ]
+  },
+  {
+   "was": [
+    "Curry",
+    "El Douche"
+   ],
+   "now": [
+    "Curry",
+    "Steve"
+   ]
+  },
+  {
+   "was": [
+    "Laird",
+    "William"
+   ],
+   "now": [
+    "Laird",
+    "John"
+   ]
+  },
+  {
+   "was": [
+    "Laird",
+    "Bill"
+   ],
+   "now": [
+    "Laird",
+    "John"
+   ]
+  },
+  {
+   "was": [
+    "Williams",
+    "Scott"
+   ],
+   "now": [
+    "Williams",
+    "Scot"
+   ],
+   "seasons": [
+    2019
+   ]
+  },
+  {
+   "was": [
+    "Douche Curry",
+    "El"
+   ],
+   "now": [
+    "Curry",
+    "Steve"
+   ]
   }
  ],
  "one_name": [
@@ -497,13 +550,6 @@
    "why": "adds up to each player's money-list total for the year only this way"
   },
   {
-   "event": "2025-06-14-mga-member-member-championship",
-   "line": "McIlwain, Z./Reed",
-   "printed": "Reed",
-   "is": "Reed, Bob",
-   "why": "the others with this last name already have all their money or all their events that year"
-  },
-  {
    "event": "2016-02-13-two-man-shamble-pick-your-partner",
    "line": "Roseberry/Dewitt",
    "printed": "Roseberry",
@@ -649,22 +695,210 @@
    "printed": "Williams",
    "is": "Williams, Doug",
    "why": "the others with this last name already have all their money or all their events that year"
+  },
+  {
+   "event": "2024-02-10-a-b-c-draft-scramble-shamble",
+   "line": "Squyres/Longoria/Reed",
+   "printed": "Reed",
+   "is": "Reed, Ryan",
+   "why": "Kevin, Dec 31 2026"
+  },
+  {
+   "event": "2025-12-13-christmas-classic",
+   "line": "McIlwain/Quandahl/Rau",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "Kevin, Dec 31 2026: Quandahl always plays with Blake"
+  },
+  {
+   "event": "2025-01-11-2-man-modified-pinehurst",
+   "line": "Gatto/McIlwain",
+   "printed": "McIlwain",
+   "is": "McIlwain, Blake",
+   "why": "Zachary played with Reed the same day, and the money list adds up to the cent only this way"
+  },
+  {
+   "event": "2022-01-08-2-man-modified-pinehurst",
+   "line": "Brown/Vineyard",
+   "printed": "Brown",
+   "is": "Brown, Glynn",
+   "why": "Kevin, Dec 31 2026: Glynn plays with Vineyard"
+  },
+  {
+   "event": "2025-06-14-mga-member-member-championship",
+   "line": "Vineyard/Brown",
+   "printed": "Brown",
+   "is": "Brown, Glynn",
+   "why": "Kevin, Dec 31 2026: Glynn plays with Vineyard"
+  },
+  {
+   "event": "2025-12-13-christmas-classic",
+   "line": "Brown/Gilbert/Haroz",
+   "printed": "Brown",
+   "is": "Brown, Ed",
+   "why": "Kevin, Dec 31 2026"
+  },
+  {
+   "event": "2011-11-12-pick-your-partner-2-man-scramble-best-ball-alternate-shot",
+   "line": "Paterson / Sammons",
+   "printed": "Paterson",
+   "is": "Paterson, Bob",
+   "why": "the whole 2011 money total is this one prize"
+  },
+  {
+   "event": "2025-06-14-mga-member-member-championship",
+   "line": "Reed/Sousa",
+   "printed": "Reed",
+   "is": "Reed, Bob",
+   "why": "the money list adds up to the dollar for both Reeds only this way; Bob is Sousa's partner three other times"
+  },
+  {
+   "event": "2025-06-14-mga-member-member-championship",
+   "line": "McIlwain, Z./Reed",
+   "printed": "Reed",
+   "is": "Reed, Ryan",
+   "why": "Bob played with Sousa the same day; Ryan and Zachary are partners in January 2025 too"
+  },
+  {
+   "event": "2024-03-09-st-patrick",
+   "line": "R. Reed",
+   "printed": "R. Reed",
+   "is": "Reed, Bob",
+   "why": "R for Robert: both Reeds' 2024 money adds up exactly only this way"
+  },
+  {
+   "event": "2013-04-13-spring-a-b-c-d-draft",
+   "line": "Edwards, Groszkowski, Carroll & Ayuso",
+   "printed": "Carroll",
+   "is": "Carroll, Phil",
+   "why": "teams are listed A, B, C, D; Phil is the C player in the other 2013 drafts and Chad the A player"
+  },
+  {
+   "event": "2014-02-08-2-man-scramble-lunch-and-meeting",
+   "line": "Carroll / Jurica",
+   "printed": "Carroll",
+   "is": "Carroll, Chad",
+   "why": "Flight 1, where Chad and Jurica play; Phil's list total ends in .50, which only half of $225 gives"
+  },
+  {
+   "event": "2014-02-08-2-man-scramble-lunch-and-meeting",
+   "line": "Wells / Carroll",
+   "printed": "Carroll",
+   "is": "Carroll, Phil",
+   "why": "Phil's list total ends in .50, which only half of $225 gives"
+  },
+  {
+   "event": "2022-12-10-christmas-3-man-scramble",
+   "line": "Teams Cilia/Kinard/Cameron",
+   "printed": "Kinard",
+   "is": "Kinard, Jim",
+   "why": "three teams tied, named by their captains; Jim and Travis Kinard were both on that one and each won a third of $104, their whole 2022 money"
+  },
+  {
+   "event": "2019-03-09-st-patrick-classic",
+   "line": "Mueller/Welch",
+   "printed": "Welch",
+   "is": "Welch, Jeff",
+   "why": "Jeffrey JR's 2019 money is exact without it"
+  },
+  {
+   "event": "2019-05-11-heaven-and-hell",
+   "line": "Welch, Jr.",
+   "printed": "Welch, Jr.",
+   "is": "Welch, Jeffrey",
+   "why": "printed Jr."
+  },
+  {
+   "event": "2019-08-03-mga-member-member-championship",
+   "line": "Willett/Welch",
+   "printed": "Welch",
+   "is": "Welch, Jeff",
+   "why": "the Jr. played with Langland the same day"
+  },
+  {
+   "event": "2019-08-03-mga-member-member-championship",
+   "line": "Langland/Welch Jr.",
+   "printed": "Welch",
+   "is": "Welch, Jeffrey",
+   "why": "printed Jr."
+  },
+  {
+   "event": "2019-12-14-christmas-screw-yourself-classic",
+   "line": "Welch Jr.",
+   "printed": "Welch",
+   "is": "Welch, Jeffrey",
+   "why": "printed Jr."
+  },
+  {
+   "event": "2020-01-11-2-man-modified-pinehurst",
+   "line": "Willett/Welch",
+   "printed": "Welch",
+   "is": "Welch, Jeff",
+   "why": "both 2020 totals are exact only this way"
+  },
+  {
+   "event": "2020-03-14-st-patrick-classic",
+   "line": "Welch",
+   "printed": "Welch",
+   "is": "Welch, Jeff",
+   "why": "both 2020 totals are exact only this way"
+  },
+  {
+   "event": "2020-08-08-mga-member-member-championship",
+   "line": "Langland/Welch - Skinner/Burch",
+   "printed": "Welch",
+   "is": "Welch, Jeffrey",
+   "why": "both 2020 totals are exact only this way"
+  },
+  {
+   "event": "2023-09-09-scc-club-championship",
+   "line": "David Williams",
+   "printed": "David Williams",
+   "is": "Williams, D-Dub",
+   "why": "D-Dub's 2023 money is $135 here plus $80 on Dec 9, exactly the list; David only started Dec 9"
   }
  ],
  "about_lines": "Winner lines printed with a last name only, where two players had it that season.",
- "ask": [
-  [
-   "Laird",
-   "William"
-  ],
-  [
-   "Gonzalez",
-   "Cesar"
-  ],
-  [
-   "Williams",
-   "Scott"
-  ]
- ],
- "about_ask": "Older names that look like a current member but are not certain; left alone until Kevin says."
+ "ask": [],
+ "about_ask": "Older names that look like a current member but are not certain; left alone until Kevin says.",
+ "why_same_dec31": {
+  "El Douche Curry": "the only Curry there has ever been; the two seasons sit between Steve's own",
+  "William Laird": "the only Laird at the club, and an old handicap sheet lists Bill Laird under John's number",
+  "Scott Williams": "Kevin, Dec 31 2026"
+ },
+ "apart": [
+  {
+   "name": [
+    "Welch",
+    "Jeff"
+   ],
+   "id": "past-welch-jeff",
+   "why": "Jeff Welch (2009 to 2020) and Jeffrey Welch JR (2019 on) are both on the 2019 and 2020 lists, and played on two teams the same day (Willett/Welch and Langland/Welch Jr., Aug 3 2019)"
+  },
+  {
+   "name": [
+    "Gonzalez",
+    "Cesar"
+   ],
+   "id": "x-gonzalez-cesar",
+   "why": "Cesar and Pablo Gonzalez are two people on the club list"
+  },
+  {
+   "name": [
+    "Williams",
+    "D-Dub"
+   ],
+   "id": "past-williams-ddub",
+   "why": "Kevin, Dec 31 2026: two people. David and D-Dub played on different teams on Dec 9 2023 and Jan 13 2024; David's history starts Dec 9 2023"
+  },
+  {
+   "name": [
+    "Williams",
+    "David"
+   ],
+   "id": "past-williams-ddub",
+   "why": "Kevin, Dec 31 2026: two people. David and D-Dub played on different teams on Dec 9 2023 and Jan 13 2024; David's history starts Dec 9 2023",
+   "until": 2022
+  }
+ ]
 }
