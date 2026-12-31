@@ -1,7 +1,7 @@
 // Makes the test copy of the Cox Classic page with the hole map on it: the page's own app (src/public/clientApp.js) with made-up
 // players, the hole map beside it, and the photos.   node tests/local/cox-copy-build.mjs <folder>
 // Dates, courses and tees are the event's own, word for word (Apr 22 to 25, 2027); every name, room and address is made up. Nothing is saved or sent.
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import { aerialHtml, dirOf } from './aerial-build.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import { aerialHtml, dirOf, LIST } from './aerial-build.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const ROUNDS = [['Thu Apr 22', 'Diamondhead Cardinal Course', 'White / Gold (seniors)'], ['Fri Apr 23', 'The Grand Bear', 'Brown / Black (seniors)'], ['Sat Apr 24', 'The Preserve Golf Club', 'Blue / White (seniors)'], ['Sun Apr 25', 'Diamondhead Cardinal Course', 'White / Gold (seniors)']].map(([day, course, tees]) => ({ day, course, tees }));
 export function coxData(admin = false) {
@@ -10,7 +10,7 @@ export function coxData(admin = false) {
   Object.assign(d.org, { _id: 'cox-classic', title: 'Cox Classic', destination: 'Gulfport, MS' }); d.events = [ev]; ev.title = 'Cox Classic 13';
   Object.assign(ev.gameSettings, { location: 'Gulfport, MS', rounds: ROUNDS, tripCost: null, deposit: null, payTo: '', contests: [] });
   d.places = ROUNDS.slice(0, 3).map((r, i) => ({ _id: 'p' + i, tripId: ev._id, name: r.course, kind: 'Golf course', address: 'Address shows here', notes: '' }));
-  d.holeMap = d.holeMapSoon = true; return d;
+  d.holeMap = true; d.holeMaps = LIST.filter(c => c.live).map(c => ({ id: c.id, is: c.match })); return d; // as public/holeMapPage.js sends them
 }
 export const appHtml = () => JSON.parse(fs.readFileSync(path.join(root, 'src/public/clientApp.js'), 'utf8').match(/export const APP_HTML = ("(?:[^"\\]|\\.)*")/)[1]);
 // stands in for the site's page: answers the app the way src/pages/Cox Classic does

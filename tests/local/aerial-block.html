@@ -125,7 +125,7 @@ select{min-height:50px;border:2px solid var(--green);border-radius:12px;padding:
 </div>
 <script>
 {
-// Tap to mark your shot on an aerial photo of the hole (Kevin, Dec 30 2026). Live on the Cox Classic page only.
+// Tap to mark your shot on an aerial photo of the hole (Kevin, Dec 30 2026). On the pages of events and clubs whose course is in data/aerial-courses.json with live true.
 // Marks are kept as longitude and latitude, so they stay right if a sharper photo replaces this one.
 // Opened from an event's page (the Cox Classic page, tests/local/holemap-block.html), that page names this frame 'aerial:' and
 // {course, day, tee, back}: only that course shows, each day keeps a round of its own, there is a way back to the page, and the course picked last on its own page is left alone.
@@ -206,11 +206,11 @@ function show(){
   if(v==='courses')coursePage();
   if(v==='start')startPage(); if(v==='round')roundPage();
 }
-const DOT={Black:'#111',Blue:'#1f55c9',White:'#fff',Gold:'#f2c14e',Red:'#d81e1e',Green:'#2f9e57',Grizzly:'#6d6f73',Golden:'#f2c14e',Brown:'#7a4a21',Teddy:'#d8b48a'};
+const DOT={Black:'#111',Blue:'#1f55c9',White:'#fff',Gold:'#f2c14e',Red:'#d81e1e',Green:'#2f9e57',Grizzly:'#6d6f73',Golden:'#f2c14e',Brown:'#7a4a21',Teddy:'#d8b48a',Silver:'#b9bec4','Tee 1':'#14231a','Tee 2':'#4b6a57','Tee 3':'#8fae9b','Tee 4':'#dbe8df'};
 function coursePage(){$('list').innerHTML=COURSES.map(c=>{const s=saved(c),d=s?Object.values(s.holes).filter(r=>r.done).length:0;return `<button id="c-${c.id}" data-course="${c.id}"><b>${c.name}</b><span>${s&&s.on?d+' of 18 holes finished':'18 holes'}</span></button>`}).join('')}
 function startPage(){
   $('first').innerHTML=C.holes.map(h=>`<option value="${h.n}">Hole ${h.n}</option>`).join('');
-  $('tees').innerHTML=C.tees.map(t=>`<button id="tee-${t}" data-tee="${t}" aria-pressed="${t===S.tee}"><i style="background:${DOT[t]}"></i><div><b>${t}</b><span>${C.holes.reduce((a,h)=>a+h.yards[t],0).toLocaleString('en-US')} yards</span></div></button>`).join('');
+  $('tees').innerHTML=C.tees.map(t=>`<button id="tee-${t.replace(' ','-')}" data-tee="${t}" aria-pressed="${t===S.tee}"><i style="background:${DOT[t]}"></i><div><b>${t}</b><span>${C.holes.reduce((a,h)=>a+h.yards[t],0).toLocaleString('en-US')} yards</span></div></button>`).join('');
   $('first').value=S.first; $('begin').textContent=S.on?'Save':'Start on hole '+S.first; $('first').closest('.row').hidden=S.on;
   $('keep').textContent='This is a test copy. Your marks stay on this phone.';
 }

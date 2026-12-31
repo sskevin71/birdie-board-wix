@@ -4,9 +4,7 @@ import { clientData, clientSave } from 'backend/clients.web';
 import { APP_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { clientPage } from 'public/clientPage';
-import { markPage } from 'public/clubLook';
-import { AERIAL_HTML } from 'public/aerialApp'; // the hole map (Kevin, Dec 30 2026: live on this page only)
-import wixWindow from 'wix-window';
+import { holeMap, withHoleMap } from 'public/holeMapPage'; // the hole map (Kevin, Dec 30 2026)
 
 const ORG = 'cox-classic';
 
@@ -15,9 +13,10 @@ $w.onReady(function () {
   let data = null;
   let loading = null;
   const page = clientPage($w, frame, 'Cox Classic', () => { data = null; }); // tab name, no gap under the header, plain sign-in note
+  const map = holeMap($w, frame);
   frame.onMessage(async (event) => {
     const m = event.data || {};
-    if (page(m)) return;
+    if (page(m) || map(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
     if (m.type === 'bbs-loader') {
@@ -33,18 +32,12 @@ $w.onReady(function () {
         })().finally(() => { loading = null; });
         await loading;
       }
-      frame.postMessage({ type: 'bbs-data', data: data ? { ...data, holeMap: true } : { ok: false, error: 'Could not load right now. Please refresh the page.' } });
+      frame.postMessage({ type: 'bbs-data', data: withHoleMap(data) || { ok: false, error: 'Could not load right now. Please refresh the page.' } });
     } else if (m.type === 'bbs-save') {
       let r;
       try { r = await clientSave(ORG, m.collection, m.id, m.patch); } catch (e) { r = { ok: false, error: String(e && e.message ? e.message : e) }; }
       data = null;
       frame.postMessage({ type: 'bbs-saved', reqId: m.reqId, ok: !!(r && r.ok), error: r && r.error });
-    } else if (m.type === 'bbs-holemap') { // the app opens or closes the hole map: the box takes the whole screen (src/styles/global.css), and the map is sent once
-      markPage($w, 'bbs-holemap', !!m.on);
-      if (!m.on) return;
-      frame.postMessage({ type: 'bbs-holemap', html: AERIAL_HTML });
-      const tell = async () => { try { frame.postMessage({ type: 'bbs-holemap', screen: (await wixWindow.getBoundingRect()).window.height }); } catch (e) { } };
-      tell(); setTimeout(tell, 800);
     } else if (m.type === 'bbs-back') {
       wixLocation.to('/');
     } else if (m.type === 'bbs-tell') {
