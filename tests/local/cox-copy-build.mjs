@@ -19,7 +19,7 @@ addEventListener('message',function(e){var m=e.data||{};if(e.source!==window||!/
 if(m.type==='bbs-ready')say({type:'bbs-data',data:D});else if(m.type==='bbs-navq')say({type:'bbs-nav',view:view,arg:''});else if(m.type==='bbs-view'){try{sessionStorage.setItem('coxView',m.view||'')}catch(x){}}
 else if(m.type==='bbs-holemap'&&'on' in m){window.__msgs.push(m.on);if(m.on)say({type:'bbs-holemap',src:'hole-map.html'})}else if(m.type==='bbs-save')say({type:'bbs-saved',reqId:m.reqId,ok:true})})})();</script>`;
 export function writeCopy(out, admin = false) {
-  fs.mkdirSync(path.join(out, 'photos/diamondhead-cardinal'), { recursive: true }); let h = appHtml();
+  fs.mkdirSync(path.join(out, 'photos/diamondhead-cardinal'), { recursive: true }); let h = appHtml().replaceAll('window.parent.postMessage(', 'window.postMessage('); // the copy answers itself, also when it is shown inside another page
   h = h.replace(/<title>[^<]*<\/title>/, '').replace(/<head>/i, () => '<head><meta charset="utf-8"><title>Cox Classic with the hole map</title><meta name="claude:search" content="A test copy of a golf trip page with its hole map: the trip’s days, courses, players and rooms, and a button that opens an aerial photo of each hole to tap where the ball went. Players shown are made up.">' + HOST(coxData(admin)));
   fs.writeFileSync(path.join(out, 'index.html'), h); fs.writeFileSync(path.join(out, 'hole-map.html'), aerialHtml());
   const c = 'diamondhead-cardinal'; for (const f of fs.readdirSync(dirOf(c)).filter(f => /^hole-\d\d\.jpg$/.test(f))) fs.copyFileSync(path.join(dirOf(c), f), path.join(out, 'photos', c, f));
