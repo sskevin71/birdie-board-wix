@@ -1,4 +1,5 @@
 // Every course with a hole map on the site (data/aerial-courses.json, live true): its card and its marks agree, and the site's own files open it
+// A marker kept on a tee that can be seen, or out of a road or water, may sit short of the card: offCard in the list says which and by how much.
 // (Kevin, Dec 31 2026: "just start knocking them out, putting them live").     usage: node tests/local/hole-courses.mjs     AERIAL_SHOTS=<folder> keeps pictures
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { fileURLToPath } from 'url';
 import { LIST, LIVE, liveFiles, liveHtml, courses, media } from './aerial-build.mjs'; import { appHtml } from './cox-copy-build.mjs';
@@ -7,13 +8,13 @@ let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? 'ok   ' : 'F
 // ---- the files the site uses
 for (const [f, t] of Object.entries(liveFiles())) ok(read(f) === t, f + ' is up to date (else: node tests/local/aerial-build.mjs)');
 const load = async (f, names) => { const m = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(read(f))); return names.map(n => m[n]); };
-const [courseHtml] = await load('src/public/aerialApp.js', ['courseHtml']), [PICK] = await load('src/public/holeCourseList.js', ['HOLE_COURSE_LIST']), [ROWS] = await load('src/backend/holeCourses.js', ['HOLE_COURSES']);
+const [courseHtml] = await load('src/public/aerialApp.js', ['courseHtml']), [PICK] = await load('src/public/holeCourseList.js', ['HOLE_COURSE_LIST']), [HOLE_IDS, holeRow] = await load('src/backend/holeCourses.js', ['HOLE_IDS', 'holeRow']), ROWS = Object.fromEntries(HOLE_IDS.map(id => [id, holeRow(id)]));
 ok(!/test copy|github|sterling/i.test(liveHtml()) && !LIVE.includes('sterling') && !ROWS.sterling && !PICK.some(c => c.id === 'sterling'), 'Sterling is not on the site, and the map says nothing about a test copy');
 // ---- each course's card against its marks
 for (const id of LIVE) { const c = courses([id])[0], L = LIST.find(x => x.id === id), o = [], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let far = 0;
   if (c.id !== id || c.name !== L.name) o.push('name'); if (c.holes.length !== 18 || c.holes.some((h, i) => h.n !== i + 1)) o.push('holes'); if (c.holes.some(h => h.si !== null) && [...new Set(c.holes.map(h => h.si))].sort((a, b) => a - b).join() !== Array.from({ length: 18 }, (_, i) => i + 1).join()) o.push('stroke index'); const par = c.holes.reduce((a, h) => a + h.par, 0); if (par < 68 || par > 74) o.push('par ' + par);
   for (const h of c.holes) { for (const p of [h.green, ...Object.values(h.tees)]) if (!(p[0] >= 40 && p[0] <= c.size - 40 && p[1] >= 40 && p[1] <= c.size - 40)) o.push('hole ' + h.n + ' a mark off the photo'); if (h.geo.length !== 6 || h.geo.some(v => !Number.isFinite(v))) o.push('hole ' + h.n + ' place');
-    for (const t of c.tees) { let B = [...h.bends], best = 1e9; for (; ;) { const P = [h.tees[t], ...B, h.green], y = P.slice(1).reduce((a, p, i) => a + dist(P[i], p), 0) * h.ypp; best = Math.min(best, Math.abs(y - h.yards[t])); if (!B.length) break; B.shift(); } far = Math.max(far, best); if (!(best <= 32)) o.push(`hole ${h.n} ${t} ${Math.round(best)} yards off the card`); } }
+    for (const t of c.tees) { let B = [...h.bends], best = 1e9; for (; ;) { const P = [h.tees[t], ...B, h.green], y = P.slice(1).reduce((a, p, i) => a + dist(P[i], p), 0) * h.ypp; best = Math.min(best, Math.abs(y - h.yards[t])); if (!B.length) break; B.shift(); } far = Math.max(far, best); if (!(best <= Math.max(32, 1 + (LIST.find(q => q.id === id).offCard?.[h.n + ' ' + t] || 0)))) o.push(`hole ${h.n} ${t} ${Math.round(best)} yards off the card`); } }
   const ph = media(id); if (new Set(ph).size !== 18 || ph.some(u => !/^https:\/\/static\.wixstatic\.com\/media\/[\w~.]+\.jpe?g$/.test(u))) o.push('photos'); if (!/USDA|NOAA/.test(c.photo)) o.push('credit');
   if (PICK.filter(p => new RegExp(p.is, 'i').test(c.name)).map(p => p.id).join() !== id) o.push('its own name does not find it, or finds another'); ok(!o.length, `${c.name}: par ${par}, ${c.tees.length} sets of tees, worst ${Math.round(far)} yards off the card${o.length ? ': ' + [...new Set(o)].slice(0, 8).join('; ') : ''}`); }
 // ---- on the page, the way the site does it: the app asks for one course, the page answers with it

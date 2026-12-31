@@ -7,7 +7,7 @@ import { createRequire } from 'module'; import fs from 'fs'; import path from 'p
 const { chromium } = createRequire(import.meta.url)('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m); };
 const load = async f => import('data:text/javascript;charset=utf-8,' + encodeURIComponent(read(f)));
-const { courseHtml } = await load('src/public/aerialApp.js'), { HOLE_COURSE_LIST: LIST } = await load('src/public/holeCourseList.js'), { HOLE_COURSES: ROWS } = await load('src/backend/holeCourses.js');
+const { courseHtml } = await load('src/public/aerialApp.js'), { HOLE_COURSE_LIST: LIST } = await load('src/public/holeCourseList.js'), { HOLE_IDS, holeRow } = await load('src/backend/holeCourses.js'), ROWS = Object.fromEntries(HOLE_IDS.map(id => [id, holeRow(id)]));
 const app = f => JSON.parse(read('src/public/' + f + '.js').match(/export const \w+ = ("(?:[^"\\]|\\.)*")/)[1]), mocks = f => read('tests/local/' + f);
 // ---- the page code: every page that shows an event or a game passes the messages on, and no Sterling MGA page does
 for (const p of ['Barnett Classic.d5q2v', 'Cox Classic.ov8bh', 'Le Triomphe.d9gk9', 'Willett 2-Man.z42k4', 'Golf Trip.vpar7', 'Group Game Day.gj9g0', 'HFD Golf Classic.qi4gt', 'Dashboard.wnss9', 'Scorecards.h5paf']) { const s = read('src/pages/' + p + '.js'); ok(/const map = holeMap\(\$w, \w+\);/.test(s) && s.search(/map\(m\)[^;\n]*\) return;/) > 0 && (s.indexOf('if (!m.bb) return;') < 0 || s.search(/map\(m\)[^;\n]*\) return;/) < s.indexOf('if (!m.bb) return;')), p.split('.')[0] + ' page takes the hole map messages'); }
