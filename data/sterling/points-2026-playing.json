@@ -1,0 +1,20 @@
+{
+ "note": "Kevin, Dec 30 2026: \"Last year, the winners did not finish with 8, they finished with 10. ... You were missing the 2 points for participation.\" and \"It's 8,3 plus 2.\" The 2026 Ryder Cup winners go from 8 to 10 (8 + 2) in the results and the season list; the other team already had 5 (3 + 2), so only the split is written. Five W/D or DQ players also had no points for playing (bylaws, page 5: a player who started gets them); the season list already counts the three from the Fall Classic. See scripts/points-fix.mjs.",
+ "pointsFix": {
+  "organizationId": "sterling-mga", "season": 2026, "mark": "2026-playing",
+  "expect": { "2026-mga-ryder-cup:8": 58, "2026-mga-ryder-cup:5": 58 },
+  "results": [
+   { "eventId": "2026-mga-ryder-cup", "was": 8, "finish": 8, "play": 2, "list": true },
+   { "eventId": "2026-mga-ryder-cup", "was": 5, "finish": 3, "play": 2, "list": false }
+  ],
+  "players": [
+   { "name": "Cameron, James", "eventId": "2026-666", "play": 2, "list": true },
+   { "name": "Lilley, Kurt", "eventId": "2026-birdie-mania", "play": 2, "list": true },
+   { "name": "Pascone, Matt", "eventId": "2026-birdie-mania", "play": 2, "list": true },
+   { "name": "Pascone, Matt", "eventId": "2026-fall-classic", "play": 2, "list": false },
+   { "name": "Segundo, Fred", "eventId": "2026-fall-classic", "play": 2, "list": false },
+   { "name": "Weidenheft, Hefty", "eventId": "2026-fall-classic", "play": 2, "list": false }
+  ]
+ },
+ "until": "2027-01-15T06:00:00Z"
+}
