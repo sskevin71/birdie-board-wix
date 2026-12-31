@@ -21,14 +21,17 @@ const there = new Map();
 if (folder) for (let next = '', i = 0; i < 100; i++) { const r = await req('GET', API + 'files?parentFolderId=' + encodeURIComponent(folder.id) + '&paging.limit=100' + (next ? '&paging.cursor=' + encodeURIComponent(next) : '')); for (const f of r.files || []) there.set(f.displayName, f); next = ((r.nextCursor || {}).cursors || {}).next || ''; if (!next || !(r.files || []).length) break; }
 console.log('in the folder now: ' + there.size);
 let bad = 0;
-for (const course of courses) for (const n of fs.readdirSync(dirOf(course)).filter(isPhoto).sort()) {
+// four at a time: one by one, 32 courses take 25 minutes
+const jobs = courses.flatMap(course => fs.readdirSync(dirOf(course)).filter(isPhoto).sort().map(n => [course, n]));
+const one = async ([course, n]) => {
   const buf = fs.readFileSync(path.join(dirOf(course), n)), hole = n.slice(5, 7), name = `${course}-hole-${hole}-${sha256(buf).slice(0, 8)}.jpg`;
-  if (there.has(name)) { console.log('PHOTO', course, hole, idOf(there.get(name)), 'already there'); continue; }
-  if (dry) { console.log('would upload: ' + name + ' (' + Math.round(buf.length / 1000) + ' KB)'); continue; }
+  if (there.has(name)) { console.log('PHOTO', course, hole, idOf(there.get(name)), 'already there'); return; }
+  if (dry) { console.log('would upload: ' + name + ' (' + Math.round(buf.length / 1000) + ' KB)'); return; }
   try {
     const g = await req('POST', API + 'files/generate-upload-url', { mimeType: 'image/jpeg', fileName: name, sizeInBytes: String(buf.length), parentFolderId: folder.id, private: false });
     const r = await fetch(g.uploadUrl + (g.uploadUrl.includes('?') ? '&' : '?') + 'filename=' + encodeURIComponent(name), { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: buf }), t = await r.text();
     if (!r.ok) throw new Error('upload ' + r.status + ' ' + t.slice(0, 120)); console.log('PHOTO', course, hole, idOf((JSON.parse(t) || {}).file), 'uploaded');
   } catch (e) { bad++; console.log('FAIL ' + name + ': ' + String(e.message || e).replace(/https?:\/\/\S+/g, '[link]').slice(0, 160)); }
-}
+};
+await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await one(jobs.shift()); }));
 console.log((dry ? 'DRY RUN, nothing written. ' : '') + 'failures: ' + bad); process.exit(bad ? 1 : 0);
