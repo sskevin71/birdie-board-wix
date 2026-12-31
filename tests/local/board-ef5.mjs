@@ -29,7 +29,7 @@ for (const w of [360, 390, 1280]) {
     ok(s.pinH <= 110, w + ' pinned bar ' + Math.round(s.pinH) + ' px (was 174)');
     ok(s.noteH <= 34 && s.noteRole === 'button' && s.noteExp === 'false', w + ' status note one line ' + Math.round(s.noteH) + ' px, tap to read');
     ok(s.foot && s.footMark && !s.footShown, w + ' foot Save row not shown on a phone');
-    ok(s.sc <= 1.8, w + ' event form ' + s.sc.toFixed(2) + ' screens (was 1.99)');
+    ok(s.sc <= 2.15, /* was 1.8; +0.35: this event's numbers at the top, Kevin Dec 31 2026 */ w + ' event form ' + s.sc.toFixed(2) + ' screens (was 1.99)');
     await page.click('#glNote'); await page.waitForTimeout(150);
     let t = await page.evaluate(look); ok(t.noteExp === 'true' && t.noteH > s.noteH, w + ' a tap shows the whole note (' + Math.round(t.noteH) + ' px)');
     await page.focus('#glNote'); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
