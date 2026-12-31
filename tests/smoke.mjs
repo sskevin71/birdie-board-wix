@@ -226,18 +226,20 @@ if (!only) {
 if (!only) {
   const { readFileSync } = await import('node:fs'), all = JSON.parse(readFileSync((process.env.GITHUB_WORKSPACE || new URL('..', import.meta.url).pathname) + '/data/aerial-courses.json', 'utf8')).filter(c => c.live).map(c => c.id), CC = '/cox-classic', LTP = '/le-triomphe-club';
   const list = [[390, 844, 'diamondhead-cardinal', 'White', CC], [390, 844, 'grand-bear', 'Brown', CC], [844, 390, 'the-preserve', 'Blue', CC], [1280, 800, 'the-preserve', 'Blue', CC], [390, 844, 'le-triomphe', 'White', LTP], [1280, 800, 'le-triomphe', 'White', LTP], ...(/#holemap/.test(input) ? all : all.slice(-4)).filter(c => !['diamondhead-cardinal', 'grand-bear', 'le-triomphe'].includes(c)).map(c => [390, 844, c, '', CC])];
-  await Promise.all([0, 1, 2].map(async () => { for (let one; (one = list.shift());) { const [w, h, course, tee, at] = one; try {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(); let f = null;
-    await p.goto(pageUrl(at), { waitUntil: 'load', timeout: 60000 }); await p.addStyleTag({ content: '#usercentrics-cmp-ui{display:none!important}' });
-    for (let i = 0; i < 25 && !f; i++) { await p.waitForTimeout(1000); for (const q of p.frames()) if (await q.$('#bbs-holemap').catch(() => null)) f = q; } if (!f) throw new Error('the app did not open'); await p.waitForTimeout(2500);
+  // a page is loaded once and used for up to 40 courses: loading it again for each one made the site turn the check away after about 20 (Dec 31 2026)
+  await Promise.all([0, 1, 2].map(async () => { let p = null, f = null, key = '', used = 0; for (let one; (one = list.shift());) { const [w, h, course, tee, at] = one; try {
+    if (key !== at + w + 'x' + h || used >= 40) { if (p) await p.context().close(); p = f = null; key = at + w + 'x' + h; used = 0; p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
+      await p.goto(pageUrl(at), { waitUntil: 'load', timeout: 60000 }); await p.addStyleTag({ content: '#usercentrics-cmp-ui{display:none!important}' });
+      for (let i = 0; i < 25 && !f; i++) { await p.waitForTimeout(1000); for (const q of p.frames()) if (await q.$('#bbs-holemap').catch(() => null)) f = q; } if (!f) throw new Error('the app did not open'); await p.waitForTimeout(2500); }
+    used++;
     const box = () => p.evaluate(() => { const r = [...document.querySelectorAll('main iframe')].map(i => i.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return [r.left, r.top, r.width, r.height].map(Math.round).join(); }), before = await box();
     await f.evaluate(([course, tee]) => { const b = document.createElement('button'); b.setAttribute('data-holemap', course); b.setAttribute('data-day', 'Check'); b.setAttribute('data-tee', tee); document.body.appendChild(b); b.click(); b.remove(); }, [course, tee]);
     let g = null; for (let i = 0; i < 15 && !g; i++) { await p.waitForTimeout(800); g = p.frames().find(q => q.name().startsWith('aerial:')); } if (!g) throw new Error('the map did not open'); await g.click('#begin', { timeout: 10000 }); await g.waitForFunction(() => document.getElementById('pic').naturalWidth > 0, null, { timeout: 20000 });
     const open = await box(), text = (await g.textContent('#ttl')) + ', ' + (await g.textContent('#stl')), wide = await g.evaluate(async () => { const u = [...new Set(document.documentElement.outerHTML.match(/https:\/\/static\.wixstatic\.com\/media\/[\w~.]+\.jpg/g))]; return (await Promise.all(u.map(s => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = s; })))).join(); });
     await p.screenshot({ path: `screenshots/holemap-${w}-${course}.png` }); await g.click('#shut'); await p.waitForTimeout(1500); const after = await box();
     const good = open === [0, 0, w, h].join() && after === before && wide.split(',').length === 18 && new RegExp('^Hole 1 +' + (tee || '\\w')).test(text) && !/(^|,)0(,|$)/.test(wide);
-    console.log(`${good ? 'ok' : 'WARN'} hole map ${at} ${course} ${w}x${h}: ${text}; box ${before} -> ${open} -> ${after}; photos ${wide.split(',').length}, ${[...new Set(wide.split(','))].join()} wide`); await ctx.close();
-  } catch (e) { console.log(`WARN hole map ${at} ${course} ${w}x${h}: ` + String(e).slice(0, 200)); } } }));
+    console.log(`${good ? 'ok' : 'WARN'} hole map ${at} ${course} ${w}x${h}: ${text}; box ${before} -> ${open} -> ${after}; photos ${wide.split(',').length}, ${[...new Set(wide.split(','))].join()} wide`);
+  } catch (e) { key = ''; console.log(`WARN hole map ${at} ${course} ${w}x${h}: ` + String(e).slice(0, 200)); } } }));
   if (/#holemap/.test(input)) { await browser.close(); process.exit(0); }
 }
 // Kevin, Dec 6 2026 (texting): is the MGA_SMS secret in place? /_functions/bbsDelivery says only yes or no (never the secret).
