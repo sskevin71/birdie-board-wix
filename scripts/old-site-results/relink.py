@@ -58,7 +58,7 @@ def plan(with_scores=False):
         parts = (r.get('playerName') or '').split(' ')
         if m.key(' '.join(parts[1:]), parts[0]) in ask:
             continue
-        alone = m.apart.get(m.key(' '.join(parts[1:]), parts[0]))
+        alone = m.other(r['season'], ' '.join(parts[1:]), parts[0])
         if alone:                                         # someone else with the same last name: never a current member's season
             to = alone if r.get('memberId') and alone != r.get('memberId') else None
         if to and to != r.get('memberId'):
