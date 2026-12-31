@@ -1,9 +1,9 @@
 // Makes the test copy of the Cox Classic page with the hole map on it: the page's own app (src/public/clientApp.js) with made-up
 // players, the hole map beside it, and the photos.   node tests/local/cox-copy-build.mjs <folder>
-// Dates, courses and tees are the event's own (Apr 22 to 25, 2027); every name, room and address is made up. Nothing is saved or sent.
+// Dates, courses and tees are the event's own, word for word (Apr 22 to 25, 2027); every name, room and address is made up. Nothing is saved or sent.
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import { aerialHtml, dirOf } from './aerial-build.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const ROUNDS = [['Thu', 'Diamondhead Cardinal', 'White / Gold'], ['Fri', 'The Grand Bear', 'Brown Bear / Black Bear'], ['Sat', 'The Preserve Golf Club', 'Blue / White'], ['Sun', 'Diamondhead Cardinal', 'White / Gold']].map(([day, course, tees]) => ({ day, course, tees }));
+export const ROUNDS = [['Thu Apr 22', 'Diamondhead Cardinal Course', 'White / Gold (seniors)'], ['Fri Apr 23', 'The Grand Bear', 'Brown / Black (seniors)'], ['Sat Apr 24', 'The Preserve Golf Club', 'Blue / White (seniors)'], ['Sun Apr 25', 'Diamondhead Cardinal Course', 'White / Gold (seniors)']].map(([day, course, tees]) => ({ day, course, tees }));
 export function coxData(admin = false) {
   const box = {}; vm.createContext(box); vm.runInContext(fs.readFileSync(path.join(root, 'tests/local/cl-mocks.js'), 'utf8'), box);
   const d = JSON.parse(JSON.stringify(admin ? box.CLIENT.trip : box.CLIENT.tripPlayer)), ev = d.events.find(e => e.status !== 'complete');
