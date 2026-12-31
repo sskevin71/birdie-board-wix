@@ -1,0 +1,13 @@
+[
+  {"id": "sterling", "name": "Sterling Country Club", "town": "Houston, Texas", "match": "\\bsterling\\b", "live": false, "photosInRepo": true},
+  {"id": "diamondhead-cardinal", "name": "Diamondhead Cardinal", "town": "Diamondhead, Mississippi", "match": "cardinal", "live": true, "photosInRepo": true},
+  {"id": "grand-bear", "name": "The Grand Bear", "town": "Saucier, Mississippi", "match": "grand bear", "live": true, "photosInRepo": true},
+  {"id": "the-preserve", "name": "The Preserve", "town": "Vancleave, Mississippi", "match": "\\bpreserve\\b", "live": true, "photosInRepo": true},
+  {"id": "rainmakers", "name": "Rainmakers", "town": "Ruidoso, New Mexico", "match": "rainmakers", "live": true, "photosInRepo": false},
+  {"id": "inn-of-the-mountain-gods", "name": "Inn of the Mountain Gods", "town": "Mescalero, New Mexico", "match": "mountain gods", "live": true, "photosInRepo": false},
+  {"id": "le-triomphe", "name": "Le Triomphe", "town": "Broussard, Louisiana", "match": "triomphe", "live": true, "photosInRepo": false},
+  {"id": "oakbourne", "name": "Oakbourne Country Club", "town": "Lafayette, Louisiana", "match": "oakbourne", "live": true, "photosInRepo": false},
+  {"id": "contraband-bayou", "name": "Contraband Bayou", "town": "Lake Charles, Louisiana", "match": "contraband|l.?auberge", "live": true, "photosInRepo": false},
+  {"id": "golden-nugget", "name": "The Country Club at Golden Nugget", "town": "Lake Charles, Louisiana", "match": "golden nugget", "live": true, "photosInRepo": false},
+  {"id": "cypress-bend", "name": "Cypress Bend", "town": "Many, Louisiana", "match": "cypress bend", "live": true, "photosInRepo": false}
+]
