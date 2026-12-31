@@ -3,6 +3,7 @@
 // Setup left Pay asking for the old one. An organizer can still type a different amount on the Pay sheet; that one is kept as his.
 import wixData from 'wix-data';
 import { ryderPageNumbers, cupSettings, RYDER_EVENT } from 'backend/ryderPoints';
+import { isTeamMatch } from 'backend/eventSetup';
 
 const OPTS = { suppressAuth: true }, COLL = 'BBSStore';
 /** Pay key -> the event page that sets the amount. */
@@ -25,6 +26,9 @@ async function amounts() {
     if (k === 'rc:sterling') { const ev = await wixData.get('Events', RYDER_EVENT, OPTS).catch(() => null); if (ev) st = Object.assign({}, st || {}, await ryderPageNumbers(ev).catch(() => null) || {}, cupSettings(ev)); }
     const p = payFrom(k, st); if (p) out[k] = p;
   }));
+  // another MGA Ryder Cup made on the board: its page asks for its own event's entry (public/cupPage.js)
+  const evs = await wixData.query('Events').eq('organizationId', 'sterling-mga').ge('startDate', new Date(Date.now() - 90 * 864e5)).limit(200).find(OPTS).catch(() => ({ items: [] }));
+  for (const ev of evs.items) if (ev._id !== RYDER_EVENT && isTeamMatch(ev) && n(ev.entryFee) != null) out['rc:sterling@' + ev._id] = { amount: n(ev.entryFee), what: (ev.title || 'MGA Ryder Cup') + ' entry' };
   return out;
 }
 /** The Pay document as the pages read it: an amount nobody typed by hand is the event's own. */

@@ -60,6 +60,9 @@ for (const app of ['ryderApp', 'santaApp', 'willettApp', 'tripApp', 'mgApp', 'gr
     rep('match points: start', /(Md=\{bill:\{)(?!matchWin)/, x => x + 'matchWin:1,matchHalf:.5,', 1, 'Md={bill:{matchWin:1');
     rep('match points: start (MGA)', /(gap:8\},sterling:\{)(?!matchWin)/, x => x + 'matchWin:1,matchHalf:.5,', 1, 'sterling:{matchWin:1');
     rep('sample shows the set-up', /t\.ev=n\.exists\?n\.data\(\):null,t\.sample=!\(t\.ev\?\.players\|\|\[\]\)\.length,t\.sample&&!t\.sx&&\(t\.sx=ni\(e\)\),/, () => 't.ev=n.exists?{...zT(),...n.data()}:null,t.sample=!(t.ev?.players||[]).length,t.sample&&!t.sx&&(t.sx=ni(e)),t.sx&&t.ev&&(t.sx.settings={...t.sx.settings||{},...t.ev.settings||{}}),', 1, 't.sx.settings={');
+    rep('Setup is kept before the first player', /(l\.settings=\{\.\.\.l\.settings\|\|\{\},\.\.\.s\}\},"Setup saved\.")\)/, (x, a) => a + ',{real:!0})', 1, '"Setup saved.",{real:!0})');
+    rep('and shows on the sample', /a\.ev=s,a\.sample=!\(s\.players\|\|\[\]\)\.length,(?!a\.sample&&a\.sx)/, x => x + 'a.sample&&a.sx&&(a.sx.settings={...a.sx.settings||{},...s.settings||{}}),', 1, 'a.sample&&a.sx&&(a.sx.settings=');
+    rep('no second copy of the money in the notes', /\(pro shop captains; \$70, \$140 pro shop credit to each winner;[^)]*?POY 8\/3\)/, () => '(pro shop captains; its points and money are on Setup)', 1, 'its points and money are on Setup');
     rep('Setup note', /(?<!:null,)m\("p",\{class:"mut"\},'Every rule is a dropdown\./, () => 'A.cfg==="sterling"?m("p",{class:"rc-pend"},"The entry, points and prize money are this tournament\'s own set-up. Change one here and it changes on the board\'s event form, the rules sheet and the season points too, and the change is recorded."):null,m("p",{class:"mut"},\'Every rule is a dropdown.', 1, "tournament's own set-up. Change one here");
   }
   if (h !== was && !said.length) fs.writeFileSync(f, m[1] + JSON.stringify(h) + m[3]);

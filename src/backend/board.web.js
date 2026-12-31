@@ -61,7 +61,7 @@ import { skinTeams, computeSkins, skinGames } from 'backend/skins';
 import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/find';
 import { skinsPrice, skinsSplit, skinsShare, skinsCharged, skinsDays, skinsOn, numberList, setupDiff, pageDiff, setupEffects, setupProblems, placePoints, isTeamMatch, ryderNumbers, usd } from 'backend/eventSetup'; // every number of an event comes from its set-up (Kevin, Dec 31 2026)
 import { logSetup, setupLog } from 'backend/setupLog';
-import { ryderPageNumbers } from 'backend/ryderPoints';
+import { ryderPageNumbers, cupPage } from 'backend/ryderPoints';
 import { storePagesOf } from 'backend/storePages';
 import { poyStandings, scoringDays, combineDayScores, playoffPlacesFor } from 'backend/results';
 import { isFinalSeason, finalStandings } from 'backend/finalSeason'; // closed seasons: the MGA's final list is the record (Kevin, Dec 31 2026)
@@ -199,7 +199,8 @@ export const boardInit = webMethod(Permissions.SiteMember, async () => {
 async function _setupExtras(events, club) {
     club = club || await _cmbSettings();
     return Promise.all((events || []).map(async e => { const r = isTeamMatch(e) && !ryderNumbers(e) ? await ryderPageNumbers(e).catch(() => null) : null;
-        return { setup: { hio: _cmbEligible(e, club.s), hioFee: hioFee(e, club.s.rule, club.s.h1Fee), hioFrom: e.details && e.details.h1Fee != null && e.details.h1Fee !== '' ? 'event' : 'club', skins: skinsPrice(e, club.s.skinsPerDay), ...(r ? { ryderPage: r } : {}) } }; }));
+        const po = playoffPlacesFor(e.organizationId, e.startDate, e.details || {}, {});
+        return { setup: { club: { skinsPerDay: club.s.skinsPerDay, h1Fee: hioFee({ season: e.season, startDate: e.startDate }, club.s.rule, club.s.h1Fee), h1On: club.s.h1On !== false }, playoff: { money: po.money, points: po.points }, ...(isTeamMatch(e) ? { cupPage: cupPage(e) } : {}), hio: _cmbEligible(e, club.s), hioFee: hioFee(e, club.s.rule, club.s.h1Fee), hioFrom: e.details && e.details.h1Fee != null && e.details.h1Fee !== '' ? 'event' : 'club', skins: skinsPrice(e, club.s.skinsPerDay), ...(r ? { ryderPage: r } : {}) } }; }));
 }
 const EVENT_FIELDS = ['minDrives', 'title', 'season', 'startDate', 'endDate', 'courseId', 'courseName', 'startType', 'startTime', 'entryFee', 'fieldLimit', 'teamSize', 'format', 'partnerHandicapLimit', 'handicapAllowance', 'signupOpens', 'deadline', 'pointsTable', 'participationPoints', 'countsForPOY', 'h1Eligible', 'guestsAllowed', 'onlineSignup', 'teeRule', 'visibility', 'liveBoard', 'description', 'status', 'handicapLockRule', 'handicapLockTime', 'handicapLockDate', 'details'];
 /** The event row as it would be saved: the form's fields over what is there. A setting the form did not send is kept, never dropped. */
@@ -235,7 +236,7 @@ async function _setupFacts(ev) {
 /** An older event as it already behaves: blanks read as the rule in use, so opening and saving it is not listed as a change. */
 function _asForm(was, tables, club) {
     if (!was) return null;
-    const d = Object.assign({}, DEFAULT_DETAILS, { payoutSplit: [65, 35], skins: 'none', skinsEntry: 'optin', skinsAllowance: 100, skinsCarryover: false, horseRace: false, teeSelection: 'player', payoutSplitNote: undefined }, was.details || {});
+    const d = Object.assign({}, DEFAULT_DETAILS, { payoutSplit: [65, 35], skins: 'none', skinsEntry: 'optin', skinsAllowance: 100, skinsCarryover: false, horseRace: false, teeSelection: 'player', payoutSplitNote: undefined, waitlist: true, waitlistFill: 'whole', fieldCounts: 'teams', teamHcpMethod: 'pct' }, was.details || {});
     if (!(was.details || {}).poyPlaces && (was.details || {}).poyPlaces !== 0) delete d.poyPlaces;
     delete d.payoutSplitNote;
     if (d.points === undefined) d.points = placePoints(was, tables).places;

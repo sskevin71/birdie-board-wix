@@ -1,0 +1,36 @@
+<style id="bbs-eclog-css">
+.ecl-d{position:fixed;inset:0;z-index:9999;background:rgba(15,30,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:60px 12px 12px}
+.ecl-d>div{background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:min(80vh,760px);display:flex;flex-direction:column;color:#0B1F33;font-size:17px;line-height:1.4}
+.ecl-d h3{margin:0;padding:16px 18px 10px;font-size:20px}.ecl-b{overflow:auto;padding:0 18px 6px}
+.ecl-r{border:1px solid #e4dfd1;border-radius:12px;padding:10px 12px;margin:0 0 10px}.ecl-r>strong{display:block}.ecl-r>em{display:block;font-style:normal;color:#55606c;font-size:16px}
+.ecl-c{border-top:1px solid #ece7da;padding:7px 0}.ecl-c b{display:block;font-weight:600;color:#55606c;font-size:16px}.ecl-c s{color:#7a5b5b}.ecl-c i{font-style:normal;font-weight:800;color:#0b6b3a}
+.ecl-d .btn{margin:12px 18px 16px;min-height:48px;font-size:17px}
+</style>
+<script id="bbs-eclog">
+(function(){
+/* My Event Center, a group's event, admins only (Kevin, Dec 31 2026: "a way that we can track things and change things"): a "Change record" button
+   beside Edit event. It lists every set-up change for the event and its own event pages: who, when, from what to what. Backend groupSetupLog. */
+if (window.__bbsEcLog) return; window.__bbsEcLog = 1;
+var n = 0, W = {}, last = null, t0 = 0, E = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+addEventListener('message', function(e){ var m = e.data || {}; if (m.type !== 'gresult') return;
+  if (W[m.id]) { var w = W[m.id]; delete W[m.id]; if (m.ok) w[0](m.data); else w[1](new Error(m.error || 'It did not open.')); return; }
+  if (m.ok && m.data && m.data.org && m.data.event && m.data.org.id && m.data.event.id) { last = m.data; soon(); } });
+function call(fn, org, ev){ return new Promise(function(ok, no){ var id = 'ecl' + (++n); W[id] = [ok, no]; parent.postMessage({ bb: 1, type: 'gcall', id: id, fn: fn, args: [org, ev] }, '*'); setTimeout(function(){ if (W[id]) { delete W[id]; no(new Error('It took too long. Try again.')); } }, 25000); }); }
+function when(at){ var x = new Date(at); return isNaN(x.getTime()) ? '' : x.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
+function line(c, made){ return '<div class="ecl-c"><b>' + E(c.label) + '</b>' + (made || !c.from ? '' : '<s>' + E(c.from) + '</s> → ') + '<i>' + E(c.to) + '</i></div>'; }
+function entry(x){ return '<div class="ecl-r"><strong>' + E(when(x.at)) + '</strong><em>' + E(x.by || 'An organizer') + (x.where ? ', ' + E(x.where) : '') + (x.made ? '. Event made.' : '') + '</em>' + (x.changes || []).map(function(c){ return line(c, x.made); }).join('') + '</div>'; }
+async function show(btn){
+  var d = last, t = btn.textContent, body; btn.disabled = true; btn.textContent = 'Opening…';
+  try { var r = await call('groupSetupLog', d.org.id, d.event.id); body = r && r.length ? r.map(entry).join('') : '<p>No changes recorded yet. From now on, every set-up change is listed here with who made it and when.</p>'; }
+  catch (e) { body = '<p>The change record did not open: ' + E(e.message) + '</p>'; }
+  btn.disabled = false; btn.textContent = t;
+  var w = document.createElement('div'); w.className = 'ecl-d'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Change record');
+  w.innerHTML = '<div><h3>Change record: ' + E(d.event.title || 'event') + '</h3><div class="ecl-b" tabindex="0">' + body + '</div><button type="button" class="btn pri">Close</button></div>';
+  w.addEventListener('click', function(e){ if (e.target === w || e.target.closest('.btn')) w.remove(); }); document.body.appendChild(w); try { w.firstElementChild.scrollIntoView({ block: 'nearest' }); } catch(x){}
+}
+function soon(){ if (!t0) t0 = setTimeout(function(){ t0 = 0; deco(); }, 120); }
+function deco(){ try { if (!last || last.role !== 'admin') return; [].forEach.call(document.querySelectorAll('#gvEdit,#chEdit'), function(b){ if (b.parentNode.querySelector('.ecl-go')) return;
+  var g = document.createElement('button'); g.type = 'button'; g.className = 'btn ecl-go'; g.textContent = 'Change record'; g.addEventListener('click', function(){ show(g); }); b.parentNode.insertBefore(g, b.nextSibling); }); } catch(x){} }
+try { new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true }); } catch(x){}
+})();
+</script>

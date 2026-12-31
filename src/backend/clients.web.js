@@ -8,7 +8,7 @@ import { consultantClients } from 'backend/consultant';
 import { ryderPosted, cupEventId, cupOverlay, cupFromPage } from 'backend/ryderPoints';
 import { ST_EVENT_ORG } from 'backend/storePages';
 import { logSetup } from 'backend/setupLog';
-import { pageDiff } from 'backend/eventSetup';
+import { pageDiff, setupDiff } from 'backend/eventSetup';
 import { payOverlay, payFollow, PAY_PAGE } from 'backend/payAmounts'; // a posted MGA Ryder Cup result goes to the season points (Kevin, Dec 30 2026)
 import { tripOrder, tripDates } from 'backend/tripCore'; // Kevin, Dec 31 2026: a client with more than one trip opens on the next one
 import { mergeLtCalendar, LT_CLUB, LT_TYPES } from 'backend/leTriompheData'; // LT-002: club page and calendar from the repo
@@ -549,7 +549,9 @@ export const charitySave = webMethod(Permissions.Anyone, async (eventId, key, va
   const s = JSON.stringify(patch);
   if (s.length > 300000) throw new Error('That is too big to save.');
   fresh.gameSettings = { ...(fresh.gameSettings || {}), charity: { ...((fresh.gameSettings || {}).charity || {}), ...JSON.parse(s) } };
+  if ('playerFee' in patch) fresh.entryFee = patch.playerFee === '' || patch.playerFee == null ? null : Number(patch.playerFee); // one fee, wherever it is typed (Kevin, Dec 31 2026)
   await wixData.update('Events', fresh, OPTS);
+  try { await logSetup({ eventId, title: fresh.title, organizationId: ev.organizationId, by: v.name || 'An organizer', where: 'Organizer page', changes: setupDiff(ev, fresh) }); } catch (e) { console.error('setup log', e && e.message); }
   if (v.owner) { try { await ownerAudit('Charity event setup: ' + Object.keys(patch).join(', '), ev.organizationId || '', eventId, ''); } catch (e) {} }
   if (!v.owner) { const o = await wixData.get('Organizations', String(ev.organizationId || ''), OPTS).catch(() => null); await _consAudit('Charity event setup: ' + Object.keys(patch).join(', '), o, eventId, v); }
   return true;

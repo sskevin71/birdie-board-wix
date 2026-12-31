@@ -1,0 +1,215 @@
+<style id="bbs-evsetup-css">
+/* Kevin, Dec 31 2026: "any and all items that we measure for a tournament should come from the setup" - the event form's numbers. */
+#app .evs-box{clear:both;background:#fff;border:1px solid var(--line,#d9d3c3);border-left:5px solid #C9A86A;border-radius:12px;padding:12px 14px;margin:10px 0}
+#app .evs-box h3{margin:0;font-size:18px;color:#0B1F33;display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+#app .evs-box h3 .btn{margin:0;min-height:44px;font-size:16px}
+#app .evs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+#app .evs-g button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid #e4dfd1;border-radius:10px;padding:6px 10px;background:#fbfaf6;min-height:52px;font-size:16px;line-height:1.3;color:#0B1F33}
+#app .evs-g button:focus-visible{outline:3px solid #C9A86A}
+#app .evs-g button b{display:block;font-weight:600;color:#55606c}
+#app .evs-g button span{font-weight:800}
+#app .evs-g button.evs-no{border-color:#c77d0a;background:#fff6e5}
+#app .evs-g button.evs-no span{color:#8a4b00}
+@media screen and (max-width:560px){#app .evs-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#app .evs-box{padding:10px}#app .evs-box h3{font-size:17px;flex-wrap:nowrap}#app .evs-box h3 .btn{padding:0 10px}}
+#app .evs-hide{display:none!important}
+.evs-dlg{position:fixed;inset:0;z-index:96;background:rgba(15,30,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:70px 12px 12px}
+.evs-dlg>div{background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:min(80vh,760px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3);color:#0B1F33;font-size:17px;line-height:1.4}
+.evs-dlg h3{margin:0;padding:16px 18px 10px;font-size:20px}
+.evs-dlg .evs-b{overflow:auto;padding:0 18px}
+.evs-dlg .evs-f{display:flex;flex-wrap:wrap;gap:10px;padding:14px 18px 16px;border-top:1px solid #e4dfd1;margin-top:8px}
+.evs-dlg .evs-f .btn{margin:0;justify-content:center;text-align:center;min-height:48px;font-size:17px;flex:1 1 180px}
+.evs-dlg .evs-c{border-bottom:1px solid #ece7da;padding:7px 0}
+.evs-dlg .evs-c b{display:block;font-weight:600;color:#55606c;font-size:16px}
+.evs-dlg .evs-c s{color:#7a5b5b;text-decoration-thickness:2px}
+.evs-dlg .evs-c i{font-style:normal;font-weight:800;color:#0b6b3a}
+.evs-dlg .evs-n{background:#eef4fa;border-radius:10px;padding:10px 12px;margin:12px 0}
+.evs-dlg .evs-n.w{background:#fff6e5}
+.evs-dlg .evs-n p{margin:0 0 6px}.evs-dlg .evs-n p:last-child{margin:0}
+.evs-dlg .evs-r{border:1px solid #e4dfd1;border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.evs-dlg .evs-r>strong{display:block;font-size:17px}
+.evs-dlg .evs-r>em{display:block;font-style:normal;color:#55606c;font-size:16px;margin-bottom:4px}
+.evs-dlg .evs-r .evs-c:last-child{border-bottom:0}
+</style>
+<script id="bbs-evsetup">
+(function(){
+/* /board, Events -> an event (Kevin, Dec 31 2026): every number a tournament is measured by is on its set-up, a save shows what
+   changes and what it touches first, and the change record says who changed what, when, from what to what.
+   Adds to the form: a short list of this event's numbers at the top (tap one to change it), points by place, how many places are played
+   off, Hole-in-One fee, closest to the pin, horse race prizes and the Ryder Cup's points and money.
+   Backend: boardEventChanges (nothing is written), boardSaveEvent (writes and records), boardSetupLog. */
+if (window.__bbsEvs || typeof editEvent !== 'function' || typeof collectEvent !== 'function') return; window.__bbsEvs = 1;
+var Q = function(id){ return document.getElementById(id); }, has = function(v){ return v !== undefined && v !== null && v !== ''; };
+var E = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var usd = function(n){ n = Math.round(Number(n || 0) * 100) / 100; return '$' + (n % 1 ? n.toFixed(2) : n.toLocaleString('en-US')); };
+var nums = function(v){ return (Array.isArray(v) ? v : String(v == null ? '' : v).split(/[\s,\/;$]+/)).filter(has).map(Number).filter(function(x){ return isFinite(x) && x >= 0; }); };
+var val = function(id){ var e = Q(id); return !e ? '' : e.type === 'checkbox' ? e.checked : String(e.value).trim(); };
+var PL = ['None', '1st', '1st and 2nd', '1st through 3rd', '1st through 4th', '1st through 5th', '1st through 6th'];
+var RACE = /horse\s*race/i, CUP = /ryder\s*cup/i, cur = {};
+function opts(list, v){ return list.map(function(o){ return '<option value="' + E(o[0]) + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join(''); }
+function inp(id, label, v, ph, num, hint){ return '<div><label for="' + id + '">' + E(label) + '</label><input id="' + id + '" type="' + (num ? 'number' : 'text') + '"' + (num ? ' min="0" step="any" inputmode="decimal"' : '') + ' placeholder="' + E(ph || '') + '" value="' + E(has(v) ? v : '') + '">' + (hint ? '<div class="muted bb-hint">' + E(hint) + '</div>' : '') + '</div>'; }
+function sel(id, label, list, v, hint){ return '<div><label for="' + id + '">' + E(label) + '</label><select id="' + id + '">' + opts(list, v) + '</select>' + (hint ? '<div class="muted bb-hint">' + E(hint) + '</div>' : '') + '</div>'; }
+function boxOf(id){ var e = Q(id); return e ? e.parentElement : null; }
+function tableOf(k){ return (S.tables || []).filter(function(t){ return t._id === k || t.title === k; })[0]; }
+function clubNow(){ var e = cur.e || {}; if (e.setup && e.setup.club) return e.setup.club; var x = (S.events || []).filter(function(y){ return y.setup && y.setup.club; })[0]; return x ? x.setup.club : {}; }
+function rowOf(id){ var b = boxOf(id); while (b && b.parentElement && !/^(app)$/.test(b.parentElement.id) && !b.parentElement.classList.contains('card')) b = b.parentElement; return b; }
+
+/* ---- the fields ---- */
+function fill(){
+  if (!Q('f_title') || Q('evsBox')) return;
+  var e = (S.editing && S.editing.e) || {}, d = e.details || {}, st = e.setup || {}; cur = { id: (S.editing || {}).id || '', e: e };
+  var club = clubNow(), t = tableOf(val('f_pointsTable')), pts = d.points !== undefined ? nums(d.points) : t ? nums(t.places) : [], po = st.playoff || { money: 2, points: 4 };
+  var g = rowOf('f_pointsTable');
+  if (g) g.insertAdjacentHTML('afterend', '<div class="g3" id="evsPts">' + inp('d_points', 'Points by place (1st, 2nd, …)', pts.join(', '), 'e.g. 10, 7, 5, 3', false, 'What each finishing place earns. Picking a points table fills this in; change it here for this event.')
+    + sel('d_moneyPlayoffPlaces', 'Money places played off', PL.map(function(x, i){ return [i, x]; }), has(d.moneyPlayoffPlaces) ? d.moneyPlayoffPlaces : po.money, 'With a scorecard playoff. Ties below these split the money.')
+    + sel('d_pointsPlayoffPlaces', 'Points places played off', PL.map(function(x, i){ return [i, x]; }), has(d.pointsPlayoffPlaces) ? d.pointsPlayoffPlaces : po.points, 'With a scorecard playoff. Ties below these split the points.') + '</div>');
+  if (Q('f_pointsTable')) Q('f_pointsTable').addEventListener('change', function(){ var x = tableOf(this.value); Q('d_points').value = x ? nums(x.places).join(', ') : ''; tiles(); });
+  // Skins: the price is what a player pays for one day
+  var bl = document.querySelector('label[for="d_skinsBuyIn"]'), sb = Q('d_skinsBuyIn');
+  if (sb) { sb.placeholder = club.skinsPerDay ? 'blank = club price, ' + usd(club.skinsPerDay) : 'e.g. 20'; if (boxOf('d_skinsBuyIn')) boxOf('d_skinsBuyIn').insertAdjacentHTML('beforeend', '<div class="muted bb-hint" id="evsSk"></div>'); if (Number(sb.value) === 0) sb.value = ''; }
+  // Side games and the Hole-in-One Club
+  var race = Q('d_horseRace') ? Q('d_horseRace').closest('.card') : null, on = typeof e.h1Eligible === 'boolean' ? e.h1Eligible : st.hio !== undefined ? !!st.hio : club.h1On !== false; cur.h1 = on;
+  var side = '<div class="card" id="evsSide"><b>Hole-in-One, closest to the pin</b><div class="g2">'
+    + sel('f_h1Eligible', 'Counts for the Hole-in-One Club', [['yes', 'Yes'], ['no', 'No']], on ? 'yes' : 'no')
+    + inp('d_h1Fee', 'Hole-in-One fee per player ($)', d.h1Fee, club.h1Fee ? 'blank = club price, ' + usd(club.h1Fee) : 'blank = club price', true)
+    + inp('d_ctpHoles', 'Closest to the pin: holes', Array.isArray(d.ctpHoles) ? d.ctpHoles.join(', ') : d.ctpHoles, 'e.g. 8, 13') + inp('d_ctpAmount', 'Closest to the pin: prize per hole ($)', d.ctpAmount, 'e.g. 150', true) + '</div></div>';
+  if (race) {
+    race.insertAdjacentHTML('beforebegin', side);
+    race.insertAdjacentHTML('beforeend', '<div id="evsHr">' + inp('d_hrPrizes', 'Prizes by finish, 1st first ($)', nums(d.hrPrizes).join(', '), 'e.g. 400, 300, 200, 100', false, 'The winner is first. They print on the rules sheet and show beside each finish in the results.') + '</div>');
+  }
+  // Ryder Cup: the numbers saved on the event, or the ones its page shows today
+  var r = d.ryder && typeof d.ryder === 'object' ? d.ryder : null, p = r || st.ryderPage || {}, isCup = !!r || CUP.test(String(e.format || '') + ' ' + String(e.title || ''));
+  var cup = '<div class="card" id="evsCup"><b>Ryder Cup, team against team</b><label><input class="chk" type="checkbox" id="evsCupOn"' + (isCup ? ' checked' : '') + '> Yes, two teams play each other</label><div id="evsCupF">'
+    + '<div class="g2">' + inp('d_rWin', 'Points for each player on the winning team', p.winPoints, 'e.g. 8', true) + inp('d_rLose', 'Points for each player on the losing team', p.losePoints, 'e.g. 3', true)
+    + sel('d_rPayout', 'The winning team gets', [['', 'Pick one'], ['fixed', 'A set amount each'], ['split', 'The entry money, split evenly'], ['none', 'No prize money']], p.payout || (has(p.winPay) ? 'fixed' : ''))
+    + inp('d_rPay', 'Money for each winner ($)', p.winPay, 'e.g. 140', true)
+    + inp('d_rMw', 'A match won is worth', has(p.matchWin) ? p.matchWin : 1, 'e.g. 1', true) + inp('d_rMh', 'A match halved is worth', has(p.matchHalf) ? p.matchHalf : 0.5, 'e.g. 0.5', true) + '</div>'
+    + '<div class="muted bb-hint">Points for playing are added in the background and never printed. ' + (!r && st.ryderPage ? 'These are the numbers its page shows today. Save to keep them on the event.' : '') + '</div>'
+    + (cur.id && isCup && st.cupPage ? '<button type="button" class="btn alt" id="evsCupGo" style="margin-top:8px">Open this cup’s page</button>' : '') + '</div></div>';
+  if (Q('evsSide')) Q('evsSide').insertAdjacentHTML('beforebegin', cup);
+  if (Q('evsCupGo')) Q('evsCupGo').addEventListener('click', function(){ parent.postMessage({ bb: 1, type: 'nav', to: st.cupPage }, '*'); });
+  if (!r && st.ryderPage && has(st.ryderPage.entry) && Q('f_entryFee') && !val('f_entryFee')) Q('f_entryFee').value = st.ryderPage.entry;
+  // The list at the top
+  var h = [].filter.call(document.querySelectorAll('#app>div.row'), function(x){ return /Save/.test(x.textContent); })[0];
+  if (h) h.insertAdjacentHTML('afterend', '<div class="evs-box bb-noic" id="evsBox"><h3><span>This event’s numbers</span>' + (cur.id ? '<button type="button" class="btn alt" id="evsLog">Change record</button>' : '') + '</h3><div class="evs-g" id="evsG"></div></div>');
+  if (Q('evsLog')) Q('evsLog').addEventListener('click', function(){ record(cur.id, e.title || val('f_title')); });
+  if (Q('evsG')) Q('evsG').addEventListener('click', function(x){ var b = x.target.closest('button'); if (b) show(b.getAttribute('data-f')); });
+  tiles();
+}
+/* Opens the card a field is on, brings it into view and puts the cursor in it. */
+function show(id){
+  var f = Q(id); if (!f) return; var dt = f.closest('details'); if (dt) dt.open = true;
+  var c = f.closest('.ef1-c'); if (c && !c.classList.contains('ef1-open')) c.firstElementChild.click();
+  setTimeout(function(){ try { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } catch(x){} }, 80);
+}
+function cupOn(){ return !!(Q('evsCupOn') && Q('evsCupOn').checked); }
+function raceOn(){ return !!val('d_horseRace') || RACE.test(val('f_format') + ' ' + val('f_title')); }
+function daysNow(){ var a = val('f_startDate'), b = val('f_endDate'); if (!a || !b || b <= a) return 1; return Math.max(1, Math.min(4, Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5) + 1)); }
+function skins(){ var k = val('d_skins'), club = clubNow(), b = Number(val('d_skinsBuyIn')) || 0, own = b > 0; if (!own) b = Number(club.skinsPerDay) || 0; return { on: k && k !== 'none' && !raceOn(), kind: k, price: b, own: own, days: daysNow() }; }
+/* The numbers, read from the form as it stands. */
+function tiles(){
+  var g = Q('evsG'); if (!g) return; var out = [], add = function(f, l, v, no){ out.push('<button type="button" data-f="' + f + '" class="b1-ok' + (no ? ' evs-no' : '') + '"' + '><b>' + E(l) + '</b><span>' + E(v) + '</span></button>'); };
+  var cup = cupOn(), race = raceOn(), sk = skins(), club = clubNow(), fee = val('f_entryFee'), poy = val('f_countsForPOY'), part = val('f_participationPoints');
+  add('f_entryFee', 'Entry fee', fee === '' ? 'Not typed' : usd(fee) + (Number(val('f_teamSize')) > 1 ? ' a player' : ''), fee === '');
+  add('d_skins', 'Skins', !sk.on ? 'None' : (sk.price ? usd(sk.price) + ' a day' : 'Price not typed') + (sk.price && sk.days > 1 ? ', ' + usd(sk.price * sk.days) + ' for ' + sk.days + ' days' : '') + (sk.price && !sk.own ? ' (club price)' : ''), sk.on && !sk.price);
+  if (cup) {
+    var w = val('d_rWin'), l = val('d_rLose'), po = val('d_rPayout'), pay = val('d_rPay');
+    add('d_rWin', 'Points', poy ? (w !== '' && l !== '' ? w + ' to win, ' + l + ' to lose' + (part ? ', plus ' + part + ' for playing' : '') : 'Not typed') : 'Does not count', poy && (w === '' || l === ''));
+    add('d_rPayout', 'Winning team gets', po === 'fixed' ? (pay !== '' ? usd(pay) + ' each' : 'Amount not typed') : po === 'split' ? 'The entry money, split' : po === 'none' ? 'No prize money' : 'Not picked', !po || (po === 'fixed' && pay === ''));
+    add('d_rMw', 'Each match', val('d_rMw') + ' won, ' + val('d_rMh') + ' halved', val('d_rMw') === '');
+  } else {
+    var pts = nums(val('d_points')), n = Number(val('d_poyPlaces')) || 0, mp = Number(val('d_moneyPlaces')) || 0, spl = val('d_payoutSplit') || '65/35', any = val('d_grossPrizes') || val('d_netPrizes');
+    add('d_points', 'Points', !poy ? 'Does not count' : pts.length && n ? pts.slice(0, n).join(', ') + (part ? ', plus ' + part + ' for playing' : '') : n ? 'Not typed' : part ? part + ' for playing' : 'None', poy && n > 0 && pts.length < n);
+    if (race) { var hr = nums(val('d_hrPrizes')); add('d_hrPrizes', 'Horse race prizes', hr.length ? hr.map(usd).join(', ') : 'Not typed', !hr.length); }
+    else add('d_moneyPlaces', 'Prize money', !any || !mp ? 'None' : PL[mp] + ', ' + spl, any && mp > 0 && nums(spl).length !== mp);
+    if (!race) add('d_tieRule', 'Ties', { playoff: 'Scorecard playoff', split: 'Split', none: 'Club rule' }[val('d_tieRule')] || 'Club rule');
+  }
+  add(val('f_h1Eligible') === 'no' ? 'f_h1Eligible' : 'd_h1Fee', 'Hole-in-One Club', val('f_h1Eligible') === 'no' ? 'Does not count' : val('d_h1Fee') !== '' ? usd(val('d_h1Fee')) + ' a player' : club.h1Fee ? usd(club.h1Fee) + ' (club price)' : 'Club price');
+  if (val('d_ctpHoles') || val('d_ctpAmount')) add('d_ctpHoles', 'Closest to the pin', (val('d_ctpAmount') ? usd(val('d_ctpAmount')) + ' a hole' : 'Prize not typed') + (val('d_ctpHoles') ? ', holes ' + nums(val('d_ctpHoles')).join(', ') : ''), !val('d_ctpAmount') || !val('d_ctpHoles'));
+  var h = out.join(''); if (g.innerHTML !== h) g.innerHTML = h;
+  // only the fields that apply
+  if (Q('evsCupF')) Q('evsCupF').classList.toggle('evs-hide', !cup);
+  if (boxOf('d_rPay')) boxOf('d_rPay').classList.toggle('evs-hide', val('d_rPayout') !== 'fixed');
+  ['f_pointsTable', 'd_payoutSplit', 'evsPts'].forEach(function(id){ var b = id === 'evsPts' ? Q(id) : rowOf(id); if (b) b.classList.toggle('evs-hide', cup); });
+  if (Q('evsHr')) Q('evsHr').classList.toggle('evs-hide', !raceOn());
+  var bl = document.querySelector('label[for="d_skinsBuyIn"]'), tx = 'Skins price per player per day ($)'; if (bl && bl.textContent !== tx) bl.textContent = tx;
+  if (Q('evsSk')) { var s = !sk.on || !sk.price ? '' : 'Each player is charged ' + usd(sk.price * sk.days) + (sk.days > 1 ? ' for the ' + sk.days + ' days' : '') + ', and that is what goes in the pot' + (sk.days > 1 ? 's' : '') + '.'; if (Q('evsSk').textContent !== s) Q('evsSk').textContent = s; }
+}
+var tm = 0;
+['input', 'change'].forEach(function(n){ document.addEventListener(n, function(e){ if (Q('evsBox') && e.target && e.target.closest && e.target.closest('#app')) { clearTimeout(tm); tm = setTimeout(tiles, 60); var m = Q('msg'); if (m && /^Not saved/.test(m.textContent.trim())) m.innerHTML = ''; } }); });
+
+/* ---- what the form sends ---- */
+var _collect = window.collectEvent;
+var collect = function(){
+  var ev = _collect.apply(this, arguments); if (!ev || !Q('evsBox')) return ev;
+  var d = ev.details || (ev.details = {}), e = cur.e || {}, od = e.details || {}, n = function(id){ var v = val(id); return v === '' ? null : Number(v); };
+  if (Q('d_points')) { d.points = nums(val('d_points')); d.moneyPlayoffPlaces = n('d_moneyPlayoffPlaces'); d.pointsPlayoffPlaces = n('d_pointsPlayoffPlaces'); }
+  if (Q('d_h1Fee')) {
+    d.h1Fee = n('d_h1Fee'); d.ctpHoles = nums(val('d_ctpHoles')).filter(function(h){ return h >= 1 && h <= 18; }); d.ctpAmount = n('d_ctpAmount');
+    var on = val('f_h1Eligible') === 'yes'; if (typeof e.h1Eligible === 'boolean' || on !== cur.h1) ev.h1Eligible = on;
+  }
+  if (Q('d_hrPrizes')) d.hrPrizes = nums(val('d_hrPrizes'));
+  if (Q('evsCupOn')) d.ryder = !cupOn() ? null : { winPoints: n('d_rWin'), losePoints: n('d_rLose'), payout: val('d_rPayout') || null, winPay: val('d_rPayout') === 'fixed' ? n('d_rPay') : null, matchWin: n('d_rMw'), matchHalf: n('d_rMh') };
+  // every tee ticked, and nothing was picked before: leave it as "all tees"
+  var bx = document.querySelectorAll('#teesOffered input'); if (!(od.teesOffered || []).length && bx.length && (d.teesOffered || []).length === bx.length) d.teesOffered = [];
+  return ev;
+};
+try { for (var k0 in _collect) collect[k0] = _collect[k0]; } catch(x){}
+collectEvent = collect; window.collectEvent = collect;
+var _edit = window.editEvent;
+var edit = async function(){ var r = await _edit.apply(this, arguments); try { fill(); } catch(x){ if (window.console) console.error('set-up fields', x); } return r; };
+try { for (var k1 in _edit) edit[k1] = _edit[k1]; } catch(x){}
+editEvent = edit; window.editEvent = edit;
+
+/* ---- boxes ---- */
+function dialog(title, body, buttons){
+  return new Promise(function(res){
+    var w = document.createElement('div'); w.className = 'evs-dlg bb-noic'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', title);
+    w.innerHTML = '<div><h3>' + E(title) + '</h3><div class="evs-b" tabindex="0">' + body + '</div><div class="evs-f">' + buttons.map(function(b, i){ return '<button type="button" class="btn' + (i ? ' alt' : '') + '" data-i="' + i + '">' + E(b[1]) + '</button>'; }).join('') + '</div></div>';
+    var done = function(v){ document.removeEventListener('keydown', esc1); w.remove(); res(v); }, esc1 = function(e){ if (e.key === 'Escape') done(false); };
+    w.addEventListener('click', function(e){ var b = e.target.closest('button[data-i]'); if (b) done(buttons[+b.getAttribute('data-i')][0]); else if (e.target === w) done(false); });
+    document.addEventListener('keydown', esc1); document.body.appendChild(w); try { w.firstElementChild.scrollIntoView({ block: 'nearest' }); w.querySelector('button').focus({ preventScroll: true }); } catch(x){}
+  });
+}
+function lines(ch, made){ return ch.map(function(c){ return '<div class="evs-c"><b>' + E(c.label) + '</b>' + (made || !has(c.from) ? '' : '<s>' + E(c.from) + '</s> → ') + '<i>' + E(c.to) + '</i></div>'; }).join(''); }
+function when(at){ var x = new Date(at); return isNaN(x.getTime()) ? '' : x.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
+async function record(id, name){
+  var r; try { r = await call('boardSetupLog', id || null); } catch(e) { return msg('The change record did not open: ' + ((e && e.message) || e), true); }
+  var body = r.length ? r.map(function(x){ return '<div class="evs-r"><strong>' + E(when(x.at)) + '</strong><em>' + E(x.by || 'The board') + (x.where ? ', ' + E(x.where) : '') + (x.made ? '. Event made.' : '') + '</em>' + lines(x.changes || [], x.made) + '</div>'; }).join('')
+    : '<p>No changes recorded yet. From now on, every number that is changed and saved is listed here with who changed it and when.</p>';
+  await dialog('Change record: ' + name, body, [[true, 'Close']]);
+}
+window.bbsSetupRecord = record;
+
+/* ---- Save: what changes and what it touches, first ---- */
+var _save = window.saveEvent;
+var save = async function(id){
+  if (!Q('evsBox')) return _save.apply(this, arguments);
+  var ev, r; try { ev = collectEvent(id); } catch(e) { return _save.apply(this, arguments); }
+  if (!ev.title || !ev.startDate || (ev.handicapLockRule === 'custom' && !ev.handicapLockDate)) return _save.apply(this, arguments); // the form says what is missing
+  try { r = await call('boardEventChanges', ev); } catch(e) { r = null; }
+  if (r) {
+    var stop = (r.problems || []).filter(function(p){ return p.level === 'stop'; }), warn = (r.problems || []).filter(function(p){ return p.level !== 'stop'; });
+    if (stop.length) return msg('Not saved. ' + stop.map(function(p){ return p.text; }).join(' '), true);
+    var moved = (r.changes || []).filter(function(c){ return c.moves; }), note = function(list, w){ return list.length ? '<div class="evs-n' + (w ? ' w' : '') + '">' + list.map(function(t){ return '<p>' + E(t.text || t) + '</p>'; }).join('') + '</div>' : ''; };
+    if (!r.isNew && moved.length) { if (!await dialog('Save these changes?', lines(r.changes) + note(r.effects || []) + note(warn, true), [[true, 'Save these changes'], [false, 'Keep editing']])) return msg('Nothing was saved. Your changes are still on the form.'); }
+    else if (r.isNew && warn.length) { if (!await dialog('Check these before you save', note(warn, true), [[true, 'Save the event'], [false, 'Keep editing']])) return msg('Not saved yet.'); }
+  }
+  var out = await _save.apply(this, arguments);
+  try {
+    var now = S.editing && S.editing.e; if (now && Q('evsBox') && now._id) { cur.e = now; cur.id = now._id; if (now.setup) cur.h1 = !!now.setup.hio; if (now.logged === false) msg('Saved, but the change record could not be written. Tell Kevin.', true); }
+    tiles();
+  } catch(x){}
+  return out;
+};
+try { for (var k2 in _save) save[k2] = _save[k2]; } catch(x){}
+saveEvent = save; window.saveEvent = save;
+
+/* ---- Flights: this event's own rule unless a flight is given another ---- */
+if (typeof flDraw === 'function') { var _fl = flDraw; flDraw = window.flDraw = function(fl){ var r = _fl.apply(this, arguments); try { (fl || []).forEach(function(x){
+  var t = Q('tr' + x.number), p = Q('pp' + x.number); if (t && !t.querySelector('option[value=""]')) { t.insertAdjacentHTML('afterbegin', '<option value="">Same as the event</option>'); t.value = x.tieRule === 'split' || x.tieRule === 'playoff' ? x.tieRule : ''; }
+  if (p && p.options[0] && p.options[0].value === '') p.options[0].textContent = 'Same as the event'; }); } catch(e){} return r; }; }
+
+/* ---- Club prices: their own change record, and the Hole-in-One price in use ---- */
+if (typeof R !== 'undefined' && R.cmoney) { var _cm = R.cmoney; R.cmoney = async function(){ var r = await _cm.apply(this, arguments); try { var b = Q('cms_save'); if (b && !Q('evsClub')) { b.insertAdjacentHTML('afterend', ' <button type="button" class="btn alt" id="evsClub">Change record</button>'); Q('evsClub').addEventListener('click', function(){ record('', 'club prices'); }); } } catch(e){} return r; }; try { for (var k3 in _cm) R.cmoney[k3] = _cm[k3]; } catch(x){} }
+})();
+</script>

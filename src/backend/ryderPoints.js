@@ -21,6 +21,8 @@ const COLL = 'BBSStore', idOf = p => p.replace(/\//g, '~');
 /** The Events row behind a Ryder Cup page's document; '' for a page that is not a board event (Bill Henry's cup keeps its own Setup). */
 export function cupEventId(path) { const p = String(path || ''); if (p === RYDER_STORE) return RYDER_EVENT; const m = p.match(/^bbsEvents\/cup-([A-Za-z0-9_-]{1,76})$/); return m ? m[1] : ''; }
 const cupPath = ev => (ev._id === RYDER_EVENT ? RYDER_STORE : 'bbsEvents/cup-' + ev._id);
+/** The address of an event's Ryder Cup page. */
+export const cupPage = ev => '/ryder-cup?cup=mga' + (ev._id === RYDER_EVENT ? '' : '&event=' + encodeURIComponent(ev._id));
 const blank = v => v === null || v === undefined || v === '';
 // page setting <-> where it lives on the event
 const MAP = [['entry', 'entryFee'], ['poy', 'countsForPOY'], ['poyWin', 'winPoints'], ['poyLose', 'losePoints'], ['payout', 'payout'], ['winPay', 'winPay'], ['matchWin', 'matchWin'], ['matchHalf', 'matchHalf']];
