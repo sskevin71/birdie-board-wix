@@ -1,0 +1,7 @@
+{
+  "about": "Kevin, Dec 30 2026: Jason Travis is not in Bill Henry's Ryder Cup. His roster row came from the MGA's own Ryder Cup team sheet in the Nov 10 workbook load (scripts/roster-fix.mjs). His MGA record is not touched.",
+  "eventId": "2026-ryder-cup",
+  "orgId": "bill-henry-ryder-cup",
+  "rosterFix": { "remove": ["Travis, Jason"] },
+  "until": "2027-01-15T06:00:00Z"
+}
