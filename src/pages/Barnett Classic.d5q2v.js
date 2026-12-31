@@ -5,6 +5,7 @@ import { APP_HTML } from 'public/clientApp';
 import wixLocation from 'wix-location';
 import { clientPage } from 'public/clientPage';
 import { holeMap, withHoleMap } from 'public/holeMapPage'; // the Hole map button on an event or game at a course with a map (Kevin, Dec 31 2026)
+import { tripDeskPage } from 'public/tripDeskPage'; // Kevin, Dec 31 2026: pay by Zelle, and the organizer's people, rooms, golf days and cost
 
 const ORG = 'barnett-classic';
 
@@ -14,10 +15,10 @@ $w.onReady(function () {
   let loading = null;
   const map = holeMap($w, frame);
   const page = clientPage($w, frame, 'Barnett Classic', () => { data = null; }); // tab name, no gap under the header, plain sign-in note
+  const desk = tripDeskPage($w, frame, ORG, () => { data = null; });
   frame.onMessage(async (event) => {
     const m = event.data || {};
-    if (map(m)) return;
-    if (page(m)) return;
+    if (page(m) || desk(m) || map(m)) return;
     if (m.type === 'bbs-view') { if (m.view) { wixLocation.queryParams.add(m.arg ? { view: String(m.view), arg: String(m.arg) } : { view: String(m.view) }); if (!m.arg) wixLocation.queryParams.remove(['arg']); } else { wixLocation.queryParams.remove(['view', 'arg']); } return; }
     if (m.type === 'bbs-navq') { const q = wixLocation.query || {}; frame.postMessage({ type: 'bbs-nav', view: q.view || '', arg: q.arg || '' }); return; }
     if (m.type === 'bbs-loader') {
@@ -33,7 +34,7 @@ $w.onReady(function () {
         })().finally(() => { loading = null; });
         await loading;
       }
-      frame.postMessage({ type: 'bbs-data', data: withHoleMap(data) || { ok: false, error: 'Could not load right now. Please refresh the page.' } });
+      frame.postMessage({ type: 'bbs-data', data: data ? { ...withHoleMap(data), desk: true } : { ok: false, error: 'Could not load right now. Please refresh the page.' } });
     } else if (m.type === 'bbs-save') {
       let r;
       try { r = await clientSave(ORG, m.collection, m.id, m.patch); } catch (e) { r = { ok: false, error: String(e && e.message ? e.message : e) }; }

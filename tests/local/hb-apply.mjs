@@ -19,8 +19,8 @@ const HOOKS = {
     ["if(g.note)h+='<div class=\"kw\">'+E(g.note)+'</div>';", "h+=bbsHoleSlot(g.course,x.l,'','');\n if(g.note)h+='<div class=\"kw\">'+E(g.note)+'</div>';"],
   ],
   captureApp: [
-    ["<h2>Score hole by hole</h2><p class=\"muted\">'+E(D.event.title)+(D.event.format?' · '+E(D.event.format):'')+'</p>", "<h2>Score hole by hole</h2><p class=\"muted\">'+E(D.event.title)+(D.event.format?' · '+E(D.event.format):'')+'</p>'+bbsHoleSlot(D.event.course,(D.dates||[])[o.day-1]||dayLabel(o.day),'',D.event.title)+'"],
-    ["<div class=\"center muted\">'+E(D.event.title)+(D.days>1?' · '+E(dayLabel(o.day)):'')+'</div><div class=\"hhbar\">", "<div class=\"center muted\">'+E(D.event.title)+(D.days>1?' · '+E(dayLabel(o.day)):'')+bbsHoleSlot(D.event.course,(D.dates||[])[o.day-1]||dayLabel(o.day),'',D.event.title)+'</div><div class=\"hhbar\">"],
+    ["<h2>Score hole by hole</h2><p class=\"muted\">'+E(D.event.title)+(D.event.format?' · '+E(D.event.format):'')+'</p>", "<h2>Score hole by hole</h2><p class=\"muted\">'+E(D.event.title)+(D.event.format?' · '+E(D.event.format):'')+'</p>'+bbsHoleSlot((D.rounds||[])[o.day-1]||D.event.course,(D.dates||[])[o.day-1]||dayLabel(o.day),'',D.event.title)+'"],
+    ["<div class=\"center muted\">'+E(D.event.title)+(D.days>1?' · '+E(dayLabel(o.day)):'')+'</div><div class=\"hhbar\">", "<div class=\"center muted\">'+E(D.event.title)+(D.days>1?' · '+E(dayLabel(o.day)):'')+bbsHoleSlot((D.rounds||[])[o.day-1]||D.event.course,(D.dates||[])[o.day-1]||dayLabel(o.day),'',D.event.title)+'</div><div class=\"hhbar\">"],
   ],
   tripApp: [
     ["[\"Golfers\",String(o.rows.length)]]),a.sampleCard?", "[\"Golfers\",String(o.rows.length)]]),window.bbsHoleSpot(a.name,`Round ${n.n}`,\"\",\"\"),a.sampleCard?"],

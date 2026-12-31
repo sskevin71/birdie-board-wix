@@ -1,0 +1,20 @@
+<script id="bbs-tripdesk">
+/* Running a golf trip in My Event Center (Kevin, Dec 31 2026, for Ralph Cox and every trip client). bbs-groups leaves the empty box
+   #bbsTD at the top of a trip's screen; this fills it with the trip screens (public/tripDeskApp.js, made from tests/local/tripdesk-app.js):
+   for an organizer People, Payments, Hotel or house, Golf days, Trip cost, How players pay you, Guys or couples and Tell Kevin; for a player
+   what he owes and Pay. The code is sent the first time a trip is opened. To undo, remove this block and the bbsDeskEC lines in bbs-groups. */
+(function(){
+if(window.bbsDeskEC)return;
+var P={},seq=0,code=null,inst=null,seen={},want=null;
+function call(fn,args){var id='td'+(++seq);return new Promise(function(res,rej){P[id]={res:res,rej:rej};try{window.send({type:'gcall',id:id,fn:fn,args:args||[]})}catch(e){rej(e)}})}
+window.addEventListener('message',function(ev){var m=ev.data||{},p=m.type==='gresult'&&P[m.id];if(!p)return;delete P[m.id];if(m.ok)p.res(m.data);else p.rej(new Error(m.error||''))});
+function need(){if(window.bbsTripDesk)return Promise.resolve();if(!code)code=call('tripDeskApp').then(function(t){var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);s.parentNode.removeChild(s)}).catch(function(e){code=null;throw e});return code}
+window.bbsDeskEC=function(org,ev){var k=org+'~'+ev;want=k;if(inst&&!inst.root.isConnected){inst.d.gone(inst.k!==k);inst=null}
+  (function go(n){need().then(function(){var el=document.querySelector('#bbsGV > #bbsTD');if(!el||want!==k||(inst&&inst.root===el))return;if(inst)inst.d.gone(inst.k!==k);
+    inst={k:k,root:el,d:window.bbsTripDesk(el,{org:org,ev:ev,call:call,data:seen[k]||null,loaded:function(d){seen={};seen[k]=d},top:function(){try{window.send({type:'top'});window.scrollTo(0,0)}catch(e){}},changed:function(d){seen={};seen[k]=d;var v=document.getElementById('bbsGV');if(v&&v.style.display==='block'&&want===k&&typeof window.__bbsOpenGroup==='function')window.__bbsOpenGroup(org,ev)}})}}).catch(function(){if(n<4)setTimeout(function(){if(want===k)go(n+1)},2500)})})(0)};
+/* Back goes one screen: out of People first, then out of the trip. */
+window.bbsDeskBack=function(){return !!(inst&&inst.root.isConnected&&inst.root.offsetParent&&inst.d.back())};
+setInterval(function(){if(!inst)return;var v=document.getElementById('bbsGV');if(!inst.root.isConnected||!v||v.style.display!=='block'){var left=!v||v.style.display!=='block';if(left||!document.querySelector('#bbsGV > #bbsTD')){if(left)want=null;inst.d.gone(left);inst=null}}},500);
+var q=window.__bbsDeskQ;if(q)window.bbsDeskEC(q[0],q[1]);
+})();
+</script>

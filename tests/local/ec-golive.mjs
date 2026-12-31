@@ -11,7 +11,7 @@ for (const w of [390, 1280]) {
   await page.click('#bbsQk [data-q="add"]'); await page.waitForTimeout(1200);
   const s0 = await page.evaluate(() => document.getElementById('aeS').value);
   ok(s0 === 'open', w + ' Add form: Status starts at open (' + s0 + ')');
-  await page.selectOption('#aeG', 'trip-one'); await page.fill('#aeT', 'Sample Live Event');
+  await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample Live Event');
   await page.click('#aeSave'); await page.waitForTimeout(900);
   const a = await page.evaluate(() => window.__added);
   ok(a && a[0] === 'trip-one' && a[1].title === 'Sample Live Event' && a[1].status === 'open', w + ' Add event adds it with status open (' + JSON.stringify(a && a[1].status) + ')');

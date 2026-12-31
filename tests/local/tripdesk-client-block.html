@@ -1,0 +1,26 @@
+<script id="bbs-tripdesk">
+/* Running a golf trip on a client's own page (Kevin, Dec 31 2026): the same trip screens as My Event Center (public/tripDeskApp.js), at the
+   top of Home. Shows only when the page sends desk:true (Cox Classic, Barnett Classic) and the person is signed in and on this trip.
+   For an organizer it takes the place of the old Money page. After a change the page's own data is loaded again. With more than one
+   coming trip a drop-down picks which one the whole page shows. To undo, remove this block and the bbsDesk lines in trip(). */
+(function(){
+if(window.bbsDeskOn)return;
+var P={},seq=0,code=null,inst=null,seen={},PICK='bbsTripPick:';
+function say(m){window.parent.postMessage(m,'*')}
+function call(fn,args){var id='td'+(++seq);return new Promise(function(res,rej){P[id]={res:res,rej:rej};say({type:'bbs-desk',id:id,fn:fn,args:args||[]})})}
+window.addEventListener('message',function(ev){var m=ev.data||{},p=m.type==='bbs-desked'&&P[m.id];if(!p)return;delete P[m.id];if(m.ok)p.res(m.data);else p.rej(new Error(m.error||''))});
+function need(){if(window.bbsTripDesk)return Promise.resolve();if(!code)code=call('tripDeskApp').then(function(t){var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);s.remove()}).catch(function(e){code=null;throw e});return code}
+function live(D){return (D.events||[]).filter(function(e){return e.status!=='complete'})}
+/* the trip he picked goes first, and every part of the page reads the first one */
+window.bbsDeskPick=function(D){if(!D||D.desk!==true||live(D).length<2)return;var id='';try{id=sessionStorage.getItem(PICK+D.org._id)||''}catch(e){}var i=(D.events||[]).findIndex(function(e){return e._id===id});if(i>0)D.events.unshift(D.events.splice(i,1)[0])};
+window.bbsDeskOn=function(PAGES,D,ev,esc,reload,boot){
+  if(!D||D.desk!==true||!D.viewer||!D.viewer.loggedIn||!ev||!ev._id)return;var L=live(D),home=PAGES.home.html;delete PAGES.money;
+  PAGES.home.html=function(){var h=home(),i=h.indexOf('</h2>')+5,s=L.length>1?'<div class="card"><label style="display:grid;gap:6px;font-weight:700">Which trip?<select id="bbsTrip" style="min-height:48px;font-size:18px;padding:8px;border-radius:10px;width:100%">'+L.slice().sort(function(a,b){return String(a.startDate||'').localeCompare(String(b.startDate||''))}).map(function(e){return '<option value="'+esc(e._id)+'"'+(e._id===ev._id?' selected':'')+'>'+esc(e.title)+'</option>'}).join('')+'</select></label></div>':'';h=h.slice(0,i)+s+'<div id="bbsTD"></div>'+h.slice(i);if(D.viewer.admin)h=h.replace('<div class="tiles">','<h3 style="margin:18px 0 8px;font-size:20px">What your players see</h3><div class="tiles">');return h};
+  PAGES.home.after=function(){var pk=document.getElementById('bbsTrip'),el=document.getElementById('bbsTD'),k=ev._id;if(pk)pk.onchange=function(){try{sessionStorage.setItem(PICK+D.org._id,pk.value)}catch(e){}window.bbsDeskPick(D);boot()};
+    if(inst&&!inst.root.isConnected){inst.d.gone(inst.k!==k);inst=null}
+    (function go(n){need().then(function(){if(!el||!el.isConnected||(inst&&inst.root===el))return;inst={k:k,root:el,d:window.bbsTripDesk(el,{org:D.org._id,ev:k,call:call,data:seen[k]||null,loaded:function(d){seen={};seen[k]=d},top:function(){window.scrollTo(0,0);say({type:'bbs-scroll'})},changed:function(d){seen={};seen[k]=d;reload()}})}}).catch(function(){if(n<4)setTimeout(function(){go(n+1)},2500)})})(0)}};
+/* the page's own Back closes a trip screen first; its menu leaves it for good */
+window.addEventListener('click',function(e){var t=e.target;if(!inst||!inst.root.isConnected||!t||!t.closest||!inst.d.sub())return;if(t.closest('#back')){e.stopImmediatePropagation();e.preventDefault();inst.d.back()}else if(t.closest('[data-go]')&&!inst.root.contains(t))inst.d.gone(true)},true);
+var q=window.bbsDeskTrip;if(q){window.bbsDeskOn.apply(null,q);q[6]()}
+})();
+</script>

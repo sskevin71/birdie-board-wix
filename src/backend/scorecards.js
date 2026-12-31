@@ -116,7 +116,8 @@ export function buildCards(ev, course, tees, entries, opts = {}) {
     for (let i = 0; i < loose.length; i += ts) parts.push(loose.slice(i, i + ts));
     return parts.length <= 1 ? [g] : parts.map((pl, i) => ({ ...g, key: `${g.key}~${i + 1}`, players: pl }));
   };
-  const cards = (opts.oneTeamPerCard ? groupPlayers(entries, ev, opts.perCard || 4).flatMap(oneTeam) : groupPlayers(entries, ev, opts.perCard || 4)).map(g => {
+  const made = opts.groups || groupPlayers(entries, ev, opts.perCard || 4); // opts.groups: a golf trip's own groups (Dec 31 2026)
+  const cards = (opts.oneTeamPerCard ? made.flatMap(oneTeam) : made).map(g => {
     const players = g.players.map(e => {
       const tee = teeBy.get(e.teeChoice) || teeBy.get(defaultTee) || null;
       const ph = playingHandicap(e, ev);

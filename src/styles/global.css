@@ -92,3 +92,10 @@
     max-width: none !important;
     z-index: 2147483000 !important;
 }
+
+/* bbs-bigtell (Kevin, Dec 31 2026: Ralph "to be able to easily provide voice or text feedback"): on a golf trip's pages its organizer
+   gets the Tell Kevin button (site Custom Code) a third bigger. The class comes from public/tripDeskPage.js and pages/Dashboard. */
+:root:has(.bbs-bigtell) [id="bbsTk"],
+:root:has(.bbs-bigtell) button[aria-label^="Tell Kevin"] {
+    zoom: 1.35;
+}

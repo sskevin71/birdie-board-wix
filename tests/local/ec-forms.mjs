@@ -34,7 +34,7 @@ for (const w of [390, 1280]) {
   ok(await page.evaluate(() => document.getElementById('aeC').value === 'Sample Golf Club 2' && document.getElementById('aeCid').value === 'c2' && document.getElementById('aeL').value === 'Sampletown, TX' && document.getElementById('aeTee').options.length === 6), w + ' Add form: picking a course fills Where and the tee list');
   await page.click('#aeSave'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => /Pick the group/.test(document.getElementById('aeMsg').textContent)), w + ' Add form: Save still checks the group first');
-  await page.selectOption('#aeG', 'trip-one'); await page.fill('#aeT', 'Sample New Event'); await page.selectOption('#aeF', 'Other'); await page.waitForTimeout(150);
+  await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample New Event'); await page.selectOption('#aeF', 'Other'); await page.waitForTimeout(150);
   ok(await page.evaluate(() => !!document.getElementById('aeFo').offsetParent), w + ' Add form: Format "Other" shows its type-in box');
   await page.fill('#aeFo', 'Sample format'); await page.fill('#aeX', 'Sample details'); await page.selectOption('#aeTee', 'White');
   await page.evaluate(() => { window.__calls.length = 0; }); await page.click('#aeSave'); await page.waitForTimeout(900);

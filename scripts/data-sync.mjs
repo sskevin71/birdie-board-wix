@@ -57,7 +57,8 @@ export const ORG_SETTABLE = new Set(['testMode']);
 /** Event rules a data file may correct with `rules`: the ones on the rules sheet, and nothing else on the event. */
 export const RULE_FIELDS = new Set(['fieldLimit', 'deadline', 'teeRule', 'format', 'minDrives', 'entryFee', 'handicapAllowance', 'participationPoints',
   ...['localRules', 'customRules', 'rulesCommittee', 'formatNotes', 'sideGames', 'teeSelection', 'teeBase', 'teeOptions', 'teesOffered', 'skins', 'skinsBuyIn', 'skinsEntry', 'payoutSplit',
-    'teamHcpMethod', 'flighted', 'grossPrizes', 'netPrizes', 'moneyPlaces', 'poyPlaces', 'tieRule'].map(k => 'details.' + k)]);
+    'teamHcpMethod', 'flighted', 'grossPrizes', 'netPrizes', 'moneyPlaces', 'poyPlaces', 'tieRule'].map(k => 'details.' + k),
+  'gameSettings.tripKind']); // a golf trip's guys or couples choice (Kevin, Dec 31 2026: the Cox Classic is "all guys only"); nothing else in gameSettings
 const canon = v => { if (v === undefined || v === '') return 'null'; if (v && v.$date) v = v.$date; if (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v)) return JSON.stringify(new Date(v).toISOString());
   if (Array.isArray(v)) return '[' + v.map(canon).join() + ']'; return v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => k + ':' + canon(v[k])).join() + '}' : JSON.stringify(v); };
 /** The rules to write: { field: value } where the live row still has `was`. A rule the board changed since is named in notes and left alone. */

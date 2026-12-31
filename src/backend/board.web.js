@@ -32,10 +32,13 @@ import { lockDateFor, lockRuleFor } from 'backend/syncRules';
 import { buildSheet, parseSheetText, LOCAL_RULES, reminderEmail } from 'backend/tournamentSheet';
 import { parseFieldText, matchRows } from 'backend/fieldImport';
 import { eventPeople as _riPeople, importPreview as _riPreview, importActions as _riActions, parseRoster as _riParse, APPLY_MAX as _riMax } from 'backend/rosterImport';
-import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee } from 'backend/handicaps';
+import { courseHandicap, tournamentHandicap, baseTee, handicapOnTee, hcpNumber as _hcpNum } from 'backend/handicaps';
 import { shownYears } from 'backend/budgetView';
 import { BIZ_KIND, BIZ_SECTIONS, bizArea, bizSection, cleanBizDoc, finalMinutesText } from 'backend/bizDocs';
 import { normDrives } from 'backend/drives';
+import { TripSay as _TripSay, TRIP_KINDS as _TRIP_KINDS, tripKind as _tripKind, roundsByDay as _roundsByDay, golfDay as _golfDay, tripDays as _tripDays, teesOf as _teesOf, playsOn as _playsOn, dayName as _dayName } from 'backend/tripCore'; // running a golf trip (Kevin, Dec 31 2026)
+import { tripCourse as _tripCourse } from 'backend/tripCourses';
+import { deskRead as _deskRead, deskDo as _deskDo, DESK_LOG as _DESK_LOG } from 'backend/tripDesk';
 import { teamBallKind } from 'backend/teamBall';
 import { teamHandicap, isTeamEvent, ownHandicaps, showsTeamHandicap, normTeamHcpMethod, teamHcpForm, applyTeamHcpForm, teamHcpMethod as _thMethod } from 'backend/teamHandicap';
 import { teamHcps, round2 } from 'backend/teamHandicap';
@@ -816,11 +819,35 @@ export const boardScorecards = webMethod(Permissions.SiteMember, async (eventId)
 });
 /** My Event Center (client parity, Kevin Dec 16 2026: "the scorecard things we built ... for every client"): the same printed
  *  cards, six layouts by format, for any group's event. Group admins (or the owner); MGA events print on MGA Admin. */
-export const groupScorecards = webMethod(Permissions.SiteMember, async (orgId, eventId) => {
+/* A golf trip (Dec 31 2026: "Print scorecards" came up blank on every trip). Its players are on the trip, not signed up to the event, its
+   groups are the ones from Make groups, and each day has its own course and tees: so the cards are made for one golf day. */
+async function _tripCards(ev, day) {
+    const by = _roundsByDay(ev); if (!by) return null;
+    const mem = (await ALL(wixData.query('TripMembers').eq('tripId', ev._id))).filter(m => m.golfer !== false).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+    const org = await orgOf(ev.organizationId), n = _golfDay(by, ev, day), r = by[n - 1] || {}, date = _tripDays(ev.startDate, ev.endDate)[n - 1], t = _teesOf(r.tees), all = ((ev.gameSettings || {}).rounds) || [], ri = all.indexOf(r);
+    let c = _tripCourse(r.course), tees = c ? c.tees : [];
+    if (!c && /^courses:/.test(String(r.courseId || ''))) { const id = String(r.courseId).slice(8); [c, tees] = await Promise.all([wixData.get('Courses', id, SA).catch(() => null), ALL(wixData.query('Tees').eq('courseId', id).ascending('sortOrder')).catch(() => [])]); }
+    const e = new Map(mem.filter(m => _playsOn(m.golfDays, all).includes(ri) || !(m.golfDays || []).length).map(m => { const pick = (m.hhTees || {})['d' + n] || t.tee, tee = tees.find(x => x.title === pick), own = _hcpNum(m.hhIndex), ix = own !== null ? own : _hcpNum(m.hci);
+        return [_ptLc(m.name), { _id: 'tm:' + m._id, status: 'entered', playerName: m.name, teeChoice: tee ? tee.title : pick, tournamentHandicap: tee && ix !== null ? courseHandicap(ix, tee) : null }]; }));
+    const set = (((ev.gameSettings || {}).pairings || {}).days || {})['d' + n], used = new Set(), groups = [];
+    ((set && set.groups) || []).forEach(g => { const pl = ((g || {}).players || []).map(x => e.get(_ptLc(x))).filter(x => x && !used.has(x._id)); if (!pl.length) return; pl.forEach(x => used.add(x._id)); const k = groups.length + 1, time = String((g || {}).time || ''); groups.push({ key: 'g' + k, label: 'Group ' + k, start: time ? 'Tee time ' + time : '', startHole: '1', teeTime: time, players: pl }); });
+    const had = groups.length; // a group made in Make groups plays as one team or one foursome: one card for the group. Nobody grouped yet, or a trip scored as individual stroke play: a card each (Kevin, Dec 17: one team per card)
+    const each = /individual/i.test(String(ev.format || '')), made = each ? groups.flatMap(g => g.players.map((x, i) => ({ ...g, key: g.key + '~' + (i + 1), players: [x] }))) : groups;
+    [...e.values()].filter(x => !used.has(x._id)).forEach((x, i) => made.push({ key: 'r' + i, label: had ? 'Not in a group yet' : 'No groups yet', start: '', players: [x] }));
+    const full = String(ev.format || ''), bits = full.split(/\s+·\s+/), fmt = (full.length <= 34 ? full : bits.find(x => /ball|scramble|stroke|stableford|wolf|rack|nassau|shamble|pinehurst|alternate|match|individual/i.test(x)) || bits[bits.length - 1]).replace(/^(.{32})\S*[\s\S]*$/, '$1…'); // short enough for the top of a card; the rest of it is on the trip page
+    const built = buildCards({ ...ev, details: { ...(ev.details || {}), teeBase: t.tee || 'White' } }, c, tees, [...e.values()], { groups: made });
+    built.notes = (c ? [] : [(r.course || 'This course') + ' is not on our list of scorecards yet, so its pars are blank. Tell Kevin and he will add it.']).concat(!built.cards.length ? ['Nobody plays this day yet. Add your people first.'] : had || each ? [] : ['No groups for this day yet, so each player gets a card. Make your groups first, and each group gets one card.']);
+    return { day: n, days: by.map((x, i) => (x ? { n: i + 1, label: _dayName(_tripDays(ev.startDate, ev.endDate)[i]) + ', ' + x.course } : null)).filter(Boolean),
+        event: { _id: ev._id, title: ev.title, startDate: date + 'T12:00:00Z', startType: ev.startType, startTime: r.time || ev.startTime, format: fmt, teamLine: /ball|shamble|pinehurst|two|2-?man/i.test(full) ? '' : 'Team score', courseName: r.course || '', minDrives: ev.minDrives || null, teamSize: had && !each ? Math.min(5, Math.max(4, ...groups.map(g => g.players.length))) : 1, round: ri + 1, handicapAllowance: ev.handicapAllowance || null },
+        orgTitle: (org && org.title) || '', logoUrl: (org && (org.logoUrl || org.logo)) || '', papers: PAPERS, prefs: (org && org.settings && org.settings.scorecard) || null, ...built };
+}
+export const groupScorecards = webMethod(Permissions.SiteMember, async (orgId, eventId, day) => {
     const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
     if (!ev || (orgId && String(ev.organizationId || '') !== String(orgId))) throw new Error('Event not found.');
     if (ev.organizationId === ORG) throw new Error('Sterling MGA cards print on MGA Admin, under Scorecards.');
     await gateFor(ev.organizationId);
+    const org = await orgOf(ev.organizationId);
+    if (org && _gKind(org) === 'trip' && !(await wixData.query('Entries').eq('eventId', ev._id).eq('status', 'entered').limit(1).find(SA)).items.length) { const t = await _tripCards(ev, day); if (t) return { orgId: ev.organizationId, ...t }; }
     return { orgId: ev.organizationId, ...(await _scorecardsData(ev, '')) };
 });
 /** Remember a group's card size and options (My Event Center Print scorecards). */
@@ -2621,7 +2648,7 @@ function _gMain(evs) {
     return evs.slice().sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0))[0] || null;
 }
 
-function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, teamSize: Number(e.teamSize) || 1, unit: e.unit || '', handicapAllowance: e.handicapAllowance == null ? null : e.handicapAllowance, teamHcpMethod: _thMethod(e), course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true } : null; }
+function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, teamSize: Number(e.teamSize) || 1, unit: e.unit || '', handicapAllowance: e.handicapAllowance == null ? null : e.handicapAllowance, teamHcpMethod: _thMethod(e), course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true, tripKind: _tripKind(e) } : null; }
 
 // Nov 28 2026 (Kevin): a group whose tile opens a hub page shows the hub's name on the dashboard. Display only; the Organizations row is not changed.
 const GROUP_TILE_TITLES = { 'bill-henry-ryder-cup': 'Bill Henry' };
@@ -2751,6 +2778,7 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     if (p.minDrives !== undefined) ev.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026: minimum drives per player
     if (p.teamHcp) applyTeamHcpForm(ev, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026): team size, allowance, team handicap method; sent only when the organizer changed the box
     if (p.details != null) ev.description = String(p.details).slice(0, 4000);
+    if (p.tripKind !== undefined && _gKind(org) === 'trip' && _TRIP_KINDS[p.tripKind]) ev.gameSettings = Object.assign({}, ev.gameSettings || {}, { tripKind: p.tripKind }); // guys trip or couples trip (Kevin, Dec 31 2026)
     if (p.status != null) ev.status = String(p.status).slice(0, 40);
     if (p.publicListing !== undefined) { // B127: private by default; only a group admin turns the public summary on
         if (p.publicListing && !canList(org._id)) throw new Error('Sterling club events are listed on the club\'s own site.');
@@ -3307,6 +3335,28 @@ export const consultantAsMyGroups = webMethod(Permissions.SiteMember, async (a) 
 });
 export const consultantAsGroupPage = webMethod(Permissions.SiteMember, async (a, orgId, eventId) => { const c = await _consVa(a); _consVaOrg(c, orgId); return _groupPage(orgId, eventId, c.as); });
 export const consultantAsTripRooms = webMethod(Permissions.SiteMember, async (a, orgId, eventId) => { const c = await _consVa(a); _consVaOrg(c, orgId); return _tripRooms(orgId, eventId, c.as); });
+/* Running a golf trip (Kevin, Dec 31 2026, for Ralph Cox and every trip client): people, hotel or house, golf days, cost, payments
+   and a note to Kevin, on one organizer screen; for a player, what he owes and the Pay button. backend/tripDesk.js, tripCore.js.
+   A refusal goes back as { say }: the live site hides the words of a thrown error. */
+async function _tripAsk(orgId, eventId, as) {
+    const me = await _who(as), org = await wixData.get('Organizations', String(orgId || ''), SA).catch(() => null);
+    if (!org || org._id === ORG || _gKind(org) !== 'trip') throw new _TripSay('That is not a golf trip.');
+    const role = await _gRole(org, me); if (!role) throw new _TripSay('This page is only for people on this trip.');
+    const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
+    if (!ev || ev.organizationId !== org._id) throw new _TripSay('Trip not found.');
+    const wm = await currentMember.getMember().catch(() => null);
+    return { me, org, role, ev, viewAs: !!as || (!me.owner && !!wm && wm._id === PLATFORM_OWNER_ID) };
+}
+const _tripSaid = async f => { try { return await f(); } catch (e) { if (e instanceof _TripSay || e instanceof _Say) return { say: e.message }; throw e; } };
+export const tripDesk = webMethod(Permissions.SiteMember, async (orgId, eventId) => _tripSaid(async () => _deskRead(await _tripAsk(orgId, eventId, null))));
+export const ownerAsTripDesk = webMethod(Permissions.SiteMember, async (a, orgId, eventId) => { await _ownerOnly(); return _tripSaid(async () => _deskRead(await _tripAsk(orgId, eventId, _vaIdent(a)))); });
+export const consultantAsTripDesk = webMethod(Permissions.SiteMember, async (a, orgId, eventId) => { const c = await _consVa(a); _consVaOrg(c, orgId); return _tripSaid(async () => _deskRead(await _tripAsk(orgId, eventId, c.as))); });
+export const tripDo = webMethod(Permissions.SiteMember, async (orgId, eventId, what, x, viewingAs) => _tripSaid(async () => {
+    const c = await _tripAsk(orgId, eventId, null); if (viewingAs) c.viewAs = true; // while viewing as somebody, nobody's own payment is touched
+    const r = await _deskDo(c, String(what || ''), x);
+    if (_DESK_LOG[what]) await auditIfOwner(_DESK_LOG[what], c.org._id, c.ev.title || c.ev._id, viewingAs);
+    return r;
+}));
 
 /** The owner log, newest first (Kevin only). */
 export const ownerAuditList = webMethod(Permissions.SiteMember, async (orgId) => {
@@ -3495,6 +3545,7 @@ export const groupAddEvent = webMethod(Permissions.SiteMember, async (orgId, pat
     const status = _GA_STATUS.includes(String(p.status || '')) ? String(p.status) : 'draft';
     const row = { title, organizationId: org._id, startDate, endDate, courseName: s(p.course, 120), courseId: s(p.courseId, 200), teeName: s(p.tee, 60), location: s(p.location, 160), format: s(p.format, 300), description: s(p.details, 4000), status };
     if (startDate) row.season = startDate.getFullYear();
+    if (_gKind(org) === 'trip') { if (!_TRIP_KINDS[p.tripKind]) throw new Error('Pick Guys trip or Couples trip.'); row.gameSettings = { tripKind: p.tripKind }; } // Kevin, Dec 31 2026: it sets the words on the page
     if (p.minDrives !== undefined) row.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026
     if (p.teamHcp) applyTeamHcpForm(row, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026)
     const ev = await wixData.insert('Events', row, SA);
@@ -3692,7 +3743,7 @@ export const groupPairings = webMethod(Permissions.SiteMember, async (orgId, eve
     const names = [...new Set(info.people.map(p => p.name).concat(_mgNames(stored)))];
     const pr = _mgClean(stored, names, days, null);
     const people = info.people.concat(names.filter(n => !live.has(n)).map(n => ({ name: n, hcp: null, ladiesHcp: null, house: '', gone: true })));
-    const base = { trip: _gKind(c.org) === 'trip', days, dates: _mgDates(c.ev), tee: info.tee, ladiesTee: info.ladiesTee };
+    const base = { trip: _gKind(c.org) === 'trip', tripKind: _tripKind(c.ev), days, dates: _mgDates(c.ev), tee: info.tee, ladiesTee: info.ladiesTee };
     if (c.role !== 'admin') {
         const sets = {},
             seen = new Set();
