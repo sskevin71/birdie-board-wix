@@ -57,6 +57,7 @@ import { buildCards, PAPERS, playingHandicap } from 'backend/scorecards';
 import { skinTeams, computeSkins, skinGames } from 'backend/skins';
 import { parseQuery, matchEvents, FIND_CHIPS, dateFromFileName } from 'backend/find';
 import { poyStandings, scoringDays, combineDayScores } from 'backend/results';
+import { isFinalSeason, finalStandings } from 'backend/finalSeason'; // closed seasons: the MGA's final list is the record (Kevin, Dec 31 2026)
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, hioPotRun, seasonOf as hioSeason } from 'backend/hioClub';
 import { memberDues, skinsDue, money as ciMoney } from 'backend/checkIn';
 import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToMedia';
@@ -1917,7 +1918,8 @@ export const boardFind = webMethod(Permissions.SiteMember, async (text, eventId)
             const season = q.season || new Date().getFullYear();
             // oldSite rows (winners copied from the old site, Dec 8 2026) are history only, not standings
             const rows = await ALL(wixData.query('Results').eq('organizationId', ORG).eq('season', season).ne('isGuest', true).ne('oldSite', true));
-            const list = poyStandings(rows.map(r => ({ memberId: r.memberId, name: r.playerName, eventId: r.eventId, points: r.points, money: r.prize })), { cutoff: 24 });
+            const fin = await finalSeasonList(ORG, season, 24);
+            const list = fin || poyStandings(rows.map(r => ({ memberId: r.memberId, name: r.playerName, eventId: r.eventId, points: r.points, money: r.prize })), { cutoff: 24 });
             cards = [tbl(`${season} Player of the Year`, ['Rank', 'Player', 'Events', 'Prize $', 'Points'], list.map(m => [m.rankText || m.rank, m.name, m.events, m.money ? `$${Number(m.money).toFixed(2)}` : '', m.points]))];
             break;
         }
@@ -1941,13 +1943,19 @@ export const boardFind = webMethod(Permissions.SiteMember, async (text, eventId)
 });
 
 /* ---------------- Horse race (optional per event): knock players out hole by hole; results show who went out where ---------------- */
+/** A closed season's final list (backend/finalSeason.js), or null when the season is still counted from the results. */
+async function finalSeasonList(orgId, season, cutoff) {
+    if (!isFinalSeason(orgId, season)) return null;
+    const ml = await ALL(wixData.query('MoneyList').eq('organizationId', orgId).eq('season', Number(season)));
+    return ml.length ? finalStandings(ml, cutoff) : null;
+}
 /** Who qualifies: the top N (org setting, default 24) in that season's Player of the Year points, ties at the cut included. */
 async function horseRaceQualifiers(ev) {
     const org = await orgOf(ev.organizationId || ORG);
     const cutoff = (org && org.settings && org.settings.horseRaceCutoff) || 24;
     const season = new Date(ev.startDate).getFullYear();
     const rows = (await ALL(wixData.query('Results').eq('organizationId', ev.organizationId || ORG).eq('season', season).ne('isGuest', true))).filter(r => r.eventId !== ev._id && r.memberId && !r.oldSite);
-    const list = poyStandings(rows.map(r => ({ memberId: r.memberId, name: r.playerName, eventId: r.eventId, points: r.points, money: r.prize })), { cutoff });
+    const list = await finalSeasonList(ev.organizationId || ORG, season, cutoff) || poyStandings(rows.map(r => ({ memberId: r.memberId, name: r.playerName, eventId: r.eventId, points: r.points, money: r.prize })), { cutoff });
     const top = list.filter(m => m.rank <= cutoff && m.points > 0);
     return { cutoff, season, list: top.map(m => ({ id: m.memberId, memberId: m.memberId, name: m.name, rank: m.rankText || String(m.rank), points: m.points })) };
 }

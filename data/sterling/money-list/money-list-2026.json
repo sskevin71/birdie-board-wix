@@ -2,6 +2,7 @@
 "season": 2026,
 "asOf": "2026-11-16",
 "source": "sterlingmga.org Points Leaders as of 11/16/2026 (pasted by Kevin, Dec 8 2026); includes the Nov 14 Turkey Trot",
+"final": "Kevin, Dec 31 2026: the club's 2026 full money list (Dec 24 2026) is the final record; all 198 lines are the same as these. Nothing is added to it or corrected (src/backend/finalSeason.js).",
 "format": "rows: [rank, tied (1/0), 'Last, First', events, prize money, points] \u2014 the PrizeImport '(money list batch)' shape read by ensureMoneyList in mga.web.js",
 "rows": [
 [

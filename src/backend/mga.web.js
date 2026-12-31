@@ -35,6 +35,7 @@ import { isJoinAsk as _jfAsk, joinView as _jfView, decideJoin as _jfDecide } fro
 import { sendText, sendEmail as mjSendEmail, orgInfo as mjOrgInfo, tellSign as _tellSign, sendLoginCodeLive as _lcSendLive } from 'backend/messageCenter';
 import { STERLING_BOARD_EMAIL as _sterlingBoardEmail } from 'backend/emailIdentity';
 import { horseRaceStandings } from 'backend/horserace';
+import { isFinalSeason, finalStandings } from 'backend/finalSeason'; // closed seasons: the MGA's final list is the record (Kevin, Dec 31 2026)
 import { computeFlightResults, suggestFlights, poyStandings, standingGapText, rankPhrase, prizeForFlightSize, playoffPlacesFor, prizeFromPot, perPlayerPrize, scoringDays, combineDayScores } from 'backend/results';
 import { electionForMember, electionNominate, electionRespond, electionVote } from 'backend/messageCenter';
 import { pairingsContext as _bbsPairCtx } from 'backend/messageCenter';
@@ -368,7 +369,8 @@ export const getDashboard = webMethod(Permissions.SiteMember, async (orgId = DEF
     myEntry: entryByEvent.get(e._id) ? { status: entryByEvent.get(e._id).status, teeTime: entryByEvent.get(e._id).teeTime, startingHole: entryByEvent.get(e._id).startingHole, flight: entryByEvent.get(e._id).flightNumber } : null,
   }));
   const standings = poyStandings(results.filter(r => !r.isGuest).map(r => ({ memberId: r.memberId, name: r.playerName, eventId: r.eventId, points: r.points, money: r.prize })), { cutoff: (org.settings && org.settings.horseRaceCutoff) || 24 });
-  const mine = standings.find(s => s.memberId === member._id);
+  const fin = isFinalSeason(orgId, season) ? await ALL(wixData.query('MoneyList').eq('organizationId', orgId).eq('season', season)) : []; // Dec 31 2026
+  const mine = fin.length ? finalStandings(fin, (org.settings && org.settings.horseRaceCutoff) || 24).find(s => mlMine(s, member._id, mlKeysFor(member))) : standings.find(s => s.memberId === member._id);
   const lastPublished = results.reduce((d, r) => (r.eventDate && (!d || new Date(r.eventDate) > d) ? new Date(r.eventDate) : d), null);
   return {
     onRoster: true,
@@ -829,6 +831,7 @@ export const eventResults = webMethod(Permissions.SiteMember, async (eventId, or
 
 /** Events published after the imported money list was loaded: their Results are added on top of it. */
 async function _poyAfterMoneyList(orgId, season, ml) {
+  if (isFinalSeason(orgId, season)) return { events: [], rows: [] }; // the final list stands as posted
   const loaded = ml.reduce((x, r) => Math.max(x, new Date(r._createdDate).getTime()), 0);
   const evs = await ALL(wixData.query('Events').eq('organizationId', orgId));
   const inSeason = evs.filter(e => (e.season || new Date(e.startDate).getFullYear()) === season);
@@ -915,11 +918,13 @@ export const playerSeason = webMethod(Permissions.SiteMember, async (memberId, s
       pars: c && Array.isArray(c.holePars) && c.holePars.length === 18 ? c.holePars : null,
       si: c && Array.isArray(c.mensHoleHandicaps) && c.mensHoleHandicaps.length === 18 ? c.mensHoleHandicaps : null };
   });
+  const final = !!ml && isFinalSeason(orgId, s); // the season total is the final list's, not the sum of the event rows (Kevin, Dec 31 2026)
   const name = m ? fullName(m) : (ml ? ml.playerName : (rows[0] ? String(rows[0].playerName || '').split(',').reverse().join(' ').trim() : ''));
   return {
     name, season: s, events,
     official: ml ? { rank: (ml.tied ? 'T' : '') + ml.rank, events: ml.events, money: ml.prize, points: ml.points } : null,
-    totals: { earnings: Math.round(events.reduce((x, e) => x + e.earnings, 0) * 100) / 100, points: Math.round(events.reduce((x, e) => x + e.points, 0) * 100) / 100 },
+    final,
+    totals: final ? { earnings: Number(ml.prize || 0), points: Number(ml.points || 0) } : { earnings: Math.round(events.reduce((x, e) => x + e.earnings, 0) * 100) / 100, points: Math.round(events.reduce((x, e) => x + e.points, 0) * 100) / 100 },
   };
 });
 
