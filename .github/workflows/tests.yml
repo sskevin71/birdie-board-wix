@@ -31,9 +31,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           SHOTS: ${{ runner.temp }}/results/shots
-        run: |
-          mkdir -p "$SHOTS" "$RUNNER_TEMP/results"; for i in 1 2 3 4; do node tests/local/cox-holemap.mjs > "$RUNNER_TEMP/results/c$i.txt" 2>&1 & done; wait
-          for i in 1 2 3 4; do echo "RUN $i"; grep -c "^ok" "$RUNNER_TEMP/results/c$i.txt"; grep -E "leaves it closed \\(|comes back to Hole map|FAIL|Error|all ok" "$RUNNER_TEMP/results/c$i.txt"; done || true
+        run: mkdir -p "$SHOTS" && node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
 
       - name: Keep the full output
         if: always()
