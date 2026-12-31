@@ -39,6 +39,7 @@ function view(c) {
   if (pt.on) out.pay = { zelle: pt.zelle || '', zelleName: pt.zelleName || '', link: pt.link || '', qr: pt.qr || '', venmo: pt.venmo || '', to: out.trip.organizer || pt.zelleName || 'the organizer' };
   if (c.mine) { const mine = c.pays.filter(p => p.who === c.mine._id && p.status !== 'undone'); out.me = { ...person(c.mine), left: leftToSay(dueOf(c.mine, c.houses).due, mine) }; out.mine = mine.map(payOut); }
   if (!adm) return out;
+  out.videos = c.org._id === 'cox-classic'; // his how-to videos are filmed on the Cox Classic page (Kevin, Dec 31 2026)
   const start = c.payTo ? {} : payFromNote(gs.payTo, out.trip.organizer), ping = ((c.org.settings || {}).adminList || []).find(a => sameName(a.name, out.trip.organizer)) || {};
   out.setup = { on: pt.on === true, saved: !!c.payTo, zelle: pt.zelle || start.zelle || '', zelleName: pt.zelleName || start.zelleName || '', link: pt.link || '', qr: pt.qr || '', venmo: pt.venmo || start.venmo || '', ping: pt.ping || ping.email || '', pingCell: pt.pingCell || '' };
   out.people = c.mem.map(m => ({ ...person(m), phone: m.phone || '', email: m.email || '', hci: m.hci == null ? null : m.hci, notes: m.notes || '', days: playsOn(m.golfDays, rounds) }));

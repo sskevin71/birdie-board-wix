@@ -12,7 +12,7 @@ import { HOWTO_FOLDERS, videosFor, mediaName } from '../src/backend/howToVideos.
 
 export const SITE_ID = 'd4c74191-75fd-4a99-9b0f-b807d3e5c836'; // My Site 3 (BUILD-AGENT.md)
 const MEDIA = 'https://www.wixapis.com/site-media/v1/';
-export const SIDES = ['members', 'board'];
+export const SIDES = ['members', 'board', 'trips'];
 
 export const sha256 = buf => crypto.createHash('sha256').update(buf).digest('hex');
 
