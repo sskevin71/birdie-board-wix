@@ -1,0 +1,30 @@
+# The hole map's aerial photos (Kevin, Dec 30 2026): puts one course's 18 photos into the site's Media Manager
+# (scripts/course-photos.mjs). Only by hand, only uploads what is not there yet, never deletes. The log's PHOTO lines give the ids
+# that go into data/<course>/aerial/media.json.   gh workflow run course-photos.yml -f course=diamondhead-cardinal -f dry_run=true
+name: Course photos (hole map)
+on:
+  workflow_dispatch:
+    inputs:
+      course:
+        description: "Folder under data/, for example diamondhead-cardinal"
+        required: true
+      dry_run:
+        description: "Only say what it would upload (writes nothing)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Upload the course's photos
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          COURSE: ${{ inputs.course }}
+        run: node scripts/course-photos.mjs "$COURSE" ${{ inputs.dry_run && '--dry' || '' }}
