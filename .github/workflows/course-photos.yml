@@ -13,21 +13,18 @@ on:
         type: boolean
         default: true
 permissions:
-  contents: write
+  contents: read
 jobs:
   photos:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Get the USDA photos (this branch only)
-        run: |
-          node scripts/usda-photos.mjs /tmp/aer grand-bear 301180,3375640,303500,3378630 0.3 naip2025 || true
-          node scripts/usda-photos.mjs /tmp/aer the-preserve 332870,3371180,334870,3372990 0.3 naip2025 || true
-          ls -la /tmp/aer; du -sh /tmp/aer
-          mkdir /tmp/src && cd /tmp/src && git init -q -b aerial-source && cp /tmp/aer/* . && git add -A
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "USDA NAIP photos of two courses (public domain), for the hole map"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" aerial-source || true
+      - name: Upload the course's photos
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+          COURSE: ${{ inputs.course }}
+        run: node scripts/course-photos.mjs "$COURSE" ${{ inputs.dry_run && '--dry' || '' }}
