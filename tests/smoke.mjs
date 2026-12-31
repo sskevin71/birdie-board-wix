@@ -221,19 +221,19 @@ if (!only) {
   if (/#clublook/.test(input)) { await browser.close(); process.exit(0); }
 }
 // Kevin, Dec 30 2026 (the hole map on the Cox Classic page): signed out, the map is opened with the app's own button code. It must fill the
-// screen, show all 18 photos and close again. Nothing is saved. Only this check: add "#holemap" to the URL.
+// screen, show every photo of its three courses and close again. Nothing is saved. Only this check: add "#holemap" to the URL.
 if (!only) {
-  for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) try {
+  for (const [w, h, course, tee] of [[390, 844, 'diamondhead-cardinal', 'White'], [390, 844, 'grand-bear', 'Brown'], [390, 844, 'the-preserve', 'Blue'], [844, 390, 'grand-bear', 'Brown'], [844, 390, 'the-preserve', 'Blue'], [1280, 800, 'diamondhead-cardinal', 'White'], [1280, 800, 'grand-bear', 'Brown'], [1280, 800, 'the-preserve', 'Blue']]) try {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(); let f = null;
     await p.goto(pageUrl('/cox-classic'), { waitUntil: 'load', timeout: 60000 }); await p.addStyleTag({ content: '#usercentrics-cmp-ui{display:none!important}' });
     for (let i = 0; i < 25 && !f; i++) { await p.waitForTimeout(1000); for (const q of p.frames()) if (await q.$('#bbs-holemap').catch(() => null)) f = q; } if (!f) throw new Error('the app did not open'); await p.waitForTimeout(2500);
     const box = () => p.evaluate(() => { const r = [...document.querySelectorAll('main iframe')].map(i => i.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return [r.left, r.top, r.width, r.height].map(Math.round).join(); }), before = await box();
-    await f.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-holemap', 'diamondhead-cardinal'); b.setAttribute('data-day', 'Check'); b.setAttribute('data-tee', 'White'); document.body.appendChild(b); b.click(); b.remove(); });
+    await f.evaluate(([course, tee]) => { const b = document.createElement('button'); b.setAttribute('data-holemap', course); b.setAttribute('data-day', 'Check'); b.setAttribute('data-tee', tee); document.body.appendChild(b); b.click(); b.remove(); }, [course, tee]);
     let g = null; for (let i = 0; i < 15 && !g; i++) { await p.waitForTimeout(800); g = p.frames().find(q => q.name().startsWith('aerial:')); } if (!g) throw new Error('the map did not open'); await g.click('#begin', { timeout: 10000 }); await g.waitForFunction(() => document.getElementById('pic').naturalWidth > 0, null, { timeout: 20000 });
     const open = await box(), text = (await g.textContent('#ttl')) + ', ' + (await g.textContent('#stl')), wide = await g.evaluate(async () => { const u = [...new Set(document.documentElement.outerHTML.match(/https:\/\/static\.wixstatic\.com\/media\/[\w~.]+\.jpg/g))]; return (await Promise.all(u.map(s => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = s; })))).join(); });
-    await p.screenshot({ path: `screenshots/holemap-${w}.png` }); await g.click('#shut'); await p.waitForTimeout(1500); const after = await box();
-    const good = open === [0, 0, w, h].join() && after === before && wide.split(',').length === 18 && !/(^|,)0(,|$)/.test(wide);
-    console.log(`${good ? 'ok' : 'WARN'} hole map ${w}x${h}: ${text}; box ${before} -> ${open} -> ${after}; photos ${wide}`); await ctx.close();
+    await p.screenshot({ path: `screenshots/holemap-${w}-${course}.png` }); await g.click('#shut'); await p.waitForTimeout(1500); const after = await box();
+    const good = open === [0, 0, w, h].join() && after === before && wide.split(',').length === 54 && new RegExp('^Hole 1 +' + tee).test(text) && !/(^|,)0(,|$)/.test(wide);
+    console.log(`${good ? 'ok' : 'WARN'} hole map ${w}x${h}: ${text}; box ${before} -> ${open} -> ${after}; photos ${wide.split(',').length}, ${[...new Set(wide.split(','))].join()} wide`); await ctx.close();
   } catch (e) { console.log(`WARN hole map ${w}x${h}: ` + String(e).slice(0, 200)); }
   if (/#holemap/.test(input)) { await browser.close(); process.exit(0); }
 }

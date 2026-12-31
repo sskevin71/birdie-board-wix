@@ -24,7 +24,7 @@ html.hm-on,html.hm-on body{overflow:hidden}
    Marks stay on the phone. To undo, remove this block and the
    two bbsHole lines in trip(). */
 (function(){
-var MAPS=[{id:'diamondhead-cardinal',is:/cardinal/i},{id:'grand-bear',is:/grand bear/i,soon:1},{id:'the-preserve',is:/\bpreserve\b/i,soon:1}],SOON=false,TEES=/\b(Black|Blue|White|Gold|Red|Green|Grizzly|Golden|Brown|Teddy)\b/i,KEY='bbsHoleMap',box=null,made=null,from=null,title='';
+var MAPS=[{id:'diamondhead-cardinal',is:/cardinal/i},{id:'grand-bear',is:/grand bear/i},{id:'the-preserve',is:/\bpreserve\b/i}],SOON=false,TEES=/\b(Black|Blue|White|Gold|Red|Green|Grizzly|Golden|Brown|Teddy)\b/i,KEY='bbsHoleMap',box=null,made=null,from=null,title='';
 function mapOf(c){for(var i=0;i<MAPS.length;i++)if(MAPS[i].is.test(String(c||''))&&(!MAPS[i].soon||SOON))return MAPS[i].id;return ''}
 function teeOf(t){var m=String(t||'').match(TEES);return m?m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase():''}
 function keep(v){try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}}

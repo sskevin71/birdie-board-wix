@@ -4,9 +4,9 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const COURSES = ['sterling', 'diamondhead-cardinal', 'grand-bear', 'the-preserve'], dirOf = c => path.join(root, 'data', c, 'aerial');
-// On the live site: Diamondhead Cardinal only (Kevin, Dec 30 2026: "put it live on Cox Classic"). Sterling, The Grand Bear and The Preserve stay on test copies until he says so.
+// On the live site: Diamondhead Cardinal (Kevin, Dec 30 2026: "put it live on Cox Classic"), The Grand Bear and The Preserve (Dec 31 2026: "Put both live"). Sterling stays a test copy until he says so.
 // A course added here needs its photos in the site's media first (scripts/course-photos.mjs, data/<course>/aerial/media.json).
-export const LIVE = ['diamondhead-cardinal'];
+export const LIVE = ['diamondhead-cardinal', 'grand-bear', 'the-preserve'];
 const media = c => { const m = JSON.parse(fs.readFileSync(path.join(dirOf(c), 'media.json'), 'utf8')).photos; return Array.from({ length: 18 }, (_, i) => 'https://static.wixstatic.com/media/' + m[String(i + 1).padStart(2, '0')]); };
 export const courses = (list = COURSES) => list.map(c => JSON.parse(fs.readFileSync(path.join(dirOf(c), 'course.json'), 'utf8')));
 export function aerialHtml(photos = 'photos/', only = COURSES) {
