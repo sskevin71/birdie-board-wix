@@ -6,14 +6,14 @@ import fs from 'fs'; import os from 'os'; import path from 'path'; import { file
 const here = path.dirname(fileURLToPath(import.meta.url)), src = path.join(here, '../../src/backend');
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pob-'));
-for (const f of ['handicaps.js', 'teamHandicap.js', 'teamBall.js', 'skins.js', 'results.js', 'tournamentSheet.js']) fs.writeFileSync(path.join(dir, f), fs.readFileSync(path.join(src, f), 'utf8').replace(/from 'backend\/(\w+)'/g, "from './$1.js'"));
+for (const f of ['handicaps.js', 'teamHandicap.js', 'teamBall.js', 'skins.js', 'results.js', 'eventSetup.js', 'tournamentSheet.js']) fs.writeFileSync(path.join(dir, f), fs.readFileSync(path.join(src, f), 'utf8').replace(/from 'backend\/(\w+)'/g, "from './$1.js'"));
 // Dec 29 2026: a score is now saved through cardSave.js (two phones), so the real file runs here too, over the little table store in db.js.
 fs.writeFileSync(path.join(dir, 'cardSave.js'), fs.readFileSync(path.join(src, 'cardSave.js'), 'utf8').replace("'backend/safeData'", "'./db.js'").replace(/from 'backend\/(\w+)'/g, "from './$1.js'"));
 fs.writeFileSync(path.join(dir, 'db.js'), `
-export const DB = { Events: [], Entries: [], Scores: [], Courses: [] }; const copy = x => JSON.parse(JSON.stringify(x)); let n = 0;
+export const DB = { Events: [], Entries: [], Scores: [], Courses: [], ClubCharges: [] }; const copy = x => JSON.parse(JSON.stringify(x)); let n = 0;
 const wixData = { get: async (c, id) => { const x = DB[c].find(x => x._id === id); return x ? copy(x) : null; }, save: async (c, r) => { const i = DB[c].findIndex(x => x._id === r._id); if (i >= 0) DB[c][i] = copy(r); else DB[c].push(copy(r)); return r; },
   insert: async (c, r) => { if (DB[c].some(x => x._id === r._id)) throw new Error('WDE0074'); DB[c].push(copy(r)); return r; }, remove: async (c, id) => { DB[c] = DB[c].filter(x => x._id !== id); },
-  query: c => { const f = []; const q = { eq: (k, v) => (f.push(r => r[k] === v), q), hasSome: (k, v) => (f.push(r => v.includes(r[k])), q), limit: () => q, run: () => DB[c].filter(r => f.every(g => g(r))), find: async () => ({ items: copy(q.run()) }) }; return q; } };
+  query: c => { const f = []; const q = { ne: (k, v) => (f.push(r => r[k] !== v), q), eq: (k, v) => (f.push(r => r[k] === v), q), hasSome: (k, v) => (f.push(r => v.includes(r[k])), q), limit: () => q, run: () => DB[c].filter(r => f.every(g => g(r))), find: async () => ({ items: copy(q.run()) }) }; return q; } };
 export default wixData; export class Say extends Error {}
 export async function changeRow(c, id, rev, make) { const r = await wixData.get(c, id); if (!r || make(r) === false) return r; r[rev] = String(++n); return wixData.save(c, r); }
 `);
@@ -23,11 +23,11 @@ const grab = (s, name) => { const i = s.indexOf(name); if (i < 0) throw new Erro
 const line = (s, name) => { const i = s.indexOf(name); return s.slice(i, s.indexOf('\n', i)); };
 fs.writeFileSync(path.join(dir, 'h.js'), `
 import { applyAllowance } from './handicaps.js'; import { teamHandicap, isTeamEvent, ownHandicaps, showsTeamHandicap, teamHcps, round2, teamNet } from './teamHandicap.js';
-import { teamScore as _teamScore, teamBallKind } from './teamBall.js'; import { computeSkins, skinGames, skinTeams } from './skins.js'; import { scoringDays } from './results.js';
+import { teamScore as _teamScore, teamBallKind } from './teamBall.js'; import { computeSkins, skinGames, skinTeams } from './skins.js'; import { scoringDays } from './results.js'; import { skinsPrice, skinsSplit, skinsShare, skinsCharged, skinsDays } from './eventSetup.js';
 import wixData, { DB } from './db.js'; import { saveScore as _saveScore, netFromCards as _netFromCards, postFromCards as _postFromCards } from './cardSave.js'; export { DB };
 const SA = {}, _FRESH = {}, ORG = 'sterling-mga', _plain = p => p, _round2 = round2;
 const ALL = async q => q.run();
-const webMethod = (p, f) => f, Permissions = {}, admin = async () => ({ firstName: 'T', lastName: 'B' }), _scAssert = () => {}, splitPct = () => null;
+const webMethod = (p, f) => f, Permissions = {}, admin = async () => ({ firstName: 'T', lastName: 'B' }), _scAssert = () => {}, splitPct = () => null, _cmbSettings = async () => ({ s: { skinsPerDay: 20 } });
 const _teamHcp = teamHandicap, _isTeamEv = isTeamEvent, _ownHcps = ownHandicaps, _teamHcps = teamHcps, _applyAllow = applyAllowance;
 const _capCourse = async () => DB.Courses[0];
 ${line(mga, 'const _hcpPlay = ')}
@@ -38,7 +38,6 @@ ${line(mga, 'export function teamHcpSaved')}
 ${line(mga, 'async function _evSi(')}
 ${line(mga, 'const _postCard = ')}
 ${grab(mga, 'export async function saveOwnBallTeam')}
-${line(board, 'function skinsPotBuyIn')}
 ${grab(board, 'function _skinDayHoles')}
 export ${grab(board, 'async function skinsData')}
 ${grab(board, 'export const boardSaveScores')}
