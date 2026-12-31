@@ -30,15 +30,7 @@ jobs:
       - name: Run the tests
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
-          AERIAL_SHOTS: ${{ runner.temp }}/shots
-        run: node tests/run.mjs aerial-marks cox-holemap --timeout 900 --out "$RUNNER_TEMP/results"
-
-      # On this branch only, taken out before any merge: made-up marks on public photos, printed so they can be looked at.
-      - name: Show the hole map screens
-        if: always()
-        run: |
-          cat "$RUNNER_TEMP/results/aerial-marks.txt" "$RUNNER_TEMP/results/cox-holemap.txt" || true
-          cd "$RUNNER_TEMP/shots"; for f in cox-390-*.jpg cox-1280-*.jpg cox-320-8*.jpg cox-320-9*.jpg 0-courses.jpg 11-*844*.jpg; do echo "SHOT $f"; base64 -w 4000 "$f"; echo "SHOTEND"; done || true
+        run: node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
 
       - name: Keep the full output
         if: always()
