@@ -2,6 +2,7 @@
 // real rules (src/backend/gamesCore.js) behind the taps. Every button, first load and after a refresh, at 390, 768 and 1280.
 // usage: node tests/local/games-screens.mjs <ec.html made by codec.mjs dec src/public/eventCenterApp.js> [data.json shots-folder]
 //   data.json (optional, for pictures only; never put real names in this repo): { host, people: [{name}], games: [{day,start,end,course,courseId,spots,note}] }
+import { pickDate } from './pick-date.mjs';
 import { open } from './harness.mjs';
 import fs from 'fs';
 import os from 'os';
@@ -162,7 +163,7 @@ for (const w of [Number(process.env.WIDTH)]) { // one size per run (see the top)
     await card(p, 1).locator('[data-a=edit]').click(); await wait(p); ok((await p.inputValue('#kgStart')) === '10:23' && (await p.inputValue('#kgSpots')) === '4', w + ' host: Change game is filled in'); await fit(p, w + ' host, game form'); await p.fill('#kgStart', '10:31'); await p.selectOption('#kgSpots', '5'); await p.locator(K + '[data-a=saveGame]').click(); await wait(p); ok(/10:31 AM/.test(await card(p, 1).innerText()) && /3 spots/.test(await card(p, 1).innerText()), w + ' host: new time and spots show');
     await card(p, 1).locator('[data-a=cancel]').click(); await wait(p); ok(/Tap again/.test(await card(p, 1).innerText()), w + ' host: Cancel game asks once more'); await card(p, 1).locator('[data-a=cancel]').click(); await wait(p); ok(/Cancelled/.test(await card(p, 1).innerText()), w + ' host: cancelled shows on the card'); await card(p, 1).locator('[data-a=undo]').click(); await wait(p); ok(!/Cancelled/.test(await card(p, 1).innerText()), w + ' host: put back on');
     await p.locator(K + '[data-t=add]').click(); await wait(p); await p.locator(K + '[data-a=saveGame]').click(); await wait(p); ok(/Pick the day/.test(await txt(p, '.km')), w + ' host: a game with no day is caught, form stays');
-    await p.fill('#kgDay', iso(12)); await p.fill('#kgStart', '09:10'); await p.fill('#kgCourse', 'Sam'); await wait(p, 700); await p.locator(K + '[data-c="0"]').click(); await wait(p); await p.locator(K + '[data-a=saveGame]').click(); await wait(p); ok((await p.locator(K + '.kc').count()) === data.games.length + 1 && /Sample Links/.test(await txt(p, '.kl')), w + ' host: adds a game at a course from the list');
+    await pickDate(p, '#kgDay', iso(12)); await p.fill('#kgStart', '09:10'); await p.fill('#kgCourse', 'Sam'); await wait(p, 700); await p.locator(K + '[data-c="0"]').click(); await wait(p); await p.locator(K + '[data-a=saveGame]').click(); await wait(p); ok((await p.locator(K + '.kc').count()) === data.games.length + 1 && /Sample Links/.test(await txt(p, '.kl')), w + ' host: adds a game at a course from the list');
   }
   await p.locator(K + '[data-t=people]').click(); await wait(p); ok((await p.locator(K + '.pr [data-p]').count()) >= data.people.length, w + ' host: golfers list'); await fit(p, w + ' host, golfers'); await shot(p, w + '-5-host-golfers');
   if (!dataFile) {
