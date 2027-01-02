@@ -33,6 +33,11 @@ jobs:
           SHOTS: ${{ runner.temp }}/results/shots
         run: mkdir -p "$SHOTS" && node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
 
+      - name: Show it in the log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/results"; for f in *.txt; do echo "TXT $f"; cat "$f"; done; for f in shots/fm-*.jpg; do echo "PIC $f"; base64 -w 4000 "$f"; echo "END"; done
+
       - name: Keep the full output
         if: always()
         uses: actions/upload-artifact@v4
