@@ -30,7 +30,7 @@ const pic = (p, n) => (shots ? p.screenshot({ path: path.join(shots, n + '.jpg')
 const fits = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 const small = p => p.evaluate(() => [...document.querySelectorAll('#bbsHH *')].filter(x => x.offsetParent && x.children.length === 0 && x.textContent.trim() && parseFloat(getComputedStyle(x).fontSize) < 16).map(x => x.textContent.trim().slice(0, 30)));
 const txt = (p, s) => p.evaluate(q => { const e = document.querySelector(q); return e ? e.innerText.replace(/\s+/g, ' ') : ''; }, s), val = (p, s) => p.evaluate(q => (document.querySelector(q) || {}).value, s);
-const holes = async p => { for (let i = 0; i < 12; i++) { await p.click('#tHoles').catch(() => 0); try { await p.waitForSelector('#bbsHH .hhck', { timeout: 1500 }); break; } catch (e) { /* still loading */ } } await p.waitForTimeout(300); };
+const holes = async (p, sel = '#bbsHH .hhck') => { for (let i = 0; i < 15 && !(await p.$(sel)); i++) { if (i && i % 5 === 0) { console.log('     (slow start: ' + (await txt(p, '#bbsHH')).slice(0, 60) + ' ' + (await p.evaluate(() => (window.__unknown || []).join() + '|' + (window.__calls || []).slice(-3).join()))); await p.reload(); await p.waitForTimeout(1500); } await p.click('#tHoles', { timeout: 1500 }).catch(() => 0); await p.waitForSelector(sel, { timeout: 1500 }).catch(() => 0); } await p.waitForTimeout(300); };
 await Promise.all([390, 820, 1280].map(async w => { // side by side, so it is done in a minute
   // ---- an event: who I keep score for
   let { browser, page, errs } = await open(capFile, mocks(EV(), 'ev' + w), w); page.setDefaultTimeout(8000); await holes(page);
@@ -58,7 +58,7 @@ await Promise.all([390, 820, 1280].map(async w => { // side by side, so it is do
   ok(await page.evaluate(() => document.getElementById('hhTeam').checked && document.querySelector('#bbsHH details').open && document.querySelector('[data-ei="0"]').value === '16'), w + ' a Pinehurst opens with your index in the box too'); await browser.close();
 
   // ---- with a tee time group: its button goes straight to the holes, except when a name fits two golfers
-  ({ browser, page, errs } = await open(capFile, mocks('window.__GR=1;' + EV(), 'gr' + w), w)); page.setDefaultTimeout(8000); for (let i = 0; i < 12 && !(await page.$('#bbsHH [data-g]')); i++) { await page.click('#tHoles').catch(() => 0); await page.waitForTimeout(500); }
+  ({ browser, page, errs } = await open(capFile, mocks('window.__GR=1;' + EV(), 'gr' + w), w)); page.setDefaultTimeout(8000); await holes(page, '#bbsHH [data-g]');
   await page.click('#bbsHH [data-g="0"]'); await page.waitForTimeout(700); t = await txt(page, '#bbsHH'); ok(/More than one golfer fits Jeff Twin/.test(t) && await page.isVisible('#bbsHH [data-kn="3"][data-kv="3.4"]'), w + ' group button: asks once which Jeff, with both names in view'); await pic(page, 'index-two-names-' + w);
   await page.click('#bbsHH [data-kn="3"][data-kv="3.4"]'); await page.waitForTimeout(500); ok(!/More than one golfer fits Jeff/.test(await txt(page, '#bbsHH')), w + ' the question goes away once answered'); await page.click('#bbsHH [data-g="0"]'); await page.waitForTimeout(500); ok(/Jeff Twin · plays to 3/.test(await txt(page, '#bbsHH')) && !errs.length, w + ' and scoring starts ' + errs.join(';')); await browser.close();
 
