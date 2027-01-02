@@ -9,7 +9,7 @@ const D20 = '2026-12-20T18:00:00Z';
 const FILE = `
 var KN = { 'pete sampson': { hit: { name: 'Peter Sampson', index: 19, asOf: '${D20}' }, many: [] }, 'kevin sample': { hit: { name: 'Kevin Sample', index: 16, asOf: '${D20}' }, many: [] }, 'kurt plus': { hit: { name: 'Kurt Plus', index: -1.5, asOf: '${D20}' }, many: [] },
   'jeff twin': { hit: null, many: [{ name: 'Jeff Twin', index: 12.1, asOf: '${D20}' }, { name: 'Jeffrey Twin JR', index: 3.4, asOf: '${D20}' }] }, 'noel blank': { hit: { name: 'Noel Blank', index: null, asOf: null }, many: [] } };
-MOCK.golferIndex = function (n) { (window.__looked = window.__looked || []).push(n); return KN[String(n).toLowerCase()] || { hit: null, many: [] }; }; MOCK.storeSterlingLookup = function () { return []; };
+MOCK.golferIndex = function (n) { (window.__looked = window.__looked || []).push(n); return KN[String(n).toLowerCase()] || { hit: null, many: [] }; }; MOCK.storeSterlingLookup = function (q) { return /^jeff/i.test(q) ? [{ first: 'Jeff', last: 'Twin', index: 12.1 }, { first: 'Jeffrey', last: 'Twin JR', index: 3.4 }] : []; };
 var TEES = [{ name: 'White', yards: 6100, rating: 72, slope: 113, par: 72 }, { name: 'Gold', yards: 5600, rating: 70, slope: 113, par: 72 }];
 function plays(ix, t) { var x = TEES.filter(function (q) { return q.name === t; })[0], v = ix + x.rating - x.par; return ix == null ? null : Math.round(Math.abs(v) + 1e-9) * Math.sign(v) || 0; }
 `;
@@ -90,6 +90,7 @@ await Promise.all([390, 820, 1280].map(async w => { // side by side, so it is do
   // ---- a course with no rated tees: the box is the handicap itself
   ({ browser, page, errs } = await open(capFile, mocks(RD, 'rd' + w), w)); page.setDefaultTimeout(8000); await page.waitForTimeout(600);
   await page.evaluate(() => [...document.querySelectorAll('#bbsHH button')].find(b => /new round/i.test(b.textContent)).click()); await page.waitForTimeout(500); await page.click('#hhAP'); await page.keyboard.type('Kurt Plus'); await page.waitForTimeout(700);
+  await page.click('#hhAP'); await page.keyboard.type('Jeff'); await page.waitForTimeout(700); await page.click('[data-pl="2"] [data-sm="0"]'); await page.waitForTimeout(500); ok((await val(page, '[data-pn="2"]')) === 'Jeff Twin' && (await val(page, '[data-ph="2"]')) === '12' && !/Pick one/.test(await txt(page, '[data-kx="2"]')), w + ' tapping one Jeff in the list as you type settles it');
   ok((await val(page, '[data-ph="1"]')) === '+2', w + ' no course tees: +1.5 goes in as +2'); ok(!errs.length, w + ' no page errors ' + errs.join(';')); await browser.close();
 }));
 console.log(bad ? 'FAIL ' + bad : 'PASS all'); process.exit(bad ? 1 : 0);

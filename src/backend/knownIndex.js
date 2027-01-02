@@ -26,7 +26,7 @@ export async function groupsOf(viewer) {
  * many when the person has to choose. index is null when he is on file without one. A plus 2 is -2.
  */
 export async function knownGolfers(viewer, names) {
-  const out = new Map(), list = [...new Set((names || []).map(n => String(n || '').trim()).filter(Boolean))].slice(0, 120);
+  const out = new Map(), list = [...new Set((names || []).map(n => String(n || '').trim()).filter(Boolean))].slice(0, 400);
   if (!list.length) return out;
   const orgs = await groupsOf(viewer);
   if (orgs && !orgs.length) return out;

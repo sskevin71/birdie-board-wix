@@ -40,7 +40,7 @@ var klook=function(p){knLook(p).then(function(){var i=f.players.indexOf(p);if(O=
 f.players.forEach(function(p,i){kx(i);if(p.name)klook(p)});`);
 put(`f.players[i].name=el.value;clearTimeout(tm);`, `var P0=f.players[i];P0.name=el.value;if(P0.lkN!=null&&P0.lkN!==el.value.replace(/\\s+/g,' ').trim()){knClear(P0);P0.lkN=null;P0.lkP=null;kshow(i)}clearTimeout(tm);`);
 put(`tm=setTimeout(function(){call('storeSterlingLookup',el.value).then(function(list){if(!box||!list||!list.length){`, `tm=setTimeout(function(){klook(P0);call('storeSterlingLookup',el.value).then(function(list){if(!box||!list||!list.length||P0.file){`);
-put(`p.name=x.first+' '+x.last;if(x.index!=null){p.index=String(x.index<0?'+'+(-x.index):x.index);if(!hasT&&!p.hcp)p.hcp=hcpT(Math.sign(x.index)*Math.round(Math.abs(x.index)))}draw()`, `p.name=x.first+' '+x.last;draw()`);
+put(`p.name=x.first+' '+x.last;if(x.index!=null){p.index=String(x.index<0?'+'+(-x.index):x.index);if(!hasT&&!p.hcp)p.hcp=hcpT(Math.sign(x.index)*Math.round(Math.abs(x.index)))}draw()`, `p.name=x.first+' '+x.last;if(x.index!=null){knClear(p);p.lkN=p.name.replace(/\\s+/g,' ').trim();p.lkP=null;p.file={name:p.name,index:x.index,asOf:null};p.index='';p.hcp='';p.auto=false;p.autoH=false;knFill(p,x.index)}draw()/* this very golfer was picked: no second look-up */`);
 put(`f.players[+el.getAttribute('data-ph')].hcp=(/^\\s*\\+/.test(el.value)?'+':'')+el.value.replace(/\\D/g,'')}`, `var p=f.players[+el.getAttribute('data-ph')];p.autoH=false;p.hcp=(/^\\s*\\+/.test(el.value)?'+':'')+el.value.replace(/\\D/g,'')}`);
 put(`var i=+el.getAttribute('data-pi');f.players[i].index=el.value;pp(i)}`, `var i=+el.getAttribute('data-pi');f.players[i].index=el.value;f.players[i].auto=false;pp(i);kx(i)}`);
 put(`o.busy=true;o.err='';draw();
