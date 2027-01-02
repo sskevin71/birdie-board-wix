@@ -1,0 +1,9 @@
+{
+ "note": "January 2-Man Modified Pinehurst. Kevin, Jan 1 2027: \"It's 10, 7, 5, 3.\" and \"first place, each person gets 10. Second place, each person gets 7. Third place, each person gets 5. Fourth place, each person gets 3.\", plus the 2 for playing behind the scenes. 8, 6, 4, 2 came from the 2024 handbook. Applied only while the event still uses the Team table.",
+ "eventId": "49d34d71-5982-4153-af2a-c121f6dd7099",
+ "rules": { "pointsTable": { "was": "team", "is": "standard" } },
+ "record": { "by": "Kevin Squyres", "where": "Site update", "title": "January 2-Man Modified Pinehurst", "organizationId": "sterling-mga", "changes": [
+  { "key": "pointsTable", "label": "Points table", "from": "Team", "to": "Standard", "moves": "points" },
+  { "key": "details.points", "label": "Points by place, each player", "from": "8, 6, 4, 2", "to": "10, 7, 5, 3", "moves": "points" } ] },
+ "until": "2027-03-01T06:00:00Z"
+}

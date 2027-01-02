@@ -1,0 +1,7 @@
+{
+ "note": "The Team points table, used by any two-man event that picks it. Kevin, Jan 1 2027: \"It's 10, 7, 5, 3.\" and \"first place, each person gets 10. Second place, each person gets 7. Third place, each person gets 5. Fourth place, each person gets 3.\", plus the 2 for playing behind the scenes. 8, 6, 4, 2 came from the 2024 handbook. Applied only while the table still has the handbook's numbers.",
+ "pointsTable": "team",
+ "organizationId": "sterling-mga",
+ "places": { "was": [8, 6, 4, 2], "is": [10, 7, 5, 3] },
+ "until": "2027-03-01T06:00:00Z"
+}
