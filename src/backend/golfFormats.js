@@ -9,6 +9,8 @@
 //
 // WHAT THE SITE SCORES on a client event (its entries have no teams): each player's strokes, gross and net. So:
 //   'all'    the live board ranks it, gross and net (individual stroke play)
+//   'team'   own-ball team formats the side card works out (backend/playSides.js, when it is in the site): low gross and low net for each team,
+//            once it is set who plays together. Until then the live board shows no places and no net.
 //   'gross'  one ball a team, low score: the live board puts the scores in gross order. Net is not worked out, because each player's own
 //            handicap is not the team's handicap.
 //   'keep'   every hole score is kept, but the site does not work out points, matches, best balls or the winner.
@@ -23,7 +25,7 @@ export const FORMATS = [
   F(SC, '3-person scramble', [3], 'one', 'low', 'Three players hit, pick the best shot, and all play from there until it is holed. One score a hole.', ['threesome scramble'], 1),
   F(SC, '2-person scramble', [2], 'one', 'low', 'Both partners hit, pick the better shot, and both play from there until it is holed. One score a hole.', ['partner scramble'], 1),
   F(IN, 'Stroke play', [1], 'own', 'low', 'Play your own ball and count every stroke. The lowest total wins.', ['medal play', 'individual stroke play', 'individual', 'low gross', 'low net', 'gross and net'], 1),
-  F(ON, '2-person Pinehurst (Chapman)', [2], 'one', 'low', 'Both partners tee off, then each plays the other’s tee shot. Pick the better ball and take turns hitting it until it is holed.', ['pinehurst', 'chapman', 'pinehurst chapman', 'chapman pinehurst', 'chapman system', 'pinehurst system', 'american foursomes'], 1),
+  F(ON, '2-person Pinehurst (Chapman)', [2], 'one', 'low', 'Both partners tee off, then each plays the other’s tee shot. Pick the better ball and take turns hitting it until it is holed.', ['chapman', 'pinehurst chapman', 'chapman pinehurst', 'chapman system', 'pinehurst system', 'american foursomes'], 1),
   F(OW, '2-person Modified Pinehurst', [2], 'own', 'low', 'Both partners tee off, then each plays the other’s tee shot and keeps that ball to the hole. The better ball counts. Some clubs use this name for greensomes.', ['modified pinehurst', 'modified chapman'], 1),
   F(OW, '2-person best ball', [2], 'own', 'low', 'Each partner plays their own ball the whole hole. The lower score counts for the team.', ['better ball', 'four ball', 'fourball', 'four-ball', 'two man best ball', 'better ball of partners'], 1),
   F(OW, 'Shamble', [2, 3, 4], 'own', 'low', 'Everyone tees off and the team picks the best drive. From there each player plays their own ball in. Your rules say which scores count.', ['champagne scramble', 'bramble', 'texas shamble'], 1),
@@ -144,9 +146,11 @@ function same(f, r) {
   if (bare) bare.splice(bare.indexOf(String(r.size)), 1);
   return [f.n].concat(f.a).some(function (x) { const y = flat(x), z = y.replace(/^[2-6] /, ''); return y === q || (r.size && f.z.indexOf(r.size) >= 0 && (y === bare.join(' ') || z === bare.join(' '))); });
 }
-/** The format this name is, or null. Brackets are ignored: "2-man Pinehurst" and "2-man Pinehurst (Chapman)" are the same. */
+/** "Pinehurst" alone is two games: one ball (Chapman), or each keeps the other's tee shot (Modified). The box asks which. */
+export function plainPinehurst(name) { const r = readQuery(name); return r.t.filter((w, i) => !(r.size && w === String(r.size))).join(' ') === 'pinehurst'; }
+/** The format this name is, or null. Brackets are ignored: "Cha cha cha" and "Cha cha cha (1-2-3 best ball)" are the same. */
 export function knownFormat(name, more) {
-  const s = String(name || '').trim(); if (!s) return null;
+  const s = String(name || '').trim(); if (!s || plainPinehurst(s)) return null;
   const all = (more || []).concat(FORMATS), r = readQuery(s), r2 = readQuery(s.replace(/\([^)]*\)/g, ' '));
   for (const q of [r, r2]) { if (!q.t.length) continue; const size = all.filter(f => same(f, q)); if (size.length) return size.filter(f => !q.size || f.z.indexOf(q.size) >= 0)[0] || size[0]; }
   return null;
@@ -180,14 +184,19 @@ function near(a, b) {
   const x = a.slice(i), y = b.slice(i);
   return x === y || x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
-/** What the site does with the scores: 'all', 'gross' or 'keep' (see the top of this file). */
-export function siteScores(f) { return !f || f.src ? 'keep' : f.n === 'Stroke play' ? 'all' : f.b === 'one' && f.w === 'low' && f.z[0] > 1 ? 'gross' : 'keep'; }
+/* Is the side card (backend/playSides.js: who plays together, team low gross and low net) in the site? tests/local/fmt-build.mjs writes this line. */
+const SIDES_ON = false;
+/** The own-ball team formats the side card works out, and the name each has there. Every other own-ball format counts scores another way. */
+export const CARD = { '2-person Modified Pinehurst': '2-man Modified Pinehurst', '2-person best ball': '2-man best ball', 'Shamble': 'Shamble' };
+/** What the site does with the scores: 'all', 'team', 'gross' or 'keep' (see the top of this file). */
+export function siteScores(f) { return !f || f.src ? 'keep' : f.n === 'Stroke play' ? 'all' : SIDES_ON && CARD[f.n] ? 'team' : f.b === 'one' && f.w === 'low' && f.z[0] > 1 ? 'gross' : 'keep'; }
 export const SCORE_WORDS = {
   all: 'The site scores this one: places, gross and net.',
+  team: 'Pick who plays together when you score, and the site works out each team’s low gross and low net.',
   gross: 'The site puts teams in order by gross score. It does not work out a team net.',
   keep: 'The site keeps every score, but it does not work out the winner. You do that part.'
 };
-export const SCORE_TAG = { all: 'Site scores it', gross: 'Gross order only', keep: 'Scores kept, no winner' };
+export const SCORE_TAG = { all: 'Site scores it', team: 'Team gross and net', gross: 'Gross order only', keep: 'Scores kept, no winner' };
 /*fm-end*/
 
 const BALL = { own: 'own', one: 'one', mix: 'mix' }, WON = { low: 'low', pts: 'pts', match: 'match', other: 'other' };
@@ -214,15 +223,25 @@ export function formatInfo(name, known, now) {
   if (f) { o.how = f.h; o.ball = f.b; o.won = f.w; if (f.link) o.link = f.link; }
   return o;
 }
-/** The event's own format note, only while it is about the format the event has now. Never on a Sterling MGA event. */
+/** The event's own format note, only while it is about the format the event has now. Never on a Sterling MGA event. What the site does with the
+ *  scores is worked out again each time, so an event saved before the site could score its format follows. */
 export function formatNote(ev) {
   const i = ev && ev.gameSettings && ev.gameSettings.formatInfo;
-  return i && typeof i === 'object' && ev.organizationId !== 'sterling-mga' && txt(i.name, 300) === txt(ev.format, 300) && SCORE_WORDS[i.scores] ? i : null;
+  if (!(i && typeof i === 'object' && ev.organizationId !== 'sterling-mga' && txt(i.name, 300) === txt(ev.format, 300) && SCORE_WORDS[i.scores])) return null;
+  return { ...i, scores: i.src === 'list' ? siteScores(knownFormat(i.name)) : SIDES_ON && i.src === 'typed' && plainPinehurst(i.name) ? 'team' : 'keep' };
+}
+/** The side-card format to start "who plays together" on, or ''. listed: playSides.js listedFormat, which reads any words; a format from the
+ *  box says exactly what it is, so "4-person best ball" or "Best ball match play" never starts as a 2-man best ball. */
+export function sideWant(ev, listed) {
+  const i = formatNote(ev); if (!i || (i.src === 'typed' && plainPinehurst(i.name))) return listed(ev && ev.format);
+  const f = i.src === 'list' ? knownFormat(i.name) : null; if (!f) return '';
+  return CARD[f.n] || (i.scores === 'gross' && !(readQuery(i.name).size > 4) ? listed(i.name) : '');
 }
 /** The live board's note for a format the site does not fully score, with its rows put right: 'gross' = gross order, no net; 'keep' = no
- *  places and no net, in name order. null when the site scores it (stroke play), for every older event, and for the MGA. */
-export function boardNote(ev, flights) {
-  const i = formatNote(ev); if (!i || i.scores === 'all') return null;
+ *  places and no net, in name order. sided: who plays together is set, so the board already has each team's own low gross and low net.
+ *  null when the site scores it (stroke play), for every older event, and for the MGA. */
+export function boardNote(ev, flights, sided) {
+  const i = formatNote(ev); if (!i || i.scores === 'all' || (sided && i.scores !== 'keep')) return null;
   const isOut = r => r.status === 'WD' || r.status === 'NS', gross = i.scores === 'gross', v = r => (r.grossToPar == null ? 999 : r.grossToPar);
   for (const f of flights) {
     f.rows.forEach(r => { r.net = null; r.netToPar = null; if (!isOut(r)) r.pos = ''; });

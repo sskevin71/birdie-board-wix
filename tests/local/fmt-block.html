@@ -9,12 +9,12 @@
 .fm-l .fm-o b{display:block;font-size:16px}
 .fm-l .fm-o span{display:block;color:#4d5661;font-size:16px;font-weight:400}
 .fm-l .fm-o i{display:block;font-style:normal;font-size:16px;font-weight:700;color:#5b6470}
-.fm-l .fm-o i.all{color:#1F5E3A}
+.fm-l .fm-o i.all,.fm-l .fm-o i.team{color:#1F5E3A}
 .fm-l .fm-use{background:#FFFBF2}
 .fm-n{box-sizing:border-box;margin:8px 0 2px;padding:10px 12px;border:1px solid #e5dcc5;border-left:4px solid #C9A86A;border-radius:10px;background:#FFFDF8;color:#0B1F33;font-size:16px;line-height:1.4;text-align:left;font-weight:400}
 .fm-n p{margin:0 0 6px;font-size:16px}.fm-n p:last-child{margin-bottom:0}
 .fm-n b{font-size:16px}
-.fm-n .fm-s{font-weight:700;color:#5b6470}.fm-n .fm-s.all{color:#1F5E3A}
+.fm-n .fm-s{font-weight:700;color:#5b6470}.fm-n .fm-s.all,.fm-n .fm-s.team{color:#1F5E3A}
 .fm-n a{color:#1F4E79;text-decoration:underline;display:inline-block;padding:11px 0}
 .fm-n .fm-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .fm-n .fm-b button{min-height:44px;padding:8px 16px;border:1px solid #0B1F33;border-radius:10px;background:#fff;color:#0B1F33;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
@@ -47,7 +47,7 @@ const FORMATS = [
   F(SC, '3-person scramble', [3], 'one', 'low', 'Three players hit, pick the best shot, and all play from there until it is holed. One score a hole.', ['threesome scramble'], 1),
   F(SC, '2-person scramble', [2], 'one', 'low', 'Both partners hit, pick the better shot, and both play from there until it is holed. One score a hole.', ['partner scramble'], 1),
   F(IN, 'Stroke play', [1], 'own', 'low', 'Play your own ball and count every stroke. The lowest total wins.', ['medal play', 'individual stroke play', 'individual', 'low gross', 'low net', 'gross and net'], 1),
-  F(ON, '2-person Pinehurst (Chapman)', [2], 'one', 'low', 'Both partners tee off, then each plays the other’s tee shot. Pick the better ball and take turns hitting it until it is holed.', ['pinehurst', 'chapman', 'pinehurst chapman', 'chapman pinehurst', 'chapman system', 'pinehurst system', 'american foursomes'], 1),
+  F(ON, '2-person Pinehurst (Chapman)', [2], 'one', 'low', 'Both partners tee off, then each plays the other’s tee shot. Pick the better ball and take turns hitting it until it is holed.', ['chapman', 'pinehurst chapman', 'chapman pinehurst', 'chapman system', 'pinehurst system', 'american foursomes'], 1),
   F(OW, '2-person Modified Pinehurst', [2], 'own', 'low', 'Both partners tee off, then each plays the other’s tee shot and keeps that ball to the hole. The better ball counts. Some clubs use this name for greensomes.', ['modified pinehurst', 'modified chapman'], 1),
   F(OW, '2-person best ball', [2], 'own', 'low', 'Each partner plays their own ball the whole hole. The lower score counts for the team.', ['better ball', 'four ball', 'fourball', 'four-ball', 'two man best ball', 'better ball of partners'], 1),
   F(OW, 'Shamble', [2, 3, 4], 'own', 'low', 'Everyone tees off and the team picks the best drive. From there each player plays their own ball in. Your rules say which scores count.', ['champagne scramble', 'bramble', 'texas shamble'], 1),
@@ -168,9 +168,11 @@ function same(f, r) {
   if (bare) bare.splice(bare.indexOf(String(r.size)), 1);
   return [f.n].concat(f.a).some(function (x) { const y = flat(x), z = y.replace(/^[2-6] /, ''); return y === q || (r.size && f.z.indexOf(r.size) >= 0 && (y === bare.join(' ') || z === bare.join(' '))); });
 }
-/** The format this name is, or null. Brackets are ignored: "2-man Pinehurst" and "2-man Pinehurst (Chapman)" are the same. */
+/** "Pinehurst" alone is two games: one ball (Chapman), or each keeps the other's tee shot (Modified). The box asks which. */
+function plainPinehurst(name) { const r = readQuery(name); return r.t.filter((w, i) => !(r.size && w === String(r.size))).join(' ') === 'pinehurst'; }
+/** The format this name is, or null. Brackets are ignored: "Cha cha cha" and "Cha cha cha (1-2-3 best ball)" are the same. */
 function knownFormat(name, more) {
-  const s = String(name || '').trim(); if (!s) return null;
+  const s = String(name || '').trim(); if (!s || plainPinehurst(s)) return null;
   const all = (more || []).concat(FORMATS), r = readQuery(s), r2 = readQuery(s.replace(/\([^)]*\)/g, ' '));
   for (const q of [r, r2]) { if (!q.t.length) continue; const size = all.filter(f => same(f, q)); if (size.length) return size.filter(f => !q.size || f.z.indexOf(q.size) >= 0)[0] || size[0]; }
   return null;
@@ -204,14 +206,19 @@ function near(a, b) {
   const x = a.slice(i), y = b.slice(i);
   return x === y || x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
-/** What the site does with the scores: 'all', 'gross' or 'keep' (see the top of this file). */
-function siteScores(f) { return !f || f.src ? 'keep' : f.n === 'Stroke play' ? 'all' : f.b === 'one' && f.w === 'low' && f.z[0] > 1 ? 'gross' : 'keep'; }
+/* Is the side card (backend/playSides.js: who plays together, team low gross and low net) in the site? tests/local/fmt-build.mjs writes this line. */
+const SIDES_ON = false;
+/** The own-ball team formats the side card works out, and the name each has there. Every other own-ball format counts scores another way. */
+const CARD = { '2-person Modified Pinehurst': '2-man Modified Pinehurst', '2-person best ball': '2-man best ball', 'Shamble': 'Shamble' };
+/** What the site does with the scores: 'all', 'team', 'gross' or 'keep' (see the top of this file). */
+function siteScores(f) { return !f || f.src ? 'keep' : f.n === 'Stroke play' ? 'all' : SIDES_ON && CARD[f.n] ? 'team' : f.b === 'one' && f.w === 'low' && f.z[0] > 1 ? 'gross' : 'keep'; }
 const SCORE_WORDS = {
   all: 'The site scores this one: places, gross and net.',
+  team: 'Pick who plays together when you score, and the site works out each team’s low gross and low net.',
   gross: 'The site puts teams in order by gross score. It does not work out a team net.',
   keep: 'The site keeps every score, but it does not work out the winner. You do that part.'
 };
-const SCORE_TAG = { all: 'Site scores it', gross: 'Gross order only', keep: 'Scores kept, no winner' };
+const SCORE_TAG = { all: 'Site scores it', team: 'Team gross and net', gross: 'Gross order only', keep: 'Scores kept, no winner' };
 /*END SHARED*/
 var ST={},P={},seq=0,MORE={},WAIT=900;
 function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
