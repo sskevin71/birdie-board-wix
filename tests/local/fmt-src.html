@@ -25,6 +25,7 @@
 @media (min-width:700px){.fm-n .fm-t{grid-template-columns:1fr 1fr 1fr}}
 .fm-n .fm-e{color:#9B1C1C;font-weight:700;margin-top:6px}
 .fm-how{margin-top:3px;color:#4d5661;font-size:16px;line-height:1.35}
+#bbsGV .kv .fm-how,#bbsGV .chg .fm-how{font-weight:400}
 .fm-how a{color:#1F4E79;display:inline-block;padding:11px 0}
 </style>
 <script id="bbs-fmt">
@@ -122,7 +123,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
   else if(a==='skip'){s.k='plain';s.teach=null;s.picked=1;paint(i)}
   else if(a==='save'){var f=form(i);if(!f){n.querySelector('.fm-e').textContent='Tell me how it’s played first, in a sentence or two.';$(i.id+'Th').focus();return}s.teach=f;s.teachFor=q;s.f={n:q,h:f.h,b:f.b,w:f.w,z:[f.z||1],a:[],src:'taught'};s.k='known';s.picked=1;paint(i)}});
 /* the charity form draws itself again while a format is being taught: what was typed there is kept */
-document.addEventListener('input',function(e){var n=e.target&&e.target.closest&&e.target.closest('.fm-n');if(!n)return;var i=$(n.id.slice(0,-1));if(i&&ST[i.id])ST[i.id].draft={h:($(i.id+'Th')||{}).value,z:($(i.id+'Tz')||{}).value,b:($(i.id+'Tb')||{}).value,w:($(i.id+'Tw')||{}).value}});
+document.addEventListener('input',function(e){var n=e.target&&e.target.closest&&e.target.closest('.fm-n');if(!n)return;var i=$(n.id.slice(0,-1)),er=n.querySelector('.fm-e');if(er)er.textContent='';if(i&&ST[i.id])ST[i.id].draft={h:($(i.id+'Th')||{}).value,z:($(i.id+'Tz')||{}).value,b:($(i.id+'Tb')||{}).value,w:($(i.id+'Tw')||{}).value}});
 /* The form around the box can be laid out again after it is drawn: the list and the note follow. The note only moves when its place changed, so nothing blinks. */
 function again(all){[].forEach.call(document.querySelectorAll('[data-fm]'),function(i){var n=note(i);if(!list(i).hidden)place(i);if(!n.hidden){if(all===true||n.__c!==cell(i)||n.parentNode!==n.__p)seat(i)}else if(ST[i.id]&&ST[i.id].k&&!n.innerHTML)paint(i)})}
 window.addEventListener('resize',function(){again(true)});
