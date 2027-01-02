@@ -79,7 +79,7 @@ for (const w of [390, 1280]) {
   s = await page.evaluate(() => { const b = document.querySelector('#bbsAE .thf-box[data-thf="amd"]'); return { has: !!b, inDetails: !!(b && b.closest('.f.x')), shown: !!(b && b.offsetParent) }; });
   ok(s.has && s.inDetails && !s.shown, w + ' Add event: box under the Details for players bar (form stays one screen) ' + JSON.stringify(s));
   await page.click('#bbsAE .aex'); await page.waitForTimeout(200);
-  await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample Team Event'); await page.selectOption('#aeF', 'Other'); await page.fill('#aeFo', 'Sample scramble');
+  await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample Team Event'); await page.fill('#aeF', 'Sample scramble');
   await page.click('.thf-box[data-thf="amd"] > summary');
   await page.selectOption('#amdThS', '4'); await page.fill('#amdThA', '20'); await page.waitForTimeout(100);
   ok(await page.evaluate(() => !document.getElementById('amdThMr').hidden && /20% of the team/.test(document.getElementById('amdThH').textContent) && /4-player teams · 20% of total/.test(document.getElementById('amdThU').textContent)), w + ' Add event: 4-player teams shows the method and 20% words');

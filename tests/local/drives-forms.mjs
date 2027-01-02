@@ -54,7 +54,7 @@ for (const w of [390, 1280]) {
   ok(s.has && s.inDetails && !s.shown, w + ' Add event: the tick box sits under the Details for players bar (form stays one screen) ' + JSON.stringify(s));
   await page.click('#bbsAE .aex'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => !!document.getElementById('amdOn').offsetParent), w + ' Add event: opening the bar shows it');
-  await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample Drives Event'); await page.selectOption('#aeF', 'Other'); await page.fill('#aeFo', 'Sample scramble');
+  await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample Drives Event'); await page.fill('#aeF', 'Sample scramble');
   await page.check('#amdOn'); await page.selectOption('#amdN', '2'); await page.selectOption('#amdPer', '9');
   await page.click('#aeSave'); await page.waitForTimeout(900);
   s = await page.evaluate(() => window.__added || []);

@@ -480,6 +480,7 @@ function _chDate(d) { try { const x = new Date(d && d.$date ? d.$date : d); retu
 import { publicRaised } from 'backend/charityRaised';
 import { drivesText } from 'backend/drives';
 import { ruleLines, formatHowTo } from 'backend/tournamentSheet';
+import { formatNote } from 'backend/golfFormats';
 function publicPackages(c) {
   const p = c && c.packages;
   if (!p || p.show !== true) return [];
@@ -501,7 +502,7 @@ export const charityGet = webMethod(Permissions.Anyone, async (eventId) => {
   const event = { id: ev._id, title: ev.title, dateText: _chDate(ev.startDate), startTime: ev.startTime || '', courseName: ev.courseName || '', format: ev.format || '', fieldLimit: ev.fieldLimit || null, startType: ev.startType || '' };
   if (admin) { // B116 piece 2 (run 0636 Dec 7 2026): the rules sheet's lines, from the event's own settings only
     let rules = { drives: '', local: [] };
-    try { rules = { drives: drivesText(ev.minDrives), local: ruleLines(ev.details && typeof ev.details === 'object' ? ev.details : {}), howTo: formatHowTo(ev.format) }; } catch (e) { /* keep empty */ }
+    try { rules = { drives: drivesText(ev.minDrives), local: ruleLines(ev.details && typeof ev.details === 'object' ? ev.details : {}), howTo: (formatNote(ev) || {}).how || formatHowTo(ev.format) }; } catch (e) { /* keep empty */ }
     try { await _srSyncOnLoad(ev, c); } catch (e) { /* a mark only; never stops the page */ }
     return { ok: true, admin: true, event: { ...event, rules }, charity: c };
   }

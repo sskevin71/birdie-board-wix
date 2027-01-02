@@ -52,6 +52,7 @@ import { memberDues, duesSentence, skinsDue } from 'backend/checkIn';
 import { isEligibleFormat as _hcpEligible, roundAdjustedGross as _rAdj } from 'backend/handicaps';
 import { flightPlan as _flPlan, savedPlan as _flSaved, flightOut as _flOut, isShotgun as _flShotgun, clockMinutes as _flMin, clockText as _flClock } from 'backend/flightPlan'; // Kevin, Dec 15 2026: Flights screen plan
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, ownHandicaps as _ownHcps, showsTeamHandicap as _showsTeamHcp, teamNet as _teamNet, teamHcps as _teamHcps, round2 as _round2 } from 'backend/teamHandicap';
+import { formatNote as _formatNote, boardNote as _fmBoard } from 'backend/golfFormats';
 import { teamScoreFormat, teamUnits, teamLabel, collapseToTeams, toCaptains, teamFanOut } from 'backend/teamScore';
 import { teamScore as _teamScore } from 'backend/teamBall';
 import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
@@ -2022,7 +2023,7 @@ export const captureInfo = webMethod(Permissions.SiteMember, async (eventId, day
   const list = [...groups.values()].sort((a, b) => _grpSort(a.key, b.key));
   list.forEach(g => { g.players.sort((a, b) => String(a.name).localeCompare(String(b.name))); g.posted = g.players.every(p => p.status === 'WD' || p.status === 'NS' || p.holes.every(h => h != null)); });
   const ph = photos.map(p => ({ id: p._id, group: p.group || '', players: p.players || [], status: p.status || 'new', read: p.read || null, at: p._createdDate, by: p.uploadedBy || '' }));
-  return { isAdmin: isEvAdmin, scoring: _scView(_scState(ev, cday)), event: { id: ev._id, title: ev.title, startDate: ev.startDate, day: cday, days: scoringDays(ev), format: ev.format, teamScore, logoUrl: await _evLogoUrl(ev) }, pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
+  return { isAdmin: isEvAdmin, scoring: _scView(_scState(ev, cday)), event: { id: ev._id, title: ev.title, startDate: ev.startDate, day: cday, days: scoringDays(ev), format: ev.format, teamScore, logoUrl: await _evLogoUrl(ev) }, ...(_fmBoard(ev, []) ? { fmtNote: _fmBoard(ev, []) } : {}), pars: (course && course.holePars) || null, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, groups: list, photos: ph };
 });
 
 /** SA-18 (APPROVED BY KEVIN Dec 21 2026): "Change scoring time" / "Open scoring now" for the event's admins on /scorecards.
@@ -2167,8 +2168,10 @@ export const liveLeaderboard = webMethod(Permissions.Anyone, async (eventId) => 
     rows.forEach(r => { if (isOut(r)) r.pos = r.status; });
     return { flight: f, rows };
   });
+  // Kevin, Jan 1 2027: a format the site does not score never looks scored. Only an event whose format came from the new format box has a note.
+  const fmt = _fmBoard(ev, out);
   let official = null;
-  if (cardsIn === entries.length && entries.length) {
+  if (!fmt && cardsIn === entries.length && entries.length) {
     try {
       const o = await publishResults(ev._id, true, ev.organizationId);
       const fl = Array.isArray(o) ? o : (o && (o.flights || o.out || o.results)) || null;
@@ -2179,7 +2182,7 @@ export const liveLeaderboard = webMethod(Permissions.Anyone, async (eventId) => 
   // Kevin, Dec 13 2026: live scoring can be turned off per event (Events.liveBoard === 'off', the switch on the board's Edit event form).
   // Off: players and visitors get no live board until the board publishes the results; the board still sees it.
   if (_liveOff(ev) && !isEvAdmin && !ev.resultsPublishedAt) return { isAdmin: false, liveOff: true, event: { id: ev._id, title: ev.title, startDate: ev.startDate, logoUrl: await _evLogoUrl(ev) }, pars, si: null, cardsIn: 0, players: entries.length, flights: [], official: [], at: new Date() };
-  return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, logoUrl: await _evLogoUrl(ev) }, pars, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, cardsIn, players: entries.length, flights: out, official, at: new Date() };
+  return { isAdmin: isEvAdmin, event: { id: ev._id, title: ev.title, startDate: ev.startDate, logoUrl: await _evLogoUrl(ev) }, pars, si: (course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18) ? course.mensHoleHandicaps : null, cardsIn, players: entries.length, flights: out, official, ...(fmt ? { fmtNote: fmt } : {}), at: new Date() };
 });
 
 
@@ -2649,7 +2652,7 @@ export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) 
   const st = c.ev.startDate ? new Date(c.ev.startDate).getTime() : NaN;
   const dates = Array.from({ length: c.days }, (_, i) => (isNaN(st) ? null : new Date(st + i * 864e5)));
   const players = c.people.map(p => ({ key: p.key, name: p.name, hcp: p.hcp, gross: p.gross, teamId: p.teamId, mine: p.mine, tee: p.tee || '', index: p.index === undefined ? null : p.index, canIndex: !!(c.admin || p.mine), ..._hhRound(p, c.day) })).sort((a, b) => a.name.localeCompare(b.name));
-  return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1), ...(c.mga ? {} : { course: String(c.ev.courseName || '') }) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga, ...(c.trip ? { rounds: c.trip.map(x => (x ? String(x.course || 'Golf') : '')) } : {}) };
+  return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), ...((_formatNote(c.ev) || {}).ball ? { ball: _formatNote(c.ev).ball } : {}), teamSize: Number(c.ev.teamSize || 1), ...(c.mga ? {} : { course: String(c.ev.courseName || '') }) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga, ...(c.trip ? { rounds: c.trip.map(x => (x ? String(x.course || 'Golf') : '')) } : {}) };
 });
 /** Save one hole of one round: rows = [{key, score (1-20 or blank), stats}]. Only that hole is changed, for those players only. */
 export const holesSave = webMethod(Permissions.SiteMember, async (...a) => _plain(_holesSave(...a)));

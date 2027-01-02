@@ -64,6 +64,8 @@ import { skinsPrice, skinsSplit, skinsShare, skinsCharged, skinsDays, skinsOn, n
 import { logSetup, setupLog } from 'backend/setupLog';
 import { ryderPageNumbers, cupPage } from 'backend/ryderPoints';
 import { storePagesOf } from 'backend/storePages';
+import { knownFormat, formatInfo, formatNote, SCORE_WORDS } from 'backend/golfFormats'; // the format box (Kevin, Jan 1 2027)
+import { groupFormats, keepFormat, groupLookUp } from 'backend/formatBook';
 import { poyStandings, scoringDays, combineDayScores, playoffPlacesFor } from 'backend/results';
 import { isFinalSeason, finalStandings } from 'backend/finalSeason'; // closed seasons: the MGA's final list is the record (Kevin, Dec 31 2026)
 import { hioRule, hioFee, hioEligible, hioSeasonEvents, hioMemberYear, hioCheckInPlan, hioPotRun, seasonOf as hioSeason } from 'backend/hioClub';
@@ -2725,7 +2727,9 @@ function _gMain(evs) {
     return evs.slice().sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0))[0] || null;
 }
 
-function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, teamSize: Number(e.teamSize) || 1, unit: e.unit || '', handicapAllowance: e.handicapAllowance == null ? null : e.handicapAllowance, teamHcpMethod: _thMethod(e), course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true, tripKind: _tripKind(e) } : null; }
+function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, teamSize: Number(e.teamSize) || 1, unit: e.unit || '', handicapAllowance: e.handicapAllowance == null ? null : e.handicapAllowance, teamHcpMethod: _thMethod(e), course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true, tripKind: _tripKind(e), ..._fmNote(e) } : null; }
+/* Kevin, Jan 1 2027: how a format picked in the new box is played, and what the site does with its scores. Nothing for an older event or an MGA event. */
+function _fmNote(e) { const i = formatNote(e); return i ? { formatNote: { how: i.how || '', scores: i.scores, says: SCORE_WORDS[i.scores], src: i.src, link: i.link || '' } } : {}; }
 
 // Nov 28 2026 (Kevin): a group whose tile opens a hub page shows the hub's name on the dashboard. Display only; the Organizations row is not changed.
 const GROUP_TILE_TITLES = { 'bill-henry-ryder-cup': 'Bill Henry' };
@@ -2852,6 +2856,7 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     if (p.tee !== undefined) ev.teeName = String(p.tee || '').slice(0, 60);
     if (p.location != null) ev.location = String(p.location).slice(0, 160);
     if (p.format != null) ev.format = String(p.format).slice(0, 300);
+    if (p.format != null && p.formatPick) await _fmSet(org, ev, p.formatPick, me);
     if (p.minDrives !== undefined) ev.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026: minimum drives per player
     if (p.teamHcp) applyTeamHcpForm(ev, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026): team size, allowance, team handicap method; sent only when the organizer changed the box
     if (p.details != null) ev.description = String(p.details).slice(0, 4000);
@@ -3638,6 +3643,7 @@ export const groupAddEvent = webMethod(Permissions.SiteMember, async (orgId, pat
     const row = { title, organizationId: org._id, startDate, endDate, courseName: s(p.course, 120), courseId: s(p.courseId, 200), teeName: s(p.tee, 60), location: s(p.location, 160), format: s(p.format, 300), description: s(p.details, 4000), status };
     if (startDate) row.season = startDate.getFullYear();
     if (_gKind(org) === 'trip') { if (!_TRIP_KINDS[p.tripKind]) throw new Error('Pick Guys trip or Couples trip.'); row.gameSettings = { tripKind: p.tripKind }; } // Kevin, Dec 31 2026: it sets the words on the page
+    if (p.formatPick) await _fmSet(org, row, p.formatPick, me);
     if (p.minDrives !== undefined) row.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026
     if (p.teamHcp) applyTeamHcpForm(row, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026)
     const ev = await wixData.insert('Events', row, SA);
@@ -3645,6 +3651,27 @@ export const groupAddEvent = webMethod(Permissions.SiteMember, async (orgId, pat
     await auditIfOwner('Added event', org._id, ev.title || ev._id, viewingAs);
     return { ok: true, eventId: ev._id };
 });
+
+// ---------- The format box (Kevin, Jan 1 2027) ----------
+// Type a format and it comes up (backend/golfFormats.js). One the site does not know is looked up on the web, free, and if nothing
+// fits the organizer teaches it (backend/formatBook.js). Organizers only, and never for the Sterling MGA, which has its own event form.
+async function _fmOrg(orgId) {
+    const me = await _who(), org = await wixData.get('Organizations', String(orgId || ''), SA).catch(() => null);
+    if (!org || org._id === ORG || (await _gRole(org, me)) !== 'admin') throw new Error('Group admins only.');
+    return { me, org };
+}
+export const groupFormatList = webMethod(Permissions.SiteMember, async (orgId) => { const { org } = await _fmOrg(orgId); return groupFormats(org._id); });
+export const groupFormatLookup = webMethod(Permissions.SiteMember, async (orgId, q) => { const { me, org } = await _fmOrg(orgId); return groupLookUp(org._id, String(q || '').slice(0, 80), me.name || 'An organizer'); });
+/** Keeps with the event how its format is played and what the site does with the scores. The page's word is never taken for the scoring. */
+async function _fmSet(org, ev, pick, me) {
+    if (org._id === ORG || ev.organizationId === ORG) return;
+    const name = String(ev.format || '').trim(), teach = pick && typeof pick === 'object' && pick.teach && typeof pick.teach === 'object' ? pick.teach : null;
+    let f = name ? knownFormat(name, await groupFormats(org._id).catch(() => [])) : null;
+    if (name && !f && teach) f = await keepFormat(org._id, Object.assign({}, teach, { n: name }), me.name || 'An organizer', me.owner === true).catch(() => null);
+    const gs = Object.assign({}, ev.gameSettings || {}), info = formatInfo(name, f);
+    if (info) gs.formatInfo = info; else delete gs.formatInfo;
+    ev.gameSettings = gs;
+}
 
 // ---------- Copy an event to a new date (Kevin's list E9, Nov 24 2026) ----------
 // Additive. A group admin copies one event of a group he runs: name, course, tee, format, details and the set-up choices
@@ -3679,7 +3706,7 @@ export const groupCopyEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     const g = src.gameSettings || {},
         gs = {};
     Object.keys(g).forEach(k => { if (_gcKeep(k, g[k])) gs[k] = g[k]; });
-    for (const k of ['rounds', 'teamPayouts', 'payouts', 'games', 'skins', 'points']) if (g[k] && typeof g[k] === 'object') gs[k] = JSON.parse(JSON.stringify(g[k]));
+    for (const k of ['rounds', 'teamPayouts', 'payouts', 'games', 'skins', 'points', 'formatInfo']) if (g[k] && typeof g[k] === 'object') gs[k] = JSON.parse(JSON.stringify(g[k]));
     const contests = _contestClean(g.contests).map(x => Object.assign({}, x, { winner: '' }));
     if (contests.length) gs.contests = contests;
     if (g.pairings) { const p = g.pairings; gs.pairings = { rules: p.rules || {}, couples: p.couples || [], always: p.always || [], never: p.never || [], b2b: p.b2b || [], ladies: p.ladies || [], days: {} }; }

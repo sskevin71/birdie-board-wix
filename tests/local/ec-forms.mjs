@@ -14,7 +14,7 @@ for (const w of [390, 1280]) {
   await page.waitForTimeout(900);
   // ---- Add a golf event
   await page.click('#bbsQk [data-q="add"]'); await page.waitForTimeout(1200);
-  const f = () => page.evaluate(() => { const b = document.getElementById('bbsAE'), ids = ['aeG', 'aeT', 'aeD', 'aeE', 'aeS', 'aeF', 'aeC', 'aeTee', 'aeL', 'aeX', 'aeSave', 'aeCan', 'aeCid', 'aeCl', 'aeFo', 'aeMsg'];
+  const f = () => page.evaluate(() => { const b = document.getElementById('bbsAE'), ids = ['aeG', 'aeT', 'aeD', 'aeE', 'aeS', 'aeF', 'aeC', 'aeTee', 'aeL', 'aeX', 'aeSave', 'aeCan', 'aeCid', 'aeCl', 'aeFl', 'aeFn', 'aeMsg'];
     const vis = [...b.querySelectorAll('input:not([type=hidden]),select,textarea,button,label')].filter(e => e.offsetParent);
     return { on: b.classList.contains('bbs-aef'), ids: ids.filter(i => !b.querySelector('#' + i)), save: Math.round(document.getElementById('aeSave').getBoundingClientRect().bottom), card: Math.round(b.querySelector('.cd').getBoundingClientRect().bottom),
       small: vis.filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).length, low: vis.filter(e => !/LABEL/.test(e.tagName) && e.offsetHeight < 44).map(e => e.id || e.className), ta: !!document.getElementById('aeX').offsetParent, bar: (b.querySelector('.aex') || {}).offsetHeight || 0,
@@ -34,9 +34,9 @@ for (const w of [390, 1280]) {
   ok(await page.evaluate(() => document.getElementById('aeC').value === 'Sample Golf Club 2' && document.getElementById('aeCid').value === 'c2' && document.getElementById('aeL').value === 'Sampletown, TX' && document.getElementById('aeTee').options.length === 6), w + ' Add form: picking a course fills Where and the tee list');
   await page.click('#aeSave'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => /Pick the group/.test(document.getElementById('aeMsg').textContent)), w + ' Add form: Save still checks the group first');
-  await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample New Event'); await page.selectOption('#aeF', 'Other'); await page.waitForTimeout(150);
-  ok(await page.evaluate(() => !!document.getElementById('aeFo').offsetParent), w + ' Add form: Format "Other" shows its type-in box');
-  await page.fill('#aeFo', 'Sample format'); await page.fill('#aeX', 'Sample details'); await page.selectOption('#aeTee', 'White');
+  await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample New Event'); await page.click('#aeF'); await page.waitForTimeout(250);
+  ok(await page.evaluate(() => !document.getElementById('aeFl').hidden && !document.getElementById('aeFo')), w + ' Add form: a tap on Format shows the list, and there is no second box');
+  await page.fill('#aeF', 'Sample format'); await page.fill('#aeX', 'Sample details'); await page.selectOption('#aeTee', 'White');
   await page.evaluate(() => { window.__calls.length = 0; }); await page.click('#aeSave'); await page.waitForTimeout(900);
   const sent = await page.evaluate(() => window.__added);
   ok(sent && sent[0] === 'trip-one' && sent[1].title === 'Sample New Event' && sent[1].courseId === 'c2' && sent[1].tee === 'White' && sent[1].location === 'Sampletown, TX' && sent[1].format === 'Sample format' && sent[1].details === 'Sample details' && sent[1].status === 'open', w + ' Add form: Save sends every field as before');

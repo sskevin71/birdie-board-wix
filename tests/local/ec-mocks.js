@@ -85,6 +85,7 @@ var MOCK = {
   groupCourseList: [1, 2, 3, 4, 5].map(function (i) { return { id: 'c' + i, name: 'Sample Golf Club ' + i, city: 'Sampletown', state: 'TX' }; }),
   groupCourseSearch: [],
   groupAddEvent: function (org, ev) { window.__added = [org, ev]; return { eventId: 'new1' }; },
+  groupFormatList: [], groupFormatLookup: { state: 'none' }, // the format box (fmt-box.mjs has its own answers)
   groupPickRoommate: { ok: true },
   groupSaveEvent: function (org, id, data) { window.__saved = [org, id, data]; return { ok: true }; },
   groupUploadImage: { url: '' },
