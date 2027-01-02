@@ -80,6 +80,7 @@ function help(n, t) {
     : KIND === 'mac' ? '<ol><li>Start typing the golfer’s name in the box above.</li><li>Safari shows your contact. Click it.</li></ol><p>Not showing? In Safari, open Settings, then AutoFill, and turn on “Using information from my contacts”.</p>'
       : '<ol><li>Tap <b>AutoFill Contact</b> above the keyboard.</li><li>Tap <b>Other Contact</b>, then pick your golfer.</li></ol><p>Only the golfer you pick comes over.</p><p>Don’t see it? On your ' + (IPAD ? 'iPad' : 'iPhone') + ', open Settings, Apps, Safari, AutoFill, and turn on Use Contact Info.</p>');
   t.setAttribute('aria-expanded', 'true'); if (KIND !== 'ios-other') n.focus();
+  if (KIND === 'ios') setTimeout(function () { try { (n.closest('label') || n).scrollIntoView({ block: 'start' }); } catch (e) { } }, 400); // the keyboard covers the lower half: keep the steps above it
 }
 /* Android: the phone opens its contact list only for a page of its own, never inside a frame, so a small page of ours opens, and closes when he has picked. */
 function pick(n) {
