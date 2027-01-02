@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const [,, html, dataFile, shots] = process.argv;
 if (!process.env.WIDTH) { // the three sizes at the same time, each in its own browser; their lines are printed together at the end
   const { spawn } = await import('child_process');
-  const r = await Promise.all([390, 768, 1280].map(w => new Promise(done => { let t = ''; const c = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, WIDTH: String(w) } }); c.stdout.on('data', d => { t += d; }); c.stderr.on('data', d => { t += d; }); c.on('close', code => { console.log(t.trim()); done(code); }); })));
+  const r = await Promise.all([390, 768, 1280].map(w => new Promise(done => { let t = ''; const c = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, WIDTH: String(w) } }); c.stdout.on('data', d => { t += d; }); c.stderr.on('data', d => { t += d; }); c.on('close', code => { console.log(t.trim()); if (code && !/^FAIL/m.test(t)) console.log('FAIL ' + w + ' stopped half way: ' + ((t.match(/Error: .*|.*Timeout \d+ms exceeded.*/) || [''])[0]).slice(0, 160)); done(code); }); })));
   process.exit(r.some(c => c !== 0) ? 1 : 0);
 }
 const core = fs.readFileSync(path.join(here, '../../src/backend/gamesCore.js'), 'utf8').replace(/^export (const|function|class)/gm, '$1');
@@ -55,11 +55,14 @@ MOCK.gamesHost=function(q,act,f){if(act==='addPerson'){var p=cleanPerson(f,db.pe
  else if(act==='cancelGame')db.ev.filter(function(e){return e._id===f.id})[0].status=f.undo?'open':'cancelled';
  else if(act==='votePick')db.ev.filter(function(e){return e._id===f.id})[0].details.vote.pick=f.opt;
  else if(act==='newLink')db.key='sample-golfer-'+'cd34'.repeat(5);keep();return page()};
-setHost(function(m,post){window.__out=(window.__out||[]).concat([m]);if(m.type==='gamesq'){post({bb:1,type:'gamesKey',key:/link/.test(location.hash)?(/bad/.test(location.hash)?'x-'+'0'.repeat(20):db.key):'',p:KEEP.get('kgp')||(/p=([\\w-]+)/.exec(location.hash)||[])[1]||'',signed:/signed/.test(location.hash)});return}
+// The home data answers once the page is all in, as on the live site, where it is a trip to the server. Answered at once, a slow machine could get it
+// before the My groups script was read, and the tile never came up (found Jan 2 2027 with every test running at the same time).
+setHost(function(m,post){if(m.type==='ready'&&document.readyState!=='complete'){addEventListener('load',function(){setTimeout(function(){answer(m,post)},0)});return}answer(m,post)});
+var answer=function(m,post){window.__out=(window.__out||[]).concat([m]);if(m.type==='gamesq'){post({bb:1,type:'gamesKey',key:/link/.test(location.hash)?(/bad/.test(location.hash)?'x-'+'0'.repeat(20):db.key):'',p:KEEP.get('kgp')||(/p=([\\w-]+)/.exec(location.hash)||[])[1]||'',signed:/signed/.test(location.hash)});return}
  if(m.type==='gamesMe'){KEEP.set('kgp',m.p||'');return}
  if(m.type==='siteq'){post({bb:1,type:'site',base:'https://example.invalid'});return}
  if(m.type==='ready'&&/link/.test(location.hash)&&!/signed/.test(location.hash)){post({bb:1,type:'data',ok:false,needLogin:true});return}
- return H0(m,post)});
+ return H0(m,post)};
 })();`);
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const K = '#bbsKG ', wait = (p, n) => p.waitForTimeout(n || 350);
