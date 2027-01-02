@@ -13,11 +13,12 @@ for (const w of [390, 1280]) {
     return { row: !!r && !!r.offsetParent, n: t.length, oneRow: new Set(t.map(b => Math.round(b.getBoundingClientRect().top))).size === 1, min: Math.min(...t.map(b => b.offsetHeight)), font: Math.min(...t.map(b => parseFloat(getComputedStyle(b).fontSize))), cut: t.some(b => b.scrollWidth > b.clientWidth + 1),
       real: ['bbsFindJump', 'bbsAEBtn', 'bbsPlay'].map(id => { const b = box(id); return b ? Math.round(b.width) : -1; }), find: !!document.getElementById('bbsFind') && !!document.getElementById('bbsFind').offsetParent, exp: r ? r.querySelector('[data-q="find"]').getAttribute('aria-expanded') : '', h: document.documentElement.scrollHeight, side: document.documentElement.scrollWidth <= innerWidth }; });
   let s = await q();
+  if (w > 700) console.log('FAIL-info ' + JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.offsetParent && e.offsetHeight > 20 && e.id).map(e => e.id + ' ' + Math.round(e.getBoundingClientRect().top + scrollY) + '+' + e.offsetHeight).slice(0, 40))) + ' ' + (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 1500));
   ok(s.row && s.n === 3 && s.oneRow, w + ' home: one row of 3 quick tiles (' + s.n + ')');
   ok(s.min >= 44 && s.font >= 16 && !s.cut, w + ' home: quick tiles 44 px or taller, 16 px text, nothing cut off');
   ok(s.real.every(x => x >= 0 && x <= 1), w + ' home: the three original buttons are still on the page, out of sight (' + s.real + ')');
   ok(!s.find && s.exp === 'false', w + ' home: Find golf events box is shut until its tile is tapped');
-  ok(s.h <= vh * (w < 700 ? 1.7 : 1.2), w + ' home: ' + (s.h / vh).toFixed(1) + ' screens (was ' + (w < 700 ? '2.3' : '1.6') + ')');
+  ok(s.h <= vh * (w < 700 ? 1.7 : 1.2), w + ' home: ' + (s.h / vh).toFixed(1) + ' screens (' + s.h + ' px)');
   ok(s.side, w + ' home: no sideways scroll');
   await page.click('#bbsQk [data-q="find"]'); await page.waitForTimeout(500); s = await q();
   ok(s.find && s.exp === 'true', w + ' Find tile opens the Find golf events box');
