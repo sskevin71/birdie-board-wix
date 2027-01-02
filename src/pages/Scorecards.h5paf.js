@@ -12,7 +12,7 @@ import { holeMap } from 'public/holeMapPage'; // the Hole map button on an event
 import { hideBbsLogo, showBbsLogo, isMgaClub, within } from 'public/mgaHeader';
 import { askTheBoard } from 'backend/askBoard.web'; // Ask the Board on a Sterling MGA event's scores page (block bbs-askb-cap, Dec 21 2026)
 
-const ALLOWED = ['captureAccess', 'captureScoringTime', 'captureInfo', 'captureUpload', 'captureRead', 'captureSave', 'liveLeaderboard', 'setEntryHandicap', 'holesInfo', 'holesSave', 'roundCourses', 'roundsMine', 'roundStart', 'roundInfo', 'roundSave', 'roundAddPlayer', 'roundRemove', 'roundCourseInfo', 'roundSetTee', 'holesSetTee']; // Nov 27 2026: hole-by-hole scoring
+const ALLOWED = ['captureAccess', 'captureScoringTime', 'captureInfo', 'captureUpload', 'captureRead', 'captureSave', 'liveLeaderboard', 'setEntryHandicap', 'holesInfo', 'holesSave', 'roundCourses', 'roundsMine', 'roundStart', 'roundInfo', 'roundSave', 'roundAddPlayer', 'roundRemove', 'roundCourseInfo', 'roundSetTee', 'holesSetTee', 'holesSides', 'roundSides', 'teeShots']; // Nov 27 2026: hole-by-hole scoring
 
 $w.onReady(function () {
   const frame = $w('#html1');
@@ -27,7 +27,7 @@ $w.onReady(function () {
   let mgaClub = '';
   if (eventId || isMgaClub(club)) hideBbsLogo($w);
   const dressed = brandMsg.ready.then((b) => { mgaClub = b && isMgaClub(b.id) ? String(b.id).toLowerCase() : ''; if (!b) showBbsLogo($w); return b; });
-  const init = () => frame.postMessage({ type: 'init', eventId, loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), group: String(wixLocation.query.group || '').slice(0, 60), round: String(wixLocation.query.round || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80), base: String(wixLocation.baseUrl || '') });
+  const init = () => frame.postMessage({ type: 'init', eventId, loggedIn: authentication.loggedIn(), view: String(wixLocation.query.view || ''), group: String(wixLocation.query.group || '').slice(0, 60), mgaClub: isMgaClub(club), round: String(wixLocation.query.round || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80), base: String(wixLocation.baseUrl || '') });
   const map = holeMap($w, frame);
   frame.onMessage(async (event) => {
     const m = event.data || {};

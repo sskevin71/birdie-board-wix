@@ -8,6 +8,7 @@
 //     whichever phone finishes last it is right. A team's score comes from every partner's card and keeps them all.
 import wixData, { changeRow, Say } from 'backend/safeData';
 import { teamScore, teamBallKind } from 'backend/teamBall';
+import { sideOf, sharedSide } from 'backend/playSides'; // one group, more than one format (Kevin, Jan 1 2027)
 
 const SA = { suppressAuth: true }, FRESH = { suppressAuth: true, consistentRead: true };
 const val = v => (v === '' || v === null || v === undefined || isNaN(Number(v)) || Number(v) <= 0 ? null : Number(v));
@@ -77,6 +78,9 @@ export async function postFromCards(x) {
   const { ev, day } = x;
   for (let i = 0; i < 6; i++) {
     const e = await wixData.get('Entries', x.entryId, FRESH); if (!e) return false;
+    // Who plays what is set on this event (never a Sterling MGA one): the card is the side's, whatever the event's own format says.
+    const said = ev.organizationId === 'sterling-mga' ? null : sideOf(e, day), side = said ? sharedSide(e, day) : null;
+    if (said) { const done = await postSide(x, e, side); if (done === null) continue; return done; }
     const rows = e.teamId ? (await wixData.query('Entries').eq('eventId', ev._id).eq('teamId', e.teamId).limit(50).find(FRESH)).items.filter(r => ['entered', 'WD', 'NS', 'DQ'].includes(r.status || 'entered')).sort((a, b) => String(a._id).localeCompare(String(b._id))) : [e];
     const sig = l => JSON.stringify(l.map(r => [r._id, r.holeRev || '', r.status || '', r.tournamentHandicap, r.teamHcpSet, r.flightNumber])), was = sig(rows), id = ev._id + '-d' + day + '-' + (e.teamId || e._id);
     const base = { organizationId: ev.organizationId, eventId: ev._id, day, entryId: e._id, teamId: e.teamId || null, memberId: e.teamId ? null : e.memberId, flightNumber: e.flightNumber, format: ev.format, enteredBy: x.by, postedToGhin: false };
@@ -99,6 +103,26 @@ export async function postFromCards(x) {
   }
   return false;
 }
+/** The posted score of one side (players who share a card), or of a player on an own card. true = complete, false = not yet, null = a card changed meanwhile. */
+async function postSide(x, e, side) {
+  const { ev, day } = x, id = ev._id + '-d' + day + '-' + (side ? side.id : e._id), OK = ['entered', 'WD', 'NS', 'DQ'];
+  const read = async () => side ? (await wixData.query('Entries').eq('eventId', ev._id).limit(1000).find(FRESH)).items.filter(r => OK.includes(r.status || 'entered') && (sharedSide(r, day) || {}).id === side.id).sort((a, b) => String(a._id).localeCompare(String(b._id))) : [await wixData.get('Entries', e._id, FRESH)];
+  const sig = l => JSON.stringify(l.map(r => [r._id, r.holeRev || '', r.status || '', r.tournamentHandicap, r.guestNoHandicap])), rows = await read(), was = sig(rows);
+  const base = { organizationId: ev.organizationId, eventId: ev._id, day, entryId: e._id, teamId: null, memberId: side ? null : e.memberId, flightNumber: e.flightNumber, format: side ? side.format : said(e, day), enteredBy: x.by, postedToGhin: false, sides: true, ...(side ? { side: side.id } : {}) }; // sides: a round where who plays what was set is never an MGA handicap round (birdieMania.js)
+  let made = null;
+  if (side) {
+    const ts = teamScore(rows.map(r => ({ entryId: r._id, memberId: r.memberId || null, name: r.playerName || r.guestName || '', status: r.status, holes: holesOf(r, day, true), hcp: r.guestNoHandicap ? 0 : x.hcpOf(r) })), { format: side.format, si: x.si });
+    if (ts.complete) made = { ...base, gross: ts.gross, net: ts.net, handicapUsed: null, holes: ts.holes, netHoles: ts.netHoles, players: ts.players, ballKind: ts.kind };
+  } else if (!['WD', 'NS'].includes(rows[0].status || 'entered')) {
+    const holes = holesOf(rows[0], day, true), hcp = x.hcpOf(rows[0]);
+    if (holes.every(h => h != null)) { const gross = holes.reduce((a, b) => a + b, 0); made = { ...base, gross, net: hcp == null ? null : x.round2(gross - hcp), handicapUsed: hcp, holes }; }
+  }
+  if (made) await saveScore(id, () => made);
+  else { const old = await wixData.get('Scores', id, FRESH).catch(() => null); if (old && /\(hole by hole\)|\(capture\)/.test(String(old.enteredBy || ''))) await wixData.remove('Scores', id, SA).catch(() => {}); } // a hole cleared after the card was full
+  return sig(await read()) === was ? !!made : null;
+}
+const said = (e, day) => (sideOf(e, day) || {}).format || '';
+
 /** Formats where the board typing a team's gross leaves the net to the cards (each partner's own ball). */
 export const netFromCards = row => !!(row && row.ballKind === 'own' && Array.isArray(row.players) && row.players.length);
 export { teamBallKind };

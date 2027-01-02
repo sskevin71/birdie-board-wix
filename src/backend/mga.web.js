@@ -11,7 +11,7 @@ import { howToList as _howToList, howToLink as _howToLink } from 'backend/howToM
 import { MEMBER_VIDEOS as _HOWTO_MEMBER, JOIN_VIDEOS as _HOWTO_JOIN } from 'backend/howToVideos';
 import { Permissions, webMethod } from 'wix-web-module';
 import { heldPastDate as _heldPast } from 'backend/signupHold';
-import wixData, { Say as _Say, Beaten as _Beaten, Unsure as _Unsure, swapStart as _swapStart, swapRows as _swapRows, swapFlights as _swapFlights, plain as _plain } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
+import wixData, { Say as _Say, Beaten as _Beaten, Unsure as _Unsure, swapStart as _swapStart, swapRows as _swapRows, swapFlights as _swapFlights, plain as _plain, changeRow } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { saveCard as _saveCard, postFromCards as _postFromCards, holesOf as _cardHoles } from 'backend/cardSave'; // two phones, one player: both kept (Kevin, Dec 29 2026)
 import { shownYears, latestBudgets, memberBudget } from 'backend/budgetView';
 import { BIZ_KIND, shownBizDocs, membersBizView, finalMinutesText } from 'backend/bizDocs';
@@ -54,6 +54,7 @@ import { flightPlan as _flPlan, savedPlan as _flSaved, flightOut as _flOut, isSh
 import { teamHandicap as _teamHcp, isTeamEvent as _isTeamEv, ownHandicaps as _ownHcps, showsTeamHandicap as _showsTeamHcp, teamNet as _teamNet, teamHcps as _teamHcps, round2 as _round2 } from 'backend/teamHandicap';
 import { teamScoreFormat, teamUnits, teamLabel, collapseToTeams, toCaptains, teamFanOut } from 'backend/teamScore';
 import { teamScore as _teamScore } from 'backend/teamBall';
+import { SIDE_FORMATS as _sideFormats, sideOf as _sideOf, sharedSide as _sharedSide, cleanSides as _cleanSides, listedFormat as _listedFormat, sideKind as _sideKind, swapsTeeShots as _swapsTee, ownBallScore as _ownBall } from 'backend/playSides'; // one group, more than one format (Kevin, Jan 1 2027)
 import { openTeams as _jtOpenTeams, enteredMemberIds as _jtEntered, joinCheck as _jtCheck, teamLabel as _jtLabel } from 'backend/joinTeam';
 
 // Plus handicaps are stored as negatives (-3.7) but golfers write them "+3.7". Display only.
@@ -2132,6 +2133,21 @@ function _strokesOnHole(hcp, si, i, thru) {
   return -(full + (si[i] > 18 - rem ? 1 : 0));
 }
 
+/** The live board of an event where who plays what is set: { flights: Map(part -> rows), names: Map(part -> format) }, or null when nobody shares a card. */
+function _sideBoard(ev, entries, flights, course, pars) {
+  const sides = new Map(); for (const e of entries) { const s = _sharedSide(e, 1); if (s) { if (!sides.has(s.id)) sides.set(s.id, { ...s, list: [] }); sides.get(s.id).list.push(e); } }
+  if (!sides.size) return null;
+  const rowOf = new Map([...flights.values()].flat().map(r => [r.entryId, r])), si = course && Array.isArray(course.mensHoleHandicaps) && course.mensHoleHandicaps.length === 18 ? course.mensHoleHandicaps : null, parts = new Map(), names = new Map();
+  const put = (name, row) => { let k = [...names.entries()].find(x => x[1] === name); k = k ? k[0] : names.size + 1; names.set(k, name); if (!parts.has(k)) parts.set(k, []); parts.get(k).push(row); };
+  const add = (a, f) => a.reduce((t, v, i) => t + (v == null ? 0 : f(v, i)), 0);
+  for (const s of sides.values()) {
+    const ts = _teamScore(s.list.map(e => ({ entryId: e._id, name: e.playerName || e.guestName || '', status: e.status, holes: _holes(e.holeScores), hcp: e.guestNoHandicap ? 0 : e.tournamentHandicap })), { format: s.format, si }), thru = ts.holes.filter(h => h != null).length, nets = ts.netHoles && ts.netHoles.some(h => h != null);
+    put(s.format, { status: 'entered', entryId: s.id, tee: '', holes: ts.holes, mine: s.list.some(e => (rowOf.get(e._id) || {}).mine), name: s.list.map(e => e.playerName || e.guestName || '').join(' / '), hcp: null, thru, gross: thru ? add(ts.holes, v => v) : null, net: ts.net, grossToPar: thru ? add(ts.holes, (v, i) => v - pars[i]) : null, netToPar: !thru ? null : nets ? add(ts.netHoles, (v, i) => v - pars[i]) : add(ts.holes, (v, i) => v - pars[i]), group: (rowOf.get(s.list[0]._id) || {}).group || '', guest: false, guestGross: !nets });
+  }
+  for (const e of entries) if (!_sharedSide(e, 1)) put('Own ball', rowOf.get(e._id));
+  return { flights: parts, names };
+}
+
 export const liveLeaderboard = webMethod(Permissions.Anyone, async (eventId) => {
   const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
   if (!ev) throw new Error('Event not found.');
@@ -2158,6 +2174,9 @@ export const liveLeaderboard = webMethod(Permissions.Anyone, async (eventId) => 
     if (!flights.has(f)) flights.set(f, []);
     flights.get(f).push({ status: e.status || 'entered', entryId: e._id, tee: e.teeChoice || '', holes, mine: !!(meRow && e.memberId && e.memberId === meRow._id), name: e.playerName || e.guestName || '', hcp: e.tournamentHandicap, thru, gross: thru ? gross : null, net: thru === 18 && !wdns ? Math.round((gross - hcp) * 10) / 10 : null, grossToPar: thru ? gross - parThru : null, netToPar: wdns ? null : netToPar, group: _grpKey(e), guest: !!e.isGuest, guestGross: !!e.guestNoHandicap });
   }
+  // Who plays what (Kevin, Jan 1 2027): a pair shows as one line with its best ball, and each format has its own part of the board.
+  const sided = ev.organizationId === DEFAULT_ORG ? null : _sideBoard(ev, entries, flights, course, pars);
+  const names = sided ? sided.names : null; if (sided) { flights.clear(); sided.flights.forEach((rows, k) => flights.set(k, rows)); }
   const out = [...flights.entries()].sort((a, b) => a[0] - b[0]).map(([f, rows]) => {
     const isOut = r => (r.status === 'WD' || r.status === 'NS') ? 1 : 0;
     rows.sort((a, b) => isOut(a) - isOut(b) || (a.thru ? 0 : 1) - (b.thru ? 0 : 1) || (a.netToPar ?? 999) - (b.netToPar ?? 999) || b.thru - a.thru || String(a.name).localeCompare(String(b.name)));
@@ -2165,10 +2184,10 @@ export const liveLeaderboard = webMethod(Permissions.Anyone, async (eventId) => 
     rows.forEach((r, i) => { if (!r.thru) { r.pos = ''; return; } if (r.netToPar !== last) { pos = i + 1; last = r.netToPar; } r.pos = pos; });
     rows.forEach(r => { if (r.thru && rows.filter(x => x.thru && x.netToPar === r.netToPar).length > 1) r.pos = 'T' + r.pos; });
     rows.forEach(r => { if (isOut(r)) r.pos = r.status; });
-    return { flight: f, rows };
+    return { flight: f, ...(names ? { name: names.get(f) } : {}), rows };
   });
   let official = null;
-  if (cardsIn === entries.length && entries.length) {
+  if (!sided && cardsIn === entries.length && entries.length) {
     try {
       const o = await publishResults(ev._id, true, ev.organizationId);
       const fl = Array.isArray(o) ? o : (o && (o.flights || o.out || o.results)) || null;
@@ -2648,9 +2667,32 @@ export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) 
   }
   const st = c.ev.startDate ? new Date(c.ev.startDate).getTime() : NaN;
   const dates = Array.from({ length: c.days }, (_, i) => (isNaN(st) ? null : new Date(st + i * 864e5)));
-  const players = c.people.map(p => ({ key: p.key, name: p.name, hcp: p.hcp, gross: p.gross, teamId: p.teamId, mine: p.mine, tee: p.tee || '', index: p.index === undefined ? null : p.index, canIndex: !!(c.admin || p.mine), ..._hhRound(p, c.day) })).sort((a, b) => a.name.localeCompare(b.name));
-  return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1), ...(c.mga ? {} : { course: String(c.ev.courseName || '') }) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga, ...(c.trip ? { rounds: c.trip.map(x => (x ? String(x.course || 'Golf') : '')) } : {}) };
+  const players = c.people.map(p => ({ key: p.key, name: p.name, hcp: p.hcp, gross: p.gross, teamId: p.teamId, mine: p.mine, tee: p.tee || '', index: p.index === undefined ? null : p.index, canIndex: !!(c.admin || p.mine), side: c.mga ? null : _sideOf(p.row, c.day), ..._hhRound(p, c.day) })).sort((a, b) => a.name.localeCompare(b.name));
+  return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1), ...(c.mga ? {} : { course: String(c.ev.courseName || '') }) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga, ...(c.mga ? {} : { sides: _sidesView(c.ev, c.admin) }), ...(c.trip ? { rounds: c.trip.map(x => (x ? String(x.course || 'Golf') : '')) } : {}) };
 });
+/** What the "Who plays what" screen needs: may this person set it, the formats, and the one the event's own format means. Never sent for a Sterling MGA event. */
+function _sidesView(ev, can) { const gs = (ev && ev.gameSettings) || {}; return { can: !!can, mixed: gs.mixedFormats === true, want: _listedFormat(ev && ev.format), formats: _sideFormats.map(f => ({ name: f.name, kind: _sideKind(f.name), size: f.size, how: f.how, swap: _swapsTee(f.name) })) }; }
+/** Who plays what in an event (Kevin, Jan 1 2027): sides = [{ format, keys }]; everybody else plays an own ball on an own card. Organizers only. */
+export const holesSides = webMethod(Permissions.SiteMember, async (...a) => _plain(_holesSides(...a)));
+async function _holesSides(eventId, day, sides) { await _vaBlock();
+  const c = await _hhCtx(eventId, day);
+  if (c.mga) throw new _Say('The board sets the format of a Sterling MGA event.');
+  if (!c.admin) throw new _Say('Only an organizer of this event can change who plays what.');
+  const now = _cleanSides(sides, c.people), old = new Set(), dk = 'd' + c.day;
+  for (const p of c.people) { if (p.kind === 'entry') { const s = _sharedSide(p.row, c.day); old.add(s ? s.id : p.key); } }
+  for (const p of c.people) await changeRow(p.kind === 'entry' ? 'Entries' : 'TripMembers', p.row._id, 'sideRev', r => { const s = now.get(p.key); if (JSON.stringify((r.playSides || {})[dk]) === JSON.stringify(s)) return false; r.playSides = { ...(r.playSides || {}), [dk]: s }; return true; });
+  for (const p of c.people) { // an index typed before for a golfer added by name only now counts (see holesSetTee)
+    const t = p.kind === 'entry' && p.gross && p.index !== null && p.row.hhIndex != null ? c.tees.find(x => x.name === p.tee) : null, plays = t ? _prPlays(p.index, t) : null;
+    if (plays !== null) await changeRow('Entries', p.row._id, 'sideRev', r => { if (!r.guestNoHandicap) return false; Object.assign(r, { hhHcp: plays, tournamentHandicap: plays, teeChoice: t.name, guestNoHandicap: false, handicapSource: 'tee box picked for hole-by-hole scoring: ' + t.name + ', index ' + p.index }); return true; });
+  }
+  // Totals posted from the cards under the old sides are taken down, and worked out again for the new ones.
+  if (c.people.some(p => p.kind === 'entry') && c.day <= scoringDays(c.ev)) {
+    for (const k of old) { const id = c.ev._id + '-' + dk + '-' + k, row = await wixData.get('Scores', id, _FRESH).catch(() => null); if (row && /\(hole by hole\)|\(capture\)/.test(String(row.enteredBy || ''))) await wixData.remove('Scores', id, SA).catch(() => {}); }
+    const si = c.course && Array.isArray(c.course.mensHoleHandicaps) && c.course.mensHoleHandicaps.length === 18 ? c.course.mensHoleHandicaps : null, done = new Set();
+    for (const p of c.people) { if (p.kind !== 'entry') continue; const s = now.get(p.key), u = s.id === 'own' ? p.key : s.id; if (done.has(u)) continue; done.add(u); await _postCard(c.ev, c.day, p.row._id, c.who.display + ' (hole by hole)', si); }
+  }
+  return { ok: true };
+}
 /** Save one hole of one round: rows = [{key, score (1-20 or blank), stats}]. Only that hole is changed, for those players only. */
 export const holesSave = webMethod(Permissions.SiteMember, async (...a) => _plain(_holesSave(...a)));
 async function _holesSave(eventId, day, hole, rows) { await _vaBlock();
@@ -2681,7 +2723,7 @@ async function _holesSave(eventId, day, hole, rows) { await _vaBlock();
     if (p.kind === 'entry' && x.status !== 'entered') off.push({ key: p.key, name: p.name, status: x.status });
     // Two-day events (Kevin, Dec 16 2026: "Fix it"): a full card on any day is that day's Scores row (-d1-, -d2-), so the results add both days.
     // A team's row comes from EVERY partner's own card and keeps every player's holes, gross and net, counted or not (Kevin, Dec 13 2026).
-    if (p.kind === 'entry' && c.day <= scoringDays(c.ev)) posts.set(p.row.teamId || p.row._id, p.row._id);
+    if (p.kind === 'entry' && c.day <= scoringDays(c.ev)) { const sd = c.mga ? null : _sharedSide(p.row, c.day); posts.set(sd ? 'side:' + sd.id : p.row.teamId || p.row._id, p.row._id); }
   }
   let full = false;
   for (const id of posts.values()) if (await _postCard(c.ev, c.day, id, by + ' (hole by hole)', si) && c.day === 1) full = true; // skins stay a day-1 check, as before
@@ -2743,10 +2785,11 @@ export const roundsMine = webMethod(Permissions.SiteMember, async () => {
     x.thru = Math.max(x.thru, _holes(r.holeScores).filter(h => h != null).length);
   }
   const rounds = [...by.values()].sort((a, b) => new Date(b.date) - new Date(a.date) || new Date(b.made) - new Date(a.made)).slice(0, 40).map(({ made, ...x }) => x);
-  return { me: { name: me.name }, rounds };
+  return { me: { name: me.name }, rounds, sides: _sidesView(null, true) }; // sides: the formats the New round form asks about (Kevin, Jan 1 2027)
 });
 /** Start a round: { courseId, courseName, date, players: [{ name, hcp }] }. Returns its id. */
-export const roundStart = webMethod(Permissions.SiteMember, async (opts) => { await _vaBlock();
+export const roundStart = webMethod(Permissions.SiteMember, async (...a) => _plain(_roundStart(...a)));
+async function _roundStart(opts) { await _vaBlock();
   const me = await _prMe();
   const o = opts && typeof opts === 'object' ? opts : {};
   const seen = new Set();
@@ -2764,10 +2807,49 @@ export const roundStart = webMethod(Permissions.SiteMember, async (opts) => { aw
     p.teeName = t ? t.name : '';
     if (t && p.index !== null) p.hcp = _prPlays(p.index, t);
   }
+  const sides = Array.isArray(o.sides) ? _cleanSides(o.sides.map(x => ({ format: x && x.format, keys: (Array.isArray(x && x.names) ? x.names : []).map(n => _prName(n).toLowerCase()) })), players.map(p => ({ key: p.name.toLowerCase(), name: p.name }))) : null; // who plays what (Kevin, Jan 1 2027)
   const roundId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   const head = { roundId, ownerId: me.id, ownerName: me.name, title: courseName || 'Round', courseId: course ? String(o.courseId) : '', courseName, teeName: '', date };
-  for (let i = 0; i < players.length; i++) await wixData.insert('PlayerRounds', { ...head, teeName: players[i].teeName || '', index: players[i].index, name: players[i].name, hcp: players[i].hcp, sort: i, holeScores: Array(18).fill(null), holeStats: Array(18).fill(null) }, SA);
+  for (let i = 0; i < players.length; i++) await wixData.insert('PlayerRounds', { ...head, teeName: players[i].teeName || '', index: players[i].index, name: players[i].name, hcp: players[i].hcp, sort: i, ...(sides ? { playSides: { d1: sides.get(players[i].name.toLowerCase()) } } : {}), holeScores: Array(18).fill(null), holeStats: Array(18).fill(null) }, SA);
   return { ok: true, id: roundId };
+}
+/** Who plays what in a round that is already started. Anyone keying the round can set it, the same as adding a player. */
+export const roundSides = webMethod(Permissions.SiteMember, async (...a) => _plain(_roundSides(...a)));
+async function _roundSides(roundId, sides) { await _vaBlock();
+  await _prMe();
+  const all = await _prRows(roundId), now = _cleanSides(sides, all.map(r => ({ key: r._id, name: r.name || 'this player' })));
+  for (const r of all) await changeRow('PlayerRounds', r._id, 'sideRev', x => { if (JSON.stringify((x.playSides || {}).d1) === JSON.stringify(now.get(r._id))) return false; x.playSides = { d1: now.get(r._id) }; return true; });
+  return { ok: true };
+}
+/**
+ * Where drives go (Kevin, Jan 1 2027: "where my drives normally go", and his partner's): every tee shot keyed in the rounds this member
+ * started and in the games and events he played in, for him and the players with him. Never the Sterling MGA's events. In a field of more than eight it is only
+ * his own and his side's. { people: [{ name, me, rounds: [{ id, title, course, date, tee: [18 of hit/left/right/bl/br/pen/ob or null] }] }] }
+ */
+export const teeShots = webMethod(Permissions.SiteMember, async () => {
+  const who = await _hhMe(), names = [...new Set(who.rows.map(fullName).concat([who.display]).map(n => String(n || '').trim()).filter(n => n && n.indexOf('@') < 0))], people = new Map();
+  const pars = new Map(), parsOf = async (id, pre) => { const k = id ? (pre ? 'courses:' + id : id) : ''; if (!k) return null; if (!pars.has(k)) { let c = await _prCourse(k); if (!c && pre) c = await _prCourse(id); pars.set(k, c && Array.isArray(c.holePars) && c.holePars.length === 18 ? c.holePars.map(Number) : null); } return pars.get(k); };
+  const add = (name, me, round, stats, par) => {
+    const tee = _hhStatList(stats).map((s, i) => (s && s.fw && !(par && par[i] === 3) ? s.fw : null)), nm = String(name || '').replace(/\s+/g, ' ').trim(), k = nm.toLowerCase();
+    if (!nm || !tee.some(Boolean)) return;
+    if (!people.has(k)) people.set(k, { name: nm, me: false, rounds: [] });
+    const p = people.get(k); if (me) p.me = true; p.rounds.push({ ...round, tee });
+  };
+  const isMe = n => who.names.has(_capLc(n));
+  for (const r of await ALL(wixData.query('PlayerRounds').eq('ownerId', who.wm._id))) add(r.name, isMe(r.name), { id: r.roundId, title: r.title || 'Round', course: r.courseName || '', date: r.date || r._createdDate || null }, r.holeStats, await parsOf(r.courseId));
+  const mine = [], ids = [...who.ids];
+  if (ids.length) mine.push(...await ALL(wixData.query('Entries').hasSome('memberId', ids)).catch(() => []));
+  if (names.length) mine.push(...await ALL(wixData.query('Entries').hasSome('guestName', names)).catch(() => []));
+  const evIds = [...new Set(mine.filter(e => e.organizationId !== DEFAULT_ORG).map(e => e.eventId).filter(Boolean))].slice(-100);
+  const evs = evIds.length ? (await ALL(wixData.query('Events').hasSome('_id', evIds))).filter(e => e.organizationId !== DEFAULT_ORG && !_liveOff(e)) : [];
+  const ents = evs.length ? await ALL(wixData.query('Entries').hasSome('eventId', evs.map(e => e._id))) : [];
+  for (const ev of evs) {
+    const all = ents.filter(e => e.eventId === ev._id && (e.status || 'entered') === 'entered'), nm = e => e.playerName || e.guestName, meIn = e => !!(e.memberId && who.ids.has(e.memberId)) || isMe(nm(e)), par = await parsOf(ev.courseId, !String(ev.courseId || '').startsWith('courses:')), st = ev.startDate ? new Date(ev.startDate).getTime() : NaN;
+    for (let d = 1; d <= _hhDays(ev); d++) { const my = all.filter(meIn).map(e => _sharedSide(e, d)).filter(Boolean).map(s => s.id);
+      for (const e of all) { const s = _sharedSide(e, d); if (all.length > 8 && !meIn(e) && !(s && my.includes(s.id))) continue; add(nm(e), meIn(e), { id: ev._id, title: ev.title || '', course: ev.courseName || '', date: isNaN(st) ? null : new Date(st + (d - 1) * 864e5) }, _hhRound({ kind: 'entry', row: e }, d).stats, par); } }
+  }
+  const when = r => new Date(r.date || 0).getTime() || 0;
+  return { people: [...people.values()].map(p => ({ ...p, rounds: p.rounds.sort((a, b) => when(b) - when(a)).slice(0, 60) })).sort((a, b) => b.me - a.me || b.rounds.length - a.rounds.length || a.name.localeCompare(b.name)).slice(0, 60) };
 });
 /** One round, in the shape the hole-by-hole screen uses for an event. */
 export const roundInfo = webMethod(Permissions.SiteMember, async (roundId) => {
@@ -2779,8 +2861,8 @@ export const roundInfo = webMethod(Permissions.SiteMember, async (roundId) => {
   const mine = me.name.toLowerCase();
   return {
     round: true, isOwner: h.ownerId === me.id, isAdmin: h.ownerId === me.id, event: { id: h.roundId, title: h.title || 'Round', format: '', teamSize: 1, course: h.courseName || '' }, days: 1, day: 1, dates: [h.date || null],
-    pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups: [], max: _PR_MAX, tees: await _prTees(h.courseId, course),
-    players: rows.map(r => ({ key: r._id, name: r.name || '', hcp: r.hcp === null || r.hcp === undefined || r.hcp === '' ? null : Number(r.hcp), tee: r.teeName || '', index: (r.index === null || r.index === undefined || r.index === '') ? null : Number(r.index), gross: false, teamId: '', mine: !!mine && String(r.name || '').toLowerCase() === mine, holes: _holes(r.holeScores), stats: _hhStatList(r.holeStats) })),
+    pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups: [], max: _PR_MAX, sides: _sidesView(null, true), tees: await _prTees(h.courseId, course),
+    players: rows.map(r => ({ key: r._id, name: r.name || '', hcp: r.hcp === null || r.hcp === undefined || r.hcp === '' ? null : Number(r.hcp), tee: r.teeName || '', index: (r.index === null || r.index === undefined || r.index === '') ? null : Number(r.index), gross: false, teamId: '', side: _sideOf(r, 1), mine: !!mine && String(r.name || '').toLowerCase() === mine, holes: _holes(r.holeScores), stats: _hhStatList(r.holeStats) })),
   };
 });
 /** Save one hole of a round: rows = [{key, score (1-20 or blank), stats}]. */
@@ -2934,7 +3016,9 @@ export const holesSetTee = webMethod(Permissions.SiteMember, async (eventId, key
     }
   }
   const row = p.row;
-  const plays = ix !== null && !p.gross ? _prPlays(ix, t) : null;
+  // A golfer added by name only "plays gross" until somebody types an index here; typing one used to change nothing (found Jan 1 2027 on Kevin's own game).
+  const typed = !(index === '' || index === null || index === undefined) && _prIndex(index) !== null;
+  const plays = ix !== null && (!p.gross || typed) ? _prPlays(ix, t) : null;
   if (c.trip) row.hhTees = { ...(row.hhTees || {}), ['d' + c.day]: t.name }; // another course, other tees: kept for that day only
   else { row.hhTee = t.name; row.hhHcp = plays; }
   row.hhIndex = ix;

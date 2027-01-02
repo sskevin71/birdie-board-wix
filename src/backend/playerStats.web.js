@@ -5,6 +5,7 @@ import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
 import { rollUp, trends } from 'backend/statsRollup';
+import { sharedSide, ownBallScore, sideKind } from 'backend/playSides';
 
 const SA = { suppressAuth: true };
 const ALL = async (q) => { let r = await q.limit(1000).find(SA); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
@@ -43,7 +44,8 @@ export const playerStatsMine = webMethod(Permissions.SiteMember, async () => {
   for (const [rid, list] of byRound) {
     const mine = list.find(r => who.names.has(low(r.name))) || (list.length === 1 ? list[0] : null);
     if (!mine) continue;
-    rounds.push({ id: rid, date: mine.date || mine._createdDate || null, title: mine.title || mine.courseName || 'Round', course: mine.courseName || mine.title || '',
+    const side = sharedSide(mine, 1); if (side && sideKind(side.format) === 'one') continue; // one ball for the side: nothing in it is only hers
+    rounds.push({ id: rid, date: mine.date || mine._createdDate || null, title: mine.title || mine.courseName || 'Round', ...(side && !ownBallScore(side.format) ? { teeOnly: true } : {}), course: mine.courseName || mine.title || '',
       pars: await pars(mine.courseId, cache), holes: Array.isArray(mine.holeScores) ? mine.holeScores : [], stats: Array.isArray(mine.holeStats) ? mine.holeStats : [] });
   }
   return { summary: rollUp(rounds), trends: trends(rounds) };
