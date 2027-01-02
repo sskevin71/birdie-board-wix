@@ -80,8 +80,9 @@ body.bbs-kg-out header{display:none!important}
 #bbsKG .gb .g1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 #bbsKG .gb .g1 b{display:block;font-size:18px;line-height:1.2}
 #bbsKG .gb p{margin:6px 0 0}
-#bbsKG .gb .kz{justify-content:flex-end}
-#bbsKG .gb .kz>*{flex:1 1 auto}
+#bbsKG .gb .kz{justify-content:flex-end;flex-wrap:nowrap;margin-top:6px}
+#bbsKG .gb .kz>.rm:only-child{min-height:44px;margin:-4px 0 -6px}
+#bbsKG .gb .kz>*{flex:1 1 auto;min-width:0}
 #bbsKG .gb .kz .rm{flex:0 0 auto;border-color:transparent;text-decoration:underline;padding:6px 8px}
 #bbsKG .gb .kz .rm.sure{flex:1 1 auto;text-decoration:none}
 #bbsKG a.kb.go{background:#C9A86A}
