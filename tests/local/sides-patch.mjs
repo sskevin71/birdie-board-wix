@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), app = process.argv[2] || path.join(here, '../../src/public/captureApp.js');
 const src = fs.readFileSync(app, 'utf8'), m = src.match(/^([\s\S]*?export const \w+ = )("[\s\S]*")(;\s*)$/); if (!m) throw new Error('shape');
 let h = JSON.parse(m[2]), n = 0, was = 0;
-const put = (a, b) => { if (h.includes(b)) { was++; return; } const k = h.split(a).length - 1; if (k !== 1) throw new Error(k + ' places for: ' + a.slice(0, 90)); h = h.replace(a, () => b); n++; };
+const put = (a, b, ...more) => { // more: [a, b] again, for the page with the index on file put in (known-index-apply.mjs, run before this one)
+  const all = [[a, b], ...more]; if (all.some(x => h.includes(x[1]))) { was++; return; } const hit = all.filter(x => h.split(x[0]).length === 2); if (hit.length !== 1) throw new Error(hit.length + ' places for: ' + a.slice(0, 90)); h = h.replace(hit[0][0], () => hit[0][1]); n++; };
 // the page says when it is the Sterling MGA's own Play a round: nothing of this shows there
 put("if(m.type==='init'){if(m.__hh)return;INIT=m;", "if(m.type==='init'){if(m.__hh)return;INIT=m;if(window.bbsSides)bbsSides.off=!!m.mgaClub&&!m.eventId;");
 // one score for the whole team is no longer guessed once it is known who plays what
@@ -61,8 +62,12 @@ put("sug()}\n/* On the players screen of a round", `drawSides();sug()}
 function newPs(){var f=O.f,k=0;f.players.forEach(function(p){if(!p._k)p._k='n'+(f.nk=(f.nk||0)+1)});var seen={};return f.players.filter(function(p){var n=lc(p.name);if(n.length<2||seen[n])return false;seen[n]=1;return true}).map(function(p){return{key:p._k,name:String(p.name).replace(/\\s+/g,' ').trim()}})}
 function drawSides(){var box=$('hhSides'),f=O&&O.f;if(!box||!f)return;var ps=newPs();if(!SV||bbsSides.off||ps.length<2){box.innerHTML='';return}if(!f.W)f.W={mode:'same',fmt:'',groups:[],auto:true};bbsSides.sync(f.W,SV,ps);box.innerHTML='<div class="card">'+bbsSides.form(f.W,SV,ps)+'</div>';bbsSides.bind(box,f.W,SV,ps,drawSides)}
 /* On the players screen of a round`);
-put("[].forEach.call(c.querySelectorAll('[data-pn]'),function(el){var tm=null;el.oninput=function(){var i=+el.getAttribute('data-pn');f.players[i].name=el.value;", "[].forEach.call(c.querySelectorAll('[data-pn]'),function(el){var tm=null;el.oninput=function(){var i=+el.getAttribute('data-pn');f.players[i].name=el.value;drawSides();");
-put("o.busy=true;o.err='';draw();\ncall('roundStart',{courseId:f.courseId,courseName:f.course,date:f.date,", "var sd=null;if(SV&&!bbsSides.off&&f.W&&ps.length>1){var np=newPs();sd=bbsSides.sides(f.W,SV,np);if(sd.err){o.err=sd.err;draw();return}sd=sd.map(function(g){return{format:g.format,names:g.keys.map(function(k){return np.filter(function(p){return p.key===k})[0].name})}})}\no.busy=true;o.err='';draw();\ncall('roundStart',{courseId:f.courseId,courseName:f.course,date:f.date,sides:sd,");
+put("[].forEach.call(c.querySelectorAll('[data-pn]'),function(el){var tm=null;el.oninput=function(){var i=+el.getAttribute('data-pn');f.players[i].name=el.value;", "[].forEach.call(c.querySelectorAll('[data-pn]'),function(el){var tm=null;el.oninput=function(){var i=+el.getAttribute('data-pn');f.players[i].name=el.value;drawSides();",
+  ["var P0=f.players[i];P0.name=el.value;", "var P0=f.players[i];P0.name=el.value;drawSides();"]);
+const SIDES_UP = "var sd=null;if(SV&&!bbsSides.off&&f.W&&ps.length>1){var np=newPs();sd=bbsSides.sides(f.W,SV,np);if(sd.err){o.err=sd.err;draw();return}sd=sd.map(function(g){return{format:g.format,names:g.keys.map(function(k){return np.filter(function(p){return p.key===k})[0].name})}})}\n";
+put("o.busy=true;o.err='';draw();\ncall('roundStart',{courseId:f.courseId,courseName:f.course,date:f.date,", SIDES_UP + "o.busy=true;o.err='';draw();\ncall('roundStart',{courseId:f.courseId,courseName:f.course,date:f.date,sides:sd,",
+  ["o.busy=true;o.err='';draw();\n/* A name typed a moment ago", SIDES_UP + "o.busy=true;o.err='';draw();\n/* A name typed a moment ago"]);
+put("date:f.date,players:", "date:f.date,sides:sd,players:", ["date:f.date,sides:sd,players:", "date:f.date,sides:sd,players:"]);
 // Back: the card and the drives go back to where they were opened
 put("if(O.screen==='sum'){O.screen='hole';keep();draw();return}", "if(O.screen==='sum'||O.screen==='card'){O.screen='hole';keep();draw();return}if(O.screen==='drives'){backDrives();return}if(O.screen==='who'){O.W=null;if(!O.sel.length)preselect();O.screen='pick';keep();draw();return}");
 // a tee pick is sent again when the player still plays gross although an index is on file

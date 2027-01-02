@@ -2682,7 +2682,7 @@ async function _holesSides(eventId, day, sides) { await _vaBlock();
   for (const p of c.people) { if (p.kind === 'entry') { const s = _sharedSide(p.row, c.day); old.add(s ? s.id : p.key); } }
   for (const p of c.people) await changeRow(p.kind === 'entry' ? 'Entries' : 'TripMembers', p.row._id, 'sideRev', r => { const s = now.get(p.key); if (JSON.stringify((r.playSides || {})[dk]) === JSON.stringify(s)) return false; r.playSides = { ...(r.playSides || {}), [dk]: s }; return true; });
   for (const p of c.people) { // an index typed before for a golfer added by name only now counts (see holesSetTee)
-    const t = p.kind === 'entry' && p.gross && p.index !== null && p.row.hhIndex != null ? c.tees.find(x => x.name === p.tee) : null, plays = t ? _prPlays(p.index, t) : null;
+    const t = p.kind === 'entry' && p.row.guestNoHandicap && p.index !== null && p.row.hhIndex != null ? c.tees.find(x => x.name === p.tee) : null, plays = t ? _prPlays(p.index, t) : null;
     if (plays !== null) await changeRow('Entries', p.row._id, 'sideRev', r => { if (!r.guestNoHandicap) return false; Object.assign(r, { hhHcp: plays, tournamentHandicap: plays, teeChoice: t.name, guestNoHandicap: false, handicapSource: 'tee box picked for hole-by-hole scoring: ' + t.name + ', index ' + p.index }); return true; });
   }
   // Totals posted from the cards under the old sides are taken down, and worked out again for the new ones.
