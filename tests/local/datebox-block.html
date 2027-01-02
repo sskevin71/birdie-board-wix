@@ -20,8 +20,8 @@ input[type=date].bbs-db::-webkit-datetime-edit-month-field:focus,input[type=date
 </style>
 <script id="bbs-datebox">
 /* Kevin, Jan 1 2027: "once I select the date of the event, the date box should go away, not sit there." The date boxes used the
-   phone's own calendar. On an iPhone or iPad that one stays up after a day is tapped, until you tap outside it, and a page cannot
-   safely shut it: it also reports today's date by itself the moment it opens. So every date box on My Event Center now opens this
+   phone's own calendar. On Android that one waits for its Set button; on an iPhone or iPad it stays up until you tap outside it, and a
+   page cannot safely shut it: it also reports today's date by itself the moment it opens. So every date box on My Event Center now opens this
    calendar, the same on every device, and it shuts on the tap that picks the day. The boxes themselves are not replaced: same ids,
    same yyyy-mm-dd value, same input and change events, so each form saves as before. */
 (function(){
