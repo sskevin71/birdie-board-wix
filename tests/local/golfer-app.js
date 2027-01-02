@@ -8,6 +8,7 @@
 (function () {
 if (window.__bbsGolfer) return; window.__bbsGolfer = 1;
 /*NAMECASE*/
+window.bbsNameCase = nameCase; // MGA Admin, Field, Add guest asks for the name in a box of its own
 var FULL = '#kgName,#ggN,#hhAN,input[data-pn],input[data-op-name],input[data-adm-name],input[data-lf^=p],input[data-cf^=p],#bbsTD [name=name],#bbsTD [name=n1],#bbsTD [name=n2]',
   FIRST = '#sbt-add-first,#bsw-first,#ig-first,#ig-sub-first,#ig-sl-first,#rc-add-first,#gt-add-first,#rk-fi,.ps-fn,input.eF,input[name=firstName],#jaF,#mj_f',
   LAST = '#sbt-add-last,#bsw-last,#ig-last,#ig-sub-last,#ig-sl-last,#rc-add-last,#gt-add-last,#rk-la,.ps-ln,input.eL,input[name=lastName],#jaL,#mj_l',

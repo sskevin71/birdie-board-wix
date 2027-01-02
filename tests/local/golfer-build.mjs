@@ -19,7 +19,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check'); let old = 0;
   for (const [file, name] of APPS) {
     const f = path.join(pub, file), s = fs.readFileSync(f, 'utf8'), m = new RegExp('(export const ' + (name || '\\w+') + ' = )("(?:[^"\\\\]|\\\\.)*")').exec(s); if (!m) throw new Error('shape ' + file);
-    const h = JSON.parse(m[2]), n = put(h); if (n === h) continue; old++; if (check) { console.log('FAIL ' + file + ' has an older copy of the block'); continue; }
+    const h = JSON.parse(m[2]), n = put(file === 'mgaBoardApp.js' ? h.replace("call('boardAddEntry', S.ev, null, n, null)", "call('boardAddEntry', S.ev, null, window.bbsNameCase ? window.bbsNameCase(n, { box: 'last' }) : n, null)") : h); if (n === h) continue; old++; if (check) { console.log('FAIL ' + file + ' has an older copy of the block'); continue; }
     fs.writeFileSync(f, s.slice(0, m.index) + m[1] + JSON.stringify(n) + s.slice(m.index + m[0].length)); console.log('applied', file, h.length, '->', n.length);
   }
   console.log(check ? (old ? 'FAIL' : 'PASS') : 'done'); process.exit(check && old ? 1 : 0);

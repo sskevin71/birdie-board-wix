@@ -12,6 +12,7 @@ is(nameCase('sam ', { open: true }), 'Sam ', 'still typing: the finished word ge
 is(nameCase('maria de ', { open: true }), 'Maria de ', 'still typing: de waits for the next word');
 is(nameCase('Bell hooks', { keep: { hooks: 1 } }), 'Bell hooks', 'a word he put back to lowercase stays');
 is(nameCase('de la cruz', { box: 'last' }), 'de la Cruz', 'last name box: de la Cruz'); is(nameCase('van der berg', { box: 'last' }), 'van der Berg', 'last name box: van der Berg'); is(nameCase('van dyke', { box: 'last' }), 'Van Dyke', 'last name box: Van Dyke'); is(nameCase('sample iii', { box: 'last' }), 'Sample III'); is(nameCase('tj', { box: 'first' }), 'TJ', 'first name box: TJ'); is(nameCase('sam', { box: 'first' }), 'Sam', 'first name box');
+is(nameCase('mcsample, pat', { box: 'last' }), 'McSample, Pat', 'last name first: McSample, Pat'); is(nameCase('de la cruz, maria', { box: 'last' }), 'de la Cruz, Maria', 'last name first: de la Cruz, Maria');
 is(nameFix('  sam   sample '), 'Sam Sample', 'server: no capital at all, put right');
 is(nameFix('Jan van Dyke'), 'Jan van Dyke', 'server: a name with a capital is left alone'); is(nameFix(null), '', 'server: nothing typed');
 is(phoneText('+1 (555) 010-0100'), '555-010-0100'); is(phoneText('5550100100'), '555-010-0100'); is(phoneText('+44 20 7946 0958'), '+44 20 7946 0958');
