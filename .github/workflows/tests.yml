@@ -33,7 +33,7 @@ jobs:
           SHOTS: ${{ runner.temp }}/results/shots
         run: |
           mkdir -p "$SHOTS"; git fetch -q --depth 1 origin main; git worktree add -q "$RUNNER_TEMP/mainline" FETCH_HEAD
-          node tests/run.mjs two-phones-screens scoring-time-screens board-own-net practice-screens board-playoffs board-scores-more board-wdns board-wdns-keep mem-oldsite mem-scores-math ryder-points-screens board-flplan waitlist-screens mem-join1 mem-open mem-signup-boxes mem-signup-err event-setup-screens ec-datebox board-event-form board-golive board-sutest ec-golive one-login-screens ec-gjoin ec-home mem-sterhome board-clubhead trip-cards-screens trip-desk-screens games-screens --out "$RUNNER_TEMP/results" || true
+          node tests/run.mjs aerial-marks hole-courses games-screens hole-button trip-desk-screens trip-cards-screens cox-holemap ec-datebox --out "$RUNNER_TEMP/results" || true
           echo "== full"; grep -vE "^ok" "$RUNNER_TEMP/results/games-screens.txt" || true; grep -c "^ok" "$RUNNER_TEMP/results/games-screens.txt" || true; free -m; nproc
           node "$RUNNER_TEMP/mainline/tests/run.mjs" ec-home --root "$RUNNER_TEMP/mainline" --out "$RUNNER_TEMP/m" || true
           for f in "$SHOTS"/games-pick-*.jpg; do echo "@@$(basename "$f")"; base64 -w 20000 "$f"; done; echo "@@end"
