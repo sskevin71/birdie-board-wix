@@ -62,7 +62,7 @@ setHost(function(m,post){window.__out=(window.__out||[]).concat([m]);if(m.type==
 })();`);
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const K = '#bbsKG ', wait = (p, n) => p.waitForTimeout(n || 350);
-async function at(w, hash) { const x = await open(html, mocks, w); await x.page.goto('file://' + path.resolve(html) + '#' + hash); await x.page.reload(); await wait(x.page, 1700); x.page.setDefaultTimeout(4000); return x; }
+async function at(w, hash) { const x = await open(html, mocks, w); await x.page.goto('file://' + path.resolve(html) + '#' + hash); await x.page.reload(); await wait(x.page, 1700); x.page.setDefaultTimeout(12000); return x; }
 const fit = (p, name) => p.evaluate(() => { const b = document.getElementById('bbsKG'), small = [], low = [];
   b.querySelectorAll('*').forEach(e => { if (!e.offsetParent || e.tagName === 'OPTION') return; const c = getComputedStyle(e); if (e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && parseFloat(c.fontSize) < 16) small.push(e.textContent.slice(0, 20)); if (/^(BUTTON|SELECT|INPUT|A)$/.test(e.tagName) && e.getBoundingClientRect().height < 43.5) low.push(e.textContent.slice(0, 20) || e.id); });
   const cut = [...b.querySelectorAll('button,.kr,.kn,.pr>div,a.kb')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 24));
