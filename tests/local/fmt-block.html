@@ -24,9 +24,6 @@
 .fm-n .fm-t{display:grid;grid-template-columns:1fr;gap:0 12px}
 @media (min-width:700px){.fm-n .fm-t{grid-template-columns:1fr 1fr 1fr}}
 .fm-n .fm-e{color:#9B1C1C;font-weight:700;margin-top:6px}
-/* a format's name is long: the box gets a whole row on a phone, and half the row on a tablet or computer */
-@media (max-width:759px){#bbsAE.bbs-aef .aeg .f:has(> [data-fm]),#bbsAE.bbs-aef .aeg .f:has(+ .f > [data-fm]),#bbsGV.ee1 .ee1-g .f:has(> [data-fm]){grid-column:span 6}}
-@media (min-width:760px){#bbsAE.bbs-aef .aeg .f:has(> [data-fm]),#bbsGV.ee1 .ee1-g .f:has(> [data-fm]){grid-column:span 4}}
 .fm-how{margin-top:3px;color:#4d5661;font-size:16px;line-height:1.35}
 .fm-how a{color:#1F4E79;display:inline-block;padding:11px 0}
 </style>
@@ -260,7 +257,7 @@ function seat(i){var n=note(i);if(!n)return;var c=cell(i),grid=c.parentNode&&/\b
 function says(f){var L=siteScores(f);return '<p class="fm-s '+L+'">'+E(SCORE_WORDS[L])+'</p>'}
 function src(f){return f.link?' <a href="'+E(f.link)+'" target="_blank" rel="noopener">Read it on Wikipedia</a>':''}
 function paint(i){var n=note(i),s=ST[i.id],q=i.value.trim(),h='';if(!n)return;
-  if(s.k==='known'&&s.f)h='<p>'+(s.f.src==='web'?'<b>From the web:</b> ':s.f.src?'<b>What you taught me:</b> ':'')+(s.alias?'<b>Same as '+E(s.f.n)+'.</b> ':'')+E(s.f.h)+src(s.f)+'</p>'+says(s.f);
+  if(s.k==='known'&&s.f)h='<p>'+(s.f.src==='web'?'<b>From the web:</b> ':s.f.src?'<b>What you taught me:</b> ':'')+(s.alias?'<b>Same as '+E(s.f.n)+'.</b> ':s.f.src?'':'<b>'+E(q)+'.</b> ')+E(s.f.h)+src(s.f)+'</p>'+says(s.f);
   else if(s.k==='look')h='<p><b>I don’t have “'+E(q)+'” yet.</b> Looking it up on the web…</p>';
   else if(s.k==='found')h='<p><b>I found this for “'+E(q)+'”:</b></p><p>'+E(s.web.h)+src(s.web)+'</p><p>Is that how you play it?</p><div class="fm-b"><button type="button" class="pri" data-fa="yes">Yes, use it</button><button type="button" data-fa="teach">No, let me teach you</button></div>';
   else if(s.k==='which')h='<p><b>Which one is “'+E(q)+'”?</b></p><div class="fm-b">'+s.near.map(function(f,k){return '<button type="button" data-fw="'+k+'">'+E(nameFor(f,q))+'</button>'}).join('')+'<button type="button" data-fa="look">None of these</button></div>';
