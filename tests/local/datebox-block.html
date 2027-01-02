@@ -1,0 +1,74 @@
+<style id="bbs-datebox-css">
+input[type=date].bbs-db{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%230B1F33' stroke-width='2'%3E%3Crect x='3' y='5' width='16' height='14' rx='2'/%3E%3Cpath d='M3 10h16M7 2v5M15 2v5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important}
+input[type=date].bbs-db::-webkit-calendar-picker-indicator{display:none}
+input[type=date].bbs-db::-webkit-date-and-time-value{text-align:left}
+#bbsDB{position:absolute;z-index:100000;box-sizing:border-box;width:340px;max-width:calc(100vw - 16px);padding:8px;background:#fff;border:2px solid #C9A86A;border-radius:14px;box-shadow:0 10px 30px rgba(11,31,51,.35);color:#0B1F33;font-family:inherit;font-size:17px;-webkit-user-select:none;user-select:none}
+#bbsDB .dbh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#bbsDB .dbm{flex:1;text-align:center;font-size:18px;font-weight:800}
+#bbsDB button{box-sizing:border-box;margin:0;padding:0;min-width:0;min-height:44px;border:0;border-radius:10px;background:transparent;color:#0B1F33;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}
+#bbsDB .dbn{width:48px;background:#F8F6EF;border:1.5px solid #E6DFCC;font-size:24px;line-height:1}
+#bbsDB .dbg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+#bbsDB .dbw{text-align:center;font-size:16px;font-weight:700;color:#5b6470;line-height:26px}
+#bbsDB .dbt{box-shadow:inset 0 0 0 2px #C9A86A}
+#bbsDB .dbs{background:#0B1F33;color:#F8F6EF}
+#bbsDB button:disabled{color:#767676;text-decoration:line-through;cursor:default}
+#bbsDB button:focus-visible{outline:3px solid #1D6FB8;outline-offset:-1px}
+#bbsDB .dbf{display:flex;gap:8px;margin-top:6px}
+#bbsDB .dbf button{flex:1;background:#F8F6EF;border:1.5px solid #E6DFCC;font-weight:700}
+@media (hover:hover){#bbsDB .dbg button:not(.dbs):not(:disabled):hover{background:#F3EBD8}}
+</style>
+<script id="bbs-datebox">
+/* Kevin, Jan 1 2027: "once I select the date of the event, the date box should go away, not sit there." The date boxes used the
+   phone's own calendar. On an iPhone or iPad that one stays up after a day is tapped, until you tap outside it, and a page cannot
+   safely shut it: it also reports today's date by itself the moment it opens. So every date box on My Event Center now opens this
+   calendar, the same on every device, and it shuts on the tap that picks the day. The boxes themselves are not replaced: same ids,
+   same yyyy-mm-dd value, same input and change events, so each form saves as before. */
+(function(){
+if(window.__bbsDB)return;window.__bbsDB=1;
+var MN=['January','February','March','April','May','June','July','August','September','October','November','December'],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var cur=null,pop=null,y=0,m=0,timer=0,skip=null;
+function p2(n){return (n<10?'0':'')+n}
+function iso(Y,M,D){return ('000'+Y).slice(-4)+'-'+p2(M+1)+'-'+p2(D)}
+function today(){var d=new Date();return iso(d.getFullYear(),d.getMonth(),d.getDate())}
+function isBox(e){return !!(e&&e.matches&&e.matches('input[type="date"]'))}
+/* read only keeps the phone's own calendar from opening too; a box the page itself made read only is left alone */
+function prep(){[].forEach.call(document.querySelectorAll('input[type="date"]:not(.bbs-db)'),function(i){if(i.readOnly)return;i.readOnly=true;i.classList.add('bbs-db');i.setAttribute('aria-haspopup','dialog')})}
+function name(i){var l=i.labels&&i.labels[0];if(!l)return i.getAttribute('aria-label')||'Date';return [].map.call(l.childNodes,function(n){return n.nodeType===3?n.nodeValue:''}).join('').trim()||'Date'}
+function close(back){if(!pop)return;clearInterval(timer);pop.parentNode&&pop.parentNode.removeChild(pop);pop=null;var i=cur;cur=null;if(i)i.removeAttribute('aria-expanded');if(back&&i&&i.isConnected)try{i.focus({preventScroll:true})}catch(e){}}
+function set(i,v){if(i.value===v)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}
+function put(v){var i=cur;close(true);set(i,v)}
+function start(i){if(i.value)return i.value;
+/* an empty end date opens on the month of the first day next to it */
+var id={aeE:'aeD',eE:'eD',pcE:'pcS',trE:'trS'}[i.id],a=id&&document.getElementById(id);return a&&a.value||(i.min&&i.min>today()?i.min:today())}
+function draw(focus){var n=new Date(2000,0,1);n.setFullYear(y,m,1);var lead=n.getDay();n.setFullYear(y,m+1,0);var days=n.getDate(),t=today(),h='';
+for(var k=0;k<7;k++)h+='<div class="dbw" aria-hidden="true">'+DN[k].slice(0,2)+'</div>';
+for(k=0;k<lead;k++)h+='<span></span>';
+for(k=1;k<=days;k++){var v=iso(y,m,k),on=v===cur.value;h+='<button type="button" data-d="'+v+'" tabindex="-1" class="'+(v===t?'dbt ':'')+(on?'dbs':'')+'" aria-label="'+DN[(lead+k-1)%7]+', '+MN[m]+' '+k+', '+y+'"'+(on?' aria-pressed="true"':'')+(cur.min&&v<cur.min||cur.max&&v>cur.max?' disabled':'')+'>'+k+'</button>'}
+pop.querySelector('.dbm').textContent=MN[m]+' '+y;pop.querySelector('.dbg').innerHTML=h;
+var f=focus&&pop.querySelector('[data-d="'+focus+'"]')||pop.querySelector('.dbs')||pop.querySelector('.dbt')||pop.querySelector('[data-d]:not(:disabled)');if(f){f.tabIndex=0;if(focus)f.focus({preventScroll:true})}}
+function place(){var r=cur.getBoundingClientRect(),W=document.documentElement.clientWidth,H=window.innerHeight,w=pop.offsetWidth,h=pop.offsetHeight;
+var top=r.bottom+4;if(top+h>H&&r.top-4-h>=0)top=r.top-4-h;
+pop.style.left=Math.max(8,Math.min(r.left,W-w-8))+window.pageXOffset+'px';pop.style.top=top+window.pageYOffset+'px';
+if(top+h>H)try{pop.scrollIntoView({block:'nearest'})}catch(e){}}
+function open(i){close();cur=i;var s=start(i).split('-');y=+s[0];m=+s[1]-1;
+pop=document.createElement('div');pop.id='bbsDB';pop.setAttribute('role','dialog');pop.setAttribute('aria-label',name(i));
+pop.innerHTML='<div class="dbh"><button type="button" class="dbn" data-n="-1" aria-label="Month before">‹</button><div class="dbm" aria-live="polite"></div><button type="button" class="dbn" data-n="1" aria-label="Next month">›</button></div><div class="dbg"></div><div class="dbf"><button type="button" data-x="today">Today</button><button type="button" data-x="clear">Clear</button></div>';
+document.body.appendChild(pop);i.setAttribute('aria-expanded','true');draw();place();
+var t=today(),b=pop.querySelector('[data-x="today"]');b.disabled=!!(i.min&&t<i.min||i.max&&t>i.max);pop.querySelector('[data-x="clear"]').style.display=i.required?'none':'';
+/* the form was redrawn or left: nothing to fill in any more */
+timer=setInterval(function(){if(!cur||!cur.isConnected||!cur.offsetParent)close()},200)}
+function turn(n,focus){m+=n;if(m<0){m=11;y--}if(m>11){m=0;y++}draw(focus)}
+/* a tap anywhere else shuts it, as does a second tap on the box */
+document.addEventListener('pointerdown',function(e){skip=null;if(!pop||pop.contains(e.target))return;if(e.target===cur||[].some.call(cur.labels||[],function(l){return l.contains(e.target)}))skip=cur;close()},true);
+document.addEventListener('click',function(e){var t=e.target;
+if(pop&&pop.contains(t)){e.stopPropagation();e.preventDefault();var b=t.closest('button');if(!b||b.disabled)return;if(b.dataset.d)put(b.dataset.d);else if(b.dataset.n)turn(+b.dataset.n);else put(b.dataset.x==='today'?today():'');return}
+if(!isBox(t)||!t.classList.contains('bbs-db')||t.disabled)return;e.preventDefault();if(skip===t){skip=null;return}open(t)},true);
+document.addEventListener('keydown',function(e){var t=e.target,k=e.key;
+if(pop){if(k==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
+if(k==='Tab'){var l=[].filter.call(pop.querySelectorAll('button'),function(b){return !b.disabled&&b.tabIndex>=0&&b.offsetParent}),x=l.indexOf(document.activeElement);e.preventDefault();l[(x+(e.shiftKey?-1:1)+l.length)%l.length].focus();return}
+var d=t.dataset&&pop.contains(t)&&t.dataset.d,s={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[k];if(d&&s){e.preventDefault();var a=d.split('-'),n=new Date(2000,0,1);n.setFullYear(+a[0],+a[1]-1,+a[2]+s);y=n.getFullYear();m=n.getMonth();draw(iso(y,m,n.getDate()))}return}
+if(isBox(t)&&t.classList.contains('bbs-db')&&!t.disabled){if(k==='Enter'||k===' '||k==='ArrowDown'){e.preventDefault();open(t);var f=pop.querySelector('.dbg [tabindex="0"]');if(f)f.focus({preventScroll:true})}else if((k==='Backspace'||k==='Delete')&&!t.required){e.preventDefault();set(t,'')}}},true);
+window.addEventListener('resize',function(){if(pop)place()});
+prep();try{new MutationObserver(prep).observe(document.body,{childList:true,subtree:true})}catch(e){setInterval(prep,400)}
+})();
+</script>
