@@ -1,0 +1,31 @@
+<style id="bbs-mxf-css">
+.mxf{display:block;margin:10px 0 0;text-align:left}
+.mxf label{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:inherit}
+.mxf select{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;margin:0}
+.mxf .mxf-h{font-size:16px;line-height:1.35;color:#5b6660;margin:4px 0 0}
+#bbsAE .aeg>.mxf{grid-column:1/-1;margin:0}
+</style>
+<script id="bbs-mxf">
+(function(){
+/* Kevin, Jan 1 2027: "when we build an event button ... is everyone playing the same format?" One question beside the Format on Add a golf event and Edit event of a
+   client group: Yes, or No, more than one in the same group. Saved as gameSettings.mixedFormats (patch.mixedFormats, sent only when it was touched). Who is in which format is
+   picked on the scoring page (bbs-sides in captureApp). The Sterling MGA's events never have it. Source: tests/local/mixfmt-block.html. */
+if(window.__bbsMxf)return;window.__bbsMxf=1;
+var ID='mxfQ',req={},cur=null,org='';
+function mk(p,on){var d=document.createElement('div');d.className='mxf';d.setAttribute('data-mxf',p);d.setAttribute('data-dirty','0');
+d.innerHTML='<label for="'+p+ID+'">Is everyone playing the same format?</label><select id="'+p+ID+'"><option value="0">Yes, everyone</option><option value="1"'+(on?' selected':'')+'>No, more than one format</option></select><div class="mxf-h"'+(on?'':' hidden')+'>Pick who plays what when you open the scoring page. Each side gets its own card.</div>';
+d.querySelector('select').onchange=function(){d.setAttribute('data-dirty','1');d.querySelector('.mxf-h').hidden=this.value!=='1'};return d}
+function val(p){var d=document.querySelector('.mxf[data-mxf="'+p+'"]');return d&&d.getAttribute('data-dirty')==='1'?d.querySelector('select').value==='1':undefined}
+function place(){
+var a=document.getElementById('aeF'),cell=a&&a.closest('#bbsAE .aeg .f');if(cell&&!document.querySelector('.mxf[data-mxf="a"]'))cell.parentNode.insertBefore(mk('a',false),cell.nextSibling);
+var e=document.getElementById('eF');if(e&&!/^sterling/i.test(org)&&!(cur&&cur.charity)&&!document.querySelector('.mxf[data-mxf="e"]')){var at=e.closest('.bbsfmt-wrap')||e;at.parentNode.insertBefore(mk('e',!!(cur&&cur.mixedFormats)),at.nextSibling)}}
+function hook(){var s=window.send;if(typeof s!=='function'||s.__mxf)return;
+var w=function(m){try{if(m&&m.type==='gcall'){if(m.fn==='groupPage'){req[m.id]=1;org=String((m.args||[])[0]||'')}
+var p=m.fn==='groupAddEvent'?m.args&&m.args[1]:m.fn==='groupSaveEvent'?m.args&&m.args[2]:null;
+if(p&&typeof p==='object'&&'title' in p&&!('mixedFormats' in p)){var v=val(m.fn==='groupAddEvent'?'a':'e');if(v!==undefined)p.mixedFormats=v}}}catch(x){}return s.apply(this,arguments)};
+for(var k in s){try{w[k]=s[k]}catch(x){}}w.__mxf=1;window.send=w}
+window.addEventListener('message',function(ev){var m=ev.data||{};if(m.type!=='gresult'||!req[m.id])return;delete req[m.id];if(m.ok&&m.data&&m.data.event)cur=m.data.event});
+hook();place();
+try{new MutationObserver(function(){hook();place()}).observe(document.body,{childList:true,subtree:true})}catch(x){}
+})();
+</script>

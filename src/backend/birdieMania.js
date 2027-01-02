@@ -72,7 +72,7 @@ export function neverCounts(ev) {
 }
 
 export function scoreForHandicap(ev, score, gross, ctx = {}) {
-  if (ev && (ev.countsForHandicap === false || ev.testEvent === true)) return { skip: true }; // a board test event never counts (Kevin, Dec 17 2026)
+  if (ev && (ev.countsForHandicap === false || ev.testEvent === true || (score && score.sides === true))) return { skip: true }; // a board test event never counts (Kevin, Dec 17 2026)
   if (neverCounts(ev)) return { skip: true };
   if (!isBirdieMania(ev)) return { value: gross, gross };
   if (!birdieManiaCounts(ev)) return { skip: true };

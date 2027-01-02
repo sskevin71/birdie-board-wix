@@ -6,7 +6,7 @@ import fs from 'fs'; import os from 'os'; import path from 'path'; import { file
 const here = path.dirname(fileURLToPath(import.meta.url)), src = path.join(here, '../../src/backend');
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pob-'));
-for (const f of ['handicaps.js', 'teamHandicap.js', 'teamBall.js', 'skins.js', 'results.js', 'eventSetup.js', 'tournamentSheet.js']) fs.writeFileSync(path.join(dir, f), fs.readFileSync(path.join(src, f), 'utf8').replace(/from 'backend\/(\w+)'/g, "from './$1.js'"));
+for (const f of ['handicaps.js', 'teamHandicap.js', 'teamBall.js', 'skins.js', 'results.js', 'eventSetup.js', 'tournamentSheet.js', 'playSides.js', 'say.js']) fs.writeFileSync(path.join(dir, f), fs.readFileSync(path.join(src, f), 'utf8').replace(/from 'backend\/(\w+)'/g, "from './$1.js'"));
 // Dec 29 2026: a score is now saved through cardSave.js (two phones), so the real file runs here too, over the little table store in db.js.
 fs.writeFileSync(path.join(dir, 'cardSave.js'), fs.readFileSync(path.join(src, 'cardSave.js'), 'utf8').replace("'backend/safeData'", "'./db.js'").replace(/from 'backend\/(\w+)'/g, "from './$1.js'"));
 fs.writeFileSync(path.join(dir, 'db.js'), `

@@ -185,7 +185,7 @@ function near(a, b) {
   return x === y || x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
 /* Is the side card (backend/playSides.js: who plays together, team low gross and low net) in the site? tests/local/fmt-build.mjs writes this line. */
-const SIDES_ON = false;
+const SIDES_ON = true;
 /** The own-ball team formats the side card works out, and the name each has there. Every other own-ball format counts scores another way. */
 export const CARD = { '2-person Modified Pinehurst': '2-man Modified Pinehurst', '2-person best ball': '2-man best ball', 'Shamble': 'Shamble' };
 /** What the site does with the scores: 'all', 'team', 'gross' or 'keep' (see the top of this file). */

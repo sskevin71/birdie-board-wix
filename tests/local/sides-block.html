@@ -1,0 +1,185 @@
+<style id="bbs-sides-css">
+#bbsHH .sdq{display:flex;gap:8px;justify-content:center;margin:10px 0}
+#bbsHH .sdq button,#bbsHH .sdc button{min-height:46px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy);font-family:inherit;font-weight:700;font-size:1rem;line-height:1.2;cursor:pointer;padding:6px 12px}
+#bbsHH .sdq button{flex:1 1 0;max-width:260px}
+#bbsHH .sdq button.on,#bbsHH .sdc button.on{background:var(--navy);color:#fff}
+#bbsHH .sdq button small{display:block;font-size:1rem;font-weight:400}
+#bbsHH .sdb{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#fff}
+#bbsHH .sdc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#bbsHH .sdb select,#bbsHH .sdr select,#bbsHH .sds{width:100%;box-sizing:border-box;min-height:46px;font-size:1rem;font-family:inherit;padding:6px 10px;border:1px solid var(--navy);border-radius:10px;background:#fff;color:var(--ink)}
+#bbsHH .sdh{font-weight:700;color:var(--navy);margin:0 0 4px}
+#bbsHH .sdr{display:flex;gap:8px;align-items:center;margin-top:8px}
+#bbsHH .sdr b{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+#bbsHH .sdr select{flex:0 0 54%;width:54%}
+#bbsHH .sdside{background:var(--navy);color:var(--ivory);border-radius:12px;padding:8px 12px;margin:0 0 10px;text-align:center}
+#bbsHH .sdside b{display:block;font-size:1.1rem}
+#bbsHH .sdside span{font-size:1rem}
+#bbsHH .sdteam{border:2px solid var(--gold);background:#fff;border-radius:12px;padding:10px 12px;margin:0 0 14px;text-align:center}
+#bbsHH .sdteam .n{display:flex;justify-content:center;gap:26px;margin:4px 0}
+#bbsHH .sdteam .n div{font-size:1rem;color:var(--muted)}
+#bbsHH .sdteam .n strong{display:block;font-size:1.7rem;line-height:1.1;color:var(--navy)}
+#bbsHH .sdw{overflow-x:auto;margin:8px -6px 0}
+#bbsHH table.sdt{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px;font-variant-numeric:tabular-nums}
+#bbsHH table.sdt th,#bbsHH table.sdt td{border:1px solid #b9b29c;text-align:center;padding:5px 0;line-height:1.15;font-weight:400;color:var(--ink);height:22px}
+#bbsHH table.sdt th:first-child{width:87px;text-align:left;padding-left:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bbsHH table.sdt th:last-child,#bbsHH table.sdt td:last-child{width:30px;font-weight:700}
+#bbsHH table.sdt tr.h th{background:var(--navy);color:var(--ivory);font-weight:700}
+#bbsHH table.sdt tr.p th,#bbsHH table.sdt tr.p td{background:#f1ecdd}
+#bbsHH table.sdt tr.l th,#bbsHH table.sdt tr.l td{background:#fff6dc;font-weight:700}
+#bbsHH table.sdt td.k{background:#ffe9a8;font-weight:800}
+#bbsHH table.sdt tr.h th.k{background:var(--gold);color:var(--navy)}
+#bbsHH .sdn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 8px 8px;margin:0 0 10px}
+#bbsHH table.sdt i{font-style:normal;color:#8a5a00;font-weight:700;font-size:16px;line-height:0;vertical-align:5px}
+@media(min-width:700px){#bbsHH .sdw{margin:8px 0 0}#bbsHH table.sdt th:first-child{width:150px}#bbsHH table.sdt th:last-child,#bbsHH table.sdt td:last-child{width:52px}#bbsHH table.sdt th,#bbsHH table.sdt td{padding:8px 0}}
+#bbsHH .sdf{display:block;width:100%;max-width:340px;height:auto;margin:6px auto 0}
+#bbsHH .sdl{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:1rem;margin-top:8px}
+#bbsHH .sdl b{text-align:right;color:var(--navy)}
+#bbsHH .sdl span:nth-child(3n){text-align:right;color:var(--muted)}
+@media print{#bbsHH .sdnp,#back2,#back,.top button,.tabs{display:none!important}#bbsHH .card{break-inside:avoid}}
+</style>
+<script id="bbs-sides">
+/* One group, more than one format (Kevin, Jan 1 2027): "is everyone playing the same format?", then who is in which. Each side has its own card: a 2-man Modified
+   Pinehurst pair gets every player's own score plus low gross and low net, hole by hole; a player on his own ball has his own card. Also "Where drives go".
+   Source: tests/local/sides-block.html. The hole-by-hole screen (bbs-holes) calls these; the hooks are put in by tests/local/sides-patch.mjs. Backend: backend/playSides.js.
+   Never on a Sterling MGA event or the MGA's own Play a round page: the server sends no `sides` there and the page says so (off). */
+window.bbsSides=(function(){
+var S={off:false};
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(d){return d===0?'E':(d>0?'+'+d:''+d)}
+function and(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function first(n){return String(n||'').trim().split(/\s+/)[0]||'Player'}
+function strokes(hcp,si,i){var h=Number(hcp||0);h=Math.round(Math.abs(h)+1e-9)*(h<0?-1:1);if(!h||!si)return 0;var a=Math.abs(h),f=Math.floor(a/18),r=a%18;return h>0?f+(si[i]<=r?1:0):-(f+(si[i]>18-r?1:0))}
+S.first=first;
+S.view=function(D){return !S.off&&D&&D.sides?D.sides:null};
+S.any=function(D){return !S.off&&!!(D&&D.players&&D.players.some(function(p){return p.side}))};
+S.shared=function(D){return S.any(D)&&D.players.some(function(p){return p.side&&p.side.id!=='own'})};
+function F(v,name){return v.formats.filter(function(f){return f.name===name})[0]||null}
+function need(f){return f.size[0]===f.size[1]?String(f.size[0]):f.size[0]+' to '+f.size[1]}
+
+/* ---- who plays what: W = { mode: '' (not asked yet) | 'same' | 'mixed', fmt: '' (own ball) or a format, groups: [{ format, keys }] } ---- */
+S.start=function(D){var v=S.view(D),ps=D.players,W={mode:'',fmt:v.want||'',groups:[]};
+if(S.any(D)){var by={},order=[];ps.forEach(function(p){if(p.side&&p.side.id!=='own'){if(!by[p.side.id]){by[p.side.id]={format:p.side.format,keys:[]};order.push(p.side.id)}by[p.side.id].keys.push(p.key)}});
+var g=order.sort().map(function(k){return by[k]}),all=g.reduce(function(n,x){return n+x.keys.length},0);
+if(!g.length)return{mode:'same',fmt:'',groups:[]};
+if(all===ps.length&&g.every(function(x){return x.format===g[0].format}))return{mode:'same',fmt:g[0].format,groups:g};
+return{mode:'mixed',fmt:g[0].format,groups:g}}
+if(v.mixed)mixed(W,v);return W};
+function mixed(W,v){W.mode='mixed';if(!W.groups.length||W.auto)W.groups=[{format:W.fmt||v.want||'',keys:[]}];W.auto=false}
+/* Everyone on the same team format: sides filled in the order the players are listed, then changed with a tap. */
+function split(W,v,ps){var f=F(v,W.fmt);W.groups=[];W.auto=true;if(!f)return;var n=f.size[1]===f.size[0]?f.size[0]:(ps.length<=f.size[1]?ps.length:4);for(var i=0;i<ps.length;i+=n)W.groups.push({format:f.name,keys:ps.slice(i,i+n).map(function(p){return p.key})})}
+/* Players came or went (the New round form): nobody who left stays on a side, and a new player joins one that has room. */
+S.sync=function(W,v,ps){var ids=ps.map(function(p){return p.key});W.groups.forEach(function(g){g.keys=g.keys.filter(function(k){return ids.indexOf(k)>=0})});
+if(W.mode!=='same'||!F(v,W.fmt))return W;if(W.auto){split(W,v,ps);return W}
+ids.forEach(function(k){if(W.groups.some(function(g){return g.keys.indexOf(k)>=0}))return;var f=F(v,W.fmt),r=W.groups.filter(function(g){return g.keys.length<f.size[1]})[0];if(r)r.keys.push(k);else W.groups.push({format:f.name,keys:[k]})});
+W.groups=W.groups.filter(function(g){return g.keys.length});return W};
+/* The sides to save: [{ format, keys }], or { err } in plain words. A format with more players than one side takes is split in the order they were tapped: 4 in a 2-man format is two pairs. */
+function parts(f,keys){var lo=f.size[0],hi=f.size[1];if(keys.length<=hi)return[keys];var n=lo===hi?hi:4,out=[];for(var i=0;i<keys.length;i+=n)out.push(keys.slice(i,i+n));if(out.length>1&&out[out.length-1].length<lo&&lo!==hi)out[out.length-1].unshift(out[out.length-2].pop());return out}
+S.sides=function(W,v,ps){var nm=function(k){var p=ps.filter(function(x){return x.key===k})[0];return p?p.name:''},out=[];
+if(!W.mode)return{err:'Is everyone playing the same format? Tap Yes or No.'};
+if(W.mode==='same'){var f=F(v,W.fmt);if(!f)return[];for(var i=0;i<W.groups.length;i++){var g=W.groups[i];if(!g.keys.length)continue;if(g.keys.length<f.size[0])return{err:f.name+' takes '+need(f)+' on a side, and '+and(g.keys.map(nm))+(g.keys.length===1?' has':' have')+' nobody to fill it. If '+(g.keys.length===1?'this player plays':'they play')+' something else, tap No at the top.'};if(g.keys.length>f.size[1])return{err:f.name+' takes '+need(f)+' on a side. Take '+(g.keys.length-f.size[1])+' off Side '+(i+1)+'.'};out.push({format:f.name,keys:g.keys.slice()})}return out}
+for(var n=0;n<W.groups.length;n++){var x=W.groups[n],q=F(v,x.format);if(!x.keys.length){if(W.groups.length>1)continue;return{err:'Tap the players who are in '+(q?'the '+q.name:'this format')+'.'}}if(!q)return{err:'Pick a format for '+and(x.keys.map(nm))+'.'};
+var ps2=parts(q,x.keys);for(var j=0;j<ps2.length;j++){if(ps2[j].length<q.size[0])return{err:q.name+' takes '+need(q)+' on a side. '+and(ps2[j].map(nm))+(ps2[j].length===1?' needs a partner.':' need one more.')};out.push({format:q.name,keys:ps2[j]})}}
+if(!out.length)return{err:'Tap the players who are in this format.'};return out};
+function opts(v,cur,own){return (own?'<option value="">Own ball (stroke play)</option>':'<option value="">Pick a format</option>')+v.formats.map(function(f){return '<option value="'+E(f.name)+'"'+(f.name===cur?' selected':'')+'>'+E(f.name)+'</option>'}).join('')}
+S.form=function(W,v,ps){var many=ps.length>12,nm=function(k){var p=ps.filter(function(x){return x.key===k})[0];return p?p.name:''};
+var h='<h3 class="center">Is everyone playing the same format?</h3><div class="sdq" role="group" aria-label="Is everyone playing the same format?"><button type="button" data-sdm="same" aria-pressed="'+(W.mode==='same')+'" class="'+(W.mode==='same'?'on':'')+'">Yes<small>One format for all</small></button><button type="button" data-sdm="mixed" aria-pressed="'+(W.mode==='mixed')+'" class="'+(W.mode==='mixed'?'on':'')+'">No<small>More than one</small></button></div>';
+var chips=function(gi){return '<div class="sdc">'+ps.map(function(p,pi){var on=W.groups[gi].keys.indexOf(p.key)>=0;return '<button type="button" data-sdp="'+pi+'" data-g="'+gi+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+(on?'✓ ':'')+E(p.name)+'</button>'}).join('')+'</div>'};
+var rows=function(label){return ps.map(function(p,pi){var at=-1;W.groups.forEach(function(g,i){if(g.keys.indexOf(p.key)>=0)at=i});return '<div class="sdr"><b>'+E(p.name)+'</b><select data-sds="'+pi+'" aria-label="'+E(p.name)+'">'+(W.mode==='mixed'?'<option value="-1">Own ball</option>':'')+W.groups.map(function(g,i){return '<option value="'+i+'"'+(i===at?' selected':'')+'>'+E(label(g,i))+'</option>'}).join('')+'</select></div>'}).join('')};
+if(W.mode==='same'){var f=F(v,W.fmt);h+='<label class="sdh" for="sdF">What are you playing?</label><select id="sdF" class="sds">'+opts(v,W.fmt,true)+'</select><p class="muted" style="font-size:1rem;margin:6px 0 0">'+E(f?f.how:'Each player plays their own ball and has their own card.')+'</p>';
+if(f){h+='<div class="sdh" style="margin-top:10px">'+(W.groups.length>1?'Who is together?':'On one card')+'</div>';if(many)h+=rows(function(g,i){return 'Side '+(i+1)});else W.groups.forEach(function(g,i){h+=W.groups.length>1?'<div class="sdb"><b>Side '+(i+1)+'</b>'+chips(i)+'</div>':'<p style="margin:4px 0 0">'+E(and(g.keys.map(nm)))+'</p>'})}}
+if(W.mode==='mixed'){W.groups.forEach(function(g,i){var q=F(v,g.format),sp=q&&g.keys.length>q.size[1]?parts(q,g.keys):null;
+h+='<div class="sdb"><label class="sdh" for="sdG'+i+'">'+(W.groups.length>1?'Format '+(i+1):'The format')+'</label><select id="sdG'+i+'" data-sdg="'+i+'">'+opts(v,g.format,false)+'</select>'+(q?'<p class="muted" style="font-size:1rem;margin:6px 0 0">'+E(q.how)+'</p>':'')+
+(many?'':'<div class="sdh" style="margin-top:10px">Who is in it?</div>'+chips(i))+(sp?'<p style="margin:8px 0 0">'+sp.map(function(k,n){return '<b>Side '+(n+1)+':</b> '+E(and(k.map(nm)))}).join('<br>')+'</p>':'')+(W.groups.length>1?'<div style="text-align:right;margin-top:8px"><button type="button" class="btn sm ghost" data-sdx="'+i+'">Remove this format</button></div>':'')+'</div>'});
+if(many)h+=rows(function(g,i){return g.format||'Format '+(i+1)});
+h+='<div class="center"><button type="button" class="btn ghost" data-sda="1">➕ Add another format</button></div>';
+var own=ps.filter(function(p){return !W.groups.some(function(g){return g.keys.indexOf(p.key)>=0})});
+if(own.length)h+='<div class="sdb"><div class="sdh">Own ball, own card</div><p style="margin:0">'+E(and(own.map(function(p){return p.name})))+'</p></div>'}
+return h};
+/* Ties the form to W. re: draw the form again. */
+S.bind=function(c,W,v,ps,re){var on=function(q,fn){[].forEach.call(c.querySelectorAll(q),function(el){el.onclick=function(){fn(el);re()}})};
+on('[data-sdm]',function(el){var m=el.getAttribute('data-sdm');if(m===W.mode)return;if(m==='mixed'){W.was=W.mode==='same'?W.groups:null;var fm=W.fmt;W.groups=[];mixed(W,v);W.groups[0].format=fm||v.want||''}else{W.mode='same';if(!W.fmt&&W.groups[0])W.fmt=W.groups[0].format;split(W,v,ps)}});
+on('[data-sdp]',function(el){var g=W.groups[+el.getAttribute('data-g')],k=ps[+el.getAttribute('data-sdp')].key,had=g.keys.indexOf(k)>=0;W.auto=false;
+if(W.mode==='same'){if(had)return;var f=F(v,W.fmt),from=W.groups.filter(function(x){return x.keys.indexOf(k)>=0})[0];/* a full side: the last one in it changes places, so every side stays whole */if(g.keys.length>=f.size[1]&&from)from.keys.push(g.keys.pop());if(from)from.keys.splice(from.keys.indexOf(k),1);g.keys.push(k);return}
+W.groups.forEach(function(x){x.keys=x.keys.filter(function(q){return q!==k})});if(!had)g.keys.push(k)});
+on('[data-sdx]',function(el){W.groups.splice(+el.getAttribute('data-sdx'),1)});on('[data-sda]',function(){W.groups.push({format:'',keys:[]})});
+var s=c.querySelector('#sdF');if(s)s.onchange=function(){W.fmt=s.value;split(W,v,ps);re()};
+[].forEach.call(c.querySelectorAll('[data-sdg]'),function(el){el.onchange=function(){W.groups[+el.getAttribute('data-sdg')].format=el.value;re()}});
+[].forEach.call(c.querySelectorAll('[data-sds]'),function(el){el.onchange=function(){var k=ps[+el.getAttribute('data-sds')].key,i=+el.value;W.auto=false;W.groups.forEach(function(x){x.keys=x.keys.filter(function(q){return q!==k})});if(i>=0)W.groups[i].keys.push(k);re()}})};
+/* In words, for the players screen: "Ray and Lee: 2-man Modified Pinehurst". */
+S.says=function(D){if(!S.any(D))return'';var by={},order=[];D.players.forEach(function(p){var s=p.side||{id:'own',format:'Own ball'},k=s.id;if(!by[k]){by[k]={f:k==='own'?'Own ball, own card':s.format,n:[]};order.push(k)}by[k].n.push(p.name)});
+return order.sort(function(a,b){return (a==='own')-(b==='own')||(a<b?-1:1)}).map(function(k){return '<b>'+E(by[k].f)+':</b> '+E(and(by[k].n))}).join('<br>')};
+
+/* ---- the hole screen: sides together, one-ball sides on one score ---- */
+S.rows=function(D,ps){var v=S.view(D),out=[],done={},last=[];
+ps.forEach(function(p){var s=p.side&&p.side.id!=='own'?p.side:null,base=function(q){return{keys:[q.key],name:q.name,tee:q.tee||'',hcp:q.hcp,gross:q.gross,holes:q.holes.slice(),stats:q.stats.slice()}};
+if(!s){var r=base(p);r.side={id:'own',format:'Own ball',kind:'own'};last.push(r);return}if(done[s.id])return;done[s.id]=1;
+var f=F(v,s.format)||{kind:'own',how:''},mine=D.players.filter(function(q){return q.side&&q.side.id===s.id}),sd={id:s.id,format:s.format,kind:f.kind,swap:!!f.swap,how:f.how,names:mine.map(function(q){return q.name})};
+if(f.kind==='one'){var h=mine.filter(function(q){return q.holes.some(function(x){return x!=null})})[0]||mine[0];out.push({team:true,keys:mine.map(function(q){return q.key}),name:and(mine.map(function(q){return first(q.name)})),names:mine.map(function(q){return q.name}).join(', '),hcp:null,gross:true,holes:h.holes.slice(),stats:h.stats.slice(),side:sd})}
+else mine.forEach(function(q){var r=base(q);r.side=sd;out.push(r)})});return out.concat(last)};
+/* Low gross and low net of a side on one hole (and the same on the card): the lower of the partners' scores, and the lower after each one's own strokes. They can be two different players. */
+S.low=function(rows,id,D,i){var g=null,n=null,gi=-1,ni=-1,open=0;rows.forEach(function(r,ri){if(!r.side||r.side.id!==id)return;var v=r.holes[i];if(v==null){open++;return}var x=v-(r.gross||r.hcp==null?0:strokes(r.hcp,D.si,i));if(g==null||v<g){g=v;gi=ri}if(n==null||x<n){n=x;ni=ri}});return{g:g,n:n,gi:gi,ni:ni,open:open}};
+function run(rows,id,D){var g=0,n=0,t=0;for(var i=0;i<18;i++){var x=S.low(rows,id,D,i);if(x.g==null||x.open)continue;t++;g+=x.g-(D.pars?D.pars[i]:0);n+=x.n-(D.pars?D.pars[i]:0)}return{t:t,g:g,n:n}}
+S.head=function(O,ri){var r=O.rows[ri],p=O.rows[ri-1];if(!r.side||!O.rows.some(function(x){return x.side&&x.side.id!=='own'}))return'';if(p&&p.side&&p.side.id===r.side.id)return'';
+return '<div class="sdside"><b>'+E(r.side.id==='own'?'Own ball, own card':r.side.format)+'</b><span>'+E(r.side.id==='own'?and(O.rows.filter(function(x){return x.side.id==='own'}).map(function(x){return x.name})):and(r.side.names))+'</span>'+(r.side.id==='own'?'':'<span style="display:block;color:#d9c79e">'+E(r.side.swap&&r.side.kind==='own'?'Play your partner’s tee shot until it is holed.':r.side.kind==='one'?'One score for the side.':'Low gross and low net count.')+'</span>')+'</div>'};
+S.foot=function(O,ri,D){var r=O.rows[ri],q=O.rows[ri+1];if(!r.side||r.side.id==='own'||r.side.kind!=='own'||(q&&q.side&&q.side.id===r.side.id))return'';
+var x=S.low(O.rows,r.side.id,D,O.hole),t=run(O.rows,r.side.id,D),par=!!D.pars;
+return '<div class="sdteam"><b>'+E(and(r.side.names.map(first)))+', hole '+(O.hole+1)+'</b><div class="n"><div><strong data-lg>'+(x.g==null?'–':x.g)+'</strong>Low gross</div><div><strong data-ln>'+(x.n==null?'–':x.n)+'</strong>Low net</div></div><div class="muted" style="font-size:1rem">'+(x.open&&x.g!=null?'Waiting on '+x.open+' more score. ':'')+(t.t?'Thru '+t.t+': '+(par?'low gross '+fmt(t.g)+', low net '+fmt(t.n):'low gross '+t.g+', low net '+t.n):'The lower score counts, and the lower after strokes.')+'</div></div>'};
+S.teeLabel=function(r){return r.side&&r.side.swap&&r.side.kind==='own'?E(first(r.name))+'’s own tee shot':'Tee shot'};
+S.twins=function(O){return O.rows.some(function(r){return r.side&&r.side.id!=='own'})};
+
+/* ---- the scorecards: a side's card, and each own-ball player's card ---- */
+var TEE={hit:'✓',left:'←',right:'→',bl:'B',br:'B',pen:'P',ob:'OB'};
+function grid(rows,only,cur){var half=function(a){var b=a+9,tot=function(r){var s=0,n=0;for(var i=a;i<b;i++)if(r.v[i]!=null&&r.v[i]!==''){s+=Number(r.v[i]);n++}return r.sum===false||!n?'':s};
+return '<div class="sdw"><table class="sdt"><tr class="h"><th scope="col">Hole</th>'+Array.apply(null,Array(9)).map(function(_,k){return '<th scope="col"'+(a+k===cur?' class="k"':'')+'>'+(a+k+1)+'</th>'}).join('')+'<th scope="col">'+(a?'In':'Out')+'</th></tr>'+rows.map(function(r){return '<tr class="'+(r.c||'')+'"><th scope="row">'+E(r.n)+'</th>'+Array.apply(null,Array(9)).map(function(_,k){var i=a+k,x=r.v[i];return '<td'+(i===cur?' class="k"':'')+'>'+(x==null?'':E(x))+(r.dot?'<i aria-hidden="true">'+r.dot(i)+'</i>':'')+'</td>'}).join('')+'<td>'+tot(r)+'</td></tr>'}).join('')+'</table></div>'};return only==null?half(0)+half(9):half(only)}
+function sum(a){return a.reduce(function(t,x){return t+(x||0)},0)}
+function head(D){return(D.pars?[{n:'Par',v:D.pars,c:'p'}]:[]).concat(D.si?[{n:'Hdcp',v:D.si,c:'p',sum:false}]:[])}
+function dots(D,r){return function(i){var s=r.team||r.gross||r.hcp==null?0:strokes(r.hcp,D.si,i);return s>0?'•'.repeat(Math.min(3,s)):s<0?'+':''}}
+/* A side's lines as they stand on the card: each player's own score, then low gross and low net. */
+function sideLines(O,D,id){var mine=O.rows.filter(function(x){return x.side&&x.side.id===id}),lg=[],ln=[];for(var i=0;i<18;i++){var x=S.low(O.rows,id,D,i);lg.push(x.open?null:x.g);ln.push(x.open?null:x.n)}return{mine:mine,lg:lg,ln:ln,rows:mine.map(function(x){return{n:first(x.name),v:x.holes,dot:dots(D,x)}}).concat([{n:'Low gross',v:lg,c:'l'},{n:'Low net',v:ln,c:'l'}])}}
+function ownLines(D,r){var out=[{n:'Score',v:r.holes,dot:dots(D,r)}];if(!(r.team||r.gross||r.hcp==null))out.push({n:'Net',v:r.holes.map(function(v,i){return v==null?null:v-strokes(r.hcp,D.si,i)}),c:'l'});return out}
+/* The hole screen shows the card being filled in (Kevin, Jan 1 2027: "it should look like the scorecard of the format you're playing"): this nine, this hole lit up.
+   One place to change when he picks a layout for score entry. */
+S.entry=function(O,ri,D){var r=O.rows[ri],a=O.hole<9?0:9;if(!r.side||!S.twins(O))return'';var p=O.rows[ri-1];
+if(r.side.id!=='own'&&r.side.kind==='own'){if(p&&p.side&&p.side.id===r.side.id)return'';return '<div class="sdn">'+grid(head(D).slice(0,1).concat(sideLines(O,D,r.side.id).rows),a,O.hole)+'</div>'}
+return '<div class="sdn">'+grid(head(D).slice(0,1).concat(ownLines(D,r).map(function(x,i){return i||r.team?x:{n:first(r.name),v:x.v,dot:x.dot}})),a,O.hole)+'</div>'};
+S.cards=function(O,D,title,day){var h='',seen={},si=D.si,par=D.pars;
+var top=function(name,f,line){return '<div class="card"><h3 class="center">'+E(name)+'</h3><div class="center muted">'+E(f)+'</div><div class="center muted">'+E(title)+(day?' · '+E(day):'')+'</div>'+(line?'<div class="center" style="margin-top:4px">'+line+'</div>':'')};
+var plays=function(r){return E(r.name)+(r.gross||r.hcp==null?' plays gross':' plays to '+E(Number(r.hcp)<0?'+'+Math.abs(r.hcp):r.hcp))+(r.tee?' ('+E(r.tee)+')':'')};
+O.rows.forEach(function(r){var s=r.side,id=s&&s.id!=='own'?s.id:'';
+if(id&&s.kind==='own'){if(seen[id])return;seen[id]=1;var q=sideLines(O,D,id),mine=q.mine,lg=q.lg,ln=q.ln;
+var t=run(O.rows,id,D),net=mine.some(function(x){return !x.gross&&x.hcp!=null});
+h+=top(s.names.length>2?and(s.names.map(first)):and(s.names),s.format,mine.map(plays).join('<br>'));
+h+=grid(head(D).concat(q.rows,[{n:'Marker',v:Array(18).fill(null)}]));
+h+='<div class="sdteam" style="margin:10px 0 0"><div class="n" style="margin:0"><div><strong>'+(t.t?sum(lg):'–')+'</strong>Low gross'+(t.t&&par?' ('+fmt(t.g)+')':'')+'</div><div><strong>'+(t.t?sum(ln):'–')+'</strong>Low net'+(t.t&&par?' ('+fmt(t.n)+')':'')+'</div></div><div class="muted" style="font-size:1rem">'+(t.t?'Thru '+t.t:'No holes yet')+(net?'':' · no handicaps set, so net is the same as gross')+'</div></div></div>';return}
+var nets=r.holes.map(function(v,i){return v==null?null:v-(r.team||r.gross||r.hcp==null?0:strokes(r.hcp,si,i))}),th=r.holes.filter(function(v){return v!=null}).length,pt=0;r.holes.forEach(function(v,i){if(v!=null&&par)pt+=par[i]});
+var hasN=!(r.team||r.gross||r.hcp==null),rows=head(D).concat(ownLines(D,r));
+var pu=r.stats.map(function(x){return x&&x.putts!=null?x.putts:null}),te=r.stats.map(function(x){return x&&x.fw?TEE[x.fw]||'':null});if(pu.some(function(x){return x!=null}))rows.push({n:'Putts',v:pu});if(te.some(Boolean))rows.push({n:'Tee shot',v:te,sum:false});rows.push({n:'Marker',v:Array(18).fill(null)});
+h+=top(r.team?r.names:r.name,s?(s.id==='own'?'Own ball':s.format):'',r.team?'One score for the side':plays(r))+grid(rows)+'<div class="sdteam" style="margin:10px 0 0"><div class="n" style="margin:0"><div><strong>'+(th?sum(r.holes):'–')+'</strong>Gross'+(th&&par?' ('+fmt(sum(r.holes)-pt)+')':'')+'</div>'+(hasN?'<div><strong>'+(th?sum(nets):'–')+'</strong>Net'+(th&&par?' ('+fmt(sum(nets)-pt)+')':'')+'</div>':'')+'</div><div class="muted" style="font-size:1rem">'+(th?'Thru '+th:'No holes yet')+'</div></div></div>'});
+return h};
+
+/* ---- where drives go ---- */
+var KIND=[['hit','Fairway'],['left','Left'],['right','Right'],['bl','Bunker, left'],['br','Bunker, right'],['pen','Penalty'],['ob','Out of bounds']];
+S.tally=function(list){var c={n:0};KIND.forEach(function(k){c[k[0]]=0});list.forEach(function(x){if(x&&c[x]!=null){c[x]++;c.n++}});return c};
+function pc(a,n){return n?Math.round(a/n*100):0}
+/* A tee, a fairway and the rough on each side; the darker the area, the more drives went there. */
+function picture(c){var L=c.left+c.bl,R=c.right+c.br,n=c.n,sh=function(a){return n?(0.10+0.75*a/n).toFixed(2):'0.08'};
+return '<svg class="sdf" viewBox="0 0 340 250" role="img" aria-label="'+pc(L,n)+'% left, '+pc(c.hit,n)+'% in the fairway, '+pc(R,n)+'% right"><rect x="1" y="1" width="338" height="248" rx="14" fill="#eef3e6" stroke="#b9c7a5"/><path d="M8 14 H112 L140 196 H8 Z" fill="#9E2B25" fill-opacity="'+sh(L)+'"/><path d="M118 14 H222 L196 196 H144 Z" fill="#1b6b2f" fill-opacity="'+sh(c.hit)+'"/><path d="M228 14 H332 V196 H200 Z" fill="#9E2B25" fill-opacity="'+sh(R)+'"/><rect x="140" y="206" width="60" height="30" rx="6" fill="#0B1F33"/><text x="170" y="227" text-anchor="middle" font-size="17" font-weight="700" fill="#F8F6EF">Tee</text>'+
+[[64,L,'Left'],[170,c.hit,'Fairway'],[276,R,'Right']].map(function(q){var w=q[1]/Math.max(1,n);return '<text x="'+q[0]+'" y="92" text-anchor="middle" font-size="34" font-weight="800" fill="#0B1F33" stroke="#fff" stroke-width="5" paint-order="stroke">'+pc(q[1],n)+'%</text><text x="'+q[0]+'" y="120" text-anchor="middle" font-size="18" font-weight="700" fill="#0B1F33" stroke="#fff" stroke-width="4" paint-order="stroke">'+q[2]+'</text>'}).join('')+'</svg>'}
+S.picture=picture;
+/* T = { people, who: index, only: round id or '', holes: open }. */
+S.drives=function(T){var ps=T.people||[],h='<div class="card center"><h2>Where drives go</h2><p class="muted">Every tee shot keyed on par 4s and 5s. In Modified Pinehurst it is each player’s own drive.</p></div>';
+if(!ps.length)return h+'<div class="card center"><p>No tee shots yet.</p><p class="muted">When you score a hole, pick <b>Putts + tee shot</b> and tap where each drive went.</p></div>';
+var p=ps[Math.min(T.who||0,ps.length-1)],rs=p.rounds.filter(function(r){return !T.only||r.id===T.only}),all=rs.reduce(function(a,r){return a.concat(r.tee)},[]),c=S.tally(all);
+h+='<div class="card"><div class="sdc" role="group" aria-label="Player" style="justify-content:center;margin-top:0">'+ps.map(function(x,i){return '<button type="button" data-dw="'+i+'" aria-pressed="'+(x===p)+'" class="'+(x===p?'on':'')+'">'+E(x.name)+'</button>'}).join('')+'</div>';
+var rounds=p.rounds.reduce(function(a,r){if(!a.some(function(q){return q.id===r.id}))a.push(r);return a},[]);
+if(rounds.length>1||T.only)h+='<label class="sdh" for="sdD" style="display:block;margin-top:12px">Which rounds?</label><select id="sdD" class="sds"><option value="">All rounds ('+rounds.length+')</option>'+rounds.map(function(r){return '<option value="'+E(r.id)+'"'+(r.id===T.only?' selected':'')+'>'+E(r.title)+(r.date?' · '+E(day(r.date)):'')+'</option>'}).join('')+'</select>';
+if(!c.n)return h+'<p class="center" style="margin-top:12px">No tee shots keyed for '+E(p.name)+' in this round.</p></div>';
+var side=Math.max(c.left+c.bl,c.right+c.br),mr=(c.left+c.bl)===(c.right+c.br)?'':(c.left+c.bl)>(c.right+c.br)?'left':'right';
+h+=picture(c)+'<p class="center" style="font-size:1.1rem;margin:10px 0 0"><b>'+E(first(p.name))+': '+c.hit+' of '+c.n+' in the fairway.</b>'+(c.n>c.hit&&mr?' Most misses go '+mr+' ('+side+' of '+(c.n-c.hit)+').':'')+'</p><div class="sdl">'+KIND.map(function(k){return c[k[0]]?'<span>'+k[1]+'</span><b>'+c[k[0]]+'</b><span>'+pc(c[k[0]],c.n)+'%</span>':''}).join('')+'</div>';
+/* hole by hole, so the same hole on the same course shows its own pattern */
+var cs={};rs.forEach(function(r){var k=r.course||r.title;(cs[k]=cs[k]||[]).push(r)});
+Object.keys(cs).forEach(function(k){var hs=[];for(var i=0;i<18;i++){var l=cs[k].map(function(r){return r.tee[i]}).filter(Boolean);if(l.length)hs.push({i:i,l:l})}if(!hs.length)return;h+='<details style="margin-top:12px"'+(T.only?' open':'')+'><summary style="font-weight:700;cursor:pointer;min-height:44px;line-height:44px">'+E(k)+', hole by hole</summary><div class="hhsumw"><table class="hhsum"><tr><th>Hole</th><th>Drives</th><th style="text-align:left">Where</th></tr>'+hs.map(function(x){var t=S.tally(x.l);return '<tr><td>'+(x.i+1)+'</td><td>'+t.n+'</td><td style="text-align:left">'+KIND.filter(function(q){return t[q[0]]}).map(function(q){return q[1]+(t.n>1?' '+t[q[0]]:'')}).join(', ')+'</td></tr>'}).join('')+'</table></div></details>'});
+return h+'</div>'};
+function day(d){try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(e){return''}}
+return S})();
+</script>

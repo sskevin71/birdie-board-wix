@@ -12,6 +12,7 @@
 //   Sand saves %     = greenside bunker holes (Sand save tapped Yes or No, or approach in the bunker) where she got up and down (Yes, or par or better).
 //   Putts per round  = putts / holes with putts keyed x 18.   Putts per GIR = putts on greens hit / greens hit (with putts keyed).
 //   3-putts          = holes with 3 or more putts.  Penalty strokes = the penalty strokes keyed.
+//   A round where the score was not her own ball (Pinehurst with a partner, a shamble, a scramble): teeOnly, so just her tee shots count (Kevin, Jan 1 2027).
 //   Par 3 / 4 / 5 average = her average score on those holes.   Scoring average = average of rounds with all 18 holes scored.
 
 export const FPL = ['0-3', '3-6', '6-10', '10-20', '20-35', '35+'];
@@ -48,6 +49,7 @@ export function rollUp(rounds) {
     t.rounds++;
     const one = { id: r.id || '', date: r.date || null, title: r.title || '', course: r.course || '', holes: played, score: null, toPar: null, fwHit: 0, fwOpp: 0, girHit: 0, girOpp: 0, putts: 0, puttHoles: 0 };
     let sum = 0, parSum = 0;
+    if (r.teeOnly) { for (let i = 0; i < 18; i++) { const s = (Array.isArray(r.stats) ? r.stats[i] : null) || {}; if (!s.fw || (pars && pars[i] === 3)) continue; t.fwOpp++; one.fwOpp++; if (s.fw === 'hit') { t.fwHit++; one.fwHit++; } else if (t.tee[s.fw] !== undefined) t.tee[s.fw]++; } list.push(one); continue; }
     for (let i = 0; i < 18; i++) {
       const score = holes[i];
       if (score === null || score <= 0) continue;

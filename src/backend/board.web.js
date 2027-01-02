@@ -2727,7 +2727,7 @@ function _gMain(evs) {
     return evs.slice().sort((a, b) => new Date(b.startDate || 0) - new Date(a.startDate || 0))[0] || null;
 }
 
-function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, teamSize: Number(e.teamSize) || 1, unit: e.unit || '', handicapAllowance: e.handicapAllowance == null ? null : e.handicapAllowance, teamHcpMethod: _thMethod(e), course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true, tripKind: _tripKind(e), ..._fmNote(e) } : null; }
+function _gEv(e) { return e ? { id: e._id, title: e.title, startDate: e.startDate || null, endDate: e.endDate || null, status: e.status || '', format: e.format || '', minDrives: e.minDrives || null, teamSize: Number(e.teamSize) || 1, unit: e.unit || '', handicapAllowance: e.handicapAllowance == null ? null : e.handicapAllowance, teamHcpMethod: _thMethod(e), mixedFormats: !!(e.gameSettings && e.gameSettings.mixedFormats), course: e.courseName || '', location: e.location || '', details: typeof e.details === 'string' ? e.details : (e.description || ''), logoUrl: e.logoUrl || null, publicListing: e.publicListing === true, tripKind: _tripKind(e), ..._fmNote(e) } : null; }
 /* Kevin, Jan 1 2027: how a format picked in the new box is played, and what the site does with its scores. Nothing for an older event or an MGA event. */
 function _fmNote(e) { const i = formatNote(e); return i ? { formatNote: { how: i.how || '', scores: i.scores, says: SCORE_WORDS[i.scores], src: i.src, link: i.link || '' } } : {}; }
 
@@ -2861,6 +2861,7 @@ export const groupSaveEvent = webMethod(Permissions.SiteMember, async (orgId, ev
     if (p.teamHcp) applyTeamHcpForm(ev, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026): team size, allowance, team handicap method; sent only when the organizer changed the box
     if (p.details != null) ev.description = String(p.details).slice(0, 4000);
     if (p.tripKind !== undefined && _gKind(org) === 'trip' && _TRIP_KINDS[p.tripKind]) ev.gameSettings = Object.assign({}, ev.gameSettings || {}, { tripKind: p.tripKind }); // guys trip or couples trip (Kevin, Dec 31 2026)
+    if (p.mixedFormats !== undefined && org._id !== ORG) ev.gameSettings = Object.assign({}, ev.gameSettings || {}, { mixedFormats: p.mixedFormats === true }); // more than one format in the same group (Kevin, Jan 1 2027); who plays what is picked on the scoring page (playSides.js)
     if (p.status != null) ev.status = String(p.status).slice(0, 40);
     if (p.publicListing !== undefined) { // B127: private by default; only a group admin turns the public summary on
         if (p.publicListing && !canList(org._id)) throw new Error('Sterling club events are listed on the club\'s own site.');
@@ -3644,6 +3645,7 @@ export const groupAddEvent = webMethod(Permissions.SiteMember, async (orgId, pat
     if (startDate) row.season = startDate.getFullYear();
     if (_gKind(org) === 'trip') { if (!_TRIP_KINDS[p.tripKind]) throw new Error('Pick Guys trip or Couples trip.'); row.gameSettings = { tripKind: p.tripKind }; } // Kevin, Dec 31 2026: it sets the words on the page
     if (p.formatPick) await _fmSet(org, row, p.formatPick, me);
+    if (p.mixedFormats === true) row.gameSettings = Object.assign({}, row.gameSettings || {}, { mixedFormats: true }); // Kevin, Jan 1 2027
     if (p.minDrives !== undefined) row.minDrives = normDrives(p.minDrives); // Kevin, Dec 5 2026
     if (p.teamHcp) applyTeamHcpForm(row, teamHcpForm(p.teamHcp)); // HANDICAP ALLOWANCES item 2 (Kevin, Dec 7 2026)
     const ev = await wixData.insert('Events', row, SA);
