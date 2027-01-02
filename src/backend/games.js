@@ -1,10 +1,13 @@
 // A golfer's own games page (Kevin, Dec 25 2026): the reads and writes behind backend/games.web.js. Pure rules: backend/gamesCore.js.
-// Only groups whose Organizations row has settings.games = true have the page. Sends nothing to anybody.
+// Only groups whose Organizations row has settings.games = true have the page. The one message it can send is the "are you in?" text to a golfer the host
+// just picked for a game, and only once texting is switched on for that group (backend/gameText.js); until then the host sends it from his own phone.
 import wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { currentMember } from 'wix-members-backend';
 import { randomBytes } from 'crypto';
 import { PLATFORM_OWNER_ID, ownerRow, viewAsOf, auditIfOwner } from 'backend/owner';
-import { Say, HOST, MAX_PEOPLE, keyOk, keyOrg, entryId, personId, cleanPerson, cleanGame, statusFixes, tagRows, gameView, upcoming, dayOf, to12 } from 'backend/gamesCore';
+import { SITE } from 'backend/emailIdentity';
+import { textingOn, sendGameText } from 'backend/gameText';
+import { Say, HOST, MAX_PEOPLE, keyOk, keyOrg, entryId, personId, cleanPerson, cleanGame, statusFixes, tagRows, gameView, onGame, askText, upcoming, dayOf, to12 } from 'backend/gamesCore';
 
 const SA = { suppressAuth: true };
 const FRESH = { suppressAuth: true, consistentRead: true };
@@ -20,6 +23,17 @@ async function readBook(orgId) {
 async function saveBook(orgId, b, by) {
   await wixData.save(COLL, { _id: bookId(orgId), title: 'bbsGames/' + orgId, path: 'bbsGames/' + orgId, parent: 'bbsGames', docId: orgId, scope: 'bbsGames', data: b, updatedBy: String(by || '') }, SA);
 }
+/* Who is picked for each game: one row per game, closed to visitors (backend/gamesCore.js, top). */
+const invId = eventId => 'bbsGameInv~' + eventId;
+const picksOf = row => { const p = ((row && row.data) || {}).picks; return p && typeof p === 'object' ? p : {}; };
+async function readPicks(eventId) { return picksOf(await wixData.get(COLL, invId(eventId), FRESH).catch(() => null)); }
+async function picksFor(ids) { // { event: picks }
+  const out = {}; for (let i = 0; i < ids.length; i += 50) for (const r of (await wixData.query(COLL).hasSome('_id', ids.slice(i, i + 50).map(invId)).limit(50).find(FRESH)).items) out[r.docId] = picksOf(r);
+  return out;
+}
+async function savePicks(orgId, eventId, picks, by) {
+  await wixData.save(COLL, { _id: invId(eventId), title: 'bbsGameInv/' + eventId, path: 'bbsGameInv/' + eventId, parent: 'bbsGameInv', docId: eventId, scope: 'bbsGameInv', data: { org: orgId, picks }, updatedBy: String(by || '') }, SA);
+}
 /** The signed-in person: { emails, owner } or null. While the owner is viewing as someone, he is that person here too. */
 async function viewer() {
   const m = await currentMember.getMember({ fieldsets: ['FULL'] }).catch(() => null);
@@ -28,11 +42,15 @@ async function viewer() {
   const mine = (await wixData.query('Members').eq('wixMemberId', m._id).limit(20).find(SA).catch(() => ({ items: [] }))).items;
   return { emails: new Set([lc(m.loginEmail), ...mine.map(x => lc(x.email))].filter(Boolean)), owner: false };
 }
-/** board.web.js _gRole: is one of these emails on this group's invited list? (the group then shows under his My groups) */
-export async function invitedByEmail(org, emails) {
-  if (!org || !(org.settings || {}).games) return false;
-  return (await readBook(org._id)).people.some(p => p.email && emails.has(lc(p.email)));
+/** board.web.js: the coming games the golfer with one of these emails is picked for (or answered), as a Set of event ids. */
+export async function gamesForEmail(org, emails) {
+  const none = new Set(); if (!org || !(org.settings || {}).games) return none;
+  const book = await readBook(org._id), me = book.people.filter(p => p.email && emails.has(lc(p.email))).map(p => p.id); if (!me.length) return none;
+  const evs = upcoming(await eventsOf(org._id)), ids = evs.map(e => e._id), ents = await entriesOf(ids), picks = await picksFor(ids), name = book.host || org.title || 'Host';
+  return new Set(ids.filter(id => { const rows = tagRows(ents.filter(x => x.eventId === id), book.people, name); return me.some(p => onGame(p, picks[id], rows)); }));
 }
+/** board.web.js _gRole: is he picked for a coming game? (the group then shows under his My groups) */
+export async function invitedByEmail(org, emails) { return (await gamesForEmail(org, emails)).size > 0; }
 const GONE = 'This link does not work any more. Ask for the new one.';
 /** Who is asking, by log-in or by the private link. Throws in plain words when it is neither. */
 async function ctx(q) {
@@ -45,7 +63,7 @@ async function ctx(q) {
   if (admin) return { org, book, hostName, role: 'host', me: HOST };
   const mine = v ? book.people.find(p => p.email && v.emails.has(lc(p.email))) : null;
   if (mine) return { org, book, hostName, role: 'player', me: mine.id };
-  if (x.key && book.key && x.key === book.key) return { org, book, hostName, role: 'link', me: '' };
+  if (x.key && book.key && x.key === book.key) return { org, book, hostName, role: 'link', me: book.people.some(p => p.id === x.p) ? String(x.p) : '' };
   throw new Say(x.key ? GONE : 'This page is for the golfers invited to these games.');
 }
 const eventsOf = async orgId => (await wixData.query('Events').eq('organizationId', orgId).ge('startDate', new Date(Date.now() - 2 * 864e5)).limit(200).find(FRESH)).items;
@@ -56,13 +74,20 @@ const entriesOf = async ids => {
   return out;
 };
 
-/** Everything the page shows. Phones, emails and the link go to the host only. */
+/** Everything the page shows. The host sees every game and who he picked. A golfer sees only the games he is on, and of the others only who is coming.
+ *  With the link and no name tapped yet: just the names to pick from (golfers who are on a coming game). Phones, emails and the link go to the host only. */
 async function page(c) {
-  const evs = upcoming(await eventsOf(c.org._id)), ents = await entriesOf(evs.map(e => e._id)), host = c.role === 'host';
-  return { org: c.org._id, host: c.hostName, role: c.role, me: c.me,
-    people: c.book.people.map(p => host ? { id: p.id, name: p.name, phone: p.phone || '', email: p.email || '' } : { id: p.id, name: p.name }),
-    games: evs.map(e => gameView(e, ents.filter(x => x.eventId === e._id), c.book.people, c.hostName)),
-    link: host ? c.book.key : '' };
+  const evs = upcoming(await eventsOf(c.org._id)), ids = evs.map(e => e._id), ents = await entriesOf(ids), picks = await picksFor(ids), host = c.role === 'host';
+  const games = evs.map(e => gameView(e, ents.filter(x => x.eventId === e._id), c.book.people, c.hostName, picks[e._id]));
+  const base = { org: c.org._id, host: c.hostName, role: c.role, me: c.role === 'link' ? '' : c.me, link: host ? c.book.key : '' };
+  if (host) {
+    const on = await textingOn(c.org._id);
+    return { ...base, texting: on, people: c.book.people.map(p => ({ id: p.id, name: p.name, phone: p.phone || '', email: p.email || '' })),
+      games: games.map(g => ({ ...g, ask: askText(g, c.hostName, false), texts: Object.fromEntries(Object.entries(picks[g.id] || {}).filter(([, v]) => v && v.t).map(([id, v]) => [id, v.t])) })) };
+  }
+  const has = (g, id) => [g.in, g.wait, g.out, g.quiet].some(l => l.some(p => p.id === id)), his = c.me ? games.filter(g => has(g, c.me)) : [];
+  return { ...base, people: c.book.people.filter(p => p.id === c.me || (c.me ? his : games).some(g => (c.me ? [g.in, g.wait] : [g.in, g.wait, g.out, g.quiet]).some(l => l.some(y => y.id === p.id)))).map(p => ({ id: p.id, name: p.name })),
+    games: his.map(g => ({ ...g, out: g.out.filter(p => p.id === c.me), quiet: [] })) };
 }
 export async function gamesRead(q) { return page(await ctx(q)); }
 
@@ -77,6 +102,12 @@ export async function gamesSetAnswer(q, eventId, pid, answer) {
   const g = gameView(ev, [], [], c.hostName);
   if (g.cancelled) throw new Say('That game was cancelled.');
   if (g.started && c.role !== 'host') throw new Say('That game has already started.');
+  if (person.id !== HOST) {
+    const picks = await readPicks(ev._id);
+    if (c.role !== 'host' && !onGame(person.id, picks, await rowsOf(c, ev._id))) throw new Say('You’re not on the list for that game. Ask ' + String(c.hostName).split(' ')[0] + ' to add you.');
+    if (c.role === 'host' && !picks[person.id]) { picks[person.id] = { at: new Date().toISOString() }; await savePicks(c.org._id, ev._id, picks, c.hostName); } // he answers for a golfer: that golfer is on the game
+  }
+  if (c.role === 'link') c.me = person.id;
   await putEntry(c, ev, HOST, c.hostName, null); // the host has a row too, so scoring finds him
   await putEntry(c, ev, person.id, person.name, answer);
   await settle(c, ev);
@@ -95,6 +126,7 @@ export async function gamesSetVote(q, eventId, pid, opt) {
   if (id === HOST) await putEntry(c, ev, HOST, c.hostName, null);
   const row = (await rowsOf(c, ev._id)).find(e => e.gamesPid === id && (e.status === 'entered' || e.status === 'waitlist'));
   if (!row) throw new Say('Tap I’m in first, then vote.');
+  if (c.role === 'link') c.me = id;
   if (row.gamesVote !== opt) { row.gamesVote = opt; await wixData.update('Entries', row, SA); }
   return page(c);
 }
@@ -117,7 +149,15 @@ async function settle(c, ev) {
   for (const [row, status] of statusFixes(await rowsOf(c, ev._id), ev.fieldLimit)) { row.status = status; await wixData.update('Entries', row, SA); }
 }
 
-/** The host's own changes: people, games and the link. */
+/** Takes a golfer's answer off one game. The row stays (cancelled, no answer), and the first one waiting gets the spot. */
+async function clearAnswer(c, ev, pid) {
+  const r = (await rowsOf(c, ev._id)).find(y => y.gamesPid === pid && (y.status !== 'cancelled' || y.gamesAnswer)); if (!r) return;
+  r.status = 'cancelled'; r.gamesAnswer = ''; await wixData.update('Entries', r, SA); await settle(c, ev);
+}
+/** Keeps when a golfer was texted about one game. Read again first: sending takes a moment, and the host may have picked someone else meanwhile. */
+async function noteText(c, eventId, pid, t) { const picks = await readPicks(eventId); if (!picks[pid]) { if (t.via !== 'phone' || !c.book.people.some(p => p.id === pid)) return; picks[pid] = { at: t.at }; } picks[pid].t = t; await savePicks(c.org._id, eventId, picks, c.hostName); }
+
+/** The host's own changes: people, games, who is picked for each, and the link. */
 export async function gamesHostDo(q, action, f) {
   const c = await ctx(q), x = f || {}, b = c.book;
   if (c.role !== 'host') throw new Say('Only the host can change this.');
@@ -129,9 +169,27 @@ export async function gamesHostDo(q, action, f) {
   } else if (action === 'editPerson') {
     const p = b.people.find(y => y.id === x.id); if (!p) throw new Say('That golfer is not on your list any more.');
     Object.assign(p, cleanPerson(x, b.people, p.id)); await saveBook(c.org._id, b, by);
+  } else if (action === 'pick') { // Kevin, Jan 1 2027: "a drop-down box for who to pick, and then once I pick it, then their box pops up and they get a text"
+    const e = await ownGame(), p = b.people.find(y => y.id === x.pid), g = gameView(e, [], [], c.hostName); if (!p) throw new Say('That golfer is not on your list any more.');
+    if (g.cancelled) throw new Say('That game is cancelled. Put it back on first.');
+    const picks = await readPicks(e._id);
+    if (!picks[p.id]) { // picked already: nothing changes, and no second text
+      picks[p.id] = { at: new Date().toISOString() }; await savePicks(c.org._id, e._id, picks, by);
+      const said = (await rowsOf(c, e._id)).some(r => r.gamesPid === p.id && (r.status !== 'cancelled' || r.gamesAnswer === 'no'));
+      if (!said && !g.started && p.phone && b.key && await textingOn(c.org._id)) {
+        const r = await sendGameText(c.org._id, p.phone, askText(g, c.hostName, true).replace('{first}', p.name.split(' ')[0]).replace('{link}', SITE + '/dashboard?games=' + b.key + '&p=' + p.id));
+        await noteText(c, e._id, p.id, { at: new Date().toISOString(), via: 'site', ...(r.ok ? {} : { err: r.reason }) });
+      }
+    }
+  } else if (action === 'unpick') { // off this one game; his other games stay as they are
+    const e = await ownGame(), id = String(x.pid || ''), picks = await readPicks(e._id);
+    if (picks[id]) { delete picks[id]; await savePicks(c.org._id, e._id, picks, by); }
+    await clearAnswer(c, e, id);
+  } else if (action === 'texted') { // he opened the text on his own phone; whether he sent it, only his phone knows
+    const e = await ownGame(); await noteText(c, e._id, String(x.pid || ''), { at: new Date().toISOString(), via: 'phone' });
   } else if (action === 'removePerson') {
     const id = String(x.id || ''); if (!b.people.some(y => y.id === id)) throw new Say('That golfer is not on your list any more.');
-    for (const e of upcoming(await eventsOf(c.org._id))) { const r = (await rowsOf(c, e._id)).find(y => y.gamesPid === id && y.status !== 'cancelled'); if (r) { r.status = 'cancelled'; r.gamesAnswer = ''; await wixData.update('Entries', r, SA); await settle(c, e); } }
+    for (const e of upcoming(await eventsOf(c.org._id))) { await clearAnswer(c, e, id); const picks = await readPicks(e._id); if (picks[id]) { delete picks[id]; await savePicks(c.org._id, e._id, picks, by); } }
     b.people = b.people.filter(y => y.id !== id); await saveBook(c.org._id, b, by);
   } else if (action === 'saveGame') {
     const g = cleanGame(x);

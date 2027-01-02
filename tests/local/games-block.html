@@ -65,6 +65,22 @@ body.bbs-kg-out header{display:none!important}
 #bbsKG .kwho button{border:0;background:none;color:#0B1F33;text-decoration:underline;font-weight:800;padding:0 4px}
 #bbsKG .kdt{margin-top:8px;border-top:2px solid #E6DFCC}
 #bbsKG .kdt select{width:auto;min-width:138px;margin:0}
+#bbsKG .pk{margin:10px 0 4px}
+#bbsKG .pk button.pb1{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:2px solid #0B1F33;border-radius:10px;background:#C9A86A;color:#0B1F33;font-weight:800;text-align:left;padding:8px 12px;min-height:50px}
+#bbsKG .pk .pl{border:2px solid #0B1F33;border-top:0;border-radius:0 0 10px 10px;overflow:hidden;background:#fff}
+#bbsKG .pk .pl button{display:block;width:100%;border:0;border-bottom:1px solid #E6DFCC;background:#fff;color:#0B1F33;text-align:left;padding:8px 12px;font-weight:700;line-height:1.25}
+#bbsKG .pk .pl button span{display:block;font-weight:400}
+#bbsKG .pk .pl button.nw{background:#F8F6EF;font-weight:800;border-bottom:0}
+#bbsKG .pk .pl button:hover,#bbsKG .pk .pl button:focus{background:#FBEFCF}
+#bbsKG .pk .ph{margin:6px 0 0}
+#bbsKG .pk.on button.pb1{border-radius:10px 10px 0 0}
+#bbsKG .gb{border:2px solid #cfc6ae;border-left-width:8px;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff}
+#bbsKG .gb.in{border-color:#1F5E3A}#bbsKG .gb.ask{border-color:#C9A86A}#bbsKG .gb.out{border-color:#5b6470}
+#bbsKG .gb.new{background:#FBF6E6}
+#bbsKG .gb .g1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#bbsKG .gb .g1 b{display:block;font-size:18px;line-height:1.2}
+#bbsKG .gb p{margin:6px 0 0}
+#bbsKG .gb p.bad{color:#8A1F17;font-weight:700}
 #bbsKG select{-webkit-appearance:auto;appearance:auto}
 #bbsKG .kx,#bbsKG a.kb{display:inline-flex;align-items:center;justify-content:center;text-align:center}
 #bbsKG .vt{border:2px solid #C9A86A;border-radius:12px;margin-top:8px;overflow:hidden}
@@ -90,7 +106,7 @@ body.bbs-kg-out header{display:none!important}
    The host also adds games and golfers, answers for anybody and gets a text ready for each golfer. The page itself sends nothing. */
 (function(){
 if(window.__bbsKG)return;window.__bbsKG=1;
-var S={q:null,d:null,p:'',panel:'',open:'',edit:'',vote:'',co:'',sure:'',msg:null,busy:false,base:'',form:{},cs:[],csFor:'',fromGroup:false,loading:false},P={},seq=0,groupReq='',asked=0,keyed=null;
+var S={q:null,d:null,p:'',panel:'',open:'',edit:'',vote:'',co:'',sure:'',msg:null,busy:false,base:'',form:{},cs:[],csFor:'',fromGroup:false,loading:false,pick:'',fresh:'',gm:null,forGame:''},P={},seq=0,groupReq='',asked=0,keyed=null;
 var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function post(m){try{window.send(m)}catch(e){}}
 function call(fn){var a=[].slice.call(arguments,1),id='kg'+(++seq);return new Promise(function(ok,no){P[id]={ok:ok,no:no};post({type:'gcall',id:id,fn:fn,args:a})})}
@@ -104,14 +120,25 @@ function ord(n){return n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'
 function me(){return S.d?(S.d.role==='link'?(S.d.people.some(function(p){return p.id===S.p})?S.p:''):S.d.me):''}
 function nameOf(id){var p=S.d.people.filter(function(x){return x.id===id})[0];return id==='host'?S.d.host:p?p.name:''}
 function has(l,id){for(var i=0;i<l.length;i++)if(l[i].id===id)return i;return -1}
+/* Kevin, Jan 1 2027: he picks who is invited to each game; nobody else is listed or asked. hasGame = picked for (or answered) one that is coming. */
+function onIt(g,id){return has(g.in,id)>=0||has(g.wait,id)>=0||has(g.out,id)>=0||has(g.quiet||[],id)>=0}
+function hasGame(id){return S.d.games.some(function(g){return !g.cancelled&&onIt(g,id)})}
+function tel(p){return String(p.phone||'').replace(/[^0-9+]/g,'')}
+function person(id){return S.d.people.filter(function(x){return x.id===id})[0]}
+function askSms(g,p){return 'sms:'+tel(p)+'?&body='+encodeURIComponent(String(g.ask||'').replace('{first}',first(p.name)).replace('{link}',link(p.id)))}
+function clock(iso){var d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-US',{weekday:'short'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 function link(pid){return S.base&&S.d.link?S.base.replace(/\/$/,'')+'/dashboard?games='+S.d.link+(pid?'&p='+pid:''):''}
-function invite(pid){return 'Want to play golf? Here are my tee times. Tap the ones you can make: '+link(pid)}
+function invite(pid){return 'Want to play golf? Tap the games you can make: '+link(pid)}
 function keep(){try{sessionStorage.setItem('bbsKG',JSON.stringify({panel:S.panel==='people'||S.panel==='link'?S.panel:'',open:S.open}))}catch(e){}}
 function box(){var b=document.getElementById('bbsKG');if(!b){b=document.createElement('section');b.id='bbsKG';b.setAttribute('aria-label','Golf games');var a=document.getElementById('app');a.parentNode.insertBefore(b,a)}return b}
 function show(on){document.body.classList.toggle('bbs-kg',!!on);document.body.classList.toggle('bbs-kg-out',!!on&&!S.logged&&!S.fromGroup);if(!on){S.q=null;S.d=null;S.fromGroup=false}}
-function start(q,group){S.q=q;S.fromGroup=!!group;S.d=null;S.msg=null;S.edit='';S.sure='';S.form={};try{var k=JSON.parse(sessionStorage.getItem('bbsKG')||'{}');S.panel=k.panel||'';S.open=k.open||''}catch(e){}show(true);post({type:'siteq'});load()}
+function start(q,group){S.q=q.key?{key:q.key,p:S.p||''}:q;S.pick='';S.fresh='';S.gm=null;S.forGame='';S.fromGroup=!!group;S.d=null;S.msg=null;S.edit='';S.sure='';S.form={};try{var k=JSON.parse(sessionStorage.getItem('bbsKG')||'{}');S.panel=k.panel||'';S.open=k.open||''}catch(e){}show(true);post({type:'siteq'});load()}
 function load(quiet){var q=S.q;if(!q)return;if(!quiet){S.loading=true;draw()}call('gamesPage',q).then(function(d){if(S.q!==q)return;S.loading=false;S.d=d;draw()}).catch(function(e){if(S.q!==q)return;S.loading=false;if(!quiet){S.msg={bad:1,t:e.message};draw()}})}
 function run(pr,done){if(S.busy)return;S.busy=true;S.msg=null;S.sure='';draw();pr.then(function(d){S.busy=false;S.d=d;if(done)done(d);draw()}).catch(function(e){S.busy=false;S.msg={bad:1,t:e.message||'That did not save. Try again.'};draw()})}
+
+/* the same for a change inside one open game: what happened is said there, next to the tap, not at the top of the page */
+function runG(gid,pr,done){if(S.busy)return;S.busy=true;S.msg=null;S.gm=null;S.sure='';draw();pr.then(function(d){S.busy=false;S.d=d;if(done)done(d);draw()}).catch(function(e){S.busy=false;S.gm={g:gid,bad:1,t:e.message||'That did not save. Try again.'};draw()})}
+function asName(id){S.p=id;S.q={key:S.q.key,p:id};S.d=null;S.msg=null;post({type:'gamesMe',p:id});load()}
 
 /* ---- pieces ---- */
 function badge(g){if(g.cancelled)return '<span class="kr off">Cancelled</span>';if(g.left==null)return '<span class="kr">Open</span>';if(!g.left)return '<span class="kr full">Full'+(g.wait.length?' · '+g.wait.length+' waiting':'')+'</span>';return '<span class="kr'+(g.left===1?' few':'')+'">'+g.left+(g.left===1?' spot':' spots')+' left</span>'}
@@ -119,6 +146,7 @@ function card(g,plain){var x=dp(g.day),m=me(),host=S.d.role==='host',i=has(g.in,
  var h='<article class="kc'+(i>=0&&!host?' yes':'')+(g.cancelled||g.started?' off':'')+'" data-g="'+E(g.id)+'">'+(host?'<button type="button" class="k1" data-a="open" aria-expanded="'+(S.open===g.id)+'" aria-label="'+E(x.l+', '+g.course)+': who’s in and changes">':'<div class="k1">')+'<span class="kd">'+E(x.w)+'<b>'+x.n+'</b>'+E(x.m)+'</span><span class="kn"><b>'+E(g.course)+'</b><span>'+E(t12(g.start))+(g.end?' to '+E(t12(g.end)):'')+' '+badge(g)+'</span></span>'+(host?'<span class="ch" aria-hidden="true">'+(S.open===g.id?'▴':'▾')+'</span></button>':'</div>');
  h+='<div class="kw"><b>In:</b> '+(g.in.length?g.in.map(function(p){return E(p.id===m&&!host?'You':nick(p.name))}).join(', '):'nobody yet')+'</div>';
  if(g.wait.length)h+='<div class="kw"><b>Wait list:</b> '+g.wait.map(function(p,n){return (n+1)+'. '+E(p.id===m&&!host?'You':nick(p.name))}).join(', ')+'</div>';
+ if(host&&!g.cancelled&&!g.started){if(g.quiet.length)h+='<div class="kw"><b>No answer yet:</b> '+g.quiet.map(function(p){return E(nick(p.name))}).join(', ')+'</div>';else if(!S.d.people.some(function(p){return onIt(g,p.id)}))h+='<div class="kw">Nobody is invited yet.</div>'}
  if(g.note)h+='<div class="kw">'+E(g.note)+'</div>';
  h+=vote(g,plain===true);
  if(host){if(S.open===g.id)h+=detail(g)}
@@ -135,18 +163,31 @@ function vote(g,plain){var v=g.vote;if(!v||g.cancelled)return '';var m=me(),host
   return '<button type="button" class="vo'+(my?' mine':'')+'" data-o="'+E(o.id)+'" aria-expanded="'+on+'"><span><b>'+(my?'✓ ':'')+E(o.name)+'</b>'+E(o.where)+'</span><span class="vn">'+c+(c===1?' vote':' votes')+'</span><span aria-hidden="true">'+(on?'▴':'▾')+'</span></button>'+(on?'<div class="vd'+(my?' mine':'')+'">'+(o.img?'<img src="'+E(o.img)+'" alt="'+E(o.name)+'" loading="lazy">'+(o.credit?'<p>'+E(o.credit)+'</p>':''):'')+(o.about?'<p>'+E(o.about)+'</p>':'')+(o.par||o.yards?'<p><b>'+[o.par?'Par '+o.par:'',E(o.yards)].filter(Boolean).join(' · ')+'</b></p>':'')+(o.easy?'<p>'+E(o.easy)+'</p>':'')+(c?'<p><b>Votes:</b> '+o.votes.map(function(p){return E(p.id===m&&!host?'You':nick(p.name))}).join(', ')+'</p>':'')+'<div class="kz">'+(can?'<button type="button" class="kx go" data-v="'+E(o.id)+'"'+(my||S.busy?' disabled':'')+'>'+(my?'✓ Your vote':mine?'Change my vote to this':'Vote for this one')+'</button>':'')+'<a class="kb" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(o.name+' '+o.where)+'">📍 See where it is</a>'+(host&&v.pick!==o.id?'<button type="button" class="kx" data-w="'+E(o.id)+'"'+(S.busy?' disabled':'')+'>Play this one</button>':'')+'</div></div>':'')}).join('');
  h+=pick?(host?'<div class="vs"><button type="button" class="kx" data-w=""'+(S.busy?' disabled':'')+'>Open the vote again</button></div>':'<div class="vs">'+E(first(S.d.host))+' picked the course.</div>'):!plain&&!live&&!g.started?'<div class="vs">Tap I’m in first, then vote.</div>':plain?'<div class="vs">Tap your name first, then vote.</div>':'<div class="vs">One vote each. You can change it until '+(host?'you pick':E(first(S.d.host))+' picks')+' the course.</div>';
  return h+'</div>'}
-function detail(g){var rows=[{id:'host',name:S.d.host}].concat(S.d.people).map(function(p){var i=has(g.in,p.id),w=has(g.wait,p.id),o=has(g.out,p.id),v=i>=0||w>=0?'yes':o>=0?'no':'';
-  return '<div class="pr"><div><b>'+E(p.name)+'</b>'+(i>=0?'In':w>=0?ord(w+1)+' on the wait list':o>=0?'Can’t make it':'No answer yet')+'</div><select data-ans="'+E(p.id)+'" aria-label="Answer for '+E(p.name)+'"'+(S.busy||g.cancelled?' disabled':'')+'>'+(p.id==='host'?'':'<option value=""'+(v===''?' selected':'')+'>No answer</option>')+'<option value="yes"'+(v==='yes'?' selected':'')+'>Coming</option><option value="no"'+(v==='no'?' selected':'')+'>Can’t make it</option></select></div>'}).join('');
- return '<div class="kdt">'+rows+'<div class="kz">'+(g.cancelled?'<button type="button" class="kx" data-a="undo">Put this game back on</button>':'<button type="button" class="kx" data-a="edit">✏️ Change game</button>'+(g.courseId?'<button type="button" class="kx" data-a="score">⛳ Score it</button>':'')+'<button type="button" class="kx red'+(S.sure==='g'+g.id?' sure':'')+'" data-a="cancel">'+(S.sure==='g'+g.id?'Tap again to cancel it':'Cancel game')+'</button>')+'</div></div>'}
+/* One open game, for the host: his own answer, the drop-down to pick a golfer, and a box for each golfer he picked (Kevin, Jan 1 2027: "a drop-down box for who
+   to pick, and then once I pick it, then their box pops up and they get a text ... are you in or not?"). */
+function ansSel(g,id,name,v){return '<select data-ans="'+E(id)+'" aria-label="Answer for '+E(name)+'"'+(S.busy||g.cancelled?' disabled':'')+'>'+(id==='host'?'':'<option value=""'+(v===''?' selected':'')+'>No answer</option>')+'<option value="yes"'+(v==='yes'?' selected':'')+'>Coming</option><option value="no"'+(v==='no'?' selected':'')+'>Can’t make it</option></select>'}
+function gbox(g,p){var i=has(g.in,p.id),w=has(g.wait,p.id),o=has(g.out,p.id),v=i>=0||w>=0?'yes':o>=0?'no':'',t=(g.texts||{})[p.id],k=g.id+'|'+p.id,f=first(p.name),lock=g.cancelled||g.started,ask=v===''&&!lock;
+ var st=i>=0?'✓ In':w>=0?ord(w+1)+' on the wait list':o>=0?'Can’t make it':t&&t.via==='site'&&!t.err?'Texted '+E(clock(t.at))+', no answer yet':'No answer yet';
+ return '<div class="gb '+(v==='yes'?'in':v==='no'?'out':'ask')+(S.fresh===k?' new':'')+'" data-b="'+E(p.id)+'"><div class="g1"><div><b>'+E(p.name)+'</b>'+st+'</div>'+ansSel(g,p.id,p.name,v)+'</div>'+(ask&&t&&t.err?'<p class="bad">The text did not go: '+E(t.err)+'.</p>':'')
+  +'<div class="kz">'+(!ask?'':!tel(p)?'<button type="button" class="kx" data-n="'+E(p.id)+'">➕ Add a cell number</button>':link(p.id)?'<a class="kb'+(t&&!t.err?'':' go')+'" data-s="'+E(p.id)+'" href="'+E(askSms(g,p))+'">💬 Text '+E(f)+(t&&!t.err?' again':': are you in?')+'</a>':'<button type="button" class="kx" data-a="mklink">Make the link to text</button>')
+  +'<button type="button" class="kx red'+(S.sure==='u'+k?' sure':'')+'" data-u="'+E(p.id)+'"'+(S.busy?' disabled':'')+'>'+(S.sure==='u'+k?'Tap again to take '+E(f)+' off':'Take off this game')+'</button></div></div>'}
+function picker(g){if(g.cancelled)return '';var on=S.pick===g.id,left=S.d.people.filter(function(p){return !onIt(g,p.id)}).sort(function(a,b){return a.name.localeCompare(b.name)}),auto=S.d.texting&&!g.started;
+ return '<div class="pk'+(on?' on':'')+'"><button type="button" class="pb1" data-a="pick" aria-haspopup="true" aria-expanded="'+on+'"'+(S.busy?' disabled':'')+'><span>Pick a golfer to invite</span><span aria-hidden="true">'+(on?'▴':'▾')+'</span></button>'
+  +(on?'<div class="pl">'+(left.length?left.map(function(p){return '<button type="button" data-k="'+E(p.id)+'">'+E(p.name)+(tel(p)?'':'<span>No cell number yet</span>')+'</button>'}).join(''):'<button type="button" disabled>Everyone on your list is picked</button>')+'<button type="button" class="nw" data-k="+">➕ Someone new</button></div>':'')
+  +(S.gm&&S.gm.g===g.id?'<p class="ph" role="'+(S.gm.bad?'alert':'status')+'"><b'+(S.gm.bad?' style="color:#8A1F17"':'')+'>'+E(S.gm.t)+'</b></p>':!on&&auto?'<p class="ph">They get a text as soon as you pick them.</p>':'')+'</div>'}
+function detail(g){var i=has(g.in,'host'),w=has(g.wait,'host'),hv=i>=0||w>=0?'yes':'no',on=S.d.people.filter(function(p){return onIt(g,p.id)}),top=S.fresh.indexOf(g.id+'|')===0?S.fresh.slice(g.id.length+1):'';
+ on.sort(function(a,b){return (b.id===top)-(a.id===top)}); /* the one he just picked comes first, right under the drop-down */
+ return '<div class="kdt">'+picker(g)+on.map(function(p){return gbox(g,p)}).join('')+'<div class="pr" style="margin-top:8px"><div><b>'+E(S.d.host)+' (you)</b>'+(i>=0?'In':w>=0?ord(w+1)+' on the wait list':'Can’t make it')+'</div>'+ansSel(g,'host',S.d.host,hv)+'</div><div class="kz">'+(g.cancelled?'<button type="button" class="kx" data-a="undo">Put this game back on</button>':'<button type="button" class="kx" data-a="edit">✏️ Change game</button>'+(g.courseId?'<button type="button" class="kx" data-a="score">⛳ Score it</button>':'')+'<button type="button" class="kx red'+(S.sure==='g'+g.id?' sure':'')+'" data-a="cancel">'+(S.sure==='g'+g.id?'Tap again to cancel it':'Cancel game')+'</button>')+'</div></div>'}
 function opts(a,b,v){var o='';for(var n=a;n<=b;n++)o+='<option'+(n===v?' selected':'')+'>'+n+'</option>';return o}
 function gameForm(){var f=S.form,list=S.cs.length?'<div class="kcl">'+S.cs.map(function(c,i){return '<button type="button" data-c="'+i+'">'+E(c.name)+(c.city?' · '+E(c.city):'')+'</button>'}).join('')+'</div>':'';
  return '<div class="kp"><h3>'+(S.edit?'Change this game':'Add a game')+'</h3><div class="kf"><label>Day<input type="date" id="kgDay" value="'+E(f.day||'')+'"></label><label>Tee time<input type="time" id="kgStart" value="'+E(f.start||'')+'"></label><label class="w">Course<input id="kgCourse" autocomplete="off" placeholder="Start typing the course" value="'+E(f.course||'')+'"><span id="kgCl">'+list+'</span></label><label>Spots, with you<select id="kgSpots">'+opts(2,12,+f.spots||4)+'</select></label><label>Ends (if it has a set time)<input type="time" id="kgEnd" value="'+E(f.end||'')+'"></label><label class="w">Note for everyone<input id="kgNote" maxlength="300" value="'+E(f.note||'')+'"></label></div><div class="kz"><button type="button" class="kx go" data-a="saveGame"'+(S.busy?' disabled':'')+'>'+(S.edit?'Save changes':'Add this game')+'</button><button type="button" class="kx" data-a="shut">Cancel</button></div></div>'}
-function tally(id){var i=0,w=0,n=0;S.d.games.forEach(function(g){if(g.cancelled)return;if(has(g.in,id)>=0)i++;else if(has(g.wait,id)>=0)w++;else if(has(g.out,id)>=0)n++});return i||w||n?['In '+i,w?'waiting '+w:'',n?'can’t '+n:''].filter(Boolean).join(' · '):'No answers yet'}
-function people(){var f=S.form,h='<div class="kp"><h3>Golfers you invite ('+S.d.people.length+')</h3>';
- if(S.edit||f.adding)h+='<div class="kf"><label class="w">Name<input id="kgName" autocomplete="off" value="'+E(f.name||'')+'"></label><label>Phone<input id="kgPhone" type="tel" autocomplete="off" value="'+E(f.phone||'')+'"></label><label>Email<input id="kgMail" type="email" autocomplete="off" value="'+E(f.email||'')+'"></label></div><div class="kz"><button type="button" class="kx go" data-a="saveP"'+(S.busy?' disabled':'')+'>'+(S.edit?'Save':'Add golfer')+'</button>'+(S.edit?'<button type="button" class="kx red'+(S.sure==='p'?' sure':'')+'" data-a="delP">'+(S.sure==='p'?'Tap again to remove':'Remove')+'</button>':'')+'<button type="button" class="kx" data-a="noP">Cancel</button></div>';
- else{h+='<div class="ppl">'+S.d.people.map(function(p){var t=String(p.phone||'').replace(/[^0-9+]/g,'');return '<div class="pr"><div><b>'+E(p.name)+'</b>'+E(tally(p.id))+'</div><div class="pb">'+(t&&link(p.id)?'<a class="kb go" href="sms:'+E(t)+'?&amp;body='+encodeURIComponent(invite(p.id))+'" aria-label="Text '+E(p.name)+' the invite">💬 Text</a>':'')+'<button type="button" class="kx" data-p="'+E(p.id)+'" aria-label="Change '+E(p.name)+'">✏️</button></div></div>'}).join('')+'</div><div class="kz"><button type="button" class="kx go" data-a="addP">➕ Add a golfer</button></div>'}
+function tally(id){var i=0,w=0,n=0,a=0;S.d.games.forEach(function(g){if(g.cancelled)return;if(has(g.in,id)>=0)i++;else if(has(g.wait,id)>=0)w++;else if(has(g.out,id)>=0)n++;else if(has(g.quiet,id)>=0)a++});return i||w||n||a?[i?'In '+i:'',w?'waiting '+w:'',n?'can’t '+n:'',a?'no answer '+a:''].filter(Boolean).join(' · '):'Not invited to a game yet'}
+function gday(id){var g=S.d.games.filter(function(y){return y.id===id})[0];return g?dp(g.day).l:'this game'}
+function people(){var f=S.form,h='<div class="kp"><h3>'+(S.forGame&&S.form.adding?'Someone new for '+E(gday(S.forGame)):'Your golfers ('+S.d.people.length+')')+'</h3>';
+ if(S.edit||f.adding)h+='<div class="kf"><label class="w">Name<input id="kgName" autocomplete="off" value="'+E(f.name||'')+'"></label><label>Phone<input id="kgPhone" type="tel" autocomplete="off" value="'+E(f.phone||'')+'"></label><label>Email<input id="kgMail" type="email" autocomplete="off" value="'+E(f.email||'')+'"></label></div><div class="kz"><button type="button" class="kx go" data-a="saveP"'+(S.busy?' disabled':'')+'>'+(S.edit?'Save':S.forGame?'Add and invite':'Add golfer')+'</button>'+(S.edit?'<button type="button" class="kx red'+(S.sure==='p'?' sure':'')+'" data-a="delP">'+(S.sure==='p'?'Tap again to remove':'Remove')+'</button>':'')+'<button type="button" class="kx" data-a="noP">Cancel</button></div>';
+ else{h+='<div class="ppl">'+S.d.people.map(function(p){var t=hasGame(p.id)?tel(p):'';return '<div class="pr"><div><b>'+E(p.name)+'</b>'+E(tally(p.id))+'</div><div class="pb">'+(t&&link(p.id)?'<a class="kb go" href="sms:'+E(t)+'?&amp;body='+encodeURIComponent(invite(p.id))+'" aria-label="Text '+E(p.name)+' the invite">💬 Text</a>':'')+'<button type="button" class="kx" data-p="'+E(p.id)+'" aria-label="Change '+E(p.name)+'">✏️</button></div></div>'}).join('')+'</div><p style="margin:8px 0 0">To invite someone, open a game and pick the name there.</p><div class="kz"><button type="button" class="kx go" data-a="addP">➕ Add a golfer</button></div>'}
  return h+'</div>'}
-function share(){var l=link('');return '<div class="kp"><h3>Invite link</h3><p>Send this to your golfers. They tap their name, then the games they can make. No log-in needed.</p>'+(l?'<textarea id="kgInv" rows="5" readonly aria-label="Invite text">'+E(invite(''))+'</textarea><div class="kz"><button type="button" class="kx go" data-a="copy">📋 Copy it</button><button type="button" class="kx red'+(S.sure==='l'?' sure':'')+'" data-a="newLink">'+(S.sure==='l'?'Tap again: the old link stops working':'Make a new link')+'</button></div>':'<div class="kz"><button type="button" class="kx go" data-a="newLink">Make the link</button></div>')+'</div>'}
+function share(){var l=link('');return '<div class="kp"><h3>Invite link</h3><p>For a group text. They tap their name and see only the games you picked them for. No log-in needed.</p>'+(l?'<textarea id="kgInv" rows="5" readonly aria-label="Invite text">'+E(invite(''))+'</textarea><div class="kz"><button type="button" class="kx go" data-a="copy">📋 Copy it</button><button type="button" class="kx red'+(S.sure==='l'?' sure':'')+'" data-a="newLink">'+(S.sure==='l'?'Tap again: the old link stops working':'Make a new link')+'</button></div>':'<div class="kz"><button type="button" class="kx go" data-a="newLink">Make the link</button></div>')+'</div>'}
 function draw(){var b=box(),d=S.d,h='';
  if(!d){b.innerHTML=head('Golf games','')+(S.msg?'<div class="km bad" role="alert">'+E(S.msg.t)+'</div>':'<div class="kp">Loading…</div>');return}
  var on=d.games.filter(function(g){return !g.cancelled&&!g.started}),room=on.filter(function(g){return g.left==null||g.left>0}).length,m=me(),host=d.role==='host';
@@ -154,48 +195,63 @@ function draw(){var b=box(),d=S.d,h='';
  if(S.msg)h+='<div class="km'+(S.msg.bad?' bad':'')+'" role="'+(S.msg.bad?'alert':'status')+'">'+E(S.msg.t)+'</div>';
  if(host){h+='<div class="kt">'+[['add','➕','Add a game'],['people','👥','Golfers ('+d.people.length+')'],['link','🔗','Invite link']].map(function(t){return '<button type="button" data-t="'+t[0]+'" class="'+(S.panel===t[0]?'on':'')+'" aria-expanded="'+(S.panel===t[0])+'"><i aria-hidden="true">'+t[1]+'</i>'+t[2]+'</button>'}).join('')+'</div>';
   if(S.panel==='add')h+=gameForm();if(S.panel==='people')h+=people();if(S.panel==='link')h+=share()}
- else if(!m){b.innerHTML=h+'<div class="kp"><h3>Tap your name</h3>'+(d.people.length?'<div class="kg">'+d.people.map(function(p){return '<button type="button" data-me="'+E(p.id)+'">'+E(p.name)+'</button>'}).join('')+'</div>':'')+'<p style="margin:10px 0 0">Not on the list? Ask '+E(first(d.host))+' to add you.</p></div>'+(d.games.length?'<div class="kl">'+d.games.map(function(g){return card(g,true)}).join('')+'</div>':'');return}
- else if(d.role==='link')h+='<div class="kwho">Hi '+E(first(nameOf(m)))+'! Tap the games you can make. <button type="button" data-a="notme">Not '+E(first(nameOf(m)))+'?</button></div>';
- h+=d.games.length?'<div class="kl">'+d.games.map(function(g){return card(g)}).join('')+'</div>':'<div class="kp">No games coming up right now.'+(host?' Tap Add a game to put one on.':' Check back soon.')+'</div>';
+ else if(!m){b.innerHTML=h+'<div class="kp"><h3>'+(d.people.length?'Tap your name':'Nobody is invited to a game right now')+'</h3>'+(d.people.length?'<div class="kg">'+d.people.map(function(p){return '<button type="button" data-me="'+E(p.id)+'">'+E(p.name)+'</button>'}).join('')+'</div>':'')+'<p style="margin:10px 0 0">Not on the list? Ask '+E(first(d.host))+' to add you.</p></div>';return}
+ else if(d.role==='link')h+='<div class="kwho">Hi '+E(first(nameOf(m)))+'! '+(d.games.length?'Tap the games you can make.':'')+' <button type="button" data-a="notme">Not '+E(first(nameOf(m)))+'?</button></div>';
+ h+=d.games.length?'<div class="kl">'+d.games.map(function(g){return card(g)}).join('')+'</div>':'<div class="kp">'+(host?'No games coming up right now.':'No games for you right now.')+(host?' Tap Add a game to put one on.':' '+E(first(d.host))+' will ask you when there is one.')+'</div>';
  b.innerHTML=h}
 function head(t,s){return '<div class="kh">'+(S.fromGroup||S.logged?'<button type="button" class="hb" data-a="back" aria-label="Back to My Event Center">‹</button>':'')+'<div><h2>'+E(t)+'</h2>'+(s?'<div class="hs">'+E(s)+'</div>':'')+'</div></div>'}
 function vname(d,gid,oid){var g=d.games.filter(function(y){return y.id===gid})[0],o=g&&g.vote?g.vote.opts.filter(function(y){return y.id===oid})[0]:null;return o?o.name:'that course'}
 function val(id){var x=document.getElementById(id);return x?x.value.trim():''}
 function readGame(){S.form={day:val('kgDay'),start:val('kgStart'),course:val('kgCourse'),courseId:S.form.course===val('kgCourse')?S.form.courseId||'':'',where:S.form.course===val('kgCourse')?S.form.where||'':'',spots:val('kgSpots'),end:val('kgEnd'),note:val('kgNote')}}
 function readP(){S.form={adding:S.form.adding,name:val('kgName'),phone:val('kgPhone'),email:val('kgMail')}}
-function panel(p){S.panel=p;if(p)S.open='';S.edit='';S.sure='';S.msg=null;S.cs=[];S.form={};if(p==='add'){var g=S.d.games[S.d.games.length-1];if(g)S.form={course:g.course,courseId:g.courseId,where:g.where,spots:g.spots}}keep();draw()}
+function panel(p){S.forGame='';S.pick='';S.gm=null;S.panel=p;if(p)S.open='';S.edit='';S.sure='';S.msg=null;S.cs=[];S.form={};if(p==='add'){var g=S.d.games[S.d.games.length-1];if(g)S.form={course:g.course,courseId:g.courseId,where:g.where,spots:g.spots}}keep();draw()}
+function near(){var x=document.querySelector('#bbsKG .gb.new')||document.querySelector('#bbsKG [data-g] .kdt');if(x&&x.scrollIntoView)try{x.scrollIntoView({block:'center'})}catch(e){}}
+function backTo(){S.panel='';S.edit='';S.open=S.forGame;S.forGame='';keep();setTimeout(near,60)}
+/* a golfer was picked: the box opens under the drop-down and says what to do next */
+function picked(gid,pr,who){runG(gid,pr,function(d){var id=who(),p=person(id),g=d.games.filter(function(y){return y.id===gid})[0],t=g&&(g.texts||{})[id];S.pick='';S.fresh=gid+'|'+id;if(!p||!g)return;
+ S.gm={g:gid,t:t&&t.via==='site'?(t.err?p.name+' is picked, but the text did not go.':p.name+' is picked and has been texted.'):g.started||has(g.quiet,id)<0?p.name+' is on this game.':tel(p)?p.name+' is picked. Tap Text to ask if they’re in.':p.name+' is picked. Add a cell number to text them.'};setTimeout(near,60)})}
 function top(){post({type:'top'});try{window.scrollTo(0,0)}catch(e){}}
 
 /* ---- taps ---- */
 document.addEventListener('click',function(e){var b=document.getElementById('bbsKG'),t=e.target;if(!b||!t||!t.closest||!b.contains(t))return;
- var x=t.closest('[data-me],[data-t],[data-c],[data-p],[data-o],[data-v],[data-w],[data-a]');if(!x||x.disabled)return;var k=x.closest('[data-g]'),g=k?S.d.games.filter(function(y){return y.id===k.getAttribute('data-g')})[0]:null,a=x.getAttribute('data-a');
- if(x.hasAttribute('data-me')){S.p=x.getAttribute('data-me');S.msg=null;post({type:'gamesMe',p:S.p});draw();top();return}
+ var x=t.closest('[data-me],[data-k],[data-u],[data-n],[data-s],[data-t],[data-c],[data-p],[data-o],[data-v],[data-w],[data-a]');if(S.pick&&!t.closest('.pk')){S.pick='';if(!x&&!t.closest('select,input,textarea,label')){draw();return}}
+ if(!x||x.disabled)return;var k=x.closest('[data-g]'),g=k?S.d.games.filter(function(y){return y.id===k.getAttribute('data-g')})[0]:null,a=x.getAttribute('data-a');
+ if(x.hasAttribute('data-me')){asName(x.getAttribute('data-me'));top();return}
  if(x.hasAttribute('data-t')){var p=x.getAttribute('data-t');panel(S.panel===p?'':p);return}
  if(x.hasAttribute('data-c')){e.preventDefault();readGame();var c=S.cs[+x.getAttribute('data-c')];S.form.course=c.name;S.form.courseId=c.id;S.form.where=[c.city,c.state].filter(Boolean).join(', ');S.cs=[];draw();return}
+ if(a==='pick'){S.pick=S.pick===g.id?'':g.id;S.gm=null;S.sure='';draw();if(S.pick){var pf=b.querySelector('.pl button:not(:disabled)');if(pf&&!matchMedia('(pointer:coarse)').matches)pf.focus()}return}
+ if(x.hasAttribute('data-k')){var ki=x.getAttribute('data-k');if(ki==='+'){S.pick='';S.gm=null;S.forGame=g.id;S.panel='people';S.edit='';S.form={adding:1};draw();top();var ni=document.getElementById('kgName');if(ni)ni.focus();return}picked(g.id,call('gamesHost',S.q,'pick',{id:g.id,pid:ki}),function(){return ki});return}
+ if(x.hasAttribute('data-u')){var ui=x.getAttribute('data-u'),uk='u'+g.id+'|'+ui,un=nameOf(ui);if(S.sure!==uk){S.sure=uk;draw();return}runG(g.id,call('gamesHost',S.q,'unpick',{id:g.id,pid:ui}),function(){S.fresh='';S.gm={g:g.id,t:un+' is off this game. Nobody was messaged.'}});return}
+ if(x.hasAttribute('data-n')){var np=person(x.getAttribute('data-n'));S.forGame=g.id;S.panel='people';S.edit=np.id;S.form={name:np.name,phone:np.phone,email:np.email};draw();top();var pi=document.getElementById('kgPhone');if(pi)pi.focus();return}
+ if(x.hasAttribute('data-s')){var q0=S.q;call('gamesHost',q0,'texted',{id:g.id,pid:x.getAttribute('data-s')}).then(function(d){if(S.q===q0&&!S.busy&&S.d){S.d=d;if(idle())draw()}}).catch(function(){});return} /* the tap itself opens his phone's own text */
+ if(a==='mklink'){runG(g.id,call('gamesHost',S.q,'newLink',{}));return}
  if(x.hasAttribute('data-p')){var q=S.d.people.filter(function(y){return y.id===x.getAttribute('data-p')})[0];S.edit=q.id;S.form={name:q.name,phone:q.phone,email:q.email};S.sure='';draw();return}
  if(a==='vote'){S.vote=S.vote===g.id?'':g.id;S.co='';draw();return}
  if(x.hasAttribute('data-o')){var oi=x.getAttribute('data-o');S.co=S.co===oi?'':oi;draw();return}
  if(x.hasAttribute('data-v')){var vi=x.getAttribute('data-v');run(call('gamesVote',S.q,g.id,me(),vi),function(d){S.msg={t:'Your vote is in for '+vname(d,g.id,vi)+'.'}});return}
  if(x.hasAttribute('data-w')){var wi=x.getAttribute('data-w');run(call('gamesHost',S.q,'votePick',{id:g.id,opt:wi}),function(d){S.co='';S.msg={t:wi?'You’re playing '+vname(d,g.id,wi)+'. It shows on everyone’s page.':'The vote is open again.'}});return}
  if(a==='back'){var bk=document.querySelector('#bbsGV #gvBk');if(S.fromGroup&&bk)bk.click();else{show(false);post({type:'gamesHome'});top()}return}
- if(a==='notme'){S.p='';post({type:'gamesMe',p:''});draw();return}
+ if(a==='notme'){asName('');return}
  if((a==='yes'||a==='no')&&g){var was=has(g.in,me())>=0||has(g.wait,me())>=0;if(a==='yes'&&was)return;run(call('gamesAnswer',S.q,g.id,me(),a),function(d){var n=d.games.filter(function(y){return y.id===g.id})[0],day=dp(g.day).l;if(!n)return;if(a==='yes'&&n.vote&&!n.vote.pick)S.vote=g.id;
    S.msg={t:a==='no'?(was?'You’re out for '+day+'.':'Got it, not '+day+'.'):has(n.in,me())>=0?'You’re in for '+day+(g.start?' at '+t12(g.start):'')+'.':'That one is full. You’re '+ord(has(n.wait,me())+1)+' on the wait list for '+day+', and you get the spot if someone drops out.'}});return}
- if(a==='open'){S.open=S.open===g.id?'':g.id;S.sure='';if(S.panel!=='add')S.panel='';keep();draw();return}
+ if(a==='open'){S.open=S.open===g.id?'':g.id;S.sure='';S.pick='';S.fresh='';S.gm=null;if(S.panel!=='add')S.panel='';keep();draw();return}
  if(a==='edit'){S.panel='add';S.edit=g.id;S.sure='';S.cs=[];S.form={day:g.day,start:g.start,end:g.end,course:g.course,courseId:g.courseId,where:g.where,spots:g.spots,note:g.note};draw();top();return}
  if(a==='score'){post({type:'openCapture',event:g.id,view:'holes'});return}
  if(a==='cancel'){if(S.sure!=='g'+g.id){S.sure='g'+g.id;draw();return}run(call('gamesHost',S.q,'cancelGame',{id:g.id}),function(){S.msg={t:'Cancelled. It shows as cancelled on everyone’s page; nobody was messaged.'}});return}
  if(a==='undo'){run(call('gamesHost',S.q,'cancelGame',{id:g.id,undo:true}));return}
  if(a==='shut'){panel('');return}
- if(a==='saveGame'){readGame();var f=Object.assign({},S.form,{id:S.edit}),ed=S.edit;run(call('gamesHost',S.q,'saveGame',f),function(){S.panel='';S.edit='';S.form={};S.msg={t:ed?'Game changed.':'Game added.'};keep()});return}
- if(a==='addP'){S.form={adding:1};S.edit='';draw();var i=document.getElementById('kgName');if(i)i.focus();return}
- if(a==='noP'){S.form={};S.edit='';S.sure='';draw();return}
- if(a==='saveP'){readP();var id=S.edit,n=S.form.name;run(call('gamesHost',S.q,id?'editPerson':'addPerson',{id:id,name:n,phone:S.form.phone,email:S.form.email}),function(){S.form={};S.edit='';S.msg={t:n+(id?' is saved.':' is on your list.')}});return}
- if(a==='delP'){readP();if(S.sure!=='p'){S.sure='p';draw();return}var r=S.edit;run(call('gamesHost',S.q,'removePerson',{id:r}),function(){S.form={};S.edit='';S.msg={t:'Removed from your list and from your games.'}});return}
+ if(a==='saveGame'){readGame();var f=Object.assign({},S.form,{id:S.edit}),ed=S.edit;var had=S.d.games.map(function(y){return y.id});run(call('gamesHost',S.q,'saveGame',f),function(d){S.panel='';S.edit='';S.form={};S.msg={t:ed?'Game changed.':'Game added. Now pick who to invite.'};var nw=d.games.filter(function(y){return had.indexOf(y.id)<0})[0];if(nw&&!ed)S.open=nw.id;keep()});return}
+ if(a==='addP'){S.forGame='';S.form={adding:1};S.edit='';draw();var i=document.getElementById('kgName');if(i)i.focus();return}
+ if(a==='noP'){S.form={};S.edit='';S.sure='';if(S.forGame)backTo();draw();return}
+ if(a==='saveP'){readP();var id=S.edit,n=S.form.name,fg=S.forGame;
+  if(fg&&!id){var nid='';if(S.busy)return;S.busy=true;S.msg=null;draw();call('gamesHost',S.q,'addPerson',{name:n,phone:S.form.phone,email:S.form.email}).then(function(d){S.busy=false;S.d=d;S.form={};nid=d.people[d.people.length-1].id;backTo();picked(fg,call('gamesHost',S.q,'pick',{id:fg,pid:nid}),function(){return nid})}).catch(function(e){S.busy=false;S.msg={bad:1,t:e.message||'That did not save. Try again.'};draw();top()});return}
+ run(call('gamesHost',S.q,id?'editPerson':'addPerson',{id:id,name:n,phone:S.form.phone,email:S.form.email}),function(){S.form={};S.edit='';S.msg={t:n+(id?' is saved.':' is on your list. To invite someone, open a game and pick the name.')};if(fg){S.msg=null;S.fresh=fg+'|'+id;backTo();S.gm={g:fg,t:n+' is saved.'}}});return}
+ if(a==='delP'){readP();if(S.sure!=='p'){S.sure='p';draw();return}var r=S.edit;run(call('gamesHost',S.q,'removePerson',{id:r}),function(){S.forGame='';S.form={};S.edit='';S.msg={t:'Removed from your list and from your games.'}});return}
  if(a==='newLink'){if(S.d.link&&S.sure!=='l'){S.sure='l';draw();return}run(call('gamesHost',S.q,'newLink',{}),function(){S.msg={t:'The new link is ready.'}});return}
  if(a==='copy'){var ta=document.getElementById('kgInv'),done=function(){x.textContent='✓ Copied'},old=function(){ta.focus();ta.select();try{document.execCommand('copy');done()}catch(z){}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,old);else old()}
 });
-document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-ans');if(!k)return;var g=t.closest('[data-g]').getAttribute('data-g');run(call('gamesAnswer',S.q,g,k,t.value))});
+document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-ans');if(!k)return;var g=t.closest('[data-g]').getAttribute('data-g');S.fresh='';runG(g,call('gamesAnswer',S.q,g,k,t.value))});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape'||!S.pick)return;S.pick='';draw();var pb=document.querySelector('#bbsKG [data-g] .pb1');if(pb)pb.focus()});
 var tm=0;
 document.addEventListener('input',function(e){if(!e.target||e.target.id!=='kgCourse')return;clearTimeout(tm);var v=e.target.value.trim();tm=setTimeout(function(){if(v.length<2){S.cs=[];list();return}call('groupCourseSearch',v).then(function(l){if(val('kgCourse')!==v)return;S.cs=(l||[]).slice(0,6);list()}).catch(function(){})},300)});
 function list(){var c=document.getElementById('kgCl');if(c)c.innerHTML=S.cs.length?'<div class="kcl">'+S.cs.map(function(x,i){return '<button type="button" data-c="'+i+'">'+E(x.name)+(x.city?' · '+E(x.city):'')+'</button>'}).join('')+'</div>':''}
@@ -210,7 +266,7 @@ window.addEventListener('message',function(ev){var m=ev.data||{};
  if(m.type==='gresult'&&m.id===groupReq){groupReq='';if(m.ok&&m.data&&m.data.games&&m.data.org)start({org:m.data.org.id},true);else if(S.fromGroup)show(false)}});
 function ask(){hook();if(keyed!==null||asked>25)return;asked++;post({type:'gamesq'});setTimeout(ask,500)}
 setInterval(function(){hook();if(S.fromGroup){var v=document.getElementById('bbsGV');if(!v||v.style.display!=='block')show(false)}},300);
-function idle(){return S.d&&!S.busy&&!S.edit&&!S.form.adding&&S.panel!=='add'&&!S.sure&&document.visibilityState==='visible'&&!(document.activeElement&&/^(SELECT|TEXTAREA)$/.test(document.activeElement.tagName))}
+function idle(){return S.d&&!S.busy&&!S.edit&&!S.form.adding&&S.panel!=='add'&&!S.sure&&!S.pick&&document.visibilityState==='visible'&&!(document.activeElement&&/^(SELECT|TEXTAREA)$/.test(document.activeElement.tagName))}
 document.addEventListener('visibilitychange',function(){if(idle())load(true)});setInterval(function(){if(idle())load(true)},60000);
 ask();
 })();

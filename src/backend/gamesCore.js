@@ -7,6 +7,9 @@
 //                     and printed cards find the players the same way as on any other event.
 //   BBSStore row      bbsGames~<group>: the invited people (name, phone, email) and the private link's key. Readable by the server only.
 //                     (Organizations rows can be read by anyone, so nothing private goes there.)
+//   BBSStore row      bbsGameInv~<event>: who the host picked for that one game (Kevin, Jan 1 2027: "I only want to invite certain golfers on certain
+//                     days"): { picks: { <golfer>: { at, t: { at, via: 'site' | 'phone', err } } } }. A golfer sees and answers only the games he is
+//                     picked for. A golfer who already answered a game is on it without a pick, so no answer was lost when this came in.
 /** A refusal in words meant for the golfer. The live site hides the text of any other error, so games.web.js answers these instead of throwing them. */
 export class Say extends Error {}
 export const HOST = 'host';
@@ -98,18 +101,29 @@ function voteView(ev, live, who) {
   const v = (ev.details || {}).vote; if (!v || !Array.isArray(v.opts) || !v.opts.length) return null;
   return { pick: v.opts.some(o => o.id === v.pick) ? v.pick : '', opts: v.opts.map(o => ({ ...o, votes: live.filter(e => e.gamesPid && e.gamesVote === o.id).map(who) })) };
 }
-/** One game as the page shows it. `people` = the invited list; `entries` = this game's rows (players added on other screens count too). */
-export function gameView(ev, entries, people, hostName, now) {
+/** Does this saved row say something (in, waiting or can't make it)? A cleared answer does not. */
+const answered = e => e.status !== 'cancelled' || e.gamesAnswer === 'no';
+/** Is this golfer on this game: picked for it by the host, or already answered? `rows` = the game's tagged rows. */
+export function onGame(pid, picks, rows) { return !!(picks || {})[pid] || (rows || []).some(e => e.gamesPid === pid && answered(e)); }
+/** The "are you in?" text for one game, with {first} and {link} to fill in. Plain letters only, so it stays a one-cent part each. fromSite: it comes
+ *  from the business number, so it says who is asking. */
+export function askText(g, hostName, fromSite) {
+  const day = new Date(g.day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  return 'Hi {first}' + (fromSite ? ", it's " + hostName + '. Are' : ', are') + ' you in for golf on ' + day + (g.start ? ' at ' + to12(g.start) : '') + (g.course ? ', ' + g.course : '') + '? Tap here to say if you are in or not: {link}';
+}
+/** One game as the page shows it. `people` = the host's golfers; `entries` = this game's rows (players added on other screens count too); `picks` = who the
+ *  host picked for it. quiet = picked and not answered yet; a golfer who was not picked is not on the game at all. */
+export function gameView(ev, entries, people, hostName, picks, now) {
   const rows = tagRows(entries, people, hostName), start = to24(ev.startTime), end = to24(ev.endTime);
   if (!rows.some(e => e.gamesPid === HOST)) rows.push({ _id: entryId(ev._id, HOST), gamesPid: HOST, guestName: hostName, status: 'entered' });
   const cap = Number(ev.fieldLimit) > 0 ? Number(ev.fieldLimit) : null, r = rank(rows, cap), byId = new Map((people || []).map(p => [p.id, p.name]));
   const who = e => ({ id: e.gamesPid || '', name: e.gamesPid === HOST ? hostName : (byId.get(e.gamesPid) || str(e.guestName || e.playerName, 60)) });
   const out = rows.filter(e => e.status === 'cancelled' && e.gamesPid && e.gamesAnswer === 'no' && (e.gamesPid === HOST || byId.has(e.gamesPid))).map(who);
-  const said = new Set(rows.filter(e => e.status !== 'cancelled' || e.gamesAnswer === 'no').map(e => e.gamesPid).filter(Boolean));
+  const said = new Set(rows.filter(answered).map(e => e.gamesPid).filter(Boolean)), asked = picks || {};
   const day = dayOf(ev.startDate), t = centralNow(now), cancelled = /^cancel/i.test(String(ev.status || ''));
   return { id: ev._id, title: str(ev.title, 120), day, start, end, course: str(ev.courseName, 120), courseId: str(ev.courseId, 200), where: str(ev.location, 160),
     note: str(typeof ev.description === 'string' ? ev.description.replace(/<[^>]+>/g, ' ') : '', 300), spots: cap, left: cap == null ? null : Math.max(0, cap - r.in.length),
-    in: r.in.map(who), wait: r.wait.map(who), out, quiet: (people || []).filter(p => !said.has(p.id)).map(p => ({ id: p.id, name: p.name })),
+    in: r.in.map(who), wait: r.wait.map(who), out, quiet: (people || []).filter(p => asked[p.id] && !said.has(p.id)).map(p => ({ id: p.id, name: p.name })),
     vote: voteView(ev, r.in.concat(r.wait), who), cancelled, started: day < t.day || (day === t.day && !!start && start <= t.time) };
 }
 /** Games to show: today and later, soonest first. */

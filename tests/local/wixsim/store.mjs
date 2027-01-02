@@ -86,7 +86,7 @@ export const db = { clear: () => { DB.clear(); MIR.clear(); }, put: (n, rows) =>
 const named = {
   'wix-web-module': { Permissions: { Anyone: 'Anyone', SiteMember: 'SiteMember', Admin: 'Admin' }, webMethod: (p, f) => f },
   'wix-members-backend': { currentMember: { getMember: async () => { const s = als.getStore(); return s && s.who ? { _id: s.who, loginEmail: s.email || '' } : null; }, getRoles: async () => [] }, authentication: {} },
-  'wix-secrets-backend': { getSecret: async () => '' },
+  'wix-secrets-backend': { getSecret: async n => (globalThis.__secrets || {})[n] || '' },
   'wix-fetch': { fetch: async () => { throw new Error('no network in tests'); } },
   'wix-auth': { elevate: f => f }, '@wix/data': { items }, '@wix/essentials': { auth: { elevate: f => f } }
 };

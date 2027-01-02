@@ -14,7 +14,7 @@ import { currentMember, authentication as _psAuth } from 'wix-members-backend';
 import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, codeHash as _psHash, canSend as _psCanSend, checkCode as _psCheck, CODE_MINUTES as _PS_MIN } from 'backend/loginCode';
 import { sendLoginCodeLive as _psSendCode } from 'backend/messageCenter';
 import { PRO_ORG, PRO_AREAS_DEFAULT, PRO_AREA_CHOICES, PRO_VIEW, PRO_MAX, proRowOk, proRowFrom, proFindRow, proCodeEmail, proShopMail, proShopText, proRecipients } from 'backend/proShop'; // pro shop staff log-in (Kevin, Dec 15 2026)
-import { invitedByEmail } from 'backend/games';
+import { invitedByEmail, gamesForEmail } from 'backend/games';
 import { ownEntry, findGroups, askState, addAsk, answerAsk, waiting, joined } from 'backend/groupAccess'; // Kevin, Dec 30 2026: nobody sees a group he did not join
 import { readJoin, saveJoin, joinBooks, letIn } from 'backend/groupJoin';
 import { myEventsOn, runsByRecord } from 'backend/oneLogin'; // Kevin, Dec 31 2026: one MGA member runs his own trip from his MGA log-in
@@ -2737,7 +2737,8 @@ async function _myGroups(as) {
     for (const o of orgs) {
         const role = await _gRole(o, me).catch(() => null);
         if (!role) continue;
-        const evs = await _gEventsFor(o);
+        let evs = await _gEventsFor(o);
+        if (role === 'player' && (o.settings || {}).games) { const his = await gamesForEmail(o, me.emails); evs = evs.filter(e => his.has(e._id)); } // Kevin, Jan 1 2027: a golfer sees only the games he is picked for
         out.push({ id: o._id, games: (o.settings || {}).games === true, title: GROUP_TILE_TITLES[o._id] || ((o.settings || {}).games === true ? String(o.title || '').trim().split(/\s+/)[0] + "'s games" : o.title), sub: GROUP_TILE_SUBS[o._id] || '', kind: _gKind(o), role, logoUrl: o.logoUrl || null, next: _gEv(_gMain(evs)) });
     }
     const order = { ryder: 1, willett: 2, trip: 3, group: 4 };
