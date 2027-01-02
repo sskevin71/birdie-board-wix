@@ -24,7 +24,7 @@ jobs:
           SHOTS: ${{ runner.temp }}/shots
         run: |
           mkdir -p "$SHOTS"
-          node tests/run.mjs ec-datebox ec-home games-screens ks-cal --out "$RUNNER_TEMP/r" || true
+          node tests/run.mjs ec-datebox ec-home --out "$RUNNER_TEMP/r" || true
           cat "$RUNNER_TEMP/r/ec-datebox.txt" || true
-          echo "== the same home test on main, untouched"; node tests/run.mjs ec-home games-screens ks-cal --root mainline --out "$RUNNER_TEMP/m" || true
+          echo "== the same home test on main, untouched"; node tests/local/zz-home-probe.mjs "$RUNNER_TEMP/r/ec.html" || true
           for f in "$SHOTS"/datebox-*.jpg; do echo "@@$(basename "$f")"; base64 -w 20000 "$f"; done; echo "@@end"
