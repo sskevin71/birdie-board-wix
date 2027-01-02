@@ -1,7 +1,7 @@
 // The "are you in?" text for a golfer's own games page (Kevin, Jan 1 2027), sent from his business number through Quo (his phone service).
 // OFF until the secret QUO_SMS is on the site: {"key":"…","from":"+1…","groups":["<group id>"]}. Only the groups named there can text, because every text
 // comes from his number and is paid from his Quo credit. This switch is its own: MGA texting (MGA_SMS, backend/messageCenter.js) is not touched by it.
-// Quo's API (quo.com/docs, read Jan 1 2027): POST /v1/messages { from, to: [number], content }, the key in Authorization, 202 when it is queued.
+// Quo's API (quo.com/docs, the page as of Oct 26 2026): POST /v1/messages { from, to: [number], content }, the key in Authorization, 202 when it is queued.
 import { getSecret } from 'wix-secrets-backend';
 
 async function setup(orgId) {

@@ -1,6 +1,6 @@
 // A golfer's own games page (Kevin, Dec 25 2026): the real server code (backend/games.js, gamesCore.js, board.web.js) against an
 // in-memory store with made-up people. usage: node --import ./tests/local/wixsim/register.mjs tests/local/games-core.mjs
-import { db, als, jitter } from './wixsim/store.mjs';
+import { db, als, jitter, wixData as WD } from './wixsim/store.mjs';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const GW = await import('../../src/backend/games.web.js'), said = f => async (...a) => { const r = await f(...a); if (r && r.say) throw new Error(r.say); return r; }, G = { gamesPage: said(GW.gamesPage), gamesAnswer: said(GW.gamesAnswer), gamesVote: said(GW.gamesVote), gamesHost: said(GW.gamesHost) }, C = await import('../../src/backend/gamesCore.js'), B = await import('../../src/backend/board.web.js');
 const DAY = 864e5, iso = n => new Date(Date.now() + n * DAY).toISOString().slice(0, 10), at = n => new Date(iso(n) + 'T12:00:00Z');
@@ -117,6 +117,7 @@ jitter(0);
   d = await out(() => G.gamesAnswer({ key: d.link, p: 'sample-cal' }, 'was', 'sample-cal', 'yes')); ok(nm(d.games.find(x => x.id === 'was').wait) === 'Cal', 'and those golfers can still change their answer');
   d = await host(() => G.gamesAnswer(o, 'was', 'sample-bob', '')); ok(nm(g(d, 'was').quiet) === 'Bob' && nm(g(d, 'was').in) === 'Golfer,Dee,Cal', 'the host clears an answer: he is asked again, and the first one waiting moves up'); ok(sent.length === n, 'none of that texts anybody');
   await host(() => G.gamesHost(o, 'removePerson', { id: 'sample-bob' })); await host(() => G.gamesHost(o, 'addPerson', { name: 'Sample Bob' })); d = await host(() => G.gamesPage(o)); ok(!d.games.some(x => JSON.stringify([x.quiet, x.in, x.out]).includes('sample-bob')), 'a golfer taken off the list and added again starts with no games');
+  { const was = JSON.stringify(db.get('BBSStore', 'bbsGameInv~txt').data), real = WD.query; let hit = 0; { WD.query = (n, ...r) => { const x = real(n, ...r); return n === 'BBSStore' ? { ...x, eq: () => ({ limit: () => ({ find: async () => { hit++; throw new Error('read failed'); } }) }) } : x; }; await host(() => G.gamesHost(o, 'pick', { id: 'txt', pid: 'sample-cal' })).catch(() => 0); WD.query = real; ok(JSON.stringify(db.get('BBSStore', 'bbsGameInv~txt').data) === was && hit > 0, 'a read that fails never wipes who was picked'); } }
   globalThis.__secrets = {}; }
 const noon = new Date('2027-03-02T17:30:00Z'); ok(C.centralNow(noon).day === '2027-03-02' && C.centralNow(noon).time === '11:30' && C.centralNow(new Date('2027-03-02T03:00:00Z')).day === '2027-03-01', 'days and times are Houston\'s');
 console.log(bad ? 'FAIL ' + bad : 'PASS'); process.exit(bad ? 1 : 0);

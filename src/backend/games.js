@@ -26,7 +26,8 @@ async function saveBook(orgId, b, by) {
 /* Who is picked for each game: one row per game, closed to visitors (backend/gamesCore.js, top). */
 const invId = eventId => 'bbsGameInv~' + eventId;
 const picksOf = row => { const p = ((row && row.data) || {}).picks; return p && typeof p === 'object' ? p : {}; };
-async function readPicks(eventId) { return picksOf(await wixData.get(COLL, invId(eventId), FRESH).catch(() => null)); }
+// A read that fails must stop the save that follows it: taken as "nobody picked", it would wipe the list.
+async function readPicks(eventId) { return picksOf((await wixData.query(COLL).eq('_id', invId(eventId)).limit(1).find(FRESH)).items[0]); }
 async function picksFor(ids) { // { event: picks }
   const out = {}; for (let i = 0; i < ids.length; i += 50) for (const r of (await wixData.query(COLL).hasSome('_id', ids.slice(i, i + 50).map(invId)).limit(50).find(FRESH)).items) out[r.docId] = picksOf(r);
   return out;
@@ -178,7 +179,7 @@ export async function gamesHostDo(q, action, f) {
       const said = (await rowsOf(c, e._id)).some(r => r.gamesPid === p.id && (r.status !== 'cancelled' || r.gamesAnswer === 'no'));
       if (!said && !g.started && p.phone && b.key && await textingOn(c.org._id)) {
         const r = await sendGameText(c.org._id, p.phone, askText(g, c.hostName, true).replace('{first}', p.name.split(' ')[0]).replace('{link}', SITE + '/dashboard?games=' + b.key + '&p=' + p.id));
-        await noteText(c, e._id, p.id, { at: new Date().toISOString(), via: 'site', ...(r.ok ? {} : { err: r.reason }) });
+        await noteText(c, e._id, p.id, { at: new Date().toISOString(), via: 'site', ...(r.ok ? {} : { err: r.reason }) }).catch(() => null);
       }
     }
   } else if (action === 'unpick') { // off this one game; his other games stay as they are
