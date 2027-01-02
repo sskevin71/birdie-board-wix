@@ -80,6 +80,11 @@ body.bbs-kg-out header{display:none!important}
 #bbsKG .gb .g1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 #bbsKG .gb .g1 b{display:block;font-size:18px;line-height:1.2}
 #bbsKG .gb p{margin:6px 0 0}
+#bbsKG .gb .kz{justify-content:flex-end}
+#bbsKG .gb .kz>*{flex:1 1 auto}
+#bbsKG .gb .kz .rm{flex:0 0 auto;border-color:transparent;text-decoration:underline;padding:6px 8px}
+#bbsKG .gb .kz .rm.sure{flex:1 1 auto;text-decoration:none}
+#bbsKG a.kb.go{background:#C9A86A}
 #bbsKG .gb p.bad{color:#8A1F17;font-weight:700}
 #bbsKG select{-webkit-appearance:auto;appearance:auto}
 #bbsKG .kx,#bbsKG a.kb{display:inline-flex;align-items:center;justify-content:center;text-align:center}
@@ -169,8 +174,8 @@ function ansSel(g,id,name,v){return '<select data-ans="'+E(id)+'" aria-label="An
 function gbox(g,p){var i=has(g.in,p.id),w=has(g.wait,p.id),o=has(g.out,p.id),v=i>=0||w>=0?'yes':o>=0?'no':'',t=(g.texts||{})[p.id],k=g.id+'|'+p.id,f=first(p.name),lock=g.cancelled||g.started,ask=v===''&&!lock;
  var st=i>=0?'✓ In':w>=0?ord(w+1)+' on the wait list':o>=0?'Can’t make it':t&&t.via==='site'&&!t.err?'Texted '+E(clock(t.at))+', no answer yet':'No answer yet';
  return '<div class="gb '+(v==='yes'?'in':v==='no'?'out':'ask')+(S.fresh===k?' new':'')+'" data-b="'+E(p.id)+'"><div class="g1"><div><b>'+E(p.name)+'</b>'+st+'</div>'+ansSel(g,p.id,p.name,v)+'</div>'+(ask&&t&&t.err?'<p class="bad">The text did not go: '+E(t.err)+'.</p>':'')
-  +'<div class="kz">'+(!ask?'':!tel(p)?'<button type="button" class="kx" data-n="'+E(p.id)+'">➕ Add a cell number</button>':link(p.id)?'<a class="kb'+(t&&!t.err?'':' go')+'" data-s="'+E(p.id)+'" href="'+E(askSms(g,p))+'">💬 Text '+E(f)+(t&&!t.err?' again':': are you in?')+'</a>':'<button type="button" class="kx" data-a="mklink">Make the link to text</button>')
-  +'<button type="button" class="kx red'+(S.sure==='u'+k?' sure':'')+'" data-u="'+E(p.id)+'"'+(S.busy?' disabled':'')+'>'+(S.sure==='u'+k?'Tap again to take '+E(f)+' off':'Take off this game')+'</button></div></div>'}
+  +'<div class="kz">'+(!ask?'':!tel(p)?'<button type="button" class="kx" data-n="'+E(p.id)+'">➕ Add a cell number</button>':link(p.id)?'<a class="kb'+(t&&!t.err?'':' go')+'" data-s="'+E(p.id)+'" href="'+E(askSms(g,p))+'">💬 Text '+E(f)+(t&&!t.err?' again':'')+'</a>':'<button type="button" class="kx" data-a="mklink">Make the link to text</button>')
+  +'<button type="button" class="kx red rm'+(S.sure==='u'+k?' sure':'')+'" data-u="'+E(p.id)+'" aria-label="Take '+E(p.name)+' off this game"'+(S.busy?' disabled':'')+'>'+(S.sure==='u'+k?'Tap again to take '+E(f)+' off':'Remove')+'</button></div></div>'}
 function picker(g){if(g.cancelled)return '';var on=S.pick===g.id,left=S.d.people.filter(function(p){return !onIt(g,p.id)}).sort(function(a,b){return a.name.localeCompare(b.name)}),auto=S.d.texting&&!g.started;
  return '<div class="pk'+(on?' on':'')+'"><button type="button" class="pb1" data-a="pick" aria-haspopup="true" aria-expanded="'+on+'"'+(S.busy?' disabled':'')+'><span>Pick a golfer to invite</span><span aria-hidden="true">'+(on?'▴':'▾')+'</span></button>'
   +(on?'<div class="pl">'+(left.length?left.map(function(p){return '<button type="button" data-k="'+E(p.id)+'">'+E(p.name)+(tel(p)?'':'<span>No cell number yet</span>')+'</button>'}).join(''):'<button type="button" disabled>Everyone on your list is picked</button>')+'<button type="button" class="nw" data-k="+">➕ Someone new</button></div>':'')
