@@ -1,0 +1,30 @@
+# TEMPORARY, this branch only (taken out before the branch is finished): runs two screen tests and prints the pictures as text in the log.
+name: Date box pictures
+on:
+  push:
+    branches: [date-box-closes]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: mainline }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+      - env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          SHOTS: ${{ runner.temp }}/shots
+        run: |
+          mkdir -p "$SHOTS"
+          node tests/run.mjs ec-datebox ec-home games-screens ks-cal --out "$RUNNER_TEMP/r" || true
+          cat "$RUNNER_TEMP/r/ec-datebox.txt" || true
+          echo "== the same home test on main, untouched"; node tests/run.mjs ec-home games-screens ks-cal --root mainline --out "$RUNNER_TEMP/m" || true
+          for f in "$SHOTS"/datebox-*.jpg; do echo "@@$(basename "$f")"; base64 -w 20000 "$f"; done; echo "@@end"
