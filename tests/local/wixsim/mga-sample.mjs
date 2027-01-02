@@ -22,7 +22,7 @@ export function club() {
   db.put('Handicaps', LAST.map((n, i) => ({ _id: 'h' + (i + 1), organizationId: ORG, memberId: 'm' + (i + 1), index: HCP(i), competitionHandicap: HCP(i), adjustment: 0, asOf: new Date('2027-01-05T12:00:00Z') })));
   db.put('Courses', [{ _id: 'sterling', title: 'Sample Course', holePars: PAR, mensHoleHandicaps: SI }]);
   db.put('Tees', [{ _id: 't-w', courseId: 'sterling', courseName: 'Sample Course', title: 'White', color: 'White', par: 72, rating: 72, slope: 113, sortOrder: 1 }]);
-  db.put('PointsTables', [{ _id: 'standard', organizationId: ORG, title: 'Standard', places: [10, 7, 5, 3] }, { _id: 'team', organizationId: ORG, title: 'Team', places: [8, 6, 4, 2] }]);
+  db.put('PointsTables', [{ _id: 'standard', organizationId: ORG, title: 'Standard', places: [10, 7, 5, 3] }, { _id: 'team', organizationId: ORG, title: 'Team', places: [10, 7, 5, 3] }]);
 }
 export const EVENTS = {
   pinehurst: { _id: 'ev-pine', title: 'Sample 2-Man Modified Pinehurst', format: '2-Man Modified Pinehurst', teamSize: 2, pointsTable: 'team', startDate: new Date('2026-12-19T15:00:00Z') },

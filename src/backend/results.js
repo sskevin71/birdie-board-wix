@@ -6,7 +6,7 @@ import { strokesOnHole } from 'backend/handicaps';
 
 export const DEFAULT_POINTS_TABLES = {
   Standard: [10, 7, 5, 3],
-  Team: [8, 6, 4, 2],
+  Team: [10, 7, 5, 3], // each player of the team (Kevin, Jan 1 2027: "It's 10, 7, 5, 3"; the 2024 handbook's 8, 6, 4, 2 is not used)
   Major: [20, 14, 10, 6],
 };
 

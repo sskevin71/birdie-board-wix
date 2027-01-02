@@ -2,6 +2,7 @@
 // (data/katie/tour-events.json, which must match src/backend/tourLibrary.js), and the My Events tab of the player page (block bbs-plyr1)
 // at phone, tablet and laptop widths, with the page's calls answered by the same calendar logic.
 // usage: node tests/local/ks-cal.mjs <ec.html made by codec.mjs dec src/public/eventCenterApp.js>
+import { pickDate } from './pick-date.mjs';
 import { calView, applyCal, emptyCal, sig, daysTo } from '../../src/backend/playerCalCore.js';
 import { TOUR_LIBRARY } from '../../src/backend/tourLibrary.js';
 import { open } from './harness.mjs';
@@ -106,7 +107,7 @@ for (const w of [390, 768, 1280]) {
   ok(/Entry reminders/.test(s.text) && /Entry opens Apr 7, 2027 · in 118 days/.test(s.text), w + ' entry reminder for the watched Texas Girls\' Invitational (in 118 days)');
   ok(s.side, w + ' calendar: no sideways scroll');
   s = await sv(page, '#bbsPl [data-evv="add"]');
-  await page.fill('#pcT', 'Sample District Tournament'); await page.fill('#pcS', '2027-03-30'); await page.fill('#pcE', '2027-03-31');
+  await page.fill('#pcT', 'Sample District Tournament'); await pickDate(page, '#pcS', '2027-03-30'); await pickDate(page, '#pcE', '2027-03-31');
   await page.click('#pcC'); await page.keyboard.type('Samp', { delay: 40 }); await page.waitForTimeout(1200);
   ok(await page.evaluate(() => document.activeElement && document.activeElement.id === 'pcC'), w + ' course box keeps the cursor while the list loads');
   s = await sv(page, '#bbsPl [data-cs="0"]');
