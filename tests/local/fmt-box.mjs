@@ -7,7 +7,7 @@ import fs from 'fs'; import os from 'os'; import path from 'path'; import { file
 const here = path.dirname(fileURLToPath(import.meta.url)), SH = process.env.SHOTS, [, , ecHtml, capHtml] = process.argv;
 for (const k of ['uncaughtException', 'unhandledRejection']) process.on(k, e => { console.log('FAIL stopped: ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 900)); process.exit(1); });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
-const mocks = path.join(os.tmpdir(), 'fmt-ec-mocks.js'), cmocks = path.join(os.tmpdir(), 'fmt-cap-mocks.js');
+const mocks = path.join(os.tmpdir(), 'fmt-ec-mocks.js');
 fs.writeFileSync(mocks, fs.readFileSync(path.join(here, 'ec-mocks.js'), 'utf8') + `
 ;window.__look = []; MOCK.groupFormatList = function () { return [{ g: 'Taught by you', n: 'Sunday Scramble Special', z: [4], b: 'mix', w: 'low', h: 'Scramble on the front nine, best ball on the back.', a: [], p: 0, src: 'taught' }]; };
 MOCK.groupFormatLookup = function (o, q) { window.__look.push([o, q]); if (/speed/i.test(q)) return { state: 'found', format: { g: 'Looked up', n: 'Speed Golf', z: [1], b: 'own', w: 'other', h: 'Speed golf is played against the clock with a limited number of clubs. Strokes and minutes are added together.', a: [], p: 0, src: 'web', link: 'https://en.wikipedia.org/wiki/Speed_golf' } }; if (/offline/i.test(q)) throw new Error('down'); return { state: 'none' }; };
@@ -28,7 +28,9 @@ const look = (page, id) => page.evaluate(id => {
 const clean = async (page, id, what) => { const p = await look(page, id); ok(!p.length, what + ': reads and taps well' + (p.length ? ' ' + [...new Set(p)].join(' | ') : '')); };
 const toAdd = async page => { await page.click('#bbsQk [data-q="add"]'); await page.waitForTimeout(1200); };
 
-for (const w of [390, 820, 1280]) {
+// the three sizes side by side, so this takes one size's time
+await Promise.all([390, 820, 1280].map(async w => {
+  const cmocks = path.join(os.tmpdir(), 'fmt-cap-mocks-' + w + '.js');
   let { browser, page, errs } = await open(ecHtml, mocks, w); page.setDefaultTimeout(8000); await page.waitForTimeout(900); await toAdd(page);
   for (const time of ['first load', 'after a refresh']) {
     const T = w + ' Add event, ' + time + ': ';
@@ -106,5 +108,5 @@ for (const w of [390, 820, 1280]) {
     if (tv) { await page.waitForTimeout(1200); const t = await page.evaluate(() => (document.getElementById('bbsTvM') || {}).innerText || ''); const rows = await page.evaluate(() => [...document.querySelectorAll('#bbsTvM tr')].slice(1).map(r => [...r.children].map(c => c.textContent.trim()))); ok(note ? t.includes(note.says) && rows.every(r => r[3] === '–' || r[3] === '') : !/does not work out/.test(t) && rows[0][0] !== '', L + 'the clubhouse TV says the same'); await shot(page, 'tv-' + kind.replace(' ', '-'), w); } else ok(false, L + 'no TV button found');
     await browser.close();
   }
-}
+}));
 console.log(bad ? 'FAILED ' + bad : 'PASS'); process.exit(bad ? 1 : 0);
