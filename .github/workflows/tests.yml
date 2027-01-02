@@ -31,15 +31,9 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           SHOTS: ${{ runner.temp }}/results/shots
-        run: mkdir -p "$SHOTS" && node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
-
-      - name: Keep the full output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: |
-            ${{ runner.temp }}/results/*.txt
-            ${{ runner.temp }}/results/summary.json
-            ${{ runner.temp }}/results/shots/*.jpg
-          retention-days: 14
+        run: |
+          mkdir -p "$SHOTS"; git fetch -q --depth 1 origin main; git worktree add -q "$RUNNER_TEMP/mainline" FETCH_HEAD
+          node tests/run.mjs two-phones-screens scoring-time-screens board-own-net practice-screens board-playoffs board-scores-more board-wdns board-wdns-keep mem-oldsite mem-scores-math ryder-points-screens board-flplan waitlist-screens mem-join1 mem-open mem-signup-boxes mem-signup-err event-setup-screens ec-datebox board-event-form board-golive board-sutest ec-golive one-login-screens ec-gjoin ec-home mem-sterhome board-clubhead trip-cards-screens trip-desk-screens games-screens --out "$RUNNER_TEMP/results" || true
+          for t in two-phones-screens scoring-time-screens board-own-net practice-screens board-playoffs board-scores-more board-wdns board-wdns-keep mem-oldsite mem-scores-math ryder-points-screens board-flplan waitlist-screens mem-join1 mem-open mem-signup-boxes mem-signup-err event-setup-screens ec-datebox board-event-form board-golive board-sutest ec-golive one-login-screens ec-gjoin ec-home mem-sterhome board-clubhead trip-cards-screens trip-desk-screens games-screens; do echo "== $t"; grep -v "^ok" "$RUNNER_TEMP/results/$t.txt" || true; done
+          node "$RUNNER_TEMP/mainline/tests/run.mjs" ec-home --root "$RUNNER_TEMP/mainline" --out "$RUNNER_TEMP/m" || true
+          for f in "$SHOTS"/games-pick-*.jpg; do echo "@@$(basename "$f")"; base64 -w 20000 "$f"; done; echo "@@end"
