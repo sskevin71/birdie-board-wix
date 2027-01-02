@@ -88,4 +88,6 @@ const bad = res.filter(r => !r.pass);
 fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(res, null, 1));
 console.log('\n' + (res.length - bad.length) + ' of ' + res.length + ' test files passed.' + (bad.length ? ' Failed: ' + bad.map(r => r.name).sort().join(', ') : ''));
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Tests: ' + (res.length - bad.length) + ' of ' + res.length + ' passed\n' + (bad.length ? bad.map(r => '- FAIL ' + r.name + (r.lines[0] ? ': ' + r.lines[0].slice(0, 160) : '')).join('\n') + '\n' : ''));
-process.exit(bad.length ? 1 : 0);
+// pictures branch only: the pictures as text in the log
+if (process.env.SHOTS && fs.existsSync(process.env.SHOTS)) for (const f of fs.readdirSync(process.env.SHOTS)) { const b = fs.readFileSync(path.join(process.env.SHOTS, f)).toString('base64'); console.log('@@' + f); for (let i = 0; i < b.length; i += 20000) console.log(b.slice(i, i + 20000)); } console.log('@@end');
+process.exitCode = bad.length ? 1 : 0;
