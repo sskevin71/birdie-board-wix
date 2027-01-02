@@ -1,7 +1,7 @@
 {
   "about": "The tests a publish waits for (.github/workflows/publish.yml, job test). Any FAIL here and nothing goes live. Kevin, Dec 29 2026.",
   "groups": {
-    "scoring": ["two-phones", "two-phones-screens", "playoffs", "two-day-scoring", "scoring-time", "scoring-time-screens", "hcp-plus", "hcp-plus-giveback", "hcp-plus-two-day", "plus-round-same", "sc-hcp-plus", "hcp-ontee", "hcp-math", "hcp-score-fix", "skins-two-day"],
+    "scoring": ["two-phones", "two-phones-screens", "playoffs", "two-day-scoring", "scoring-time", "scoring-time-screens", "hcp-plus", "hcp-plus-giveback", "hcp-plus-two-day", "plus-round-same", "sc-hcp-plus", "hcp-ontee", "hcp-math", "hcp-score-fix", "skins-two-day", "known-index", "known-index-screens"],
     "team scores": ["team-score", "pairs-own-ball", "board-own-net", "rules-2027", "team-ball", "team-hcp", "team-hcp-set", "pot-team", "ryder-bestball-full", "mg-starts-full"],
     "results": ["publish-safe", "skins-safe", "practice-event", "practice-screens", "board-playoffs", "board-scores-more", "board-wdns", "board-wdns-keep", "flight-purse", "mem-oldsite", "mem-scores-math", "ryder-points", "ryder-points-screens", "final-season"],
     "flights": ["flights-safe", "flight-plan", "board-flplan"],
