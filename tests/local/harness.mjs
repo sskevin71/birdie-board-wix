@@ -19,9 +19,9 @@ import fs from 'fs';
 import path from 'path';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-export async function open(htmlFile, mocksFile, width = 390) {
+export async function open(htmlFile, mocksFile, width = 390, extra = {}) {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width, height: width < 700 ? 844 : 800 } });
+  const page = await browser.newPage({ viewport: { width, height: width < 700 ? 844 : 800 }, ...extra });
   const mocks = fs.readFileSync(mocksFile, 'utf8');
   await page.addInitScript(`(function(){
     window.__calls=[];window.__unknown=[];window.__msgs=[];
