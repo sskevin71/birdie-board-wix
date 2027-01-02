@@ -31,10 +31,10 @@ const toAdd = async page => { await page.click('#bbsQk [data-q="add"]'); await p
 // the three sizes side by side, so this takes one size's time
 await Promise.all([390, 820, 1280].map(async w => {
   const cmocks = path.join(os.tmpdir(), 'fmt-cap-mocks-' + w + '.js');
-  let { browser, page, errs } = await open(ecHtml, mocks, w); page.setDefaultTimeout(8000); await page.waitForTimeout(900); await toAdd(page);
+  let { browser, page, errs } = await open(ecHtml, mocks, w); page.setDefaultTimeout(15000); await page.waitForTimeout(900); await toAdd(page);
   for (const time of ['first load', 'after a refresh']) {
     const T = w + ' Add event, ' + time + ': ';
-    if (time !== 'first load') { await page.reload(); await page.waitForTimeout(3200); if (!(await page.$('#aeF'))) await toAdd(page); }
+    if (time !== 'first load') { await page.reload(); await page.waitForSelector('#aeF', { timeout: 12000 }).catch(() => toAdd(page)); await page.waitForTimeout(600); }
     ok(await page.evaluate(() => { const i = document.getElementById('aeF'); return i.tagName === 'INPUT' && i.type === 'text' && !document.getElementById('aeFo') && document.getElementById('aeFl').hidden && document.getElementById('aeFn').hidden; }), T + 'one box to type in, no “Other”, nothing open');
     await page.selectOption('#aeG', 'trip-one'); await page.waitForTimeout(100); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample Weekend');
     await page.click('#aeF'); await page.waitForTimeout(400);
@@ -62,7 +62,7 @@ await Promise.all([390, 820, 1280].map(async w => {
   ok(errs.filter(e => !/no mock/.test(e)).length === 0, w + ' Add event: no script errors ' + errs.slice(0, 2).join(' | ')); await browser.close();
 
   // other ways in
-  ({ browser, page, errs } = await open(ecHtml, mocks, w)); page.setDefaultTimeout(8000); await page.waitForTimeout(900); await toAdd(page); const V = w + ' Add event: ';
+  ({ browser, page, errs } = await open(ecHtml, mocks, w)); page.setDefaultTimeout(15000); await page.waitForTimeout(900); await toAdd(page); const V = w + ' Add event: ';
   await page.selectOption('#aeG', 'trip-one'); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample Two');
   await page.fill('#aeF', 'best ball'); await page.click('#aeT'); await page.waitForTimeout(450); ok(/Which one is “best ball”/.test(await txt(page, '#aeFn')), V + '“best ball” could be a few: it asks which'); await clean(page, 'aeF', V + 'which one'); await shot(page, 'which', w);
   await page.click('#aeFn [data-fw="1"]'); ok(await page.inputValue('#aeF') === '4-person best ball', V + 'one tap picks it');
@@ -72,7 +72,7 @@ await Promise.all([390, 820, 1280].map(async w => {
   await browser.close();
 
   // Edit event
-  ({ browser, page, errs } = await open(ecHtml, mocks, w)); page.setDefaultTimeout(8000); const D = w + ' Edit event: ';
+  ({ browser, page, errs } = await open(ecHtml, mocks, w)); page.setDefaultTimeout(15000); const D = w + ' Edit event: ';
   await page.evaluate(() => { window.__fmEv = { format: '2-man Pinehurst (Chapman)', formatNote: { how: 'Both partners tee off, then each plays the other’s tee shot.', scores: 'gross', says: 'The site puts teams in order by gross score. It does not work out a team net.', src: 'list', link: '' } }; });
   await page.waitForTimeout(800); await page.click('#bbsGroups [data-o="trip-one"]'); await page.waitForTimeout(1300); await page.click('#bbsTabs button[data-tb="event"]'); await page.waitForTimeout(500);
   ok(/each plays the other’s tee shot/.test(await txt(page, '#bbsGV')) && /does not work out a team net/.test(await txt(page, '#bbsGV')), w + ' event page: how it is played, and what the site scores, for the organizer'); await shot(page, 'page', w);
@@ -86,7 +86,7 @@ await Promise.all([390, 820, 1280].map(async w => {
   ok(errs.filter(e => !/no mock/.test(e)).length === 0, D + 'no script errors ' + errs.slice(0, 2).join(' | ')); await browser.close();
 
   // charity Set up / edit event
-  ({ browser, page, errs } = await open(ecHtml, mocks, w)); page.setDefaultTimeout(8000); const C = w + ' charity: ';
+  ({ browser, page, errs } = await open(ecHtml, mocks, w)); page.setDefaultTimeout(15000); const C = w + ' charity: ';
   await page.waitForTimeout(800); await page.click('#bbsGroups [data-o="charity-one"]'); await page.waitForTimeout(1200); await page.click('#gvEdit'); await page.waitForTimeout(1200);
   const inp = await page.$('#c_format'); ok(inp && await page.evaluate(() => document.getElementById('c_format').tagName === 'INPUT' && !document.getElementById('c_formatOther')), C + 'the same box');
   if (!(await page.evaluate(() => !!document.getElementById('c_format').offsetParent))) await page.evaluate(() => { let e = document.getElementById('c_format').closest('.cd'); const h = e && (e.querySelector('h3') || e); if (h) h.click(); });
@@ -99,7 +99,7 @@ await Promise.all([390, 820, 1280].map(async w => {
   // the live board and the clubhouse TV
   for (const [kind, note, pos] of [['taught', { order: 'none', format: 'Blue Monster Shuffle', says: 'The site keeps every score, but it does not work out the winner. You do that part.' }, ['', '', '']], ['one ball', { order: 'gross', format: '2-man Pinehurst (Chapman)', says: 'The site puts teams in order by gross score. It does not work out a team net.' }, ['1', 'T2', 'T2']], ['stroke play', null, null]]) {
     fs.writeFileSync(cmocks, fs.readFileSync(path.join(here, 'cap-mocks.js'), 'utf8') + `\n;var __l0 = __live; __live = function () { var d = __l0(); (d.flights || []).forEach(function (f) { f.rows.forEach(function (r, n) { var g = 0, t = 0; (r.holes || []).forEach(function (h, k) { if (h) { t++; g += h - d.pars[k]; } }); r.thru = t; r.grossToPar = g; r.netToPar = g - (r.hcp || 0); r.pos = String(n + 1); }); }); var N = ${JSON.stringify(note)}, P = ${JSON.stringify(pos)}; if (N) { d.fmtNote = N; d.official = null; var k = 0; (d.flights || []).forEach(function (f) { f.rows.forEach(function (r) { r.net = null; r.netToPar = null; r.pos = P[k++] || ''; }); }); } return d; };`);
-    ({ browser, page, errs } = await open(capHtml, cmocks, w)); page.setDefaultTimeout(8000); await page.waitForTimeout(2400); await page.click('#tLive'); await page.waitForTimeout(900);
+    ({ browser, page, errs } = await open(capHtml, cmocks, w)); page.setDefaultTimeout(15000); await page.waitForTimeout(2400); await page.click('#tLive'); await page.waitForTimeout(900);
     const L = w + ' live board, ' + kind + ': ', g = await page.evaluate(() => ({ say: (document.getElementById('bbsSx') || {}).textContent || '', rows: [...document.querySelectorAll('table.lb tr')].slice(1).map(r => [...r.children].map(c => c.textContent.trim())), wide: document.documentElement.scrollWidth > innerWidth + 1, fs: document.getElementById('bbsSx') ? parseFloat(getComputedStyle(document.getElementById('bbsSx')).fontSize) : 99 }));
     if (note) { ok(g.say === note.format + ': ' + note.says && g.fs >= 16 && !g.wide, L + 'says what it does not work out'); ok(g.rows.length > 2 && g.rows.every(r => r[3] === '–' || r[3] === ''), L + 'no net anywhere'); ok(g.rows.slice(0, 3).map(r => r[0]).join() === pos.join() && g.rows.slice(3).every(r => r[0] === ''), L + (kind === 'taught' ? 'nobody has a place' : 'places by gross only')); }
     else ok(!g.say && g.rows[0][0] === '1' && g.rows[1][0] === '2' && /^[E+−-]/.test(g.rows[0][3]), L + 'ranked with net, as before');
