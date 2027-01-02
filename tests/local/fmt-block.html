@@ -24,6 +24,9 @@
 .fm-n .fm-t{display:grid;grid-template-columns:1fr;gap:0 12px}
 @media (min-width:700px){.fm-n .fm-t{grid-template-columns:1fr 1fr 1fr}}
 .fm-n .fm-e{color:#9B1C1C;font-weight:700;margin-top:6px}
+/* a format's name is long: the box gets a whole row on a phone, and half the row on a tablet or computer */
+@media (max-width:759px){#bbsAE.bbs-aef .aeg .f:has(> [data-fm]),#bbsAE.bbs-aef .aeg .f:has(+ .f > [data-fm]),#bbsGV.ee1 .ee1-g .f:has(> [data-fm]),#bbsGV.ee1 .ee1-g .f:has(+ .f > [data-fm]){grid-column:span 6}}
+@media (min-width:760px){#bbsAE.bbs-aef .aeg .f:has(> [data-fm]),#bbsGV.ee1 .ee1-g .f:has(> [data-fm]){grid-column:span 4}}
 .fm-how{margin-top:3px;color:#4d5661;font-size:16px;line-height:1.35}
 .fm-how a{color:#1F4E79;display:inline-block;padding:11px 0}
 </style>
@@ -253,7 +256,7 @@ function pick(i,f,q){var s=ST[i.id];clearTimeout(s.tm);s.tok=0;i.value=s.text=q?
 function cell(i){var c=i.closest('.aeg > .f,.ee1-g > .f');if(!c)c=i.closest('.two')||list(i);return c}
 function seat(i){var n=note(i);if(!n)return;var c=cell(i),grid=c.parentNode&&/\b(aeg|ee1-g)\b/.test(c.parentNode.className||'');n.style.gridColumn=grid?'1 / -1':'';
   if(n.hidden)return;n.style.display='none';var last=c;if(grid)while(last.nextElementSibling&&(last.nextElementSibling===n||Math.abs(last.nextElementSibling.offsetTop-c.offsetTop)<4))last=last.nextElementSibling;if(last===n)last=n.previousElementSibling;n.style.display='';
-  if(last&&last.nextElementSibling!==n)last.parentNode.insertBefore(n,last.nextSibling)}
+  if(last&&last.nextElementSibling!==n)last.parentNode.insertBefore(n,last.nextSibling);n.__c=c;n.__p=n.parentNode}
 function says(f){var L=siteScores(f);return '<p class="fm-s '+L+'">'+E(SCORE_WORDS[L])+'</p>'}
 function src(f){return f.link?' <a href="'+E(f.link)+'" target="_blank" rel="noopener">Read it on Wikipedia</a>':''}
 function paint(i){var n=note(i),s=ST[i.id],q=i.value.trim(),h='';if(!n)return;
@@ -297,8 +300,9 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
   else if(a==='save'){var f=form(i);if(!f){n.querySelector('.fm-e').textContent='Tell me how it’s played first, in a sentence or two.';$(i.id+'Th').focus();return}s.teach=f;s.teachFor=q;s.f={n:q,h:f.h,b:f.b,w:f.w,z:[f.z||1],a:[],src:'taught'};s.k='known';s.picked=1;paint(i)}});
 /* the charity form draws itself again while a format is being taught: what was typed there is kept */
 document.addEventListener('input',function(e){var n=e.target&&e.target.closest&&e.target.closest('.fm-n');if(!n)return;var i=$(n.id.slice(0,-1));if(i&&ST[i.id])ST[i.id].draft={h:($(i.id+'Th')||{}).value,z:($(i.id+'Tz')||{}).value,b:($(i.id+'Tb')||{}).value,w:($(i.id+'Tw')||{}).value}});
-function again(){[].forEach.call(document.querySelectorAll('[data-fm]'),function(i){if(!list(i).hidden)place(i);if(!note(i).hidden)seat(i);else if(ST[i.id]&&ST[i.id].k&&!note(i).innerHTML)paint(i)})}
-window.addEventListener('resize',again);
-try{new MutationObserver(again).observe(document.body,{childList:true,subtree:true})}catch(e){}
+/* The form around the box can be laid out again after it is drawn: the list and the note follow. The note only moves when its place changed, so nothing blinks. */
+function again(all){[].forEach.call(document.querySelectorAll('[data-fm]'),function(i){var n=note(i);if(!list(i).hidden)place(i);if(!n.hidden){if(all===true||n.__c!==cell(i)||n.parentNode!==n.__p)seat(i)}else if(ST[i.id]&&ST[i.id].k&&!n.innerHTML)paint(i)})}
+window.addEventListener('resize',function(){again(true)});
+try{new MutationObserver(function(){again()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
 </script>
