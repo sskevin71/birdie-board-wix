@@ -108,7 +108,7 @@ export async function seedSterling() {
 
   await save('PointsTables', [
     { _id: 'standard', organizationId: ORG, title: 'Standard', places: [10, 7, 5, 3] },
-    { _id: 'team', organizationId: ORG, title: 'Team', places: [8, 6, 4, 2] },
+    { _id: 'team', organizationId: ORG, title: 'Team', places: [10, 7, 5, 3] },
     { _id: 'major', organizationId: ORG, title: 'Major', places: [20, 14, 10, 6] },
     { _id: 'participation-only', organizationId: ORG, title: 'Participation only (ABC Draft)', places: [0, 0, 0, 0] },
     { _id: 'ryder-cup', organizationId: ORG, title: 'Ryder Cup flat award', places: [], flatWinPoints: 8, flatLosePoints: 3, flatWinMoney: 140 },
