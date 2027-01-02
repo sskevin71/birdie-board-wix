@@ -13,6 +13,9 @@
 //   data/<client>/*.json with { eventId, rules: { field: { was, is } }, until } -> Events row eventId: an event's rules (RULE_FIELDS only,
 //                                                details.<key> for the rules sheet), each one only while the site still has `was`, so a change
 //                                                the board made since is kept (Kevin, Dec 29 2026: the 2027 rules match the 2026 set-ups).
+//                                                with record: { by, where, title, organizationId, changes }: also a line in the event's change record.
+//   data/<client>/*.json with { pointsTable, organizationId, places: { was, is }, until } -> PointsTables row: the points each place earns,
+//                                                only while the site still has `was` (Kevin, Jan 1 2027: 10, 7, 5, 3 in every two-man event too).
 //   data/<client>/*.json with { eventId, until, field } -> an event's field and team scores as played (scripts/field-sync.mjs;
 //                                                Kevin, Dec 15 2026), only until `until`. Logs collection and field names only.
 //   data/<client>/*.json with { recalc: 'mga-tournament-handicaps', asOf, until } -> the /board MGA Tournament Handicap recalculation
@@ -57,7 +60,7 @@ const STATUS = new Set(['draft', 'open', 'closed', 'complete']);
 export const ORG_SETTABLE = new Set(['testMode']);
 
 /** Event rules a data file may correct with `rules`: the ones on the rules sheet, and nothing else on the event. */
-export const RULE_FIELDS = new Set(['fieldLimit', 'deadline', 'teeRule', 'format', 'minDrives', 'entryFee', 'handicapAllowance', 'participationPoints',
+export const RULE_FIELDS = new Set(['fieldLimit', 'deadline', 'teeRule', 'format', 'minDrives', 'entryFee', 'handicapAllowance', 'participationPoints', 'pointsTable',
   ...['localRules', 'customRules', 'rulesCommittee', 'formatNotes', 'sideGames', 'teeSelection', 'teeBase', 'teeOptions', 'teesOffered', 'skins', 'skinsBuyIn', 'skinsEntry', 'payoutSplit',
     'teamHcpMethod', 'flighted', 'grossPrizes', 'netPrizes', 'moneyPlaces', 'poyPlaces', 'tieRule'].map(k => 'details.' + k),
   'gameSettings.tripKind']); // a golf trip's guys or couples choice (Kevin, Dec 31 2026: the Cox Classic is "all guys only"); nothing else in gameSettings
@@ -117,7 +120,14 @@ export async function planFile(file, json, getLive, now, switchesOnly) {
     const live = await getLive('Events', json.eventId);
     if (!live) return [{ collection: 'Events', id: json.eventId, missing: true, set: {}, notes: ['not on the site: left alone'] }];
     const f = ruleFields(live, json.rules, json.until, now);
-    return [{ collection: 'Events', id: json.eventId, set: f.out, notes: f.notes }];
+    return [{ collection: 'Events', id: json.eventId, set: f.out, notes: f.notes, record: json.record }];
+  }
+  if (!switchesOnly && json && json.pointsTable && json.places && typeof json.places === 'object') { // the points each place earns in one points table (Kevin, Jan 1 2027)
+    const live = await getLive('PointsTables', json.pointsTable), id = json.pointsTable;
+    if (!live || live.organizationId !== json.organizationId) return [{ collection: 'PointsTables', id, missing: true, set: {}, notes: ['not on the site: left alone'] }];
+    const open = json.until && new Date(now || Date.now()) < new Date(json.until), cur = canon(live.places);
+    if (!open || cur === canon(json.places.is)) return [{ collection: 'PointsTables', id, set: {}, notes: open ? [] : ['past its until date'] }];
+    return [{ collection: 'PointsTables', id, set: cur === canon(json.places.was) ? { places: json.places.is } : {}, notes: cur === canon(json.places.was) ? [] : ['places was changed on the site: left alone'] }];
   }
   const hasRow = !switchesOnly && json && json.row && typeof json.row === 'object', hasSet = json && json.set && typeof json.set === 'object';
   if (json && json.eventId && (hasRow || hasSet)) {
@@ -184,6 +194,12 @@ export function dataFiles(dir) {
 }
 
 /** Runs the sync. req(method, url, body) -> json. Returns { lines, filled, failed }. */
+/** One line in an event's change record, the same row src/backend/setupLog.js writes when the form is saved. */
+export function recordRow(eventId, r, now) {
+  const at = new Date(now || Date.now()).toISOString(), id = `bbsEventLog~${eventId}~${at.replace(/\D/g, '')}-sync`;
+  return { dataCollectionId: 'BBSStore', dataItem: { id, data: { _id: id, title: `${r.title || eventId}: set-up change`, path: id.replace(/~/g, '/'), parent: 'bbsEventLog', docId: String(eventId), scope: String(eventId), updatedBy: r.by || '',
+    data: { at, by: r.by || '', where: r.where || '', made: false, title: r.title || '', organizationId: r.organizationId || '', changes: r.changes || [] } } } };
+}
 export async function run({ dir, req, dry, now, switchesOnly }) {
   const getLive = async (collection, id) => {
     try { const r = await req('GET', API + encodeURIComponent(id) + '?dataCollectionId=' + encodeURIComponent(collection) + '&consistentRead=true'); return (r && r.dataItem && r.dataItem.data) || null; }
@@ -238,7 +254,9 @@ export async function run({ dir, req, dry, now, switchesOnly }) {
       if (dry) { lines.push('would fill ' + tag + ': ' + keys.join(', ')); continue; }
       const body = { dataCollectionId: p.collection, patch: { dataItemId: p.id, fieldModifications: keys.map(k => ({ fieldPath: k, action: 'SET_FIELD', setFieldOptions: { value: p.set[k] } })) } };
       try { await req('PATCH', API + encodeURIComponent(p.id), body); filled += keys.length; lines.push('filled ' + tag + ': ' + keys.join(', ')); }
-      catch (e) { failed++; lines.push('FAIL ' + tag + ': ' + String(e.message || e).slice(0, 160)); }
+      catch (e) { failed++; lines.push('FAIL ' + tag + ': ' + String(e.message || e).slice(0, 160)); continue; }
+      if (p.record) try { await req('POST', API.replace(/\/$/, ''), recordRow(p.id, p.record, now)); lines.push('recorded ' + tag); } // the event's change record, as a save on the form does
+      catch (e) { failed++; lines.push('FAIL ' + tag + ': changed, but not in the change record: ' + String(e.message || e).slice(0, 120)); }
     }
   }
   return { lines, filled, failed };
