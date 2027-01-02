@@ -3,7 +3,7 @@
 // event and a charity event's Set up / edit event, and the live board of an event the site does not score, on a phone, a tablet and a computer.
 // usage: node tests/local/fmt-box.mjs <ec.html> <capture.html>   (SHOTS=<folder> keeps pictures). Made-up people only.
 import { open } from './harness.mjs';
-import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
+import { siteScores, knownFormat, SCORE_WORDS } from '../../src/backend/golfFormats.js'; import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url)), SH = process.env.SHOTS, [, , ecHtml, capHtml] = process.argv;
 for (const k of ['uncaughtException', 'unhandledRejection']) process.on(k, e => { console.log('FAIL stopped: ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 900)); process.exit(1); });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
@@ -66,6 +66,8 @@ await Promise.all([390, 820, 1280].map(async w => {
   await page.selectOption('#aeG', 'trip-one'); await page.selectOption('#aeK', 'guys'); await page.fill('#aeT', 'Sample Two');
   await page.fill('#aeF', 'best ball'); await page.click('#aeT'); await page.waitForTimeout(450); ok(/Which one is “best ball”/.test(await txt(page, '#aeFn')), V + '“best ball” could be a few: it asks which'); await clean(page, 'aeF', V + 'which one'); await shot(page, 'which', w);
   await page.click('#aeFn [data-fw="1"]'); ok(await page.inputValue('#aeF') === '4-person best ball', V + 'one tap picks it');
+  await page.fill('#aeF', 'Pinehurst'); await page.click('#aeT'); await page.waitForTimeout(450); ok(/Which one is “Pinehurst”/.test(await txt(page, '#aeFn')), V + 'plain “Pinehurst” could be two: it asks which'); await page.click('#aeFn [data-fw="1"]');
+  ok(await page.inputValue('#aeF') === '2-person Modified Pinehurst' && (await txt(page, '#aeFn')).includes(SCORE_WORDS[siteScores(knownFormat('Modified Pinehurst'))]), V + 'Modified Pinehurst says what the site does with it today'); await page.waitForTimeout(150); await clean(page, 'aeF', V + 'Modified Pinehurst'); await shot(page, 'modified', w);
   await page.fill('#aeF', 'offline game'); await page.waitForTimeout(1400); ok(/look-up didn’t answer/.test(await txt(page, '#aeFn')) && /Can you teach me/.test(await txt(page, '#aeFn')), V + 'the web is down: it says so and asks');
   await page.click('#aeFn [data-fa="skip"]'); await page.waitForTimeout(100); ok(/as you typed it/.test(await txt(page, '#aeFn')) && /does not work out the winner/.test(await txt(page, '#aeFn')), V + 'Skip keeps the name, and says the site will not score it');
   await page.click('#aeSave'); await page.waitForTimeout(500); let s = await page.evaluate(() => (window.__added || [])[1] || {}); ok(s.format === 'offline game' && s.formatPick && !s.formatPick.teach, V + 'saved as typed');
