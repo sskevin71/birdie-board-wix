@@ -1,11 +1,1 @@
-{
-  "about": "Quick look at main only. Never merge this branch.",
-  "groups": {
-    "x": [
-      "ec-forms",
-      "ec-charity",
-      "ec-charity-page",
-      "ec-home"
-    ]
-  }
-}
+{"about":"main only, never merge","groups":{"x":["fmt-dbg"]}}
