@@ -1,16 +1,1 @@
-{
-  "about": "The tests a publish waits for (.github/workflows/publish.yml, job test). Any FAIL here and nothing goes live. Kevin, Dec 29 2026.",
-  "groups": {
-    "scoring": ["two-phones", "two-phones-screens", "playoffs", "two-day-scoring", "scoring-time", "scoring-time-screens", "hcp-plus", "hcp-plus-giveback", "hcp-plus-two-day", "plus-round-same", "sc-hcp-plus", "hcp-ontee", "hcp-math", "hcp-score-fix", "skins-two-day"],
-    "team scores": ["team-score", "pairs-own-ball", "board-own-net", "rules-2027", "team-ball", "team-hcp", "team-hcp-set", "pot-team", "ryder-bestball-full", "mg-starts-full"],
-    "results": ["publish-safe", "skins-safe", "practice-event", "practice-screens", "board-playoffs", "board-scores-more", "board-wdns", "board-wdns-keep", "flight-purse", "mem-oldsite", "mem-scores-math", "ryder-points", "ryder-points-screens", "final-season"],
-    "flights": ["flights-safe", "flight-plan", "board-flplan"],
-    "sign-ups": ["join-team", "waitlist", "waitlist-screens", "tee-fill", "tee-rule", "mem-join1", "mem-open", "mem-signup-boxes", "mem-signup-err"],
-    "event setup": ["event-setup", "event-setup-screens", "event-setup-clients", "event-steps", "board-event-form", "board-golive", "board-sutest", "ec-golive", "test-event", "drives-forms"],
-    "format box": ["fmt-server", "fmt-box", "ec-thf", "ec-forms", "ec-edit", "ec-compact", "ec-charity", "ec-charity-page"],
-    "who sees what": ["group-access", "one-login", "one-login-screens", "ec-gjoin", "mga-door", "ec-home", "mem-sterhome", "board-clubhead"],
-    "golf trips": ["trip-core", "trip-desk", "trip-cards", "trip-cards-screens", "trip-desk-screens"],
-    "hole map": ["aerial-marks", "cox-holemap", "hole-courses", "hole-button"],
-    "Wix limits and publishing": ["bulk-limits", "publish-waits"]
-  }
-}
+{"about":"Pictures only. This branch is never merged.","groups":{"pictures":["play-pics"]}}
