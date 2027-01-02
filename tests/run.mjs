@@ -36,7 +36,7 @@ function page(k) {
   return (made[k] = f);
 }
 // ---- how to start one test: read from its own usage line
-const TOOL = /(^|-)(apply|patch|texts|shot|probe|explore|html|h2list|build|codec2?|harness|look)$|^(codec2?|harness|client-harness|test-masters-sweep|ks-college-sync|board-heights)$/;
+const TOOL = /(^|-)(apply|patch|texts|shot|probe|explore|html|h2list|build|codec2?|harness|look)$|^(codec2?|harness|client-harness|test-masters-sweep|ks-college-sync|board-heights|pick-date)$/;
 const NEEDS_FILE = new Set(['board-evmin', 'board-evmin-pdf', 'lt-data', 'no-fine-print']); // take a document that is not in the repo (no-fine-print is a tool that changes a file you name)
 const NEEDS_WIX = new Set(['board-message', 'login-email']); // import backend/... files, which only the stand-in's loader finds
 export function plan(name) {

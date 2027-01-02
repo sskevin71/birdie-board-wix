@@ -17,7 +17,8 @@ for (const w of [390, 1280]) {
   ok(s.min >= 44 && s.font >= 16 && !s.cut, w + ' home: quick tiles 44 px or taller, 16 px text, nothing cut off');
   ok(s.real.every(x => x >= 0 && x <= 1), w + ' home: the three original buttons are still on the page, out of sight (' + s.real + ')');
   ok(!s.find && s.exp === 'false', w + ' home: Find golf events box is shut until its tile is tapped');
-  ok(s.h <= vh * (w < 700 ? 1.7 : 1.25) /* 1.2 until Jan 1 2027: the sample dates move with the calendar, and one that wraps to two lines adds 9 px */, w + ' home: ' + (s.h / vh).toFixed(1) + ' screens (was ' + (w < 700 ? '2.3' : '1.6') + ')');
+  // + 20: the sample dates move with today's date, and on some days one of them takes a second line (19 px) in the group tiles, e.g. Jan 2 2027.
+  ok(s.h <= vh * (w < 700 ? 1.7 : 1.2) + 20, w + ' home: ' + (s.h / vh).toFixed(1) + ' screens (was ' + (w < 700 ? '2.3' : '1.6') + ')');
   ok(s.side, w + ' home: no sideways scroll');
   await page.click('#bbsQk [data-q="find"]'); await page.waitForTimeout(500); s = await q();
   ok(s.find && s.exp === 'true', w + ' Find tile opens the Find golf events box');
