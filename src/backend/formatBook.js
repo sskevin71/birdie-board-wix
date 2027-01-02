@@ -46,11 +46,14 @@ export function fromGamesPage(text, words) {
   for (const l of L) if (l[0] !== '=' && l.length > 40 && (at.test(l) || named.test(l.slice(0, 160)))) return l;
   return '';
 }
-/** A page of its own counts only when its title is the name typed and it says it is about golf. */
+/** A page of its own counts only when its title is the name typed ("speed golf" is Speedgolf too) and it says it is about golf. */
+const bare = s => String(s || '').replace(/\([^)]*\)/g, ' ').toLowerCase().replace(/[^a-z0-9]+/g, '').replace(/golf/g, '').replace(/s$/, '');
 export function fromOwnPage(pages, words) {
-  for (const p of pages || []) { const t = readQuery(String((p && p.title) || '').replace(/\([^)]*\)/g, ' ')).t.filter(x => x !== 'golf').join(' '), x = String((p && p.extract) || ''); if (t && (t === words || t.replace(/s$/, '') === words.replace(/s$/, '')) && /\bgolf/i.test(x.slice(0, 400))) return { h: x, link: String(p.fullurl || '') }; }
+  for (const p of pages || []) { const t = bare(p && p.title), x = String((p && p.extract) || ''); if (t && t === bare(words) && /\bgolf/i.test(x.slice(0, 400))) return { h: x, link: String(p.fullurl || '') }; }
   return null;
 }
+/** The page titles worth asking for: the name as typed, and with "golf" after it. */
+export function pageTitles(words) { const w = words.toLowerCase(); return [...new Set([w, title(w), w + ' golf', w.replace(/ /g, '') + 'golf', w + ' (golf)'])]; }
 const wait = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('too slow')), ms))]);
 const read = async (get, u) => { const r = await get(u, { method: 'get', headers: { 'User-Agent': 'GolfFormatLookup/1.0', 'Api-User-Agent': 'GolfFormatLookup/1.0', Accept: 'application/json' } }); if (!r.ok) throw new Error('status ' + r.status); return ((await r.json()) || {}).query || {}; };
 /** { state: 'found', format } | { state: 'none' } | { state: 'down' } (the web did not answer). get is swapped in tests. */
@@ -58,7 +61,7 @@ export async function lookUp(q, get = fetch) {
   const words = searchWords(q); if (!words) return { state: 'none' };
   const [a, b] = await Promise.all([
     wait(read(get, WIKI + '&prop=extracts&explaintext=1&redirects=1&titles=Variations_of_golf'), WAIT).catch(() => null),
-    wait(read(get, WIKI + '&generator=search&gsrlimit=5&prop=extracts%7Cinfo&exintro=1&exlimit=5&explaintext=1&inprop=url&gsrsearch=' + encodeURIComponent('intitle:"' + words + '" golf')), WAIT).catch(() => null)
+    wait(read(get, WIKI + '&prop=extracts%7Cinfo&exintro=1&exlimit=max&explaintext=1&inprop=url&redirects=1&titles=' + pageTitles(words).map(encodeURIComponent).join('%7C')), WAIT).catch(() => null)
   ]);
   if (!a && !b) return { state: 'down' };
   const own = fromOwnPage(b && b.pages, words), page = ((a && a.pages) || [])[0] || {}, line = own ? '' : fromGamesPage(page.extract, words);
