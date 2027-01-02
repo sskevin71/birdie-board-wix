@@ -14,7 +14,9 @@ import { currentMember, authentication as _psAuth } from 'wix-members-backend';
 import { cleanEmail as _psClean, emailOk as _psEmailOk, newCode as _psNewCode, codeHash as _psHash, canSend as _psCanSend, checkCode as _psCheck, CODE_MINUTES as _PS_MIN } from 'backend/loginCode';
 import { sendLoginCodeLive as _psSendCode } from 'backend/messageCenter';
 import { PRO_ORG, PRO_AREAS_DEFAULT, PRO_AREA_CHOICES, PRO_VIEW, PRO_MAX, proRowOk, proRowFrom, proFindRow, proCodeEmail, proShopMail, proShopText, proRecipients } from 'backend/proShop'; // pro shop staff log-in (Kevin, Dec 15 2026)
-import { invitedByEmail } from 'backend/games';
+import { invitedByEmail, gamesBooks } from 'backend/games';
+import { nameHit as _gfHit, golferHits as _gfHits } from 'backend/golferFind'; // Kevin, Jan 1 2027: golfers he already has, offered while he types
+import { nameFix as _nameFix } from 'public/golferName';
 import { ownEntry, findGroups, askState, addAsk, answerAsk, waiting, joined } from 'backend/groupAccess'; // Kevin, Dec 30 2026: nobody sees a group he did not join
 import { readJoin, saveJoin, joinBooks, letIn } from 'backend/groupJoin';
 import { myEventsOn, runsByRecord } from 'backend/oneLogin'; // Kevin, Dec 31 2026: one MGA member runs his own trip from his MGA log-in
@@ -2783,6 +2785,30 @@ export const groupAskAnswer = webMethod(Permissions.SiteMember, async (orgId, id
     return { ok: true };
 });
 
+/* Adding a golfer: the people already on lists this person runs, while he types (Kevin, Jan 1 2027). Only groups he is an organizer of (his
+   Dec 30 rule: nobody sees a group he is not in), and the Sterling MGA roster only for its board members who keep that roster. Players get
+   nothing, and nothing comes back while viewing as someone. At most six people, name, phone and email, never the whole list. Rules: backend/golferFind.js. */
+export const golferFind = webMethod(Permissions.SiteMember, async (q) => {
+    const t = String(q || '').slice(0, 60), wm = await currentMember.getMember().catch(() => null);
+    if (!wm || !_gfHit(t, t)) return [];
+    if (wm._id === PLATFORM_OWNER_ID && viewAsOf(await ownerRow())) return [];
+    const me = await _who(null), cons = await consultantScope(me.wm);
+    const orgs = (await ALL(wixData.query('Organizations'))).filter(o => o._id !== ORG && (me.owner || _gAdmins(o).some(a => a.email && me.emails.has(String(a.email).toLowerCase())) || runsByRecord(o, me.rows) || cons.orgIds.includes(o._id)));
+    const ids = orgs.map(o => o._id), title = new Map(orgs.map(o => [o._id, (o.settings || {}).games === true ? String(o.title || '').trim().split(/\s+/)[0] + '’s golfers' : o.title])), rows = [];
+    if (ids.length) {
+        for (const b of await gamesBooks(orgs.filter(o => (o.settings || {}).games === true).map(o => o._id))) b.people.forEach(p => rows.push({ ...p, from: title.get(b.org) }));
+        const evs = new Map((await ALL(wixData.query('Events').hasSome('organizationId', ids))).map(e => [e._id, e.organizationId])), eids = [...evs.keys()];
+        for (let i = 0; i < eids.length; i += 100) {
+            const some = eids.slice(i, i + 100);
+            (await ALL(wixData.query('TripMembers').hasSome('tripId', some))).forEach(m => rows.push({ name: m.name, phone: m.phone, email: m.email, from: title.get(evs.get(m.tripId)) }));
+            (await ALL(wixData.query('Entries').hasSome('eventId', some).eq('isGuest', true))).forEach(e => rows.push({ name: e.guestName, phone: e.guestPhone, email: e.guestEmail, from: title.get(evs.get(e.eventId)) }));
+        }
+    }
+    const seat = me.rows.find(r => r.organizationId === ORG && ['admin', 'board', 'owner'].includes(String(r.role || '').toLowerCase()));
+    if (me.owner || (seat && canDo(seat, 'members'))) (await ALL(wixData.query('Members').eq('organizationId', ORG))).filter(m => !m.testPlayer).forEach(m => rows.push({ name: `${m.firstName || ''} ${m.lastName || ''}`, phone: m.cell || m.phone, email: m.email, from: 'MGA roster' }));
+    return _gfHits(rows, t);
+});
+
 async function _groupPage(orgId, eventId, as) {
     const me = await _who(as);
     const org = await wixData.get('Organizations', String(orgId || ''), SA).catch(() => null);
@@ -3930,7 +3956,7 @@ export const groupGuests = webMethod(Permissions.SiteMember, async (orgId, event
 export const groupAddGuest = webMethod(Permissions.SiteMember, async (orgId, eventId, name, hcp, viewingAs) => {
     const c = await _ggCtx(orgId, eventId);
     _ggGuard(c);
-    const nm = _ggName(name);
+    const nm = _nameFix(_ggName(name));
     if (nm.length < 2) throw new Error('Type the guest’s name.');
     const h = _ggHcp(hcp);
     if ((await _ggList(c.ev)).length >= _GG_MAX) throw new Error('This event already has ' + _GG_MAX + ' guests.');

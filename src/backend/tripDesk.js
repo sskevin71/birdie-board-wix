@@ -7,6 +7,7 @@
 import wixData, { changeRow } from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { sendEmail, sendText, alertKevin } from 'backend/messageCenter';
 import { siteBase } from 'backend/emailIdentity';
+import { nameCase, nameFix } from 'public/golferName'; // Kevin, Jan 1 2027
 import { TripSay, TRIP_KINDS, tripKind, usd, sameName, nameKey, line, text, amount, dueOf, cleanPay, payFromNote, method, leftToSay, checkAmount, isoDay, tripDates, tripDays, dayName, roundDate, teesOf, cleanRounds, dayLabel, playsOn, moveDays, cleanPerson, parseNames, personRowId, BEDS, cleanHouse, renameInRooms, renameInPairings, paidEmail } from 'backend/tripCore';
 
 const SA = { suppressAuth: true }, FRESH = { suppressAuth: true, consistentRead: true };
@@ -155,7 +156,7 @@ const DO = {
   },
   /* one person: added (no id) or changed */
   async person(c, x) {
-    admins(c); const rounds = ((c.ev.gameSettings || {}).rounds) || [], f = cleanPerson(x, rounds), m = x.id ? findPerson(c, x.id) : null;
+    admins(c); const rounds = ((c.ev.gameSettings || {}).rounds) || [], f = cleanPerson({ ...x, name: nameFix(x.name) }, rounds), m = x.id ? findPerson(c, x.id) : null;
     if (c.mem.some(t => t !== m && sameName(t.name, f.name))) throw new TripSay(f.name + ' is already on this trip.');
     if (!m) { await addPeople(c, [{ ...x, ...f, days: x.days }]); return f.name + ' is on the trip.'; }
     const from = m.name; await changeRow('TripMembers', m._id, REV, t => { Object.assign(t, f); if (t.hci === null) delete t.hci; });
@@ -164,7 +165,7 @@ const DO = {
   },
   /* several at once: names typed or pasted, or ticked from his other trips; on a couples trip, two names that belong together */
   async people(c, x) {
-    admins(c); const list = Array.isArray(x.pick) ? (await others(c)).filter(o => x.pick.some(n => sameName(n, o.name))) : parseNames(x.names), fresh = list.filter(p => !c.mem.some(m => sameName(m.name, p.name)));
+    admins(c); const list = Array.isArray(x.pick) ? (await others(c)).filter(o => x.pick.some(n => sameName(n, o.name))) : parseNames(x.names).map(p => ({ ...p, name: nameCase(p.name) })), fresh = list.filter(p => !c.mem.some(m => sameName(m.name, p.name)));
     if (!list.length) throw new TripSay('Type a name first.'); if (!fresh.length) throw new TripSay(list.length === 1 ? list[0].name + ' is already on this trip.' : 'They are all on this trip already.');
     if (c.mem.length + fresh.length > 300) throw new TripSay('A trip holds up to 300 people.');
     await addPeople(c, fresh);

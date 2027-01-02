@@ -3,6 +3,7 @@
 import wixData from 'backend/safeData'; // wix-data with writes that cannot lose anything (Kevin, Dec 29 2026)
 import { currentMember } from 'wix-members-backend';
 import { randomBytes } from 'crypto';
+import { nameFix } from 'public/golferName';
 import { PLATFORM_OWNER_ID, ownerRow, viewAsOf, auditIfOwner } from 'backend/owner';
 import { Say, HOST, MAX_PEOPLE, keyOk, keyOrg, entryId, personId, cleanPerson, cleanGame, statusFixes, tagRows, gameView, upcoming, dayOf, to12 } from 'backend/gamesCore';
 
@@ -33,6 +34,8 @@ export async function invitedByEmail(org, emails) {
   if (!org || !(org.settings || {}).games) return false;
   return (await readBook(org._id)).people.some(p => p.email && emails.has(lc(p.email)));
 }
+/** The golfers on these games pages, for an organizer adding someone (board.web.js golferFind decides which pages he runs). */
+export async function gamesBooks(orgIds) { return Promise.all((orgIds || []).map(async org => ({ org, people: (await readBook(org)).people }))); }
 const GONE = 'This link does not work any more. Ask for the new one.';
 /** Who is asking, by log-in or by the private link. Throws in plain words when it is neither. */
 async function ctx(q) {
@@ -119,7 +122,7 @@ async function settle(c, ev) {
 
 /** The host's own changes: people, games and the link. */
 export async function gamesHostDo(q, action, f) {
-  const c = await ctx(q), x = f || {}, b = c.book;
+  const c = await ctx(q), x = /Person$/.test(action) && f && f.name !== undefined ? { ...f, name: nameFix(f.name) } : f || {}, b = c.book;
   if (c.role !== 'host') throw new Say('Only the host can change this.');
   const by = c.hostName;
   const ownGame = async () => { const e = await wixData.get('Events', String(x.id || ''), FRESH).catch(() => null); if (!e || e.organizationId !== c.org._id) throw new Say('That game is not on the list any more.'); return e; };
