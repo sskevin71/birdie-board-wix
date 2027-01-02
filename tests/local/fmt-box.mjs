@@ -5,6 +5,7 @@
 import { open } from './harness.mjs';
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url)), SH = process.env.SHOTS, [, , ecHtml, capHtml] = process.argv;
+for (const k of ['uncaughtException', 'unhandledRejection']) process.on(k, e => { console.log('FAIL stopped: ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 900)); process.exit(1); });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const mocks = path.join(os.tmpdir(), 'fmt-ec-mocks.js'), cmocks = path.join(os.tmpdir(), 'fmt-cap-mocks.js');
 fs.writeFileSync(mocks, fs.readFileSync(path.join(here, 'ec-mocks.js'), 'utf8') + `
