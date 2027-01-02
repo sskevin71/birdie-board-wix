@@ -12,7 +12,7 @@ import { holeMap } from 'public/holeMapPage'; // the Hole map button on an event
 import { hideBbsLogo, showBbsLogo, isMgaClub, within } from 'public/mgaHeader';
 import { askTheBoard } from 'backend/askBoard.web'; // Ask the Board on a Sterling MGA event's scores page (block bbs-askb-cap, Dec 21 2026)
 
-const ALLOWED = ['captureAccess', 'captureScoringTime', 'captureInfo', 'captureUpload', 'captureRead', 'captureSave', 'liveLeaderboard', 'setEntryHandicap', 'holesInfo', 'holesSave', 'roundCourses', 'roundsMine', 'roundStart', 'roundInfo', 'roundSave', 'roundAddPlayer', 'roundRemove', 'roundCourseInfo', 'roundSetTee', 'holesSetTee', 'holesSides', 'roundSides', 'teeShots']; // Nov 27 2026: hole-by-hole scoring
+const ALLOWED = ['captureAccess', 'captureScoringTime', 'captureInfo', 'captureUpload', 'captureRead', 'captureSave', 'liveLeaderboard', 'setEntryHandicap', 'holesInfo', 'holesSave', 'roundCourses', 'roundsMine', 'roundStart', 'roundInfo', 'roundSave', 'roundAddPlayer', 'roundRemove', 'roundCourseInfo', 'roundSetTee', 'holesSetTee', 'holesSides', 'roundSides', 'teeShots', 'golferIndex']; // Nov 27 2026: hole-by-hole scoring
 
 $w.onReady(function () {
   const frame = $w('#html1');

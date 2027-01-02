@@ -66,6 +66,7 @@ const DEFAULT_ORG = 'sterling-mga';
 // SA-18 (APPROVED BY KEVIN Dec 21 2026): scoring stays locked until sign-up is closed and 5 minutes before the tee time; the
 // event's admins can change the time or open it now. Sterling MGA events only; board test events stay open (backend/scoringTime.js).
 import { scoringState as _scState, assertScoringOpen as _scAssert, applyChange as _scChange } from 'backend/scoringTime';
+import { knownGolfers as _knownGolfers } from 'backend/knownIndex'; // the index on file fills in by itself (Kevin, Jan 1 2027)
 import { myEventsOn, runsByRecord } from 'backend/oneLogin'; // Kevin, Dec 31 2026: one MGA member runs his own trip from his MGA log-in
 function _scView(st) { return { applies: !!st.applies, open: !!st.open, why: st.why, label: st.label || '', opensAt: st.opensAt || null, autoAt: st.autoAt || null, override: st.override ? { open: !!st.override.open, at: st.override.at || null, by: st.override.by || '', changedAt: st.override.changedAt || null } : null }; }
 const ALL = async (q, o = SA) => { let r = await q.limit(1000).find(o); let items = r.items; while (r.hasNext()) { r = await r.next(); items = items.concat(r.items); } return items; };
@@ -2575,7 +2576,7 @@ async function _hhMe() {
   const names = new Set(rows.map(r => _capLc(fullName(r))).concat([_capLc(own)]).filter(Boolean));
   return { wm, email, rows, ids: new Set(rows.map(r => r._id)), names, owner: wm._id === PLATFORM_OWNER_ID, display: (rows[0] && fullName(rows[0])) || own || email || 'A player' };
 }
-async function _hhCtx(eventId, day) {
+async function _hhCtx(eventId, day, show) {
   const ev = await wixData.get('Events', String(eventId || ''), SA).catch(() => null);
   if (!ev) throw new Error('Event not found.');
   const who = await _hhMe();
@@ -2630,9 +2631,17 @@ async function _hhCtx(eventId, day) {
     for (const h of hs) { if (h.index === null || h.index === undefined || h.index === '' || isNaN(Number(h.index))) continue; if (!idx.has(h.memberId)) idx.set(h.memberId, Number(h.index)); }
   }
   const num = v => _hcpNum(v); // S-014 (Dec 9 2026): "+1.5" typed or imported is a plus handicap (-1.5)
+  // The index on file (Kevin, Jan 1 2027: "you already have Pete's information ... why are you asking us for a handicap index"): a golfer added by
+  // name only is found on the lists this person may see (backend/knownIndex.js). It fills an empty box, never over a typed index or handicap.
+  const blank = p => num(p.row.hhIndex) === null && !p.row.hhNoIndex && p.hcp === null && !(p.gross && p.row.handicapLocked) && (p.kind === 'entry' ? num(p.row.indexUsed) === null && !idx.has(p.row.memberId) : num(p.row.hci) === null);
+  const ask = mga ? [] : people.filter(p => show || blank(p)), known = ask.length ? await _knownGolfers(who, ask.map(p => p.name)).catch(() => new Map()) : new Map();
   for (const p of people) {
-    const r = p.row;
+    const r = p.row, k = known.get(p.name) || null;
+    p.file = (k && k.hit) || null; p.many = (k && k.many) || [];
     p.index = num(r.hhIndex) !== null ? num(r.hhIndex) : (p.kind === 'entry' ? (num(r.indexUsed) !== null ? num(r.indexUsed) : (idx.has(r.memberId) ? idx.get(r.memberId) : null)) : num(r.hci));
+    if (r.hhNoIndex && num(r.hhIndex) === null) p.index = null; // somebody emptied his box: plays gross
+    else if (blank(p) && p.file && p.file.index !== null) { p.index = p.file.index; p.auto = true; }
+    if (!mga && p.gross && (p.auto || num(r.hhIndex) !== null)) p.gross = false; // added with no handicap, and now there is an index: he gets his strokes
     const tn = trip ? String((r.hhTees || {})['d' + d] || _teesOf(rd && rd.tees).tee || '') : String(r.hhTee || (p.kind === 'entry' ? r.teeChoice : '') || ev.teeName || '');
     const t = tees.find(x => x.name === tn) || null;
     p.tee = t ? t.name : (mga ? String(r.teeChoice || '') : '');
@@ -2640,6 +2649,7 @@ async function _hhCtx(eventId, day) {
       if (!trip && r.hhTee && num(r.hhHcp) !== null) p.hcp = num(r.hhHcp);
       else if (p.hcp === null && t && p.index !== null) p.hcp = _prPlays(p.index, t);
     }
+    p.keep = !mga && (p.auto || (p.kind === 'entry' && !!r.guestNoHandicap && !p.gross)); // shown here, not on his row yet (_hhKeep)
   }
   return { ev, who, people, off, days, day: d, admin, mga, course, tees, trip };
 }
@@ -2649,9 +2659,22 @@ function _hhRound(p, d) {
   const x = ((r.holeRounds || {})['d' + d]) || {};
   return { holes: _holes(x.holes), stats: _hhStatList(x.stats) };
 }
+/** The index the screen showed goes on the player's own row when scoring starts, so the live board and the results use the same strokes, and a later list does not move a round under way. */
+async function _hhKeep(c) {
+  for (const p of c.people) {
+    if (!p.keep) continue;
+    const row = p.row, t = c.tees.find(x => x.name === p.tee) || null;
+    if (p.kind === 'entry') {
+      const plays = t ? _prPlays(p.index, t) : null; if (plays === null) continue; // no rated tee: nothing to work strokes out from
+      Object.assign(row, { hhIndex: p.index, hhTee: t.name, hhHcp: plays, tournamentHandicap: plays, teeChoice: t.name, guestNoHandicap: false, handicapSource: (p.auto ? 'Handicap Index on file: ' : 'Handicap Index typed for hole-by-hole scoring: ') + t.name + ', index ' + p.index });
+    } else row.hhIndex = p.index;
+    await wixData.update(p.kind === 'entry' ? 'Entries' : 'TripMembers', row, SA);
+    p.keep = false;
+  }
+}
 /** Everything the hole-by-hole screen needs for one round of an event: the players, the groups (when set), pars, and what is keyed so far. */
 export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) => {
-  const c = await _hhCtx(eventId, day);
+  const c = await _hhCtx(eventId, day, true);
   const course = c.course || (c.trip ? null : await _capCourse(c.ev));
   const ok18 = a => (Array.isArray(a) && a.length === 18 ? a.map(Number) : null);
   const byName = new Map(c.people.map(p => [_capLc(p.name), p]));
@@ -2667,7 +2690,7 @@ export const holesInfo = webMethod(Permissions.SiteMember, async (eventId, day) 
   }
   const st = c.ev.startDate ? new Date(c.ev.startDate).getTime() : NaN;
   const dates = Array.from({ length: c.days }, (_, i) => (isNaN(st) ? null : new Date(st + i * 864e5)));
-  const players = c.people.map(p => ({ key: p.key, name: p.name, hcp: p.hcp, gross: p.gross, teamId: p.teamId, mine: p.mine, tee: p.tee || '', index: p.index === undefined ? null : p.index, canIndex: !!(c.admin || p.mine), side: c.mga ? null : _sideOf(p.row, c.day), ..._hhRound(p, c.day) })).sort((a, b) => a.name.localeCompare(b.name));
+  const players = c.people.map(p => ({ key: p.key, name: p.name, hcp: p.hcp, gross: p.gross, teamId: p.teamId, mine: p.mine, tee: p.tee || '', index: p.index === undefined ? null : p.index, canIndex: !!(c.admin || p.mine), side: c.mga ? null : _sideOf(p.row, c.day), ...(c.mga ? {} : { auto: !!p.auto, ...(c.admin || p.mine ? { file: p.file, many: p.many } : {}) }), ..._hhRound(p, c.day) })).sort((a, b) => a.name.localeCompare(b.name));
   return { scoring: _scView(_scState(c.ev, c.day)), event: { id: c.ev._id, title: c.ev.title || '', format: String(c.ev.format || ''), teamSize: Number(c.ev.teamSize || 1), ...(c.mga ? {} : { course: String(c.ev.courseName || '') }) }, isAdmin: c.admin, days: c.days, day: c.day, dates, pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups, players, tees: c.mga ? [] : c.tees, teeLocked: c.mga, ...(c.mga ? {} : { sides: _sidesView(c.ev, c.admin) }), ...(c.trip ? { rounds: c.trip.map(x => (x ? String(x.course || 'Golf') : '')) } : {}) };
 });
 /** What the "Who plays what" screen needs: may this person set it, the formats, and the one the event's own format means. Never sent for a Sterling MGA event. */
@@ -2700,6 +2723,7 @@ async function _holesSave(eventId, day, hole, rows) { await _vaBlock();
   _scAssert(c.ev, c.day); // SA-18: hole by hole waits for scoring to open too
   const i = Math.round(Number(hole)) - 1;
   if (!(i >= 0 && i <= 17)) throw new Error('Pick a hole from 1 to 18.');
+  await _hhKeep(c);
   const byKey = new Map([...c.off.values(), ...c.people].map(p => [p.key, p]));
   const list = [];
   for (const r of (Array.isArray(rows) ? rows.slice(0, 12) : [])) {
@@ -2858,11 +2882,12 @@ export const roundInfo = webMethod(Permissions.SiteMember, async (roundId) => {
   const h = rows[0];
   const course = await _prCourse(h.courseId);
   const ok18 = a => (Array.isArray(a) && a.length === 18 && a.every(x => Number(x) > 0) ? a.map(Number) : null);
-  const mine = me.name.toLowerCase();
+  const mine = me.name.toLowerCase(), noIx = r => r.index === null || r.index === undefined || r.index === '';
+  const known = rows.some(noIx) && h.courseId ? await _hhMe().then(w => _knownGolfers(w, rows.filter(noIx).map(r => r.name))).catch(() => new Map()) : new Map(); // offered beside the empty box; a round already started is never changed by itself
   return {
     round: true, isOwner: h.ownerId === me.id, isAdmin: h.ownerId === me.id, event: { id: h.roundId, title: h.title || 'Round', format: '', teamSize: 1, course: h.courseName || '' }, days: 1, day: 1, dates: [h.date || null],
     pars: ok18(course && course.holePars), si: ok18(course && course.mensHoleHandicaps), groups: [], max: _PR_MAX, sides: _sidesView(null, true), tees: await _prTees(h.courseId, course),
-    players: rows.map(r => ({ key: r._id, name: r.name || '', hcp: r.hcp === null || r.hcp === undefined || r.hcp === '' ? null : Number(r.hcp), tee: r.teeName || '', index: (r.index === null || r.index === undefined || r.index === '') ? null : Number(r.index), gross: false, teamId: '', side: _sideOf(r, 1), mine: !!mine && String(r.name || '').toLowerCase() === mine, holes: _holes(r.holeScores), stats: _hhStatList(r.holeStats) })),
+    players: rows.map(r => ({ key: r._id, name: r.name || '', hcp: r.hcp === null || r.hcp === undefined || r.hcp === '' ? null : Number(r.hcp), tee: r.teeName || '', index: (r.index === null || r.index === undefined || r.index === '') ? null : Number(r.index), gross: false, teamId: '', side: _sideOf(r, 1), canIndex: true, file: (known.get(r.name) || {}).hit || null, many: (known.get(r.name) || {}).many || [], mine: !!mine && String(r.name || '').toLowerCase() === mine, holes: _holes(r.holeScores), stats: _hhStatList(r.holeStats) })),
   };
 });
 /** Save one hole of a round: rows = [{key, score (1-20 or blank), stats}]. */
@@ -2982,6 +3007,11 @@ export const roundCourseInfo = webMethod(Permissions.SiteMember, async (courseId
   const ok18 = a => Array.isArray(a) && a.length === 18 && a.every(x => Number(x) > 0);
   return { found: true, name: course.club || course.title || course.name || '', par: Number(course.par) || null, hasPars: ok18(course.holePars), hasSi: ok18(course.mensHoleHandicaps), tees: await _prTees(courseId, course), myIndex };
 });
+/** The Handicap Index on file for a name typed on the new-round screen or under Add a player: { hit, many } (backend/knownIndex.js). */
+export const golferIndex = webMethod(Permissions.SiteMember, async (name) => {
+  const nm = _prName(name);
+  return (await _knownGolfers(await _hhMe(), [nm]).catch(() => new Map())).get(nm) || { hit: null, many: [] };
+});
 /** Set or change one player's tee box and Handicap Index in a round; what he plays to is worked out again. */
 export const roundSetTee = webMethod(Permissions.SiteMember, async (roundId, key, tee, index) => { await _vaBlock();
   await _prMe();
@@ -3008,7 +3038,9 @@ export const holesSetTee = webMethod(Permissions.SiteMember, async (eventId, key
   const t = c.tees.find(x => x.name === _prName(tee));
   if (!t) throw new Error('Pick a tee box for ' + p.name + '.');
   let ix = p.index === undefined ? null : p.index;
-  if (!(index === '' || index === null || index === undefined)) {
+  const none = index === 'none' && (c.admin || p.mine); // the box was emptied on purpose: he plays gross
+  if (none) ix = null;
+  else if (!(index === '' || index === null || index === undefined)) {
     const v = _prIndex(index);
     if (v !== null && v !== ix) {
       if (!(c.admin || p.mine)) throw new Error('Only ' + p.name + ' or an organizer can change that Handicap Index.');
@@ -3021,7 +3053,8 @@ export const holesSetTee = webMethod(Permissions.SiteMember, async (eventId, key
   const plays = ix !== null && (!p.gross || typed) ? _prPlays(ix, t) : null;
   if (c.trip) row.hhTees = { ...(row.hhTees || {}), ['d' + c.day]: t.name }; // another course, other tees: kept for that day only
   else { row.hhTee = t.name; row.hhHcp = plays; }
-  row.hhIndex = ix;
+  row.hhIndex = ix; row.hhNoIndex = none;
+  if (none && p.kind === 'entry' && !(row.handicapLocked && !c.admin)) { row.tournamentHandicap = 0; row.guestNoHandicap = true; row.handicapSource = 'no Handicap Index: plays gross'; }
   // An entry's own handicap follows the tee, so the live board's net matches. A handicap an organizer typed and locked stays unless an organizer changes it here.
   if (p.kind === 'entry' && plays !== null && !(row.handicapLocked && !c.admin)) { row.tournamentHandicap = plays; row.teeChoice = t.name; row.guestNoHandicap = false; row.handicapSource = 'tee box picked for hole-by-hole scoring: ' + t.name + ', index ' + ix; }
   await wixData.update(p.kind === 'entry' ? 'Entries' : 'TripMembers', row, SA);
