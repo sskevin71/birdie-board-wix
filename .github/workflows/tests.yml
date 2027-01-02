@@ -33,6 +33,12 @@ jobs:
           SHOTS: ${{ runner.temp }}/results/shots
         run: mkdir -p "$SHOTS" && node tests/run.mjs --gate --out "$RUNNER_TEMP/results"
 
+      - name: Print it (scratch branch only)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/results"; for f in *.txt; do if grep -qE "FAIL|exit [^0]" "$f"; then echo "=== $f"; grep -v "^ok" "$f" | head -60 | cut -c1-400; fi; done
+          for f in shots/*.jpg; do [ -f "$f" ] && echo "@@IMG $(basename $f) $(base64 -w0 $f)"; done; true
+
       - name: Keep the full output
         if: always()
         uses: actions/upload-artifact@v4
