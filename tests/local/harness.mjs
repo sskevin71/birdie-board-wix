@@ -27,6 +27,8 @@ export async function open(htmlFile, mocksFile, width = 390, extra = {}) {
     window.__calls=[];window.__unknown=[];window.__msgs=[];
     ${mocks}
     addEventListener('message',function(e){var m=e.data||{};if(!m.bb)return;
+      /* The real site answers over the network, after the whole page is in. Answering "ready" sooner could reach a busy computer before the page's later parts listen. */
+      if(m.type==='ready'&&document.readyState!=='complete'){addEventListener('load',function(){setTimeout(function(){postMessage(m,'*')},0)},{once:true});return}
       window.__msgs.push(m.type);
       if(typeof HOST==='function'){if(m.type!=='call'&&m.type!=='gcall'){HOST(m,function(x){postMessage(x,'*')});return}}
       else if(m.type==='ready'){postMessage({bb:1,type:'init',loggedIn:true,view:'',base:'https://example.invalid'},'*');return}
